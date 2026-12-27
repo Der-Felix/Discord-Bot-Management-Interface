@@ -197,7 +197,7 @@ jobs:
         run: |
           # Bei einem Fehler steht der Grund gleich in der Übersicht des Laufs.
           touch report services
-          trap 'echo "::error::Zeile $LINENO: $BASH_COMMAND%0A$(tail -c 1500 report services | sed "s/%/%25/g; s/$/%0A/" | tr -d "\n")"' ERR
+          trap 'echo "::error::Zeile $LINENO: $BASH_COMMAND%0A$(tail -c 2000 report services | sed "s/%/%25/g; s/$/%0A/" | tr -d "\n")"' ERR
           key=$(curl -fsS -b jar -H "$JSON" -d '{"name":"Checkmk"}' "$API/watchers" | grep -oE 'bmi_[0-9a-f]+')
           printf 'URL=http://127.0.0.1:9090\nKEY=%s\n' "$key" > discord_bmi.cfg
           sh deploy/checkmk/discord_bmi discord_bmi.cfg | tee report
@@ -216,12 +216,16 @@ jobs:
           docker exec -i -u cmk checkmk bash -lc 'cat >> ~/etc/check_mk/main.mk' <<'TEXT'
           all_hosts += ["discord-bmi"]
           ipaddresses.update({"discord-bmi": "127.0.0.1"})
+          # Diese Merkmale setzt die Oberfläche beim Anlegen eines Hosts. Ohne sie fragt Checkmk nichts ab.
+          host_tags.update({"discord-bmi": {
+              "agent": "cmk-agent", "tcp": "tcp", "piggyback": "auto-piggyback", "snmp_ds": "no-snmp",
+              "address_family": "ip-v4-only", "ip-v4": "ip-v4", "criticality": "prod", "networking": "lan", "site": "cmk"}})
           datasource_programs.insert(0, {"id": "bmi", "value": "~/local/bin/discord_bmi ~/etc/discord_bmi.cfg", "condition": {"host_name": ["discord-bmi"]}})
           TEXT
           site() { docker exec -u cmk checkmk bash -lc "$1" 2>&1; }
           # Erst das Skript allein, dann die Suche nach Diensten, dann die Prüfung selbst.
           site 'command -v curl; ~/local/bin/discord_bmi ~/etc/discord_bmi.cfg' | tee report
-          site 'cmk -vI discord-bmi' | tee -a report
+          site 'cmk -D discord-bmi | head -n 20; cmk -vI discord-bmi' | tee -a report
           site 'cmk -nv discord-bmi' | tee services
           grep 'Discord BMI ' services
           grep 'Discord Bot Container.*Absichtlich gestoppt' services
