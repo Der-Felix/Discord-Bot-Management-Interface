@@ -13,15 +13,21 @@ use axum::{
 use serde::Deserialize;
 use serde_json::json;
 
-use super::{parse, ApiError, ApiResult, PORT};
-use crate::auth::{self, Auth, Denied, Level, Who};
+use super::{limit::Limits, parse, ApiError, ApiResult, PORT};
+use crate::auth::{
+    self,
+    passkey::Site,
+    second::{Second, Setup},
+    Auth, Denied, Level, Notice, Who,
+};
 
 const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
 /// Ohne Anmeldung erreichbar. Alles andere ist gesperrt, auch was es nicht gibt.
-const PUBLIC: [&str; 13] = [
+const PUBLIC: [&str; 18] = [
     "/",
     "/app.css",
     "/app.js",
+    "/account.js",
     "/theme.js",
     "/icon.svg",
     "/favicon.ico",
@@ -32,27 +38,83 @@ const PUBLIC: [&str; 13] = [
     "/api/setup",
     "/api/login",
     "/api/join",
+    "/api/forgot",
+    "/api/passkey/start",
+    "/api/passkey/enter",
+    // Prueft einen eigenen Schluessel.
+    "/api/monitoring/checkmk",
 ];
 /// Eigene Angelegenheiten, die jedes Konto selbst regelt.
-const OWN: [&str; 5] = [
+const OWN: [&str; 18] = [
     "/api/bots",
     "/api/name",
     "/api/password",
     "/api/logout",
     "/api/logout-all",
+    "/api/second",
+    "/api/second/off",
+    "/api/second/spares",
+    "/api/confirm",
+    "/api/confirm/passkey",
+    "/api/passkeys",
+    "/api/passkeys/new",
+    "/api/passkeys/{key}",
+    "/api/seats",
+    "/api/seats/{seat}",
+    "/api/contact",
+    "/api/contact/confirm",
+    "/api/contact/alerts",
+];
+/// Was auch jemand darf, der nur Benutzer verwaltet. Wie viel, prueft `auth`.
+const USERS: [(&str, &[Method]); 5] = [
+    ("/api/users", &[Method::GET]),
+    ("/api/users/{account}", &[Method::PUT]),
+    ("/api/groups", &[Method::GET]),
+    ("/api/invites", &[Method::POST]),
+    ("/api/invites/{invite}", &[Method::DELETE]),
+];
+/// Davor muss sich das Geraet vor Kurzem ausgewiesen haben.
+const DELICATE: [&str; 9] = [
+    "/api/users",
+    "/api/groups",
+    "/api/invites",
+    "/api/limits",
+    "/api/mailer",
+    "/api/watchers",
+    "/api/passkeys",
+    "/api/contact",
+    "/api/name",
+];
+/// Erreichbar, solange ein Konto den zweiten Faktor erst noch einrichten muss.
+const FIRST: [&str; 7] = [
+    "/api/second",
+    "/api/logout",
+    "/api/logout-all",
+    "/api/confirm",
+    "/api/confirm/passkey",
+    "/api/passkeys",
+    "/api/passkeys/new",
 ];
 
 pub struct Access {
     pub auth: Auth,
     /// Eigene Domain hinter einem Proxy mit HTTPS, z. B. `bots.example.org`.
     domain: Option<String>,
+    limits: Limits,
 }
 
 impl Access {
     /// `url` ist die Adresse von aussen, zum Beispiel `https://bots.example.org`.
     pub fn new(auth: Auth, url: Option<&str>) -> Result<Arc<Self>, String> {
         let domain = url.map(|url| domain("DISCORD_BMI_URL", url)).transpose()?;
-        Ok(Arc::new(Self { auth, domain }))
+        if let Some(domain) = &domain {
+            auth.open_to_outside(&format!("https://{domain}"));
+        }
+        Ok(Arc::new(Self {
+            auth,
+            domain,
+            limits: Limits::default(),
+        }))
     }
 
     /// `Some(true)`: ueber die eigene Domain, `Some(false)`: auf dem Geraet selbst.
@@ -128,10 +190,47 @@ impl Access {
         self.comes_from_outside(headers) != Some(false)
     }
 
+    /// Bremst zu viele Anfragen von einer Adresse, bevor sie Arbeit machen.
+    pub fn limit(&self, req: &Request) -> ApiResult<()> {
+        if !self.is_outside(req.headers()) {
+            return Ok(());
+        }
+        let path = req.uri().path();
+        let costly = req.method() != Method::GET && PUBLIC.contains(&path);
+        match self.limits.allow(&self.source(req.headers()), costly) {
+            true => Ok(()),
+            false => {
+                let text = "Zu viele Anfragen. Warte eine Minute.";
+                Err(ApiError::new(StatusCode::TOO_MANY_REQUESTS, text))
+            }
+        }
+    }
+
+    /// Fuer welche Adresse Passkeys gelten. Browser erlauben sie nicht fuer Zahlen.
+    pub fn site(&self, headers: &HeaderMap) -> ApiResult<Site> {
+        if let (true, Some(domain)) = (self.is_outside(headers), &self.domain) {
+            let id = domain.split(':').next().unwrap_or_default().to_owned();
+            return Ok(Site {
+                id,
+                origin: format!("https://{domain}"),
+            });
+        }
+        let name = format!("localhost:{PORT}");
+        let host = headers.get(header::HOST);
+        if host.is_some_and(|h| h.as_bytes().eq_ignore_ascii_case(name.as_bytes())) {
+            return Ok(Site {
+                id: "localhost".into(),
+                origin: format!("http://{name}"),
+            });
+        }
+        let text = format!("Passkeys gehen hier nur, wenn du http://{name} öffnest.");
+        Err(ApiError::new(StatusCode::BAD_REQUEST, text))
+    }
+
     /// Der Proxy haengt die Adresse des Besuchers hinten an, alles davor kann erfunden sein.
-    fn source(&self, headers: &HeaderMap) -> String {
+    pub fn source(&self, headers: &HeaderMap) -> String {
         if !self.is_outside(headers) {
-            return "diesem Gerät".into();
+            return auth::HERE.into();
         }
         let last = headers.get_all("x-forwarded-for").iter().next_back();
         let last = last.and_then(|v| v.to_str().ok()?.rsplit(',').next());
@@ -146,29 +245,75 @@ impl Access {
         }
     }
 
-    fn token(&self, headers: &HeaderMap) -> Option<String> {
-        let name = self.cookie_name(headers);
-        let cookies = headers.get_all(header::COOKIE).iter();
-        cookies
-            .filter_map(|v| v.to_str().ok())
-            .flat_map(|v| v.split(';'))
-            .filter_map(|pair| pair.trim().split_once('='))
-            .find(|(own, _)| *own == name)
-            .map(|(_, token)| token.to_owned())
+    pub fn token(&self, headers: &HeaderMap) -> Option<String> {
+        read_cookie(headers, self.cookie_name(headers))
     }
 
-    fn cookie(&self, headers: &HeaderMap, token: &str) -> Response {
-        let age = match token {
-            "" => 0,
-            _ => auth::SESSION.as_secs(),
-        };
+    /// Woran der Server einen Browser wiedererkennt.
+    fn mark(&self, headers: &HeaderMap) -> Option<String> {
+        let mark = read_cookie(headers, self.mark_name(headers));
+        let is_mark = |v: &String| v.len() == 64 && v.bytes().all(|b| b.is_ascii_hexdigit());
+        mark.filter(is_mark)
+    }
+
+    fn mark_name(&self, headers: &HeaderMap) -> &'static str {
+        match self.is_outside(headers) {
+            true => "__Host-bmi_device",
+            false => "bmi_device",
+        }
+    }
+}
+
+fn read_cookie(headers: &HeaderMap, name: &str) -> Option<String> {
+    let cookies = headers.get_all(header::COOKIE).iter();
+    cookies
+        .filter_map(|v| v.to_str().ok())
+        .flat_map(|v| v.split(';'))
+        .filter_map(|pair| pair.trim().split_once('='))
+        .find(|(own, _)| *own == name)
+        .map(|(_, token)| token.to_owned())
+}
+
+impl Access {
+    /// Begruesst ein frisch angemeldetes Geraet und warnt, wenn es neu ist.
+    pub async fn welcome(&self, headers: &HeaderMap, token: &str) -> Response {
+        let agent = headers.get(header::USER_AGENT);
+        let agent = agent.and_then(|v| v.to_str().ok()).unwrap_or("");
+        let source = self.source(headers);
+        let new = || auth::random().unwrap_or_default();
+        let mark = self.mark(headers).unwrap_or_else(new);
+        let new = self.auth.describe(token.to_owned(), agent, &source, &mark);
+        let new = new.await;
+        if let Some(device) = new {
+            if let Ok(Some((who, _))) = self.auth.who(token.to_owned(), None).await {
+                let what = format!("Neues Gerät angemeldet: {device}");
+                self.auth.record(&who.name, "", what, &source).await;
+                let notice = Notice::Device(device, source);
+                self.auth.notify(&who.id, notice).await;
+            }
+        }
+        let mut res = self.cookie(headers, token);
+        let mark = self.cookie_line(headers, self.mark_name(headers), &mark, auth::KNOWN as u64);
+        if let Ok(mark) = HeaderValue::try_from(mark) {
+            res.headers_mut().append(header::SET_COOKIE, mark);
+        }
+        res
+    }
+
+    fn cookie_line(&self, headers: &HeaderMap, name: &str, value: &str, age: u64) -> String {
         let secure = match self.is_outside(headers) {
             true => "; Secure",
             false => "",
         };
-        let name = self.cookie_name(headers);
-        let value =
-            format!("{name}={token}; Path=/; Max-Age={age}; HttpOnly; SameSite=Strict{secure}");
+        format!("{name}={value}; Path=/; Max-Age={age}; HttpOnly; SameSite=Strict{secure}")
+    }
+
+    pub fn cookie(&self, headers: &HeaderMap, token: &str) -> Response {
+        let age = match token {
+            "" => 0,
+            _ => auth::SESSION.as_secs(),
+        };
+        let value = self.cookie_line(headers, self.cookie_name(headers), token, age);
         let mut res = StatusCode::NO_CONTENT.into_response();
         if let Ok(value) = HeaderValue::try_from(value) {
             res.headers_mut().insert(header::SET_COOKIE, value);
@@ -195,6 +340,16 @@ impl From<Denied> for ApiError {
             Denied::Wrong => {
                 Self::new(StatusCode::UNAUTHORIZED, "Name oder Passwort stimmt nicht.")
             }
+            Denied::Second => Self::new(StatusCode::FORBIDDEN, "Gib den Code aus deiner App ein."),
+            Denied::Code => Self::new(
+                StatusCode::BAD_REQUEST,
+                "Der Code stimmt nicht. Jeder gilt nur einmal. Warte auf den nächsten und prüfe, ob die Uhr deines Handys richtig geht.",
+            ),
+            Denied::Blocked => Self::new(
+                StatusCode::FORBIDDEN,
+                "Dieses Konto ist gesperrt oder abgelaufen. Frag einen Admin.",
+            ),
+            Denied::Forbidden(m) => Self::new(StatusCode::FORBIDDEN, m),
             Denied::Missing => Self::new(StatusCode::NOT_FOUND, "Das gibt es nicht mehr."),
             Denied::Wait(seconds) => {
                 let minutes = seconds.div_ceil(60);
@@ -219,6 +374,12 @@ pub fn routes(access: Arc<Access>) -> Router {
         .route("/api/logout", post(sign_out))
         .route("/api/logout-all", post(sign_out_everywhere))
         .route("/api/password", put(change))
+        .route(
+            "/api/second",
+            get(second).post(begin_second).put(confirm_second),
+        )
+        .route("/api/second/off", post(stop_second))
+        .route("/api/second/spares", post(renew_spares))
         .with_state(access)
 }
 
@@ -228,7 +389,8 @@ pub async fn require(State(a): State<Arc<Access>>, mut req: Request, next: Next)
         return next.run(req).await;
     }
     match admit(&a, &mut req).await {
-        Ok(who) => {
+        Ok(mut who) => {
+            who.source = a.source(req.headers());
             req.extensions_mut().insert(who);
             next.run(req).await
         }
@@ -252,6 +414,10 @@ async fn admit(a: &Access, req: &mut Request) -> ApiResult<Who> {
         let text = "Bitte melde dich an.";
         return Err(ApiError::new(StatusCode::UNAUTHORIZED, text));
     };
+    if who.must && !route.is_some_and(|r| FIRST.contains(&r)) {
+        let text = "Richte zuerst einen Passkey oder die Zwei-Faktor-Anmeldung ein.";
+        return Err(ApiError::new(StatusCode::FORBIDDEN, text));
+    }
     match route {
         Some(route) if is_bot => {
             // Wer nichts mit dem Bot zu tun hat, erfaehrt nicht einmal, dass es ihn gibt.
@@ -264,13 +430,50 @@ async fn admit(a: &Access, req: &mut Request) -> ApiResult<Who> {
             }
         }
         // Alles, was nicht ausdruecklich fuer alle ist, bleibt den Admins.
-        Some(route) if !who.admin && !OWN.contains(&route) => {
+        Some(route) if !may_use(&who, req.method(), route) => {
             let text = "Das können nur Admins.";
             return Err(ApiError::new(StatusCode::FORBIDDEN, text));
         }
         _ => {}
     }
+    let delicate = route.is_some_and(|route| is_delicate(req.method(), route));
+    if delicate && !who.is_proven() {
+        // Daran erkennt die Seite, dass sie nachfragen und es noch einmal versuchen soll.
+        let text = "Bestätige zuerst, dass du es bist.";
+        return Err(ApiError::new(StatusCode::PRECONDITION_REQUIRED, text));
+    }
     Ok(who)
+}
+
+fn may_use(who: &Who, method: &Method, route: &str) -> bool {
+    who.admin
+        || OWN.contains(&route)
+        || who.history && route == "/api/history"
+        || who.users
+            && USERS
+                .iter()
+                .any(|(own, methods)| *own == route && methods.contains(method))
+}
+
+/// Wer nur kurz an ein fremdes, angemeldetes Geraet kommt, soll damit keine Konten,
+/// Rechte oder Zugaenge aendern koennen.
+fn is_delicate(method: &Method, route: &str) -> bool {
+    // Schon vor dem Anlegen, sonst bliebe auf dem Geraet ein Passkey ohne Konto liegen.
+    if route == "/api/passkeys/new" {
+        return true;
+    }
+    if matches!(*method, Method::GET | Method::HEAD) {
+        return false;
+    }
+    let below = |start: &&str| {
+        let end = route.strip_prefix(*start);
+        end.is_some_and(|end| end.is_empty() || end.starts_with('/'))
+    };
+    DELICATE.iter().any(below)
+        || ["/rights", "/token", "/ai-key", "/uptime/webhook"]
+            .iter()
+            .any(|end| route.strip_prefix("/api/bots/{id}") == Some(end))
+        || route == "/api/bots/{id}" && *method == Method::DELETE
 }
 
 /// Die ID, wie sie auch die Route sieht, also ohne Prozentzeichen.
@@ -306,6 +509,34 @@ fn needed(method: &Method, route: &str) -> Level {
 struct Login {
     name: String,
     password: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SignIn {
+    name: String,
+    password: String,
+    /// Fehlt, bis der Server danach fragt.
+    code: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Password {
+    password: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Code {
+    code: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Both {
+    password: String,
+    code: String,
 }
 
 #[derive(Deserialize)]
@@ -346,11 +577,17 @@ async fn session(
             "name": who.name,
             "admin": who.admin,
             "bots": who.bots,
+            "users": who.users,
+            "history": who.history,
+            "must": who.must,
+            "passkeys": a.site(&headers).is_ok(),
         }),
         None => json!({
             "signed_in": false,
             "accounts": a.auth.has_accounts().await?,
             "local": !a.is_outside(&headers),
+            "passkeys": a.site(&headers).is_ok(),
+            "mail": a.auth.mailer().await?.is_some(),
         }),
     }))
 }
@@ -369,17 +606,31 @@ async fn set_up(
         ));
     }
     let token = a.auth.set_up(name, password).await?;
-    Ok(a.cookie(&headers, &token))
+    Ok(a.welcome(&headers, &token).await)
 }
 
 async fn sign_in(
     State(a): State<Arc<Access>>,
     headers: HeaderMap,
-    body: Input<Login>,
+    body: Input<SignIn>,
 ) -> ApiResult<Response> {
-    let Login { name, password } = parse(body)?;
-    let token = a.auth.sign_in(&a.source(&headers), name, password).await?;
-    Ok(a.cookie(&headers, &token))
+    let SignIn {
+        name,
+        password,
+        code,
+    } = parse(body)?;
+    let source = a.source(&headers);
+    let mark = a.mark(&headers);
+    match a
+        .auth
+        .enter(&source, mark.as_deref(), name, password, code)
+        .await
+    {
+        Err(Denied::Second) => {
+            Ok((StatusCode::ACCEPTED, Json(json!({ "second": true }))).into_response())
+        }
+        other => Ok(a.welcome(&headers, &other?).await),
+    }
 }
 
 async fn join(
@@ -392,14 +643,93 @@ async fn join(
         name,
         password,
     } = parse(body)?;
-    let is_new = name.is_some();
-    let (token, name) = a.auth.join(token, name, password).await?;
-    let what = match is_new {
-        true => "Konto angelegt",
-        false => "Neues Passwort festgelegt",
+    let (token, name, old) = a.auth.join(token, name, password).await?;
+    let what = match old {
+        None => "Konto angelegt",
+        Some(_) => "Neues Passwort festgelegt",
     };
-    a.auth.record(&name, "", what).await;
-    Ok(a.cookie(&headers, &token))
+    if let Some(account) = old {
+        a.auth.notify(&account, Notice::Password).await;
+    }
+    a.auth.record(&name, "", what, &a.source(&headers)).await;
+    Ok(match token {
+        Some(token) => a.welcome(&headers, &token).await,
+        None => StatusCode::NO_CONTENT.into_response(),
+    })
+}
+
+async fn second(
+    State(a): State<Arc<Access>>,
+    Extension(who): Extension<Who>,
+) -> ApiResult<Json<Second>> {
+    Ok(Json(a.auth.second(who.id).await?))
+}
+
+/// 401 hieße „nicht angemeldet“.
+pub fn wrong_password(e: Denied) -> ApiError {
+    match e {
+        Denied::Wrong => ApiError::new(StatusCode::BAD_REQUEST, "Das Passwort stimmt nicht."),
+        other => other.into(),
+    }
+}
+
+async fn begin_second(
+    State(a): State<Arc<Access>>,
+    Extension(who): Extension<Who>,
+    headers: HeaderMap,
+    body: Input<Password>,
+) -> ApiResult<Json<Setup>> {
+    let Password { password } = parse(body)?;
+    let source = a.source(&headers);
+    let setup = a.auth.begin_second(&source, who.id, password).await;
+    setup.map(Json).map_err(wrong_password)
+}
+
+async fn confirm_second(
+    State(a): State<Arc<Access>>,
+    Extension(who): Extension<Who>,
+    headers: HeaderMap,
+    body: Input<Code>,
+) -> ApiResult<Response> {
+    let code = parse(body)?.code;
+    let (spares, token) = a.auth.confirm_second(who.id.clone(), code).await?;
+    let what = "Zwei-Faktor-Anmeldung eingeschaltet";
+    a.auth.log(&who, "", what).await;
+    a.auth.notify(&who.id, Notice::Second(true)).await;
+    let (parts, _) = a.welcome(&headers, &token).await.into_parts();
+    Ok((parts.headers, Json(json!({ "spares": spares }))).into_response())
+}
+
+async fn stop_second(
+    State(a): State<Arc<Access>>,
+    Extension(who): Extension<Who>,
+    headers: HeaderMap,
+    body: Input<Both>,
+) -> ApiResult<StatusCode> {
+    let Both { password, code } = parse(body)?;
+    let source = a.source(&headers);
+    let account = who.id.clone();
+    let done = a.auth.stop_second(&source, account, password, code).await;
+    done.map_err(wrong_password)?;
+    let what = "Zwei-Faktor-Anmeldung ausgeschaltet";
+    a.auth.log(&who, "", what).await;
+    a.auth.notify(&who.id, Notice::Second(false)).await;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn renew_spares(
+    State(a): State<Arc<Access>>,
+    Extension(who): Extension<Who>,
+    headers: HeaderMap,
+    body: Input<Both>,
+) -> ApiResult<Json<serde_json::Value>> {
+    let Both { password, code } = parse(body)?;
+    let source = a.source(&headers);
+    let account = who.id.clone();
+    let spares = a.auth.renew_spares(&source, account, password, code).await;
+    let spares = spares.map_err(wrong_password)?;
+    a.auth.log(&who, "", "Neue Ersatzcodes").await;
+    Ok(Json(json!({ "spares": spares })))
 }
 
 async fn rename(
@@ -407,9 +737,9 @@ async fn rename(
     Extension(who): Extension<Who>,
     body: Input<Name>,
 ) -> ApiResult<StatusCode> {
-    let name = a.auth.rename(who.id, parse(body)?.name).await?;
+    let name = a.auth.rename(who.id.clone(), parse(body)?.name).await?;
     let what = format!("Konto umbenannt in {name}");
-    a.auth.record(&who.name, "", what).await;
+    a.auth.log(&who, "", what).await;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -421,7 +751,8 @@ async fn change(
 ) -> ApiResult<Response> {
     let NewPassword { old, new } = parse(body)?;
     let source = a.source(&headers);
-    let token = match a.auth.change_password(&source, who.id, old, new).await {
+    let account = who.id.clone();
+    let token = match a.auth.change_password(&source, account, old, new).await {
         // 401 hieße „nicht angemeldet“.
         Err(Denied::Wrong) => {
             let text = "Das bisherige Passwort stimmt nicht.";
@@ -429,7 +760,9 @@ async fn change(
         }
         other => other?,
     };
-    Ok(a.cookie(&headers, &token))
+    a.auth.log(&who, "", "Passwort geändert").await;
+    a.auth.notify(&who.id, Notice::Password).await;
+    Ok(a.welcome(&headers, &token).await)
 }
 
 async fn sign_out(State(a): State<Arc<Access>>, headers: HeaderMap) -> ApiResult<Response> {
@@ -446,4 +779,77 @@ async fn sign_out_everywhere(
 ) -> ApiResult<Response> {
     a.auth.sign_out_everywhere(who.id).await?;
     Ok(a.cookie(&headers, ""))
+}
+
+#[cfg(test)]
+mod tests {
+    use axum::body::Body;
+    use tower::ServiceExt;
+
+    use super::*;
+
+    #[test]
+    fn accounts_and_rights_need_a_fresh_confirmation() {
+        for (method, route, expected) in [
+            (Method::GET, "/api/users", false),
+            (Method::PUT, "/api/users/{account}", true),
+            (Method::POST, "/api/users/{account}/password", true),
+            (Method::POST, "/api/invites", true),
+            (Method::PUT, "/api/groups/{group}", true),
+            (Method::PUT, "/api/mailer", true),
+            (Method::POST, "/api/watchers", true),
+            (Method::POST, "/api/passkeys", true),
+            (Method::GET, "/api/passkeys/new", true),
+            (Method::GET, "/api/passkeys", false),
+            (Method::DELETE, "/api/passkeys/{key}", true),
+            (Method::PUT, "/api/contact", true),
+            (Method::PUT, "/api/bots/{id}/rights", true),
+            (Method::DELETE, "/api/bots/{id}", true),
+            (Method::PUT, "/api/bots/{id}", false),
+            (Method::POST, "/api/bots/{id}/start", false),
+            (Method::POST, "/api/confirm", false),
+            (Method::POST, "/api/logout", false),
+        ] {
+            assert_eq!(is_delicate(&method, route), expected, "{method} {route}");
+        }
+    }
+
+    #[tokio::test]
+    async fn an_unlocked_device_is_not_enough_for_delicate_changes() {
+        const PASSWORD: &str = "ein langes Passwort";
+        let access = Access::new(Auth::in_memory(), None).unwrap();
+        let token = access.auth.set_up("Chef".into(), PASSWORD.into());
+        let token = token.await.unwrap();
+        let all = Router::new()
+            .merge(super::super::own::routes(access.clone()))
+            .merge(super::super::users::routes(access.clone()))
+            .layer(axum::middleware::from_fn_with_state(
+                access.clone(),
+                require,
+            ));
+        let send = |method: &str, path: &str, body: serde_json::Value| {
+            let req = Request::builder()
+                .method(method)
+                .uri(path)
+                .header(header::HOST, "127.0.0.1:9090")
+                .header(header::COOKIE, format!("bmi_session={token}"))
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(body.to_string()));
+            let all = all.clone();
+            async move { all.oneshot(req.unwrap()).await.unwrap().status() }
+        };
+        let invite = || send("POST", "/api/invites", json!({"admin": false, "bots": 0}));
+        // Direkt nach dem Anmelden geht es ohne Nachfrage.
+        assert_eq!(invite().await, StatusCode::OK);
+        access
+            .auth
+            .execute("UPDATE sessions SET proven = proven - 600");
+        assert_eq!(invite().await, StatusCode::PRECONDITION_REQUIRED);
+        let wrong = send("POST", "/api/confirm", json!({"password": "geraten"}));
+        assert_eq!(wrong.await, StatusCode::BAD_REQUEST);
+        assert_eq!(invite().await, StatusCode::PRECONDITION_REQUIRED);
+        let right = send("POST", "/api/confirm", json!({"password": PASSWORD}));
+        assert_eq!(right.await, StatusCode::NO_CONTENT);
+        assert_eq!(invite().await, StatusCode::OK);
+    }
 }

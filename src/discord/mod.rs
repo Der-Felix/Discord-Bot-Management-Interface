@@ -40,10 +40,10 @@ mod translate;
 mod welcome;
 
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, HashSet},
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc,
+        Arc, Mutex,
     },
     time::{Duration, Instant},
 };
@@ -53,14 +53,14 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use serenity::{
     all::{
-        ApplicationFlags, AuditLogEntry, ChannelId, Client, Command, CommandInteraction,
+        ApplicationFlags, AuditLogEntry, ChannelId, ClientBuilder, Command, CommandInteraction,
         CommandOptionType, ComponentInteraction, ConnectionStage, Context, CreateAllowedMentions,
         CreateCommand, CreateCommandOption, CreateInteractionResponse,
         CreateInteractionResponseMessage, EditInteractionResponse, EventHandler, GatewayError,
-        GatewayIntents, Guild, GuildChannel, GuildId, Http, HttpError, Interaction,
+        GatewayIntents, Guild, GuildChannel, GuildId, HttpBuilder, HttpError, Interaction,
         InviteCreateEvent, InviteDeleteEvent, Member, Message, MessageId, MessageUpdateEvent,
         ModalInteraction, PartialGuild, Reaction, Ready, ResolvedOption, ResolvedValue,
-        ResumedEvent, RoleId, ShardManager, ShardStageUpdateEvent, UnavailableGuild, User,
+        ResumedEvent, RoleId, ShardId, ShardManager, ShardStageUpdateEvent, UnavailableGuild, User,
         VoiceState,
     },
     async_trait,
@@ -68,7 +68,7 @@ use serenity::{
 use songbird::SerenityInit;
 use tokio::{runtime::Runtime, task::JoinSet};
 
-use crate::manager::{Bot, Connector, Exit, Session, Status};
+use crate::manager::{lock, Bot, Connector, Exit, Session, Status};
 
 /// Zustand der Module eines Bots.
 #[derive(Default)]
@@ -250,16 +250,21 @@ impl Store {
     }
 }
 
-pub struct DiscordConnector;
+#[derive(Default)]
+pub struct DiscordConnector {
+    /// Andere Adresse statt der von Discord, nur fuer Tests.
+    pub api: Option<String>,
+}
 
 impl Connector for DiscordConnector {
     fn run(&self, session: Session) -> BoxFuture<'static, Exit> {
+        let api = self.api.clone();
         async move {
             let runtime = match BotRuntime::new() {
                 Ok(r) => r,
                 Err(_) => return Exit::Fatal("Zu wenig Systemressourcen für den Bot.".into()),
             };
-            match runtime.0.as_ref().map(|r| r.spawn(connect(session))) {
+            match runtime.0.as_ref().map(|r| r.spawn(connect(session, api))) {
                 Some(task) => task
                     .await
                     .unwrap_or_else(|_| Exit::Fatal("Interner Fehler im Bot.".into())),
@@ -414,7 +419,7 @@ fn intents(bot: &Bot, granted: Granted) -> GatewayIntents {
     i
 }
 
-async fn connect(session: Session) -> Exit {
+async fn connect(session: Session, api: Option<String>) -> Exit {
     let stopped = || Exit::Retry("Gestoppt.".into());
     let bot = session.bot.clone();
 
@@ -422,7 +427,14 @@ async fn connect(session: Session) -> Exit {
     let Some(token) = bot.token() else {
         return Exit::Fatal("Für diesen Bot ist kein Token hinterlegt.".into());
     };
-    let http = Http::new(token.expose());
+    let new_http = || {
+        let http = HttpBuilder::new(token.expose());
+        match &api {
+            Some(api) => http.proxy(api).ratelimiter_disabled(true).build(),
+            None => http.build(),
+        }
+    };
+    let http = new_http();
     let me = tokio::select! {
         _ = session.cancelled() => return stopped(),
         r = tokio::time::timeout(Duration::from_secs(30), http.get_current_user()) => match r {
@@ -445,12 +457,26 @@ async fn connect(session: Session) -> Exit {
         granted = flags.map_or(granted, Granted::new);
     }
 
+    // Ab 2.500 Servern verlangt Discord mehrere Verbindungen und sagt, wie viele.
+    let gateway = tokio::time::timeout(Duration::from_secs(15), http.get_bot_gateway()).await;
+    let shards = match gateway {
+        Ok(Ok(gateway)) if gateway.session_start_limit.remaining < gateway.shards.into() => {
+            let hours = gateway.session_start_limit.reset_after.div_ceil(3_600_000);
+            return Exit::Retry(format!(
+                "Discord lässt heute keine neuen Verbindungen mehr zu, wieder in etwa {hours} Std."
+            ));
+        }
+        Ok(Ok(gateway)) => gateway.shards.max(1),
+        Ok(Err(e)) => return classify(&e),
+        Err(_) => return Exit::Retry("Zeitüberschreitung bei Discord.".into()),
+    };
+
     let mut cache = serenity::cache::Settings::default();
     // Fuer das Protokoll geloeschter und bearbeiteter Nachrichten, je Kanal.
     cache.max_messages = if bot.has("logs") { 200 } else { 0 };
     let intents = intents(&bot, granted);
     let renew = Arc::new(AtomicBool::new(true));
-    let mut builder = Client::builder(token.expose(), intents)
+    let mut builder = ClientBuilder::new_with_http(new_http(), intents)
         .status(bot.presence().status())
         .cache_settings(cache)
         .event_handler(Handler {
@@ -458,6 +484,8 @@ async fn connect(session: Session) -> Exit {
             warning: granted.warning(&bot),
             ticking: AtomicBool::new(false),
             renew: renew.clone(),
+            shards,
+            up: Mutex::default(),
         });
     let voice = any(&bot, &["music", "voice"]).then(songbird::Songbird::serenity);
     if let Some(voice) = &voice {
@@ -468,10 +496,11 @@ async fn connect(session: Session) -> Exit {
         Err(e) => return classify(&e),
     };
 
+    let count = shards;
     let shards = client.shard_manager.clone();
     // Wird beim Verlassen der Funktion abgebrochen.
     let mut helpers = JoinSet::new();
-    helpers.spawn(watch_shard(shards.clone(), session.clone()));
+    helpers.spawn(watch_shards(shards.clone(), count, session.clone()));
     helpers.spawn(presence::run(
         shards.clone(),
         client.cache.clone(),
@@ -485,7 +514,7 @@ async fn connect(session: Session) -> Exit {
     let cache = client.cache.clone();
     let result = {
         tokio::select! {
-            r = client.start() => Some(r),
+            r = client.start_shards(count) => Some(r),
             _ = session.cancelled() => {
                 if let Some(voice) = &voice {
                     bot.store().music.close();
@@ -507,25 +536,33 @@ async fn connect(session: Session) -> Exit {
 
 /// serenity verbindet abgebrochene Shards selbst neu, meldet Fehlversuche aber nicht.
 /// Ohne diesen Abgleich bliebe der Status bei einem Netzausfall auf "online".
-async fn watch_shard(shards: Arc<ShardManager>, session: Session) {
+///
+/// Als verbunden gilt ein Bot erst, wenn alle Verbindungen stehen. Discord laesst nur
+/// alle fuenf Sekunden eine neue zu.
+async fn watch_shards(shards: Arc<ShardManager>, count: u32, session: Session) {
     let began = Instant::now();
+    let patience = Duration::from_secs(60 + 6 * u64::from(count - 1));
     loop {
         tokio::time::sleep(Duration::from_secs(5)).await;
-        let connected = shards
-            .runners
-            .lock()
-            .await
+        let runners = shards.runners.lock().await;
+        let up = runners
             .values()
-            .any(|r| r.stage == ConnectionStage::Connected);
+            .filter(|r| r.stage == ConnectionStage::Connected)
+            .count() as u32;
+        drop(runners);
+        let connected = up >= count;
         session.update(|l| match l.status {
             Status::Reconnecting if connected => {
                 l.status = Status::Online;
                 l.error = None;
             }
             Status::Online if !connected => l.status = Status::Reconnecting,
-            Status::Starting if !connected && began.elapsed() > Duration::from_secs(60) => {
+            Status::Starting if !connected && began.elapsed() > patience => {
                 l.status = Status::Reconnecting;
                 l.error = Some("Das Discord-Gateway ist nicht erreichbar.".into());
+            }
+            Status::Reconnecting if up > 0 => {
+                l.error = Some(format!("{up} von {count} Verbindungen zu Discord stehen."));
             }
             _ => {}
         });
@@ -540,10 +577,19 @@ struct Handler {
     ticking: AtomicBool,
     /// Status und Aktivität neu senden.
     renew: Arc<AtomicBool>,
+    /// So viele Verbindungen hat der Bot insgesamt.
+    shards: u32,
+    /// Die davon, die gerade stehen.
+    up: Mutex<HashSet<ShardId>>,
 }
 
 impl Handler {
-    fn online(&self) {
+    fn online(&self, shard: ShardId) {
+        let mut up = lock(&self.up);
+        up.insert(shard);
+        if up.len() < self.shards as usize {
+            return;
+        }
         self.session.update(|l| {
             l.status = Status::Online;
             l.error = self.warning.clone();
@@ -559,14 +605,19 @@ impl EventHandler for Handler {
             l.application_id = Some(ready.application.id.to_string());
             // serenity fuehrt Ereignisse nebenlaeufig aus. Der Cache kennt auch Server,
             // deren `guild_create` dieses `ready` schon ueberholt hat.
-            l.guilds_ready(ready.guilds.iter().map(|g| {
+            let guilds = ready.guilds.iter().map(|g| {
                 let name = ctx.cache.guild(g.id).map(|g| g.name.clone());
                 (g.id.get(), name)
-            }));
+            });
+            l.guilds_ready((ctx.shard_id.0, self.shards), guilds);
         });
-        self.online();
+        self.online(ctx.shard_id);
         ctx.http.set_application_id(ready.application.id);
         self.renew.store(true, Ordering::Relaxed);
+        // Das Folgende gilt fuer den ganzen Bot, nicht je Verbindung.
+        if ctx.shard_id.0 != 0 {
+            return;
+        }
         if let Err(e) = Command::set_global_commands(&ctx, commands(&self.session.bot)).await {
             let message = format!("Slash-Befehle nicht registriert: {}", describe(&e));
             tracing::warn!(bot = %self.session.bot.id, "{message}");
@@ -580,11 +631,14 @@ impl EventHandler for Handler {
         }
     }
 
-    async fn resume(&self, _: Context, _: ResumedEvent) {
-        self.online();
+    async fn resume(&self, ctx: Context, _: ResumedEvent) {
+        self.online(ctx.shard_id);
     }
 
     async fn shard_stage_update(&self, _: Context, event: ShardStageUpdateEvent) {
+        if event.new != ConnectionStage::Connected {
+            lock(&self.up).remove(&event.shard_id);
+        }
         self.session.update(|l| {
             // Beim ersten Verbindungsaufbau bleibt es bei "starting". "online"
             // setzen nur `ready` und `resume`.

@@ -1425,7 +1425,8 @@ code,
 .primary:enabled:hover {
   background: #1b5ab8;
 }
-#count {
+#count,
+#userCount {
   font-size: 14px;
   color: var(--muted);
   letter-spacing: 0;
@@ -2164,6 +2165,74 @@ code,
 #gateHelp p {
   margin-top: 8px;
 }
+#secondSetup {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 18px;
+  align-items: center;
+  margin: 14px 0;
+}
+#secondSetup[hidden] {
+  display: none;
+}
+/* Immer dunkel auf hell: Umgekehrt lesen ihn viele Apps nicht. */
+#secondSetup svg {
+  width: 100%;
+  border-radius: 8px;
+  shape-rendering: crispEdges;
+}
+#secondSetup rect {
+  fill: #fff;
+}
+#secondSetup path {
+  fill: #000;
+}
+.more {
+  margin: 14px auto 0;
+}
+#secondOpen {
+  color: var(--blue);
+  font-size: 13px;
+}
+#secondKey {
+  display: block;
+  margin: 8px 0 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+#spares:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0;
+}
+#spares code {
+  padding: 9px 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 15px;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  #secondSetup {
+    grid-template-columns: 1fr;
+  }
+  #secondSetup svg {
+    max-width: 230px;
+    margin: auto;
+  }
+}
+#gateBack {
+  margin-top: 12px;
+}
+#people > .check {
+  margin-top: 4px;
+}
+#people > small {
+  display: block;
+  margin-bottom: 18px;
+}
 .signOut {
   display: flex;
   flex-wrap: wrap;
@@ -2353,4 +2422,370 @@ code,
 #incidents {
   display: grid;
   gap: 10px;
+}
+
+/* Verwaltung und eigenes Konto */
+[data-part] > :first-child {
+  margin-top: 18px;
+}
+.partHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-bottom: 16px;
+}
+.partHead p {
+  flex: 1 1 260px;
+}
+.partHead .tools {
+  display: flex;
+}
+#people form {
+  max-width: 620px;
+}
+#people form small,
+#login form small,
+#person small,
+#group small {
+  display: block;
+  margin-top: 6px;
+}
+#people form > label,
+#login form > label:not(.check) {
+  margin-top: 18px;
+}
+#people form .check,
+#person .check,
+#group .check,
+#login .check {
+  margin-top: 20px;
+  font-weight: 500;
+}
+#person fieldset .check {
+  margin-top: 9px;
+  font-weight: 400;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+#mailerForm .pair {
+  grid-template-columns: 1fr 110px;
+}
+:is(#person, #group, #people) label {
+  display: block;
+}
+:is(#person, #group, #people) :is(.check, .search, .filter) {
+  display: flex;
+}
+:is(#personRights, #personInvite, #personState, .pair) label:not(.check) {
+  margin-top: 16px;
+  font-weight: 500;
+}
+:is(#personForm, #groupForm, #mailerForm) select {
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23808ea5' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+}
+#groupForm .line :is(select, button) {
+  margin: 0;
+}
+#groupForm .line strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#groupRights select {
+  width: auto;
+}
+#groupForm .line .icon {
+  flex: none;
+}
+#people .tabs,
+#login .tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs button {
+  flex: none;
+}
+.row.off {
+  opacity: 0.62;
+}
+#login {
+  width: min(560px, 94%);
+}
+#login .row {
+  padding: 13px 15px;
+  gap: 13px;
+}
+#login .row strong {
+  font-size: 14px;
+}
+#login p + .signOut,
+#login div + .signOut {
+  margin-top: 14px;
+}
+#proofKey,
+#gateKey {
+  width: 100%;
+  justify-content: center;
+  margin-top: 16px;
+  height: 42px;
+}
+#gateKey {
+  margin-top: 10px;
+}
+#gateForgot .outline {
+  margin: 12px 0 4px;
+}
+#history > div {
+  align-items: baseline;
+}
+#history span {
+  flex: 1 1 200px;
+}
+#offline {
+  position: fixed;
+  z-index: 5;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: #be2635;
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+}
+.locked #offline,
+nav .small {
+  display: none;
+}
+#menu > :is(a, button) {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 500;
+}
+#menu > :last-child {
+  border: 0;
+}
+#menu .heading {
+  margin-bottom: 8px;
+}
+
+/* Handy: Leiste unten, Fenster von unten, Knöpfe groß genug für den Daumen */
+@media (max-width: 870px) {
+  :root {
+    --dock: calc(60px + env(safe-area-inset-bottom));
+  }
+  body {
+    position: relative;
+    padding-bottom: var(--dock);
+  }
+  .locked {
+    padding-bottom: 0;
+  }
+  header {
+    padding-top: env(safe-area-inset-top);
+    z-index: auto;
+  }
+  nav {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    height: var(--dock);
+    padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+  }
+  nav .small {
+    display: flex;
+  }
+  nav .wide,
+  nav #total {
+    display: none;
+  }
+  nav :is(a, button) {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    min-height: 0;
+    height: 100%;
+    padding: 0 2px;
+    border-radius: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  nav :is(a, button) svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+  }
+  nav :is(a, button).selected {
+    background: none;
+    color: var(--accent);
+  }
+  nav :is(a, button):hover {
+    background: none;
+  }
+  .bar {
+    position: absolute;
+    top: env(safe-area-inset-top);
+    right: 0;
+    height: 57px;
+    border: 0;
+  }
+  .crumb,
+  #theme,
+  #help {
+    display: none;
+  }
+  #account {
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+  }
+  /* Die Auswahl des Bots gehört zur Übersicht. */
+  body:has(#home[hidden]) .botGroup {
+    display: none;
+  }
+  #toast {
+    bottom: calc(var(--dock) + 14px);
+    width: max-content;
+    max-width: calc(100% - 32px);
+  }
+  #people .tabs {
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+}
+@media (max-width: 680px) {
+  /* Kleinere Schrift lässt iPhones beim Antippen hineinzoomen. */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 28px - env(safe-area-inset-top));
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  #login {
+    width: 100%;
+    min-height: 62dvh;
+  }
+  :is(.primary, .danger, .outline, .tabs button, .search, .filter) {
+    min-height: 44px;
+  }
+  .icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .check {
+    min-height: 32px;
+  }
+  dialog > form > .actions button,
+  #people .actions button {
+    flex: 1;
+    justify-content: center;
+  }
+  .partHead .tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .partHead .search {
+    width: auto;
+  }
+  .partHead .tools .primary {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+  #people .row {
+    flex-wrap: wrap;
+  }
+  #people .row .info {
+    flex: 1 1 60%;
+  }
+}
+:is(#person, #group, #people, #login) .check input {
+  margin: 0;
+}
+#mailerState {
+  margin-top: 12px;
+  color: var(--ink);
+}
+@media (max-width: 680px) {
+  /* Die Bot-Map steht schon in der Leiste unten. */
+  #list .mapLink {
+    display: none;
+  }
+  #list .row .info {
+    flex: 1 1 45%;
+    min-width: 45%;
+  }
+  #list .manage {
+    min-height: 44px;
+  }
+  #list .row .outline {
+    margin-left: auto;
+  }
+  #another {
+    width: 100%;
+    justify-content: center;
+  }
+  dialog > form > .actions {
+    position: sticky !important;
+    z-index: 1;
+    bottom: calc(-20px - env(safe-area-inset-bottom)) !important;
+    margin: 18px -16px calc(-20px - env(safe-area-inset-bottom)) !important;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom)) !important;
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+  }
+}
+#offline {
+  width: max-content;
+}
+@media (max-width: 680px) {
+  #wizard {
+    width: 100%;
+  }
+}
+@media (max-width: 870px) {
+  #offline {
+    top: auto;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    max-width: calc(100% - 32px);
+  }
 }

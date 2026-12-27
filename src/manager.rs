@@ -52,14 +52,14 @@ pub const MODULES: [&str; 25] = [
 pub const MAX_NAME: usize = 64;
 /// Passt in eine Discord-Embed-Beschreibung (Limit 4096).
 pub const MAX_RULES: usize = 4000;
-pub const MAX_BOTS: usize = 100;
+pub const MAX_BOTS: usize = 1000;
 const STOP_TIMEOUT: Duration = Duration::from_secs(15);
-const SAVE_EVERY: Duration = Duration::from_secs(2);
+pub(crate) const SAVE_EVERY: Duration = Duration::from_secs(2);
 /// So oft wird geprueft, ob die Sicherung fuer heute fehlt.
 const BACKUP_CHECK: Duration = Duration::from_secs(600);
 
 /// Fuehrt Arbeit an der Datenbank aus, ohne die Bots aufzuhalten.
-async fn blocking<T: Send + 'static>(
+pub(crate) async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, state::Error> {
     let done = tokio::task::spawn_blocking(work).await;
@@ -70,7 +70,7 @@ pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Status {
     Starting,
@@ -92,7 +92,7 @@ pub struct Watch {
 }
 
 /// Ein Server, dessen Namen Discord gemeldet hat.
-#[derive(Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ServerView {
     /// Als Text: Discord-IDs sind fuer JavaScript-Zahlen zu gross.
     pub id: String,
@@ -101,7 +101,7 @@ pub struct ServerView {
     pub available: bool,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct BotView {
     pub id: String,
     pub name: String,
@@ -170,6 +170,8 @@ pub struct UpdateBot {
 pub enum ManagerError {
     Invalid(String),
     Conflict(String),
+    /// Der Prozess mit diesem Bot antwortet gerade nicht.
+    Unavailable(String),
     NotFound,
 }
 
@@ -212,16 +214,22 @@ impl Live {
 
     /// Vollstaendige Serverliste einer neuen Verbindung. Ein Name steht nur bei
     /// Servern, die Discord schon bereitgestellt hat; sonst gilt der letzte bekannte.
-    pub fn guilds_ready(&mut self, all: impl IntoIterator<Item = (u64, Option<String>)>) {
-        let mut old = std::mem::take(&mut self.servers);
-        self.servers = all
+    /// Grosse Bots haben mehrere Verbindungen, jede kennt nur ihren Teil der Server.
+    pub fn guilds_ready(
+        &mut self,
+        (shard, shards): (u32, u32),
+        all: impl IntoIterator<Item = (u64, Option<String>)>,
+    ) {
+        let own = |id: &u64| (id >> 22) % u64::from(shards.max(1)) == u64::from(shard);
+        let (mut old, others) = std::mem::take(&mut self.servers)
             .into_iter()
-            .map(|(id, name)| {
-                let available = name.is_some();
-                let name = name.or_else(|| old.remove(&id).and_then(|s| s.name));
-                (id, Server { name, available })
-            })
-            .collect();
+            .partition::<BTreeMap<_, _>, _>(|(id, _)| own(id));
+        self.servers = others;
+        self.servers.extend(all.into_iter().map(|(id, name)| {
+            let available = name.is_some();
+            let name = name.or_else(|| old.remove(&id).and_then(|s| s.name));
+            (id, Server { name, available })
+        }));
         self.guilds = Some(self.servers.len());
     }
 
@@ -373,7 +381,7 @@ impl Bot {
         (saved, self.store())
     }
 
-    fn load(saved: SavedBot, store: StoreData) -> Result<Self, ManagerError> {
+    pub(crate) fn load(saved: SavedBot, store: StoreData) -> Result<Self, ManagerError> {
         let mut modules = saved.modules;
         modules.retain(|m| MODULES.contains(&m.as_str()));
         let config = Config::parse(&saved.name, &modules, &saved.rules)?;
@@ -546,6 +554,12 @@ pub trait Connector: Send + Sync + 'static {
     fn run(&self, session: Session) -> BoxFuture<'static, Exit>;
 }
 
+/// Die Bots, die ein Arbeiter betreibt, siehe `fleet.rs`.
+pub(crate) struct Part {
+    pub number: usize,
+    pub bots: Vec<String>,
+}
+
 pub struct Manager {
     bots: Arc<Mutex<Vec<Arc<Bot>>>>,
     connector: Arc<dyn Connector>,
@@ -572,7 +586,21 @@ impl Manager {
     /// jetzt speichert `save` in diese Datenbank.
     pub async fn restore(&self, file: PathBuf) -> Result<(), state::Error> {
         let path = file.clone();
-        let (db, saved) = blocking(move || Db::open(&path)).await??;
+        let loaded = blocking(move || Db::open(&path)).await??;
+        self.take_over(loaded, file.with_extension("alt.db")).await
+    }
+
+    pub(crate) async fn restore_part(&self, file: PathBuf, part: Part) -> Result<(), state::Error> {
+        let copy = file.with_extension(format!("alt{}.db", part.number));
+        let loaded = blocking(move || Db::join(&file, &part.bots)).await??;
+        self.take_over(loaded, copy).await
+    }
+
+    async fn take_over(
+        &self,
+        (db, saved): (Db, state::Loaded),
+        copy: PathBuf,
+    ) -> Result<(), state::Error> {
         let mut start = vec![];
         let mut incomplete = false;
         for (saved, store) in saved {
@@ -601,7 +629,7 @@ impl Manager {
         if incomplete {
             // Beim Speichern faellt das Unlesbare weg, deshalb bleibt eine Kopie.
             let db = db.clone();
-            blocking(move || lock(&db).copy_to(&file.with_extension("alt.db"))).await??;
+            blocking(move || lock(&db).copy_to(&copy)).await??;
         }
         let _ = self.db.set(db);
         for id in start {
@@ -643,20 +671,12 @@ impl Manager {
 
     /// Speichert laufend und legt taeglich eine Sicherung an.
     pub async fn autosave(self: Arc<Self>) {
-        let mut next_backup = Instant::now();
+        if let Some(db) = self.db.get() {
+            tokio::spawn(keep_backups(db.clone()));
+        }
         loop {
             tokio::time::sleep(SAVE_EVERY).await;
             self.save().await;
-            if Instant::now() < next_backup {
-                continue;
-            }
-            next_backup = Instant::now() + BACKUP_CHECK;
-            if let Some(db) = self.db.get().cloned() {
-                let backup = move || lock(&db).back_up(kit::now());
-                if let Err(e) = blocking(backup).await.and_then(|result| result) {
-                    tracing::warn!("Die tägliche Sicherung ist fehlgeschlagen: {e}");
-                }
-            }
         }
     }
 
@@ -677,6 +697,11 @@ impl Manager {
             }
         });
         bots.collect()
+    }
+
+    pub(crate) fn uses(&self, token: &str) -> bool {
+        let token = Secret::parse(token);
+        token.is_some_and(|token| check_unused(&lock(&self.bots), &token, "").is_err())
     }
 
     pub(crate) fn get(&self, id: &str) -> Result<Arc<Bot>, ManagerError> {
@@ -838,6 +863,19 @@ impl Manager {
     }
 }
 
+/// Legt taeglich eine Sicherung an.
+pub(crate) async fn keep_backups(db: Arc<Mutex<Db>>) {
+    loop {
+        tokio::time::sleep(SAVE_EVERY).await;
+        let db = db.clone();
+        let backup = move || lock(&db).back_up(kit::now());
+        if let Err(e) = blocking(backup).await.and_then(|result| result) {
+            tracing::warn!("Die tägliche Sicherung ist fehlgeschlagen: {e}");
+        }
+        tokio::time::sleep(BACKUP_CHECK).await;
+    }
+}
+
 fn parse_token(raw: &str) -> Result<Secret, ManagerError> {
     Secret::parse(raw)
         .ok_or_else(|| ManagerError::Invalid("Das Token hat kein gültiges Format.".into()))
@@ -847,11 +885,13 @@ fn parse_token(raw: &str) -> Result<Secret, ManagerError> {
 fn check_unused(bots: &[Arc<Bot>], token: &Secret, own_id: &str) -> Result<(), ManagerError> {
     let used = |b: &Arc<Bot>| b.id != own_id && lock(&b.token).as_ref() == Some(token);
     if bots.iter().any(used) {
-        return Err(ManagerError::Conflict(
-            "Dieses Token wird bereits von einem anderen Bot verwendet.".into(),
-        ));
+        return Err(token_in_use());
     }
     Ok(())
+}
+
+pub(crate) fn token_in_use() -> ManagerError {
+    ManagerError::Conflict("Dieses Token wird bereits von einem anderen Bot verwendet.".into())
 }
 
 async fn halt(bot: &Bot, ops: &mut Ops) {

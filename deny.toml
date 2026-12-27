@@ -1,0 +1,23 @@
+# Prüfung aller verwendeten Pakete: cargo deny check
+[advisories]
+version = 2
+yanked = "deny"
+# Jede Ausnahme braucht einen Grund. Gibt es eine Fassung mit Korrektur, fällt sie wieder weg.
+ignore = [
+    # Alle fünf stecken in der Ende-zu-Ende-Verschlüsselung für Sprachkanäle (songbird, davey,
+    # openmls). Sie betreffen nur Sprachdaten zwischen Bot und Discord, nicht das Dashboard.
+    { id = "RUSTSEC-2026-0207", reason = "libcrux-sha3 über openmls, noch keine Korrektur" },
+    { id = "RUSTSEC-2026-0208", reason = "libcrux-sha3 über openmls, noch keine Korrektur" },
+    { id = "RUSTSEC-2026-0212", reason = "libcrux-secrets über openmls, noch keine Korrektur" },
+    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint über openmls, noch keine Korrektur" },
+    { id = "RUSTSEC-2026-0293", reason = "ringbuf über songbird, noch keine Korrektur" },
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek nur mit AVX-512, das braucht bei 4.x nightly und einen Schalter" },
+]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

@@ -3,6 +3,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends cmake && rm -rf
 ENV CMAKE_POLICY_VERSION_MINIMUM=3.5
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
+COPY vendor vendor
 COPY src src
 COPY web web
 RUN cargo build --release --locked

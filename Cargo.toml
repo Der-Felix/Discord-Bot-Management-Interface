@@ -1,12 +1,12 @@
 [package]
 name = "bot-manager"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2021"
 description = "Lokale Weboberflaeche zum Verwalten mehrerer Discord-Bots"
 
 [dependencies]
 axum = "0.8"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "time", "signal", "fs", "process"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "time", "signal", "fs", "process", "io-util"] }
 futures = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -27,6 +27,14 @@ rusqlite = { version = "0.44.0", default-features = false, features = ["bundled"
 # Anmeldung am Dashboard: Passwort und Sitzungen.
 argon2 = "0.6"
 sha2 = "0.10"
+# Codes der Zwei-Faktor-Anmeldung.
+hmac = "0.12"
+sha1 = "0.10"
+# Signaturen der Passkeys, base64 fuer deren Austausch mit dem Browser.
+ring = "0.17"
+base64 = "0.23"
+# Mails ueber den eigenen Mailserver, nur mit geprueftem Zertifikat.
+lettre = { version = "0.11.27", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls", "ring", "rustls-native-certs"] }
 
 # Verschluesselt gespeicherte Tokens mit dem Windows-Konto.
 [target.'cfg(windows)'.dependencies]
@@ -34,10 +42,21 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Securit
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
+# Gateway des nachgemachten Discord.
+tokio-tungstenite = "0.21"
+# Nachgemachter Mailserver mit eigenen Zertifikaten.
 rustls = { version = "0.23", default-features = false }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "crypto"] }
 
 # Unoptimiert braucht jede Passwortpruefung in den Tests fast eine Sekunde.
 [profile.dev.package.argon2]
 opt-level = 3
 [profile.dev.package.blake2]
 opt-level = 3
+
+# serenity verlangt noch 0.21 mit einer TLS-Version, fuer die es keine Sicherheitsupdates mehr
+# gibt. Diese Kopien unterscheiden sich nur darin, dass sie das aktuelle rustls benutzen.
+[patch.crates-io]
+tungstenite = { path = "vendor/tungstenite" }
+tokio-tungstenite = { path = "vendor/tokio-tungstenite" }

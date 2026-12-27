@@ -49,6 +49,19 @@ impl Secret {
         })
     }
 
+    /// Passwort fuer den Mailserver. Dessen Regeln kennt nur der Anbieter.
+    pub fn parse_password(raw: &str) -> Option<Self> {
+        let ok = (1..=300).contains(&raw.len()) && !raw.chars().any(char::is_control);
+        ok.then(|| Self {
+            raw: raw.to_owned(),
+            sealed: Arc::default(),
+        })
+    }
+
+    pub fn unseal_password(sealed: &str) -> Option<Self> {
+        Self::parse_password(&Self::open(sealed)?)
+    }
+
     /// Fassung zum Speichern. Lesbar nur mit demselben Windows-Konto, sonst mit der
     /// Schluesseldatei. `None`, wenn das nicht geht; dann wird das Token nicht gespeichert.
     pub fn seal(&self) -> Option<String> {
@@ -148,6 +161,12 @@ fn protect(data: &[u8], seal: bool) -> Option<Vec<u8>> {
         true => keyfile::seal(key.as_ref()?, data),
         false => keyfile::open(key.as_ref()?, data),
     }
+}
+
+/// Legt die Schluesseldatei an, falls es sie noch nicht gibt. Danach koennen mehrere
+/// Prozesse sie nutzen, ohne dass zwei gleichzeitig eine anlegen.
+pub fn prepare() {
+    let _ = protect(b"-", true);
 }
 
 impl fmt::Debug for Secret {

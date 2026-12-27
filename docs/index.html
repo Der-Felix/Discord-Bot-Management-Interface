@@ -23,13 +23,14 @@
       <nav aria-label="Abschnitte">
         <a href="#start"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg>Überblick</a>
         <a href="#installation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h.01M7 17.5h.01"/></svg>Installation</a>
-        <a href="#anmeldung"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1q0-6 8-6t8 6v1"/></svg>Benutzer &amp; Anmeldung</a>
+        <a href="#anmeldung"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1q0-6 8-6t8 6v1"/></svg>Konten &amp; Anmeldung</a>
         <a href="#erster-bot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2v-9q0-2 2-2 M12 8V3H9 M1 13v3m22-3v3 M8 13v3m8-3v3"/></svg>Erster Bot</a>
         <a href="#dashboard"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Dashboard</a>
         <a href="#module"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>Module</a>
         <a href="#discord"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.6l-6.4 3.9 1.7-7.2L2 9.6 9 9z"/></svg>In Discord</a>
         <a href="#musik"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13M9 9l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/></svg>Musik</a>
         <a href="#statusseite"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Statusseite</a>
+        <a href="#checkmk"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h.01M7 17.5h.01"/></svg>Checkmk</a>
         <a href="#daten"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2"/></svg>Daten &amp; Sicherheit</a>
         <a href="#hilfe"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14 M12 17h.01"/></svg>Hilfe</a>
       </nav>
@@ -147,25 +148,28 @@ cargo build --locked --release
         </section>
 
         <section id="anmeldung">
-          <h2>Benutzer, Anmeldung und eigene Domain</h2>
+          <h2>Konten, Anmeldung und eigene Domain</h2>
           <p class="lead">Beim ersten Öffnen legst du dein Konto an, es bekommt alle Rechte als Admin. Danach lädst du weitere Leute ein. Jeder sieht nur seine eigenen Bots und die, die ihm jemand freigibt.</p>
-          <figure><button type="button" class="shot" aria-label="Bild vergrößern: Seite Benutzer mit drei Konten, einer offenen Einladung und dem Verlauf"><img src="img/benutzer.webp" width="2000" height="1324" alt="Seite Benutzer mit drei Konten, einer offenen Einladung und dem Verlauf" loading="lazy" /></button><figcaption><strong>Einladen.</strong> Du gibst einen Link weiter, Name und Passwort wählt jeder selbst. Der Verlauf zeigt, wer was geändert hat.</figcaption></figure>
-          <p>„Ansehen“ zeigt Status, Server und Module. „Verwalten“ erlaubt dazu Starten, Stoppen und alle Einstellungen. Token, API-Schlüssel, Freigaben und Löschen bleiben dem Besitzer und den Admins.</p>
-          <p>Nach fünf falschen Anmeldungen ist für die Adresse 15 Minuten Pause.</p>
+          <figure><button type="button" class="shot" aria-label="Bild vergrößern: Verwaltung mit den Konten, ihren Gruppen und dem zweiten Faktor"><img src="img/benutzer.webp" width="2000" height="1324" alt="Verwaltung mit den Konten, ihren Gruppen und dem zweiten Faktor" loading="lazy" /></button><figcaption><strong>Verwaltung.</strong> Konten, Gruppen, Einladungen, Regeln, Mailserver, Überwachung und Verlauf an einem Ort.</figcaption></figure>
+          <ul class="plain">
+            <li><strong>Einladen auf Zeit.</strong> Ein Link gilt zwischen einer Stunde und 30 Tagen, für eine oder mehrere Personen. Auf Wunsch läuft auch das Konto von selbst ab.</li>
+            <li><strong>Gruppen.</strong> Sie geben Zugriff auf bestimmte oder alle Bots, eigene Bots, die Benutzerverwaltung oder den Verlauf. Niemand vergibt mehr, als er selbst darf.</li>
+            <li><strong>Mails über deinen Mailserver.</strong> Das Dashboard verschickt Einladungen, Links für vergessene Passwörter und Warnungen, etwa bei einem neuen Gerät.</li>
+          </ul>
           <div class="pair">
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog einer Gruppe mit Vorlagen und Rechten je Bot"><img src="img/gruppen.webp" width="1100" height="1720" alt="Dialog einer Gruppe mit Vorlagen und Rechten je Bot" loading="lazy" /></button><figcaption><strong>Gruppen.</strong> Mit Vorlagen für Zuschauer, Betreuer, Bot-Bauer und Benutzerverwaltung.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog mit den Freigaben eines Bots"><img src="img/freigeben.webp" width="1240" height="1520" alt="Dialog mit den Freigaben eines Bots" loading="lazy" /></button><figcaption><strong>Freigeben.</strong> Ansehen, Verwalten oder Besitzer, für jeden Bot einzeln.</figcaption></figure>
-            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Dein Konto mit Name, Abmelden und Passwort ändern"><img src="img/konto.webp" width="1240" height="1520" alt="Dialog Dein Konto mit Name, Abmelden und Passwort ändern" loading="lazy" /></button><figcaption><strong>Dein Konto.</strong> Hier meldest du auch alle anderen Geräte ab und änderst Namen und Passwort.</figcaption></figure>
           </div>
-          <h3>Ohne Tunnel über eine eigene Domain</h3>
-          <p>Mit einer Domain öffnest du das Dashboard auf deinem Linux-Server direkt, auch am Handy. <a href="https://caddyserver.com/docs/install">Caddy</a> kümmert sich um HTTPS und erneuert das Zertifikat von selbst.</p>
-          <p>Lege zuerst dein Konto über den SSH-Tunnel an. Leite dann die Domain auf deinen Server und gib in der Firewall die Ports 80 und 443 frei. In <code>/etc/caddy/Caddyfile</code> trägst du ein:</p>
-          <div class="code"><pre>bots.example.org {
-    reverse_proxy 127.0.0.1:9090
-}</pre></div>
-          <p>Danach nennst du dem Dashboard seine Adresse:</p>
-          <div class="code"><pre>echo 'DISCORD_BMI_URL=https://bots.example.org' | sudo tee /etc/discord-bmi.env
-sudo systemctl restart discord-bmi caddy</pre></div>
-          <p>Unter Docker kommt die Zeile in die Datei <code>.env</code> neben <code>compose.yaml</code>, danach rufst du <code>docker compose up --detach</code> auf.</p>
+          <h3>Passkeys und zweiter Faktor</h3>
+          <p>Mit einem Passkey meldest du dich per Fingerabdruck, Gesicht oder PIN an, ganz ohne Passwort. Du legst ihn über das Personen-Symbol unter „Anmeldung“ an. Das geht über deine eigene Domain und auf dem Gerät selbst unter <code>http://localhost:9090</code>. Statt eines Passkeys kannst du eine Authenticator-App nutzen. Für den Notfall bekommst du zehn Ersatzcodes.</p>
+          <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Dein Konto mit Passkeys und Authenticator-App"><img src="img/konto.webp" width="1240" height="1720" alt="Dialog Dein Konto mit Passkeys und Authenticator-App" loading="lazy" /></button><figcaption><strong>Dein Konto.</strong> Passkeys, Authenticator-App, angemeldete Geräte und deine Mailadresse.</figcaption></figure>
+          <h3>Direkt im Internet mit eigener Domain</h3>
+          <p>Mit einer Domain öffnest du das Dashboard ohne Tunnel, auch am Handy. Lege zuerst dein Konto über den SSH-Tunnel an. Leite dann die Domain auf deinen Server und gib in der Firewall nur die Ports 80 und 443 frei. Den Rest erledigt das Installationsskript, auch HTTPS:</p>
+          <div class="code"><pre>sudo ./discord-bmi/install.sh --domain bots.example.org</pre></div>
+          <p>Unter Docker kommen diese Zeilen in die Datei <code>.env</code> neben <code>compose.yaml</code>, danach rufst du <code>docker compose up --detach</code> auf:</p>
+          <div class="code"><pre>COMPOSE_PROFILES=https
+DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
+          <p class="note"><strong>Admins brauchen dort zwei Faktoren.</strong> Über die Domain kommen Admins, Benutzerverwalter und alle, die den Verlauf sehen, erst mit Passkey oder Authenticator-App weiter. Was sonst dazugehört, steht in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/blob/main/SECURITY.md">Sicherheitsübersicht</a>.</p>
         </section>
 
         <section id="erster-bot">
@@ -336,14 +340,27 @@ sudo systemctl restart discord-bmi caddy</pre></div>
           <p class="lead">Das Programm misst alle 15 Sekunden, ob deine Bots online sind. Auf einer öffentlichen Seite sieht jeder ohne Anmeldung, ob ein Bot läuft und wie zuverlässig er in den letzten 90 Tagen war.</p>
           <figure><button type="button" class="shot" aria-label="Bild vergrößern: Statusseite mit drei Bots, ihrer Verfügbarkeit und einer gemeldeten Störung"><img src="img/statusseite.webp" width="1600" height="1500" alt="Statusseite mit drei Bots, ihrer Verfügbarkeit und einer gemeldeten Störung" loading="lazy" /></button><figcaption><strong>Statusseite.</strong> Sie zeigt nur Bots, die der Besitzer dafür freigibt.</figcaption></figure>
           <p>Du öffnest alles beim Bot unter „Verfügbarkeit“. Dort trägst du auch Störungen und Wartungen ein. Mit einem Webhook schreibt dir das Programm in Discord, wenn ein Bot länger als zwei Minuten weg ist, und danach eine Entwarnung.</p>
-          <p>Die Seite liegt auf <code>http://127.0.0.1:9091</code>. Damit andere sie sehen, bekommt sie auf dem Server eine zweite Domain in <code>/etc/caddy/Caddyfile</code>:</p>
-          <div class="code"><pre>status.example.org {
-    reverse_proxy 127.0.0.1:9091
-}</pre></div>
-          <p>Danach nennst du dem Programm die Adresse, damit die Links im Dashboard stimmen:</p>
-          <div class="code"><pre>echo 'DISCORD_BMI_STATUS_URL=https://status.example.org' | sudo tee -a /etc/discord-bmi.env
-sudo systemctl restart discord-bmi caddy</pre></div>
+          <p>Die Seite liegt auf <code>http://127.0.0.1:9091</code>. Damit andere sie sehen, bekommt sie eine zweite Domain:</p>
+          <div class="code"><pre>sudo ./discord-bmi/install.sh --domain bots.example.org --status status.example.org</pre></div>
+          <p>Unter Docker heißt die Zeile in der Datei <code>.env</code> <code>DISCORD_BMI_STATUS_DOMAIN=status.example.org</code>.</p>
           <p class="note"><strong>Wenn der ganze Rechner ausfällt,</strong> kann sich das Programm erst melden, sobald er wieder läuft. Für solche Fälle lässt du einen Dienst von außen die Statusseite regelmäßig aufrufen.</p>
+        </section>
+
+        <section id="checkmk">
+          <h2>Überwachung mit Checkmk</h2>
+          <p class="lead">Checkmk zeigt jeden Bot als eigenen Dienst, dazu die Zahl der Bots online, das Alter der letzten Sicherung und falsche Anmeldungen.</p>
+          <p>Erstelle zuerst unter „Verwaltung“ → „Überwachung“ einen Schlüssel. Er kann nur diesen Zustand lesen. Die Skripte liegen im heruntergeladenen Archiv.</p>
+          <h3>Mit dem Checkmk-Agent</h3>
+          <p>Unter Linux kopierst du das Skript zu den Plugins des Agents:</p>
+          <div class="code"><pre>sudo install -m 755 discord-bmi/discord_bmi /usr/lib/check_mk_agent/plugins/</pre></div>
+          <p>Adresse und Schlüssel stehen in <code>/etc/check_mk/discord_bmi.cfg</code>. Lesen darf sie nur root:</p>
+          <div class="code"><pre>URL=http://127.0.0.1:9090
+KEY=bmi_…</pre></div>
+          <p>Unter Windows kommt <code>discord_bmi.ps1</code> nach <code>C:\ProgramData\checkmk\agent\plugins</code> und dieselbe Datei nach <code>C:\ProgramData\checkmk\agent\config</code>.</p>
+          <h3>Ohne Agent</h3>
+          <p>Der Checkmk-Server kann das Dashboard auch selbst abfragen. Lege Skript und Datei auf ihm ab, mit <code>https://</code> und deiner Domain als <code>URL</code>. Unter „Individual program call instead of agent access“ trägst du ein:</p>
+          <div class="code"><pre>~/local/bin/discord_bmi ~/etc/discord_bmi.cfg</pre></div>
+          <p>Danach findet die Diensterkennung von Checkmk alle Bots.</p>
         </section>
 
         <section id="daten">
@@ -352,6 +369,8 @@ sudo systemctl restart discord-bmi caddy</pre></div>
           <ul class="plain">
             <li><strong>Jeder sieht nur seine Bots.</strong> Der Server prüft das Recht bei jeder Anfrage. Wer keinen Zugriff hat, erfährt nicht einmal, dass es den Bot gibt.</li>
             <li><strong>Dein Passwort kennst nur du.</strong> Gespeichert ist nur eine Prüfsumme, aus der es sich nicht zurückrechnen lässt.</li>
+            <li><strong>Neue Passwörter werden mit Datenlecks verglichen.</strong> Dafür gehen die ersten fünf Zeichen einer Prüfsumme an <code>api.pwnedpasswords.com</code>, nie das Passwort. Ein Admin kann das abschalten.</li>
+            <li><strong>Mit den Vorgaben des BSI abgeglichen.</strong> Was erfüllt ist und was nicht, steht in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/blob/main/SECURITY.md">Sicherheitsübersicht</a>. Ein Zertifikat ist das nicht.</li>
             <li><strong>Tokens sind verschlüsselt.</strong> Unter Windows hängen sie an deinem Benutzerkonto. Unter Linux und macOS liegt der Schlüssel in <code>discord-bmi.key</code> neben <code>discord-bmi.db</code>. Zum Umziehen brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen.</li>
             <li><strong>Alles liegt in einer Datenbank.</strong> SQLite steckt schon im Programm, du musst nichts einrichten. Änderungen im Dashboard sind auf der Platte, bevor „gespeichert“ erscheint.</li>
             <li><strong>Jeden Tag eine Sicherung.</strong> Die letzten 14 liegen im Ordner <code>backups</code>. Ist die Datenbank beschädigt, nimmt das Programm die neueste davon. Kopiere den Ordner ab und zu auf ein anderes Gerät.</li>
@@ -364,6 +383,7 @@ sudo systemctl restart discord-bmi caddy</pre></div>
               <tr><td><code>DISCORD_BMI_STATE</code></td><td>Pfad der Datenbank mit Bots und Einstellungen, sonst <code>discord-bmi.db</code> im Startordner</td></tr>
               <tr><td><code>DISCORD_BMI_URL</code></td><td>Eigene Adresse mit HTTPS, zum Beispiel <code>https://bots.example.org</code></td></tr>
               <tr><td><code>DISCORD_BMI_STATUS_URL</code></td><td>Adresse der Statusseite, zum Beispiel <code>https://status.example.org</code></td></tr>
+              <tr><td><code>DISCORD_BMI_WORKERS</code></td><td>Verteilt die Bots auf 2 bis 32 Prozesse, sinnvoll ab einigen Hundert Bots. Stürzt einer ab, laufen die anderen weiter</td></tr>
               <tr><td><code>DISCORD_BMI_KEY_FILE</code></td><td>Pfad der Schlüsseldatei unter Linux und macOS</td></tr>
               <tr><td><code>DISCORD_BMI_MUSIC_DIR</code></td><td>Ordner der Musikbibliothek, sonst <code>music</code> im Startordner</td></tr>
               <tr><td><code>YOUTUBE_API_KEY</code></td><td>Optional für die YouTube-Suche ohne <code>yt-dlp</code></td></tr>
@@ -374,7 +394,10 @@ sudo systemctl restart discord-bmi caddy</pre></div>
         <section id="hilfe">
           <h2>Wenn etwas nicht klappt</h2>
           <div class="faq">
-            <details><summary>Ich habe mein Passwort vergessen</summary><p>Ein Admin erstellt dir unter „Benutzer“ einen Link für ein neues. Bist du selbst der Admin, rufst du das Programm unter Windows und macOS in seinem Ordner mit <code>passwort-zuruecksetzen</code> auf, dann zeigt es dir so einen Link. Die Befehle für Linux-Dienst und Docker stehen in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface#anmeldung-und-passwort">README</a>. Bots und Einstellungen bleiben erhalten.</p></details>
+            <details><summary>Ich habe mein Passwort vergessen</summary><p>Auf der Anmeldeseite schickt dir „Passwort vergessen“ einen Link, wenn deine Mailadresse bestätigt ist. Sonst erstellt ihn ein Admin unter „Verwaltung“. Bist du selbst der Admin, rufst du das Programm unter Windows und macOS in seinem Ordner mit <code>passwort-zuruecksetzen</code> auf, dann zeigt es dir so einen Link. Die Befehle für Linux-Dienst und Docker stehen in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface#anmeldung-und-passwort">README</a>. Bots und Einstellungen bleiben erhalten.</p></details>
+            <details><summary>Mein Handy mit den Codes ist weg</summary><p>Melde dich mit einem deiner Ersatzcodes an und richte App oder Passkey neu ein. Hast du auch die nicht mehr, entfernt ein Admin den zweiten Faktor unter „Verwaltung“. Bist du der einzige Admin, hilft der Befehl <code>passwort-zuruecksetzen</code> aus der Antwort darüber.</p></details>
+            <details><summary>Der Passkey-Knopf fehlt</summary><p>Passkeys gehen nur über deine eigene Domain mit HTTPS oder unter <code>http://localhost:9090</code>, nicht unter <code>127.0.0.1</code>.</p></details>
+            <details><summary>Wie viele Bots und Server sind möglich?</summary><p>Ein Prozess schafft bis zu 1000 Bots, mit <code>DISCORD_BMI_WORKERS</code> werden es entsprechend mehr. Auch Bots auf mehr als 2.500 Servern funktionieren, das Programm öffnet dafür mehrere Verbindungen zu Discord.</p></details>
             <details><summary>Die Befehle erscheinen nicht in Discord</summary><p>Neue Befehle brauchen manchmal ein paar Minuten. Lade Discord neu. Fehlen sie weiter, lade den Bot über „Bot einladen“ noch einmal ein.</p></details>
             <details><summary>Der Bot kann eine Rolle nicht vergeben</summary><p>Zieh die Rolle des Bots in den Servereinstellungen unter „Rollen“ über die Rolle, die er vergeben soll. <code>/setup</code> zeigt dir, welche Rollen betroffen sind.</p></details>
             <details><summary>YouTube lehnt Titel auf dem Server ab</summary><p>YouTube blockt Rechenzentren öfter als Anschlüsse zu Hause. Lege Cookies im Netscape-Format als <code>cookies.txt</code> in den Musikordner, unter Linux ist das <code>/var/lib/discord-bmi/music</code>. Nutze am besten ein eigenes Konto und halte die Datei geheim. Lädt nur ein Teil der Videos nicht, hilft oft <a href="https://deno.com">Deno</a> im PATH.</p></details>

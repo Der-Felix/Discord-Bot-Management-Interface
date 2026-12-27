@@ -719,7 +719,7 @@ async fn servers_follow_discord_and_stay_with_their_identity() {
     s.identify(1);
     s.update(|l| {
         l.application_id = Some("42".into());
-        l.guilds_ready([(1, None), (2, None), (BIG, Some("Groß".into()))]);
+        l.guilds_ready((0, 1), [(1, None), (2, None), (BIG, Some("Groß".into()))]);
         l.guild_available(1, "Eins".into());
         l.guild_renamed(1, "Eins neu".into());
     });
@@ -928,10 +928,12 @@ async fn sounds_need_a_known_server_and_a_valid_file() {
         *req.body_mut() = Body::from(body);
         req
     };
-    for server in ["5", "0", "abc", "../x"] {
+    for server in ["5", "0", "abc"] {
         let (status, _) = call(&app, Method::GET, &path(server), None).await;
         assert_eq!(status, StatusCode::NOT_FOUND, "{server}");
     }
+    let (status, _) = call(&app, Method::GET, &path("../x"), None).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
     call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
     wait_for(&app, "online").await;
     let s = fake.session.lock().unwrap().clone().unwrap();
@@ -1026,7 +1028,7 @@ async fn settings_need_a_known_server_and_valid_data() {
 #[ignore = "braucht Internet"]
 async fn discord_rejects_bogus_token() {
     let app = signed_in(Manager::new(Arc::new(
-        bot_manager::discord::DiscordConnector,
+        bot_manager::discord::DiscordConnector::default(),
     )))
     .await;
     let id = create(&app, "echt", 1).await;
@@ -1172,7 +1174,8 @@ async fn profile_changes_are_refused_before_discord_is_asked() {
 async fn without_login_only_the_sign_in_page_is_reachable() {
     let app = router(Manager::new(Arc::new(Fake::default())), None);
     let (status, v) = call(&app, Method::GET, "/api/session", None).await;
-    let expected = json!({"signed_in": false, "accounts": false, "local": true});
+    let expected = json!({"signed_in": false, "accounts": false, "local": true,
+        "passkeys": false, "mail": false});
     assert_eq!((status, v), (StatusCode::OK, expected));
     for path in ["/", "/app.js", "/app.css", "/theme.js", "/favicon.ico"] {
         let (status, _) = call_raw(&app, path).await;
@@ -1195,7 +1198,23 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
         (Method::PUT, "/api/name".into()),
         (Method::GET, "/api/users".into()),
         (Method::POST, "/api/invites".into()),
+        (Method::GET, "/api/second".into()),
+        (Method::PUT, "/api/second".into()),
+        (Method::POST, "/api/second/off".into()),
+        (Method::PUT, "/api/limits".into()),
         (Method::GET, "/api/history".into()),
+        (Method::GET, "/api/groups".into()),
+        (Method::POST, "/api/groups".into()),
+        (Method::PUT, "/api/mailer".into()),
+        (Method::GET, "/api/watchers".into()),
+        (Method::GET, "/api/monitoring/checkmk".into()),
+        (Method::GET, "/api/passkeys".into()),
+        (Method::POST, "/api/passkeys".into()),
+        (Method::GET, "/api/passkeys/new".into()),
+        (Method::GET, "/api/seats".into()),
+        (Method::PUT, "/api/contact".into()),
+        (Method::POST, "/api/confirm".into()),
+        (Method::POST, "/api/confirm/passkey".into()),
         (Method::PUT, "/api/bots/a/rights".into()),
         (Method::GET, "/api/gibt-es-nicht".into()),
         (Method::GET, "/api/session/".into()),
@@ -1263,7 +1282,7 @@ async fn password_is_set_once_and_devices_can_be_signed_out() {
     let password = login();
     let res = app.clone().oneshot(post("/api/setup", password.clone()));
     let (first, rules) = cookie(res.await.unwrap());
-    assert_eq!(rules, "Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict");
+    assert_eq!(rules, "Path=/; Max-Age=604800; HttpOnly; SameSite=Strict");
     let again = json!({"name": "Chef", "password": "ein ganz anderes"});
     assert_eq!(
         send(&app, post("/api/setup", again.clone())).await.0,
@@ -1347,7 +1366,7 @@ async fn own_domain_works_only_with_https_and_after_the_setup() {
     assert!(own.starts_with("__Host-bmi_session="), "{own}");
     assert_eq!(
         rules,
-        "Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict; Secure"
+        "Path=/; Max-Age=604800; HttpOnly; SameSite=Strict; Secure"
     );
     for (cookie, expected) in [
         (own, StatusCode::NO_CONTENT),
@@ -1397,6 +1416,8 @@ async fn guessing_from_outside_does_not_lock_out_the_owner() {
     let password = login();
     let setup = request(Method::POST, "/api/setup", Some(password.clone()));
     assert_eq!(send(&app, setup).await.0, StatusCode::NO_CONTENT);
+    let known = || outside("/api/login", "198.51.100.9", login());
+    assert_eq!(send(&app, known()).await.0, StatusCode::NO_CONTENT);
     for n in 0..5 {
         // Die vorderen Adressen kann der Angreifer frei erfinden.
         let address = format!("10.0.0.{n}, 203.0.113.7");
@@ -1411,8 +1432,10 @@ async fn guessing_from_outside_does_not_lock_out_the_owner() {
     let (status, text) = send(&app, right).await;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
     assert!(text.contains("15 Min"), "{text}");
-    let other = outside("/api/login", "198.51.100.9", password.clone());
-    assert_eq!(send(&app, other).await.0, StatusCode::NO_CONTENT);
+    // Eine neue Adresse wartet jetzt auch, die bekannte und das Gerät selbst nicht.
+    let other = outside("/api/login", "198.51.100.10", password.clone());
+    assert_eq!(send(&app, other).await.0, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(send(&app, known()).await.0, StatusCode::NO_CONTENT);
     let local = request(Method::POST, "/api/login", Some(password));
     assert_eq!(send(&app, local).await.0, StatusCode::NO_CONTENT);
 }
@@ -1636,12 +1659,29 @@ async fn only_admins_manage_accounts() {
         (Method::PUT, anna_path.clone(), Some(rights.clone())),
         (Method::DELETE, anna_path.clone(), None),
         (Method::POST, format!("{anna_path}/password"), None),
+        (Method::DELETE, format!("{anna_path}/second"), None),
+        (
+            Method::PUT,
+            "/api/limits".into(),
+            Some(json!({"second": true, "idle": 12, "inactive": 90, "leaked": true})),
+        ),
+        (Method::GET, "/api/groups".into(), None),
+        (Method::POST, "/api/groups".into(), Some(json!({}))),
+        (Method::PUT, "/api/groups/x".into(), Some(json!({}))),
+        (Method::DELETE, "/api/groups/x".into(), None),
+        (Method::GET, "/api/mailer".into(), None),
+        (Method::PUT, "/api/mailer".into(), Some(json!({}))),
+        (Method::DELETE, "/api/mailer".into(), None),
+        (Method::GET, "/api/watchers".into(), None),
+        (Method::POST, "/api/watchers".into(), Some(json!({}))),
+        (Method::DELETE, "/api/watchers/x".into(), None),
     ] {
         let (status, _) = ask(&t.app, &t.anna, method.clone(), &uri, body).await;
         assert_eq!(status, StatusCode::FORBIDDEN, "{method} {uri}");
     }
     let (status, v) = ask(&t.app, &t.anna, Method::GET, "/api/session", None).await;
-    let expected = json!({"signed_in": true, "name": "Anna", "admin": false, "bots": 0});
+    let expected = json!({"signed_in": true, "name": "Anna", "admin": false, "bots": 0, "must": false,
+            "users": false, "history": false, "passkeys": false});
     assert_eq!((status, v), (StatusCode::OK, expected));
 
     // Sich selbst sperrt niemand aus Versehen aus.
@@ -1687,6 +1727,405 @@ async fn only_admins_manage_accounts() {
     assert_eq!(last["who"], "Anna K.");
     assert_eq!(last["what"], "Konto Bert gelöscht");
     assert!(!v.to_string().contains(token), "{v}");
+}
+
+/// Rechnet wie die App auf dem Handy.
+fn app_code(setup: &Value, ahead: u64) -> String {
+    use hmac::{Hmac, Mac};
+    let secret = setup["secret"].as_str().unwrap().replace(' ', "");
+    let mut bits = String::new();
+    for letter in secret.bytes() {
+        let value = if letter < b'A' {
+            letter - b'2' + 26
+        } else {
+            letter - b'A'
+        };
+        bits += &format!("{value:05b}");
+    }
+    let bytes = (0..20).map(|i| u8::from_str_radix(&bits[i * 8..i * 8 + 8], 2).unwrap());
+    let now = std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() / 30 + ahead;
+    let mut mac = Hmac::<sha1::Sha1>::new_from_slice(&bytes.collect::<Vec<_>>()).unwrap();
+    mac.update(&now.to_be_bytes());
+    let hash = mac.finalize().into_bytes();
+    let start = (hash[19] & 15) as usize;
+    let part: [u8; 4] = hash[start..start + 4].try_into().unwrap();
+    format!("{:06}", (u32::from_be_bytes(part) << 1 >> 1) % 1_000_000)
+}
+
+#[tokio::test]
+async fn second_factor_protects_the_sign_in() {
+    let t = team(1).await;
+    let (get, post, put) = (Method::GET, Method::POST, Method::PUT);
+    let enter = |body: Value| send(&t.app, request(Method::POST, "/api/login", Some(body)));
+    let with = |code: &str| json!({"name": "anna", "password": PASSWORD, "code": code});
+
+    let wrong = Some(json!({"password": "falsch geraten"}));
+    let (status, _) = ask(&t.app, &t.anna, post.clone(), "/api/second", wrong).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let own = Some(json!({"password": PASSWORD}));
+    let (status, setup) = ask(&t.app, &t.anna, post.clone(), "/api/second", own.clone()).await;
+    assert_eq!(status, StatusCode::OK);
+    let uri = setup["uri"].as_str().unwrap();
+    assert!(uri.starts_with("otpauth://totp/Discord%20BMI:Anna?secret="));
+    assert!(setup["qr"].as_str().unwrap().starts_with("M0 0h7v1h-7z"));
+    // Noch nicht bestätigt: Das Passwort allein reicht weiter.
+    assert_eq!(enter(login()).await.0, StatusCode::NO_CONTENT);
+    let plain = json!({"name": "anna", "password": PASSWORD});
+    assert_eq!(enter(plain.clone()).await.0, StatusCode::NO_CONTENT);
+
+    let bad = Some(json!({"code": "12345"}));
+    let (status, _) = ask(&t.app, &t.anna, put.clone(), "/api/second", bad).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let mut req = request(
+        put.clone(),
+        "/api/second",
+        Some(json!({"code": app_code(&setup, 0)})),
+    );
+    req.headers_mut()
+        .insert(header::COOKIE, t.anna.parse().unwrap());
+    let res = t.app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let anna = res.headers()[header::SET_COOKIE].to_str().unwrap();
+    let anna = anna.split(';').next().unwrap().to_owned();
+    let body = to_bytes(res.into_body(), 1 << 20).await.unwrap();
+    let spares: Value = serde_json::from_slice(&body).unwrap();
+    let spares = spares["spares"].as_array().unwrap().clone();
+    assert_eq!(spares.len(), 10);
+    let bots = |who: String| {
+        let app = t.app.clone();
+        async move { ask(&app, &who, Method::GET, "/api/bots", None).await.0 }
+    };
+    assert_eq!(bots(t.anna.clone()).await, StatusCode::UNAUTHORIZED);
+    assert_eq!(bots(anna.clone()).await, StatusCode::OK);
+
+    // Ohne Code gibt es keine Sitzung, ein Code gilt nur einmal.
+    let res = t
+        .app
+        .clone()
+        .oneshot(request(post.clone(), "/api/login", Some(plain)));
+    let res = res.await.unwrap();
+    assert_eq!(res.status(), StatusCode::ACCEPTED);
+    assert!(!res.headers().contains_key(header::SET_COOKIE));
+    assert_eq!(
+        enter(with(&app_code(&setup, 0))).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        enter(with(&app_code(&setup, 1))).await.0,
+        StatusCode::NO_CONTENT
+    );
+    let spare = spares[0].as_str().unwrap();
+    assert_eq!(
+        enter(with(&spare.to_uppercase())).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(enter(with(spare)).await.0, StatusCode::BAD_REQUEST);
+    let (_, v) = ask(&t.app, &anna, get.clone(), "/api/second", None).await;
+    assert_eq!(v, json!({"active": true, "spares": 9, "required": false}));
+
+    // Verlangt es ein Admin, kommt niemand ohne weiter.
+    let all = |on: bool| Some(json!({"second": on, "idle": 12, "inactive": 90, "leaked": false}));
+    let policy = |on| ask(&t.app, &t.admin, Method::PUT, "/api/limits", all(on));
+    assert_eq!(policy(true).await.0, StatusCode::BAD_REQUEST);
+    let (_, own_setup) = ask(&t.app, &t.admin, post.clone(), "/api/second", own.clone()).await;
+    let code = Some(json!({"code": app_code(&own_setup, 0)}));
+    let (_, new) = from(&t.app, &t.admin, put.clone(), "/api/second", code).await;
+    let admin = new.unwrap();
+    let (status, _) = ask(&t.app, &admin, put.clone(), "/api/limits", all(true)).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert_eq!(bots(t.bert.clone()).await, StatusCode::FORBIDDEN);
+    let (_, v) = ask(&t.app, &t.bert, get.clone(), "/api/session", None).await;
+    assert_eq!(v["must"], true);
+    assert_eq!(
+        ask(&t.app, &t.bert, post.clone(), "/api/second", own)
+            .await
+            .0,
+        StatusCode::OK
+    );
+    assert_eq!(bots(anna.clone()).await, StatusCode::OK);
+    let off = Some(json!({"password": PASSWORD, "code": spares[1]}));
+    let (status, _) = ask(&t.app, &anna, post.clone(), "/api/second/off", off.clone()).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _) = ask(&t.app, &admin, put, "/api/limits", all(false)).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+
+    // Ein Link für ein neues Passwort umgeht den Code nicht.
+    let (_, v) = ask(&t.app, &admin, get.clone(), "/api/users", None).await;
+    let users = v["users"].as_array().unwrap();
+    let user = users.iter().find(|u| u["name"] == "Anna").unwrap();
+    assert_eq!(user["second"], true);
+    let path = format!("/api/users/{}", user["id"].as_str().unwrap());
+    let (_, v) = ask(
+        &t.app,
+        &admin,
+        post.clone(),
+        &format!("{path}/password"),
+        None,
+    )
+    .await;
+    let token = v["link"].as_str().unwrap().split_once("#reset=").unwrap().1;
+    let body = json!({"token": token, "password": PASSWORD});
+    let (status, new) = from(&t.app, "", post.clone(), "/api/join", Some(body)).await;
+    assert_eq!((status, new), (StatusCode::NO_CONTENT, None));
+
+    let path = format!("{path}/second");
+    let remove = || ask(&t.app, &admin, Method::DELETE, &path, None);
+    assert_eq!(remove().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(remove().await.0, StatusCode::NOT_FOUND);
+    let plain = json!({"name": "anna", "password": PASSWORD});
+    assert_eq!(enter(plain).await.0, StatusCode::NO_CONTENT);
+    let (_, v) = ask(&t.app, &admin, get, "/api/history", None).await;
+    for secret in [&setup["secret"], &spares[0], &spares[5]] {
+        assert!(!v.to_string().contains(secret.as_str().unwrap()));
+    }
+}
+
+/// Eine Gruppe über die Schnittstelle anlegen und ihre ID suchen.
+async fn group(t: &Team, body: Value) -> String {
+    let name = body["name"].clone();
+    let made = ask(&t.app, &t.admin, Method::POST, "/api/groups", Some(body));
+    assert_eq!(made.await.0, StatusCode::CREATED);
+    let (_, all) = ask(&t.app, &t.admin, Method::GET, "/api/groups", None).await;
+    let mut all = all.as_array().unwrap().iter();
+    let found = all.find(|group| group["name"] == name).unwrap();
+    found["id"].as_str().unwrap().to_owned()
+}
+
+#[tokio::test]
+async fn groups_open_exactly_what_they_say() {
+    let t = team(0).await;
+    let new = Some(json!({"name": "Luna"}));
+    let (_, v) = ask(&t.app, &t.admin, Method::POST, "/api/bots", new).await;
+    let bot = v["id"].as_str().unwrap().to_owned();
+    let plain = |name: &str, users: bool, rights: Value| {
+        json!({"name": name, "note": "", "bots": 0, "users": users, "history": users,
+            "rights": rights})
+    };
+    for rights in [json!({"gibt-es-nicht": "view"}), json!({"*": "owner"})] {
+        let body = Some(plain("Falsch", false, rights));
+        let (status, _) = ask(&t.app, &t.admin, Method::POST, "/api/groups", body).await;
+        assert!(status.is_client_error());
+    }
+    let team = group(&t, plain("Team", false, json!({"*": "view"}))).await;
+    let lead = group(&t, plain("Leitung", true, json!({}))).await;
+
+    let (_, v) = ask(&t.app, &t.admin, Method::GET, "/api/users", None).await;
+    let id = |name: &str| {
+        let all = v["users"].as_array().unwrap();
+        let user = all.iter().find(|u| u["name"] == name).unwrap();
+        format!("/api/users/{}", user["id"].as_str().unwrap())
+    };
+    let put = |who, path: String, body: Value| {
+        let app = t.app.clone();
+        async move { ask(&app, who, Method::PUT, &path, Some(body)).await.0 }
+    };
+    let set = |groups: Value| json!({"admin": false, "bots": 0, "groups": groups});
+    assert_eq!(
+        put(&t.admin, id("Anna"), set(json!([team, lead]))).await,
+        StatusCode::NO_CONTENT
+    );
+    let start = format!("/api/bots/{bot}/start");
+    let (_, v) = ask(&t.app, &t.anna, Method::GET, "/api/bots", None).await;
+    assert_eq!(v[0]["level"], "view");
+    let (status, _) = ask(&t.app, &t.anna, Method::POST, &start, None).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+
+    // Anna verwaltet Benutzer, aber nur im Rahmen dessen, was sie selbst darf.
+    let (status, v) = ask(&t.app, &t.anna, Method::GET, "/api/users", None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(v["users"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|u| u["mail"].is_null()));
+    let bert = id("Bert");
+    assert_eq!(
+        put(&t.anna, bert.clone(), set(json!([team]))).await,
+        StatusCode::NO_CONTENT
+    );
+    for (path, body) in [
+        (bert.clone(), set(json!([team, lead]))),
+        (
+            bert.clone(),
+            json!({"admin": true, "bots": 0, "groups": [team]}),
+        ),
+        (
+            bert.clone(),
+            json!({"admin": false, "bots": 5, "groups": [team]}),
+        ),
+        (id("Chef"), set(json!([]))),
+        (id("Anna"), set(json!([team, lead]))),
+    ] {
+        assert_eq!(put(&t.anna, path, body).await, StatusCode::FORBIDDEN);
+    }
+    for (method, path) in [
+        (Method::DELETE, bert.clone()),
+        (Method::POST, format!("{bert}/password")),
+        (Method::DELETE, format!("{bert}/second")),
+        (Method::DELETE, format!("/api/groups/{team}")),
+        (Method::GET, "/api/mailer".into()),
+        (Method::GET, "/api/watchers".into()),
+        (Method::PUT, "/api/limits".into()),
+    ] {
+        let (status, _) = ask(&t.app, &t.anna, method, &path, None).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{path}");
+    }
+    let (status, _) = ask(&t.app, &t.anna, Method::GET, "/api/history", None).await;
+    assert_eq!(status, StatusCode::OK);
+
+    // Eine Sperre gilt sofort.
+    let blocked = json!({"admin": false, "bots": 0, "groups": [team], "disabled": true});
+    assert_eq!(put(&t.anna, bert, blocked).await, StatusCode::NO_CONTENT);
+    let (status, _) = ask(&t.app, &t.bert, Method::GET, "/api/bots", None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let enter = json!({"name": "Bert", "password": PASSWORD});
+    let (status, text) = send(&t.app, request(Method::POST, "/api/login", Some(enter))).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert!(text.contains("gesperrt"), "{text}");
+}
+
+#[tokio::test]
+async fn admins_need_two_factors_on_the_internet() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let app = router(manager, Some("https://bots.example.org"));
+    let setup = request(Method::POST, "/api/setup", Some(login()));
+    let admin = cookie(app.clone().oneshot(setup).await.unwrap()).0;
+    let (_, v) = ask(&app, &admin, Method::GET, "/api/session", None).await;
+    assert_eq!(v["must"], true);
+    for path in ["/api/bots", "/api/users", "/api/mailer", "/api/history"] {
+        let (status, _) = ask(&app, &admin, Method::GET, path, None).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{path}");
+    }
+    let own = Some(json!({"password": PASSWORD}));
+    let (_, setup) = ask(&app, &admin, Method::POST, "/api/second", own).await;
+    let code = Some(json!({"code": app_code(&setup, 0)}));
+    let (_, admin) = from(&app, &admin, Method::PUT, "/api/second", code).await;
+    let (status, _) = ask(&app, &admin.unwrap(), Method::GET, "/api/bots", None).await;
+    assert_eq!(status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn pages_are_locked_down_and_floods_are_stopped() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let app = router(manager, Some("https://bots.example.org"));
+    let res = app.clone().oneshot(request(Method::GET, "/", None));
+    let res = res.await.unwrap();
+    let h = |name: &str| res.headers()[name].to_str().unwrap().to_owned();
+    assert!(!h("content-security-policy").contains("unsafe"));
+    assert_eq!(h("cross-origin-opener-policy"), "same-origin");
+    assert_eq!(h("x-content-type-options"), "nosniff");
+    assert_eq!(h("cache-control"), "no-store");
+    assert!(h("permissions-policy").contains("camera=()"));
+
+    // Passkeys gelten für einen Namen, nie für eine Zahl.
+    let start = |host: &'static str| {
+        let mut req = request(Method::POST, "/api/passkey/start", None);
+        req.headers_mut()
+            .insert(header::HOST, host.parse().unwrap());
+        send(&app, req)
+    };
+    assert_eq!(start("127.0.0.1:9090").await.0, StatusCode::BAD_REQUEST);
+    let (status, text) = start("localhost:9090").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(text.contains("\"rpId\":\"localhost\""), "{text}");
+    let ip = "203.0.113.7";
+    let (_, text) = send(&app, outside("/api/passkey/start", ip, json!({}))).await;
+    assert!(text.contains("\"rpId\":\"bots.example.org\""), "{text}");
+
+    // Wer sein Passwort vergessen hat, bekommt immer dieselbe Antwort.
+    for name in ["Chef", "niemand"] {
+        let ask = outside("/api/forgot", ip, json!({"name": name}));
+        assert_eq!(send(&app, ask).await, (StatusCode::ACCEPTED, String::new()));
+    }
+
+    let bad = json!({"token": "x", "name": "Anna", "password": PASSWORD});
+    let mut stopped = 0;
+    for _ in 0..40 {
+        let (status, _) = send(&app, outside("/api/join", ip, bad.clone())).await;
+        stopped += u32::from(status == StatusCode::TOO_MANY_REQUESTS);
+    }
+    assert!((10..20).contains(&stopped), "{stopped}");
+    let other = outside("/api/join", "198.51.100.9", bad);
+    assert_eq!(send(&app, other).await.0, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn monitoring_reads_with_its_own_key_only() {
+    let t = team(0).await;
+    let new = Some(json!({"name": "Luna"}));
+    ask(&t.app, &t.admin, Method::POST, "/api/bots", new).await;
+    let body = Some(json!({"name": "Checkmk"}));
+    let (_, v) = ask(&t.app, &t.admin, Method::POST, "/api/watchers", body).await;
+    let key = v["token"].as_str().unwrap().to_owned();
+    let (_, all) = ask(&t.app, &t.admin, Method::GET, "/api/watchers", None).await;
+    assert!(!all.to_string().contains(&key));
+    let read = |path: &str, key: &str| {
+        let mut req = request(Method::GET, path, None);
+        let value = format!("Bearer {key}").parse().unwrap();
+        req.headers_mut().insert(header::AUTHORIZATION, value);
+        let app = t.app.clone();
+        async move { send(&app, req).await }
+    };
+    let path = "/api/monitoring/checkmk";
+    let (status, text) = read(path, &key).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        text.starts_with("<<<local:sep(0)>>>\n0 \"Discord BMI\" "),
+        "{text}"
+    );
+    assert!(
+        text.contains("0 \"Discord Bot Luna\" - Absichtlich gestoppt"),
+        "{text}"
+    );
+    let id = all[0]["id"].as_str().unwrap();
+    assert_eq!(read(path, id).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(read("/api/bots", &key).await.0, StatusCode::UNAUTHORIZED);
+    let gone = format!("/api/watchers/{id}");
+    ask(&t.app, &t.admin, Method::DELETE, &gone, None).await;
+    assert_eq!(read(path, &key).await.0, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn devices_are_listed_and_can_be_signed_out_one_by_one() {
+    let t = team(0).await;
+    let enter = json!({"name": "Anna", "password": PASSWORD});
+    let res = t
+        .app
+        .clone()
+        .oneshot(request(Method::POST, "/api/login", Some(enter)));
+    let phone = cookie(res.await.unwrap()).0;
+    let (_, v) = ask(&t.app, &phone, Method::GET, "/api/seats", None).await;
+    let all = v.as_array().unwrap();
+    assert_eq!((all.len(), &all[0]["own"]), (2, &json!(true)));
+    let old = format!("/api/seats/{}", all[1]["id"].as_str().unwrap());
+    let end = |who| ask(&t.app, who, Method::DELETE, &old, None);
+    assert_eq!(end(&t.bert).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(end(&phone).await.0, StatusCode::NO_CONTENT);
+    let (status, _) = ask(&t.app, &t.anna, Method::GET, "/api/bots", None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn codes_cannot_be_guessed_from_many_addresses() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let app = router(manager, Some("https://bots.example.org"));
+    let res = app
+        .clone()
+        .oneshot(request(Method::POST, "/api/setup", Some(login())));
+    let admin = cookie(res.await.unwrap()).0;
+    let own = Some(json!({"password": PASSWORD}));
+    let (_, setup) = ask(&app, &admin, Method::POST, "/api/second", own).await;
+    let code = Some(json!({"code": app_code(&setup, 0)}));
+    from(&app, &admin, Method::PUT, "/api/second", code).await;
+    let with = |code: &str| json!({"name": "Chef", "password": PASSWORD, "code": code});
+    for n in 0..5 {
+        let ip = format!("203.0.113.{n}");
+        let (status, _) = send(&app, outside("/api/login", &ip, with("abc"))).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+    let right = with(&app_code(&setup, 1));
+    let (status, _) = send(&app, outside("/api/login", "203.0.113.99", right)).await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
 }
 
 #[tokio::test]

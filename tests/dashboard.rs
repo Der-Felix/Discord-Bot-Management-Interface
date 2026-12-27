@@ -15,13 +15,14 @@ use tower::ServiceExt;
 #[tokio::test]
 async fn dashboard_is_self_contained() {
     let access = web::Access::new(Auth::in_memory(), None).unwrap();
-    let manager = Manager::new(Arc::new(DiscordConnector));
+    let manager = Manager::new(Arc::new(DiscordConnector::default()));
     let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
     let app = web::router(manager, access, monitor);
     for (path, mime, signature) in [
         ("/", "text/html", "<!doctype html>"),
         ("/app.css", "text/css", "@font-face"),
         ("/app.js", "text/javascript", "/api/bots"),
+        ("/account.js", "text/javascript", "/confirm/passkey"),
         ("/theme.js", "text/javascript", "bmi.theme"),
         ("/icon.svg", "image/svg+xml", "<svg"),
         ("/favicon.ico", "image/x-icon", "\0\0\x01\0"),

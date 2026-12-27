@@ -1,0 +1,65 @@
+# Sicherheit
+
+## Lücke melden
+
+Melde Sicherheitslücken nicht als öffentliches Issue, sondern über [Security → Report a vulnerability](https://github.com/Der-Felix/Discord-Bot-Management-Interface/security/advisories/new). Schreibe keine Tokens, Passwörter oder Datenbanken in die Meldung. Korrekturen gibt es für die neueste Version.
+
+## Direkt im Internet betreiben
+
+Das Dashboard ist dafür gebaut, über eine eigene Domain erreichbar zu sein. Diese Punkte gehören dazu:
+
+1. Lege das erste Konto über den SSH-Tunnel an, erst danach richtest du die Domain ein.
+2. Nimm `install.sh --domain …` oder das Compose-Profil `https`. Beide stellen Caddy mit der Verschlüsselung aus der TR-02102-2 davor. Port 9090 und 9091 bleiben in der Firewall geschlossen.
+3. Richte für dich einen Passkey oder die Authenticator-App ein. Über die Domain kommen Konten mit besonderen Rechten ohne zweiten Faktor nicht weiter.
+4. Hinterlege einen Mailserver und deine Adresse, damit du von neuen Geräten und Rateversuchen erfährst.
+5. Halte Server und Programm aktuell und kopiere `backups` samt Schlüsseldatei regelmäßig auf ein anderes Gerät.
+
+Kein Programm ist unangreifbar. Wer Root-Rechte auf dem Server oder den Rechner eines Admins übernimmt, kommt an die Bots.
+
+## Abgleich mit dem BSI
+
+Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices (IT-Grundschutz-Kompendium) und ORP.4 Identitäts- und Berechtigungsmanagement sowie die Technischen Richtlinien TR-02102-1 und TR-02102-2. Der Abgleich ist eine Selbsteinschätzung. Ein Zertifikat vergibt nur eine zugelassene Stelle, und es gilt immer für einen ganzen Betrieb, nie für ein Programm allein.
+
+| Anforderung | Umsetzung |
+|---|---|
+| APP.3.1.A1 Authentisierung | Alles außer der Anmeldeseite braucht eine Sitzung. Rechte prüft eine zentrale Stelle bei jeder Anfrage neu, unbekannte Wege sind nur für Admins offen. Heikle Änderungen verlangen eine Bestätigung, die höchstens zehn Minuten alt ist. |
+| APP.3.1.A4 Einbinden von Dateien | Sounds bis 25 MiB, Bilder bis 8 MiB, mit geprüften Namen und Formaten. FFmpeg nimmt nur übliche Audio- und Videoformate und öffnet keine Internetadressen. Es laufen höchstens zwei Umwandlungen zugleich. |
+| APP.3.1.A7 Automatisierte Nutzung | 600 Anfragen je Minute und Adresse, 30 zum Anmelden. Fünf Fehlversuche je Adresse, dann 15 Minuten Pause, dazu eine wachsende Pause je Name bis zu einer Stunde. Bei IPv6 zählt auch das ganze /48-Netz. Bekannte Geräte sperrt das nicht aus. |
+| APP.3.1.A8 Systemarchitektur | Dashboard und Statusseite lauschen nur auf `127.0.0.1`, davor steht Caddy. Der Dienst läuft ohne besondere Rechte, mit gesperrten Systemaufrufen und nur einem beschreibbaren Ordner. |
+| APP.3.1.A9 Beschaffung | Jeder Stand wird auf bekannte Schwachstellen in Paketen geprüft (`deny.toml`). Aktionen im Build sind auf feste Stände gesetzt, zu jedem Release gibt es Prüfsummen und einen Herkunftsnachweis. |
+| APP.3.1.A11 Hintergrundsysteme | Zum Mailserver nur mit TLS und geprüftem Zertifikat. Musik, Abos und Webhooks erreichen keine internen Adressen. |
+| APP.3.1.A12 Sichere Konfiguration | Fehlermeldungen nennen keine Interna, Schreibzugriffe von fremden Seiten lehnt der Server ab, mehrdeutige Adressen ebenso. |
+| APP.3.1.A14 Vertrauliche Daten | Passwörter mit Argon2id (64 MiB, 3 Durchgänge), Sitzungen und Links nur als SHA-256 von 256 Zufallsbits. Tokens, Schlüssel der Authenticator-App und Mailpasswort sind verschlüsselt gespeichert. |
+| APP.3.1.A21 HTTP-Konfiguration | Content-Security-Policy ohne fremde Skripte, HSTS, `nosniff`, kein Einbetten, kein Referrer, Cookies mit `__Host-`, `HttpOnly`, `Secure` und `SameSite=Strict`. |
+| APP.3.1.A22 Penetrationstest | Automatische Tests stellen die bekannten Angriffe nach. Einen Test durch Menschen von außen gab es noch nicht. |
+| ORP.4.A1 bis A3 Konten und Rechte | Gruppen mit Rechten je Bot, befristete Konten und Einladungen, Sperren statt Löschen, Verlauf der Änderungen. Unbenutzte Konten werden nach 90 Tagen gesperrt, außer Admins. |
+| ORP.4.A4 Funktionstrennung | Benutzer verwalten, Verlauf lesen und Bots verwalten sind getrennte Rechte. Wer Benutzer verwaltet, vergibt nie mehr, als er selbst hat. |
+| ORP.4.A8 und A22 Passwörter | Mindestens zwölf Zeichen, keine leicht zu erratenden, Abgleich mit bekannten Datenlecks. Ein regelmäßiger Wechsel wird nicht verlangt. |
+| ORP.4.A10 und A21 Zweiter Faktor | Passkeys oder Authenticator-App. Über die Domain Pflicht für Admins, Benutzerverwalter und alle, die den Verlauf sehen, auf Wunsch für alle. |
+| ORP.4.A11 Zurücksetzen | Link per Mail (30 Minuten) oder vom Admin (24 Stunden), einmal gültig. Der zweite Faktor bleibt nötig. |
+| ORP.4.A23 Passwortverarbeitung | Übertragung nur mit HTTPS oder auf dem Gerät selbst. Passwörter stehen in keinem Protokoll. |
+| TR-02102-2 TLS | TLS 1.3, dazu TLS 1.2 nur mit ECDHE und AES-GCM. Die Kurven sind `secp256r1` und `secp384r1`. |
+
+### Was nicht oder nur teilweise erfüllt ist
+
+- **Web Application Firewall (APP.3.1.A20) und Vier-Augen-Prinzip (ORP.4.A24):** Beides gilt für erhöhten Schutzbedarf und ist nicht eingebaut.
+- **RSA-2048 bei Passkeys:** Windows Hello erzeugt auf manchen Geräten nur RSA-Schlüssel mit 2048 Bit. Die TR-02102-1 empfiehlt 3000. Das Dashboard nimmt sie an, sonst ginge dort kein Passkey. Wo möglich, bietet es zuerst elliptische Kurven an.
+- **SHA-1 bei der Authenticator-App:** Das Verfahren (RFC 6238) verwendet HMAC-SHA-1, weil viele Apps nichts anderes können. Passkeys sind die bessere Wahl.
+- **Verbindungen des Programms nach außen:** Zu Discord, Mailserver und Musikquellen handelt die Bibliothek rustls die Verschlüsselung aus. Sie bietet auch X25519 und ChaCha20 an, die in der TR-02102-2 nicht stehen.
+- **Zeitstempel und Verlauf:** Der Verlauf liegt in derselben Datenbank. Wer die Datei ändern darf, kann ihn ändern.
+- **Regeln für deinen Betrieb:** Zuständigkeiten, Notfallplan, Updates des Servers und Schulung kann ein Programm nicht erfüllen.
+
+## Was das Programm nach außen sendet
+
+| Wohin | Was | Abschalten |
+|---|---|---|
+| `api.pwnedpasswords.com` | die ersten fünf Zeichen der SHA-1-Prüfsumme eines neuen Passworts, nie das Passwort selbst | Verwaltung → Sicherheit |
+| dein Mailserver | Einladungen, Links, Warnungen | Verwaltung → E-Mail |
+| Discord, Musikquellen, Übersetzung, KI-Chat | siehe [README](README.md#dienste-im-internet) | Modul ausschalten |
+
+## Download prüfen
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify discord-bmi-linux-x86_64.tar.gz --repo Der-Felix/Discord-Bot-Management-Interface
+```

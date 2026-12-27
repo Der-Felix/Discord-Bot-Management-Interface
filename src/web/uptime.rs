@@ -16,7 +16,7 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use super::{asset, parse, ApiError, ApiResult, Manager, STATUS_PORT};
+use super::{asset, parse, ApiError, ApiResult, Bots, STATUS_PORT};
 use crate::uptime::{Error, Monitor, NewIncident};
 
 const CSP: &str = "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; \
@@ -51,7 +51,7 @@ struct Hook {
     url: String,
 }
 
-pub fn routes() -> Router<Arc<Manager>> {
+pub fn routes() -> Router<Bots> {
     Router::new()
         .route("/api/bots/{id}/uptime", get(details))
         .route("/api/bots/{id}/uptime/public", put(show))

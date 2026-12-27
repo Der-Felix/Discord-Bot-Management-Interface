@@ -5,14 +5,14 @@
 //! allem, was mit den Mitgliedern waechst, ein einzelner Eintrag daraus.
 
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap, HashSet},
     fs::{self, OpenOptions},
     io,
     path::{Path, PathBuf},
     time::Duration,
 };
 
-use rusqlite::{params, Connection, ErrorCode, OpenFlags, Transaction};
+use rusqlite::{params, Connection, ErrorCode, OpenFlags, Transaction, TransactionBehavior};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
@@ -22,7 +22,7 @@ use crate::{
     uptime,
 };
 
-const VERSION: i64 = 4;
+const VERSION: i64 = 6;
 /// So viele taegliche Sicherungen bleiben erhalten.
 const BACKUPS: usize = 14;
 
@@ -186,7 +186,11 @@ pub type Loaded = Vec<(SavedBot, StoreData)>;
 pub struct Db {
     file: PathBuf,
     conn: Connection,
+    /// Die eigenen Bots, wie sie auf der Platte stehen. Andere Prozesse haben andere.
+    known: Known,
 }
+
+type Known = HashMap<String, SavedBot>;
 
 impl Db {
     /// Oeffnet die Datenbank oder legt sie an. Eine beschaedigte wird beiseitegelegt und
@@ -226,6 +230,7 @@ impl Db {
         match version {
             0 => create(&mut conn, file)?,
             // Neu in 2: die Anmeldung. Neu in 3: mehrere Konten. Neu in 4: Verfuegbarkeit.
+            // Neu in 5: der zweite Faktor. Neu in 6: Gruppen, Passkeys und Post.
             1..VERSION => {
                 let tx = conn.transaction()?;
                 match version {
@@ -233,7 +238,14 @@ impl Db {
                     2 => auth::migrate(&tx)?,
                     _ => {}
                 }
-                tx.execute_batch(uptime::SCHEMA)?;
+                if version < 4 {
+                    tx.execute_batch(uptime::SCHEMA)?;
+                }
+                if version < 5 {
+                    tx.execute_batch(auth::second::SCHEMA)?;
+                }
+                tx.execute_batch(auth::SCHEMA_6)?;
+                tx.execute_batch(uptime::SCHEMA_6)?;
                 tx.pragma_update(None, "user_version", VERSION)?;
                 tx.commit()?;
             }
@@ -244,28 +256,52 @@ impl Db {
                 ))
             }
         }
+        let bots = saved(&conn)?;
+        Self::with(file, conn, bots)
+    }
+
+    /// Fuer einen Prozess, der nur einen Teil der Bots betreibt. Angelegt, geprueft und
+    /// gesichert hat die Datenbank schon der Hauptprozess.
+    pub fn join(file: &Path, own: &[String]) -> Result<(Self, Loaded)> {
+        let conn = connect(file)?;
+        let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        if version != VERSION {
+            return Err(Error::Other("Sie gehört zu einer anderen Version.".into()));
+        }
+        let own: HashSet<_> = own.iter().collect();
+        let mut bots = saved(&conn)?;
+        bots.retain(|bot| own.contains(&bot.id));
+        Self::with(file, conn, bots)
+    }
+
+    fn with(file: &Path, conn: Connection, bots: Vec<SavedBot>) -> Result<(Self, Loaded)> {
         let db = Self {
             file: file.to_owned(),
+            known: bots.iter().map(|b| (b.id.clone(), b.clone())).collect(),
             conn,
         };
-        let loaded = db.load()?;
+        let loaded = bots.into_iter().map(|bot| {
+            let store = db.load(&bot.id)?;
+            Ok((bot, store))
+        });
+        let loaded = loaded.collect::<Result<_>>()?;
         Ok((db, loaded))
     }
 
-    fn load(&self) -> Result<Loaded> {
-        let mut parts: BTreeMap<String, Parts> = BTreeMap::new();
-        let mut query = self.conn.prepare(
-            "SELECT bot, module, guild, field, key, value FROM data
-             ORDER BY bot, module, guild, field, key",
+    fn load(&self, bot: &str) -> Result<StoreData> {
+        let mut parts = Parts::new();
+        let mut query = self.conn.prepare_cached(
+            "SELECT module, guild, field, key, value FROM data WHERE bot = ?1
+             ORDER BY module, guild, field, key",
         )?;
-        let mut rows = query.query([])?;
+        let mut rows = query.query([bot])?;
         while let Some(row) = rows.next()? {
-            let (bot, module): (String, String) = (row.get(0)?, row.get(1)?);
-            let (field, key): (String, String) = (row.get(3)?, row.get(4)?);
+            let module: String = row.get(0)?;
+            let (field, key): (String, String) = (row.get(2)?, row.get(3)?);
             let value =
-                serde_json::from_str(row.get_ref(5)?.as_str().map_err(rusqlite::Error::from)?)?;
-            let guild = row.get::<_, i64>(2)? as u64;
-            let part = parts.entry(bot).or_default().entry((module, guild));
+                serde_json::from_str(row.get_ref(4)?.as_str().map_err(rusqlite::Error::from)?)?;
+            let guild = row.get::<_, i64>(1)? as u64;
+            let part = parts.entry((module, guild));
             let part = part.or_insert_with(|| Value::Object(Map::new()));
             if field.is_empty() {
                 // Der Rest kommt vor den einzelnen Eintraegen, die Zeilen sind sortiert.
@@ -277,20 +313,31 @@ impl Db {
                 }
             }
         }
-        let bots = saved(&self.conn)?.into_iter().map(|bot| {
-            let parts = parts.remove(&bot.id).unwrap_or_default();
-            Ok((bot, StoreData::from_parts(parts)?))
-        });
-        bots.collect()
+        Ok(StoreData::from_parts(parts)?)
     }
 
     /// Bringt die Datenbank in einem Schritt auf den Stand der Bots. `false`: Es gab
     /// nichts zu tun.
     pub fn save(&mut self, bots: &[(SavedBot, Changes)]) -> Result<bool> {
-        let tx = self.conn.transaction()?;
-        let changed = write(&tx, bots)?;
+        let same = |(bot, changes): &(SavedBot, Changes)| {
+            !changes.all && changes.parts.is_empty() && self.known.get(&bot.id) == Some(bot)
+        };
+        // Der haeufigste Fall kommt ohne die Platte aus.
+        if bots.len() == self.known.len() && bots.iter().all(same) {
+            return Ok(false);
+        }
+        // Sofort sperren: Wer erst liest und dann schreibt, scheitert sonst daran, dass
+        // eine andere Verbindung dazwischen geschrieben hat.
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let changed = write(&tx, &self.known, bots)?;
         if changed {
             tx.commit()?;
+            self.known = bots
+                .iter()
+                .map(|(b, _)| (b.id.clone(), b.clone()))
+                .collect();
         }
         Ok(changed)
     }
@@ -338,6 +385,47 @@ impl Db {
         fs::rename(&temp, target)?;
         Ok(())
     }
+}
+
+/// Wann die letzte Sicherung entstand, in Sekunden seit 1970.
+pub fn last_backup(file: &Path) -> Option<u64> {
+    let newest = backups(file).pop()?;
+    let made = fs::metadata(newest).ok()?.modified().ok()?;
+    let made = made.duration_since(std::time::UNIX_EPOCH).ok()?;
+    Some(made.as_secs())
+}
+
+/// Sperrdatei neben der Datenbank. Jeder Prozess mit Bots haelt sie, bis er alles
+/// gespeichert hat. Das System gibt sie auch nach einem Absturz wieder frei.
+fn latch(file: &Path) -> io::Result<fs::File> {
+    let file = beside(file, ".lock");
+    private(&file)?;
+    fs::File::open(file)
+}
+
+pub fn hold(file: &Path) -> io::Result<fs::File> {
+    let latch = latch(file)?;
+    latch.lock_shared()?;
+    Ok(latch)
+}
+
+/// Wartet nach einem Absturz des Hauptprozesses, bis die uebrigen Prozesse ihre Bots
+/// getrennt und gespeichert haben. `false`: Sie sind immer noch da.
+pub async fn wait_until_free(file: &Path) -> io::Result<bool> {
+    if !beside(file, ".lock").exists() {
+        return Ok(true);
+    }
+    let latch = latch(file)?;
+    for _ in 0..240 {
+        match latch.try_lock() {
+            Ok(()) => return Ok(true),
+            Err(fs::TryLockError::WouldBlock) => {
+                tokio::time::sleep(Duration::from_millis(250)).await
+            }
+            Err(fs::TryLockError::Error(e)) => return Err(e),
+        }
+    }
+    Ok(false)
 }
 
 /// Verbindung mit den Regeln, die fuer jede gelten.
@@ -388,8 +476,11 @@ fn create(conn: &mut Connection, file: &Path) -> Result<()> {
     let tx = conn.transaction()?;
     tx.execute_batch(SCHEMA)?;
     tx.execute_batch(auth::SCHEMA)?;
+    tx.execute_batch(auth::second::SCHEMA)?;
     tx.execute_batch(uptime::SCHEMA)?;
-    write(&tx, &bots)?;
+    tx.execute_batch(auth::SCHEMA_6)?;
+    tx.execute_batch(uptime::SCHEMA_6)?;
+    write(&tx, &Known::new(), &bots)?;
     tx.pragma_update(None, "user_version", VERSION)?;
     tx.commit()?;
     if let (Some(json), false) = (old, bots.is_empty()) {
@@ -425,25 +516,24 @@ fn saved(conn: &Connection) -> Result<Vec<SavedBot>> {
     Ok(all)
 }
 
-fn write(tx: &Transaction, bots: &[(SavedBot, Changes)]) -> Result<bool> {
+/// Neue Bots kommen ans Ende, die Reihenfolge der anderen bleibt.
+fn write(tx: &Transaction, known: &Known, bots: &[(SavedBot, Changes)]) -> Result<bool> {
     let mut changed = false;
-    let old = saved(tx)?;
-    if !old.iter().eq(bots.iter().map(|(bot, _)| bot)) {
+    let all: HashSet<_> = bots.iter().map(|(bot, _)| &bot.id).collect();
+    for gone in known.keys().filter(|id| !all.contains(id)) {
         changed = true;
-        for gone in old
-            .iter()
-            .filter(|o| bots.iter().all(|(b, _)| b.id != o.id))
-        {
-            tx.execute("DELETE FROM bots WHERE id = ?1", [&gone.id])?;
-        }
-        for (position, (bot, _)) in bots.iter().enumerate() {
+        tx.execute("DELETE FROM bots WHERE id = ?1", [gone])?;
+    }
+    for (bot, _) in bots {
+        if known.get(&bot.id) != Some(bot) {
+            changed = true;
             tx.execute(
-                "INSERT INTO bots VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
-                 ON CONFLICT (id) DO UPDATE SET position = ?2, name = ?3, modules = ?4,
-                 rules = ?5, token = ?6, ai_key = ?7, presence = ?8, user_id = ?9, running = ?10",
+                "INSERT INTO bots VALUES (?1, (SELECT coalesce(max(position), -1) + 1 FROM bots),
+                 ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                 ON CONFLICT (id) DO UPDATE SET name = ?2, modules = ?3, rules = ?4, token = ?5,
+                 ai_key = ?6, presence = ?7, user_id = ?8, running = ?9",
                 params![
                     bot.id,
-                    position as i64,
                     bot.name,
                     serde_json::to_string(&bot.modules)?,
                     bot.rules,
@@ -826,33 +916,40 @@ mod tests {
             parts: vec![level(5, json!({"1": {"xp": 1}}))],
         };
         db.save(&[(bot("a"), changes)]).unwrap();
-        let measured = "DROP TABLE status; DROP TABLE uptime; DROP TABLE outages;
-                        DROP TABLE incidents;";
-        let none = &format!(
-            "{measured} DROP TABLE history; DROP TABLE rights; DROP TABLE invites;
-             DROP TABLE sessions; DROP TABLE accounts;"
-        );
-        db.conn.execute_batch(none).unwrap();
-        db.conn.pragma_update(None, "user_version", 1).unwrap();
-        drop(db);
+        // Stellt den Aufbau einer frueheren Fassung her, nur die Bots bleiben.
+        let back = |db: Db, version: i64, tables: &[&str]| {
+            let query = "SELECT name FROM sqlite_schema WHERE type = 'table'
+                         AND name NOT IN ('bots', 'data')";
+            let mut names = db.conn.prepare(query).unwrap();
+            let names = names.query_map([], |r| r.get(0)).unwrap();
+            let names: Vec<String> = names.collect::<rusqlite::Result<_>>().unwrap();
+            db.conn.execute_batch("PRAGMA foreign_keys = OFF").unwrap();
+            for name in names {
+                db.conn
+                    .execute_batch(&format!("DROP TABLE {name}"))
+                    .unwrap();
+            }
+            for table in tables {
+                db.conn.execute_batch(table).unwrap();
+            }
+            db.conn
+                .pragma_update(None, "user_version", version)
+                .unwrap();
+        };
         // Bis 0.3 gab es keine Anmeldung.
+        back(db, 1, &[]);
         let (db, loaded) = Db::open(&dir.db()).unwrap();
         assert_eq!(loaded[0].0.id, "a");
         assert_eq!(count(&db), 2);
         assert!(auth::reset(&dir.db(), None).is_err(), "noch kein Konto");
 
         // 0.4.0 hatte ein Passwort für alle.
-        db.conn.execute_batch(none).unwrap();
-        db.conn
-            .execute_batch(
-                "CREATE TABLE login (one INTEGER PRIMARY KEY CHECK (one = 1), hash TEXT NOT NULL) STRICT;
-                 CREATE TABLE sessions (id TEXT PRIMARY KEY, created INTEGER NOT NULL) STRICT;
-                 INSERT INTO login VALUES (1, '$argon2id$alt');
-                 INSERT INTO sessions VALUES ('x', 5);
-                 PRAGMA user_version = 2;",
-            )
-            .unwrap();
-        drop(db);
+        let login = "
+            CREATE TABLE login (one INTEGER PRIMARY KEY CHECK (one = 1), hash TEXT NOT NULL) STRICT;
+            CREATE TABLE sessions (id TEXT PRIMARY KEY, created INTEGER NOT NULL) STRICT;
+            INSERT INTO login VALUES (1, '$argon2id$alt');
+            INSERT INTO sessions VALUES ('x', 5);";
+        back(db, 2, &[login]);
         let (db, loaded) = Db::open(&dir.db()).unwrap();
         assert_eq!((loaded.len(), count(&db)), (1, 2));
         let account = |db: &Db| {
@@ -863,15 +960,28 @@ mod tests {
         let hash = Some("$argon2id$alt".to_owned());
         assert_eq!(account(&db), ("admin".to_owned(), true, hash.clone(), 0));
 
-        // 0.5.0 maß die Verfügbarkeit noch nicht.
-        db.conn.execute_batch(measured).unwrap();
-        db.conn.pragma_update(None, "user_version", 3).unwrap();
-        drop(db);
+        // 0.5.0 maß die Verfügbarkeit noch nicht, 0.6.0 kannte keinen zweiten Faktor und die
+        // Fassung danach keine Gruppen. Konten und Messwerte bleiben, Geräte melden sich neu an.
+        let own = "INSERT INTO accounts VALUES ('1', 'admin', 'admin', '$argon2id$alt', 1, 0, 5);
+                   INSERT INTO sessions VALUES ('x', '1', 5);
+                   INSERT INTO history VALUES (5, 'admin', '', 'x');";
+        let measured = "INSERT INTO uptime VALUES ('a', 1, 2, 3);
+                        INSERT INTO outages (bot, started) VALUES ('a', 5);";
+        let (login, second, uptime) = (auth::SCHEMA, auth::second::SCHEMA, uptime::SCHEMA);
+        back(db, 3, &[login, own]);
+        let (db, _) = Db::open(&dir.db()).unwrap();
+        assert_eq!(account(&db), ("admin".to_owned(), true, hash.clone(), 0));
+        back(db, 4, &[login, own, uptime, measured]);
+        let (db, _) = Db::open(&dir.db()).unwrap();
+        assert_eq!(account(&db), ("admin".to_owned(), true, hash.clone(), 0));
+        let on = "UPDATE policy SET second = 1";
+        back(db, 5, &[login, own, uptime, measured, second, on]);
         let (db, _) = Db::open(&dir.db()).unwrap();
         assert_eq!(account(&db), ("admin".to_owned(), true, hash, 0));
-        let query = "SELECT count(*) FROM incidents";
-        let none: i64 = db.conn.query_row(query, [], |r| r.get(0)).unwrap();
-        assert_eq!(none, 0);
+        let query = "SELECT up + (SELECT second FROM policy) + (SELECT mailed FROM outages)
+                     FROM uptime";
+        let sum: i64 = db.conn.query_row(query, [], |r| r.get(0)).unwrap();
+        assert_eq!(sum, 5, "ein alter Ausfall ergibt keinen Brief");
 
         assert!(auth::reset(&dir.db(), Some("anna")).is_err());
         let (name, token) = auth::reset(&dir.db(), None).unwrap();

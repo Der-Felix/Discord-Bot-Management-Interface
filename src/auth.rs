@@ -2,47 +2,74 @@
 //! Ausprobieren von Passwoertern. Wer was darf, steht in `accounts`.
 
 mod accounts;
+mod groups;
+mod mails;
+pub mod passkey;
+pub mod password;
+pub mod second;
+mod sessions;
+mod watchers;
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, VecDeque},
     net::IpAddr,
     path::Path,
-    sync::{Arc, Mutex},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex, OnceLock,
+    },
     time::{Duration, Instant},
 };
 
-use argon2::{
-    password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier},
-    Argon2,
-};
+use argon2::password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier};
 use rand::{rngs::OsRng, TryRngCore};
 use rusqlite::{Connection, OptionalExtension, Transaction};
 use sha2::{Digest, Sha256};
 use tokio::sync::Semaphore;
 
-pub use accounts::{Account, Entry, Invite, Level, MAX_OWN_BOTS};
+use accounts::name_of;
+pub use accounts::{Account, Entry, Invite, Level, NewInvite, NewRights, Rights, MAX_OWN_BOTS};
+pub use groups::{Group, NewGroup};
+pub use mails::{Contact, Mailer, NewMailer, Notice};
+use password::{argon, Lookup, COST, NOBODY};
+pub use password::{MAX_PASSWORD, MIN_PASSWORD};
+pub use sessions::{Limits, Seat, KNOWN};
+pub use watchers::Watcher;
 
-use crate::{discord::kit::now, manager::lock, state};
+use crate::{discord::kit::now, mail, manager::lock, state};
 
-pub const MIN_PASSWORD: usize = 10;
-pub const MAX_PASSWORD: usize = 200;
 const MIN_NAME: usize = 2;
 const MAX_NAME: usize = 32;
-/// Danach meldet sich ein Geraet neu an.
-pub const SESSION: Duration = Duration::from_secs(30 * 86_400);
+/// Danach meldet sich ein Geraet neu an, auch wenn es ständig benutzt wird.
+pub const SESSION: Duration = Duration::from_secs(7 * 86_400);
+/// So lange nach dem Anmelden gehen heikle Aktionen ohne erneute Bestaetigung.
+pub const PROVEN: u64 = 10 * 60;
 /// Je Konto.
 const MAX_SESSIONS: i64 = 50;
 
 /// So viele Fehlversuche hat eine Adresse, bevor sie warten muss.
 const TRIES: u32 = 5;
+/// Und von einem ganzen /48-Netz. Das bekommt bei IPv6 jeder geschenkt.
+const TRIES_WIDE: u32 = 50;
 const PAUSE: Duration = Duration::from_secs(15 * 60);
 const MAX_SOURCES: usize = 10_000;
-/// Jede Pruefung braucht Zeit und 19 MiB, deshalb laufen nur wenige gleichzeitig.
-const CHECKS: usize = 2;
+/// Mehr Fehlversuche zaehlt die Ueberwachung nicht.
+const MAX_FAILED: usize = 10_000;
+/// Ab hier wartet ein Name nach jedem Fehlversuch doppelt so lange, egal von wo er kommt.
+const FREE: u32 = 5;
+const FIRST_WAIT: u64 = 30;
+const LONGEST_WAIT: u64 = 3600;
+/// Versuche von dem Geraet, auf dem das Programm laeuft. Fuer sie gilt die Sperre eines
+/// Namens nicht, sonst koennte ein Fremder den Besitzer aussperren.
+pub const HERE: &str = "diesem Gerät";
+/// Jede Pruefung braucht Zeit und 64 MiB, deshalb laufen nur wenige gleichzeitig.
+fn checks() -> usize {
+    let cores = std::thread::available_parallelism().map_or(1, usize::from);
+    (cores / 2).clamp(2, 4)
+}
 const MAX_WAIT: Duration = Duration::from_secs(5);
-/// Passt zu keinem Passwort. Damit dauert ein unbekannter Name so lange wie ein bekannter.
-const NOBODY: &str = "$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA\
-                      $AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+/// Neu in Fassung 6. Gilt fuer neue Datenbanken genauso.
+pub const SCHEMA_6: &str = include_str!("auth/schema.sql");
 
 /// Ohne `hash` ist das alte Passwort geloescht und das neue noch nicht gesetzt.
 /// `rights.bot` verweist absichtlich nicht auf `bots`: Dort steht ein neuer Bot erst
@@ -88,7 +115,7 @@ pub fn migrate(tx: &Transaction) -> rusqlite::Result<()> {
     tx.execute_batch("DROP TABLE sessions")?;
     tx.execute_batch(SCHEMA)?;
     tx.execute(
-        "INSERT INTO accounts SELECT ?1, 'admin', 'admin', hash, 1, 0, ?2 FROM login",
+        "INSERT INTO accounts (id, name, key, hash, admin, bots, created) SELECT ?1, 'admin', 'admin', hash, 1, 0, ?2 FROM login",
         (new_id(), now() as i64),
     )?;
     tx.execute_batch("DROP TABLE login")
@@ -99,8 +126,15 @@ pub enum Denied {
     /// Zu kurz, zu lang, schon vergeben oder nicht erlaubt.
     Invalid(String),
     Wrong,
+    /// Das Passwort stimmt, es fehlt noch der Code aus der App.
+    Second,
+    Code,
     /// Das gesuchte Konto oder die Einladung gibt es nicht (mehr).
     Missing,
+    /// Gesperrt oder abgelaufen. Das erfaehrt nur, wer sich richtig ausgewiesen hat.
+    Blocked,
+    /// Dafuer reicht das Recht nicht.
+    Forbidden(&'static str),
     /// Sekunden bis zum naechsten Versuch.
     Wait(u64),
     Failed,
@@ -125,14 +159,40 @@ pub struct Who {
     pub id: String,
     pub name: String,
     pub admin: bool,
-    /// So viele eigene Bots darf es anlegen. Fuer Admins ohne Bedeutung.
+    /// So viele eigene Bots darf es anlegen, auch durch Gruppen. Fuer Admins ohne Bedeutung.
     pub bots: u32,
+    /// Darf Benutzer verwalten, die nicht mehr duerfen als es selbst.
+    pub users: bool,
+    /// Darf den Verlauf sehen.
+    pub history: bool,
+    /// Muss zuerst einen zweiten Faktor einrichten.
+    pub must: bool,
+    /// Pruefsumme der Sitzung.
+    pub session: String,
+    /// Wann sich das Geraet zuletzt ausgewiesen hat.
+    pub proven: i64,
+    /// Von wo die Anfrage kommt. Das weiss nur `web`.
+    pub source: String,
 }
 
 pub struct Auth {
     db: Arc<Mutex<Connection>>,
     tries: Mutex<HashMap<String, Tries>>,
+    /// Fehlversuche je Name, auch fuer Namen, die es nicht gibt.
+    names: Mutex<HashMap<String, Tries>>,
     checks: Semaphore,
+    /// Von aussen erreichbar: Dann brauchen Konten mit besonderen Rechten zwei Faktoren.
+    outside: AtomicBool,
+    lookup: Option<Lookup>,
+    passkeys: passkey::Challenges,
+    /// Verschickt Briefe, im Test der nachgemachte Weg.
+    send: mail::Send,
+    /// Wie viele Briefe in der letzten Stunde an eine Adresse gingen.
+    posted: Mutex<HashMap<String, Tries>>,
+    /// Zeitpunkte der letzten Fehlversuche, fuer die Ueberwachung.
+    failed: Mutex<VecDeque<Instant>>,
+    /// Adresse des Dashboards von aussen, fuer Links in Briefen.
+    home: OnceLock<String>,
 }
 
 struct Tries {
@@ -143,24 +203,55 @@ struct Tries {
 impl Auth {
     /// Nutzt eine eigene Verbindung, damit das Speichern der Bots niemanden aufhaelt.
     pub fn open(file: &Path) -> std::result::Result<Self, state::Error> {
-        Ok(Self::new(state::connect(file)?))
+        Ok(Self {
+            lookup: Some(password::known_leaks()),
+            ..Self::new(state::connect(file)?)
+        })
     }
 
     /// Nur fuer Tests: Konten und Sitzungen enden mit dem Programm.
     pub fn in_memory() -> Self {
         let db = Connection::open_in_memory().and_then(|db| {
             db.execute_batch("PRAGMA foreign_keys = ON")?;
-            db.execute_batch(SCHEMA).map(|()| db)
+            db.execute_batch(SCHEMA)?;
+            db.execute_batch(second::SCHEMA)?;
+            db.execute_batch(SCHEMA_6).map(|()| db)
         });
         Self::new(db.expect("SQLite im Arbeitsspeicher"))
+    }
+
+    /// Veraendert im Test, was sonst nur die Zeit veraendert.
+    #[cfg(test)]
+    pub(crate) fn execute(&self, query: &str) {
+        lock(&self.db).execute_batch(query).unwrap();
     }
 
     fn new(db: Connection) -> Self {
         Self {
             db: Arc::new(Mutex::new(db)),
             tries: Mutex::default(),
-            checks: Semaphore::new(CHECKS),
+            names: Mutex::default(),
+            checks: Semaphore::new(checks()),
+            outside: AtomicBool::new(false),
+            lookup: None,
+            passkeys: Default::default(),
+            send: mail::smtp(),
+            posted: Mutex::default(),
+            failed: Mutex::default(),
+            home: OnceLock::new(),
         }
+    }
+
+    /// Das Dashboard ist unter dieser Adresse aus dem Internet erreichbar.
+    pub fn open_to_outside(&self, home: &str) {
+        self.outside.store(true, Ordering::Relaxed);
+        let _ = self.home.set(home.to_owned());
+    }
+
+    /// Nur fuer Tests.
+    pub fn with_mail(mut self, send: mail::Send) -> Self {
+        self.send = send;
+        self
     }
 
     async fn db<T: Send + 'static>(
@@ -197,20 +288,9 @@ impl Auth {
         token: String,
         bot: Option<String>,
     ) -> Result<Option<(Who, Option<Level>)>> {
+        let outside = self.outside.load(Ordering::Relaxed);
         self.db(move |db| {
-            let mut query = db.prepare_cached(
-                "SELECT a.id, a.name, a.admin, a.bots FROM sessions s JOIN accounts a
-                 ON a.id = s.account WHERE s.id = ?1 AND s.created > ?2",
-            )?;
-            let who = query.query_row((id(&token), oldest()), |r| {
-                Ok(Who {
-                    id: r.get(0)?,
-                    name: r.get(1)?,
-                    admin: r.get(2)?,
-                    bots: r.get(3)?,
-                })
-            });
-            let Some(who) = who.optional()? else {
+            let Some(who) = sessions::find(db, id(&token), outside)? else {
                 return Ok(None);
             };
             let level = match bot {
@@ -226,7 +306,7 @@ impl Auth {
     /// Legt das erste Konto an, einen Admin, und meldet gleich an.
     pub async fn set_up(&self, name: String, password: String) -> Result<String> {
         let name = check_name(&name)?;
-        check_length(&password)?;
+        self.check_new(&password, &name).await?;
         let hash = self.hash(password).await?;
         self.change(move |tx| {
             if any_account(tx)? {
@@ -238,19 +318,72 @@ impl Auth {
         .await
     }
 
-    pub async fn sign_in(&self, source: &str, name: String, password: String) -> Result<String> {
+    #[cfg(test)]
+    pub async fn sign_in(
+        &self,
+        source: &str,
+        name: String,
+        password: String,
+        code: Option<String>,
+    ) -> Result<String> {
+        self.enter(source, None, name, password, code).await
+    }
+
+    /// `mark` erkennt einen Browser wieder, der sich hier schon einmal angemeldet hat.
+    /// `Denied::Second`: Das Konto verlangt zusaetzlich einen Code.
+    pub async fn enter(
+        &self,
+        source: &str,
+        mark: Option<&str>,
+        name: String,
+        password: String,
+        code: Option<String>,
+    ) -> Result<String> {
         let key = key(&name);
+        let wanted = (key.clone(), source.to_owned(), mark.map(id));
         let found = self
             .db(move |db| {
-                let mut query =
-                    db.prepare_cached("SELECT id, hash FROM accounts WHERE key = ?1")?;
-                let found = query.query_row([key], |r| Ok((r.get::<_, String>(0)?, r.get(1)?)));
+                let mut query = db.prepare_cached(
+                    "SELECT id, hash, EXISTS (SELECT 1 FROM devices
+                     WHERE account = accounts.id AND (source = ?2 OR id = ?3)) FROM accounts WHERE key = ?1",
+                )?;
+                let found = query.query_row(wanted, |r| {
+                    let hash: Option<String> = r.get(1)?;
+                    Ok((r.get::<_, String>(0)?, hash, r.get::<_, bool>(2)?))
+                });
                 Ok(found.optional()?)
             })
             .await?;
-        let (account, hash) = found.unwrap_or_default();
-        self.verify(source, hash, password).await?;
-        self.change(move |tx| add_session(tx, &account)).await
+        let (account, hash, known) = found.unwrap_or_default();
+        self.count(source, Instant::now())?;
+        // Wer sich von hier schon angemeldet hat, laesst sich nicht von Fremden aussperren.
+        if !known {
+            if let Err(wait) = self.count_name(source, &key, Instant::now()) {
+                // Ohne Pruefung war es kein Fehlversuch.
+                self.forgive(source);
+                return Err(wait);
+            }
+        }
+        let old = hash.as_ref().is_some_and(|hash| !hash.starts_with(COST));
+        let checked = self.verify(source, hash, password.clone()).await;
+        if checked == Err(Denied::Wrong) && self.is_last_free(&key) {
+            self.warn_about_guessing(account.clone()).await;
+        }
+        if matches!(checked, Err(Denied::Wait(_))) && !known {
+            // Der Server war ueberlastet und hat das Passwort gar nicht geprueft.
+            if let Some(tries) = lock(&self.names).get_mut(&key) {
+                tries.count = tries.count.saturating_sub(1);
+            }
+        }
+        checked?;
+        lock(&self.names).remove(&key);
+        if old {
+            self.strengthen(account.clone(), password).await?;
+        }
+        self.with_code(source, account, code, |tx, account| {
+            add_session(tx, account)
+        })
+        .await
     }
 
     /// Alle anderen Geraete dieses Kontos sind danach abgemeldet, dieses bekommt eine
@@ -262,19 +395,28 @@ impl Auth {
         old: String,
         new: String,
     ) -> Result<String> {
-        check_length(&new)?;
-        let id = account.clone();
-        let hash = self
-            .db(move |db| {
-                let query = "SELECT hash FROM accounts WHERE id = ?1";
-                Ok(db.query_row(query, [id], |r| r.get(0)).optional()?)
-            })
-            .await?;
-        self.verify(source, hash.flatten(), old).await?;
+        let whose = account.clone();
+        let name = self.db(move |db| name_of(db, &whose)).await?;
+        self.check_password(source, &account, old.clone()).await?;
+        if old == new {
+            return invalid("Das neue Passwort ist dasselbe wie das bisherige.");
+        }
+        self.check_new(&new, &name).await?;
         let new = self.hash(new).await?;
         self.change(move |tx| {
             set_password(tx, &account, Some(&new))?;
             add_session(tx, &account)
+        })
+        .await
+    }
+
+    /// Speichert ein Passwort neu, das noch mit schwaecheren Werten gesichert war.
+    async fn strengthen(&self, account: String, password: String) -> Result<()> {
+        let hash = self.hash(password).await?;
+        self.db(move |db| {
+            let query = "UPDATE accounts SET hash = ?2 WHERE id = ?1";
+            db.execute(query, [account, hash])?;
+            Ok(())
         })
         .await
     }
@@ -295,8 +437,20 @@ impl Auth {
         .await
     }
 
-    async fn verify(&self, source: &str, stored: Option<String>, password: String) -> Result<()> {
+    async fn check_password(&self, source: &str, account: &str, password: String) -> Result<()> {
+        let id = account.to_owned();
+        let hash = self
+            .db(move |db| {
+                let query = "SELECT hash FROM accounts WHERE id = ?1";
+                Ok(db.query_row(query, [id], |r| r.get(0)).optional()?)
+            })
+            .await?;
         self.count(source, Instant::now())?;
+        self.verify(source, hash.flatten(), password).await
+    }
+
+    /// Den Versuch muss der Aufrufer schon gezaehlt haben.
+    async fn verify(&self, source: &str, stored: Option<String>, password: String) -> Result<()> {
         // Ueberlange Eingaben kosten sonst Rechenzeit.
         let right = password.chars().count() <= MAX_PASSWORD
             && self
@@ -305,25 +459,41 @@ impl Auth {
                     let stored = stored.as_deref().unwrap_or(NOBODY);
                     let stored = PasswordHash::new(stored).map_err(|_| Denied::Failed)?;
                     let password = password.as_bytes();
-                    let same = Argon2::default().verify_password(password, &stored).is_ok();
+                    let same = argon().verify_password(password, &stored).is_ok();
                     Ok(same && known)
                 })
-                .await?;
+                .await
+                .inspect_err(|_| self.forgive(source))?;
         if !right {
             tracing::warn!("Anmeldung mit falschem Passwort von {source}");
+            {
+                let mut failed = lock(&self.failed);
+                failed.push_back(Instant::now());
+                if failed.len() > MAX_FAILED {
+                    failed.pop_front();
+                }
+            }
+            self.note_guessing(source).await;
             return Err(Denied::Wrong);
         }
-        // Nur dieser Versuch zaehlt nicht. Sonst koennte jemand mit eigenem Konto die
-        // Bremse immer wieder loesen und dazwischen andere Passwoerter raten.
-        if let Some(tries) = lock(&self.tries).get_mut(source) {
-            tries.count = tries.count.saturating_sub(1);
-        }
+        self.forgive(source);
         Ok(())
+    }
+
+    /// Nur dieser Versuch zaehlt nicht. Sonst koennte jemand mit eigenem Konto die
+    /// Bremse immer wieder loesen und dazwischen andere Passwoerter raten.
+    fn forgive(&self, source: &str) {
+        let mut all = lock(&self.tries);
+        for place in [Some(source.to_owned()), wider(source)].iter().flatten() {
+            if let Some(tries) = all.get_mut(place) {
+                tries.count = tries.count.saturating_sub(1);
+            }
+        }
     }
 
     async fn hash(&self, password: String) -> Result<String> {
         self.compute(move || {
-            let hash = Argon2::default().hash_password(password.as_bytes());
+            let hash = argon().hash_password(password.as_bytes());
             Ok(hash.map_err(|_| Denied::Failed)?.to_string())
         })
         .await
@@ -341,33 +511,91 @@ impl Auth {
         done.unwrap_or(Err(Denied::Failed))
     }
 
-    /// Zaehlt den Versuch schon vor der Pruefung, sonst kaemen gleichzeitige durch.
-    fn count(&self, source: &str, now: Instant) -> Result<()> {
-        let mut all = lock(&self.tries);
-        if all.len() >= MAX_SOURCES {
-            all.retain(|_, t| now.duration_since(t.last) < PAUSE);
-            if all.len() >= MAX_SOURCES && !all.contains_key(source) {
-                return Err(Denied::Wait(PAUSE.as_secs()));
-            }
+    /// Bremst das Raten bei einem Namen, auch wenn es von vielen Adressen kommt. Gezaehlt
+    /// wird jeder Name, sonst verriete die Bremse, welche es gibt.
+    fn count_name(&self, source: &str, key: &str, now: Instant) -> Result<()> {
+        if source == HERE {
+            return Ok(());
         }
-        let tries = all.entry(source.to_owned()).or_insert(Tries {
+        let mut all = lock(&self.names);
+        // Mehr Zeichen hat kein Name. Laengere duerfen den Speicher nicht fuellen.
+        let key: String = key.chars().take(MAX_NAME + 1).collect();
+        make_room(&mut all, &key);
+        let tries = all.entry(key).or_insert(Tries {
             count: 0,
             last: now,
         });
-        let passed = now.duration_since(tries.last);
-        if passed >= PAUSE {
+        let passed = now.duration_since(tries.last).as_secs();
+        if passed >= 24 * LONGEST_WAIT {
             tries.count = 0;
         }
-        if tries.count >= TRIES {
-            return Err(Denied::Wait((PAUSE - passed).as_secs().max(1)));
+        if let Some(more) = tries.count.checked_sub(FREE) {
+            let wait = (FIRST_WAIT << more.min(7)).min(LONGEST_WAIT);
+            if passed < wait {
+                return Err(Denied::Wait(wait - passed));
+            }
         }
         tries.count += 1;
         tries.last = now;
         Ok(())
     }
+
+    /// Ob ab dem naechsten Fehlversuch bei diesem Namen gewartet wird.
+    fn is_last_free(&self, key: &str) -> bool {
+        lock(&self.names).get(key).is_some_and(|t| t.count == FREE)
+    }
+
+    /// Zaehlt den Versuch schon vor der Pruefung, sonst kaemen gleichzeitige durch.
+    fn count(&self, source: &str, now: Instant) -> Result<()> {
+        let mut all = lock(&self.tries);
+        let wide = wider(source).map(|wide| (wide, TRIES_WIDE));
+        let places = [Some((source.to_owned(), TRIES)), wide];
+        for (place, most) in places.iter().flatten() {
+            let Some(tries) = all.get_mut(place) else {
+                continue;
+            };
+            let passed = now.duration_since(tries.last);
+            if passed >= PAUSE {
+                tries.count = 0;
+            }
+            if tries.count >= *most {
+                return Err(Denied::Wait((PAUSE - passed).as_secs().max(1)));
+            }
+        }
+        for (place, _) in places.into_iter().flatten() {
+            make_room(&mut all, &place);
+            let tries = all.entry(place).or_insert(Tries {
+                count: 0,
+                last: now,
+            });
+            tries.count += 1;
+            tries.last = now;
+        }
+        Ok(())
+    }
 }
 
-/// Loescht das Passwort eines Kontos, meldet es ueberall ab und liefert Name und
+/// Ist die Liste voll, faellt der Eintrag mit den wenigsten und aeltesten Versuchen heraus.
+/// Neue abzulehnen hiesse, dass ein Angreifer mit vielen Adressen alle anderen aussperrt.
+fn make_room(all: &mut HashMap<String, Tries>, new: &str) {
+    if all.len() < MAX_SOURCES || all.contains_key(new) {
+        return;
+    }
+    let others = all.iter().filter(|(place, _)| *place != HERE);
+    let least = others.min_by_key(|(_, t)| (t.count, t.last));
+    if let Some(place) = least.map(|(place, _)| place.clone()) {
+        all.remove(&place);
+    }
+}
+
+/// Das /48-Netz zu einem /64-Netz.
+pub fn wider(source: &str) -> Option<String> {
+    let parts = source.strip_suffix("::/64")?;
+    let (wide, _) = parts.rsplit_once(':')?;
+    Some(format!("{wide}::/48"))
+}
+
+/// Loescht Passwort und zweiten Faktor eines Kontos, meldet es ueberall ab und liefert Name und
 /// Schluessel fuer ein neues. Wer diese Datei schreiben darf, kaeme ohnehin an alles.
 pub fn reset(
     file: &Path,
@@ -396,6 +624,7 @@ pub fn reset(
         });
     };
     let token = accounts::renew(&tx, account)
+        .and_then(|token| second::forget(&tx, account).map(|_| token))
         .map_err(|_| state::Error::Other("Das Konto ließ sich nicht ändern.".into()))?;
     tx.commit()?;
     Ok((name.clone(), token))
@@ -411,16 +640,6 @@ pub fn source(address: &str) -> String {
         Ok(ip) => ip.to_string(),
         Err(_) => "unbekannt".into(),
     }
-}
-
-fn check_length(password: &str) -> Result<()> {
-    let length = password.chars().count();
-    if (MIN_PASSWORD..=MAX_PASSWORD).contains(&length) {
-        return Ok(());
-    }
-    invalid(format!(
-        "Das Passwort braucht {MIN_PASSWORD} bis {MAX_PASSWORD} Zeichen."
-    ))
 }
 
 fn check_name(name: &str) -> Result<String> {
@@ -446,7 +665,8 @@ fn any_account(db: &Connection) -> rusqlite::Result<bool> {
 fn add_account(db: &Connection, name: &str, hash: &str, admin: bool, bots: u32) -> Result<String> {
     let id = new_id();
     let done = db.execute(
-        "INSERT INTO accounts VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (key) DO NOTHING",
+        "INSERT INTO accounts (id, name, key, hash, admin, bots, created, seen)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7) ON CONFLICT (key) DO NOTHING",
         (&id, name, key(name), hash, admin, bots, now() as i64),
     )?;
     match done {
@@ -481,12 +701,16 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-fn random() -> Result<String> {
-    let mut bytes = [0; 32];
+fn bytes<const N: usize>() -> Result<[u8; N]> {
+    let mut bytes = [0; N];
     OsRng
         .try_fill_bytes(&mut bytes)
         .map_err(|_| Denied::Failed)?;
-    Ok(hex(&bytes))
+    Ok(bytes)
+}
+
+pub(crate) fn random() -> Result<String> {
+    Ok(hex(&bytes::<32>()?))
 }
 
 /// In der Datenbank steht nur diese Pruefsumme. Wer sie liest, kann sich damit nicht anmelden.
@@ -495,6 +719,10 @@ fn id(token: &str) -> String {
 }
 
 fn add_session(db: &Connection, account: &str) -> Result<String> {
+    sessions::tidy(db)?;
+    if sessions::is_blocked(db, account)? {
+        return Err(Denied::Blocked);
+    }
     let token = random()?;
     db.execute("DELETE FROM sessions WHERE created <= ?1", [oldest()])?;
     db.execute(
@@ -503,9 +731,11 @@ fn add_session(db: &Connection, account: &str) -> Result<String> {
         (account, MAX_SESSIONS - 1),
     )?;
     db.execute(
-        "INSERT INTO sessions VALUES (?1, ?2, ?3)",
+        "INSERT INTO sessions (id, account, created, seen, proven) VALUES (?1, ?2, ?3, ?3, ?3)",
         (id(&token), account, now() as i64),
     )?;
+    let query = "UPDATE accounts SET seen = ?2 WHERE id = ?1";
+    db.execute(query, (account, now() as i64))?;
     Ok(token)
 }
 
@@ -522,7 +752,8 @@ mod tests {
     }
 
     async fn enter(auth: &Auth, source: &str, name: &str, password: &str) -> Result<String> {
-        auth.sign_in(source, name.into(), password.into()).await
+        auth.sign_in(source, name.into(), password.into(), None)
+            .await
     }
 
     async fn is_signed_in(auth: &Auth, token: &str) -> bool {
@@ -565,7 +796,7 @@ mod tests {
         assert!(!is_signed_in(&auth, &first).await);
         assert!(is_signed_in(&auth, &second).await);
 
-        let new = "neues Passwort".to_owned();
+        let new = "der Hamster trinkt Tee".to_owned();
         let wrong = auth.change_password("a", who.id.clone(), "falsch".into(), new.clone());
         assert_eq!(wrong.await, Err(Denied::Wrong));
         let third = auth.change_password("a", who.id.clone(), PASSWORD.into(), new);
@@ -596,7 +827,7 @@ mod tests {
                 )
                 .unwrap();
             // Unbekannte Namen kosten nur mit denselben Werten gleich viel Zeit.
-            assert_eq!(text[..31], NOBODY[..31]);
+            assert_eq!((&text[..31], &NOBODY[..31]), (COST, COST));
             assert!(!text.contains(PASSWORD) && !text.contains(&token));
             db.execute("UPDATE sessions SET created = ?1", [oldest()])
                 .unwrap();
@@ -639,6 +870,51 @@ mod tests {
         assert_eq!(auth.count("ich", later), Ok(()));
     }
 
+    #[tokio::test]
+    async fn guessing_is_stopped_per_name() {
+        let auth = with_admin().await;
+        for name in ["Chef", "niemand"] {
+            for n in 0..FREE {
+                let wrong = enter(&auth, &format!("{name} {n}"), name, "geraten 123").await;
+                assert_eq!(wrong, Err(Denied::Wrong));
+            }
+            // Von einer neuen Adresse und bei einem Namen, den es nicht gibt, genauso.
+            let blocked = enter(&auth, "neu", name, PASSWORD).await;
+            assert!(matches!(blocked, Err(Denied::Wait(s)) if s <= FIRST_WAIT));
+        }
+        // Am Geraet selbst kommt der Besitzer trotzdem hinein, danach zaehlt es von vorn.
+        enter(&auth, HERE, "Chef", PASSWORD).await.unwrap();
+        enter(&auth, "neu", "Chef", PASSWORD).await.unwrap();
+
+        let now = Instant::now();
+        let mut waited = 0;
+        for _ in 0..FREE + 10 {
+            let at = now + Duration::from_secs(waited);
+            if let Err(Denied::Wait(more)) = auth.count_name("x", "opfer", at) {
+                waited += more;
+                let at = now + Duration::from_secs(waited);
+                assert_eq!(auth.count_name("x", "opfer", at), Ok(()));
+            }
+        }
+        assert!(waited > 3 * LONGEST_WAIT, "nur {waited} Sekunden");
+    }
+
+    #[tokio::test]
+    async fn old_hashes_are_renewed_when_signing_in() {
+        let auth = with_admin().await;
+        let old = argon2::Argon2::default().hash_password(PASSWORD.as_bytes());
+        let old = old.unwrap().to_string();
+        lock(&auth.db)
+            .execute("UPDATE accounts SET hash = ?1", [old])
+            .unwrap();
+        for _ in 0..2 {
+            enter(&auth, "a", "Chef", PASSWORD).await.unwrap();
+            let query = "SELECT hash FROM accounts";
+            let hash: String = lock(&auth.db).query_row(query, [], |r| r.get(0)).unwrap();
+            assert!(hash.starts_with(COST));
+        }
+    }
+
     #[test]
     fn many_addresses_do_not_fill_the_memory() {
         let auth = Auth::in_memory();
@@ -646,10 +922,59 @@ mod tests {
         for n in 0..MAX_SOURCES {
             auth.count(&n.to_string(), now).unwrap();
         }
-        assert!(auth.count("neu", now).is_err());
-        assert!(auth.count("5", now).is_ok());
-        assert!(auth.count("neu", now + PAUSE).is_ok());
-        assert!(lock(&auth.tries).len() < 10);
+        // Niemand sperrt mit vielen Adressen alle anderen aus.
+        for _ in 0..TRIES {
+            assert!(auth.count("neu", now).is_ok());
+        }
+        for n in 0..100 {
+            auth.count(&format!("noch {n}"), now).unwrap();
+        }
+        assert!(
+            auth.count("neu", now).is_err(),
+            "Gesperrte bleiben gesperrt"
+        );
+        assert_eq!(lock(&auth.tries).len(), MAX_SOURCES);
+    }
+
+    #[test]
+    fn a_whole_network_is_stopped_too() {
+        let auth = Auth::in_memory();
+        let now = Instant::now();
+        let from = |net: u32, n: u32| source(&format!("2001:db8:{net:x}:{n:x}::1"));
+        for n in 0..TRIES_WIDE {
+            auth.count(&from(1, n), now).unwrap();
+        }
+        assert!(auth.count(&from(1, 999), now).is_err());
+        assert!(auth.count(&from(2, 999), now).is_ok());
+        auth.forgive(&from(1, 0));
+        assert!(auth.count(&from(1, 999), now).is_ok());
+    }
+
+    #[tokio::test]
+    async fn known_browsers_are_not_locked_out_and_overload_costs_no_try() {
+        let auth = with_admin().await;
+        let token = enter(&auth, "zuhause", "Chef", PASSWORD).await.unwrap();
+        auth.describe(token, "Firefox/1 Linux", "zuhause", "marke")
+            .await;
+        for n in 0..FREE {
+            enter(&auth, &n.to_string(), "Chef", "geraten 123")
+                .await
+                .unwrap_err();
+        }
+        let with = |mark| auth.enter("unterwegs", mark, "Chef".into(), PASSWORD.into(), None);
+        assert!(matches!(with(None).await, Err(Denied::Wait(_))));
+        assert!(matches!(with(Some("falsch")).await, Err(Denied::Wait(_))));
+        with(Some("marke")).await.unwrap();
+
+        // Ohne freien Platz wird nicht gerechnet, also zaehlt es auch nicht.
+        let all = auth.checks.available_permits() as u32;
+        let busy = auth.checks.acquire_many(all).await.unwrap();
+        let tries = (0..TRIES + 2).map(|_| enter(&auth, "ich", "Chef", PASSWORD));
+        for tried in futures::future::join_all(tries).await {
+            assert!(matches!(tried, Err(Denied::Wait(_))));
+        }
+        drop(busy);
+        enter(&auth, "ich", "Chef", PASSWORD).await.unwrap();
     }
 
     #[test]

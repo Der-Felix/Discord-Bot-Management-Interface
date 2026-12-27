@@ -7,6 +7,7 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Jede Aktion ist auf einen festen Stand gesetzt, damit niemand sie unbemerkt austauschen kann.
 permissions:
   contents: read
 
@@ -20,6 +21,18 @@ env:
   LOGIN: '{"name":"Chef","password":"nur dieser Test"}'
 
 jobs:
+  packages:
+    name: Pakete auf Schwachstellen prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+      - run: cargo install cargo-deny --version 0.22.3 --locked
+      - run: cargo deny check advisories bans sources
+
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
@@ -38,12 +51,12 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Rust einrichten
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy,rustfmt
           rustup default "$RUST_VERSION"
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry
@@ -91,6 +104,10 @@ jobs:
           curl -fsS --retry 20 --retry-connrefused --retry-delay 1 "$API/session"
           curl -fsS -c jar -H "$JSON" -d "$LOGIN" "$API/setup"
           curl -fsS -b jar "$API/bots"
+          key=$(curl -fsS -b jar -H "$JSON" -d '{"name":"Checkmk"}' "$API/watchers" | grep -oE 'bmi_[0-9a-f]+')
+          printf 'URL=http://127.0.0.1:9090\nKEY=%s\n' "$key" > discord_bmi.cfg
+          powershell -NoProfile -ExecutionPolicy Bypass -File ../deploy/checkmk/discord_bmi.ps1 -Config discord_bmi.cfg | tee report
+          grep -q '^0 "Discord BMI" ' report
           kill $pid
       - name: Packen
         run: |
@@ -99,12 +116,13 @@ jobs:
           case "$RUNNER_OS" in
             Windows)
               cp target/release/bot-manager.exe dist/discord-bmi/discord-bmi.exe
+              cp deploy/checkmk/discord_bmi.ps1 dist/discord-bmi/
               (cd dist && 7z a -bso0 "discord-bmi-${{ matrix.name }}.zip" discord-bmi) ;;
             *)
               cp target/release/bot-manager dist/discord-bmi/discord-bmi
               if [ "$RUNNER_OS" = Linux ]; then
-                cp deploy/*.sh deploy/*.service deploy/*.timer dist/discord-bmi/
-                chmod 755 dist/discord-bmi/*.sh
+                cp deploy/*.sh deploy/*.service deploy/*.timer deploy/checkmk/discord_bmi dist/discord-bmi/
+                chmod 755 dist/discord-bmi/*.sh dist/discord-bmi/discord_bmi
               fi
               tar -C dist -czf "dist/discord-bmi-${{ matrix.name }}.tar.gz" discord-bmi ;;
           esac
@@ -133,7 +151,24 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -b jar "$API/bots")" = 401
           curl -fsS -b anna "$API/bots"
           sudo journalctl -u discord-bmi --no-pager | tail -20
-      - uses: actions/upload-artifact@v7
+          systemd-analyze security discord-bmi --no-pager | tail -1 | tee exposure
+          grep -q ' OK ' exposure
+      - name: HTTPS mit install.sh
+        if: matrix.name == 'linux-x86_64'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CADDY: v2.11.9
+        run: |
+          # Dieses alte Ubuntu hat noch kein eigenes Caddy-Paket.
+          gh release download "$CADDY" --repo caddyserver/caddy --pattern '*linux_amd64.deb' --output caddy.deb
+          sudo apt-get install -yq ./caddy.deb
+          # Ohne öffentliche Domain stellt Caddy für .localhost selbst ein Zertifikat aus.
+          sudo installation/discord-bmi/install.sh --domain bots.localhost --status status.localhost
+          ask() { curl -ksS --resolve bots.localhost:443:127.0.0.1 --resolve status.localhost:443:127.0.0.1 "$@"; }
+          ask -f --retry 20 --retry-all-errors --retry-delay 1 https://bots.localhost/api/session | grep '"local":false'
+          ask -f https://status.localhost/status.json
+          if sudo installation/discord-bmi/install.sh --domain 'x; reboot'; then exit 1; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: discord-bmi-${{ matrix.name }}
           path: dist/discord-bmi-*
@@ -143,7 +178,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker compose up --build --detach
       - name: Container antwortet und behält seinen Stand
         run: |
@@ -158,19 +193,54 @@ jobs:
           curl -fsS -b jar "$API/bots" | grep Container
           curl -fsS http://127.0.0.1:9091/status.json | grep Container
           docker compose exec -T discord-bmi /opt/discord-bmi/yt-dlp --version
+      - name: Checkmk liest den Zustand
+        run: |
+          key=$(curl -fsS -b jar -H "$JSON" -d '{"name":"Checkmk"}' "$API/watchers" | grep -oE 'bmi_[0-9a-f]+')
+          printf 'URL=http://127.0.0.1:9090\nKEY=%s\n' "$key" > discord_bmi.cfg
+          sh deploy/checkmk/discord_bmi discord_bmi.cfg | tee report
+          grep '^0 "Discord Bot Container" - ' report
+          # Ein echter Checkmk-Server fragt das Skript als Datenquelle ab und findet die Dienste.
+          docker run --detach --name checkmk --network host -e CMK_PASSWORD=nur-dieser-Test \
+            -e CMK_LIVESTATUS_TCP= checkmk/check-mk-raw:2.4.0-latest
+          for _ in $(seq 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' checkmk)" = healthy ] && break
+            sleep 5
+          done
+          docker cp deploy/checkmk/discord_bmi checkmk:/omd/sites/cmk/local/bin/discord_bmi
+          docker cp discord_bmi.cfg checkmk:/omd/sites/cmk/etc/discord_bmi.cfg
+          docker exec checkmk chown cmk:cmk /omd/sites/cmk/local/bin/discord_bmi /omd/sites/cmk/etc/discord_bmi.cfg
+          docker exec checkmk chmod 755 /omd/sites/cmk/local/bin/discord_bmi
+          docker exec -i -u cmk checkmk bash -lc 'cat >> ~/etc/check_mk/main.mk' <<'TEXT'
+          all_hosts += ["discord-bmi"]
+          ipaddresses.update({"discord-bmi": "127.0.0.1"})
+          datasource_programs.insert(0, {"id": "bmi", "value": "~/local/bin/discord_bmi ~/etc/discord_bmi.cfg", "condition": {"host_name": ["discord-bmi"]}})
+          TEXT
+          docker exec -u cmk checkmk bash -lc 'cmk -I discord-bmi && cmk -nv discord-bmi' | tee services
+          grep 'Discord BMI ' services
+          grep 'Discord Bot Container' services
+          docker rm -f checkmk
       - name: Eigene Domain mit HTTPS über Caddy
         run: |
-          echo DISCORD_BMI_URL=https://bots.localhost > .env
+          printf 'COMPOSE_PROFILES=https\nDISCORD_BMI_DOMAIN=bots.localhost\n' > .env
           docker compose up --detach
-          docker run --detach --name caddy --network host caddy:2 \
-            caddy reverse-proxy --from bots.localhost --to 127.0.0.1:9090 --internal-certs
           own=https://bots.localhost/api
           ask() { curl -ksS --resolve bots.localhost:443:127.0.0.1 "$@"; }
           ask -f --retry 20 --retry-all-errors --retry-delay 1 "$own/session" | grep '"local":false'
           test "$(ask -o /dev/null -w '%{http_code}' "$own/bots")" = 401
           test "$(ask -o /dev/null -w '%{http_code}' -H "$JSON" -d "$LOGIN" "$own/setup")" = 403
           ask -f -c own -H "$JSON" -d "$LOGIN" "$own/login"
-          ask -f -b own "$own/bots" | grep Container
+          # Ein Admin ohne zweiten Faktor kommt über das Internet nicht an die Bots.
+          test "$(ask -o /dev/null -w '%{http_code}' -b own "$own/bots")" = 403
+          # Nur zeitgemäße Verschlüsselung.
+          tls() { openssl s_client -connect 127.0.0.1:443 -servername bots.localhost "$@" < /dev/null 2>&1; }
+          tls -tls1_3 | grep 'Cipher is TLS_'
+          tls -tls1_2 | grep 'Cipher is ECDHE-.*-GCM-'
+          if tls -tls1_1 -cipher 'ALL:@SECLEVEL=0' | grep 'Cipher is [A-Z]'; then exit 1; fi
+          if tls -tls1_2 -cipher ECDHE-ECDSA-CHACHA20-POLY1305 | grep 'Cipher is ECDHE'; then exit 1; fi
+          ask -D - -o /dev/null https://bots.localhost/ | tee headers
+          grep -i '^strict-transport-security: ' headers
+          grep -i '^content-security-policy: ' headers
+          if grep -i '^server: ' headers; then exit 1; fi
           for _ in 1 2 3 4 5 6; do
             code=$(ask -o /dev/null -w '%{http_code}' -H "$JSON" -d '{"name":"Chef","password":"geraten 123"}' "$own/login")
           done
@@ -180,15 +250,22 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, docker]
+    needs: [packages, build, docker]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true
+      # Nachweis, dass die Dateien aus genau diesem Quelltext gebaut wurden:
+      # gh attestation verify DATEI --repo Der-Felix/Discord-Bot-Management-Interface
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/discord-bmi-*
       - name: Veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}

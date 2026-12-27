@@ -7,7 +7,7 @@
 use std::{
     collections::HashMap,
     path::Path,
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, OnceLock},
     time::Duration,
 };
 
@@ -22,9 +22,11 @@ use serde_json::json;
 
 use crate::{
     discord::kit::{berlin, now},
-    manager::{lock, Manager, Status, Watch},
+    fleet::Bots,
+    manager::{lock, Status, Watch},
     secret::Secret,
     state,
+    web::Access,
 };
 
 /// So oft wird gemessen.
@@ -76,6 +78,12 @@ CREATE TABLE incidents (
     ended INTEGER
 ) STRICT;
 CREATE INDEX incidents_of_bot ON incidents (bot, started);
+";
+
+/// Neu in Fassung 6. `mailed` zaehlt wie `told`, nur fuer Briefe.
+pub const SCHEMA_6: &str = "
+ALTER TABLE outages ADD COLUMN mailed INTEGER NOT NULL DEFAULT 0;
+UPDATE outages SET mailed = 2;
 ";
 
 #[derive(Debug, PartialEq)]
@@ -255,7 +263,7 @@ pub struct NewIncident {
 }
 
 pub struct Monitor {
-    manager: Arc<Manager>,
+    bots: Bots,
     db: Arc<Mutex<Connection>>,
     post: Post,
     /// Warum die letzte Warnung eines Bots nicht ankam.
@@ -264,37 +272,88 @@ pub struct Monitor {
     page: Mutex<Bytes>,
     /// Adresse der Seite, z. B. `https://status.example.org`.
     url: Option<String>,
+    /// Schickt die Briefe. Ohne Konten gibt es keine.
+    auth: OnceLock<Arc<Access>>,
+}
+
+/// Zustand eines Bots fuer die Ueberwachung.
+pub struct Health {
+    pub id: String,
+    pub name: String,
+    pub wanted: bool,
+    pub online: bool,
+    pub error: Option<String>,
+    /// Sekunden seit dem Beginn des laufenden Ausfalls.
+    pub down: Option<i64>,
+    /// Prozent ueber alle Tage.
+    pub uptime: Option<f64>,
 }
 
 impl Monitor {
     /// `url` ist die Adresse der Statusseite von aussen, falls es eine gibt.
     pub fn open(
         file: &Path,
-        manager: Arc<Manager>,
+        bots: impl Into<Bots>,
         post: Post,
         url: Option<String>,
     ) -> std::result::Result<Arc<Self>, state::Error> {
-        Ok(Self::new(state::connect(file)?, manager, post, url))
+        Ok(Self::new(state::connect(file)?, bots.into(), post, url))
     }
 
     /// Nur fuer Tests: Alles endet mit dem Programm.
-    pub fn in_memory(manager: Arc<Manager>, post: Post) -> Arc<Self> {
+    pub fn in_memory(bots: impl Into<Bots>, post: Post) -> Arc<Self> {
         let db = Connection::open_in_memory().and_then(|db| {
             db.execute_batch(SCHEMA)?;
+            db.execute_batch(SCHEMA_6)?;
             Ok(db)
         });
-        Self::new(db.expect("SQLite im Arbeitsspeicher"), manager, post, None)
+        Self::new(
+            db.expect("SQLite im Arbeitsspeicher"),
+            bots.into(),
+            post,
+            None,
+        )
     }
 
-    fn new(db: Connection, manager: Arc<Manager>, post: Post, url: Option<String>) -> Arc<Self> {
+    fn new(db: Connection, bots: Bots, post: Post, url: Option<String>) -> Arc<Self> {
         Arc::new(Self {
-            manager,
+            bots,
             db: Arc::new(Mutex::new(db)),
             post,
             refused: Mutex::default(),
             page: Mutex::new(Bytes::from_static(b"{\"at\":0,\"bots\":[]}")),
             url,
+            auth: OnceLock::new(),
         })
+    }
+
+    /// Ab jetzt gehen Ausfaelle auch als Brief hinaus.
+    pub fn mail_through(&self, access: Arc<Access>) {
+        let _ = self.auth.set(access);
+    }
+
+    pub async fn health(&self) -> Result<Vec<Health>> {
+        let bots = self.bots.watch().await;
+        let now = now();
+        self.change(move |tx| {
+            let mut all = vec![];
+            for bot in bots {
+                let seen = overview(tx, &bot, now)?;
+                let query = "SELECT started FROM outages WHERE bot = ?1 AND ended IS NULL";
+                let since: Option<i64> = tx.query_row(query, [&bot.id], |r| r.get(0)).optional()?;
+                all.push(Health {
+                    wanted: bot.wanted,
+                    online: bot.status == Status::Online,
+                    down: since.map(|since| now as i64 - since),
+                    uptime: seen.uptime,
+                    id: bot.id,
+                    name: bot.name,
+                    error: bot.error,
+                });
+            }
+            Ok(all)
+        })
+        .await
     }
 
     pub fn url(&self) -> Option<&str> {
@@ -334,19 +393,24 @@ impl Monitor {
     /// Eine Messung samt Warnungen. Fehler stehen im Protokoll, die naechste Messung
     /// holt die Zeit nach.
     pub async fn tick(&self, now: u64) {
-        let bots = self.manager.watch();
-        if self.change(move |tx| measure(tx, &bots, now)).await.is_ok() {
-            let _ = self.warn(now).await;
+        let bots = Arc::new(self.bots.watch().await);
+        let all = bots.clone();
+        if self.change(move |tx| measure(tx, &all, now)).await.is_ok() {
+            let _ = self.warn(bots.clone(), now).await;
+            let _ = self.write(bots.clone(), now).await;
         }
-        self.refresh(now).await;
+        self.show_all(bots, now).await;
     }
 
     /// Bereitet die Seite fuer Besucher neu auf.
     async fn refresh(&self, now: u64) {
-        let bots = self.manager.watch();
+        self.show_all(Arc::new(self.bots.watch().await), now).await;
+    }
+
+    async fn show_all(&self, bots: Arc<Vec<Watch>>, now: u64) {
         let page = self.change(move |tx| {
             let mut all = vec![];
-            for bot in &bots {
+            for bot in bots.iter() {
                 let shown = "SELECT shown FROM status WHERE bot = ?1";
                 let shown = tx.query_row(shown, [&bot.id], |r| r.get(0)).optional()?;
                 if shown == Some(true) {
@@ -364,8 +428,56 @@ impl Monitor {
         }
     }
 
-    async fn warn(&self, now: u64) -> Result<()> {
-        let bots = self.manager.watch();
+    /// Meldet Ausfaelle per Brief. Gemerkt wird das sofort, die Zustellung wiederholt sich
+    /// bei Stoerungen von selbst.
+    async fn write(&self, bots: Arc<Vec<Watch>>, now: u64) -> Result<()> {
+        let Some(access) = self.auth.get() else {
+            return Ok(());
+        };
+        let at = now as i64;
+        let due = self.change(move |tx| {
+            let mut query = tx.prepare_cached(
+                "UPDATE outages SET mailed = iif(ended IS NULL, 1, 2)
+                 WHERE mailed < iif(ended IS NULL, 1, 2) AND coalesce(ended, ?1) - started >= ?2
+                 RETURNING bot, started, ended",
+            )?;
+            let all = query.query_map([at, SHORT as i64], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+            })?;
+            let all: Vec<(String, i64, Option<i64>)> = all.collect::<rusqlite::Result<_>>()?;
+            Ok(all)
+        });
+        for (id, started, ended) in due.await? {
+            let Some(bot) = bots.iter().find(|b| b.id == id) else {
+                continue;
+            };
+            let (subject, text) = match ended {
+                None => {
+                    let why = bot
+                        .error
+                        .as_deref()
+                        .unwrap_or("Der Grund ist nicht bekannt.");
+                    let time = length(at - started);
+                    let text = format!("{} ist seit {time} nicht erreichbar.\n{why}", bot.name);
+                    ("Bot nicht erreichbar", text)
+                }
+                // Wer absichtlich stoppt oder erst Tage spaeter startet, braucht keinen Brief.
+                Some(ended) if !bot.wanted || at - ended > LATE as i64 => continue,
+                Some(ended) => {
+                    let time = length(ended - started);
+                    let text = format!(
+                        "{} ist wieder online. Der Ausfall dauerte {time}.",
+                        bot.name
+                    );
+                    ("Bot wieder online", text)
+                }
+            };
+            access.auth.report_outage(&id, subject, &text).await;
+        }
+        Ok(())
+    }
+
+    async fn warn(&self, bots: Arc<Vec<Watch>>, now: u64) -> Result<()> {
         let due = self.change(move |tx| due(tx, &bots, now)).await?;
         let sent = due.into_iter().map(|warning| async move {
             let Warning {
@@ -409,14 +521,14 @@ impl Monitor {
         };
     }
 
-    fn find(&self, bot: &str) -> Result<Watch> {
-        let bots = self.manager.watch().into_iter();
+    async fn find(&self, bot: &str) -> Result<Watch> {
+        let bots = self.bots.watch().await.into_iter();
         bots.into_iter().find(|b| b.id == bot).ok_or(Error::Missing)
     }
 
     pub async fn details(&self, bot: &str) -> Result<Details> {
         let hook_error = lock(&self.refused).get(bot).map(Refused::to_string);
-        let bot = self.find(bot)?;
+        let bot = self.find(bot).await?;
         self.change(move |tx| {
             let query = "SELECT shown, hook IS NOT NULL FROM status WHERE bot = ?1";
             let found = tx.query_row(query, [&bot.id], |r| Ok((r.get(0)?, r.get(1)?)));
@@ -432,7 +544,7 @@ impl Monitor {
     }
 
     pub async fn show(&self, bot: &str, shown: bool) -> Result<()> {
-        let bot = self.find(bot)?.id;
+        let bot = self.find(bot).await?.id;
         self.change(move |tx| {
             let query = "INSERT INTO status (bot, shown) VALUES (?1, ?2)
                          ON CONFLICT DO UPDATE SET shown = ?2";
@@ -447,7 +559,7 @@ impl Monitor {
     /// Eine leere Adresse schaltet die Warnung ab. Eine neue bekommt gleich eine
     /// Testnachricht und gilt nur, wenn die ankommt.
     pub async fn set_hook(&self, bot: &str, url: &str) -> Result<()> {
-        let Watch { id, name, .. } = self.find(bot)?;
+        let Watch { id, name, .. } = self.find(bot).await?;
         let sealed = match url.trim() {
             "" => None,
             url => {
@@ -481,7 +593,7 @@ impl Monitor {
     }
 
     pub async fn add_incident(&self, bot: &str, new: NewIncident) -> Result<()> {
-        let bot = self.find(bot)?.id;
+        let bot = self.find(bot).await?.id;
         let (title, text) = (new.title.trim().to_owned(), new.text.trim().to_owned());
         if title.is_empty() || title.chars().count() > MAX_TITLE {
             return invalid(format!("Der Titel braucht 1 bis {MAX_TITLE} Zeichen."));

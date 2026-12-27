@@ -56,34 +56,38 @@ YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. D
 
 ### Eigene Domain mit HTTPS
 
-Mit einer Domain öffnest du das Dashboard ohne Tunnel, auch am Handy. [Caddy](https://caddyserver.com/docs/install) kümmert sich um die Verschlüsselung und erneuert das Zertifikat von selbst.
+Mit einer Domain öffnest du das Dashboard ohne Tunnel, auch am Handy. [Caddy](https://caddyserver.com) kümmert sich um die Verschlüsselung und erneuert das Zertifikat von selbst.
 
 1. Lege das erste Konto über den SSH-Tunnel an. Über die Domain geht das nicht, damit dir kein Fremder zuvorkommt.
 2. Leite die Domain beim Anbieter auf die Adresse deines Servers und gib in der Firewall die Ports 80 und 443 frei. Port 9090 bleibt geschlossen.
-3. Installiere Caddy und trage in `/etc/caddy/Caddyfile` ein:
-
-   ```
-   bots.example.org {
-       reverse_proxy 127.0.0.1:9090
-   }
-   ```
-
-4. Nenne dem Dashboard seine Adresse und starte beides neu:
+3. Rufe das Installationsskript mit der Domain auf. Die zweite für die [Statusseite](#verfügbarkeit-und-statusseite) kannst du weglassen.
 
    ```sh
-   echo 'DISCORD_BMI_URL=https://bots.example.org' | sudo tee /etc/discord-bmi.env
-   sudo systemctl restart discord-bmi caddy
+   sudo ./discord-bmi/install.sh --domain bots.example.org --status status.example.org
    ```
 
-Unter Docker schreibst du die Zeile `DISCORD_BMI_URL=…` in die Datei `.env` neben `compose.yaml` und rufst `docker compose up --detach` auf. Nimm einen anderen Proxy nur, wenn er den Host unverändert weitergibt und die Adresse des Besuchers an `X-Forwarded-For` anhängt.
+Unter Docker schreibst du stattdessen diese Zeilen in die Datei `.env` neben `compose.yaml` und rufst `docker compose up --detach` auf:
+
+```sh
+COMPOSE_PROFILES=https
+DISCORD_BMI_DOMAIN=bots.example.org
+DISCORD_BMI_STATUS_DOMAIN=status.example.org
+```
+
+Über die Domain brauchen Admins und alle, die Benutzer verwalten oder den Verlauf sehen, einen Passkey oder die Authenticator-App. Beim ersten Mal führt dich das Dashboard durch die Einrichtung. Was sonst zum Betrieb im Internet gehört und wie das Programm zu den Vorgaben des BSI steht, liest du in [SECURITY.md](SECURITY.md).
+
+Hast du schon einen eigenen Proxy, setzt du nur `DISCORD_BMI_URL=https://bots.example.org` in `/etc/discord-bmi.env`. Er muss den Host unverändert weitergeben und die Adresse des Besuchers an `X-Forwarded-For` anhängen.
 
 ### Benutzer und Rechte
 
-Jeder hat ein eigenes Konto und sieht nur seine eigenen Bots und die, die ihm jemand freigibt. Admins sehen und verwalten alles, auch die Konten.
+Jeder hat ein eigenes Konto und sieht nur seine eigenen Bots und die, die ihm jemand freigibt. Admins sehen und verwalten alles. Offen registrieren kann sich niemand.
 
-- **Einladen:** Unter **Benutzer → Einladen** legst du Rolle und Zahl der erlaubten eigenen Bots fest und bekommst einen Link. Er gilt sieben Tage und für eine Person, Name und Passwort wählt sie selbst. Offen registrieren kann sich niemand. Ohne [eigene Domain](#eigene-domain-mit-https) öffnet sich der Link nur auf dem Gerät, auf dem das Programm läuft, oder über einen SSH-Tunnel.
-- **Freigeben:** Über **Freigeben** beim Bot gibst du anderen Konten Zugriff. Das Recht gilt sofort und lässt sich jederzeit ändern.
-- **Verlauf:** Unter **Benutzer** sehen Admins, wer zuletzt was geändert hat.
+- **Einladen:** Unter **Verwaltung → Einladungen** legst du fest, wie lange der Link gilt (1 Stunde bis 30 Tage), für wie viele Personen und welche Gruppen sie bekommen. Du gibst ihn weiter oder lässt ihn per Mail schicken. Name und Passwort wählt jede Person selbst.
+- **Auf Zeit:** Ein Konto kann nach einer Zahl von Tagen von selbst ablaufen. Sperren kannst du jedes Konto jederzeit, seine Bots laufen weiter.
+- **Gruppen:** Eine Gruppe gibt ihren Mitgliedern Zugriff auf bestimmte oder alle Bots, eine Zahl eigener Bots, die Benutzerverwaltung oder den Verlauf. Vorlagen gibt es für Zuschauer, Betreuer, Bot-Bauer und Benutzerverwaltung.
+- **Benutzer verwalten ohne Admin:** Wer das über eine Gruppe darf, vergibt nur Gruppen, in denen er selbst ist, und keine Rechte, die er nicht hat.
+- **Freigeben:** Über **Freigeben** beim Bot gibst du einem einzelnen Konto Zugriff.
+- **Regeln für alle:** Unter **Verwaltung → Sicherheit** verlangst du den zweiten Faktor von allen und legst fest, wann sich unbenutzte Geräte abmelden und unbenutzte Konten gesperrt werden.
 
 | Recht am Bot | Erlaubt |
 |---|---|
@@ -91,7 +95,43 @@ Jeder hat ein eigenes Konto und sieht nur seine eigenen Bots und die, die ihm je
 | Verwalten | dazu starten, stoppen und alles einstellen |
 | Besitzer | dazu Token, API-Schlüssel, Freigaben und Löschen |
 
-Löschst du ein Konto, laufen seine Bots weiter und gehören dann nur noch den Admins. Die Liste der Musikquellen gilt für alle Bots, deshalb ändern sie nur Admins.
+Löschst du ein Konto, laufen seine Bots weiter und gehören dann nur noch den Admins. Die Liste der Musikquellen gilt für alle Bots, deshalb ändern sie nur Admins. Ohne [eigene Domain](#eigene-domain-mit-https) öffnen sich Links nur auf dem Gerät, auf dem das Programm läuft, oder über einen SSH-Tunnel.
+
+### Mails verschicken
+
+Unter **Verwaltung → E-Mail** trägst du den Mailserver deines Anbieters ein. Beim Speichern schickt das Dashboard eine Testmail. Danach verschickt es Einladungen, Links für vergessene Passwörter und Warnungen, zum Beispiel bei einem neuen Gerät. Jeder hinterlegt seine Adresse selbst unter **Personen-Symbol → E-Mail** und bestätigt sie per Link. Auf Wunsch kommt auch eine Mail, wenn ein Bot ausfällt. Empfangen kann das Dashboard nichts.
+
+### Überwachung mit Checkmk
+
+Checkmk zeigt jeden Bot als eigenen Dienst, dazu die Zahl der Bots online, das Alter der letzten Sicherung und falsche Anmeldungen. Unter **Verwaltung → Überwachung** erstellst du zuerst einen Schlüssel. Er kann nur diesen Zustand lesen. Die Skripte liegen im Archiv und in [`deploy/checkmk`](deploy/checkmk).
+
+**Mit dem Agent unter Linux:**
+
+```sh
+sudo install -m 755 discord-bmi/discord_bmi /usr/lib/check_mk_agent/plugins/
+printf 'URL=http://127.0.0.1:9090\nKEY=%s\n' 'bmi_…' | sudo install -m 600 /dev/stdin /etc/check_mk/discord_bmi.cfg
+```
+
+**Mit dem Agent unter Windows** kopierst du `discord_bmi.ps1` nach `C:\ProgramData\checkmk\agent\plugins` und legst die Datei `C:\ProgramData\checkmk\agent\config\discord_bmi.cfg` mit denselben zwei Zeilen an.
+
+**Ohne Agent** ruft der Checkmk-Server das Dashboard selbst ab. Lege Skript und Einstellungen auf ihm ab, mit `https://` und deiner Domain als `URL`, und trage unter „Individual program call instead of agent access“ ein: `~/local/bin/discord_bmi ~/etc/discord_bmi.cfg`.
+
+Danach findet die Diensterkennung von Checkmk die neuen Dienste.
+
+### Viele Bots und große Bots
+
+Ein einzelner Prozess schafft bis zu 1000 Bots. Bei einigen Hundert lohnt es sich, sie zu verteilen: Dann läuft das Dashboard für sich, und stürzt ein Prozess ab, laufen die Bots der anderen weiter. Das Programm startet ihn selbst neu.
+
+```sh
+echo 'DISCORD_BMI_WORKERS=4' | sudo tee -a /etc/discord-bmi.env
+sudo systemctl restart discord-bmi
+```
+
+Unter Docker gehört die Zeile in die Datei `.env`. Möglich sind 2 bis 32 Prozesse mit je bis zu 1000 Bots, alle auf demselben Rechner. Nimm höchstens so viele, wie er Prozessorkerne hat. Bots und Einstellungen bleiben gleich, du kannst jederzeit zurückwechseln.
+
+Im Test mit nachgemachten Bots auf je zehn kleinen Servern brauchten 1000 Bots etwa 600 MB Arbeitsspeicher und 3000 Bots in vier Prozessen etwa 2 GB. Echte Bots auf großen Servern brauchen mehr.
+
+Ist ein Bot auf mehr als 2500 Servern, verlangt Discord mehrere Verbindungen. Das Programm fragt beim Start, wie viele es sein sollen, und baut sie nacheinander auf, etwa alle fünf Sekunden eine.
 
 ### Verfügbarkeit und Statusseite
 
@@ -101,28 +141,23 @@ Das Programm misst alle 15 Sekunden, ob deine Bots online sind. Beim Bot öffnes
 - **Meldungen:** Störungen und Wartungen trägst du selbst ein und beendest sie wieder.
 - **Warnung in Discord:** Mit einem Webhook schreibt das Programm in einen Kanal, wenn ein Bot länger als zwei Minuten weg ist, und danach eine Entwarnung. Fällt der ganze Rechner aus, kann es sich erst melden, wenn er wieder läuft. Dafür brauchst du einen Dienst von außen, der die Statusseite regelmäßig aufruft.
 
-Damit andere die Seite sehen, gibst du ihr auf dem Server eine zweite Domain. In `/etc/caddy/Caddyfile` ergänzt du:
-
-```
-status.example.org {
-    reverse_proxy 127.0.0.1:9091
-}
-```
-
-Dann nennst du dem Programm die Adresse, damit die Links im Dashboard stimmen:
-
-```sh
-echo 'DISCORD_BMI_STATUS_URL=https://status.example.org' | sudo tee -a /etc/discord-bmi.env
-sudo systemctl restart discord-bmi caddy
-```
-
-Unter Docker gehört die Zeile in die Datei `.env`. Das Dashboard selbst brauchst du dafür nicht öffentlich zu machen.
+Damit andere die Seite sehen, gibst du ihr eine zweite Domain, siehe [Eigene Domain mit HTTPS](#eigene-domain-mit-https). Mit einem eigenen Proxy leitest du sie auf `127.0.0.1:9091` und setzt `DISCORD_BMI_STATUS_URL=https://status.example.org` in `/etc/discord-bmi.env`. Das Dashboard selbst brauchst du dafür nicht öffentlich zu machen.
 
 ### Anmeldung und Passwort
 
-Eine Anmeldung gilt 30 Tage. Nach fünf falschen Versuchen muss die Adresse 15 Minuten warten, bereits angemeldete Geräte arbeiten weiter. Über das Personen-Symbol oben rechts meldest du dich ab, auf Wunsch auf allen Geräten, und änderst Namen und Passwort. Kommst du von Version 0.4, heißt dein Konto zuerst `admin`, das Passwort bleibt.
+Am einfachsten und sichersten meldest du dich mit einem **Passkey** an, also mit Fingerabdruck, Gesicht oder PIN deines Geräts. Unter **Personen-Symbol → Anmeldung** legst du ihn an. Passkeys gehen über deine eigene Domain und auf dem Gerät selbst unter `http://localhost:9090`, nicht unter `127.0.0.1`. Ein Passkey gilt nur für die Adresse, unter der er angelegt ist.
 
-Hat jemand sein Passwort vergessen, erstellt ein Admin unter **Benutzer → Neues Passwort** einen Link. Hast du als Admin deins vergessen, rufst du auf dem Rechner, auf dem das Programm läuft, diesen Befehl auf. Er zeigt dir so einen Link. Bei mehreren Konten hängst du den Namen an. Bots und Einstellungen bleiben erhalten.
+**Authenticator-App:** Ebenfalls unter **Anmeldung** scannst du einen QR-Code. Danach fragt das Dashboard nach dem Passwort auch nach dem Code aus der App.
+
+Mit dem ersten zweiten Faktor bekommst du zehn Ersatzcodes, jeder gilt einmal. Bewahre sie getrennt vom Handy auf.
+
+- Ein Passwort braucht mindestens zwölf Zeichen. Das Dashboard lehnt leicht zu erratende ab und solche, die in bekannten Datenlecks stehen. Dafür fragt es bei `api.pwnedpasswords.com` nach und sendet nur die ersten fünf Zeichen einer Prüfsumme. Ein Admin kann das abschalten.
+- Nach 12 Stunden ohne Benutzung und spätestens nach sieben Tagen meldest du dich neu an.
+- Bevor du Konten, Rechte, Tokens oder Passkeys änderst, fragt das Dashboard noch einmal nach Passkey oder Passwort, wenn die letzte Anmeldung länger als zehn Minuten her ist.
+- Nach fünf falschen Versuchen muss die Adresse 15 Minuten warten. Bereits angemeldete Geräte arbeiten weiter.
+- Unter **Personen-Symbol → Geräte** siehst du alle angemeldeten Geräte und meldest einzelne oder alle ab.
+
+Hast du dein Passwort vergessen, schickt dir die Anmeldeseite einen Link, wenn ein Mailserver eingerichtet und deine Adresse bestätigt ist. Sonst erstellt ihn ein Admin unter **Verwaltung → Konten**. Dabei verliert das Konto auch seine Passkeys. Bist du selbst der einzige Admin, rufst du auf dem Rechner, auf dem das Programm läuft, diesen Befehl auf. Er zeigt dir so einen Link und schaltet den zweiten Faktor dieses Kontos ab. Bei mehreren Konten hängst du den Namen an. Bots und Einstellungen bleiben erhalten.
 
 | Installation | Befehl |
 |---|---|
@@ -130,6 +165,8 @@ Hat jemand sein Passwort vergessen, erstellt ein Admin unter **Benutzer → Neue
 | Docker | `docker compose exec discord-bmi /opt/discord-bmi/discord-bmi passwort-zuruecksetzen` |
 | Windows | im Ordner des Programms `.\discord-bmi.exe passwort-zuruecksetzen` |
 | macOS | im Ordner des Programms `./discord-bmi passwort-zuruecksetzen` |
+
+Kommst du von Version 0.4, heißt dein Konto zuerst `admin`, das Passwort bleibt.
 
 ### Docker auf einem Linux-Server
 

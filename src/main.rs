@@ -3,6 +3,7 @@ use std::{net::Ipv4Addr, sync::Arc};
 use bot_manager::{
     auth::{self, Auth},
     discord::DiscordConnector,
+    fleet::{self, Bots, Fleet},
     manager::Manager,
     state,
     uptime::{self, Monitor},
@@ -14,8 +15,16 @@ use tracing_subscriber::{filter::Targets, layer::SubscriberExt, util::Subscriber
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Fester Filter statt RUST_LOG: Debug-Spans der Discord-Bibliotheken
     // koennten sonst Tokens in das Log schreiben.
+    // Ein Arbeiter meldet ueber die Standardausgabe seinen Port.
+    let worker = std::env::args().nth(1).as_deref() == Some(fleet::ARGUMENT);
+    let output = move || -> Box<dyn std::io::Write> {
+        match worker {
+            true => Box::new(std::io::stderr()),
+            false => Box::new(std::io::stdout()),
+        }
+    };
     tracing_subscriber::registry()
-        .with(tracing_subscriber::fmt::layer())
+        .with(tracing_subscriber::fmt::layer().with_writer(output))
         .with(Targets::new().with_target("bot_manager", tracing::Level::INFO))
         .init();
 
@@ -23,12 +32,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = args.iter().map(String::as_str).collect();
     match args[..] {
         [] => {}
+        [fleet::ARGUMENT] => return fleet::work().await,
         ["passwort-zuruecksetzen"] => return new_password(None),
         ["passwort-zuruecksetzen", name] => return new_password(Some(name)),
         _ => return Err("Aufruf: ohne Angabe oder mit passwort-zuruecksetzen [Name]".into()),
     }
 
-    let manager = Manager::new(Arc::new(DiscordConnector));
+    let workers = workers()?;
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, web::PORT))
         .await
         .map_err(|e| format!("127.0.0.1:{} ist nicht verfügbar: {e}", web::PORT))?;
@@ -38,14 +48,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // Erst nach dem Port: So nutzt nie eine zweite Instanz dieselbe Datei.
-    let restored = manager.restore(state::path()).await;
-    restored.map_err(|e| format!("{:?} ist nicht lesbar: {e}", state::path()))?;
-    tokio::spawn(manager.clone().autosave());
+    if !state::wait_until_free(&state::path()).await? {
+        return Err("Prozesse vom letzten Lauf sind noch nicht beendet.".into());
+    }
+    let bots = open(workers).await;
+    let bots = bots.map_err(|e| format!("{:?} ist nicht lesbar: {e}", state::path()))?;
     let address = |name| std::env::var(name).ok().filter(|url| !url.is_empty());
     let url = address("DISCORD_BMI_URL");
     let access = web::Access::new(Auth::open(&state::path())?, url.as_deref())?;
-    let bots = manager.list().into_iter().map(|bot| bot.id).collect();
-    if access.auth.keep_bots(bots).await.is_err() {
+    let ids = bots.list().await.into_iter().map(|bot| bot.id).collect();
+    if access.auth.keep_bots(ids).await.is_err() {
         return Err("Die Rechte der Konten sind nicht lesbar.".into());
     }
     if let Some(url) = url {
@@ -55,7 +67,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let own = "DISCORD_BMI_STATUS_URL";
     let url = address(own).map(|url| web::domain(own, &url)).transpose()?;
     let url = url.map(|domain| format!("https://{domain}"));
-    let monitor = Monitor::open(&state::path(), manager.clone(), uptime::discord(), url)?;
+    let monitor = Monitor::open(&state::path(), bots.clone(), uptime::discord(), url)?;
+    monitor.mail_through(access.clone());
     tokio::spawn(monitor.clone().run());
     match tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, web::STATUS_PORT)).await {
         Ok(listener) => {
@@ -70,14 +83,43 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         ),
     }
 
-    axum::serve(listener, web::router(manager.clone(), access, monitor))
-        .with_graceful_shutdown(shutdown_signal())
+    axum::serve(listener, web::router(bots.clone(), access, monitor))
+        .with_graceful_shutdown(bot_manager::shutdown_signal())
         .await?;
 
     tracing::info!("Beende laufende Bots …");
-    manager.stop_all().await;
-    manager.save().await;
+    bots.close().await;
     Ok(())
+}
+
+/// `None`: Alles laeuft in diesem Prozess.
+fn workers() -> Result<Option<usize>, String> {
+    let name = "DISCORD_BMI_WORKERS";
+    let count = match std::env::var(name) {
+        Ok(text) if !text.is_empty() => text.parse().ok(),
+        _ => Some(1),
+    };
+    match count {
+        Some(0 | 1) => Ok(None),
+        Some(count) if count <= fleet::MAX_WORKERS => Ok(Some(count)),
+        _ => Err(format!(
+            "{name} muss eine Zahl von 1 bis {} sein.",
+            fleet::MAX_WORKERS
+        )),
+    }
+}
+
+async fn open(workers: Option<usize>) -> Result<Bots, state::Error> {
+    let Some(count) = workers else {
+        let manager = Manager::new(Arc::new(DiscordConnector::default()));
+        manager.restore(state::path()).await?;
+        tokio::spawn(manager.clone().autosave());
+        return Ok(manager.into());
+    };
+    let fleet = Fleet::start(state::path(), count, std::env::current_exe()?, None).await?;
+    let ready = fleet.processes().iter().flatten().count();
+    tracing::info!("Die Bots laufen in {ready} von {count} Prozessen");
+    Ok(fleet.into())
 }
 
 fn new_password(name: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
@@ -90,23 +132,4 @@ fn new_password(name: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     println!("http://127.0.0.1:{}/#reset={token}", web::PORT);
     println!("Über eine eigene Domain geht es auch: Ersetze dafür den Teil vor dem #.");
     Ok(())
-}
-
-async fn shutdown_signal() {
-    let ctrl_c = async {
-        let _ = tokio::signal::ctrl_c().await;
-    };
-    #[cfg(unix)]
-    {
-        use tokio::signal::unix::{signal, SignalKind};
-        match signal(SignalKind::terminate()) {
-            Ok(mut term) => tokio::select! {
-                _ = ctrl_c => {}
-                _ = term.recv() => {}
-            },
-            Err(_) => ctrl_c.await,
-        }
-    }
-    #[cfg(not(unix))]
-    ctrl_c.await;
 }

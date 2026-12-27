@@ -1,6 +1,9 @@
 //! HTTP-API und eingebettete Oberflaeche. Lauscht nur auf localhost.
 
+mod limit;
 mod login;
+mod monitoring;
+mod own;
 mod profile;
 mod settings;
 mod sounds;
@@ -8,24 +11,35 @@ mod sources;
 mod uptime;
 mod users;
 
-use std::sync::Arc;
+use std::{
+    collections::HashMap,
+    hash::{DefaultHasher, Hash, Hasher},
+    sync::Arc,
+    time::Duration,
+};
 
 use axum::{
+    body::{to_bytes, Body, Bytes},
     extract::{rejection::JsonRejection, DefaultBodyLimit, MatchedPath, Path, Request, State},
-    http::{header, HeaderValue, Method, StatusCode},
+    http::{header, HeaderMap, HeaderValue, Method, StatusCode},
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::{delete, get, post, put},
     Extension, Json, Router,
 };
+use futures::{stream, StreamExt};
 use serde::Serialize;
 use serde_json::json;
+use sha2::{Digest, Sha256};
+use tokio::{sync::Semaphore, time::Instant};
 
 pub use login::{domain, Access};
 pub use uptime::status_page;
 
 use crate::{
     auth::{Level, Who},
+    discord::DiscordConnector,
+    fleet::{self, Bots, Fleet, Seen},
     manager::{BotView, CreateBot, Manager, ManagerError, SetAiKey, SetToken, UpdateBot},
     uptime::Monitor,
 };
@@ -33,8 +47,8 @@ use crate::{
 pub const PORT: u16 = 9090;
 /// Hier liegt die oeffentliche Statusseite.
 pub const STATUS_PORT: u16 = 9091;
-const CSP: &str = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com; \
-                   object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const CSP: &str = "default-src 'self'; img-src 'self' data: https://cdn.discordapp.com; \
+                   object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 pub struct ApiError(StatusCode, String);
 
@@ -55,6 +69,7 @@ impl From<ManagerError> for ApiError {
         match e {
             ManagerError::Invalid(m) => Self(StatusCode::BAD_REQUEST, m),
             ManagerError::Conflict(m) => Self(StatusCode::CONFLICT, m),
+            ManagerError::Unavailable(m) => Self(StatusCode::SERVICE_UNAVAILABLE, m),
             ManagerError::NotFound => Self::new(StatusCode::NOT_FOUND, "Bot nicht gefunden."),
         }
     }
@@ -62,8 +77,15 @@ impl From<ManagerError> for ApiError {
 
 type ApiResult<T> = Result<T, ApiError>;
 
-pub fn router(manager: Arc<Manager>, access: Arc<Access>, monitor: Arc<Monitor>) -> Router {
-    let shared = manager.clone();
+pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>) -> Router {
+    let bots = bots.into();
+    let own = match &bots {
+        Bots::One(manager) => bot_routes().with_state(manager.clone()),
+        // Dieselben Wege, aber jede Anfrage beantwortet der Arbeiter des Bots.
+        Bots::Many(fleet) => bot_routes()
+            .layer(middleware::from_fn_with_state(fleet.clone(), pass_on))
+            .with_state(Manager::new(Arc::new(DiscordConnector::default()))),
+    };
     Router::new()
         .route(
             "/",
@@ -88,6 +110,15 @@ pub fn router(manager: Arc<Manager>, access: Arc<Access>, monitor: Arc<Monitor>)
             }),
         )
         .route(
+            "/account.js",
+            get(|| {
+                asset(
+                    "text/javascript; charset=utf-8",
+                    include_bytes!("../web/account.js"),
+                )
+            }),
+        )
+        .route(
             "/theme.js",
             get(|| {
                 asset(
@@ -100,7 +131,43 @@ pub fn router(manager: Arc<Manager>, access: Arc<Access>, monitor: Arc<Monitor>)
         .merge(uptime::routes())
         .route("/api/bots", get(list).post(create))
         .route("/api/music/sources", get(sources::list).put(sources::save))
-        .route("/api/bots/{id}", delete(remove).put(update))
+        .route("/api/bots/{id}", delete(remove))
+        .merge(own)
+        .fallback(|| async { ApiError::new(StatusCode::NOT_FOUND, "Nicht gefunden.") })
+        .method_not_allowed_fallback(|| async {
+            ApiError::new(StatusCode::METHOD_NOT_ALLOWED, "Methode nicht erlaubt.")
+        })
+        .layer(DefaultBodyLimit::max(64 * 1024))
+        .layer(middleware::from_fn_with_state(
+            (bots.clone(), access.clone()),
+            persist,
+        ))
+        .layer(Extension(access.clone()))
+        .layer(Extension(monitor.clone()))
+        .with_state(bots.clone())
+        .merge(
+            monitoring::routes(access.clone())
+                .layer(Extension(monitor.clone()))
+                .layer(DefaultBodyLimit::max(4 * 1024)),
+        )
+        .merge(
+            users::routes(access.clone())
+                .layer(Extension(bots))
+                .layer(DefaultBodyLimit::max(64 * 1024)),
+        )
+        .merge(login::routes(access.clone()).layer(DefaultBodyLimit::max(4 * 1024)))
+        .merge(own::routes(access.clone()).layer(DefaultBodyLimit::max(8 * 1024)))
+        .layer(middleware::from_fn_with_state(
+            access.clone(),
+            login::require,
+        ))
+        .layer(middleware::from_fn_with_state(access, guard))
+}
+
+/// Alles, was nur den Prozess mit dem Bot betrifft.
+fn bot_routes() -> Router<Arc<Manager>> {
+    Router::new()
+        .route("/api/bots/{id}", put(update))
         .route("/api/bots/{id}/token", put(set_token))
         .route("/api/bots/{id}/ai-key", put(set_ai_key))
         .route("/api/bots/{id}/presence", put(profile::set_presence))
@@ -108,13 +175,15 @@ pub fn router(manager: Arc<Manager>, access: Arc<Access>, monitor: Arc<Monitor>)
             "/api/bots/{id}/profile",
             get(profile::show)
                 .put(profile::save)
-                .layer(DefaultBodyLimit::max(profile::MAX)),
+                .layer(DefaultBodyLimit::max(profile::MAX))
+                .layer(middleware::from_fn(few_at_once)),
         )
         .route(
             "/api/bots/{id}/servers/{server}/profile",
             get(profile::show_local)
                 .put(profile::save_local)
-                .layer(DefaultBodyLimit::max(profile::MAX)),
+                .layer(DefaultBodyLimit::max(profile::MAX))
+                .layer(middleware::from_fn(few_at_once)),
         )
         .route(
             "/api/bots/{id}/servers/{server}/settings",
@@ -137,33 +206,108 @@ pub fn router(manager: Arc<Manager>, access: Arc<Access>, monitor: Arc<Monitor>)
             "/api/bots/{id}/servers/{server}/sounds/{name}",
             put(sounds::add)
                 .delete(sounds::remove)
-                .layer(DefaultBodyLimit::max(sounds::MAX)),
+                .layer(DefaultBodyLimit::max(sounds::MAX))
+                .layer(middleware::from_fn(few_at_once)),
         )
         .route("/api/bots/{id}/start", post(start))
         .route("/api/bots/{id}/stop", post(stop))
-        .fallback(|| async { ApiError::new(StatusCode::NOT_FOUND, "Nicht gefunden.") })
-        .method_not_allowed_fallback(|| async {
-            ApiError::new(StatusCode::METHOD_NOT_ALLOWED, "Methode nicht erlaubt.")
-        })
+}
+
+/// Grosse Dateien liegen ganz im Speicher und starten FFmpeg. Mehr als zwei auf einmal warten,
+/// bevor ihr Inhalt gelesen wird.
+async fn few_at_once(req: Request, next: Next) -> Response {
+    if req.method() != Method::PUT {
+        return next.run(req).await;
+    }
+    match large().await {
+        Ok(_place) => next.run(req).await,
+        Err(e) => e.into_response(),
+    }
+}
+
+async fn large() -> ApiResult<tokio::sync::SemaphorePermit<'static>> {
+    static PLACES: Semaphore = Semaphore::const_new(2);
+    let place = tokio::time::timeout(Duration::from_secs(30), PLACES.acquire()).await;
+    let text = "Gerade werden schon andere Dateien verarbeitet. Versuche es gleich noch einmal.";
+    let busy = || ApiError::new(StatusCode::TOO_MANY_REQUESTS, text);
+    place.ok().and_then(Result::ok).ok_or_else(busy)
+}
+
+async fn pass_on(State(fleet): State<Arc<Fleet>>, req: Request, _: Next) -> ApiResult<Response> {
+    let (parts, body) = req.into_parts();
+    let path = parts.uri.path();
+    let id = path.split('/').nth(3).unwrap_or_default();
+    let is_file = path.contains("/sounds/") || path.ends_with("/profile");
+    // Die genauen Grenzen einzelner Wege prueft der Arbeiter.
+    let (most, text) = match parts.method {
+        Method::PUT if is_file => (sounds::MAX, "Die Datei darf höchstens 25 MiB groß sein."),
+        Method::GET | Method::HEAD => (0, "Diese Anfrage darf keinen Inhalt haben."),
+        _ => (64 * 1024, "Das ist zu viel Text auf einmal."),
+    };
+    let _place = match most {
+        sounds::MAX => Some(large().await?),
+        _ => None,
+    };
+    let body = to_bytes(body, most).await;
+    let body = body.map_err(|_| ApiError::new(StatusCode::PAYLOAD_TOO_LARGE, text))?;
+    let kind = parts.headers.get(header::CONTENT_TYPE).cloned();
+    let answer = fleet.pass_on(id, parts.method, path, kind, body).await?;
+    let mut res = (answer.status, answer.body).into_response();
+    match answer.kind {
+        Some(kind) => res.headers_mut().insert(header::CONTENT_TYPE, kind),
+        None => res.headers_mut().remove(header::CONTENT_TYPE),
+    };
+    Ok(res)
+}
+
+/// Schnittstelle eines Arbeiters, nur fuer den Hauptprozess.
+pub(crate) fn worker(manager: Arc<Manager>, secret: String) -> Router {
+    let secret: [u8; 32] = Sha256::digest(secret).into();
+    let state = |State(m): State<Arc<Manager>>| async move {
+        let wanted: HashMap<_, _> = m.watch().into_iter().map(|w| (w.id, w.wanted)).collect();
+        let seen = |view: BotView| Seen {
+            wanted: wanted.get(&view.id).copied().unwrap_or_default(),
+            view,
+        };
+        Json(m.list().into_iter().map(seen).collect::<Vec<_>>())
+    };
+    let used = |State(m): State<Arc<Manager>>, Json(req): Json<SetToken>| async move {
+        Json(m.uses(&req.token))
+    };
+    let new = |State(m): State<Arc<Manager>>, body| async move {
+        ApiResult::Ok(Json(m.create(parse::<CreateBot>(body)?)?))
+    };
+    let remove = |State(m): State<Arc<Manager>>, Path(id): Path<String>| async move {
+        detached(async move { m.delete(&id).await }).await?;
+        ApiResult::Ok(StatusCode::NO_CONTENT)
+    };
+    let save = |State(m): State<Arc<Manager>>, req: Request, next: Next| async move {
+        let reads = req.method() == Method::GET;
+        let res = next.run(req).await;
+        match reads || !res.status().is_success() || m.save().await {
+            true => res,
+            false => unsaved(),
+        }
+    };
+    let check = move |req: Request, next: Next| async move {
+        let given = req.headers().get(fleet::HEADER).map(|v| v.as_bytes());
+        // Pruefsummen, damit die Dauer des Vergleichs nichts verraet.
+        match given.is_some_and(|given| Sha256::digest(given)[..] == secret) {
+            true => next.run(req).await,
+            false => StatusCode::FORBIDDEN.into_response(),
+        }
+    };
+    Router::new()
+        .route("/alive", get(|| async {}))
+        .route("/state", get(state))
+        .route("/used", post(used))
+        .route("/bots", post(new))
+        .route("/api/bots/{id}", delete(remove))
+        .merge(bot_routes())
         .layer(DefaultBodyLimit::max(64 * 1024))
-        .layer(middleware::from_fn_with_state(
-            (manager.clone(), access.clone()),
-            persist,
-        ))
-        .layer(Extension(access.clone()))
-        .layer(Extension(monitor))
+        .layer(middleware::from_fn_with_state(manager.clone(), save))
+        .layer(middleware::from_fn(check))
         .with_state(manager)
-        .merge(
-            users::routes(access.clone())
-                .layer(Extension(shared))
-                .layer(DefaultBodyLimit::max(4 * 1024)),
-        )
-        .merge(login::routes(access.clone()).layer(DefaultBodyLimit::max(4 * 1024)))
-        .layer(middleware::from_fn_with_state(
-            access.clone(),
-            login::require,
-        ))
-        .layer(middleware::from_fn_with_state(access, guard))
 }
 
 /// Schriften und Symbole fuer das Dashboard und die Statusseite.
@@ -214,43 +358,55 @@ struct Listed {
 }
 
 async fn list(
-    State(m): State<Arc<Manager>>,
+    State(m): State<Bots>,
     Extension(a): Extension<Arc<Access>>,
     Extension(who): Extension<Who>,
-) -> ApiResult<Json<Vec<Listed>>> {
+    headers: HeaderMap,
+) -> ApiResult<Response> {
     let rights = match who.admin {
         true => Default::default(),
         false => a.auth.rights(who.id).await?,
     };
     let level = |bot: &BotView| match who.admin {
         true => Some(Level::Owner),
-        false => rights.get(&bot.id).copied(),
+        false => rights.of(&bot.id),
     };
-    let bots = m.list().into_iter();
+    let bots = m.list().await.into_iter();
     let bots = bots.filter_map(|bot| {
         Some(Listed {
             level: level(&bot)?,
             bot,
         })
     });
-    Ok(Json(bots.collect()))
+    let body = serde_json::to_vec(&bots.collect::<Vec<_>>()).unwrap_or_default();
+    // Jedes offene Dashboard fragt alle paar Sekunden. Meist hat sich nichts geaendert.
+    let mut hash = DefaultHasher::new();
+    body.hash(&mut hash);
+    let tag = format!("\"{:016x}\"", hash.finish());
+    if headers
+        .get(header::IF_NONE_MATCH)
+        .is_some_and(|known| known == tag.as_str())
+    {
+        return Ok(StatusCode::NOT_MODIFIED.into_response());
+    }
+    let kind = "application/json".to_owned();
+    Ok(([(header::ETAG, tag), (header::CONTENT_TYPE, kind)], body).into_response())
 }
 
 async fn create(
-    State(m): State<Arc<Manager>>,
+    State(m): State<Bots>,
     Extension(a): Extension<Arc<Access>>,
     Extension(who): Extension<Who>,
     body: Result<Json<CreateBot>, JsonRejection>,
 ) -> ApiResult<(StatusCode, Json<Listed>)> {
     let req = parse(body)?;
     settings::finish(async move {
-        let bot = m.create(req)?;
-        let name = who.name.clone();
-        if let Err(e) = a.auth.claim(who, bot.id.clone()).await {
+        let bot = m.create(req).await?;
+        if let Err(e) = a.auth.claim(who.clone(), bot.id.clone()).await {
             m.delete(&bot.id).await?;
             return Err(e.into());
         }
-        a.auth.record(&name, &bot.name, "Bot erstellt").await;
+        a.auth.log(&who, &bot.name, "Bot erstellt").await;
         let level = Level::Owner;
         Ok((StatusCode::CREATED, Json(Listed { bot, level })))
     })
@@ -323,7 +479,7 @@ async fn stop(State(m): State<Arc<Manager>>, Path(id): Path<String>) -> ApiResul
 }
 
 async fn remove(
-    State(m): State<Arc<Manager>>,
+    State(m): State<Bots>,
     Extension(a): Extension<Arc<Access>>,
     Path(id): Path<String>,
 ) -> ApiResult<StatusCode> {
@@ -367,11 +523,7 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
 }
 
 /// Antwortet auf eine Änderung erst, wenn sie auf der Platte liegt, und hält sie fest.
-async fn persist(
-    State((m, a)): State<(Arc<Manager>, Arc<Access>)>,
-    req: Request,
-    next: Next,
-) -> Response {
+async fn persist(State((m, a)): State<(Bots, Arc<Access>)>, req: Request, next: Next) -> Response {
     if matches!(*req.method(), Method::GET | Method::HEAD) {
         return next.run(req).await;
     }
@@ -380,18 +532,24 @@ async fn persist(
     let what = route.and_then(|route| action(req.method(), route.as_str()));
     // Vorher, denn nach dem Löschen ist der Name weg.
     let bot = req.uri().path().strip_prefix("/api/bots/");
-    let bot = bot.and_then(|end| m.get(end.split('/').next()?).ok());
-    let bot = bot.map_or_else(String::new, |bot| bot.config().name.clone());
+    let bot = match bot.and_then(|end| end.split('/').next()) {
+        Some(id) => m.name(id).await.unwrap_or_default(),
+        None => String::new(),
+    };
     let res = next.run(req).await;
     if !res.status().is_success() {
         return res;
     }
     if let (Some(who), Some(what)) = (who, what) {
-        a.auth.record(&who.name, &bot, what).await;
+        a.auth.log(&who, &bot, what).await;
     }
-    if m.save().await {
-        return res;
+    match m.save().await {
+        true => res,
+        false => unsaved(),
     }
+}
+
+fn unsaved() -> Response {
     ApiError::new(
         StatusCode::INTERNAL_SERVER_ERROR,
         "Die Änderung gilt, ließ sich aber nicht speichern. Prüfe den freien Speicherplatz.",
@@ -399,12 +557,65 @@ async fn persist(
     .into_response()
 }
 
+/// Trennt die Seite von allen anderen und nimmt ihr, was sie nicht braucht.
+fn harden(h: &mut HeaderMap) {
+    for (name, value) in [
+        ("cross-origin-opener-policy", "same-origin"),
+        ("cross-origin-resource-policy", "same-origin"),
+        ("x-permitted-cross-domain-policies", "none"),
+        ("x-robots-tag", "noindex, nofollow"),
+        (
+            "permissions-policy",
+            "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), \
+             microphone=(), midi=(), payment=(), usb=(), publickey-credentials-create=(self), \
+             publickey-credentials-get=(self)",
+        ),
+    ] {
+        h.insert(name, HeaderValue::from_static(value));
+    }
+}
+
+/// So lange darf der Inhalt einer Anfrage brauchen.
+const SLOWEST: Duration = Duration::from_secs(60);
+
+/// Ob alle, die den Weg lesen, denselben sehen. `..` und `\\` machen manche daraus einen anderen,
+/// auch als Prozentzeichen geschrieben.
+fn is_plain(path: &str) -> bool {
+    let path = path.to_ascii_lowercase().replace("%2e", ".");
+    !path.contains('\\')
+        && !path.contains("%5c")
+        && !path.contains("%2f")
+        && !path.split('/').any(|part| part == "." || part == "..")
+}
+
+/// Bricht ab, wenn der Inhalt troepfelt. Sonst hielten wenige Anfragen den Server auf.
+fn in_time(req: Request) -> Request {
+    let end = Instant::now() + SLOWEST;
+    req.map(|body| {
+        Body::from_stream(stream::unfold(
+            Some(body.into_data_stream()),
+            move |body| async move {
+                let mut body = body?;
+                match tokio::time::timeout_at(end, body.next()).await {
+                    Ok(part) => Some((part?, Some(body))),
+                    Err(late) => Some((Err::<Bytes, _>(axum::Error::new(late)), None)),
+                }
+            },
+        ))
+    })
+}
+
 async fn guard(State(a): State<Arc<Access>>, req: Request, next: Next) -> Response {
     let authority = req.uri().authority().map(|a| a.as_str());
     let checked = a.check(req.method(), req.headers(), authority);
     let outside = matches!(checked, Ok(true));
-    let mut res = match checked {
-        Ok(_) => next.run(req).await,
+    let plain = match is_plain(req.uri().path()) {
+        true => Ok(()),
+        false => Err(ApiError::new(StatusCode::BAD_REQUEST, "Ungültige Adresse.")),
+    };
+    let allowed = checked.and(plain).and_then(|_| a.limit(&req));
+    let mut res = match allowed {
+        Ok(_) => next.run(in_time(req)).await,
         Err(e) => e.into_response(),
     };
     let h = res.headers_mut();
@@ -417,9 +628,10 @@ async fn guard(State(a): State<Arc<Access>>, req: Request, next: Next) -> Respon
     ] {
         h.insert(name, HeaderValue::from_static(value));
     }
+    harden(h);
     if outside {
-        // Der Browser nutzt diese Domain danach ein Jahr lang nur noch mit HTTPS.
-        let value = HeaderValue::from_static("max-age=31536000");
+        // Der Browser nutzt diese Domain danach zwei Jahre lang nur noch mit HTTPS.
+        let value = HeaderValue::from_static("max-age=63072000");
         h.insert(header::STRICT_TRANSPORT_SECURITY, value);
     }
     res

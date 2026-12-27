@@ -1,7 +1,27 @@
 #!/bin/sh
 # Richtet das Discord Bot Management Interface auf einem Linux-Server als Dienst ein.
 # Ein erneuter Aufruf aktualisiert das Programm, Bots und Einstellungen bleiben erhalten.
+#
+# Mit eigener Domain, direkt aus dem Internet erreichbar:
+#     sudo ./install.sh --domain bots.example.org [--status status.example.org]
+# Das richtet zusätzlich Caddy mit HTTPS ein. Die Domain muss schon auf den Server zeigen.
 set -eu
+
+domain=
+status=
+while [ $# -gt 0 ]; do
+    case $1 in
+        --domain) domain=${2:?--domain braucht einen Namen}; shift 2 ;;
+        --status) status=${2:?--status braucht einen Namen}; shift 2 ;;
+        *) echo "Unbekannt: $1" >&2; exit 1 ;;
+    esac
+done
+for name in $domain $status; do
+    case $name in
+        *[!a-zA-Z0-9.-]* | -* | .*) echo "Das ist keine Domain: $name" >&2; exit 1 ;;
+    esac
+done
+[ -z "$status" ] || [ -n "$domain" ] || { echo "--status geht nur zusammen mit --domain." >&2; exit 1; }
 
 here=$(cd "$(dirname "$0")" && pwd)
 [ "$(id -u)" = 0 ] || { echo "Bitte mit sudo starten: sudo $0" >&2; exit 1; }
@@ -41,6 +61,52 @@ done
 systemctl daemon-reload
 systemctl enable --now discord-bmi-yt-dlp.timer
 systemctl enable discord-bmi.service
+
+# Setzt eine Zeile in /etc/discord-bmi.env, alle anderen bleiben.
+setting() {
+    touch /etc/discord-bmi.env
+    chmod 600 /etc/discord-bmi.env
+    sed -i "/^$1=/d" /etc/discord-bmi.env
+    echo "$1=$2" >> /etc/discord-bmi.env
+}
+site() {
+    cat <<TEXT
+$1 {
+	tls {
+		protocols tls1.2 tls1.3
+		ciphers TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+		curves secp256r1 secp384r1
+	}
+	header -Server
+	header -Via
+	request_body {
+		max_size 26MB
+	}
+	reverse_proxy 127.0.0.1:$2
+}
+TEXT
+}
+if [ -n "$domain" ]; then
+    if ! command -v caddy >/dev/null; then
+        command -v apt-get >/dev/null || { echo "Installiere zuerst Caddy: https://caddyserver.com/docs/install" >&2; exit 1; }
+        DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends caddy ||
+            { echo "Hier fehlt das Paket Caddy. Installiere es nach https://caddyserver.com/docs/install und starte noch einmal." >&2; exit 1; }
+    fi
+    setting DISCORD_BMI_URL "https://$domain"
+    [ -z "$status" ] || setting DISCORD_BMI_STATUS_URL "https://$status"
+    # Eigene Datei, damit andere Seiten im Caddyfile bleiben, wie sie sind.
+    {
+        echo "# Von install.sh geschrieben, Verschlüsselung nach BSI TR-02102-2."
+        site "$domain" 9090
+        [ -z "$status" ] || site "$status" 9091
+    } > /etc/caddy/discord-bmi.caddy
+    chmod 644 /etc/caddy/discord-bmi.caddy
+    grep -qx 'import /etc/caddy/discord-bmi.caddy' /etc/caddy/Caddyfile ||
+        printf '\nimport /etc/caddy/discord-bmi.caddy\n' >> /etc/caddy/Caddyfile
+    caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile
+    systemctl enable caddy
+    systemctl reload-or-restart caddy
+fi
 systemctl restart discord-bmi.service
 
 cat <<TEXT
@@ -52,7 +118,8 @@ Das Dashboard ist nur auf dem Server selbst erreichbar. Öffne auf deinem PC ein
 
 und dann http://127.0.0.1:9090 im Browser. Beim ersten Mal legst du dort dein Konto an.
 
-Mit eigener Domain und HTTPS geht es auch ohne Tunnel, siehe README.
+$([ -z "$domain" ] && echo "Mit eigener Domain geht es auch ohne Tunnel: sudo $0 --domain bots.example.org" ||
+    echo "Danach geht es auch ohne Tunnel: https://$domain. Admins brauchen dort einen Passkey oder Zwei-Faktor.")
 
 Protokoll: journalctl -u discord-bmi -f
 TEXT

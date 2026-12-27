@@ -10,6 +10,7 @@ WorkingDirectory=/var/lib/discord-bmi
 Environment=HOME=/var/lib/discord-bmi DISCORD_BMI_STATE=/var/lib/discord-bmi/discord-bmi.db DISCORD_BMI_MUSIC_DIR=/var/lib/discord-bmi/music
 # Optional: DISCORD_BMI_URL=https://bots.example.org
 #           DISCORD_BMI_STATUS_URL=https://status.example.org
+#           DISCORD_BMI_WORKERS=4
 EnvironmentFile=-/etc/discord-bmi.env
 StateDirectory=discord-bmi
 StateDirectoryMode=0700
@@ -18,6 +19,9 @@ Restart=on-failure
 RestartSec=5
 # Beim Beenden trennt das Programm die Bots und speichert.
 TimeoutStopSec=60
+# Jeder Bot braucht ein paar Threads und Verbindungen.
+TasksMax=infinity
+LimitNOFILE=65536
 
 NoNewPrivileges=true
 ProtectSystem=strict
@@ -27,8 +31,21 @@ PrivateDevices=true
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
 RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+RemoveIPC=true
 CapabilityBoundingSet=
+AmbientCapabilities=
 
 [Install]
 WantedBy=multi-user.target

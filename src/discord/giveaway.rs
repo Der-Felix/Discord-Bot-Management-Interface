@@ -546,7 +546,7 @@ mod tests {
     async fn giveaways_and_token_survive_updates() {
         use crate::manager::{CreateBot, Manager, SetToken, UpdateBot};
 
-        let manager = Manager::new(Arc::new(crate::discord::DiscordConnector));
+        let manager = Manager::new(Arc::new(crate::discord::DiscordConnector::default()));
         let token = format!("{0}.{0}.{0}", "a".repeat(20));
         let view = manager
             .create(CreateBot {

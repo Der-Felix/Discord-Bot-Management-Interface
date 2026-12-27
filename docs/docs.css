@@ -917,7 +917,7 @@ footer {
     padding: 15px;
   }
 }
-#anmeldung > :is(p:not(.lead), h3) {
+:is(#anmeldung, #checkmk) > :is(p:not(.lead), h3) {
   margin-bottom: 12px;
 }
 

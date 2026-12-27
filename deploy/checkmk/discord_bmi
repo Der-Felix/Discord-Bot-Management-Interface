@@ -1,0 +1,30 @@
+#!/bin/sh
+# Checkmk-Plugin: Zustand des Discord Bot Management Interface und aller Bots.
+#
+# Gehört nach /usr/lib/check_mk_agent/plugins/ (755, root). Die Einstellungen stehen in
+# /etc/check_mk/discord_bmi.cfg (600, root):
+#
+#     URL=http://127.0.0.1:9090
+#     KEY=bmi_...
+#
+# Ohne Agent geht es auch als Datenquelle: discord_bmi /pfad/zur/discord_bmi.cfg
+set -u
+config=${1:-${MK_CONFDIR:-/etc/check_mk}/discord_bmi.cfg}
+
+failed() {
+    printf '<<<local:sep(0)>>>\n2 "Discord BMI" - %s\n' "$1"
+    exit 0
+}
+value() { sed -n "s/^$1=//p" "$config" | tr -d '\r' | head -n 1; }
+
+[ -r "$config" ] || failed "Die Datei $config fehlt oder ist nicht lesbar"
+url=$(value URL)
+key=$(value KEY)
+[ -n "$url" ] && [ -n "$key" ] || failed "In $config fehlt URL oder KEY"
+
+# Der Schlüssel geht über die Standardeingabe, sonst stünde er in der Prozessliste.
+report=$(printf 'header = "Authorization: Bearer %s"\n' "$key" |
+    curl --silent --show-error --fail --max-time 15 --proto '=http,https' --config - \
+        "${url%/}/api/monitoring/checkmk" 2>&1) ||
+    failed "Keine Antwort: $(printf '%s' "$report" | tr '\n\\' '  ' | cut -c1-150)"
+printf '%s\n' "$report"

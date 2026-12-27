@@ -1,7 +1,30 @@
 pub mod auth;
 pub mod discord;
+pub mod fleet;
+pub mod mail;
 pub mod manager;
+mod qr;
 pub mod secret;
 pub mod state;
 pub mod uptime;
 pub mod web;
+
+/// Strg+C oder das Ende des Dienstes.
+pub async fn shutdown_signal() {
+    let ctrl_c = async {
+        let _ = tokio::signal::ctrl_c().await;
+    };
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{signal, SignalKind};
+        match signal(SignalKind::terminate()) {
+            Ok(mut term) => tokio::select! {
+                _ = ctrl_c => {}
+                _ = term.recv() => {}
+            },
+            Err(_) => ctrl_c.await,
+        }
+    }
+    #[cfg(not(unix))]
+    ctrl_c.await;
+}
