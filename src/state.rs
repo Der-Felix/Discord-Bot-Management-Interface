@@ -19,9 +19,10 @@ use serde_json::{Map, Value};
 use crate::{
     auth,
     discord::{kit, presence::Presence, Changes, Part, Store, StoreData},
+    uptime,
 };
 
-const VERSION: i64 = 3;
+const VERSION: i64 = 4;
 /// So viele taegliche Sicherungen bleiben erhalten.
 const BACKUPS: usize = 14;
 
@@ -224,13 +225,15 @@ impl Db {
         let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
         match version {
             0 => create(&mut conn, file)?,
-            // Neu in 2: die Anmeldung. Neu in 3: mehrere Konten.
-            1 | 2 => {
+            // Neu in 2: die Anmeldung. Neu in 3: mehrere Konten. Neu in 4: Verfuegbarkeit.
+            1..VERSION => {
                 let tx = conn.transaction()?;
                 match version {
                     1 => tx.execute_batch(auth::SCHEMA)?,
-                    _ => auth::migrate(&tx)?,
+                    2 => auth::migrate(&tx)?,
+                    _ => {}
                 }
+                tx.execute_batch(uptime::SCHEMA)?;
                 tx.pragma_update(None, "user_version", VERSION)?;
                 tx.commit()?;
             }
@@ -385,6 +388,7 @@ fn create(conn: &mut Connection, file: &Path) -> Result<()> {
     let tx = conn.transaction()?;
     tx.execute_batch(SCHEMA)?;
     tx.execute_batch(auth::SCHEMA)?;
+    tx.execute_batch(uptime::SCHEMA)?;
     write(&tx, &bots)?;
     tx.pragma_update(None, "user_version", VERSION)?;
     tx.commit()?;
@@ -822,8 +826,12 @@ mod tests {
             parts: vec![level(5, json!({"1": {"xp": 1}}))],
         };
         db.save(&[(bot("a"), changes)]).unwrap();
-        let none = "DROP TABLE history; DROP TABLE rights; DROP TABLE invites;
-                    DROP TABLE sessions; DROP TABLE accounts;";
+        let measured = "DROP TABLE status; DROP TABLE uptime; DROP TABLE outages;
+                        DROP TABLE incidents;";
+        let none = &format!(
+            "{measured} DROP TABLE history; DROP TABLE rights; DROP TABLE invites;
+             DROP TABLE sessions; DROP TABLE accounts;"
+        );
         db.conn.execute_batch(none).unwrap();
         db.conn.pragma_update(None, "user_version", 1).unwrap();
         drop(db);
@@ -853,7 +861,17 @@ mod tests {
             db.conn.query_row(query, [], row).unwrap()
         };
         let hash = Some("$argon2id$alt".to_owned());
+        assert_eq!(account(&db), ("admin".to_owned(), true, hash.clone(), 0));
+
+        // 0.5.0 maß die Verfügbarkeit noch nicht.
+        db.conn.execute_batch(measured).unwrap();
+        db.conn.pragma_update(None, "user_version", 3).unwrap();
+        drop(db);
+        let (db, _) = Db::open(&dir.db()).unwrap();
         assert_eq!(account(&db), ("admin".to_owned(), true, hash, 0));
+        let query = "SELECT count(*) FROM incidents";
+        let none: i64 = db.conn.query_row(query, [], |r| r.get(0)).unwrap();
+        assert_eq!(none, 0);
 
         assert!(auth::reset(&dir.db(), Some("anna")).is_err());
         let (name, token) = auth::reset(&dir.db(), None).unwrap();

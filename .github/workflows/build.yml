@@ -76,6 +76,7 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' "$API/bots")" = 401
           curl -fsS -c jar -H "$JSON" -d "$LOGIN" "$API/setup"
           curl -fsS -b jar -H "$JSON" -d '{"name":"Probe"}' "$API/bots"
+          curl -fsS http://127.0.0.1:9091/status.json | grep '"bots":\[\]'
           sleep 5
           kill -TERM $pid && wait $pid
           grep -q Probe discord-bmi.db && ls backups/discord-bmi-*.db
@@ -150,9 +151,12 @@ jobs:
           ready
           curl -fsS -c jar -H "$JSON" -d "$LOGIN" "$API/setup"
           curl -fsS -b jar -H "$JSON" -d '{"name":"Container"}' "$API/bots"
+          id=$(curl -fsS -b jar "$API/bots" | grep -oE '"id":"[0-9a-f-]{36}"' | cut -d'"' -f4)
+          curl -fsS -b jar -X PUT -H "$JSON" -d '{"shown":true}' "$API/bots/$id/uptime/public"
           docker compose down && docker compose up --detach
           ready
           curl -fsS -b jar "$API/bots" | grep Container
+          curl -fsS http://127.0.0.1:9091/status.json | grep Container
           docker compose exec -T discord-bmi /opt/discord-bmi/yt-dlp --version
       - name: Eigene Domain mit HTTPS über Caddy
         run: |

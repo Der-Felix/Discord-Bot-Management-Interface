@@ -1,0 +1,170 @@
+//! Verfuegbarkeit im Dashboard und die oeffentliche Statusseite.
+//!
+//! Die Seite laeuft auf einem eigenen Port. Dort gibt es weder Anmeldung noch
+//! Schreibzugriff, und jede Antwort liegt schon fertig bereit.
+
+use std::sync::Arc;
+
+use axum::{
+    extract::{rejection::JsonRejection, DefaultBodyLimit, Path, Request, State},
+    http::{header, HeaderValue, StatusCode},
+    middleware::{self, Next},
+    response::{IntoResponse, Response},
+    routing::{delete, get, post, put},
+    Extension, Json, Router,
+};
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+use super::{asset, parse, ApiError, ApiResult, Manager, STATUS_PORT};
+use crate::uptime::{Error, Monitor, NewIncident};
+
+const CSP: &str = "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; \
+                   frame-ancestors 'none'";
+
+type Input<T> = Result<Json<T>, JsonRejection>;
+type Shared = Extension<Arc<Monitor>>;
+
+impl From<Error> for ApiError {
+    fn from(e: Error) -> Self {
+        match e {
+            Error::Invalid(m) => Self(StatusCode::BAD_REQUEST, m),
+            Error::Missing => Self::new(StatusCode::NOT_FOUND, "Das gibt es nicht mehr."),
+            Error::Failed => Self::new(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Das ist gerade nicht möglich. Näheres steht im Protokoll des Servers.",
+            ),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Shown {
+    shown: bool,
+}
+
+// Absichtlich kein `Debug`: Wer die Adresse kennt, kann in den Kanal schreiben.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Hook {
+    url: String,
+}
+
+pub fn routes() -> Router<Arc<Manager>> {
+    Router::new()
+        .route("/api/bots/{id}/uptime", get(details))
+        .route("/api/bots/{id}/uptime/public", put(show))
+        .route("/api/bots/{id}/uptime/webhook", put(set_hook))
+        .route("/api/bots/{id}/uptime/incidents", post(add))
+        .route("/api/bots/{id}/uptime/incidents/{incident}", delete(remove))
+        .route("/api/bots/{id}/uptime/incidents/{incident}/end", post(end))
+}
+
+async fn details(Extension(m): Shared, Path(bot): Path<String>) -> ApiResult<Json<Value>> {
+    let details = m.details(&bot).await?;
+    let start = match m.url() {
+        Some(own) => own.to_owned(),
+        None => format!("http://127.0.0.1:{STATUS_PORT}"),
+    };
+    Ok(Json(json!({
+        "details": details,
+        "link": format!("{start}/{bot}"),
+        "all": start,
+        "local": m.url().is_none(),
+    })))
+}
+
+async fn show(
+    Extension(m): Shared,
+    Path(bot): Path<String>,
+    body: Input<Shown>,
+) -> ApiResult<Json<Value>> {
+    m.show(&bot, parse(body)?.shown).await?;
+    details(Extension(m), Path(bot)).await
+}
+
+async fn set_hook(
+    Extension(m): Shared,
+    Path(bot): Path<String>,
+    body: Input<Hook>,
+) -> ApiResult<Json<Value>> {
+    m.set_hook(&bot, &parse(body)?.url).await?;
+    details(Extension(m), Path(bot)).await
+}
+
+async fn add(
+    Extension(m): Shared,
+    Path(bot): Path<String>,
+    body: Input<NewIncident>,
+) -> ApiResult<Json<Value>> {
+    m.add_incident(&bot, parse(body)?).await?;
+    details(Extension(m), Path(bot)).await
+}
+
+/// Eine Zahl, die keine ist, meint eine Meldung, die es nicht gibt.
+fn number(raw: &str) -> ApiResult<i64> {
+    raw.parse().map_err(|_| Error::Missing.into())
+}
+
+async fn end(
+    Extension(m): Shared,
+    Path((bot, incident)): Path<(String, String)>,
+) -> ApiResult<Json<Value>> {
+    m.end_incident(&bot, number(&incident)?).await?;
+    details(Extension(m), Path(bot)).await
+}
+
+async fn remove(
+    Extension(m): Shared,
+    Path((bot, incident)): Path<(String, String)>,
+) -> ApiResult<Json<Value>> {
+    m.remove_incident(&bot, number(&incident)?).await?;
+    details(Extension(m), Path(bot)).await
+}
+
+/// Die oeffentliche Seite. `/` zeigt alle freigegebenen Bots, `/{id}` nur einen.
+pub fn status_page(monitor: Arc<Monitor>) -> Router {
+    let page = || {
+        asset(
+            "text/html; charset=utf-8",
+            include_bytes!("../../web/status.html"),
+        )
+    };
+    let css = include_bytes!("../../web/status.css");
+    let js = include_bytes!("../../web/status.js");
+    let theme = include_bytes!("../../web/theme.js");
+    let script = "text/javascript; charset=utf-8";
+    Router::new()
+        .route("/", get(page))
+        .route("/{id}", get(page))
+        .route("/status.json", get(current))
+        .route("/status.css", get(|| asset("text/css; charset=utf-8", css)))
+        .route("/status.js", get(move || asset(script, js)))
+        .route("/theme.js", get(move || asset(script, theme)))
+        .merge(super::shared_files())
+        .fallback(|| async { ApiError::new(StatusCode::NOT_FOUND, "Nicht gefunden.") })
+        .layer(DefaultBodyLimit::max(0))
+        .layer(middleware::from_fn(harden))
+        .with_state(monitor)
+}
+
+async fn current(State(m): State<Arc<Monitor>>) -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "application/json")], m.page())
+}
+
+async fn harden(req: Request, next: Next) -> Response {
+    let mut res = next.run(req).await;
+    let h = res.headers_mut();
+    for (name, value) in [
+        (header::CONTENT_SECURITY_POLICY, CSP),
+        (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        (header::X_FRAME_OPTIONS, "DENY"),
+        (header::REFERRER_POLICY, "no-referrer"),
+        // Kurz genug, dass eine Stoerung sofort zu sehen ist.
+        (header::CACHE_CONTROL, "public, max-age=10"),
+    ] {
+        h.insert(name, HeaderValue::from_static(value));
+    }
+    res
+}

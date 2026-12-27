@@ -2,14 +2,22 @@ use axum::{
     body::{to_bytes, Body},
     http::{Request, StatusCode},
 };
-use bot_manager::{auth::Auth, discord::DiscordConnector, manager::Manager, web};
+use bot_manager::{
+    auth::Auth,
+    discord::DiscordConnector,
+    manager::Manager,
+    uptime::{self, Monitor},
+    web,
+};
 use std::sync::Arc;
 use tower::ServiceExt;
 
 #[tokio::test]
 async fn dashboard_is_self_contained() {
     let access = web::Access::new(Auth::in_memory(), None).unwrap();
-    let app = web::router(Manager::new(Arc::new(DiscordConnector)), access);
+    let manager = Manager::new(Arc::new(DiscordConnector));
+    let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
+    let app = web::router(manager, access, monitor);
     for (path, mime, signature) in [
         ("/", "text/html", "<!doctype html>"),
         ("/app.css", "text/css", "@font-face"),

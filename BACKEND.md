@@ -36,7 +36,7 @@ cargo clippy --all-targets
 
 ## API
 
-Jede Anfrage prüft Sitzung und Recht. `401` heißt nicht angemeldet, `403` angemeldet, aber ohne das nötige Recht. Einen Bot ohne jede Freigabe meldet der Server als `404`. `GET` unter `/api/bots/{id}` braucht „Ansehen“, alles andere „Verwalten“. `token`, `ai-key`, `rights` und das Löschen brauchen „Besitzer“.
+Jede Anfrage prüft Sitzung und Recht. `401` heißt nicht angemeldet, `403` angemeldet, aber ohne das nötige Recht. Einen Bot ohne jede Freigabe meldet der Server als `404`. `GET` unter `/api/bots/{id}` braucht „Ansehen“, alles andere „Verwalten“. `token`, `ai-key`, `rights`, `uptime/public`, `uptime/webhook` und das Löschen brauchen „Besitzer“.
 
 `GET /api/music/sources` liefert die globalen HTTPS-Ordner als JSON-Array. `PUT /api/music/sources` ersetzt die Liste mit bis zu 32 Ordnern. Mit `yt-dlp` ist die Liste für Downloads nicht nötig (siehe README). Der Server validiert die Einträge und ersetzt die Konfigurationsdatei im Musikordner atomar.
 
@@ -58,6 +58,11 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `POST /api/invites` (Admin) mit `{admin, bots}` | `200`, `{link, local}` | `400` |
 | `DELETE /api/invites/{id}` (Admin) | `204` | `404` |
 | `GET /api/history` (Admin) | `200`, die letzten 200 Änderungen `{at, who, bot, what}` | |
+| `GET /api/bots/{id}/uptime` | `200`, `{details, link, all, local}`; `details` enthält `state`, `uptime`, `days` (90 Tage), `outages`, `incidents`, `shown`, `hook` und `hook_error` | `404` |
+| `PUT /api/bots/{id}/uptime/public` (Besitzer) mit `{shown}` | `200`, wie `GET` | `404` |
+| `PUT /api/bots/{id}/uptime/webhook` (Besitzer) mit `{url}`, leer schaltet ab | `200`, wie `GET`, nach einer Testnachricht | `400` keine Webhook-Adresse oder von Discord abgelehnt, `404` |
+| `POST /api/bots/{id}/uptime/incidents` mit `{kind, title, text?}`, `kind` ist `issue` oder `maintenance` | `200`, wie `GET` | `400`, `404` |
+| `POST /api/bots/{id}/uptime/incidents/{nummer}/end`, `DELETE` ohne `/end` | `200`, wie `GET` | `404` |
 | `GET /api/bots/{id}/rights` | `200`, `[{name, level}]` | `404` |
 | `PUT /api/bots/{id}/rights` mit `{name, level}`, `null` beendet die Freigabe | `200`, wie `GET` | `400` Name unbekannt oder Besitz ohne Admin geändert, `404` |
 | `GET /api/bots` | `200`, Array der sichtbaren Bots, je mit `level` (`view`, `edit`, `owner`) | |
@@ -173,6 +178,9 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 - **Links:** Einladungen gelten sieben Tage, Links für ein neues Passwort einen Tag, beide einmal. Der Schlüssel steht hinter dem `#`, damit er in keinem Protokoll landet. Gespeichert ist nur seine SHA-256-Prüfsumme.
 - **Verlauf:** Die letzten 1000 Änderungen aus dem Dashboard bleiben, ohne Inhalte. Befehle aus Discord stehen nicht darin.
 - **Ausprobieren:** Je Adresse (bei IPv6 je /64-Netz) sind fünf Fehlversuche möglich, dann ist 15 Minuten Pause. Es zählt der letzte Eintrag in `X-Forwarded-For`. Eine richtige Anmeldung löscht frühere Fehlversuche nicht, sonst könnte jemand mit eigenem Konto die Bremse umgehen. Ein unbekannter Name dauert so lange wie ein falsches Passwort. Höchstens zwei Passwörter werden gleichzeitig geprüft. Ein Neustart setzt die Zähler zurück.
+- **Statusseite:** Sie läuft getrennt auf `127.0.0.1:9091`, ohne Anmeldung, Cookies und Schreibzugriff. `/status.json` ist nach jeder Messung fertig vorbereitet, Besucher lösen also keine Abfrage der Datenbank aus. Ist der Port belegt, fehlt nur die Seite.
+- **Webhook:** Angenommen werden nur Adressen von Discord. Sie sind wie die Tokens verschlüsselt, stehen in keiner Antwort und werden ohne Weiterleitungen aufgerufen. Eine nicht zugestellte Warnung versucht der Server einen Tag lang erneut.
+- **Verfügbarkeit:** Eine Lücke von mehr als 90 Sekunden zwischen zwei Messungen zählt als Ausfall. Aussetzer unter zwei Minuten zählen in den Prozenten, stehen aber nicht als Ausfall in der Liste.
 - **Host:** Erlaubt sind `127.0.0.1:9090`, `localhost:9090` und die Domain aus `DISCORD_BMI_URL` (nur `https://`). Lokale Anfragen mit Proxy-Headern werden abgelehnt. Ein Proxy, der den Host auf `127.0.0.1:9090` ändert und keine solchen Header setzt, sieht für den Server aus wie dein eigener Rechner und darf nicht verwendet werden.
 - Schreibende Anfragen mit fremdem `Origin` oder `Sec-Fetch-Site` werden mit `403` abgelehnt; ohne diese Header (z. B. `curl`) sind sie erlaubt.
 - `passwort-zuruecksetzen [Name]` als Argument löscht Passwort und Sitzungen eines Kontos und zeigt einen Link für ein neues, auch während der Server läuft. Wer die Datenbank schreiben darf, kann das ohnehin.
@@ -186,6 +194,8 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 |---|---|
 | `src/web.rs` | Routen, Herkunftsprüfung, Sicherheits-Header |
 | `src/web/login.rs` | Anmeldung, Prüfung der Rechte, Cookies, erlaubte Hosts |
+| `src/uptime.rs` | Messung der Verfügbarkeit, Meldungen und Warnungen |
+| `src/web/uptime.rs` | Statusseite und ihre Einstellungen |
 | `src/web/users.rs` | Benutzerverwaltung und Freigaben |
 | `src/auth.rs` | Konten, Sitzungen und Bremse gegen Ausprobieren |
 | `src/auth/accounts.rs` | Einladungen, Rechte je Bot und Verlauf |

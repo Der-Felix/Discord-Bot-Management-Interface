@@ -5,6 +5,7 @@ mod profile;
 mod settings;
 mod sounds;
 mod sources;
+mod uptime;
 mod users;
 
 use std::sync::Arc;
@@ -20,14 +21,18 @@ use axum::{
 use serde::Serialize;
 use serde_json::json;
 
-pub use login::Access;
+pub use login::{domain, Access};
+pub use uptime::status_page;
 
 use crate::{
     auth::{Level, Who},
     manager::{BotView, CreateBot, Manager, ManagerError, SetAiKey, SetToken, UpdateBot},
+    uptime::Monitor,
 };
 
 pub const PORT: u16 = 9090;
+/// Hier liegt die oeffentliche Statusseite.
+pub const STATUS_PORT: u16 = 9091;
 const CSP: &str = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com; \
                    object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
@@ -57,27 +62,9 @@ impl From<ManagerError> for ApiError {
 
 type ApiResult<T> = Result<T, ApiError>;
 
-pub fn router(manager: Arc<Manager>, access: Arc<Access>) -> Router {
+pub fn router(manager: Arc<Manager>, access: Arc<Access>, monitor: Arc<Monitor>) -> Router {
     let shared = manager.clone();
     Router::new()
-        .route(
-            "/space-grotesk.woff2",
-            get(|| async {
-                (
-                    [(header::CONTENT_TYPE, "font/woff2")],
-                    include_bytes!("../web/space-grotesk.woff2").as_slice(),
-                )
-            }),
-        )
-        .route(
-            "/inter.woff2",
-            get(|| async {
-                (
-                    [(header::CONTENT_TYPE, "font/woff2")],
-                    include_bytes!("../web/inter.woff2").as_slice(),
-                )
-            }),
-        )
         .route(
             "/",
             get(|| {
@@ -109,18 +96,8 @@ pub fn router(manager: Arc<Manager>, access: Arc<Access>) -> Router {
                 )
             }),
         )
-        .route(
-            "/icon.svg",
-            get(|| asset("image/svg+xml", include_bytes!("../web/icon.svg"))),
-        )
-        .route(
-            "/favicon.ico",
-            get(|| asset("image/x-icon", include_bytes!("../web/favicon.ico"))),
-        )
-        .route(
-            "/touch-icon.png",
-            get(|| asset("image/png", include_bytes!("../web/touch-icon.png"))),
-        )
+        .merge(shared_files())
+        .merge(uptime::routes())
         .route("/api/bots", get(list).post(create))
         .route("/api/music/sources", get(sources::list).put(sources::save))
         .route("/api/bots/{id}", delete(remove).put(update))
@@ -174,6 +151,7 @@ pub fn router(manager: Arc<Manager>, access: Arc<Access>) -> Router {
             persist,
         ))
         .layer(Extension(access.clone()))
+        .layer(Extension(monitor))
         .with_state(manager)
         .merge(
             users::routes(access.clone())
@@ -186,6 +164,41 @@ pub fn router(manager: Arc<Manager>, access: Arc<Access>) -> Router {
             login::require,
         ))
         .layer(middleware::from_fn_with_state(access, guard))
+}
+
+/// Schriften und Symbole fuer das Dashboard und die Statusseite.
+fn shared_files<S: Clone + Send + Sync + 'static>() -> Router<S> {
+    Router::new()
+        .route(
+            "/space-grotesk.woff2",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "font/woff2")],
+                    include_bytes!("../web/space-grotesk.woff2").as_slice(),
+                )
+            }),
+        )
+        .route(
+            "/inter.woff2",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "font/woff2")],
+                    include_bytes!("../web/inter.woff2").as_slice(),
+                )
+            }),
+        )
+        .route(
+            "/icon.svg",
+            get(|| asset("image/svg+xml", include_bytes!("../web/icon.svg"))),
+        )
+        .route(
+            "/favicon.ico",
+            get(|| asset("image/x-icon", include_bytes!("../web/favicon.ico"))),
+        )
+        .route(
+            "/touch-icon.png",
+            get(|| asset("image/png", include_bytes!("../web/touch-icon.png"))),
+        )
 }
 
 async fn asset(content_type: &'static str, body: &'static [u8]) -> impl IntoResponse {
@@ -342,6 +355,11 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
         (_, Some("/feeds/{number}")) => "Abo entfernt",
         (_, Some("/sounds/{name}")) if removed => "Sound gelöscht",
         (_, Some("/sounds/{name}")) => "Sound hochgeladen",
+        (_, Some("/uptime/public")) => "Statusseite geändert",
+        (_, Some("/uptime/webhook")) => "Warnung geändert",
+        (_, Some("/uptime/incidents")) => "Störung oder Wartung gemeldet",
+        (_, Some("/uptime/incidents/{incident}/end")) => "Meldung beendet",
+        (_, Some("/uptime/incidents/{incident}")) => "Meldung gelöscht",
         (_, Some("/start")) => "Bot gestartet",
         (_, Some("/stop")) => "Bot gestoppt",
         _ => "Etwas anderes geändert",

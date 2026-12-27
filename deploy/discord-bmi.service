@@ -9,6 +9,7 @@ ExecStart=/opt/discord-bmi/discord-bmi
 WorkingDirectory=/var/lib/discord-bmi
 Environment=HOME=/var/lib/discord-bmi DISCORD_BMI_STATE=/var/lib/discord-bmi/discord-bmi.db DISCORD_BMI_MUSIC_DIR=/var/lib/discord-bmi/music
 # Optional: DISCORD_BMI_URL=https://bots.example.org
+#           DISCORD_BMI_STATUS_URL=https://status.example.org
 EnvironmentFile=-/etc/discord-bmi.env
 StateDirectory=discord-bmi
 StateDirectoryMode=0700

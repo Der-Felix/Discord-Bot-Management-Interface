@@ -9,6 +9,8 @@ services:
     environment:
       # Eigene Domain hinter Caddy, z. B. https://bots.example.org in der Datei .env
       DISCORD_BMI_URL: ${DISCORD_BMI_URL:-}
+      # Eigene Domain für die Statusseite auf Port 9091, z. B. https://status.example.org
+      DISCORD_BMI_STATUS_URL: ${DISCORD_BMI_STATUS_URL:-}
     volumes:
       - discord-bmi:/data
 

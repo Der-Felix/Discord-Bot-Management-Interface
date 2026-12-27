@@ -285,7 +285,7 @@ textarea {
 #settingsHelp {
   margin-right: auto;
 }
-:is(#soundServer, #settingsForm select, #personaForm select, #personForm select, #shareForm select) {
+:is(#soundServer, #settingsForm select, #personaForm select, #personForm select, #shareForm select, #uptime select) {
   padding-right: 36px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23808ea5' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E")
     no-repeat right 12px center;
@@ -1132,6 +1132,7 @@ fieldset {
   --shadow: 0 1px 2px #17234008;
 }
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --bg: #101217;
   --panel: #161920;
   --field: #12151b;
@@ -2275,4 +2276,81 @@ code,
 }
 #ownRole {
   margin-top: 8px;
+}
+.uptimeLink {
+  color: var(--accent);
+  font-size: 13px;
+}
+.uptimePanel p {
+  margin: 0;
+  padding: 16px 20px;
+  color: var(--sub);
+  font-size: 13px;
+}
+#uptime section {
+  margin-top: 26px;
+}
+#uptime section > * {
+  margin-top: 8px;
+}
+#uptime small {
+  display: block;
+  color: var(--sub);
+}
+#uptime .line {
+  margin-bottom: 0;
+}
+#uptime .line :is(input, select),
+#uptime .line > div {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#uptime .line :is(button, select) {
+  flex: none;
+}
+#uptime .line > :is(.primary, .outline) {
+  height: 40px;
+}
+#uptime select {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  height: 40px;
+  padding: 0 36px 0 13px;
+}
+#uptime textarea {
+  margin: 8px 0;
+}
+#uptimeDays {
+  display: flex;
+  gap: 2px;
+  height: 30px;
+  margin: 14px 0;
+}
+#uptimeDays i {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--tone, var(--line));
+}
+#uptimeDays .good {
+  --tone: var(--ok);
+}
+#uptimeDays .some {
+  --tone: #d58b15;
+}
+#uptimeDays .bad {
+  --tone: #ce314e;
+}
+#uptimeOutages {
+  color: var(--sub);
+  font-size: 13px;
+}
+#incidentForm {
+  padding-top: 8px;
+}
+#incidents {
+  display: grid;
+  gap: 10px;
 }

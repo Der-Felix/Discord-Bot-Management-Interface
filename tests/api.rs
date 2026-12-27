@@ -16,6 +16,7 @@ use axum::{
 use bot_manager::{
     auth::Auth,
     manager::{Connector, Exit, Manager, Session, Status, MODULES},
+    uptime::{self, Monitor},
     web,
 };
 use futures::{future::BoxFuture, FutureExt};
@@ -81,7 +82,9 @@ fn login() -> Value {
 }
 
 fn router(manager: Arc<Manager>, url: Option<&str>) -> Router {
-    web::router(manager, web::Access::new(Auth::in_memory(), url).unwrap())
+    let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
+    let access = web::Access::new(Auth::in_memory(), url).unwrap();
+    web::router(manager, access, monitor)
 }
 
 /// Dashboard, bei dem jede Anfrage von einem angemeldeten Gerät kommt.
@@ -1535,6 +1538,12 @@ fn bot_routes() -> Vec<(Method, &'static str, usize)> {
         (Method::GET, "/rights", 3),
         (Method::PUT, "/rights", 3),
         (Method::DELETE, "", 3),
+        (Method::GET, "/uptime", 1),
+        (Method::POST, "/uptime/incidents", 2),
+        (Method::POST, "/uptime/incidents/9/end", 2),
+        (Method::DELETE, "/uptime/incidents/9", 2),
+        (Method::PUT, "/uptime/public", 3),
+        (Method::PUT, "/uptime/webhook", 3),
     ];
     server.into_iter().chain(bot).collect()
 }
@@ -1722,4 +1731,176 @@ async fn history_names_the_bot_even_after_its_removal() {
         .take(4)
         .all(|e| e["bot"] == "Luna" && e["who"] == "Anna"));
     assert!(!v.to_string().contains(&secret));
+}
+
+/// Antwort der öffentlichen Seite, ohne Anmeldung und mit fremdem Host.
+async fn visit(page: &Router, method: Method, path: &str) -> (StatusCode, String) {
+    let req = Request::builder().method(method).uri(path);
+    let req = req.header(header::HOST, "status.example.org");
+    send(page, req.body(Body::empty()).unwrap()).await
+}
+
+#[tokio::test]
+async fn status_page_shows_only_what_the_owner_published() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let sent = Arc::new(Mutex::new(vec![]));
+    let log = sent.clone();
+    let post: uptime::Post = Arc::new(move |hook, text| {
+        let gone = hook.expose().contains("/404/");
+        log.lock().unwrap().push(text);
+        async move {
+            if gone {
+                Err(uptime::Refused::Gone)
+            } else {
+                Ok(())
+            }
+        }
+        .boxed()
+    });
+    let monitor = Monitor::in_memory(manager.clone(), post);
+    let access = web::Access::new(Auth::in_memory(), None).unwrap();
+    let app = web::router(manager.clone(), access, monitor.clone());
+    let page = web::status_page(monitor.clone());
+    let req = request(Method::POST, "/api/setup", Some(login()));
+    let admin = cookie(app.clone().oneshot(req).await.unwrap()).0;
+    let new =
+        |name: &str, n| Some(json!({"name": name, "token": token(n), "rules": "Hausordnung"}));
+    let (_, shown) = ask(&app, &admin, Method::POST, "/api/bots", new("Nova", 1)).await;
+    ask(&app, &admin, Method::POST, "/api/bots", new("Geheim", 2)).await;
+    let id = shown["id"].as_str().unwrap();
+    let base = format!("/api/bots/{id}/uptime");
+    let run = |method, end: &str, body| {
+        let (app, admin, uri) = (app.clone(), admin.clone(), format!("{base}{end}"));
+        async move { ask(&app, &admin, method, &uri, body).await }
+    };
+    let bots = || async {
+        let (status, body) = visit(&page, Method::GET, "/status.json").await;
+        assert_eq!(status, StatusCode::OK);
+        serde_json::from_str::<Value>(&body).unwrap()["bots"].clone()
+    };
+
+    monitor.tick(1_750_000_000).await;
+    assert_eq!(bots().await, json!([]));
+    let (status, v) = run(Method::PUT, "/public", Some(json!({"shown": true}))).await;
+    assert_eq!(
+        (status, &v["details"]["shown"]),
+        (StatusCode::OK, &json!(true))
+    );
+    assert_eq!(v["link"], format!("http://127.0.0.1:9091/{id}"));
+    let all = bots().await;
+    assert_eq!(
+        (all.as_array().unwrap().len(), &all[0]["name"]),
+        (1, &json!("Nova"))
+    );
+    assert_eq!(all[0]["state"], "stopped");
+    let mut keys: Vec<_> = all[0].as_object().unwrap().keys().cloned().collect();
+    keys.sort();
+    assert_eq!(
+        keys,
+        [
+            "days",
+            "id",
+            "incidents",
+            "name",
+            "outages",
+            "state",
+            "uptime"
+        ]
+    );
+
+    // Läuft der Bot, zählt die Zeit bis zur nächsten Messung.
+    manager.start(id).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    monitor.tick(1_750_000_015).await;
+    monitor.tick(1_750_000_030).await;
+    let all = bots().await;
+    assert_eq!(
+        (&all[0]["state"], &all[0]["uptime"]),
+        (&json!("online"), &json!(100.0))
+    );
+
+    let title = |t: &str| Some(json!({"kind": "maintenance", "title": t, "text": "<b>x</b>"}));
+    assert_eq!(
+        run(Method::POST, "/incidents", title(" ")).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    let long = "x".repeat(101);
+    assert_eq!(
+        run(Method::POST, "/incidents", title(&long)).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    let (status, v) = run(Method::POST, "/incidents", title("Umzug")).await;
+    assert_eq!(status, StatusCode::OK);
+    let number = v["details"]["incidents"][0]["id"].as_i64().unwrap();
+    assert_eq!(bots().await[0]["incidents"][0]["title"], "Umzug");
+    let end = format!("/incidents/{number}/end");
+    assert_eq!(run(Method::POST, &end, None).await.0, StatusCode::OK);
+    assert_eq!(run(Method::POST, &end, None).await.0, StatusCode::NOT_FOUND);
+    assert!(bots().await[0]["incidents"][0]["ended"].is_i64());
+    // Die Meldung eines Bots lässt sich nicht über einen anderen ändern.
+    let other = manager
+        .list()
+        .into_iter()
+        .find(|b| b.name == "Geheim")
+        .unwrap()
+        .id;
+    let uri = format!("/api/bots/{other}/uptime/incidents/{number}");
+    let (status, _) = ask(&app, &admin, Method::DELETE, &uri, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = run(Method::DELETE, &format!("/incidents/{number}"), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        run(Method::DELETE, "/incidents/x", None).await.0,
+        StatusCode::NOT_FOUND
+    );
+
+    // Der Webhook gilt erst nach einer Testnachricht und kommt nie zurück.
+    let key = "geheim-".repeat(8);
+    let hook =
+        |id: &str| Some(json!({"url": format!("https://discord.com/api/webhooks/{id}/{key}")}));
+    let (status, v) = run(Method::PUT, "/webhook", hook("404")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(!v.to_string().contains("geheim-"));
+    let (_, v) = run(Method::GET, "", None).await;
+    assert_eq!(v["details"]["hook"], false);
+    let bad = Some(json!({"url": "http://127.0.0.1:9090/api/bots"}));
+    assert_eq!(
+        run(Method::PUT, "/webhook", bad).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    let (status, v) = run(Method::PUT, "/webhook", hook("5")).await;
+    assert_eq!(
+        (status, &v["details"]["hook"]),
+        (StatusCode::OK, &json!(true))
+    );
+    assert!(!v.to_string().contains("geheim-"));
+    assert_eq!(sent.lock().unwrap().len(), 2);
+    let (_, v) = run(Method::PUT, "/webhook", Some(json!({"url": ""}))).await;
+    assert_eq!(v["details"]["hook"], false);
+
+    // Auf dem öffentlichen Port gibt es weder Dashboard noch Schreibzugriff.
+    for path in ["/api/bots", "/api/session", "/api/login"] {
+        let (status, body) = visit(&page, Method::GET, path).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
+        assert!(!body.contains("Nova"));
+    }
+    for path in ["/", "/status.json", id] {
+        let path = format!("/{}", path.trim_start_matches('/'));
+        let (status, _) = visit(&page, Method::POST, &path).await;
+        assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED, "{path}");
+    }
+    for path in [
+        "/",
+        "/status.css",
+        "/status.js",
+        "/theme.js",
+        "/icon.svg",
+        "/irgendwas",
+    ] {
+        let (status, body) = visit(&page, Method::GET, path).await;
+        assert_eq!(status, StatusCode::OK, "{path}");
+        assert!(!body.contains("Geheim") && !body.contains("Hausordnung"));
+    }
+    run(Method::PUT, "/public", Some(json!({"shown": false}))).await;
+    assert_eq!(bots().await, json!([]));
 }

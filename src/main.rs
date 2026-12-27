@@ -4,7 +4,9 @@ use bot_manager::{
     auth::{self, Auth},
     discord::DiscordConnector,
     manager::Manager,
-    state, web,
+    state,
+    uptime::{self, Monitor},
+    web,
 };
 use tracing_subscriber::{filter::Targets, layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -39,9 +41,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let restored = manager.restore(state::path()).await;
     restored.map_err(|e| format!("{:?} ist nicht lesbar: {e}", state::path()))?;
     tokio::spawn(manager.clone().autosave());
-    let url = std::env::var("DISCORD_BMI_URL")
-        .ok()
-        .filter(|url| !url.is_empty());
+    let address = |name| std::env::var(name).ok().filter(|url| !url.is_empty());
+    let url = address("DISCORD_BMI_URL");
     let access = web::Access::new(Auth::open(&state::path())?, url.as_deref())?;
     let bots = manager.list().into_iter().map(|bot| bot.id).collect();
     if access.auth.keep_bots(bots).await.is_err() {
@@ -51,7 +52,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         tracing::info!("Von außen erreichbar über {url}");
     }
 
-    axum::serve(listener, web::router(manager.clone(), access))
+    let own = "DISCORD_BMI_STATUS_URL";
+    let url = address(own).map(|url| web::domain(own, &url)).transpose()?;
+    let url = url.map(|domain| format!("https://{domain}"));
+    let monitor = Monitor::open(&state::path(), manager.clone(), uptime::discord(), url)?;
+    tokio::spawn(monitor.clone().run());
+    match tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, web::STATUS_PORT)).await {
+        Ok(listener) => {
+            let page = web::status_page(monitor.clone());
+            tokio::spawn(async move { axum::serve(listener, page).await });
+            tracing::info!("Statusseite auf http://127.0.0.1:{}", web::STATUS_PORT);
+        }
+        // Die Bots sind wichtiger als die Seite.
+        Err(e) => tracing::warn!(
+            "127.0.0.1:{} ist nicht verfügbar, die Statusseite fehlt: {e}",
+            web::STATUS_PORT
+        ),
+    }
+
+    axum::serve(listener, web::router(manager.clone(), access, monitor))
         .with_graceful_shutdown(shutdown_signal())
         .await?;
 

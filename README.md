@@ -93,6 +93,31 @@ Jeder hat ein eigenes Konto und sieht nur seine eigenen Bots und die, die ihm je
 
 Löschst du ein Konto, laufen seine Bots weiter und gehören dann nur noch den Admins. Die Liste der Musikquellen gilt für alle Bots, deshalb ändern sie nur Admins.
 
+### Verfügbarkeit und Statusseite
+
+Das Programm misst alle 15 Sekunden, ob deine Bots online sind. Beim Bot öffnest du unter **Verfügbarkeit** die letzten 90 Tage. Stoppst du einen Bot selbst, zählt das nicht als Ausfall. Stand das Programm oder der Rechner still, schon.
+
+- **Statusseite:** Unter [http://127.0.0.1:9091](http://127.0.0.1:9091) steht eine Seite ohne Anmeldung. Sie zeigt nur Bots, für die der Besitzer **Diesen Bot auf der Seite zeigen** einschaltet, mit Name, Verfügbarkeit, Ausfällen und Meldungen. Server, Module und Tokens stehen dort nie. Jeder Bot hat auch einen eigenen Link.
+- **Meldungen:** Störungen und Wartungen trägst du selbst ein und beendest sie wieder.
+- **Warnung in Discord:** Mit einem Webhook schreibt das Programm in einen Kanal, wenn ein Bot länger als zwei Minuten weg ist, und danach eine Entwarnung. Fällt der ganze Rechner aus, kann es sich erst melden, wenn er wieder läuft. Dafür brauchst du einen Dienst von außen, der die Statusseite regelmäßig aufruft.
+
+Damit andere die Seite sehen, gibst du ihr auf dem Server eine zweite Domain. In `/etc/caddy/Caddyfile` ergänzt du:
+
+```
+status.example.org {
+    reverse_proxy 127.0.0.1:9091
+}
+```
+
+Dann nennst du dem Programm die Adresse, damit die Links im Dashboard stimmen:
+
+```sh
+echo 'DISCORD_BMI_STATUS_URL=https://status.example.org' | sudo tee -a /etc/discord-bmi.env
+sudo systemctl restart discord-bmi caddy
+```
+
+Unter Docker gehört die Zeile in die Datei `.env`. Das Dashboard selbst brauchst du dafür nicht öffentlich zu machen.
+
 ### Anmeldung und Passwort
 
 Eine Anmeldung gilt 30 Tage. Nach fünf falschen Versuchen muss die Adresse 15 Minuten warten, bereits angemeldete Geräte arbeiten weiter. Über das Personen-Symbol oben rechts meldest du dich ab, auf Wunsch auf allen Geräten, und änderst Namen und Passwort. Kommst du von Version 0.4, heißt dein Konto zuerst `admin`, das Passwort bleibt.

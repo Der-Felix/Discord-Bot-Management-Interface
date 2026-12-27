@@ -566,6 +566,52 @@
         <div class="actions"><button type="button" class="outline close">Schließen</button></div>
       </form>
     </dialog>
+    <dialog id="uptime" aria-labelledby="uptimeTitle">
+      <div class="heading">
+        <h2 id="uptimeTitle"></h2>
+        <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+      </div>
+      <p id="uptimeText"></p>
+      <div id="uptimeDays" role="img"></div>
+      <div id="uptimeOutages"></div>
+      <section id="uptimePublic">
+        <h3>Öffentliche Statusseite</h3>
+        <label class="check"><input type="checkbox" id="uptimeShown" />Diesen Bot auf der Seite zeigen</label>
+        <small>Besucher sehen den Namen von hier, Verfügbarkeit und Meldungen. Server, Module und Tokens stehen dort nie.</small>
+        <div class="line" id="uptimeLink">
+          <input readonly aria-label="Link zur Statusseite" />
+          <button type="button" class="outline">Kopieren</button>
+        </div>
+        <small id="uptimeLocal">Dieser Link öffnet sich nur auf dem Gerät, auf dem das Programm läuft. Für Besucher brauchst du eine eigene Domain, siehe README.</small>
+      </section>
+      <section id="uptimeWarn">
+        <h3>Warnung in Discord</h3>
+        <p id="uptimeHook"></p>
+        <form class="line" id="hookForm">
+          <input name="url" type="password" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…" aria-label="Webhook-Adresse" />
+          <button type="submit" class="primary">Speichern</button>
+        </form>
+        <small>In Discord: Servereinstellungen → Integrationen → Webhooks → Neuer Webhook → URL kopieren. Beim Speichern kommt dort eine Testnachricht an.</small>
+        <button type="button" class="text" id="hookOff">Warnung abschalten</button>
+      </section>
+      <section id="uptimeReport">
+        <h3>Störungen und Wartungen</h3>
+        <div id="incidents"></div>
+        <form id="incidentForm">
+          <div class="line">
+            <select name="kind" aria-label="Art">
+              <option value="issue">Störung</option>
+              <option value="maintenance">Wartung</option>
+            </select>
+            <input name="title" required maxlength="100" autocomplete="off" placeholder="Titel, z. B. Musik setzt aus" aria-label="Titel" />
+          </div>
+          <textarea name="text" maxlength="1000" rows="2" placeholder="Mehr dazu (optional)" aria-label="Text"></textarea>
+          <button type="submit" class="outline">Eintragen</button>
+        </form>
+      </section>
+      <p class="err" role="alert"></p>
+      <div class="actions"><button type="button" class="outline close">Schließen</button></div>
+    </dialog>
     <dialog id="guide">
       <div class="heading">
         <h2>Erste Schritte</h2>

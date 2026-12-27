@@ -333,6 +333,10 @@ function renderWorkspace() {
         <div class="sectionLine"><h3>Discord-Server</h3><button class="mapLink">${icon("network", 15)}Bot-Map</button></div>
         <div class="serverRows"></div>
       </section>
+      <section class="workspacePanel uptimePanel">
+        <div class="sectionLine"><h3>Verfügbarkeit</h3><button class="uptimeLink">${icon("pulse", 15)}Öffnen</button></div>
+        <p>Ausfälle, öffentliche Statusseite und Warnungen in Discord.</p>
+      </section>
     </div>
   </div>`;
   const q = (selector) => target.querySelector(selector);
@@ -350,6 +354,7 @@ function renderWorkspace() {
   q(".editBot").onclick = q(".editModules").onclick = () => openWizard(null, bot);
   q(".runBot").onclick = () => (draft ? editToken(bot) : change(bot.id, running ? "stop" : "start"));
   q(".mapLink").onclick = () => showMap(bot.id);
+  q(".uptimeLink").onclick = () => openUptime(bot);
   for (const area of areas) {
     const box = areaBox(area);
     const active = area.modules.filter((key) => bot.modules.includes(key)).length;
@@ -2337,15 +2342,16 @@ function showLink(title, text, { link, local }) {
   $("#linkValue").select();
 }
 $("#link").onclose = () => ($("#linkValue").value = "");
-$("#copyLink").onclick = async () => {
-  $("#linkValue").select();
+async function copy(input) {
+  input.select();
   try {
-    await navigator.clipboard.writeText($("#linkValue").value);
+    await navigator.clipboard.writeText(input.value);
     message("Link kopiert.");
   } catch {
     message("Kopieren ging nicht. Der Link ist markiert, kopiere ihn mit Strg+C.");
   }
-};
+}
+$("#copyLink").onclick = () => copy($("#linkValue"));
 function renewPassword(user) {
   ask(
     "Neues Passwort für " + user.name + "?",
@@ -2477,5 +2483,132 @@ shareForm.onsubmit = async (event) => {
   event.preventDefault();
   const { name, level } = shareForm.elements;
   if (await runShare("PUT", { name: name.value.trim(), level: level.value })) name.value = "";
+};
+
+// Verfügbarkeit, Statusseite und Warnungen
+const percent = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 });
+let uptimeBot;
+function when(at) {
+  return new Date(at * 1000).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
+}
+function period({ started, ended }) {
+  return ended ? when(started) + " bis " + when(ended) : "seit " + when(started);
+}
+function showUptime({ details, link, local }) {
+  const edits = may(uptimeBot, "edit"),
+    owns = may(uptimeBot, "owner");
+  $("#uptimeText").textContent =
+    details.uptime === null
+      ? "Noch keine Messwerte. Gemessen wird, sobald der Bot läuft."
+      : "In den letzten 90 Tagen zu " + percent.format(details.uptime) + " % erreichbar. Wenn du ihn stoppst, zählt das nicht als Ausfall.";
+  $("#uptimeDays").setAttribute("aria-label", $("#uptimeText").textContent);
+  $("#uptimeDays").replaceChildren(
+    ...details.days.map((value, i) => {
+      const day = document.createElement("i"),
+        date = new Date(Date.now() - (details.days.length - 1 - i) * 86400000).toLocaleDateString("de-DE");
+      day.className = value === null ? "" : value >= 99.9 ? "good" : value >= 95 ? "some" : "bad";
+      day.title = date + ": " + (value === null ? "keine Messwerte" : percent.format(value) + " %");
+      return day;
+    }),
+  );
+  $("#uptimeOutages").replaceChildren(
+    ...details.outages.slice(0, 5).map((outage) => {
+      const line = document.createElement("div");
+      line.textContent = "Ausfall " + period(outage);
+      return line;
+    }),
+  );
+  $("#uptimePublic").hidden = $("#uptimeWarn").hidden = !owns;
+  $("#uptimeShown").checked = details.shown;
+  $("#uptimeLink").hidden = !details.shown;
+  $("#uptimeLink input").value = link;
+  $("#uptimeLocal").hidden = !details.shown || !local;
+  $("#uptimeHook").textContent = details.hook
+    ? details.hook_error
+      ? "Die letzte Warnung kam nicht an: " + details.hook_error
+      : "Eingeschaltet. Ist der Bot länger als 2 Minuten weg, kommt eine Nachricht, danach eine Entwarnung."
+    : "Ausgeschaltet. Mit einem Webhook meldet sich das Dashboard, wenn der Bot länger als 2 Minuten weg ist.";
+  $("#hookOff").hidden = !details.hook;
+  $("#incidentForm").hidden = !edits;
+  $("#incidents").replaceChildren(
+    ...details.incidents.map((entry) => {
+      const line = document.createElement("div"),
+        text = document.createElement("div"),
+        title = document.createElement("strong"),
+        time = document.createElement("small");
+      line.className = "line";
+      title.textContent = (entry.kind === "issue" ? "Störung: " : "Wartung: ") + entry.title;
+      time.textContent = period(entry);
+      text.append(title, time);
+      line.append(text);
+      if (!edits) return line;
+      const path = "/incidents/" + entry.id;
+      if (!entry.ended) {
+        const end = document.createElement("button");
+        end.type = "button";
+        end.className = "outline";
+        end.textContent = "Beenden";
+        end.onclick = () => runUptime(path + "/end", "POST");
+        line.append(end);
+      }
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "icon";
+      remove.innerHTML = icon("trash", 17);
+      remove.setAttribute("aria-label", "Meldung löschen: " + entry.title);
+      remove.onclick = () => runUptime(path, "DELETE");
+      line.append(remove);
+      return line;
+    }),
+  );
+  $("#uptimeReport").hidden = !edits && !details.incidents.length;
+}
+async function runUptime(path = "", method = "GET", data) {
+  const error = $("#uptime .err"),
+    bot = uptimeBot;
+  error.textContent = "";
+  try {
+    const result = await request("/" + bot.id + "/uptime" + path, method, data);
+    if (bot === uptimeBot) showUptime(result);
+    return true;
+  } catch (e) {
+    error.textContent = e.message;
+    return false;
+  }
+}
+async function openUptime(bot) {
+  uptimeBot = bot;
+  $("#hookForm").reset();
+  $("#incidentForm").reset();
+  $("#uptimeTitle").textContent = "Verfügbarkeit von " + bot.name;
+  if (await runUptime()) $("#uptime").showModal();
+  else message($("#uptime .err").textContent);
+}
+$("#uptimeShown").onchange = async (event) => {
+  const box = event.target,
+    shown = box.checked;
+  if (!(await runUptime("/public", "PUT", { shown }))) box.checked = !shown;
+};
+$("#uptimeLink button").onclick = () => copy($("#uptimeLink input"));
+$("#hookForm").onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.target,
+    button = form.querySelector("button");
+  button.disabled = true;
+  if (await runUptime("/webhook", "PUT", { url: form.elements.url.value })) {
+    form.reset();
+    message("Gespeichert. In Discord ist eine Testnachricht angekommen.");
+  }
+  button.disabled = false;
+};
+$("#hookOff").onclick = () => runUptime("/webhook", "PUT", { url: "" });
+$("#incidentForm").onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.target,
+    { kind, title, text } = form.elements,
+    button = form.querySelector("button");
+  button.disabled = true;
+  if (await runUptime("/incidents", "POST", { kind: kind.value, title: title.value, text: text.value })) form.reset();
+  button.disabled = false;
 };
 enter();

@@ -51,7 +51,7 @@ pub struct Access {
 impl Access {
     /// `url` ist die Adresse von aussen, zum Beispiel `https://bots.example.org`.
     pub fn new(auth: Auth, url: Option<&str>) -> Result<Arc<Self>, String> {
-        let domain = url.map(domain).transpose()?;
+        let domain = url.map(|url| domain("DISCORD_BMI_URL", url)).transpose()?;
         Ok(Arc::new(Self { auth, domain }))
     }
 
@@ -177,17 +177,15 @@ impl Access {
     }
 }
 
-/// Nur HTTPS: Sonst liest jeder auf dem Weg das Passwort mit.
-fn domain(url: &str) -> Result<String, String> {
+/// Nur HTTPS: Sonst liest jeder auf dem Weg das Passwort mit. `name` steht im Fehler.
+pub fn domain(name: &str, url: &str) -> Result<String, String> {
     let host = url.trim().strip_prefix("https://");
     let host = host.map(|h| h.trim_end_matches('/').to_ascii_lowercase());
     host.filter(|h| {
         let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b':');
         !h.is_empty() && h.bytes().all(allowed)
     })
-    .ok_or_else(|| {
-        format!("DISCORD_BMI_URL muss wie https://bots.example.org aussehen, nicht {url:?}")
-    })
+    .ok_or_else(|| format!("{name} muss wie https://bots.example.org aussehen, nicht {url:?}"))
 }
 
 impl From<Denied> for ApiError {
@@ -290,6 +288,8 @@ fn needed(method: &Method, route: &str) -> Level {
         "/api/bots/{id}/token",
         "/api/bots/{id}/ai-key",
         "/api/bots/{id}/rights",
+        "/api/bots/{id}/uptime/public",
+        "/api/bots/{id}/uptime/webhook",
     ];
     if own.contains(&route) || (method == Method::DELETE && route == "/api/bots/{id}") {
         return Level::Owner;

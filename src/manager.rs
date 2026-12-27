@@ -80,6 +80,17 @@ pub enum Status {
     Reconnecting,
 }
 
+/// Was die Messung der Verfuegbarkeit von einem Bot wissen muss.
+#[derive(Clone, Debug)]
+pub struct Watch {
+    pub id: String,
+    pub name: String,
+    /// Soll laufen. Sonst hat ihn jemand absichtlich gestoppt.
+    pub wanted: bool,
+    pub status: Status,
+    pub error: Option<String>,
+}
+
 /// Ein Server, dessen Namen Discord gemeldet hat.
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct ServerView {
@@ -651,6 +662,21 @@ impl Manager {
 
     pub fn list(&self) -> Vec<BotView> {
         lock(&self.bots).iter().map(|b| b.view()).collect()
+    }
+
+    pub fn watch(&self) -> Vec<Watch> {
+        let bots = lock(&self.bots).clone().into_iter();
+        let bots = bots.map(|bot| {
+            let live = lock(&bot.live);
+            Watch {
+                id: bot.id.clone(),
+                name: bot.config().name.clone(),
+                wanted: bot.wanted.load(Ordering::Relaxed),
+                status: live.status,
+                error: live.error.clone(),
+            }
+        });
+        bots.collect()
     }
 
     pub(crate) fn get(&self, id: &str) -> Result<Arc<Bot>, ManagerError> {
