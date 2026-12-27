@@ -3,9 +3,12 @@ services:
     build: .
     init: true
     restart: unless-stopped
-    # Das Dashboard hat keine Anmeldung und lauscht nur auf 127.0.0.1. Mit dem Netz
-    # des Servers bleibt es dort erreichbar, aber nicht von außen.
+    # Das Dashboard lauscht nur auf 127.0.0.1. Mit dem Netz des Servers bleibt es dort
+    # erreichbar, aber nicht von außen.
     network_mode: host
+    environment:
+      # Eigene Domain hinter Caddy, z. B. https://bots.example.org in der Datei .env
+      DISCORD_BMI_URL: ${DISCORD_BMI_URL:-}
     volumes:
       - discord-bmi:/data
 

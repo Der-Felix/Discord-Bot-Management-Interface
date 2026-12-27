@@ -14,6 +14,7 @@ use axum::{
     Router,
 };
 use bot_manager::{
+    auth::Auth,
     manager::{Connector, Exit, Manager, Session, Status, MODULES},
     web,
 };
@@ -73,10 +74,39 @@ impl Connector for Fake {
     }
 }
 
-fn app() -> (Router, Arc<Fake>, Arc<Manager>) {
+const PASSWORD: &str = "nur für die Tests";
+
+fn router(manager: Arc<Manager>, url: Option<&str>) -> Router {
+    web::router(manager, web::Access::new(Auth::in_memory(), url).unwrap())
+}
+
+/// Dashboard, bei dem jede Anfrage von einem angemeldeten Gerät kommt.
+async fn signed_in(manager: Arc<Manager>) -> Router {
+    let app = router(manager, None);
+    let setup = json!({"password": PASSWORD});
+    let req = request(Method::POST, "/api/setup", Some(setup));
+    let cookie = cookie(app.clone().oneshot(req).await.unwrap()).0;
+    app.layer(axum::middleware::map_request(
+        move |mut req: Request<Body>| {
+            req.headers_mut()
+                .insert(header::COOKIE, cookie.parse().unwrap());
+            async { req }
+        },
+    ))
+}
+
+/// Name und Wert zum Zurückschicken, dazu die Regeln für den Browser.
+fn cookie(res: axum::response::Response) -> (String, String) {
+    assert_eq!(res.status(), StatusCode::NO_CONTENT);
+    let all = res.headers()[header::SET_COOKIE].to_str().unwrap();
+    let (cookie, rules) = all.split_once("; ").unwrap();
+    (cookie.to_owned(), rules.to_owned())
+}
+
+async fn app() -> (Router, Arc<Fake>, Arc<Manager>) {
     let fake = Arc::new(Fake::default());
     let manager = Manager::with_retry(fake.clone(), Duration::from_millis(20));
-    (web::router(manager.clone()), fake, manager)
+    (signed_in(manager.clone()).await, fake, manager)
 }
 
 fn first_presence() -> Value {
@@ -124,7 +154,7 @@ async fn create(app: &Router, name: &str, n: usize) -> String {
 
 #[tokio::test]
 async fn music_sources_reject_foreign_origins_and_private_links() {
-    let (app, _, _) = app();
+    let (app, _, _) = app().await;
     let path = "/api/music/sources";
     let mut req = request(
         Method::PUT,
@@ -162,7 +192,7 @@ async fn wait_for(app: &Router, status: &str) -> Value {
 
 #[tokio::test]
 async fn full_lifecycle() {
-    let (app, fake, _) = app();
+    let (app, fake, _) = app().await;
     assert_eq!(
         call(&app, Method::GET, "/api/bots", None).await.1,
         json!([])
@@ -215,7 +245,7 @@ async fn failures_are_reported() {
         ("fatal", "Discord lehnt das Token ab."),
         ("panic", "Interner Fehler im Bot."),
     ] {
-        let (app, fake, _) = app();
+        let (app, fake, _) = app().await;
         let id = create(&app, name, 1).await;
         call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
         assert_eq!(wait_for(&app, "error").await["error"], expected);
@@ -230,7 +260,7 @@ async fn failures_are_reported() {
 
 #[tokio::test]
 async fn reconnects_after_transient_errors() {
-    let (app, fake, _) = app();
+    let (app, fake, _) = app().await;
     let id = create(&app, "wackelig", 1).await;
     call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
     assert_eq!(wait_for(&app, "reconnecting").await["error"], "Netz weg");
@@ -241,7 +271,7 @@ async fn reconnects_after_transient_errors() {
 #[tokio::test]
 async fn stop_interrupts_retry_wait() {
     let fake = Arc::new(Fake::default());
-    let app = web::router(Manager::with_retry(fake, Duration::from_secs(600)));
+    let app = signed_in(Manager::with_retry(fake, Duration::from_secs(600))).await;
     let id = create(&app, "offline", 1).await;
     call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
     wait_for(&app, "reconnecting").await;
@@ -258,7 +288,7 @@ async fn stop_interrupts_retry_wait() {
 
 #[tokio::test]
 async fn several_bots_run_independently() {
-    let (app, fake, manager) = app();
+    let (app, fake, manager) = app().await;
     let a = create(&app, "a", 1).await;
     let b = create(&app, "b", 2).await;
     for id in [&a, &b] {
@@ -279,7 +309,7 @@ async fn put(app: &Router, id: &str, body: Value) -> (StatusCode, Value) {
 
 #[tokio::test]
 async fn update_reconnects_running_bot_only_for_module_changes() {
-    let (app, fake, _) = app();
+    let (app, fake, _) = app().await;
     let id = create(&app, "alt", 1).await;
     call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
     wait_for(&app, "online").await;
@@ -315,7 +345,7 @@ async fn update_reconnects_running_bot_only_for_module_changes() {
 
 #[tokio::test]
 async fn update_does_not_start_idle_bots() {
-    let (app, fake, _) = app();
+    let (app, fake, _) = app().await;
     let id = create(&app, "fatal", 1).await;
     let body = |modules: &[&str]| json!({"name": "fatal", "modules": modules, "rules": ""});
     let (_, v) = put(&app, &id, body(&["poll"])).await;
@@ -334,7 +364,7 @@ async fn update_does_not_start_idle_bots() {
 #[tokio::test]
 async fn update_interrupts_retry_wait() {
     let fake = Arc::new(Fake::default());
-    let app = web::router(Manager::with_retry(fake, Duration::from_secs(600)));
+    let app = signed_in(Manager::with_retry(fake, Duration::from_secs(600))).await;
     let id = create(&app, "offline", 1).await;
     call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
     wait_for(&app, "reconnecting").await;
@@ -345,7 +375,7 @@ async fn update_interrupts_retry_wait() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn concurrent_updates_never_overlap_or_mix() {
-    let (app, fake, _) = app();
+    let (app, fake, _) = app().await;
     let id = create(&app, "0", 1).await;
     let start = format!("/api/bots/{id}/start");
     let stop = format!("/api/bots/{id}/stop");
@@ -395,7 +425,7 @@ async fn concurrent_updates_never_overlap_or_mix() {
 
 #[tokio::test]
 async fn invalid_updates_change_nothing() {
-    let (app, ..) = app();
+    let (app, ..) = app().await;
     let id = create(&app, "alt", 1).await;
     let before = call(&app, Method::GET, "/api/bots", None).await.1;
     let valid = json!({"name": "x", "modules": ["poll"], "rules": ""});
@@ -436,7 +466,7 @@ async fn invalid_updates_change_nothing() {
 
 #[tokio::test]
 async fn invalid_input_is_rejected_without_echo() {
-    let (app, ..) = app();
+    let (app, ..) = app().await;
     let valid = json!({"name": "x", "token": token(1), "modules": ["ping"], "rules": ""});
     let with = |key: &str, value: Value| {
         let mut v = valid.clone();
@@ -472,7 +502,7 @@ async fn invalid_input_is_rejected_without_echo() {
 
 #[tokio::test]
 async fn foreign_hosts_and_origins_are_blocked() {
-    let (app, ..) = app();
+    let (app, ..) = app().await;
     let status = |method: Method, headers: &[(&'static str, &'static str)]| {
         let mut b = Request::builder().method(method).uri("/api/bots");
         for (k, v) in headers {
@@ -518,7 +548,7 @@ async fn foreign_hosts_and_origins_are_blocked() {
 
 #[tokio::test]
 async fn assets_and_fallbacks() {
-    let (app, ..) = app();
+    let (app, ..) = app().await;
     for (path, content_type) in [
         ("/", "text/html"),
         ("/app.css", "text/css"),
@@ -562,7 +592,7 @@ fn other_identity(n: usize) -> String {
 
 #[tokio::test]
 async fn draft_becomes_a_running_bot_step_by_step() {
-    let (app, fake, _) = app();
+    let (app, fake, _) = app().await;
     let draft = json!({"name": "Entwurf"});
     let (status, v) = call(&app, Method::POST, "/api/bots", Some(draft.clone())).await;
     assert_eq!(status, StatusCode::CREATED);
@@ -603,7 +633,7 @@ async fn draft_becomes_a_running_bot_step_by_step() {
 
 #[tokio::test]
 async fn token_changes_are_validated() {
-    let (app, ..) = app();
+    let (app, ..) = app().await;
     let id = create(&app, "a", 1).await;
     create(&app, "b", 2).await;
     let before = call(&app, Method::GET, "/api/bots", None).await.1;
@@ -640,7 +670,7 @@ async fn token_changes_are_validated() {
 
 #[tokio::test]
 async fn token_can_be_replaced_after_an_error() {
-    let (app, ..) = app();
+    let (app, ..) = app().await;
     let id = create(&app, "fatal", 1).await;
     call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
     wait_for(&app, "error").await;
@@ -651,7 +681,7 @@ async fn token_can_be_replaced_after_an_error() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn concurrent_token_changes_never_duplicate() {
-    let (app, ..) = app();
+    let (app, ..) = app().await;
     let mut ids = Vec::new();
     for _ in 0..20 {
         let draft = Some(json!({"name": "x"}));
@@ -669,7 +699,7 @@ async fn concurrent_token_changes_never_duplicate() {
 
 #[tokio::test]
 async fn servers_follow_discord_and_stay_with_their_identity() {
-    let (app, fake, _) = app();
+    let (app, fake, _) = app().await;
     let id = create(&app, "a", 1).await;
     let start = format!("/api/bots/{id}/start");
     let stop = format!("/api/bots/{id}/stop");
@@ -780,7 +810,7 @@ fn stored(file: &std::path::Path, text: &str) -> bool {
 #[tokio::test]
 async fn everything_survives_a_restart_and_running_bots_come_back() {
     let file = temp_file("restart");
-    let (app1, fake, manager) = app();
+    let (app1, fake, manager) = app().await;
     manager.restore(file.to_path_buf()).await.unwrap();
     let id = create(&app1, "bleibt", 1).await;
     create(&app1, "gestoppt", 2 << 10).await;
@@ -804,7 +834,7 @@ async fn everything_survives_a_restart_and_running_bots_come_back() {
     assert!(stored(&file, "Nett sein"), "nichts gespeichert");
     assert!(!stored(&file, "GEHEIM") && !stored(&file, "TESTTEST"));
 
-    let (app2, fake, manager) = app();
+    let (app2, fake, manager) = app().await;
     manager.restore(file.to_path_buf()).await.unwrap();
     let first = wait_for(&app2, "online").await;
     assert_eq!(
@@ -825,7 +855,7 @@ async fn everything_survives_a_restart_and_running_bots_come_back() {
     // Von Hand gestoppt bleibt gestoppt.
     call(&app2, Method::POST, &format!("/api/bots/{id}/stop"), None).await;
     manager.save().await;
-    let (app3, fake, manager) = app();
+    let (app3, fake, manager) = app().await;
     manager.restore(file.to_path_buf()).await.unwrap();
     let (_, all) = call(&app3, Method::GET, "/api/bots", None).await;
     assert_eq!(all[0]["status"], "stopped");
@@ -835,7 +865,7 @@ async fn everything_survives_a_restart_and_running_bots_come_back() {
 #[tokio::test]
 async fn a_change_that_cannot_be_saved_is_reported() {
     let file = temp_file("full");
-    let (app, _, manager) = app();
+    let (app, _, manager) = app().await;
     manager.restore(file.to_path_buf()).await.unwrap();
     create(&app, "a", 1).await;
     let other = rusqlite::Connection::open(&*file).unwrap();
@@ -863,7 +893,7 @@ async fn a_change_that_cannot_be_saved_is_reported() {
 async fn a_broken_state_file_is_kept_aside() {
     let file = temp_file("broken");
     std::fs::write(file.with_extension("json"), "{kaputt").unwrap();
-    let (app, _, manager) = app();
+    let (app, _, manager) = app().await;
     manager.restore(file.to_path_buf()).await.unwrap();
     // Schon die Antwort heißt, dass es gespeichert ist.
     create(&app, "neu", 1).await;
@@ -874,7 +904,7 @@ async fn a_broken_state_file_is_kept_aside() {
     let aside = names.iter().find(|n| n.contains(".defekt-")).unwrap();
     let old = std::fs::read_to_string(file.with_file_name(aside)).unwrap();
     assert_eq!(old, "{kaputt");
-    let (app, _, second) = self::app();
+    let (app, _, second) = self::app().await;
     second.restore(file.to_path_buf()).await.unwrap();
     let (_, all) = call(&app, Method::GET, "/api/bots", None).await;
     assert_eq!(all[0]["name"], "neu");
@@ -882,7 +912,7 @@ async fn a_broken_state_file_is_kept_aside() {
 
 #[tokio::test]
 async fn sounds_need_a_known_server_and_a_valid_file() {
-    let (app, fake, _) = app();
+    let (app, fake, _) = app().await;
     let id = create(&app, "a", 1).await;
     let path = |server: &str| format!("/api/bots/{id}/servers/{server}/sounds");
     let raw = |uri: String, body: Vec<u8>| {
@@ -926,7 +956,7 @@ async fn sounds_need_a_known_server_and_a_valid_file() {
 /// Alles hier scheitert, bevor Discord gefragt wird.
 #[tokio::test]
 async fn settings_need_a_known_server_and_valid_data() {
-    let (app, fake, _) = app();
+    let (app, fake, _) = app().await;
     let id = create(&app, "a", 1).await;
     let path = |server: &str, rest: &str| format!("/api/bots/{id}/servers/{server}/{rest}");
     for server in ["5", "0", "abc"] {
@@ -987,9 +1017,10 @@ async fn settings_need_a_known_server_and_valid_data() {
 #[tokio::test]
 #[ignore = "braucht Internet"]
 async fn discord_rejects_bogus_token() {
-    let app = web::router(Manager::new(Arc::new(
+    let app = signed_in(Manager::new(Arc::new(
         bot_manager::discord::DiscordConnector,
-    )));
+    )))
+    .await;
     let id = create(&app, "echt", 1).await;
     call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
     for _ in 0..100 {
@@ -1007,7 +1038,7 @@ async fn discord_rejects_bogus_token() {
 #[tokio::test]
 async fn ai_key_is_stored_sealed_and_never_returned() {
     let file = temp_file("ki-schluessel");
-    let (app, _, manager) = app();
+    let (app, _, manager) = app().await;
     manager.restore(file.to_path_buf()).await.unwrap();
     let id = create(&app, "KI", 1).await;
     let path = format!("/api/bots/{id}/ai-key");
@@ -1035,7 +1066,7 @@ async fn ai_key_is_stored_sealed_and_never_returned() {
     manager.save().await;
     assert!(!stored(&file, "GEHEIM"));
     {
-        let (app, _, manager) = self::app();
+        let (app, _, manager) = self::app().await;
         manager.restore(file.to_path_buf()).await.unwrap();
         let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
         assert_eq!(v[0]["has_ai_key"], true);
@@ -1048,7 +1079,7 @@ async fn ai_key_is_stored_sealed_and_never_returned() {
 #[tokio::test]
 async fn presence_is_checked_saved_and_changed_without_reconnecting() {
     let file = temp_file("status");
-    let (app, fake, manager) = app();
+    let (app, fake, manager) = app().await;
     manager.restore(file.to_path_buf()).await.unwrap();
     let id = create(&app, "Nova", 1).await;
     let path = format!("/api/bots/{id}/presence");
@@ -1075,7 +1106,7 @@ async fn presence_is_checked_saved_and_changed_without_reconnecting() {
     assert_eq!(status, StatusCode::NOT_FOUND);
 
     manager.save().await;
-    let (app, _, manager) = self::app();
+    let (app, _, manager) = self::app().await;
     manager.restore(file.to_path_buf()).await.unwrap();
     let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
     assert_eq!(v[0]["presence"], own);
@@ -1083,7 +1114,7 @@ async fn presence_is_checked_saved_and_changed_without_reconnecting() {
 
 #[tokio::test]
 async fn profile_changes_are_refused_before_discord_is_asked() {
-    let (app, _, _) = app();
+    let (app, _, _) = app().await;
     let (_, draft) = call(
         &app,
         Method::POST,
@@ -1127,4 +1158,243 @@ async fn profile_changes_are_refused_before_discord_is_asked() {
     );
     let (status, _) = call(&app, Method::GET, &server, None).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn without_login_only_the_sign_in_page_is_reachable() {
+    let app = router(Manager::new(Arc::new(Fake::default())), None);
+    let (status, v) = call(&app, Method::GET, "/api/session", None).await;
+    let expected = json!({"signed_in": false, "password": false, "local": true});
+    assert_eq!((status, v), (StatusCode::OK, expected));
+    for path in ["/", "/app.js", "/app.css", "/theme.js", "/favicon.ico"] {
+        let (status, _) = call_raw(&app, path).await;
+        assert_eq!(status, StatusCode::OK, "{path}");
+    }
+    let server = "/api/bots/a/servers/5";
+    for (method, path) in [
+        (Method::GET, "/api/bots".to_owned()),
+        (Method::POST, "/api/bots".into()),
+        (Method::DELETE, "/api/bots/a".into()),
+        (Method::PUT, "/api/bots/a/token".into()),
+        (Method::POST, "/api/bots/a/start".into()),
+        (Method::GET, "/api/bots/a/profile".into()),
+        (Method::GET, format!("{server}/settings")),
+        (Method::PUT, format!("{server}/sounds/x")),
+        (Method::GET, "/api/music/sources".into()),
+        (Method::POST, "/api/logout".into()),
+        (Method::POST, "/api/logout-all".into()),
+        (Method::PUT, "/api/password".into()),
+        (Method::GET, "/api/gibt-es-nicht".into()),
+        (Method::GET, "/api/session/".into()),
+        (Method::GET, "//api/bots".into()),
+        (Method::GET, "/%61pi/bots".into()),
+    ] {
+        for cookies in [
+            "",
+            "bmi_session=",
+            "bmi_session=abc",
+            "x=1; __Host-bmi_session=abc",
+        ] {
+            let mut req = request(method.clone(), "/", Some(json!({"name": "a"})));
+            *req.uri_mut() = path.parse().unwrap();
+            req.headers_mut()
+                .insert(header::COOKIE, cookies.parse().unwrap());
+            let (status, _) = send(&app, req).await;
+            assert_eq!(
+                status,
+                StatusCode::UNAUTHORIZED,
+                "{method} {path} {cookies}"
+            );
+        }
+    }
+}
+
+async fn call_raw(app: &Router, path: &str) -> (StatusCode, usize) {
+    let res = app.clone().oneshot(request(Method::GET, path, None));
+    let res = res.await.unwrap();
+    let status = res.status();
+    let body = to_bytes(res.into_body(), 1 << 20).await.unwrap();
+    (status, body.len())
+}
+
+/// Anfrage von einem Gerät mit diesem Cookie.
+async fn from(
+    app: &Router,
+    cookie: &str,
+    method: Method,
+    uri: &str,
+    body: Option<Value>,
+) -> (StatusCode, Option<String>) {
+    let mut req = request(method, uri, body);
+    req.headers_mut()
+        .insert(header::COOKIE, cookie.parse().unwrap());
+    let res = app.clone().oneshot(req).await.unwrap();
+    let new = res.headers().get(header::SET_COOKIE);
+    let new = new.map(|c| c.to_str().unwrap().split(';').next().unwrap().to_owned());
+    (res.status(), new)
+}
+
+#[tokio::test]
+async fn password_is_set_once_and_devices_can_be_signed_out() {
+    let app = router(Manager::new(Arc::new(Fake::default())), None);
+    let post = |path: &str, body| request(Method::POST, path, Some(body));
+    for bad in [
+        json!({"password": "kurz"}),
+        json!({"password": PASSWORD, "x": 1}),
+        json!([]),
+    ] {
+        let status = send(&app, post("/api/setup", bad)).await.0;
+        assert!(status.is_client_error());
+    }
+    let password = json!({"password": PASSWORD});
+    let res = app.clone().oneshot(post("/api/setup", password.clone()));
+    let (first, rules) = cookie(res.await.unwrap());
+    assert_eq!(rules, "Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict");
+    let again = json!({"password": "ein ganz anderes"});
+    assert_eq!(
+        send(&app, post("/api/setup", again.clone())).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        send(&app, post("/api/login", again)).await.0,
+        StatusCode::UNAUTHORIZED
+    );
+
+    let res = app.clone().oneshot(post("/api/login", password.clone()));
+    let second = cookie(res.await.unwrap()).0;
+    let bots = |cookie: String| {
+        let app = app.clone();
+        async move { from(&app, &cookie, Method::GET, "/api/bots", None).await.0 }
+    };
+    assert_eq!(bots(first.clone()).await, StatusCode::OK);
+    assert_eq!(bots(format!("a=b; {second}")).await, StatusCode::OK);
+
+    let (status, new) = from(&app, &first, Method::POST, "/api/logout", None).await;
+    assert_eq!(
+        (status, new.as_deref()),
+        (StatusCode::NO_CONTENT, Some("bmi_session="))
+    );
+    assert_eq!(bots(first).await, StatusCode::UNAUTHORIZED);
+    assert_eq!(bots(second.clone()).await, StatusCode::OK);
+
+    let wrong = json!({"old": "geraten 123", "new": "ein neues Passwort"});
+    let (status, _) = from(&app, &second, Method::PUT, "/api/password", Some(wrong)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let right = json!({"old": PASSWORD, "new": "ein neues Passwort"});
+    let (_, third) = from(&app, &second, Method::PUT, "/api/password", Some(right)).await;
+    let third = third.unwrap();
+    assert_eq!(bots(second).await, StatusCode::UNAUTHORIZED);
+    assert_eq!(bots(third.clone()).await, StatusCode::OK);
+    assert_eq!(
+        send(&app, post("/api/login", password)).await.0,
+        StatusCode::UNAUTHORIZED
+    );
+
+    let (status, _) = from(&app, &third, Method::POST, "/api/logout-all", None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert_eq!(bots(third).await, StatusCode::UNAUTHORIZED);
+}
+
+/// Anfrage, wie Caddy sie von der Domain weiterreicht.
+fn outside(path: &str, address: &str, body: Value) -> Request<Body> {
+    let mut req = request(Method::POST, path, Some(body));
+    let h = req.headers_mut();
+    h.insert(header::HOST, "bots.example.org".parse().unwrap());
+    h.insert(header::ORIGIN, "https://bots.example.org".parse().unwrap());
+    h.insert("x-forwarded-for", address.parse().unwrap());
+    req
+}
+
+#[tokio::test]
+async fn own_domain_works_only_with_https_and_after_the_setup() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let app = router(manager.clone(), Some("https://Bots.example.org/"));
+    let password = json!({"password": PASSWORD});
+    let ip = "203.0.113.7";
+    let (status, text) = send(&app, outside("/api/setup", ip, password.clone())).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert!(text.contains("SSH-Tunnel"));
+
+    // Als lokal ausgegebene Anfragen aus dem Netz.
+    for name in ["x-forwarded-for", "x-forwarded-host", "forwarded"] {
+        let mut req = request(Method::POST, "/api/setup", Some(password.clone()));
+        req.headers_mut().insert(name, "x".parse().unwrap());
+        assert_eq!(send(&app, req).await.0, StatusCode::FORBIDDEN, "{name}");
+    }
+    let req = request(Method::POST, "/api/setup", Some(password.clone()));
+    let local = cookie(app.clone().oneshot(req).await.unwrap()).0;
+
+    let res = app
+        .clone()
+        .oneshot(outside("/api/login", ip, password.clone()));
+    let res = res.await.unwrap();
+    assert!(res.headers().contains_key("strict-transport-security"));
+    let (own, rules) = cookie(res);
+    assert!(own.starts_with("__Host-bmi_session="), "{own}");
+    assert_eq!(
+        rules,
+        "Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict; Secure"
+    );
+    for (cookie, expected) in [
+        (own, StatusCode::NO_CONTENT),
+        (local, StatusCode::UNAUTHORIZED),
+    ] {
+        let mut req = outside("/api/logout", ip, json!({}));
+        req.headers_mut()
+            .insert(header::COOKIE, cookie.parse().unwrap());
+        assert_eq!(send(&app, req).await.0, expected);
+    }
+
+    for (name, value) in [
+        (header::ORIGIN, "http://bots.example.org"),
+        (header::ORIGIN, "http://127.0.0.1:9090"),
+        (header::ORIGIN, "https://böse.example"),
+        (header::HOST, "bots.example.org:9090"),
+        (header::HOST, "x.bots.example.org"),
+    ] {
+        let mut req = outside("/api/login", ip, password.clone());
+        let value = axum::http::HeaderValue::from_bytes(value.as_bytes()).unwrap();
+        req.headers_mut().insert(&name, value);
+        assert_eq!(send(&app, req).await.0, StatusCode::FORBIDDEN, "{name}");
+    }
+    // Ohne eingetragene Domain bleibt alles von außen gesperrt.
+    let closed = router(manager, None);
+    let status = send(&closed, outside("/api/login", ip, password)).await.0;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+
+    for bad in [
+        "http://a.de",
+        "a.de",
+        "https://",
+        "https://a.de/pfad",
+        "https://a@b.de",
+    ] {
+        assert!(
+            web::Access::new(Auth::in_memory(), Some(bad)).is_err(),
+            "{bad}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn guessing_from_outside_does_not_lock_out_the_owner() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let app = router(manager, Some("https://bots.example.org"));
+    let password = json!({"password": PASSWORD});
+    let setup = request(Method::POST, "/api/setup", Some(password.clone()));
+    assert_eq!(send(&app, setup).await.0, StatusCode::NO_CONTENT);
+    for n in 0..5 {
+        // Die vorderen Adressen kann der Angreifer frei erfinden.
+        let address = format!("10.0.0.{n}, 203.0.113.7");
+        let guess = outside("/api/login", &address, json!({"password": "geraten 123"}));
+        assert_eq!(send(&app, guess).await.0, StatusCode::UNAUTHORIZED);
+    }
+    let right = outside("/api/login", "1.2.3.4, 203.0.113.7", password.clone());
+    let (status, text) = send(&app, right).await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+    assert!(text.contains("15 Min"), "{text}");
+    let other = outside("/api/login", "198.51.100.9", password.clone());
+    assert_eq!(send(&app, other).await.0, StatusCode::NO_CONTENT);
+    let local = request(Method::POST, "/api/login", Some(password));
+    assert_eq!(send(&app, local).await.0, StatusCode::NO_CONTENT);
 }

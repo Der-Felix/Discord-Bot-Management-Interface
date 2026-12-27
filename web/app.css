@@ -2119,3 +2119,55 @@ code,
     flex: 1 1 100%;
   }
 }
+.locked > :is(header, main) {
+  display: none;
+}
+#gate {
+  display: grid;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  place-items: center;
+}
+#gateForm {
+  width: min(380px, 100%);
+}
+#gate .brand {
+  height: auto;
+  margin-bottom: 40px;
+  padding: 0;
+}
+#gate h1 {
+  font: 620 25px/1.2 var(--head);
+  letter-spacing: -0.03em;
+  margin: 0 0 8px;
+}
+#gate label input,
+#login label input {
+  margin-top: 6px;
+}
+#gate .primary {
+  width: 100%;
+  justify-content: center;
+  margin-top: 22px;
+  height: 42px;
+}
+#gateHelp {
+  margin-top: 24px;
+  color: var(--muted);
+}
+#gateHelp summary {
+  cursor: pointer;
+}
+#gateHelp p {
+  margin-top: 8px;
+}
+.signOut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+#account {
+  height: 34px;
+  border-radius: 6px;
+}

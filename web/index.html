@@ -12,8 +12,31 @@
     <link rel="stylesheet" href="/app.css" />
     <script src="/app.js" defer></script>
   </head>
-  <body class="boot">
+  <body class="boot locked">
     <div id="blueprint" aria-hidden="true"></div>
+    <section id="gate" aria-labelledby="gateTitle" hidden>
+      <form id="gateForm">
+        <div class="brand">
+          <img src="/icon.svg" width="42" height="42" alt="" /><span
+            >Discord Bot <small>Management Interface</small></span
+          >
+        </div>
+        <h1 id="gateTitle">Anmelden</h1>
+        <p id="gateText"></p>
+        <input type="text" name="user" value="dashboard" autocomplete="username" hidden />
+        <label>Passwort<input type="password" name="password" required maxlength="200" /></label>
+        <label id="gateRepeat">Passwort wiederholen<input type="password" name="repeat" maxlength="200" autocomplete="new-password" /></label>
+        <p class="err" role="alert"></p>
+        <button type="submit" class="primary">Anmelden</button>
+        <details id="gateHelp">
+          <summary>Passwort vergessen?</summary>
+          <p>
+            Rufe das Programm auf dem Gerät, auf dem es läuft, mit <code>passwort-zuruecksetzen</code> auf. Danach
+            legst du hier ein neues fest. Bots und Einstellungen bleiben erhalten.
+          </p>
+        </details>
+      </form>
+    </section>
     <header>
       <a class="brand" href="#home" aria-label="Discord Bot Management Interface, Startseite">
         <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
@@ -41,7 +64,7 @@
         </div>
         <div id="shortcuts"></div>
       </div>
-      <div class="host"><span id="server" role="status">Verbinde …</span><small>127.0.0.1:9090</small></div>
+      <div class="host"><span id="server" role="status">Verbinde …</span><small id="address">127.0.0.1:9090</small></div>
     </header>
     <main>
       <div class="bar">
@@ -73,6 +96,7 @@
               <path class="moon" d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
             </svg>
           </button>
+          <button class="icon" data-icon="user" id="account" aria-label="Anmeldung" title="Anmeldung"></button>
           <button class="icon" data-icon="help" id="help" aria-label="Hilfe" title="Hilfe">Hilfe</button>
         </div>
       </div>
@@ -435,6 +459,30 @@
         </div>
       </form>
     </dialog>
+    <dialog id="login" aria-labelledby="loginTitle">
+      <form method="dialog" id="passwordForm">
+        <div class="heading">
+          <h2 id="loginTitle">Anmeldung</h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <div class="signOut">
+          <button type="button" class="outline" id="signOut">Abmelden</button>
+          <button type="button" class="outline" id="signOutAll">Auf allen Geräten abmelden</button>
+        </div>
+        <h3>Passwort ändern</h3>
+        <p>Alle anderen Geräte werden dabei abgemeldet.</p>
+        <input type="text" name="user" value="dashboard" autocomplete="username" hidden />
+        <label>Bisheriges Passwort<input type="password" name="old" required maxlength="200" autocomplete="current-password" /></label>
+        <label>Neues Passwort<input type="password" name="password" required minlength="10" maxlength="200" autocomplete="new-password" /></label>
+        <small>Mindestens 10 Zeichen. Mehrere Wörter hintereinander sind gut zu merken und schwer zu erraten.</small>
+        <label>Neues Passwort wiederholen<input type="password" name="repeat" required maxlength="200" autocomplete="new-password" /></label>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline close">Schließen</button
+          ><button type="submit" class="primary">Passwort ändern</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="guide">
       <div class="heading">
         <h2>Erste Schritte</h2>
@@ -467,11 +515,10 @@
         Rechte.
       </p>
       <div id="commands"></div>
-      <h3>Lokaler Betrieb</h3>
+      <h3>Zugriff</h3>
       <p>
-        Ohne Anmeldung kann jeder mit lokalem Zugriff die Instanzen verwalten. Gib den Port nicht im Netzwerk
-        frei. Alle Einstellungen bleiben nach dem Beenden erhalten. Bots, die liefen, verbinden sich beim
-        nächsten Start von selbst.
+        Wer das Passwort kennt, kann alle Bots steuern. Gib es nicht weiter. Alle Einstellungen bleiben nach dem
+        Beenden erhalten. Bots, die liefen, verbinden sich beim nächsten Start von selbst.
       </p>
     </dialog>
     <dialog id="remove">

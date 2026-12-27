@@ -23,6 +23,7 @@
       <nav aria-label="Abschnitte">
         <a href="#start"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg>Überblick</a>
         <a href="#installation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h.01M7 17.5h.01"/></svg>Installation</a>
+        <a href="#anmeldung"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1q0-6 8-6t8 6v1"/></svg>Anmeldung</a>
         <a href="#erster-bot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2v-9q0-2 2-2 M12 8V3H9 M1 13v3m22-3v3 M8 13v3m8-3v3"/></svg>Erster Bot</a>
         <a href="#dashboard"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Dashboard</a>
         <a href="#module"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>Module</a>
@@ -70,7 +71,7 @@
           <h2>Installation</h2>
           <p class="lead">
             Lade das Archiv für dein System unter <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases">Releases</a> herunter. Danach öffnest du
-            <code>http://127.0.0.1:9090</code> im Browser.
+            <code>http://127.0.0.1:9090</code> im Browser und legst dein Passwort fest.
           </p>
           <div class="tabs" role="tablist" aria-label="System" hidden>
             <button type="button" role="tab" id="t1" aria-controls="linux">Linux-Server</button>
@@ -141,7 +142,26 @@ cargo build --locked --release
 ./target/release/bot-manager</pre></div>
             <p>Auf einem Linux-Server richtet danach <code>sudo ./deploy/install.sh</code> den Dienst ein. Bricht der Build bei <code>libopus_sys</code> ab, setze <code>CMAKE_POLICY_VERSION_MINIMUM</code> auf <code>3.5</code>.</p>
           </div>
-          <p class="note"><strong>Port nicht freigeben.</strong> Das Dashboard hat keine Anmeldung. Wer den Port 9090 erreicht, kann deine Bots steuern. Nutze von außen immer den SSH-Tunnel.</p>
+          <p class="note"><strong>Port 9090 nicht freigeben.</strong> Nutze von außen den SSH-Tunnel oder eine eigene Domain mit HTTPS. Sonst geht dein Passwort unverschlüsselt durchs Netz.</p>
+        </section>
+
+        <section id="anmeldung">
+          <h2>Anmeldung und eigene Domain</h2>
+          <p class="lead">Beim ersten Öffnen legst du ein Passwort mit mindestens 10 Zeichen fest. Wer es kennt, kann alle Bots steuern.</p>
+          <div class="pair">
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Anmeldeseite mit Feld für das Passwort"><img src="img/anmelden.webp" width="1240" height="1254" alt="Anmeldeseite mit Feld für das Passwort" loading="lazy" /></button><figcaption><strong>Anmelden.</strong> Nach fünf falschen Versuchen ist 15 Minuten Pause.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Anmeldung mit Abmelden und Passwort ändern"><img src="img/konto.webp" width="1240" height="1254" alt="Dialog Anmeldung mit Abmelden und Passwort ändern" loading="lazy" /></button><figcaption><strong>Abmelden.</strong> Hier meldest du auch alle anderen Geräte ab und änderst das Passwort.</figcaption></figure>
+          </div>
+          <h3>Ohne Tunnel über eine eigene Domain</h3>
+          <p>Mit einer Domain öffnest du das Dashboard auf deinem Linux-Server direkt, auch am Handy. <a href="https://caddyserver.com/docs/install">Caddy</a> kümmert sich um HTTPS und erneuert das Zertifikat von selbst.</p>
+          <p>Lege zuerst das Passwort über den SSH-Tunnel fest. Leite dann die Domain auf deinen Server und gib in der Firewall die Ports 80 und 443 frei. In <code>/etc/caddy/Caddyfile</code> trägst du ein:</p>
+          <div class="code"><pre>bots.example.org {
+    reverse_proxy 127.0.0.1:9090
+}</pre></div>
+          <p>Danach nennst du dem Dashboard seine Adresse:</p>
+          <div class="code"><pre>echo 'DISCORD_BMI_URL=https://bots.example.org' | sudo tee /etc/discord-bmi.env
+sudo systemctl restart discord-bmi caddy</pre></div>
+          <p>Unter Docker kommt die Zeile in die Datei <code>.env</code> neben <code>compose.yaml</code>, danach rufst du <code>docker compose up --detach</code> auf.</p>
         </section>
 
         <section id="erster-bot">
@@ -187,7 +207,7 @@ cargo build --locked --release
           <div class="phones">
             <div>
               <h3>Auch am Handy</h3>
-              <p class="lead">Alles lässt sich auch auf einem kleinen Bildschirm bedienen. Das Handy braucht dafür Zugriff auf den SSH-Tunnel, zum Beispiel über eine SSH-App.</p>
+              <p class="lead">Alles lässt sich auch auf einem kleinen Bildschirm bedienen. Am einfachsten geht das über eine <a href="#anmeldung">eigene Domain</a>, sonst über eine SSH-App mit Tunnel.</p>
             </div>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Übersicht auf dem Handy"><img src="img/handy.webp" width="780" height="1688" alt="Übersicht auf dem Handy" loading="lazy" /></button></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Bot-Map auf dem Handy"><img src="img/handy-map.webp" width="780" height="1688" alt="Bot-Map auf dem Handy" loading="lazy" /></button></figure>
@@ -311,6 +331,7 @@ cargo build --locked --release
           <h2>Daten und Sicherheit</h2>
           <p class="lead">Bots, Module und Einstellungen bleiben auf deinem Rechner. Nach einem Neustart verbinden sich laufende Bots von selbst wieder.</p>
           <ul class="plain">
+            <li><strong>Dein Passwort kennst nur du.</strong> Gespeichert ist nur eine Prüfsumme, aus der es sich nicht zurückrechnen lässt.</li>
             <li><strong>Tokens sind verschlüsselt.</strong> Unter Windows hängen sie an deinem Benutzerkonto. Unter Linux und macOS liegt der Schlüssel in <code>discord-bmi.key</code> neben <code>discord-bmi.db</code>. Zum Umziehen brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen.</li>
             <li><strong>Alles liegt in einer Datenbank.</strong> SQLite steckt schon im Programm, du musst nichts einrichten. Änderungen im Dashboard sind auf der Platte, bevor „gespeichert“ erscheint.</li>
             <li><strong>Jeden Tag eine Sicherung.</strong> Die letzten 14 liegen im Ordner <code>backups</code>. Ist die Datenbank beschädigt, nimmt das Programm die neueste davon. Kopiere den Ordner ab und zu auf ein anderes Gerät.</li>
@@ -321,6 +342,7 @@ cargo build --locked --release
             <thead><tr><th>Umgebungsvariable</th><th>Zweck</th></tr></thead>
             <tbody>
               <tr><td><code>DISCORD_BMI_STATE</code></td><td>Pfad der Datenbank mit Bots und Einstellungen, sonst <code>discord-bmi.db</code> im Startordner</td></tr>
+              <tr><td><code>DISCORD_BMI_URL</code></td><td>Eigene Adresse mit HTTPS, zum Beispiel <code>https://bots.example.org</code></td></tr>
               <tr><td><code>DISCORD_BMI_KEY_FILE</code></td><td>Pfad der Schlüsseldatei unter Linux und macOS</td></tr>
               <tr><td><code>DISCORD_BMI_MUSIC_DIR</code></td><td>Ordner der Musikbibliothek, sonst <code>music</code> im Startordner</td></tr>
               <tr><td><code>YOUTUBE_API_KEY</code></td><td>Optional für die YouTube-Suche ohne <code>yt-dlp</code></td></tr>
@@ -331,6 +353,7 @@ cargo build --locked --release
         <section id="hilfe">
           <h2>Wenn etwas nicht klappt</h2>
           <div class="faq">
+            <details><summary>Ich habe mein Passwort vergessen</summary><p>Lösche es auf dem Gerät, auf dem das Programm läuft. Unter Windows und macOS rufst du das Programm in seinem Ordner mit <code>passwort-zuruecksetzen</code> auf. Die Befehle für Linux-Dienst und Docker stehen in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface#anmeldung-und-passwort">README</a>. Danach legst du im Dashboard ein neues fest.</p></details>
             <details><summary>Die Befehle erscheinen nicht in Discord</summary><p>Neue Befehle brauchen manchmal ein paar Minuten. Lade Discord neu. Fehlen sie weiter, lade den Bot über „Bot einladen“ noch einmal ein.</p></details>
             <details><summary>Der Bot kann eine Rolle nicht vergeben</summary><p>Zieh die Rolle des Bots in den Servereinstellungen unter „Rollen“ über die Rolle, die er vergeben soll. <code>/setup</code> zeigt dir, welche Rollen betroffen sind.</p></details>
             <details><summary>YouTube lehnt Titel auf dem Server ab</summary><p>YouTube blockt Rechenzentren öfter als Anschlüsse zu Hause. Lege Cookies im Netscape-Format als <code>cookies.txt</code> in den Musikordner, unter Linux ist das <code>/var/lib/discord-bmi/music</code>. Nutze am besten ein eigenes Konto und halte die Datei geheim. Lädt nur ein Teil der Videos nicht, hilft oft <a href="https://deno.com">Deno</a> im PATH.</p></details>

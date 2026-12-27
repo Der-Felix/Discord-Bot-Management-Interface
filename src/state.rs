@@ -16,9 +16,12 @@ use rusqlite::{params, Connection, ErrorCode, OpenFlags, Transaction};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
-use crate::discord::{kit, presence::Presence, Changes, Part, Store, StoreData};
+use crate::{
+    auth,
+    discord::{kit, presence::Presence, Changes, Part, Store, StoreData},
+};
 
-const VERSION: i64 = 1;
+const VERSION: i64 = 2;
 /// So viele taegliche Sicherungen bleiben erhalten.
 const BACKUPS: usize = 14;
 
@@ -141,6 +144,8 @@ impl std::fmt::Display for Error {
     }
 }
 
+impl std::error::Error for Error {}
+
 impl From<rusqlite::Error> for Error {
     fn from(e: rusqlite::Error) -> Self {
         use rusqlite::Error::{
@@ -214,22 +219,18 @@ impl Db {
 
     fn try_open(file: &Path) -> Result<(Self, Loaded)> {
         private(file)?;
-        let mut conn = Connection::open(file)?;
-        conn.busy_timeout(Duration::from_secs(5))?;
-        // FULL: Erst wenn die Platte den Empfang bestaetigt hat, gilt etwas als gespeichert.
-        conn.execute_batch(
-            "PRAGMA journal_mode = WAL;
-             PRAGMA synchronous = FULL;
-             PRAGMA fullfsync = ON;
-             PRAGMA checkpoint_fullfsync = ON;
-             PRAGMA foreign_keys = ON;
-             PRAGMA trusted_schema = OFF;
-             PRAGMA secure_delete = ON;",
-        )?;
+        let mut conn = connect(file)?;
         check(&conn)?;
         let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
         match version {
             0 => create(&mut conn, file)?,
+            // Neu in 2: die Anmeldung.
+            1 => {
+                let tx = conn.transaction()?;
+                tx.execute_batch(auth::SCHEMA)?;
+                tx.pragma_update(None, "user_version", VERSION)?;
+                tx.commit()?;
+            }
             VERSION => {}
             _ => {
                 return Err(Error::Other(
@@ -333,6 +334,23 @@ impl Db {
     }
 }
 
+/// Verbindung mit den Regeln, die fuer jede gelten.
+pub fn connect(file: &Path) -> Result<Connection> {
+    let conn = Connection::open(file)?;
+    conn.busy_timeout(Duration::from_secs(5))?;
+    // FULL: Erst wenn die Platte den Empfang bestaetigt hat, gilt etwas als gespeichert.
+    conn.execute_batch(
+        "PRAGMA journal_mode = WAL;
+         PRAGMA synchronous = FULL;
+         PRAGMA fullfsync = ON;
+         PRAGMA checkpoint_fullfsync = ON;
+         PRAGMA foreign_keys = ON;
+         PRAGMA trusted_schema = OFF;
+         PRAGMA secure_delete = ON;",
+    )?;
+    Ok(conn)
+}
+
 fn check(conn: &Connection) -> Result<()> {
     let result: String = conn.query_row("PRAGMA quick_check(1)", [], |r| r.get(0))?;
     match result.as_str() {
@@ -363,6 +381,7 @@ fn create(conn: &mut Connection, file: &Path) -> Result<()> {
     }
     let tx = conn.transaction()?;
     tx.execute_batch(SCHEMA)?;
+    tx.execute_batch(auth::SCHEMA)?;
     write(&tx, &bots)?;
     tx.pragma_update(None, "user_version", VERSION)?;
     tx.commit()?;
@@ -789,6 +808,25 @@ mod tests {
         };
         let mut files = fs::read_dir(&dir.0).unwrap();
         assert!(files.any(|f| aside(f.unwrap())));
+    }
+
+    #[test]
+    fn a_database_without_login_gets_one() {
+        let dir = Folder::new();
+        let (mut db, _) = Db::open(&dir.db()).unwrap();
+        let changes = Changes {
+            all: true,
+            parts: vec![level(5, json!({"1": {"xp": 1}}))],
+        };
+        db.save(&[(bot("a"), changes)]).unwrap();
+        let old = "DROP TABLE login; DROP TABLE sessions; PRAGMA user_version = 1";
+        db.conn.execute_batch(old).unwrap();
+        drop(db);
+        let (db, loaded) = Db::open(&dir.db()).unwrap();
+        assert_eq!(loaded[0].0.id, "a");
+        assert_eq!(count(&db), 2);
+        auth::reset(&dir.db()).unwrap();
+        assert!(auth::reset(&dir.0.join("fehlt.db")).is_err());
     }
 
     #[test]

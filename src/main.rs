@@ -1,6 +1,11 @@
 use std::{net::Ipv4Addr, sync::Arc};
 
-use bot_manager::{discord::DiscordConnector, manager::Manager, state, web};
+use bot_manager::{
+    auth::{self, Auth},
+    discord::DiscordConnector,
+    manager::Manager,
+    state, web,
+};
 use tracing_subscriber::{filter::Targets, layer::SubscriberExt, util::SubscriberInitExt};
 
 #[tokio::main]
@@ -11,6 +16,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with(tracing_subscriber::fmt::layer())
         .with(Targets::new().with_target("bot_manager", tracing::Level::INFO))
         .init();
+
+    match std::env::args().nth(1).as_deref() {
+        None => {}
+        Some("passwort-zuruecksetzen") => {
+            auth::reset(&state::path())?;
+            println!("Das Passwort ist gelöscht, alle Geräte sind abgemeldet.");
+            println!(
+                "Öffne http://127.0.0.1:{} und lege ein neues fest.",
+                web::PORT
+            );
+            return Ok(());
+        }
+        Some(_) => return Err("Aufruf: ohne Angabe oder mit passwort-zuruecksetzen".into()),
+    }
 
     let manager = Manager::new(Arc::new(DiscordConnector));
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, web::PORT))
@@ -25,8 +44,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let restored = manager.restore(state::path()).await;
     restored.map_err(|e| format!("{:?} ist nicht lesbar: {e}", state::path()))?;
     tokio::spawn(manager.clone().autosave());
+    let url = std::env::var("DISCORD_BMI_URL")
+        .ok()
+        .filter(|url| !url.is_empty());
+    let access = web::Access::new(Auth::open(&state::path())?, url.as_deref())?;
+    if let Some(url) = url {
+        tracing::info!("Von außen erreichbar über {url}");
+    }
 
-    axum::serve(listener, web::router(manager.clone()))
+    axum::serve(listener, web::router(manager.clone(), access))
         .with_graceful_shutdown(shutdown_signal())
         .await?;
 

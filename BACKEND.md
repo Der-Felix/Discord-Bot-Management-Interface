@@ -42,6 +42,11 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 
 | Anfrage | Erfolg | Fehler |
 |---|---|---|
+| `GET /api/session` | `200`, `{signed_in, password, local}` | |
+| `POST /api/setup` mit `{password}` | `204`, setzt das Cookie | `400` Länge oder schon vergeben, `403` über die eigene Domain |
+| `POST /api/login` mit `{password}` | `204`, setzt das Cookie | `401` falsch, `429` zu viele Versuche |
+| `PUT /api/password` mit `{old, new}` | `204`, neues Cookie, alle anderen Sitzungen enden | `400` Länge oder altes Passwort falsch, `429` |
+| `POST /api/logout`, `POST /api/logout-all` | `204`, löscht das Cookie | |
 | `GET /api/bots` | `200`, Array von Bots | |
 | `POST /api/bots` mit `{name, token?, modules?, rules?}` | `201`, Bot (gestoppt) | `400` Eingabe, `409` Token schon vergeben oder 100 Bots erreicht, `413` über 64 KiB, `415` kein JSON-Content-Type, `422` falsche Feldtypen |
 | `PUT /api/bots/{id}` mit `{name, modules, rules}` | `200`, Bot | `400`, `404`, `413`, `415` wie oben, `422` falsche, fehlende oder unbekannte Felder (auch `token`) |
@@ -150,8 +155,11 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 - **Verschlüsselung:** Unter Windows sind Tokens mit DPAPI an das Konto gebunden: Andere Konten können sie nicht lesen, Programme desselben Kontos schon. Unter Linux und macOS verschlüsselt sie XChaCha20-Poly1305 mit einem zufälligen Schlüssel in `discord-bmi.key` (oder `DISCORD_BMI_KEY_FILE`, Rechte `0600`). Das schützt eine einzeln kopierte Datenbank, nicht vor Root oder demselben Konto. Ist die Schlüsseldatei beschädigt, bleibt sie liegen und das Programm speichert keine Tokens, bis sie ersetzt ist. Bots, die liefen, starten mit dem Server wieder.
 - Der API-Schlüssel für den KI-Chat ist genauso verschlüsselt und geht nur an `api.anthropic.com`, ohne Weiterleitungen.
 - Tokens stehen weder in Antworten noch im Log. Der Log-Filter ist fest, `RUST_LOG` wirkt nicht.
-- Es gibt keinen Login: Jedes Programm und jeder Benutzer auf diesem Rechner kann die API bedienen. Den Port nicht per Proxy oder öffentlichem Tunnel freigeben, ein eigener SSH-Tunnel ist in Ordnung.
-- Der `Host` muss `127.0.0.1:9090` oder `localhost:9090` sein. Schreibende Anfragen mit fremdem `Origin` oder `Sec-Fetch-Site` werden mit `403` abgelehnt; ohne diese Header (z. B. `curl`) sind sie erlaubt.
+- **Anmeldung:** Alles außer der Anmeldeseite braucht eine Sitzung, sonst kommt `401`. Das Passwort (10 bis 200 Zeichen) liegt nur als Argon2id-Hash in der Datenbank, von den Sitzungen nur die SHA-256-Prüfsumme. Das Cookie ist `HttpOnly` und `SameSite=Strict`, gilt 30 Tage und ist über die Domain zusätzlich `Secure` mit dem Präfix `__Host-`. Es gibt höchstens 50 Sitzungen, die älteste weicht.
+- **Ausprobieren:** Je Adresse (bei IPv6 je /64-Netz) sind fünf Fehlversuche möglich, dann ist 15 Minuten Pause. Es zählt der letzte Eintrag in `X-Forwarded-For`. Höchstens zwei Passwörter werden gleichzeitig geprüft. Ein Neustart setzt die Zähler zurück.
+- **Host:** Erlaubt sind `127.0.0.1:9090`, `localhost:9090` und die Domain aus `DISCORD_BMI_URL` (nur `https://`). Lokale Anfragen mit Proxy-Headern werden abgelehnt. Ein Proxy, der den Host auf `127.0.0.1:9090` ändert und keine solchen Header setzt, sieht für den Server aus wie dein eigener Rechner und darf nicht verwendet werden.
+- Schreibende Anfragen mit fremdem `Origin` oder `Sec-Fetch-Site` werden mit `403` abgelehnt; ohne diese Header (z. B. `curl`) sind sie erlaubt.
+- `passwort-zuruecksetzen` als Argument löscht Passwort und Sitzungen, auch während der Server läuft. Wer die Datenbank schreiben darf, kann das ohnehin.
 - Die CSP erlaubt nur Skripte, Schriften und Verbindungen vom eigenen Server; Bilder zusätzlich von `cdn.discordapp.com` für Profilbilder und Banner; Inline-Styles sind erlaubt, Inline-Skripte nicht.
 - `/play` und `/feed` rufen keine internen Adressen ab (localhost, private Netze), auch nicht über DNS oder Weiterleitungen.
 - Ein Shard je Bot, also höchstens 2500 Server.
@@ -161,6 +169,8 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 | Datei | Inhalt |
 |---|---|
 | `src/web.rs` | Routen, Herkunftsprüfung, Sicherheits-Header |
+| `src/web/login.rs` | Anmeldung, Cookies, erlaubte Hosts |
+| `src/auth.rs` | Passwort, Sitzungen und Bremse gegen Ausprobieren |
 | `src/manager.rs` | Bots anlegen, ändern, starten, stoppen; Status und Neuverbindung |
 | `src/state.rs` | Datenbank, Sicherungen und Übernahme alter JSON-Dateien |
 | `src/secret.rs` | Token-Typ mit geschwärzter Ausgabe und Verschlüsselung |

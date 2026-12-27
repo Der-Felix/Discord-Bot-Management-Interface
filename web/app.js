@@ -559,6 +559,10 @@ document.querySelectorAll(".new").forEach((btn) => (btn.onclick = () => openWiza
 $("#custom").onclick = () => chooseTarget();
 document.querySelectorAll(".tile").forEach((btn) => (btn.onclick = () => chooseTarget(btn.dataset.key)));
 
+// Die Anmeldung ist abgelaufen oder woanders beendet worden: zurück zur Anmeldeseite.
+function expired(response) {
+  if (response.status === 401 && !document.body.classList.contains("locked")) location.reload();
+}
 async function request(path = "", method = "GET", data, base = "/api/bots", limit = 22000) {
   let response;
   try {
@@ -571,6 +575,7 @@ async function request(path = "", method = "GET", data, base = "/api/bots", limi
   } catch {
     throw Error("Keine Antwort vom lokalen Server. Bitte prüfe die Verbindung.");
   }
+  expired(response);
   const result = response.status === 204 ? null : await response.json();
   if (!response.ok) throw Error(result?.error || "Anfrage fehlgeschlagen.");
   return result;
@@ -1652,6 +1657,7 @@ async function soundsApi(method = "GET", name = "", body) {
   } catch {
     throw Error("Keine Antwort vom lokalen Server. Bitte prüfe die Verbindung.");
   }
+  expired(response);
   const result = await response.json();
   if (!response.ok) throw Error(result.error || "Anfrage fehlgeschlagen.");
   return result;
@@ -2004,6 +2010,107 @@ function buildPage() {
     document.body.classList.remove("boot");
   }, 1800);
 }
-navigate();
-monitor();
-requestAnimationFrame(buildPage);
+// Anmeldung. Bis der Server zustimmt, bleibt das Dashboard verborgen und fragt nichts ab.
+const gate = $("#gateForm");
+const login = $("#login");
+const passwordForm = $("#passwordForm");
+function unlock() {
+  $("#gate").hidden = true;
+  gate.reset();
+  document.body.classList.remove("locked");
+  navigate();
+  monitor();
+  requestAnimationFrame(buildPage);
+}
+function showGate({ password, local }) {
+  const first = !password;
+  const away = first && !local;
+  $("#gateTitle").textContent = first ? "Passwort festlegen" : "Anmelden";
+  $("#gateText").textContent = away
+    ? "Dieses Dashboard hat noch kein Passwort. Lege es zuerst über den SSH-Tunnel fest, danach kannst du dich hier anmelden."
+    : first
+      ? "Damit schützt du deine Bots. Mindestens 10 Zeichen, am besten mehrere Wörter hintereinander."
+      : "";
+  $("#gateRepeat").hidden = !first || away;
+  $("#gateHelp").hidden = first;
+  gate.elements.repeat.required = first;
+  gate.elements.password.minLength = first ? 10 : 0;
+  gate.elements.password.autocomplete = first ? "new-password" : "current-password";
+  gate.elements.password.closest("label").hidden = away;
+  const button = gate.querySelector("button");
+  button.hidden = away;
+  button.textContent = first ? "Festlegen und anmelden" : "Anmelden";
+  gate.onsubmit = async (e) => {
+    e.preventDefault();
+    const error = gate.querySelector(".err");
+    const value = gate.elements.password.value;
+    error.textContent = "";
+    if (first && value !== gate.elements.repeat.value) {
+      error.textContent = "Die beiden Passwörter sind nicht gleich.";
+      return;
+    }
+    button.disabled = true;
+    try {
+      await request(first ? "/setup" : "/login", "POST", { password: value }, "/api");
+      unlock();
+    } catch (e) {
+      error.textContent = e.message;
+      gate.elements.password.select();
+    } finally {
+      button.disabled = false;
+    }
+  };
+  document.body.classList.remove("boot");
+  $("#gate").hidden = false;
+  if (!away) gate.elements.password.focus();
+}
+async function enter() {
+  try {
+    const state = await request("/session", "GET", undefined, "/api");
+    if (state.signed_in) unlock();
+    else showGate(state);
+  } catch (e) {
+    $("#gate").hidden = false;
+    $("#gateText").textContent = e.message + " Neuer Versuch in wenigen Sekunden.";
+    for (const el of gate.querySelectorAll("label, button, details")) el.hidden = true;
+    setTimeout(enter, 3000);
+  }
+}
+$("#address").textContent = location.host;
+$("#account").onclick = () => {
+  passwordForm.reset();
+  passwordForm.querySelector(".err").textContent = "";
+  login.showModal();
+};
+async function leave(path) {
+  try {
+    await request(path, "POST", undefined, "/api");
+    location.reload();
+  } catch (e) {
+    passwordForm.querySelector(".err").textContent = e.message;
+  }
+}
+$("#signOut").onclick = () => leave("/logout");
+$("#signOutAll").onclick = () => leave("/logout-all");
+passwordForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const { old, password, repeat } = passwordForm.elements;
+  const error = passwordForm.querySelector(".err");
+  const button = passwordForm.querySelector(".primary");
+  error.textContent = "";
+  if (password.value !== repeat.value) {
+    error.textContent = "Die beiden neuen Passwörter sind nicht gleich.";
+    return;
+  }
+  button.disabled = true;
+  try {
+    await request("/password", "PUT", { old: old.value, new: password.value }, "/api");
+    login.close();
+    message("Passwort geändert. Alle anderen Geräte sind abgemeldet.");
+  } catch (e) {
+    error.textContent = e.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+enter();

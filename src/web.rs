@@ -1,5 +1,6 @@
-//! HTTP-API und eingebettete Oberflaeche. Nur fuer localhost gedacht.
+//! HTTP-API und eingebettete Oberflaeche. Lauscht nur auf localhost.
 
+mod login;
 mod profile;
 mod settings;
 mod sounds;
@@ -9,7 +10,7 @@ use std::sync::Arc;
 
 use axum::{
     extract::{rejection::JsonRejection, DefaultBodyLimit, Path, Request, State},
-    http::{header, HeaderMap, HeaderValue, Method, StatusCode},
+    http::{header, HeaderValue, Method, StatusCode},
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::{delete, get, post, put},
@@ -17,11 +18,11 @@ use axum::{
 };
 use serde_json::json;
 
+pub use login::Access;
+
 use crate::manager::{BotView, CreateBot, Manager, ManagerError, SetAiKey, SetToken, UpdateBot};
 
 pub const PORT: u16 = 9090;
-const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
-const ORIGINS: [&str; 2] = ["http://127.0.0.1:9090", "http://localhost:9090"];
 const CSP: &str = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com; \
                    object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
@@ -51,7 +52,7 @@ impl From<ManagerError> for ApiError {
 
 type ApiResult<T> = Result<T, ApiError>;
 
-pub fn router(manager: Arc<Manager>) -> Router {
+pub fn router(manager: Arc<Manager>, access: Arc<Access>) -> Router {
     Router::new()
         .route(
             "/space-grotesk.woff2",
@@ -163,8 +164,13 @@ pub fn router(manager: Arc<Manager>) -> Router {
         })
         .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn_with_state(manager.clone(), persist))
-        .layer(middleware::from_fn(guard))
         .with_state(manager)
+        .merge(login::routes(access.clone()).layer(DefaultBodyLimit::max(4 * 1024)))
+        .layer(middleware::from_fn_with_state(
+            access.clone(),
+            login::require,
+        ))
+        .layer(middleware::from_fn_with_state(access, guard))
 }
 
 async fn asset(content_type: &'static str, body: &'static [u8]) -> impl IntoResponse {
@@ -252,36 +258,6 @@ async fn remove(State(m): State<Arc<Manager>>, Path(id): Path<String>) -> ApiRes
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Ohne Login sind das die einzigen Schranken gegen DNS-Rebinding und CSRF.
-fn check(method: &Method, headers: &HeaderMap, uri_authority: Option<&str>) -> ApiResult<()> {
-    let forbidden = |m| Err(ApiError::new(StatusCode::FORBIDDEN, m));
-    let allowed = |list: &[&str], v: &str| list.iter().any(|a| a.eq_ignore_ascii_case(v));
-
-    let mut hosts = headers.get_all(header::HOST).iter();
-    let host_ok = match (hosts.next(), hosts.next()) {
-        (Some(h), None) => h.to_str().is_ok_and(|h| allowed(&HOSTS, h)),
-        _ => false,
-    };
-    if !host_ok || uri_authority.is_some_and(|a| !allowed(&HOSTS, a)) {
-        return forbidden("Ungültiger Host.");
-    }
-    if matches!(*method, Method::GET | Method::HEAD) {
-        return Ok(());
-    }
-    let origin_ok = headers
-        .get_all(header::ORIGIN)
-        .iter()
-        .all(|o| o.to_str().is_ok_and(|o| allowed(&ORIGINS, o)));
-    let site_ok = headers
-        .get_all("sec-fetch-site")
-        .iter()
-        .all(|s| s == "same-origin" || s == "none");
-    if !origin_ok || !site_ok {
-        return forbidden("Anfragen von anderen Seiten sind nicht erlaubt.");
-    }
-    Ok(())
-}
-
 /// Antwortet auf eine Änderung erst, wenn sie auf der Platte liegt.
 async fn persist(State(m): State<Arc<Manager>>, req: Request, next: Next) -> Response {
     let reads = matches!(*req.method(), Method::GET | Method::HEAD);
@@ -296,10 +272,12 @@ async fn persist(State(m): State<Arc<Manager>>, req: Request, next: Next) -> Res
     .into_response()
 }
 
-async fn guard(req: Request, next: Next) -> Response {
+async fn guard(State(a): State<Arc<Access>>, req: Request, next: Next) -> Response {
     let authority = req.uri().authority().map(|a| a.as_str());
-    let mut res = match check(req.method(), req.headers(), authority) {
-        Ok(()) => next.run(req).await,
+    let checked = a.check(req.method(), req.headers(), authority);
+    let outside = matches!(checked, Ok(true));
+    let mut res = match checked {
+        Ok(_) => next.run(req).await,
         Err(e) => e.into_response(),
     };
     let h = res.headers_mut();
@@ -311,6 +289,11 @@ async fn guard(req: Request, next: Next) -> Response {
         (header::CACHE_CONTROL, "no-store"),
     ] {
         h.insert(name, HeaderValue::from_static(value));
+    }
+    if outside {
+        // Der Browser nutzt diese Domain danach ein Jahr lang nur noch mit HTTPS.
+        let value = HeaderValue::from_static("max-age=31536000");
+        h.insert(header::STRICT_TRANSPORT_SECURITY, value);
     }
     res
 }

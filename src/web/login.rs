@@ -1,0 +1,310 @@
+//! Anmeldung und die Frage, wer das Dashboard benutzen darf.
+
+use std::sync::Arc;
+
+use axum::{
+    extract::{rejection::JsonRejection, Request, State},
+    http::{header, HeaderMap, HeaderValue, Method, StatusCode},
+    middleware::Next,
+    response::{IntoResponse, Response},
+    routing::{get, post, put},
+    Json, Router,
+};
+use serde::Deserialize;
+use serde_json::json;
+
+use super::{parse, ApiError, ApiResult};
+use crate::auth::{self, Auth, Denied};
+
+const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
+/// Ohne Anmeldung erreichbar. Alles andere ist gesperrt, auch was es nicht gibt.
+const PUBLIC: [&str; 12] = [
+    "/",
+    "/app.css",
+    "/app.js",
+    "/theme.js",
+    "/icon.svg",
+    "/favicon.ico",
+    "/touch-icon.png",
+    "/inter.woff2",
+    "/space-grotesk.woff2",
+    "/api/session",
+    "/api/setup",
+    "/api/login",
+];
+
+pub struct Access {
+    pub auth: Auth,
+    /// Eigene Domain hinter einem Proxy mit HTTPS, z. B. `bots.example.org`.
+    domain: Option<String>,
+}
+
+impl Access {
+    /// `url` ist die Adresse von aussen, zum Beispiel `https://bots.example.org`.
+    pub fn new(auth: Auth, url: Option<&str>) -> Result<Arc<Self>, String> {
+        let domain = url.map(domain).transpose()?;
+        Ok(Arc::new(Self { auth, domain }))
+    }
+
+    /// `Some(true)`: ueber die eigene Domain, `Some(false)`: auf dem Geraet selbst.
+    fn comes_from_outside(&self, headers: &HeaderMap) -> Option<bool> {
+        let mut hosts = headers.get_all(header::HOST).iter();
+        let (Some(host), None) = (hosts.next(), hosts.next()) else {
+            return None;
+        };
+        let host = host.to_str().ok()?;
+        self.place(host, headers)
+    }
+
+    fn place(&self, host: &str, headers: &HeaderMap) -> Option<bool> {
+        if HOSTS.iter().any(|h| h.eq_ignore_ascii_case(host)) {
+            // Ein Proxy, der fremde Anfragen als lokale ausgibt, waere ein Loch.
+            let proxied = ["x-forwarded-for", "x-forwarded-host", "forwarded"];
+            return (!proxied.iter().any(|h| headers.contains_key(*h))).then_some(false);
+        }
+        let own = self.domain.as_deref()?;
+        own.eq_ignore_ascii_case(host).then_some(true)
+    }
+
+    fn is_own_origin(&self, origin: &str, outside: bool) -> bool {
+        match (outside, &self.domain) {
+            (true, Some(own)) => origin.eq_ignore_ascii_case(&format!("https://{own}")),
+            _ => HOSTS
+                .iter()
+                .any(|h| origin.eq_ignore_ascii_case(&format!("http://{h}"))),
+        }
+    }
+
+    /// Schuetzt vor DNS-Rebinding und CSRF. Liefert, ob die Anfrage von aussen kommt.
+    pub fn check(
+        &self,
+        method: &Method,
+        headers: &HeaderMap,
+        authority: Option<&str>,
+    ) -> ApiResult<bool> {
+        let forbidden = |m| Err(ApiError::new(StatusCode::FORBIDDEN, m));
+        let Some(outside) = self.comes_from_outside(headers) else {
+            return forbidden("Ungültiger Host.");
+        };
+        if authority.is_some_and(|a| self.place(a, headers) != Some(outside)) {
+            return forbidden("Ungültiger Host.");
+        }
+        if matches!(*method, Method::GET | Method::HEAD) {
+            return Ok(outside);
+        }
+        let origin_ok = headers
+            .get_all(header::ORIGIN)
+            .iter()
+            .all(|o| o.to_str().is_ok_and(|o| self.is_own_origin(o, outside)));
+        let site_ok = headers
+            .get_all("sec-fetch-site")
+            .iter()
+            .all(|s| s == "same-origin" || s == "none");
+        if !origin_ok || !site_ok {
+            return forbidden("Anfragen von anderen Seiten sind nicht erlaubt.");
+        }
+        Ok(outside)
+    }
+
+    fn is_outside(&self, headers: &HeaderMap) -> bool {
+        self.comes_from_outside(headers) != Some(false)
+    }
+
+    /// Der Proxy haengt die Adresse des Besuchers hinten an, alles davor kann erfunden sein.
+    fn source(&self, headers: &HeaderMap) -> String {
+        if !self.is_outside(headers) {
+            return "diesem Gerät".into();
+        }
+        let last = headers.get_all("x-forwarded-for").iter().next_back();
+        let last = last.and_then(|v| v.to_str().ok()?.rsplit(',').next());
+        auth::source(last.unwrap_or(""))
+    }
+
+    fn cookie_name(&self, headers: &HeaderMap) -> &'static str {
+        // Der Browser nimmt `__Host-` nur ueber HTTPS und nur fuer genau diese Domain an.
+        match self.is_outside(headers) {
+            true => "__Host-bmi_session",
+            false => "bmi_session",
+        }
+    }
+
+    fn token(&self, headers: &HeaderMap) -> Option<String> {
+        let name = self.cookie_name(headers);
+        let cookies = headers.get_all(header::COOKIE).iter();
+        cookies
+            .filter_map(|v| v.to_str().ok())
+            .flat_map(|v| v.split(';'))
+            .filter_map(|pair| pair.trim().split_once('='))
+            .find(|(own, _)| *own == name)
+            .map(|(_, token)| token.to_owned())
+    }
+
+    fn cookie(&self, headers: &HeaderMap, token: &str) -> Response {
+        let age = match token {
+            "" => 0,
+            _ => auth::SESSION.as_secs(),
+        };
+        let secure = match self.is_outside(headers) {
+            true => "; Secure",
+            false => "",
+        };
+        let name = self.cookie_name(headers);
+        let value =
+            format!("{name}={token}; Path=/; Max-Age={age}; HttpOnly; SameSite=Strict{secure}");
+        let mut res = StatusCode::NO_CONTENT.into_response();
+        if let Ok(value) = HeaderValue::try_from(value) {
+            res.headers_mut().insert(header::SET_COOKIE, value);
+        }
+        res
+    }
+}
+
+/// Nur HTTPS: Sonst liest jeder auf dem Weg das Passwort mit.
+fn domain(url: &str) -> Result<String, String> {
+    let host = url.trim().strip_prefix("https://");
+    let host = host.map(|h| h.trim_end_matches('/').to_ascii_lowercase());
+    host.filter(|h| {
+        let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b':');
+        !h.is_empty() && h.bytes().all(allowed)
+    })
+    .ok_or_else(|| {
+        format!("DISCORD_BMI_URL muss wie https://bots.example.org aussehen, nicht {url:?}")
+    })
+}
+
+impl From<Denied> for ApiError {
+    fn from(e: Denied) -> Self {
+        match e {
+            Denied::Invalid(m) => Self(StatusCode::BAD_REQUEST, m),
+            Denied::Wrong => Self::new(StatusCode::UNAUTHORIZED, "Das Passwort stimmt nicht."),
+            Denied::Wait(seconds) => {
+                let minutes = seconds.div_ceil(60);
+                let text = format!("Zu viele Versuche. Warte etwa {minutes} Min.");
+                Self(StatusCode::TOO_MANY_REQUESTS, text)
+            }
+            Denied::Failed => Self::new(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Die Anmeldung ist gerade nicht möglich. Näheres steht im Protokoll des Servers.",
+            ),
+        }
+    }
+}
+
+pub fn routes(access: Arc<Access>) -> Router {
+    Router::new()
+        .route("/api/session", get(session))
+        .route("/api/setup", post(set_up))
+        .route("/api/login", post(sign_in))
+        .route("/api/logout", post(sign_out))
+        .route("/api/logout-all", post(sign_out_everywhere))
+        .route("/api/password", put(change))
+        .with_state(access)
+}
+
+/// Laesst nur angemeldete Geraete durch.
+pub async fn require(State(a): State<Arc<Access>>, req: Request, next: Next) -> Response {
+    if PUBLIC.contains(&req.uri().path()) {
+        return next.run(req).await;
+    }
+    let signed_in = match a.token(req.headers()) {
+        Some(token) => a.auth.is_signed_in(token).await,
+        None => Ok(false),
+    };
+    match signed_in {
+        Ok(true) => next.run(req).await,
+        Ok(false) => {
+            ApiError::new(StatusCode::UNAUTHORIZED, "Bitte melde dich an.").into_response()
+        }
+        Err(e) => ApiError::from(e).into_response(),
+    }
+}
+
+// Absichtlich kein `Debug`: enthaelt Passwoerter im Klartext.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Password {
+    password: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NewPassword {
+    old: String,
+    new: String,
+}
+
+type Input<T> = Result<Json<T>, JsonRejection>;
+
+async fn session(
+    State(a): State<Arc<Access>>,
+    headers: HeaderMap,
+) -> ApiResult<Json<serde_json::Value>> {
+    let signed_in = match a.token(&headers) {
+        Some(token) => a.auth.is_signed_in(token).await?,
+        None => false,
+    };
+    Ok(Json(json!({
+        "signed_in": signed_in,
+        "password": a.auth.has_password().await?,
+        "local": !a.is_outside(&headers),
+    })))
+}
+
+async fn set_up(
+    State(a): State<Arc<Access>>,
+    headers: HeaderMap,
+    body: Input<Password>,
+) -> ApiResult<Response> {
+    let password = parse(body)?.password;
+    // Sonst koennte ein Fremder schneller sein.
+    if a.is_outside(&headers) {
+        return Err(ApiError::new(
+            StatusCode::FORBIDDEN,
+            "Das erste Passwort legst du über den SSH-Tunnel fest, nicht über die Domain.",
+        ));
+    }
+    let token = a.auth.set_up(password).await?;
+    Ok(a.cookie(&headers, &token))
+}
+
+async fn sign_in(
+    State(a): State<Arc<Access>>,
+    headers: HeaderMap,
+    body: Input<Password>,
+) -> ApiResult<Response> {
+    let password = parse(body)?.password;
+    let token = a.auth.sign_in(&a.source(&headers), password).await?;
+    Ok(a.cookie(&headers, &token))
+}
+
+async fn change(
+    State(a): State<Arc<Access>>,
+    headers: HeaderMap,
+    body: Input<NewPassword>,
+) -> ApiResult<Response> {
+    let NewPassword { old, new } = parse(body)?;
+    let token = match a.auth.change(&a.source(&headers), old, new).await {
+        // 401 hieße „nicht angemeldet“.
+        Err(Denied::Wrong) => {
+            let text = "Das bisherige Passwort stimmt nicht.";
+            return Err(ApiError::new(StatusCode::BAD_REQUEST, text));
+        }
+        other => other?,
+    };
+    Ok(a.cookie(&headers, &token))
+}
+
+async fn sign_out(State(a): State<Arc<Access>>, headers: HeaderMap) -> ApiResult<Response> {
+    if let Some(token) = a.token(&headers) {
+        a.auth.sign_out(token).await?;
+    }
+    Ok(a.cookie(&headers, ""))
+}
+
+async fn sign_out_everywhere(
+    State(a): State<Arc<Access>>,
+    headers: HeaderMap,
+) -> ApiResult<Response> {
+    a.auth.sign_out_everywhere().await?;
+    Ok(a.cookie(&headers, ""))
+}

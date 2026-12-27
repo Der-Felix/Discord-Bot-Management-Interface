@@ -28,7 +28,7 @@ Alle Bilder zeigen Beispiel-Bots.
 
 Das Programm läuft unter Linux, Windows und macOS. Fertige Archive liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases), du kannst es aber auch [selbst bauen](#selbst-bauen).
 
-Öffne nach dem Start [http://127.0.0.1:9090](http://127.0.0.1:9090). Das Dashboard hat keine Anmeldung und ist deshalb nur auf dem Rechner selbst erreichbar. Jede Person und jeder Prozess mit Zugriff auf diesen Rechner kann die Bots verwalten. Gib den Port nicht im Internet frei.
+Öffne nach dem Start [http://127.0.0.1:9090](http://127.0.0.1:9090). Beim ersten Mal legst du ein Passwort mit mindestens 10 Zeichen fest, danach meldest du dich damit an. Wer es kennt, kann alle Bots steuern. Das Dashboard lauscht nur auf dem Rechner selbst. Für den Zugriff von außen nimmst du einen SSH-Tunnel oder eine [eigene Domain mit HTTPS](#eigene-domain-mit-https).
 
 ### Linux-Server mit systemd
 
@@ -53,6 +53,42 @@ ssh -N -L 9090:127.0.0.1:9090 benutzer@server
 | Sichern | `/var/lib/discord-bmi` kopieren, tägliche Sicherungen liegen dort in `backups` |
 
 YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. Dann helfen eigene Cookies in `/var/lib/discord-bmi/music/cookies.txt`, siehe [Links mit yt-dlp laden](#links-mit-yt-dlp-laden).
+
+### Eigene Domain mit HTTPS
+
+Mit einer Domain öffnest du das Dashboard ohne Tunnel, auch am Handy. [Caddy](https://caddyserver.com/docs/install) kümmert sich um die Verschlüsselung und erneuert das Zertifikat von selbst.
+
+1. Lege das Passwort über den SSH-Tunnel fest. Über die Domain geht das nicht, damit dir kein Fremder zuvorkommt.
+2. Leite die Domain beim Anbieter auf die Adresse deines Servers und gib in der Firewall die Ports 80 und 443 frei. Port 9090 bleibt geschlossen.
+3. Installiere Caddy und trage in `/etc/caddy/Caddyfile` ein:
+
+   ```
+   bots.example.org {
+       reverse_proxy 127.0.0.1:9090
+   }
+   ```
+
+4. Nenne dem Dashboard seine Adresse und starte beides neu:
+
+   ```sh
+   echo 'DISCORD_BMI_URL=https://bots.example.org' | sudo tee /etc/discord-bmi.env
+   sudo systemctl restart discord-bmi caddy
+   ```
+
+Unter Docker schreibst du die Zeile `DISCORD_BMI_URL=…` in die Datei `.env` neben `compose.yaml` und rufst `docker compose up --detach` auf. Nimm einen anderen Proxy nur, wenn er den Host unverändert weitergibt und die Adresse des Besuchers an `X-Forwarded-For` anhängt.
+
+### Anmeldung und Passwort
+
+Eine Anmeldung gilt 30 Tage. Nach fünf falschen Passwörtern muss die Adresse 15 Minuten warten, bereits angemeldete Geräte arbeiten weiter. Über das Personen-Symbol oben rechts meldest du dich ab, auf Wunsch auf allen Geräten, und änderst das Passwort.
+
+Hast du es vergessen, löschst du es auf dem Rechner, auf dem das Programm läuft. Danach legst du im Dashboard ein neues fest. Bots und Einstellungen bleiben erhalten.
+
+| Installation | Befehl |
+|---|---|
+| Linux-Dienst | `sudo -u discord-bmi env DISCORD_BMI_STATE=/var/lib/discord-bmi/discord-bmi.db /opt/discord-bmi/discord-bmi passwort-zuruecksetzen` |
+| Docker | `docker compose exec discord-bmi /opt/discord-bmi/discord-bmi passwort-zuruecksetzen` |
+| Windows | im Ordner des Programms `.\discord-bmi.exe passwort-zuruecksetzen` |
+| macOS | im Ordner des Programms `./discord-bmi passwort-zuruecksetzen` |
 
 ### Docker auf einem Linux-Server
 
