@@ -20,5 +20,5 @@ COPY --from=build /src/target/release/bot-manager /opt/discord-bmi/discord-bmi
 USER discord-bmi
 WORKDIR /data
 VOLUME /data
-ENV HOME=/data DISCORD_BMI_STATE=/data/discord-bmi.json DISCORD_BMI_MUSIC_DIR=/data/music
+ENV HOME=/data DISCORD_BMI_STATE=/data/discord-bmi.db DISCORD_BMI_MUSIC_DIR=/data/music
 CMD ["/opt/discord-bmi/discord-bmi"]

@@ -71,8 +71,9 @@ jobs:
           ../target/release/bot-manager & pid=$!
           curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:9090/api/bots
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{"name":"Probe"}' http://127.0.0.1:9090/api/bots
+          sleep 5
           kill -TERM $pid && wait $pid
-          grep -q Probe discord-bmi.json
+          grep -q Probe discord-bmi.db && ls backups/discord-bmi-*.db
       - name: Programm startet unter Windows
         if: runner.os == 'Windows'
         run: |
@@ -109,7 +110,7 @@ jobs:
           sudo systemctl is-active discord-bmi discord-bmi-yt-dlp.timer
           sudo systemctl start discord-bmi-yt-dlp.service
           /opt/discord-bmi/yt-dlp --version
-          sudo stat -c '%a %U %n' /var/lib/discord-bmi /var/lib/discord-bmi/discord-bmi.json
+          sudo stat -c '%a %U %n' /var/lib/discord-bmi /var/lib/discord-bmi/discord-bmi.db /var/lib/discord-bmi/backups
           sudo journalctl -u discord-bmi --no-pager | tail -20
       - uses: actions/upload-artifact@v7
         with:

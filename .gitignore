@@ -3,5 +3,7 @@
 /music/
 /botdeck.json*
 /discord-bmi.json*
+/discord-bmi.db*
+/backups/
 /botdeck.key
 /discord-bmi.key

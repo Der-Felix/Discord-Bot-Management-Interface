@@ -6,7 +6,7 @@ use std::{
     path::PathBuf,
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc, Mutex, MutexGuard, PoisonError,
+        Arc, Mutex, MutexGuard, OnceLock, PoisonError,
     },
     time::{Duration, Instant},
 };
@@ -17,9 +17,9 @@ use tokio::{sync::watch, task::JoinHandle};
 use uuid::Uuid;
 
 use crate::{
-    discord::{presence::Presence, Store},
+    discord::{kit, presence::Presence, Store, StoreData},
     secret::Secret,
-    state::{self, SavedBot, State},
+    state::{self, Db, SavedBot},
 };
 
 pub const MODULES: [&str; 25] = [
@@ -55,6 +55,16 @@ pub const MAX_RULES: usize = 4000;
 pub const MAX_BOTS: usize = 100;
 const STOP_TIMEOUT: Duration = Duration::from_secs(15);
 const SAVE_EVERY: Duration = Duration::from_secs(2);
+/// So oft wird geprueft, ob die Sicherung fuer heute fehlt.
+const BACKUP_CHECK: Duration = Duration::from_secs(600);
+
+/// Fuehrt Arbeit an der Datenbank aus, ohne die Bots aufzuhalten.
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, state::Error> {
+    let done = tokio::task::spawn_blocking(work).await;
+    done.map_err(|e| state::Error::Other(e.to_string()))
+}
 
 pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
@@ -333,12 +343,12 @@ impl Bot {
         }
     }
 
-    fn save(&self) -> SavedBot {
+    fn save(&self) -> (SavedBot, Arc<Store>) {
         let config = self.config();
         // Token und Identitaet wechseln gemeinsam, siehe `Manager::set_token`.
         let token = lock(&self.token);
         let live = lock(&self.live);
-        SavedBot {
+        let saved = SavedBot {
             id: self.id.clone(),
             name: config.name.clone(),
             modules: config.modules.clone(),
@@ -348,11 +358,11 @@ impl Bot {
             presence: self.presence(),
             user_id: live.user_id,
             running: self.wanted.load(Ordering::Relaxed),
-            store: self.store().save(),
-        }
+        };
+        (saved, self.store())
     }
 
-    fn load(saved: SavedBot) -> Result<Self, ManagerError> {
+    fn load(saved: SavedBot, store: StoreData) -> Result<Self, ManagerError> {
         let mut modules = saved.modules;
         modules.retain(|m| MODULES.contains(&m.as_str()));
         let config = Config::parse(&saved.name, &modules, &saved.rules)?;
@@ -361,7 +371,7 @@ impl Bot {
         bot.id = saved.id;
         bot.ai_key = Mutex::new(saved.ai_key.as_deref().and_then(Secret::unseal_key));
         bot.presence = Mutex::new(saved.presence);
-        bot.store = Mutex::new(Arc::new(Store::load(saved.store)));
+        bot.store = Mutex::new(Arc::new(Store::load(store)));
         lock(&bot.live).user_id = saved.user_id;
         bot.wanted = AtomicBool::new(saved.running);
         Ok(bot)
@@ -526,11 +536,11 @@ pub trait Connector: Send + Sync + 'static {
 }
 
 pub struct Manager {
-    bots: Mutex<Vec<Arc<Bot>>>,
+    bots: Arc<Mutex<Vec<Arc<Bot>>>>,
     connector: Arc<dyn Connector>,
     first_retry: Duration,
-    /// Datei und zuletzt gespeicherter Inhalt. `None`: nur im Arbeitsspeicher.
-    file: tokio::sync::Mutex<Option<(PathBuf, Vec<u8>)>>,
+    /// Leer: nur im Arbeitsspeicher.
+    db: OnceLock<Arc<Mutex<Db>>>,
 }
 
 impl Manager {
@@ -540,23 +550,24 @@ impl Manager {
 
     pub fn with_retry(connector: Arc<dyn Connector>, first_retry: Duration) -> Arc<Self> {
         Arc::new(Self {
-            bots: Mutex::default(),
+            bots: Default::default(),
             connector,
             first_retry,
-            file: Default::default(),
+            db: OnceLock::new(),
         })
     }
 
     /// Laedt den gespeicherten Stand und verbindet die Bots, die zuletzt liefen. Ab
-    /// jetzt speichert `save` in diese Datei.
-    pub async fn restore(&self, file: PathBuf) -> std::io::Result<()> {
-        let state = state::load(&file).await?;
+    /// jetzt speichert `save` in diese Datenbank.
+    pub async fn restore(&self, file: PathBuf) -> Result<(), state::Error> {
+        let path = file.clone();
+        let (db, saved) = blocking(move || Db::open(&path)).await??;
         let mut start = vec![];
         let mut incomplete = false;
-        for saved in state.bots {
+        for (saved, store) in saved {
             let sealed = saved.token.is_some();
             let sealed_key = saved.ai_key.is_some();
-            match Bot::load(saved) {
+            match Bot::load(saved, store) {
                 Ok(bot) => {
                     let has_token = bot.token().is_some();
                     if sealed && !has_token {
@@ -575,40 +586,66 @@ impl Manager {
                 Err(_) => incomplete = true,
             }
         }
+        let db = Arc::new(Mutex::new(db));
         if incomplete {
-            state::keep_copy(&file).await;
+            // Beim Speichern faellt das Unlesbare weg, deshalb bleibt eine Kopie.
+            let db = db.clone();
+            blocking(move || lock(&db).copy_to(&file.with_extension("alt.db"))).await??;
         }
-        *self.file.lock().await = Some((file, vec![]));
+        let _ = self.db.set(db);
         for id in start {
             let _ = self.start(&id).await;
         }
         Ok(())
     }
 
-    /// Schreibt den Stand, wenn er sich seit dem letzten Mal geaendert hat.
-    pub async fn save(&self) {
-        let mut file = self.file.lock().await;
-        let Some((path, last)) = file.as_mut() else {
-            return;
+    /// Schreibt alles, was sich seit dem letzten Mal geaendert hat. Danach liegt es auf
+    /// der Platte. `false`: Das ging nicht, der naechste Aufruf versucht es wieder.
+    pub async fn save(&self) -> bool {
+        let Some(db) = self.db.get().cloned() else {
+            return true;
         };
-        let bots = lock(&self.bots).clone();
-        let state = State {
-            bots: bots.iter().map(|b| b.save()).collect(),
+        let bots = self.bots.clone();
+        // Erst sperren, dann lesen: So ueberschreibt nie ein aelterer Stand den neueren.
+        let save = move || {
+            let mut db = lock(&db);
+            let bots = lock(&bots).clone();
+            let (bots, stores): (Vec<_>, Vec<_>) = bots.iter().map(|b| b.save()).unzip();
+            let changes: Result<Vec<_>, _> = stores.iter().map(|s| s.changes()).collect();
+            let result = changes.map_err(state::Error::from).and_then(|changes| {
+                let all: Vec<_> = bots.into_iter().zip(changes).collect();
+                db.save(&all)
+            });
+            if result.is_err() {
+                stores.iter().for_each(|s| s.save_again());
+            }
+            result
         };
-        let bytes = match serde_json::to_vec(&state) {
-            Ok(bytes) if bytes != *last => bytes,
-            _ => return,
-        };
-        match state::write(path, &bytes).await {
-            Ok(()) => *last = bytes,
-            Err(e) => tracing::warn!("Der Stand konnte nicht gespeichert werden: {e}"),
+        match blocking(save).await.and_then(|result| result) {
+            Ok(_) => true,
+            Err(e) => {
+                tracing::warn!("Der Stand konnte nicht gespeichert werden: {e}");
+                false
+            }
         }
     }
 
+    /// Speichert laufend und legt taeglich eine Sicherung an.
     pub async fn autosave(self: Arc<Self>) {
+        let mut next_backup = Instant::now();
         loop {
             tokio::time::sleep(SAVE_EVERY).await;
             self.save().await;
+            if Instant::now() < next_backup {
+                continue;
+            }
+            next_backup = Instant::now() + BACKUP_CHECK;
+            if let Some(db) = self.db.get().cloned() {
+                let backup = move || lock(&db).back_up(kit::now());
+                if let Err(e) = blocking(backup).await.and_then(|result| result) {
+                    tracing::warn!("Die tägliche Sicherung ist fehlgeschlagen: {e}");
+                }
+            }
         }
     }
 

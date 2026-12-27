@@ -15,7 +15,7 @@ mod events;
 pub(crate) mod feeds;
 mod games;
 mod giveaway;
-mod kit;
+pub(crate) mod kit;
 mod levels;
 mod logs;
 mod manage;
@@ -49,7 +49,8 @@ use std::{
 };
 
 use futures::{future::BoxFuture, FutureExt};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use serde_json::{json, Value};
 use serenity::{
     all::{
         ApplicationFlags, AuditLogEntry, ChannelId, Client, Command, CommandInteraction,
@@ -93,6 +94,8 @@ pub struct Store {
     cards: cards::Data,
     feeds: feeds::Data,
     ai: ai::Data,
+    /// Steht schon vollstaendig in der Datenbank, es fehlen hoechstens Aenderungen.
+    saved: AtomicBool,
     // Fluechtiges, das nicht gespeichert wird.
     watch: protection::Watch,
     cooldowns: levels::Cooldowns,
@@ -105,8 +108,8 @@ pub struct Store {
     chats: ai::Chats,
 }
 
-/// Derselbe Zustand zum Speichern. Fehlende Teile einer aelteren Datei sind leer.
-#[derive(Default, Serialize, Deserialize)]
+/// Derselbe Zustand zum Laden. Fehlende Teile eines aelteren Stands sind leer.
+#[derive(Default, Deserialize)]
 #[serde(default)]
 pub struct StoreData {
     giveaways: Vec<(MessageId, giveaway::Giveaway)>,
@@ -132,31 +135,91 @@ pub struct StoreData {
     ai: Vec<(GuildId, ai::Ai)>,
 }
 
-impl Store {
-    pub fn save(&self) -> StoreData {
-        StoreData {
-            giveaways: self.giveaways.save(),
-            roles: self.roles.save(),
-            music: self.music.save(),
-            welcome: self.welcome.save(),
-            logs: self.logs.save(),
-            protection: self.protection.save(),
-            cases: self.cases.save(),
-            tickets: self.tickets.save(),
-            custom: self.custom.save(),
-            panels: self.panels.save(),
-            backups: self.backups.save(),
-            levels: self.levels.save(),
-            community: self.community.save(),
-            stats: self.stats.save(),
-            events: self.events.save(),
-            rooms: self.rooms.save(),
-            economy: self.economy.save(),
-            games: self.games.save(),
-            cards: self.cards.save(),
-            feeds: self.feeds.save(),
-            ai: self.ai.save(),
+/// Ein Modul auf einem Server als JSON. Gewinnspiele und Reaktionsrollen haben keinen
+/// eigenen Server und stehen unter 0.
+pub struct Part {
+    pub module: &'static str,
+    pub guild: u64,
+    pub value: Value,
+}
+
+/// Was seit dem letzten Speichern womoeglich anders ist.
+pub struct Changes {
+    /// `parts` ist der ganze Stand, alles andere gibt es nicht mehr.
+    pub all: bool,
+    pub parts: Vec<Part>,
+}
+
+impl StoreData {
+    pub fn from_parts(parts: BTreeMap<(String, u64), Value>) -> serde_json::Result<Self> {
+        let mut all = serde_json::Map::new();
+        for ((module, guild), mut value) in parts {
+            if module == "roles" {
+                all.insert(module, value);
+            } else if module == "giveaways" {
+                let entries = value.get_mut("all").map(Value::take);
+                let entries = entries.as_ref().and_then(Value::as_object).cloned();
+                all.insert(
+                    module,
+                    entries.into_iter().flatten().map(|e| json!(e)).collect(),
+                );
+            } else if let Some(list) = all.entry(module).or_insert(json!([])).as_array_mut() {
+                list.push(json!([guild.to_string(), value]));
+            }
         }
+        serde_json::from_value(all.into())
+    }
+}
+
+impl Store {
+    /// Aenderungen seit dem letzten Aufruf. Konnten sie nicht gespeichert werden, muss
+    /// `save_again` folgen, sonst fehlen sie beim naechsten Mal.
+    pub fn changes(&self) -> serde_json::Result<Changes> {
+        let all = !self.saved.swap(true, Ordering::Relaxed);
+        let mut parts = vec![];
+        let result = self.collect(all, &mut parts);
+        if result.is_err() {
+            self.save_again();
+        }
+        result.map(|()| Changes { all, parts })
+    }
+
+    /// Das naechste Mal alles mit der Datenbank vergleichen.
+    pub fn save_again(&self) {
+        self.saved.store(false, Ordering::Relaxed);
+    }
+
+    fn collect(&self, all: bool, parts: &mut Vec<Part>) -> serde_json::Result<()> {
+        let mut add = |module, guild, value| {
+            parts.push(Part {
+                module,
+                guild,
+                value,
+            })
+        };
+        let giveaways: HashMap<_, _> = self.giveaways.save().into_iter().collect();
+        add(
+            "giveaways",
+            0,
+            json!({"all": serde_json::to_value(giveaways)?}),
+        );
+        add("roles", 0, serde_json::to_value(self.roles.save())?);
+        for (guild, own) in self.music.save() {
+            add("music", guild.get(), serde_json::to_value(own)?);
+        }
+        for (guild, own) in self.welcome.save() {
+            add("welcome", guild.get(), serde_json::to_value(own)?);
+        }
+        macro_rules! guilds {
+            ($($module:ident)*) => {$(
+                for (guild, own) in self.$module.changed(all) {
+                    add(stringify!($module), guild.get(), serde_json::to_value(own)?);
+                }
+            )*};
+        }
+        guilds!(logs protection cases tickets custom panels backups levels community stats
+            events rooms economy games cards feeds ai);
+        Ok(())
     }
 
     pub fn load(data: StoreData) -> Self {

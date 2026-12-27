@@ -740,7 +740,24 @@ async fn servers_follow_discord_and_stay_with_their_identity() {
     assert_eq!(wait_for(&app, "online").await["servers"], json!([]));
 }
 
-fn temp_file(name: &str) -> std::path::PathBuf {
+/// Datenbank in einem eigenen Ordner, der mit dem Test verschwindet. Zuerst anlegen:
+/// Unter Windows geht das erst, wenn sie niemand mehr offen hat.
+struct TempFile(std::path::PathBuf);
+
+impl std::ops::Deref for TempFile {
+    type Target = std::path::PathBuf;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl Drop for TempFile {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(self.0.parent().unwrap());
+    }
+}
+
+fn temp_file(name: &str) -> TempFile {
     let id = format!(
         "discord-bmi-{name}-{}-{:?}",
         std::process::id(),
@@ -748,18 +765,23 @@ fn temp_file(name: &str) -> std::path::PathBuf {
     );
     let dir = std::env::temp_dir().join(id.replace(['(', ')'], ""));
     std::fs::create_dir_all(&dir).unwrap();
-    dir.join("discord-bmi.json")
+    TempFile(dir.join("discord-bmi.db"))
 }
 
-fn cleanup(file: &std::path::Path) {
-    std::fs::remove_dir_all(file.parent().unwrap()).unwrap();
+/// Steht der Text irgendwo in der Datenbank oder ihren Begleitdateien?
+fn stored(file: &std::path::Path, text: &str) -> bool {
+    let files = std::fs::read_dir(file.parent().unwrap()).unwrap();
+    files.into_iter().any(|entry| {
+        let bytes = std::fs::read(entry.unwrap().path()).unwrap_or_default();
+        bytes.windows(text.len()).any(|w| w == text.as_bytes())
+    })
 }
 
 #[tokio::test]
 async fn everything_survives_a_restart_and_running_bots_come_back() {
     let file = temp_file("restart");
     let (app1, fake, manager) = app();
-    manager.restore(file.clone()).await.unwrap();
+    manager.restore(file.to_path_buf()).await.unwrap();
     let id = create(&app1, "bleibt", 1).await;
     create(&app1, "gestoppt", 2 << 10).await;
     let (status, _) = call(
@@ -779,14 +801,11 @@ async fn everything_survives_a_restart_and_running_bots_come_back() {
     manager.stop_all().await;
     manager.save().await;
 
-    let text = std::fs::read_to_string(&file).unwrap();
-    assert!(
-        !text.contains("GEHEIM") && !text.contains("TESTTEST"),
-        "Token im Klartext"
-    );
+    assert!(stored(&file, "Nett sein"), "nichts gespeichert");
+    assert!(!stored(&file, "GEHEIM") && !stored(&file, "TESTTEST"));
 
     let (app2, fake, manager) = app();
-    manager.restore(file.clone()).await.unwrap();
+    manager.restore(file.to_path_buf()).await.unwrap();
     let first = wait_for(&app2, "online").await;
     assert_eq!(
         (&first["id"], &first["rules"]),
@@ -807,21 +826,47 @@ async fn everything_survives_a_restart_and_running_bots_come_back() {
     call(&app2, Method::POST, &format!("/api/bots/{id}/stop"), None).await;
     manager.save().await;
     let (app3, fake, manager) = app();
-    manager.restore(file.clone()).await.unwrap();
+    manager.restore(file.to_path_buf()).await.unwrap();
     let (_, all) = call(&app3, Method::GET, "/api/bots", None).await;
     assert_eq!(all[0]["status"], "stopped");
     assert_eq!(fake.runs.load(Ordering::SeqCst), 0);
-    cleanup(&file);
+}
+
+#[tokio::test]
+async fn a_change_that_cannot_be_saved_is_reported() {
+    let file = temp_file("full");
+    let (app, _, manager) = app();
+    manager.restore(file.to_path_buf()).await.unwrap();
+    create(&app, "a", 1).await;
+    let other = rusqlite::Connection::open(&*file).unwrap();
+    other
+        .execute_batch("ALTER TABLE data RENAME TO weg")
+        .unwrap();
+    let body = json!({"name": "b"});
+    let (status, v) = call(&app, Method::POST, "/api/bots", Some(body)).await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+    assert!(v["error"].as_str().unwrap().contains("nicht speichern"));
+    assert!(!manager.save().await);
+
+    // Sobald es wieder geht, kommt alles nach.
+    other
+        .execute_batch("ALTER TABLE weg RENAME TO data")
+        .unwrap();
+    assert!(manager.save().await);
+    let count = "SELECT count(*) FROM bots";
+    let count: i64 = other.query_row(count, [], |r| r.get(0)).unwrap();
+    assert_eq!(count, 2);
+    drop(other);
 }
 
 #[tokio::test]
 async fn a_broken_state_file_is_kept_aside() {
     let file = temp_file("broken");
-    std::fs::write(&file, "{kaputt").unwrap();
+    std::fs::write(file.with_extension("json"), "{kaputt").unwrap();
     let (app, _, manager) = app();
-    manager.restore(file.clone()).await.unwrap();
+    manager.restore(file.to_path_buf()).await.unwrap();
+    // Schon die Antwort heißt, dass es gespeichert ist.
     create(&app, "neu", 1).await;
-    manager.save().await;
     let names: Vec<_> = std::fs::read_dir(file.parent().unwrap())
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
@@ -829,8 +874,10 @@ async fn a_broken_state_file_is_kept_aside() {
     let aside = names.iter().find(|n| n.contains(".defekt-")).unwrap();
     let old = std::fs::read_to_string(file.with_file_name(aside)).unwrap();
     assert_eq!(old, "{kaputt");
-    assert!(std::fs::read_to_string(&file).unwrap().contains("neu"));
-    cleanup(&file);
+    let (app, _, second) = self::app();
+    second.restore(file.to_path_buf()).await.unwrap();
+    let (_, all) = call(&app, Method::GET, "/api/bots", None).await;
+    assert_eq!(all[0]["name"], "neu");
 }
 
 #[tokio::test]
@@ -959,9 +1006,9 @@ async fn discord_rejects_bogus_token() {
 
 #[tokio::test]
 async fn ai_key_is_stored_sealed_and_never_returned() {
-    let (app, _, manager) = app();
     let file = temp_file("ki-schluessel");
-    manager.restore(file.clone()).await.unwrap();
+    let (app, _, manager) = app();
+    manager.restore(file.to_path_buf()).await.unwrap();
     let id = create(&app, "KI", 1).await;
     let path = format!("/api/bots/{id}/ai-key");
     let key = "sk-ant-GEHEIMGEHEIMGEHEIM";
@@ -986,25 +1033,23 @@ async fn ai_key_is_stored_sealed_and_never_returned() {
     assert_eq!((status, &v["has_ai_key"]), (StatusCode::OK, &json!(true)));
     assert!(!v.to_string().contains("GEHEIM"));
     manager.save().await;
-    let saved = std::fs::read_to_string(&file).unwrap();
-    assert!(!saved.contains("GEHEIM"));
+    assert!(!stored(&file, "GEHEIM"));
     {
         let (app, _, manager) = self::app();
-        manager.restore(file.clone()).await.unwrap();
+        manager.restore(file.to_path_buf()).await.unwrap();
         let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
         assert_eq!(v[0]["has_ai_key"], true);
     }
 
     let (_, v) = call(&app, Method::PUT, &path, Some(json!({"key": ""}))).await;
     assert_eq!(v["has_ai_key"], false);
-    cleanup(&file);
 }
 
 #[tokio::test]
 async fn presence_is_checked_saved_and_changed_without_reconnecting() {
-    let (app, fake, manager) = app();
     let file = temp_file("status");
-    manager.restore(file.clone()).await.unwrap();
+    let (app, fake, manager) = app();
+    manager.restore(file.to_path_buf()).await.unwrap();
     let id = create(&app, "Nova", 1).await;
     let path = format!("/api/bots/{id}/presence");
     let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
@@ -1031,10 +1076,9 @@ async fn presence_is_checked_saved_and_changed_without_reconnecting() {
 
     manager.save().await;
     let (app, _, manager) = self::app();
-    manager.restore(file.clone()).await.unwrap();
+    manager.restore(file.to_path_buf()).await.unwrap();
     let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
     assert_eq!(v[0]["presence"], own);
-    cleanup(&file);
 }
 
 #[tokio::test]

@@ -50,7 +50,7 @@ ssh -N -L 9090:127.0.0.1:9090 benutzer@server
 | Protokoll ansehen | `journalctl -u discord-bmi -f` |
 | Neu starten | `sudo systemctl restart discord-bmi` |
 | Aktualisieren | neues Archiv entpacken und `install.sh` erneut ausführen |
-| Sichern | `/var/lib/discord-bmi` kopieren |
+| Sichern | `/var/lib/discord-bmi` kopieren, tägliche Sicherungen liegen dort in `backups` |
 
 YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. Dann helfen eigene Cookies in `/var/lib/discord-bmi/music/cookies.txt`, siehe [Links mit yt-dlp laden](#links-mit-yt-dlp-laden).
 
@@ -111,10 +111,12 @@ Wähle den Bot in der Seitenleiste und öffne **Verwalten**. Hier kannst du den 
 
 Die Konfiguration gilt auf allen Discord-Servern der Instanz. Wenn du die Modulauswahl bei einem laufenden Bot änderst, verbindet er sich neu. Dabei wird laufende Musik unterbrochen. Ein gestoppter Bot bleibt gestoppt. Überprüfe vor dem Aktivieren der Moderation die Rollen und Berechtigungen für „Mitglieder moderieren“ und „Nachrichten verwalten“.
 
-**Alles bleibt gespeichert.** Das Programm sichert Bots, Status, Module, Regeln, Gewinnspiele, Reaktionsrollen, Begrüßungen, Playlists und Klangeinstellungen in `discord-bmi.json` im Startordner. Den Pfad ändert die Umgebungsvariable `DISCORD_BMI_STATE`. Bots, die beim Beenden oder bei einem Absturz liefen, verbinden sich beim nächsten Programmstart von selbst. Die laufende Warteschlange wird nicht gespeichert. Eine `botdeck.json` aus der Zeit vor der Umbenennung wird weiter benutzt, solange es keine `discord-bmi.json` gibt.
+**Alles bleibt gespeichert.** Das Programm sichert Bots, Status, Module, Regeln, Gewinnspiele, Reaktionsrollen, Begrüßungen, Playlists und Klangeinstellungen in der SQLite-Datenbank `discord-bmi.db` im Startordner. Einen eigenen Datenbankserver brauchst du nicht. Was du im Dashboard änderst, liegt auf der Platte, sobald „gespeichert“ erscheint. Punkte und Ähnliches aus Discord folgen alle zwei Sekunden. Den Pfad ändert die Umgebungsvariable `DISCORD_BMI_STATE`. Bots, die beim Beenden oder bei einem Absturz liefen, verbinden sich beim nächsten Programmstart von selbst. Die laufende Warteschlange wird nicht gespeichert. Eine `discord-bmi.json` oder `botdeck.json` aus einer älteren Version übernimmt das Programm beim ersten Start. Die alte Datei bleibt unverändert liegen.
 
 - Tokens und API-Schlüssel stehen nie im Klartext in der Datei. Unter Windows hängen sie an deinem Benutzerkonto, auf einem anderen PC oder Konto gibst du sie neu ein. Unter Linux und macOS liegt der Schlüssel dazu in `discord-bmi.key` neben der Datei, nur für das eigene Konto lesbar. Den Pfad ändert `DISCORD_BMI_KEY_FILE`. Zum Umziehen auf einen anderen Server brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen, also bewahre Sicherungen entsprechend auf.
-- Ist die Datei beschädigt, legt das Programm sie als `discord-bmi.json.defekt-…` beiseite und beginnt leer.
+- **Tägliche Sicherung:** Im Ordner `backups` neben der Datenbank liegt für jeden der letzten 14 Tage, an denen das Programm lief, eine geprüfte Kopie. Kopiere den Ordner ab und zu auf ein anderes Gerät, sonst hilft er bei einem Plattenschaden nicht.
+- **Zurückholen:** Beende das Programm, lösche `discord-bmi.db`, `discord-bmi.db-wal` und `discord-bmi.db-shm`, kopiere eine Sicherung als `discord-bmi.db` dorthin und starte neu.
+- Ist die Datenbank beschädigt, legt das Programm sie als `discord-bmi.db.defekt-…` beiseite und nimmt selbst die neueste brauchbare Sicherung.
 - Das Aktivitätsprotokoll zeigt nur die in diesem Tab beobachteten Änderungen.
 
 ## Profil und Status ändern

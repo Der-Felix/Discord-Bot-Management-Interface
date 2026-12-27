@@ -96,7 +96,7 @@ sudo ./discord-bmi/install.sh</pre></div>
                 <tr><td>Protokoll ansehen</td><td><code>journalctl -u discord-bmi -f</code></td></tr>
                 <tr><td>Neu starten</td><td><code>sudo systemctl restart discord-bmi</code></td></tr>
                 <tr><td>Aktualisieren</td><td>Neues Archiv entpacken und <code>install.sh</code> erneut ausführen</td></tr>
-                <tr><td>Sichern</td><td>Ordner <code>/var/lib/discord-bmi</code> kopieren</td></tr>
+                <tr><td>Sichern</td><td>Ordner <code>/var/lib/discord-bmi</code> kopieren, tägliche Sicherungen liegen dort in <code>backups</code></td></tr>
               </tbody>
             </table></div>
           </div>
@@ -311,14 +311,16 @@ cargo build --locked --release
           <h2>Daten und Sicherheit</h2>
           <p class="lead">Bots, Module und Einstellungen bleiben auf deinem Rechner. Nach einem Neustart verbinden sich laufende Bots von selbst wieder.</p>
           <ul class="plain">
-            <li><strong>Tokens sind verschlüsselt.</strong> Unter Windows hängen sie an deinem Benutzerkonto. Unter Linux und macOS liegt der Schlüssel in <code>discord-bmi.key</code> neben <code>discord-bmi.json</code>. Zum Umziehen brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen.</li>
+            <li><strong>Tokens sind verschlüsselt.</strong> Unter Windows hängen sie an deinem Benutzerkonto. Unter Linux und macOS liegt der Schlüssel in <code>discord-bmi.key</code> neben <code>discord-bmi.db</code>. Zum Umziehen brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen.</li>
+            <li><strong>Alles liegt in einer Datenbank.</strong> SQLite steckt schon im Programm, du musst nichts einrichten. Änderungen im Dashboard sind auf der Platte, bevor „gespeichert“ erscheint.</li>
+            <li><strong>Jeden Tag eine Sicherung.</strong> Die letzten 14 liegen im Ordner <code>backups</code>. Ist die Datenbank beschädigt, nimmt das Programm die neueste davon. Kopiere den Ordner ab und zu auf ein anderes Gerät.</li>
             <li><strong>Einige Module nutzen Dienste im Internet.</strong> Übersetzungen gehen an MyMemory, Fragen im KI-Chat an Anthropic. Der KI-Chat braucht einen eigenen API-Schlüssel, und jede Antwort kostet dort Geld.</li>
             <li><strong>Aufnahmen nur mit Zustimmung.</strong> <code>/record</code> nimmt nur auf, wer per Schaltfläche zugestimmt hat.</li>
           </ul>
           <div class="scroll"><table>
             <thead><tr><th>Umgebungsvariable</th><th>Zweck</th></tr></thead>
             <tbody>
-              <tr><td><code>DISCORD_BMI_STATE</code></td><td>Pfad der Datei mit Bots und Einstellungen, sonst <code>discord-bmi.json</code> im Startordner</td></tr>
+              <tr><td><code>DISCORD_BMI_STATE</code></td><td>Pfad der Datenbank mit Bots und Einstellungen, sonst <code>discord-bmi.db</code> im Startordner</td></tr>
               <tr><td><code>DISCORD_BMI_KEY_FILE</code></td><td>Pfad der Schlüsseldatei unter Linux und macOS</td></tr>
               <tr><td><code>DISCORD_BMI_MUSIC_DIR</code></td><td>Ordner der Musikbibliothek, sonst <code>music</code> im Startordner</td></tr>
               <tr><td><code>YOUTUBE_API_KEY</code></td><td>Optional für die YouTube-Suche ohne <code>yt-dlp</code></td></tr>

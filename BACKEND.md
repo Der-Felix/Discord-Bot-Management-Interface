@@ -145,7 +145,9 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 
 ## Sicherheit und Grenzen
 
-- **Gespeicherter Stand:** `discord-bmi.json` im Startordner (oder `DISCORD_BMI_STATE`) enthält Bots, Module und ihre Daten. Der Server schreibt sie alle zwei Sekunden, wenn sich etwas geändert hat, und beim Beenden. Unter Windows sind Tokens mit DPAPI an das Konto gebunden: Andere Konten können sie nicht lesen, Programme desselben Kontos schon. Unter Linux und macOS verschlüsselt sie XChaCha20-Poly1305 mit einem zufälligen Schlüssel in `discord-bmi.key` (oder `DISCORD_BMI_KEY_FILE`, Rechte `0600`). Das schützt eine einzeln kopierte `discord-bmi.json`, nicht vor Root oder demselben Konto. Ist die Schlüsseldatei beschädigt, bleibt sie liegen und das Programm speichert keine Tokens, bis sie ersetzt ist. Bots, die liefen, starten mit dem Server wieder.
+- **Gespeicherter Stand:** Die SQLite-Datenbank `discord-bmi.db` im Startordner (oder `DISCORD_BMI_STATE`) enthält Bots, Module und ihre Daten. Die Bots arbeiten im Arbeitsspeicher. Eine schreibende Anfrage antwortet erst, wenn die Änderung auf der Platte liegt, sonst mit `500`. Änderungen aus Discord schreibt der Server alle zwei Sekunden und beim Beenden, jeweils nur die geänderten Zeilen in einem Schritt (WAL, `synchronous=FULL`). Alles, was mit den Mitgliedern wächst, hat je Eintrag eine eigene Zeile in `data`.
+- **Sicherungen:** `backups/` neben der Datenbank enthält je Tag eine geprüfte Kopie, die letzten 14 bleiben. Beim Start prüft der Server die Datenbank. Eine beschädigte legt er beiseite und nimmt die neueste brauchbare Kopie. Eine Datenbank aus einer neueren Version lässt er unberührt und beendet sich. `DISCORD_BMI_STATE` darf noch auf eine JSON-Datei einer älteren Version zeigen, dann liegt die Datenbank daneben.
+- **Verschlüsselung:** Unter Windows sind Tokens mit DPAPI an das Konto gebunden: Andere Konten können sie nicht lesen, Programme desselben Kontos schon. Unter Linux und macOS verschlüsselt sie XChaCha20-Poly1305 mit einem zufälligen Schlüssel in `discord-bmi.key` (oder `DISCORD_BMI_KEY_FILE`, Rechte `0600`). Das schützt eine einzeln kopierte Datenbank, nicht vor Root oder demselben Konto. Ist die Schlüsseldatei beschädigt, bleibt sie liegen und das Programm speichert keine Tokens, bis sie ersetzt ist. Bots, die liefen, starten mit dem Server wieder.
 - Der API-Schlüssel für den KI-Chat ist genauso verschlüsselt und geht nur an `api.anthropic.com`, ohne Weiterleitungen.
 - Tokens stehen weder in Antworten noch im Log. Der Log-Filter ist fest, `RUST_LOG` wirkt nicht.
 - Es gibt keinen Login: Jedes Programm und jeder Benutzer auf diesem Rechner kann die API bedienen. Den Port nicht per Proxy oder öffentlichem Tunnel freigeben, ein eigener SSH-Tunnel ist in Ordnung.
@@ -160,7 +162,7 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 |---|---|
 | `src/web.rs` | Routen, Herkunftsprüfung, Sicherheits-Header |
 | `src/manager.rs` | Bots anlegen, ändern, starten, stoppen; Status und Neuverbindung |
-| `src/state.rs` | Gespeicherter Stand in `discord-bmi.json` |
+| `src/state.rs` | Datenbank, Sicherungen und Übernahme alter JSON-Dateien |
 | `src/secret.rs` | Token-Typ mit geschwärzter Ausgabe und Verschlüsselung |
 | `src/discord/presence.rs` | Status und Aktivitäten |
 | `src/discord/profile.rs` | Name, Bilder und Beschreibung bei Discord |

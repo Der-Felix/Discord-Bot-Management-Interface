@@ -1,7 +1,7 @@
 //! Gemeinsames Werkzeug der Module: Daten je Server, Optionen, Rechte, Zeiten.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::Mutex,
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -22,34 +22,51 @@ pub const RED: u32 = 0xed4245;
 pub const YELLOW: u32 = 0xfee75c;
 
 /// Einstellungen und Daten eines Moduls, getrennt nach Server.
-pub struct Guilds<T>(Mutex<HashMap<GuildId, T>>);
+pub struct Guilds<T>(Mutex<All<T>>);
+
+struct All<T> {
+    data: HashMap<GuildId, T>,
+    /// Seit dem letzten Speichern womöglich geändert.
+    touched: HashSet<GuildId>,
+}
 
 impl<T> Default for Guilds<T> {
     fn default() -> Self {
-        Self(Mutex::default())
+        Self(Mutex::new(All {
+            data: HashMap::new(),
+            touched: HashSet::new(),
+        }))
     }
 }
 
 impl<T: Clone + Default> Guilds<T> {
-    pub fn save(&self) -> Vec<(GuildId, T)> {
-        lock(&self.0).iter().map(|(g, t)| (*g, t.clone())).collect()
+    /// Was seit dem letzten Aufruf womöglich geändert wurde, mit `all` alles.
+    pub fn changed(&self, all: bool) -> Vec<(GuildId, T)> {
+        let mut own = lock(&self.0);
+        let touched = std::mem::take(&mut own.touched);
+        let own = own.data.iter().filter(|(g, _)| all || touched.contains(g));
+        own.map(|(g, t)| (*g, t.clone())).collect()
     }
 
     pub fn load(data: Vec<(GuildId, T)>) -> Self {
-        Self(Mutex::new(data.into_iter().collect()))
+        let new = Self::default();
+        lock(&new.0).data.extend(data);
+        new
     }
 
     pub fn get(&self, guild: GuildId) -> T {
-        lock(&self.0).get(&guild).cloned().unwrap_or_default()
+        lock(&self.0).data.get(&guild).cloned().unwrap_or_default()
     }
 
     /// Liest oder ändert die Daten eines Servers. Nicht über `await` hinweg möglich.
     pub fn with<R>(&self, guild: GuildId, f: impl FnOnce(&mut T) -> R) -> R {
-        f(lock(&self.0).entry(guild).or_default())
+        let mut own = lock(&self.0);
+        own.touched.insert(guild);
+        f(own.data.entry(guild).or_default())
     }
 
     pub fn ids(&self) -> Vec<GuildId> {
-        lock(&self.0).keys().copied().collect()
+        lock(&self.0).data.keys().copied().collect()
     }
 }
 
@@ -388,7 +405,7 @@ mod tests {
     fn guild_data_survives_json() {
         let all: Guilds<HashMap<UserId, u64>> = Guilds::default();
         all.with(GuildId::new(1), |m| m.insert(UserId::new(u64::MAX - 1), 5));
-        let json = serde_json::to_string(&all.save()).unwrap();
+        let json = serde_json::to_string(&all.changed(true)).unwrap();
         let back = Guilds::<HashMap<UserId, u64>>::load(serde_json::from_str(&json).unwrap());
         assert_eq!(back.get(GuildId::new(1)), all.get(GuildId::new(1)));
     }

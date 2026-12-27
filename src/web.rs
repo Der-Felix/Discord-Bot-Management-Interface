@@ -162,6 +162,7 @@ pub fn router(manager: Arc<Manager>) -> Router {
             ApiError::new(StatusCode::METHOD_NOT_ALLOWED, "Methode nicht erlaubt.")
         })
         .layer(DefaultBodyLimit::max(64 * 1024))
+        .layer(middleware::from_fn_with_state(manager.clone(), persist))
         .layer(middleware::from_fn(guard))
         .with_state(manager)
 }
@@ -279,6 +280,20 @@ fn check(method: &Method, headers: &HeaderMap, uri_authority: Option<&str>) -> A
         return forbidden("Anfragen von anderen Seiten sind nicht erlaubt.");
     }
     Ok(())
+}
+
+/// Antwortet auf eine Änderung erst, wenn sie auf der Platte liegt.
+async fn persist(State(m): State<Arc<Manager>>, req: Request, next: Next) -> Response {
+    let reads = matches!(*req.method(), Method::GET | Method::HEAD);
+    let res = next.run(req).await;
+    if reads || !res.status().is_success() || m.save().await {
+        return res;
+    }
+    ApiError::new(
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "Die Änderung gilt, ließ sich aber nicht speichern. Prüfe den freien Speicherplatz.",
+    )
+    .into_response()
 }
 
 async fn guard(req: Request, next: Next) -> Response {

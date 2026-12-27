@@ -1,7 +1,7 @@
 //! Verschluesselung fuer Linux und macOS mit einem Schluessel in eigener Datei.
 //!
 //! Der Schluessel liegt getrennt vom gespeicherten Stand und ist nur fuer das eigene
-//! Konto lesbar. Eine kopierte `discord-bmi.json` verraet damit kein Token. Wer beide
+//! Konto lesbar. Eine kopierte `discord-bmi.db` verraet damit kein Token. Wer beide
 //! Dateien lesen darf, kann sie entschluesseln, wie unter Windows dasselbe Konto.
 
 use std::{
