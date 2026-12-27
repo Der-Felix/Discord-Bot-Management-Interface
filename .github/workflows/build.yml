@@ -195,6 +195,9 @@ jobs:
           docker compose exec -T discord-bmi /opt/discord-bmi/yt-dlp --version
       - name: Checkmk liest den Zustand
         run: |
+          # Bei einem Fehler steht der Grund gleich in der Übersicht des Laufs.
+          touch report services
+          trap 'echo "::error::Zeile $LINENO: $BASH_COMMAND%0A$(tail -c 1500 report services | sed "s/%/%25/g; s/$/%0A/" | tr -d "\n")"' ERR
           key=$(curl -fsS -b jar -H "$JSON" -d '{"name":"Checkmk"}' "$API/watchers" | grep -oE 'bmi_[0-9a-f]+')
           printf 'URL=http://127.0.0.1:9090\nKEY=%s\n' "$key" > discord_bmi.cfg
           sh deploy/checkmk/discord_bmi discord_bmi.cfg | tee report
@@ -215,12 +218,14 @@ jobs:
           ipaddresses.update({"discord-bmi": "127.0.0.1"})
           datasource_programs.insert(0, {"id": "bmi", "value": "~/local/bin/discord_bmi ~/etc/discord_bmi.cfg", "condition": {"host_name": ["discord-bmi"]}})
           TEXT
-          docker exec -u cmk checkmk bash -lc 'cmk -I discord-bmi && cmk -nv discord-bmi' | tee services
+          docker exec -u cmk checkmk bash -lc 'command -v curl; ~/local/bin/discord_bmi ~/etc/discord_bmi.cfg; cmk -vI discord-bmi && cmk -nv discord-bmi' 2>&1 | tee services
           grep 'Discord BMI ' services
           grep 'Discord Bot Container' services
           docker rm -f checkmk
       - name: Eigene Domain mit HTTPS über Caddy
+        if: ${{ !cancelled() }}
         run: |
+          trap 'echo "::error::Zeile $LINENO: $BASH_COMMAND%0A$(docker compose logs --tail 12 caddy 2>&1 | cut -c1-300 | sed "s/%/%25/g; s/$/%0A/" | tr -d "\n")"' ERR
           printf 'COMPOSE_PROFILES=https\nDISCORD_BMI_DOMAIN=bots.localhost\n' > .env
           docker compose up --detach
           own=https://bots.localhost/api
