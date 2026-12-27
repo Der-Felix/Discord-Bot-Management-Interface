@@ -23,7 +23,7 @@
       <nav aria-label="Abschnitte">
         <a href="#start"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg>Überblick</a>
         <a href="#installation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h.01M7 17.5h.01"/></svg>Installation</a>
-        <a href="#anmeldung"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1q0-6 8-6t8 6v1"/></svg>Anmeldung</a>
+        <a href="#anmeldung"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1q0-6 8-6t8 6v1"/></svg>Benutzer &amp; Anmeldung</a>
         <a href="#erster-bot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2v-9q0-2 2-2 M12 8V3H9 M1 13v3m22-3v3 M8 13v3m8-3v3"/></svg>Erster Bot</a>
         <a href="#dashboard"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Dashboard</a>
         <a href="#module"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>Module</a>
@@ -71,7 +71,7 @@
           <h2>Installation</h2>
           <p class="lead">
             Lade das Archiv für dein System unter <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases">Releases</a> herunter. Danach öffnest du
-            <code>http://127.0.0.1:9090</code> im Browser und legst dein Passwort fest.
+            <code>http://127.0.0.1:9090</code> im Browser und legst dein Konto an.
           </p>
           <div class="tabs" role="tablist" aria-label="System" hidden>
             <button type="button" role="tab" id="t1" aria-controls="linux">Linux-Server</button>
@@ -146,15 +146,18 @@ cargo build --locked --release
         </section>
 
         <section id="anmeldung">
-          <h2>Anmeldung und eigene Domain</h2>
-          <p class="lead">Beim ersten Öffnen legst du ein Passwort mit mindestens 10 Zeichen fest. Wer es kennt, kann alle Bots steuern.</p>
+          <h2>Benutzer, Anmeldung und eigene Domain</h2>
+          <p class="lead">Beim ersten Öffnen legst du dein Konto an, es bekommt alle Rechte als Admin. Danach lädst du weitere Leute ein. Jeder sieht nur seine eigenen Bots und die, die ihm jemand freigibt.</p>
+          <figure><button type="button" class="shot" aria-label="Bild vergrößern: Seite Benutzer mit drei Konten, einer offenen Einladung und dem Verlauf"><img src="img/benutzer.webp" width="2000" height="1324" alt="Seite Benutzer mit drei Konten, einer offenen Einladung und dem Verlauf" loading="lazy" /></button><figcaption><strong>Einladen.</strong> Du gibst einen Link weiter, Name und Passwort wählt jeder selbst. Der Verlauf zeigt, wer was geändert hat.</figcaption></figure>
+          <p>„Ansehen“ zeigt Status, Server und Module. „Verwalten“ erlaubt dazu Starten, Stoppen und alle Einstellungen. Token, API-Schlüssel, Freigaben und Löschen bleiben dem Besitzer und den Admins.</p>
+          <p>Nach fünf falschen Anmeldungen ist für die Adresse 15 Minuten Pause.</p>
           <div class="pair">
-            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Anmeldeseite mit Feld für das Passwort"><img src="img/anmelden.webp" width="1240" height="1254" alt="Anmeldeseite mit Feld für das Passwort" loading="lazy" /></button><figcaption><strong>Anmelden.</strong> Nach fünf falschen Versuchen ist 15 Minuten Pause.</figcaption></figure>
-            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Anmeldung mit Abmelden und Passwort ändern"><img src="img/konto.webp" width="1240" height="1254" alt="Dialog Anmeldung mit Abmelden und Passwort ändern" loading="lazy" /></button><figcaption><strong>Abmelden.</strong> Hier meldest du auch alle anderen Geräte ab und änderst das Passwort.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog mit den Freigaben eines Bots"><img src="img/freigeben.webp" width="1240" height="1520" alt="Dialog mit den Freigaben eines Bots" loading="lazy" /></button><figcaption><strong>Freigeben.</strong> Ansehen, Verwalten oder Besitzer, für jeden Bot einzeln.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Dein Konto mit Name, Abmelden und Passwort ändern"><img src="img/konto.webp" width="1240" height="1520" alt="Dialog Dein Konto mit Name, Abmelden und Passwort ändern" loading="lazy" /></button><figcaption><strong>Dein Konto.</strong> Hier meldest du auch alle anderen Geräte ab und änderst Namen und Passwort.</figcaption></figure>
           </div>
           <h3>Ohne Tunnel über eine eigene Domain</h3>
           <p>Mit einer Domain öffnest du das Dashboard auf deinem Linux-Server direkt, auch am Handy. <a href="https://caddyserver.com/docs/install">Caddy</a> kümmert sich um HTTPS und erneuert das Zertifikat von selbst.</p>
-          <p>Lege zuerst das Passwort über den SSH-Tunnel fest. Leite dann die Domain auf deinen Server und gib in der Firewall die Ports 80 und 443 frei. In <code>/etc/caddy/Caddyfile</code> trägst du ein:</p>
+          <p>Lege zuerst dein Konto über den SSH-Tunnel an. Leite dann die Domain auf deinen Server und gib in der Firewall die Ports 80 und 443 frei. In <code>/etc/caddy/Caddyfile</code> trägst du ein:</p>
           <div class="code"><pre>bots.example.org {
     reverse_proxy 127.0.0.1:9090
 }</pre></div>
@@ -331,6 +334,7 @@ sudo systemctl restart discord-bmi caddy</pre></div>
           <h2>Daten und Sicherheit</h2>
           <p class="lead">Bots, Module und Einstellungen bleiben auf deinem Rechner. Nach einem Neustart verbinden sich laufende Bots von selbst wieder.</p>
           <ul class="plain">
+            <li><strong>Jeder sieht nur seine Bots.</strong> Der Server prüft das Recht bei jeder Anfrage. Wer keinen Zugriff hat, erfährt nicht einmal, dass es den Bot gibt.</li>
             <li><strong>Dein Passwort kennst nur du.</strong> Gespeichert ist nur eine Prüfsumme, aus der es sich nicht zurückrechnen lässt.</li>
             <li><strong>Tokens sind verschlüsselt.</strong> Unter Windows hängen sie an deinem Benutzerkonto. Unter Linux und macOS liegt der Schlüssel in <code>discord-bmi.key</code> neben <code>discord-bmi.db</code>. Zum Umziehen brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen.</li>
             <li><strong>Alles liegt in einer Datenbank.</strong> SQLite steckt schon im Programm, du musst nichts einrichten. Änderungen im Dashboard sind auf der Platte, bevor „gespeichert“ erscheint.</li>
@@ -353,7 +357,7 @@ sudo systemctl restart discord-bmi caddy</pre></div>
         <section id="hilfe">
           <h2>Wenn etwas nicht klappt</h2>
           <div class="faq">
-            <details><summary>Ich habe mein Passwort vergessen</summary><p>Lösche es auf dem Gerät, auf dem das Programm läuft. Unter Windows und macOS rufst du das Programm in seinem Ordner mit <code>passwort-zuruecksetzen</code> auf. Die Befehle für Linux-Dienst und Docker stehen in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface#anmeldung-und-passwort">README</a>. Danach legst du im Dashboard ein neues fest.</p></details>
+            <details><summary>Ich habe mein Passwort vergessen</summary><p>Ein Admin erstellt dir unter „Benutzer“ einen Link für ein neues. Bist du selbst der Admin, rufst du das Programm unter Windows und macOS in seinem Ordner mit <code>passwort-zuruecksetzen</code> auf, dann zeigt es dir so einen Link. Die Befehle für Linux-Dienst und Docker stehen in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface#anmeldung-und-passwort">README</a>. Bots und Einstellungen bleiben erhalten.</p></details>
             <details><summary>Die Befehle erscheinen nicht in Discord</summary><p>Neue Befehle brauchen manchmal ein paar Minuten. Lade Discord neu. Fehlen sie weiter, lade den Bot über „Bot einladen“ noch einmal ein.</p></details>
             <details><summary>Der Bot kann eine Rolle nicht vergeben</summary><p>Zieh die Rolle des Bots in den Servereinstellungen unter „Rollen“ über die Rolle, die er vergeben soll. <code>/setup</code> zeigt dir, welche Rollen betroffen sind.</p></details>
             <details><summary>YouTube lehnt Titel auf dem Server ab</summary><p>YouTube blockt Rechenzentren öfter als Anschlüsse zu Hause. Lege Cookies im Netscape-Format als <code>cookies.txt</code> in den Musikordner, unter Linux ist das <code>/var/lib/discord-bmi/music</code>. Nutze am besten ein eigenes Konto und halte die Datei geheim. Lädt nur ein Teil der Videos nicht, hilft oft <a href="https://deno.com">Deno</a> im PATH.</p></details>

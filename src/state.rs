@@ -21,7 +21,7 @@ use crate::{
     discord::{kit, presence::Presence, Changes, Part, Store, StoreData},
 };
 
-const VERSION: i64 = 2;
+const VERSION: i64 = 3;
 /// So viele taegliche Sicherungen bleiben erhalten.
 const BACKUPS: usize = 14;
 
@@ -224,10 +224,13 @@ impl Db {
         let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
         match version {
             0 => create(&mut conn, file)?,
-            // Neu in 2: die Anmeldung.
-            1 => {
+            // Neu in 2: die Anmeldung. Neu in 3: mehrere Konten.
+            1 | 2 => {
                 let tx = conn.transaction()?;
-                tx.execute_batch(auth::SCHEMA)?;
+                match version {
+                    1 => tx.execute_batch(auth::SCHEMA)?,
+                    _ => auth::migrate(&tx)?,
+                }
                 tx.pragma_update(None, "user_version", VERSION)?;
                 tx.commit()?;
             }
@@ -811,7 +814,7 @@ mod tests {
     }
 
     #[test]
-    fn a_database_without_login_gets_one() {
+    fn a_database_without_accounts_gets_them() {
         let dir = Folder::new();
         let (mut db, _) = Db::open(&dir.db()).unwrap();
         let changes = Changes {
@@ -819,14 +822,44 @@ mod tests {
             parts: vec![level(5, json!({"1": {"xp": 1}}))],
         };
         db.save(&[(bot("a"), changes)]).unwrap();
-        let old = "DROP TABLE login; DROP TABLE sessions; PRAGMA user_version = 1";
-        db.conn.execute_batch(old).unwrap();
+        let none = "DROP TABLE history; DROP TABLE rights; DROP TABLE invites;
+                    DROP TABLE sessions; DROP TABLE accounts;";
+        db.conn.execute_batch(none).unwrap();
+        db.conn.pragma_update(None, "user_version", 1).unwrap();
         drop(db);
+        // Bis 0.3 gab es keine Anmeldung.
         let (db, loaded) = Db::open(&dir.db()).unwrap();
         assert_eq!(loaded[0].0.id, "a");
         assert_eq!(count(&db), 2);
-        auth::reset(&dir.db()).unwrap();
-        assert!(auth::reset(&dir.0.join("fehlt.db")).is_err());
+        assert!(auth::reset(&dir.db(), None).is_err(), "noch kein Konto");
+
+        // 0.4.0 hatte ein Passwort für alle.
+        db.conn.execute_batch(none).unwrap();
+        db.conn
+            .execute_batch(
+                "CREATE TABLE login (one INTEGER PRIMARY KEY CHECK (one = 1), hash TEXT NOT NULL) STRICT;
+                 CREATE TABLE sessions (id TEXT PRIMARY KEY, created INTEGER NOT NULL) STRICT;
+                 INSERT INTO login VALUES (1, '$argon2id$alt');
+                 INSERT INTO sessions VALUES ('x', 5);
+                 PRAGMA user_version = 2;",
+            )
+            .unwrap();
+        drop(db);
+        let (db, loaded) = Db::open(&dir.db()).unwrap();
+        assert_eq!((loaded.len(), count(&db)), (1, 2));
+        let account = |db: &Db| {
+            let query = "SELECT name, admin, hash, (SELECT count(*) FROM sessions) FROM accounts";
+            let row = |r: &rusqlite::Row| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?));
+            db.conn.query_row(query, [], row).unwrap()
+        };
+        let hash = Some("$argon2id$alt".to_owned());
+        assert_eq!(account(&db), ("admin".to_owned(), true, hash, 0));
+
+        assert!(auth::reset(&dir.db(), Some("anna")).is_err());
+        let (name, token) = auth::reset(&dir.db(), None).unwrap();
+        assert_eq!((name.as_str(), token.len()), ("admin", 64));
+        assert_eq!(account(&db), ("admin".to_owned(), true, None, 0));
+        assert!(auth::reset(&dir.0.join("fehlt.db"), None).is_err());
     }
 
     #[test]

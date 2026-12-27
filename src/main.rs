@@ -17,18 +17,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with(Targets::new().with_target("bot_manager", tracing::Level::INFO))
         .init();
 
-    match std::env::args().nth(1).as_deref() {
-        None => {}
-        Some("passwort-zuruecksetzen") => {
-            auth::reset(&state::path())?;
-            println!("Das Passwort ist gelöscht, alle Geräte sind abgemeldet.");
-            println!(
-                "Öffne http://127.0.0.1:{} und lege ein neues fest.",
-                web::PORT
-            );
-            return Ok(());
-        }
-        Some(_) => return Err("Aufruf: ohne Angabe oder mit passwort-zuruecksetzen".into()),
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    let args: Vec<_> = args.iter().map(String::as_str).collect();
+    match args[..] {
+        [] => {}
+        ["passwort-zuruecksetzen"] => return new_password(None),
+        ["passwort-zuruecksetzen", name] => return new_password(Some(name)),
+        _ => return Err("Aufruf: ohne Angabe oder mit passwort-zuruecksetzen [Name]".into()),
     }
 
     let manager = Manager::new(Arc::new(DiscordConnector));
@@ -48,6 +43,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok()
         .filter(|url| !url.is_empty());
     let access = web::Access::new(Auth::open(&state::path())?, url.as_deref())?;
+    let bots = manager.list().into_iter().map(|bot| bot.id).collect();
+    if access.auth.keep_bots(bots).await.is_err() {
+        return Err("Die Rechte der Konten sind nicht lesbar.".into());
+    }
     if let Some(url) = url {
         tracing::info!("Von außen erreichbar über {url}");
     }
@@ -59,6 +58,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing::info!("Beende laufende Bots …");
     manager.stop_all().await;
     manager.save().await;
+    Ok(())
+}
+
+fn new_password(name: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
+    let (name, token) = auth::reset(&state::path(), name).unwrap_or_else(|e| {
+        eprintln!("{e}");
+        std::process::exit(1)
+    });
+    println!("Das Passwort von {name} ist gelöscht, alle Geräte dieses Kontos sind abgemeldet.");
+    println!("Mit diesem Link legst du innerhalb von 24 Stunden ein neues fest:");
+    println!("http://127.0.0.1:{}/#reset={token}", web::PORT);
+    println!("Über eine eigene Domain geht es auch: Ersetze dafür den Teil vor dem #.");
     Ok(())
 }
 

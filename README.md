@@ -28,7 +28,7 @@ Alle Bilder zeigen Beispiel-Bots.
 
 Das Programm läuft unter Linux, Windows und macOS. Fertige Archive liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases), du kannst es aber auch [selbst bauen](#selbst-bauen).
 
-Öffne nach dem Start [http://127.0.0.1:9090](http://127.0.0.1:9090). Beim ersten Mal legst du ein Passwort mit mindestens 10 Zeichen fest, danach meldest du dich damit an. Wer es kennt, kann alle Bots steuern. Das Dashboard lauscht nur auf dem Rechner selbst. Für den Zugriff von außen nimmst du einen SSH-Tunnel oder eine [eigene Domain mit HTTPS](#eigene-domain-mit-https).
+Öffne nach dem Start [http://127.0.0.1:9090](http://127.0.0.1:9090). Beim ersten Mal legst du dein Konto mit Name und Passwort an, es bekommt alle Rechte als Admin. [Weitere Leute](#benutzer-und-rechte) lädst du danach ein. Das Dashboard lauscht nur auf dem Rechner selbst. Für den Zugriff von außen nimmst du einen SSH-Tunnel oder eine [eigene Domain mit HTTPS](#eigene-domain-mit-https).
 
 ### Linux-Server mit systemd
 
@@ -58,7 +58,7 @@ YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. D
 
 Mit einer Domain öffnest du das Dashboard ohne Tunnel, auch am Handy. [Caddy](https://caddyserver.com/docs/install) kümmert sich um die Verschlüsselung und erneuert das Zertifikat von selbst.
 
-1. Lege das Passwort über den SSH-Tunnel fest. Über die Domain geht das nicht, damit dir kein Fremder zuvorkommt.
+1. Lege das erste Konto über den SSH-Tunnel an. Über die Domain geht das nicht, damit dir kein Fremder zuvorkommt.
 2. Leite die Domain beim Anbieter auf die Adresse deines Servers und gib in der Firewall die Ports 80 und 443 frei. Port 9090 bleibt geschlossen.
 3. Installiere Caddy und trage in `/etc/caddy/Caddyfile` ein:
 
@@ -77,11 +77,27 @@ Mit einer Domain öffnest du das Dashboard ohne Tunnel, auch am Handy. [Caddy](h
 
 Unter Docker schreibst du die Zeile `DISCORD_BMI_URL=…` in die Datei `.env` neben `compose.yaml` und rufst `docker compose up --detach` auf. Nimm einen anderen Proxy nur, wenn er den Host unverändert weitergibt und die Adresse des Besuchers an `X-Forwarded-For` anhängt.
 
+### Benutzer und Rechte
+
+Jeder hat ein eigenes Konto und sieht nur seine eigenen Bots und die, die ihm jemand freigibt. Admins sehen und verwalten alles, auch die Konten.
+
+- **Einladen:** Unter **Benutzer → Einladen** legst du Rolle und Zahl der erlaubten eigenen Bots fest und bekommst einen Link. Er gilt sieben Tage und für eine Person, Name und Passwort wählt sie selbst. Offen registrieren kann sich niemand. Ohne [eigene Domain](#eigene-domain-mit-https) öffnet sich der Link nur auf dem Gerät, auf dem das Programm läuft, oder über einen SSH-Tunnel.
+- **Freigeben:** Über **Freigeben** beim Bot gibst du anderen Konten Zugriff. Das Recht gilt sofort und lässt sich jederzeit ändern.
+- **Verlauf:** Unter **Benutzer** sehen Admins, wer zuletzt was geändert hat.
+
+| Recht am Bot | Erlaubt |
+|---|---|
+| Ansehen | Status, Server und Module sehen |
+| Verwalten | dazu starten, stoppen und alles einstellen |
+| Besitzer | dazu Token, API-Schlüssel, Freigaben und Löschen |
+
+Löschst du ein Konto, laufen seine Bots weiter und gehören dann nur noch den Admins. Die Liste der Musikquellen gilt für alle Bots, deshalb ändern sie nur Admins.
+
 ### Anmeldung und Passwort
 
-Eine Anmeldung gilt 30 Tage. Nach fünf falschen Passwörtern muss die Adresse 15 Minuten warten, bereits angemeldete Geräte arbeiten weiter. Über das Personen-Symbol oben rechts meldest du dich ab, auf Wunsch auf allen Geräten, und änderst das Passwort.
+Eine Anmeldung gilt 30 Tage. Nach fünf falschen Versuchen muss die Adresse 15 Minuten warten, bereits angemeldete Geräte arbeiten weiter. Über das Personen-Symbol oben rechts meldest du dich ab, auf Wunsch auf allen Geräten, und änderst Namen und Passwort. Kommst du von Version 0.4, heißt dein Konto zuerst `admin`, das Passwort bleibt.
 
-Hast du es vergessen, löschst du es auf dem Rechner, auf dem das Programm läuft. Danach legst du im Dashboard ein neues fest. Bots und Einstellungen bleiben erhalten.
+Hat jemand sein Passwort vergessen, erstellt ein Admin unter **Benutzer → Neues Passwort** einen Link. Hast du als Admin deins vergessen, rufst du auf dem Rechner, auf dem das Programm läuft, diesen Befehl auf. Er zeigt dir so einen Link. Bei mehreren Konten hängst du den Namen an. Bots und Einstellungen bleiben erhalten.
 
 | Installation | Befehl |
 |---|---|

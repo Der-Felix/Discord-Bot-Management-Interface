@@ -36,19 +36,32 @@ cargo clippy --all-targets
 
 ## API
 
+Jede Anfrage prüft Sitzung und Recht. `401` heißt nicht angemeldet, `403` angemeldet, aber ohne das nötige Recht. Einen Bot ohne jede Freigabe meldet der Server als `404`. `GET` unter `/api/bots/{id}` braucht „Ansehen“, alles andere „Verwalten“. `token`, `ai-key`, `rights` und das Löschen brauchen „Besitzer“.
+
 `GET /api/music/sources` liefert die globalen HTTPS-Ordner als JSON-Array. `PUT /api/music/sources` ersetzt die Liste mit bis zu 32 Ordnern. Mit `yt-dlp` ist die Liste für Downloads nicht nötig (siehe README). Der Server validiert die Einträge und ersetzt die Konfigurationsdatei im Musikordner atomar.
 
 Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 
 | Anfrage | Erfolg | Fehler |
 |---|---|---|
-| `GET /api/session` | `200`, `{signed_in, password, local}` | |
-| `POST /api/setup` mit `{password}` | `204`, setzt das Cookie | `400` Länge oder schon vergeben, `403` über die eigene Domain |
-| `POST /api/login` mit `{password}` | `204`, setzt das Cookie | `401` falsch, `429` zu viele Versuche |
-| `PUT /api/password` mit `{old, new}` | `204`, neues Cookie, alle anderen Sitzungen enden | `400` Länge oder altes Passwort falsch, `429` |
+| `GET /api/session` | `200`, angemeldet `{signed_in, name, admin, bots}`, sonst `{signed_in, accounts, local}` | |
+| `POST /api/setup` mit `{name, password}` | `204`, erstes Konto, setzt das Cookie | `400` Eingabe oder schon ein Konto vorhanden, `403` über die eigene Domain |
+| `POST /api/login` mit `{name, password}` | `204`, setzt das Cookie | `401` falsch, `429` zu viele Versuche |
+| `POST /api/join` mit `{token, name?, password}` | `204`, löst einen Link ein und setzt das Cookie. Ohne `name` bekommt ein vorhandenes Konto ein neues Passwort | `400` Eingabe, Name vergeben oder Link ungültig |
+| `PUT /api/name` mit `{name}` | `204` | `400` |
+| `PUT /api/password` mit `{old, new}` | `204`, neues Cookie, alle anderen Sitzungen des Kontos enden | `400` Länge oder altes Passwort falsch, `429` |
 | `POST /api/logout`, `POST /api/logout-all` | `204`, löscht das Cookie | |
-| `GET /api/bots` | `200`, Array von Bots | |
-| `POST /api/bots` mit `{name, token?, modules?, rules?}` | `201`, Bot (gestoppt) | `400` Eingabe, `409` Token schon vergeben oder 100 Bots erreicht, `413` über 64 KiB, `415` kein JSON-Content-Type, `422` falsche Feldtypen |
+| `GET /api/users` (Admin) | `200`, `{me, users, invites, most_bots}` | |
+| `PUT /api/users/{konto}` (Admin) mit `{admin, bots}` | `204` | `400` letzter Admin, `404` |
+| `DELETE /api/users/{konto}` (Admin) | `204` | `400` eigenes Konto, `404` |
+| `POST /api/users/{konto}/password` (Admin) | `200`, `{link, local}`, das alte Passwort gilt nicht mehr | `400` eigenes Konto, `404` |
+| `POST /api/invites` (Admin) mit `{admin, bots}` | `200`, `{link, local}` | `400` |
+| `DELETE /api/invites/{id}` (Admin) | `204` | `404` |
+| `GET /api/history` (Admin) | `200`, die letzten 200 Änderungen `{at, who, bot, what}` | |
+| `GET /api/bots/{id}/rights` | `200`, `[{name, level}]` | `404` |
+| `PUT /api/bots/{id}/rights` mit `{name, level}`, `null` beendet die Freigabe | `200`, wie `GET` | `400` Name unbekannt oder Besitz ohne Admin geändert, `404` |
+| `GET /api/bots` | `200`, Array der sichtbaren Bots, je mit `level` (`view`, `edit`, `owner`) | |
+| `POST /api/bots` mit `{name, token?, modules?, rules?}` | `201`, Bot (gestoppt) | `400` Eingabe oder kein eigener Bot mehr erlaubt, `409` Token schon vergeben oder 100 Bots erreicht, `413` über 64 KiB, `415` kein JSON-Content-Type, `422` falsche Feldtypen |
 | `PUT /api/bots/{id}` mit `{name, modules, rules}` | `200`, Bot | `400`, `404`, `413`, `415` wie oben, `422` falsche, fehlende oder unbekannte Felder (auch `token`) |
 | `PUT /api/bots/{id}/token` mit `{token}` | `200`, Bot (gestoppt) | `400` Format, `404`, `409` Bot läuft noch oder Token schon vergeben, `413`, `415`, `422` wie oben |
 | `PUT /api/bots/{id}/ai-key` mit `{key}`, leer entfernt ihn | `200`, Bot | `400` Format, `404`, `413`, `415`, `422` wie oben |
@@ -155,11 +168,14 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 - **Verschlüsselung:** Unter Windows sind Tokens mit DPAPI an das Konto gebunden: Andere Konten können sie nicht lesen, Programme desselben Kontos schon. Unter Linux und macOS verschlüsselt sie XChaCha20-Poly1305 mit einem zufälligen Schlüssel in `discord-bmi.key` (oder `DISCORD_BMI_KEY_FILE`, Rechte `0600`). Das schützt eine einzeln kopierte Datenbank, nicht vor Root oder demselben Konto. Ist die Schlüsseldatei beschädigt, bleibt sie liegen und das Programm speichert keine Tokens, bis sie ersetzt ist. Bots, die liefen, starten mit dem Server wieder.
 - Der API-Schlüssel für den KI-Chat ist genauso verschlüsselt und geht nur an `api.anthropic.com`, ohne Weiterleitungen.
 - Tokens stehen weder in Antworten noch im Log. Der Log-Filter ist fest, `RUST_LOG` wirkt nicht.
-- **Anmeldung:** Alles außer der Anmeldeseite braucht eine Sitzung, sonst kommt `401`. Das Passwort (10 bis 200 Zeichen) liegt nur als Argon2id-Hash in der Datenbank, von den Sitzungen nur die SHA-256-Prüfsumme. Das Cookie ist `HttpOnly` und `SameSite=Strict`, gilt 30 Tage und ist über die Domain zusätzlich `Secure` mit dem Präfix `__Host-`. Es gibt höchstens 50 Sitzungen, die älteste weicht.
-- **Ausprobieren:** Je Adresse (bei IPv6 je /64-Netz) sind fünf Fehlversuche möglich, dann ist 15 Minuten Pause. Es zählt der letzte Eintrag in `X-Forwarded-For`. Höchstens zwei Passwörter werden gleichzeitig geprüft. Ein Neustart setzt die Zähler zurück.
+- **Anmeldung:** Alles außer der Anmeldeseite braucht eine Sitzung, sonst kommt `401`. Passwörter (10 bis 200 Zeichen) liegen nur als Argon2id-Hash in der Datenbank, von den Sitzungen nur die SHA-256-Prüfsumme. Das Cookie ist `HttpOnly` und `SameSite=Strict`, gilt 30 Tage und ist über die Domain zusätzlich `Secure` mit dem Präfix `__Host-`. Je Konto gibt es höchstens 50 Sitzungen, die älteste weicht.
+- **Rechte:** `require` in `src/web/login.rs` prüft sie zentral anhand der Route. Eine neue Route außerhalb von `/api/bots/{id}` ist nur für Admins offen, bis sie in `OWN` oder `PUBLIC` steht. Änderungen an Rechten und Konten gelten ab der nächsten Anfrage. Mindestens ein Admin bleibt immer.
+- **Links:** Einladungen gelten sieben Tage, Links für ein neues Passwort einen Tag, beide einmal. Der Schlüssel steht hinter dem `#`, damit er in keinem Protokoll landet. Gespeichert ist nur seine SHA-256-Prüfsumme.
+- **Verlauf:** Die letzten 1000 Änderungen aus dem Dashboard bleiben, ohne Inhalte. Befehle aus Discord stehen nicht darin.
+- **Ausprobieren:** Je Adresse (bei IPv6 je /64-Netz) sind fünf Fehlversuche möglich, dann ist 15 Minuten Pause. Es zählt der letzte Eintrag in `X-Forwarded-For`. Eine richtige Anmeldung löscht frühere Fehlversuche nicht, sonst könnte jemand mit eigenem Konto die Bremse umgehen. Ein unbekannter Name dauert so lange wie ein falsches Passwort. Höchstens zwei Passwörter werden gleichzeitig geprüft. Ein Neustart setzt die Zähler zurück.
 - **Host:** Erlaubt sind `127.0.0.1:9090`, `localhost:9090` und die Domain aus `DISCORD_BMI_URL` (nur `https://`). Lokale Anfragen mit Proxy-Headern werden abgelehnt. Ein Proxy, der den Host auf `127.0.0.1:9090` ändert und keine solchen Header setzt, sieht für den Server aus wie dein eigener Rechner und darf nicht verwendet werden.
 - Schreibende Anfragen mit fremdem `Origin` oder `Sec-Fetch-Site` werden mit `403` abgelehnt; ohne diese Header (z. B. `curl`) sind sie erlaubt.
-- `passwort-zuruecksetzen` als Argument löscht Passwort und Sitzungen, auch während der Server läuft. Wer die Datenbank schreiben darf, kann das ohnehin.
+- `passwort-zuruecksetzen [Name]` als Argument löscht Passwort und Sitzungen eines Kontos und zeigt einen Link für ein neues, auch während der Server läuft. Wer die Datenbank schreiben darf, kann das ohnehin.
 - Die CSP erlaubt nur Skripte, Schriften und Verbindungen vom eigenen Server; Bilder zusätzlich von `cdn.discordapp.com` für Profilbilder und Banner; Inline-Styles sind erlaubt, Inline-Skripte nicht.
 - `/play` und `/feed` rufen keine internen Adressen ab (localhost, private Netze), auch nicht über DNS oder Weiterleitungen.
 - Ein Shard je Bot, also höchstens 2500 Server.
@@ -169,8 +185,10 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 | Datei | Inhalt |
 |---|---|
 | `src/web.rs` | Routen, Herkunftsprüfung, Sicherheits-Header |
-| `src/web/login.rs` | Anmeldung, Cookies, erlaubte Hosts |
-| `src/auth.rs` | Passwort, Sitzungen und Bremse gegen Ausprobieren |
+| `src/web/login.rs` | Anmeldung, Prüfung der Rechte, Cookies, erlaubte Hosts |
+| `src/web/users.rs` | Benutzerverwaltung und Freigaben |
+| `src/auth.rs` | Konten, Sitzungen und Bremse gegen Ausprobieren |
+| `src/auth/accounts.rs` | Einladungen, Rechte je Bot und Verlauf |
 | `src/manager.rs` | Bots anlegen, ändern, starten, stoppen; Status und Neuverbindung |
 | `src/state.rs` | Datenbank, Sicherungen und Übernahme alter JSON-Dateien |
 | `src/secret.rs` | Token-Typ mit geschwärzter Ausgabe und Verschlüsselung |

@@ -294,6 +294,11 @@ function renderWorkspace() {
       connected === false ? "Keine Verbindung zum lokalen Server." : "Bots werden geladen …";
     return;
   }
+  if (!bot && !canCreate()) {
+    target.innerHTML = `<div class="firstBot">${icon("bot", 40)}<h1>Noch nichts freigegeben</h1>
+      <p>Sobald dir jemand Zugriff auf einen Bot gibt, erscheint er hier.</p></div>`;
+    return;
+  }
   if (!bot) {
     target.innerHTML = `<div class="firstBot">
       ${icon("bot", 40)}<h1>Ersten Bot anlegen</h1>
@@ -309,7 +314,7 @@ function renderWorkspace() {
   const draft = !bot.has_token;
   target.innerHTML = `<div class="workspaceHeader">
     <div class="identity"><div class="avatar">${icon("bot", 29)}</div><div><h1></h1><span class="status ${bot.status}">${draft ? "Entwurf" : labels[bot.status]}</span><span class="handle"></span></div></div>
-    <div class="tools"><button class="outline faceBot">${icon("user", 16)}Profil &amp; Status</button>
+    <div class="tools"><button class="outline shareBot">${icon("welcome", 16)}Freigeben</button><button class="outline faceBot">${icon("user", 16)}Profil &amp; Status</button>
     <button class="outline editBot">${icon("sliders", 16)}Verwalten</button>
     <button class="primary runBot">${icon(draft ? "plus" : running ? "stop" : "play", 16)}${draft ? "Token hinzufügen" : running ? "Stoppen" : "Starten"}</button></div>
   </div>
@@ -336,6 +341,12 @@ function renderWorkspace() {
   q(".handle").textContent = bot.username || "";
   showPicture(q(".avatar"), bot.avatar, 29);
   q(".faceBot").onclick = () => openPersona(bot);
+  q(".shareBot").onclick = () => openShare(bot);
+  const edits = may(bot, "edit"),
+    owns = may(bot, "owner");
+  q(".shareBot").hidden = !owns;
+  q(".faceBot").hidden = q(".editBot").hidden = q(".editModules").hidden = q(".onboarding").hidden = !edits;
+  q(".runBot").hidden = draft ? !owns : !edits;
   q(".editBot").onclick = q(".editModules").onclick = () => openWizard(null, bot);
   q(".runBot").onclick = () => (draft ? editToken(bot) : change(bot.id, running ? "stop" : "start"));
   q(".mapLink").onclick = () => showMap(bot.id);
@@ -348,9 +359,9 @@ function renderWorkspace() {
     for (const key of area.modules) {
       const row = document.createElement("button"),
         on = bot.modules.includes(key),
-        form = on && adjustable.includes(key);
+        form = edits && on && adjustable.includes(key);
       row.className = "moduleRow";
-      row.innerHTML = `${icon(key, 18)}<strong>${presets[key][0]}</strong><span class="rowAction">${form ? "Einstellen" : on ? "Anleitung" : "Einrichten"}</span><span class="moduleState ${on ? "enabled" : ""}">${on ? "Aktiv" : "Aus"}</span>${icon("chevron", 14)}`;
+      row.innerHTML = `${icon(key, 18)}<strong>${presets[key][0]}</strong><span class="rowAction">${form ? "Einstellen" : on || !edits ? "Anleitung" : "Einrichten"}</span><span class="moduleState ${on ? "enabled" : ""}">${on ? "Aktiv" : "Aus"}</span>${icon("chevron", 14)}`;
       row.onclick = () => (form ? openSettings(bot, key) : lesson(bot, key));
       box.append(row);
     }
@@ -358,7 +369,7 @@ function renderWorkspace() {
   }
   const tasks = [
     ["Bot angelegt", true, () => openWizard(null, bot)],
-    ["Token hinterlegen", !draft && bot.status !== "error", () => editToken(bot), running],
+    ["Token hinterlegen", !draft && bot.status !== "error", () => editToken(bot), running || !owns],
     ["Module auswählen", !!bot.modules.length, () => openWizard(null, bot)],
     ["Bot starten", online, () => change(bot.id, "start"), draft || running],
     ["Server verbinden", linked, () => showMap(bot.id), !online],
@@ -428,8 +439,21 @@ function log(text) {
   if (items.children.length > 200) items.lastElementChild.remove();
 }
 let activeId = "";
+// Das eigene Konto: Name, Admin und Zahl der erlaubten eigenen Bots.
+let me;
+const levels = { view: "Ansehen", edit: "Verwalten", owner: "Besitzer" };
+function may(bot, level) {
+  const order = Object.keys(levels);
+  return order.indexOf(bot.level) >= order.indexOf(level);
+}
+// Einmaliger Link: Einladung oder neues Passwort.
+function ticket() {
+  const [, kind, token] = location.hash.match(/^#(invite|reset)=([0-9a-f]{64})$/) || [];
+  return kind && { kind, token };
+}
 function navigate() {
-  const view = ["#bots", "#log", "#map", "#modules"].includes(location.hash) ? location.hash : "#home";
+  const views = ["#bots", "#log", "#map", "#modules", ...(me?.admin ? ["#users"] : [])];
+  const view = views.includes(location.hash) ? location.hash : "#home";
   document.querySelectorAll("nav a").forEach((a) => {
     const active = a.hash === view;
     a.classList.toggle("selected", active);
@@ -440,16 +464,18 @@ function navigate() {
   $("#instances").hidden = view !== "#bots";
   $("#library").hidden = view !== "#modules";
   $("#pageName").textContent =
-    { "#bots": "Alle Bots", "#log": "Aktivität", "#modules": "Module", "#map": "Bot-Map" }[view] ||
+    { "#bots": "Alle Bots", "#log": "Aktivität", "#modules": "Module", "#map": "Bot-Map", "#users": "Benutzer" }[view] ||
     "Übersicht";
   renderWorkspace();
+  $("#people").hidden = view !== "#users";
+  if (view === "#users") loadUsers();
   $("#maps").hidden = view !== "#map";
   if (view === "#map") renderMaps();
   $("#activity").hidden = view !== "#log";
   $("#another").hidden = view !== "#bots";
   window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", navigate);
+window.addEventListener("hashchange", () => (ticket() ? location.reload() : navigate()));
 document.querySelectorAll("nav a,.brand,.crumb a").forEach(
   (a) =>
     (a.onclick = (e) => {
@@ -527,12 +553,16 @@ function openWizard(key, bot) {
   wizard.showModal();
   wizard.scrollTop = 0;
 }
+function canCreate() {
+  return me?.admin || me?.bots > 0;
+}
 function chooseTarget(key) {
-  if (!bots.length) return openWizard(key);
+  const own = bots.filter((bot) => may(bot, "edit"));
+  if (!own.length) return canCreate() ? openWizard(key) : message("Du darfst noch keinen Bot einstellen.");
   const dialog = $("#choose");
   $("#chooseTitle").textContent = findPack(key)?.name || presets[key]?.[0] || "Module kombinieren";
   $("#targets").replaceChildren();
-  for (const bot of bots) {
+  for (const bot of own) {
     const btn = document.createElement("button");
     btn.className = "outline";
     btn.disabled = pending.has(bot.id);
@@ -600,7 +630,10 @@ function render() {
   }
   if (!connected)
     return empty("Server nicht erreichbar", "Die Verbindung wird automatisch wiederhergestellt.");
-  if (!bots.length) return empty("Noch keine Instanzen", "Erstelle deinen ersten Bot, um loszulegen.");
+  if (!bots.length)
+    return canCreate()
+      ? empty("Noch keine Instanzen", "Erstelle deinen ersten Bot, um loszulegen.")
+      : empty("Noch nichts freigegeben", "Sobald dir jemand Zugriff auf einen Bot gibt, erscheint er hier.");
   if (!filtered.length) return empty("Keine Treffer", "Ändere den Suchbegriff oder den Statusfilter.");
   for (const b of filtered) {
     const row = document.createElement("article");
@@ -632,15 +665,16 @@ function render() {
     row.querySelector(".mapLink").onclick = () => showMap(b.id);
     row.querySelector(".outline").onclick = () =>
       !b.has_token ? showMap(b.id) : change(b.id, running ? "stop" : "start");
-    row.querySelector(".icon").onclick = () => {
-      $("#remove p").textContent =
-        "„" + b.name + "“ wird gestoppt und hier entfernt. Die Discord-Anwendung bleibt bestehen.";
-      $("#confirm").onclick = () => {
-        $("#remove").close();
-        change(b.id, "delete");
-      };
-      $("#remove").showModal();
-    };
+    row.querySelector(".manage").hidden = !may(b, "edit");
+    row.querySelector(".outline").hidden = !may(b, b.has_token ? "edit" : "owner");
+    row.querySelector(".icon").hidden = !may(b, "owner");
+    row.querySelector(".icon").onclick = () =>
+      ask(
+        "Instanz löschen?",
+        "„" + b.name + "“ wird gestoppt und hier entfernt. Die Discord-Anwendung bleibt bestehen.",
+        "Löschen",
+        () => change(b.id, "delete"),
+      );
     row.querySelectorAll("button").forEach((btn) => (btn.disabled = pending.has(b.id)));
     list.append(row);
   }
@@ -676,6 +710,17 @@ async function refresh() {
     $("#server").textContent = "Server offline";
     render();
   }
+}
+// Rückfrage vor etwas, das sich nicht zurücknehmen lässt.
+function ask(title, text, button, action) {
+  $("#remove h2").textContent = title;
+  $("#remove p").textContent = text;
+  $("#confirm").textContent = button;
+  $("#confirm").onclick = () => {
+    $("#remove").close();
+    action();
+  };
+  $("#remove").showModal();
 }
 async function change(id, op) {
   if (pending.has(id)) return;
@@ -963,15 +1008,19 @@ function lesson(bot, key) {
     }),
   );
   $("#lesson code").textContent = commands[key];
-  $("#openSettings").hidden = !adjustable.includes(key) || !bot.modules.includes(key);
+  const edits = may(bot, "edit");
+  $("#lessonEdit").hidden = !edits;
+  $("#openSettings").hidden = !edits || !adjustable.includes(key) || !bot.modules.includes(key);
   $("#openSettings").onclick = () => {
     dialog.close();
     openSettings(bots.find((b) => b.id === bot.id) || bot, key);
   };
-  $("#openKey").hidden = key !== "ai";
+  $("#openKey").hidden = key !== "ai" || !may(bot, "owner");
   $("#openKey").textContent = bot.has_ai_key ? "API-Schlüssel ändern" : "API-Schlüssel eintragen";
   $("#openKey").onclick = () => editKey(bot);
-  $("#openSources").hidden = $("#openSounds").hidden = key !== "music";
+  $("#openSounds").hidden = !edits || key !== "music";
+  // Musikquellen gelten für alle Bots.
+  $("#openSources").hidden = !me.admin || key !== "music";
   $("#openSounds").onclick = () => openSounds(bots.find((b) => b.id === bot.id) || bot);
   $("#lessonEdit").textContent = bot.modules.includes(key) ? "Verwalten" : "Modul einrichten";
   $("#lessonEdit").onclick = () => {
@@ -1813,6 +1862,10 @@ function renderMaps() {
   );
   target.replaceChildren(...visible.map(botGraph));
   if (!visible.length) {
+    if (!canCreate()) {
+      target.innerHTML = `<div class="empty mapEmpty">${icon("network", 44)}<strong>Noch nichts freigegeben</strong><p>Sobald dir jemand Zugriff auf einen Bot gibt, erscheint er hier.</p></div>`;
+      return;
+    }
     target.innerHTML = `<div class="empty mapEmpty">${icon("network", 44)}<strong>Deine erste Bot-Map</strong><p>Beginne mit einem Namen. Verbinde danach Discord und füge Module hinzu.</p><button class="primary">${icon("plus")}Bot anlegen</button></div>`;
     target.querySelector("button").onclick = () => newDraft();
   }
@@ -1846,6 +1899,11 @@ function botGraph(bot) {
   q(".err").textContent = bot.error || "";
   q(".hub strong").textContent = bot.name;
   q(".hub small").textContent = bot.username || (bot.has_token ? "Token hinterlegt" : "Ohne Token");
+  const edits = may(bot, "edit"),
+    owns = may(bot, "owner");
+  q(".configure").hidden = q(".power").hidden = q(".setup").hidden = !edits;
+  q(".token").hidden = !owns;
+  if (!edits) q("footer").textContent = "Du kannst diesen Bot ansehen, aber nicht ändern.";
   q(".configure").onclick = () => openWizard(null, bot);
   q(".token").disabled = running;
   if (running) q(".token").title = "Zum Ändern zuerst stoppen";
@@ -1883,7 +1941,7 @@ function botGraph(bot) {
     const button = document.createElement("button");
     button.textContent = (done[i] ? "✓ " : i + 1 + " · ") + name;
     button.className = done[i] ? "done" : step === i ? "current" : "";
-    button.disabled = [running, false, running || !bot.has_token, !online][i];
+    button.disabled = [running || !owns, false, running || !bot.has_token, !online][i];
     button.onclick = actions[i];
     q(".progress").append(button);
   });
@@ -1896,7 +1954,7 @@ function botGraph(bot) {
     "Bot einladen ↗",
     "Weiterer Server ↗",
   ][step];
-  next.hidden = step === 2 && running;
+  next.hidden = (step === 2 && running) || (step === 0 && !owns);
   next.onclick = actions[Math.min(step, 3)];
   for (const area of areas) {
     const btn = document.createElement("button");
@@ -2014,7 +2072,12 @@ function buildPage() {
 const gate = $("#gateForm");
 const login = $("#login");
 const passwordForm = $("#passwordForm");
-function unlock() {
+function unlock(session) {
+  me = session;
+  // Der Link ist verbraucht.
+  if (ticket()) history.replaceState(null, "", "#home");
+  $("#usersLink").hidden = !me.admin;
+  document.body.classList.toggle("noCreate", !canCreate());
   $("#gate").hidden = true;
   gate.reset();
   document.body.classList.remove("locked");
@@ -2022,53 +2085,83 @@ function unlock() {
   monitor();
   requestAnimationFrame(buildPage);
 }
-function showGate({ password, local }) {
-  const first = !password;
-  const away = first && !local;
-  $("#gateTitle").textContent = first ? "Passwort festlegen" : "Anmelden";
-  $("#gateText").textContent = away
-    ? "Dieses Dashboard hat noch kein Passwort. Lege es zuerst über den SSH-Tunnel fest, danach kannst du dich hier anmelden."
-    : first
-      ? "Damit schützt du deine Bots. Mindestens 10 Zeichen, am besten mehrere Wörter hintereinander."
-      : "";
-  $("#gateRepeat").hidden = !first || away;
-  $("#gateHelp").hidden = first;
-  gate.elements.repeat.required = first;
-  gate.elements.password.minLength = first ? 10 : 0;
-  gate.elements.password.autocomplete = first ? "new-password" : "current-password";
-  gate.elements.password.closest("label").hidden = away;
+const gates = {
+  login: { title: "Anmelden", button: "Anmelden", path: "/login" },
+  first: {
+    title: "Erstes Konto anlegen",
+    text: "Es bekommt alle Rechte als Admin. Weitere Leute lädst du danach unter „Benutzer“ ein.",
+    button: "Anlegen und anmelden",
+    path: "/setup",
+  },
+  away: {
+    title: "Noch nicht eingerichtet",
+    text: "Dieses Dashboard hat noch kein Konto. Lege das erste über den SSH-Tunnel an, danach kannst du dich hier anmelden.",
+  },
+  invite: {
+    title: "Konto anlegen",
+    text: "Du wurdest eingeladen. Wähle einen Namen und ein Passwort.",
+    button: "Anlegen und anmelden",
+    path: "/join",
+  },
+  reset: {
+    title: "Neues Passwort",
+    text: "Lege ein neues Passwort für dein Konto fest.",
+    button: "Festlegen und anmelden",
+    path: "/join",
+  },
+};
+function showGate(kind, token) {
+  const { title, text = "", button: caption, path } = gates[kind];
+  const { name, password, repeat } = gate.elements;
+  const fresh = kind !== "login",
+    away = kind === "away";
+  $("#gateTitle").textContent = title;
+  $("#gateText").textContent =
+    text + (fresh && !away ? " Das Passwort braucht mindestens 10 Zeichen, am besten mehrere Wörter hintereinander." : "");
+  $("#gateName").hidden = away || kind === "reset";
+  name.required = !$("#gateName").hidden;
+  $("#gateRepeat").hidden = !fresh || away;
+  $("#gateHelp").hidden = fresh;
+  repeat.required = fresh;
+  password.minLength = fresh ? 10 : 0;
+  password.autocomplete = fresh ? "new-password" : "current-password";
+  password.closest("label").hidden = away;
   const button = gate.querySelector("button");
   button.hidden = away;
-  button.textContent = first ? "Festlegen und anmelden" : "Anmelden";
+  button.textContent = caption;
   gate.onsubmit = async (e) => {
     e.preventDefault();
     const error = gate.querySelector(".err");
-    const value = gate.elements.password.value;
     error.textContent = "";
-    if (first && value !== gate.elements.repeat.value) {
+    if (fresh && password.value !== repeat.value) {
       error.textContent = "Die beiden Passwörter sind nicht gleich.";
       return;
     }
+    const data = { password: password.value };
+    if (kind !== "reset") data.name = name.value;
+    if (token) data.token = token;
     button.disabled = true;
     try {
-      await request(first ? "/setup" : "/login", "POST", { password: value }, "/api");
-      unlock();
+      await request(path, "POST", data, "/api");
+      unlock(await request("/session", "GET", undefined, "/api"));
     } catch (e) {
       error.textContent = e.message;
-      gate.elements.password.select();
+      if (kind === "login") password.select();
     } finally {
       button.disabled = false;
     }
   };
   document.body.classList.remove("boot");
   $("#gate").hidden = false;
-  if (!away) gate.elements.password.focus();
+  if (!away) (kind === "reset" ? password : name).focus();
 }
 async function enter() {
   try {
     const state = await request("/session", "GET", undefined, "/api");
-    if (state.signed_in) unlock();
-    else showGate(state);
+    const link = ticket();
+    if (link) showGate(link.kind, link.token);
+    else if (state.signed_in) unlock(state);
+    else showGate(state.accounts ? "login" : state.local ? "first" : "away");
   } catch (e) {
     $("#gate").hidden = false;
     $("#gateText").textContent = e.message + " Neuer Versuch in wenigen Sekunden.";
@@ -2080,7 +2173,31 @@ $("#address").textContent = location.host;
 $("#account").onclick = () => {
   passwordForm.reset();
   passwordForm.querySelector(".err").textContent = "";
+  $("#ownName").value = passwordForm.elements.user.value = me.name;
+  $("#ownRole").textContent = me.admin
+    ? "Du bist Admin und siehst alle Bots."
+    : me.bots
+      ? "Du darfst " + me.bots + (me.bots === 1 ? " eigenen Bot" : " eigene Bots") + " anlegen."
+      : "Du siehst die Bots, die dir jemand freigibt.";
   login.showModal();
+};
+$("#ownName").onkeydown = (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  $("#saveName").click();
+};
+$("#saveName").onclick = async () => {
+  const error = passwordForm.querySelector(".err");
+  const name = $("#ownName").value.trim();
+  error.textContent = "";
+  try {
+    await request("/name", "PUT", { name }, "/api");
+    me.name = passwordForm.elements.user.value = name;
+    message("Du meldest dich ab jetzt mit „" + name + "“ an.");
+    if (!$("#people").hidden) loadUsers();
+  } catch (e) {
+    error.textContent = e.message;
+  }
 };
 async function leave(path) {
   try {
@@ -2106,11 +2223,259 @@ passwordForm.onsubmit = async (e) => {
   try {
     await request("/password", "PUT", { old: old.value, new: password.value }, "/api");
     login.close();
-    message("Passwort geändert. Alle anderen Geräte sind abgemeldet.");
+    message("Passwort geändert. Deine anderen Geräte sind abgemeldet.");
   } catch (e) {
     error.textContent = e.message;
   } finally {
     button.disabled = false;
   }
+};
+// Benutzerverwaltung, nur für Admins
+const person = $("#personForm");
+const usersApi = (path, method, data) => request(path, method, data, "/api");
+function countOf(n, one, many) {
+  return n + " " + (n === 1 ? one : many);
+}
+function personRow(symbol, title, details, buttons) {
+  const row = document.createElement("article");
+  row.className = "row";
+  row.innerHTML = icon(symbol, 26) + '<div class="info"><strong></strong><p></p></div>';
+  row.querySelector("strong").textContent = title;
+  row.querySelector("p").textContent = details.filter(Boolean).join(" · ");
+  for (const [caption, action, symbol] of buttons) {
+    const button = document.createElement("button");
+    if (symbol) {
+      button.className = "icon";
+      button.title = caption;
+      button.setAttribute("aria-label", caption + ": " + title);
+      button.innerHTML = icon(symbol, 19);
+    } else {
+      button.className = "outline";
+      button.textContent = caption;
+    }
+    button.onclick = action;
+    row.append(button);
+  }
+  return row;
+}
+async function loadUsers() {
+  const error = $("#people .err");
+  let data, entries;
+  try {
+    [data, entries] = await Promise.all([usersApi("/users"), usersApi("/history")]);
+  } catch (e) {
+    error.textContent = e.message;
+    return;
+  }
+  error.textContent = "";
+  $("#userList").replaceChildren(
+    ...data.users.map((user) => {
+      const own = user.id === data.me;
+      const details = [
+        own && "Du",
+        user.admin ? "Admin" : "Benutzer",
+        user.admin ? user.own && countOf(user.own, "eigener Bot", "eigene Bots") : user.own || user.bots
+            ? `${user.own} von ${user.bots} eigenen Bots`
+            : "keine eigenen Bots",
+        user.shared && countOf(user.shared, "Freigabe", "Freigaben"),
+        user.locked && "Wartet auf ein neues Passwort",
+      ];
+      const buttons = [["Rechte", () => editPerson(user)]];
+      if (!own)
+        buttons.push(
+          ["Neues Passwort", () => renewPassword(user)],
+          ["Konto löschen", () => removeUser(user), "trash"],
+        );
+      return personRow("user", user.name, details, buttons);
+    }),
+  );
+  const invites = data.invites.map((invite) =>
+    personRow(
+      "welcome",
+      invite.admin ? "Einladung als Admin" : "Einladung",
+      [
+        !invite.admin && countOf(invite.bots, "eigener Bot", "eigene Bots"),
+        "gilt bis " + new Date(invite.expires * 1000).toLocaleDateString("de-DE"),
+      ],
+      [["Zurückziehen", () => act(() => usersApi("/invites/" + invite.id, "DELETE"), "Einladung zurückgezogen.")]],
+    ),
+  );
+  if (invites.length) {
+    const title = document.createElement("h3");
+    title.textContent = "Offene Einladungen";
+    invites.unshift(title);
+  }
+  $("#inviteList").replaceChildren(...invites);
+  $("#history").replaceChildren(
+    ...entries.map((entry) => {
+      const line = document.createElement("div"),
+        stamp = document.createElement("time"),
+        who = document.createElement("strong");
+      stamp.textContent = new Date(entry.at * 1000).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
+      who.textContent = entry.who;
+      line.append(stamp, who, [entry.bot, entry.what].filter(Boolean).join(" · "));
+      return line;
+    }),
+  );
+  if (!entries.length) $("#history").textContent = "Noch keine Änderungen.";
+}
+async function act(action, done) {
+  try {
+    await action();
+    if (done) message(done);
+  } catch (e) {
+    message(e.message);
+  }
+  await loadUsers();
+}
+function showLink(title, text, { link, local }) {
+  $("#linkTitle").textContent = title;
+  $("#linkText").textContent = text;
+  $("#linkValue").value = link;
+  $("#linkLocal").hidden = !local;
+  $("#link").showModal();
+  $("#linkValue").select();
+}
+$("#link").onclose = () => ($("#linkValue").value = "");
+$("#copyLink").onclick = async () => {
+  $("#linkValue").select();
+  try {
+    await navigator.clipboard.writeText($("#linkValue").value);
+    message("Link kopiert.");
+  } catch {
+    message("Kopieren ging nicht. Der Link ist markiert, kopiere ihn mit Strg+C.");
+  }
+};
+function renewPassword(user) {
+  ask(
+    "Neues Passwort für " + user.name + "?",
+    "Das bisherige Passwort gilt dann sofort nicht mehr und alle Geräte dieses Kontos werden abgemeldet.",
+    "Link erstellen",
+    () =>
+      act(async () => {
+        const link = await usersApi("/users/" + user.id + "/password", "POST");
+        showLink("Link für " + user.name, "Schicke diesen Link an " + user.name + ". Er gilt 24 Stunden.", link);
+      }),
+  );
+}
+function removeUser(user) {
+  ask(
+    "Konto von " + user.name + " löschen?",
+    user.own
+      ? countOf(user.own, "eigener Bot läuft", "eigene Bots laufen") +
+          " unverändert weiter. Danach haben darauf nur noch Admins und andere Besitzer vollen Zugriff."
+      : "Die Person wird sofort abgemeldet und verliert alle Freigaben.",
+    "Löschen",
+    () => act(() => usersApi("/users/" + user.id, "DELETE"), "Konto gelöscht."),
+  );
+}
+function showRole() {
+  const admin = person.elements.role.value === "admin";
+  $("#roleHint").textContent = admin
+    ? "Sieht und verwaltet alle Bots, Tokens und Konten. Gib das nur Leuten, denen du ganz vertraust."
+    : "Sieht nur eigene und freigegebene Bots.";
+  $("#personBots").hidden = $("#botsHint").hidden = admin;
+}
+person.elements.role.onchange = showRole;
+// Ohne Konto: neue Einladung.
+function editPerson(user) {
+  $("#personTitle").textContent = user ? "Rechte von " + user.name : "Jemanden einladen";
+  $("#personText").textContent = user
+    ? "Die Änderung gilt sofort. Bereits angelegte Bots bleiben."
+    : "Du bekommst einen Link zum Weitergeben. Name und Passwort wählt die Person selbst.";
+  person.querySelector("[type=submit]").textContent = user ? "Speichern" : "Link erstellen";
+  person.querySelector(".err").textContent = "";
+  person.elements.role.value = user?.admin ? "admin" : "user";
+  person.elements.bots.value = user && !user.admin ? user.bots : 1;
+  showRole();
+  person.onsubmit = async (event) => {
+    event.preventDefault();
+    const admin = person.elements.role.value === "admin";
+    const data = { admin, bots: admin ? 0 : Number(person.elements.bots.value) };
+    const button = person.querySelector("[type=submit]");
+    button.disabled = true;
+    try {
+      const link = await (user ? usersApi("/users/" + user.id, "PUT", data) : usersApi("/invites", "POST", data));
+      $("#person").close();
+      if (link) showLink("Einladung", "Schicke diesen Link an die Person. Er gilt 7 Tage.", link);
+      else message("Rechte gespeichert.");
+      await loadUsers();
+    } catch (e) {
+      person.querySelector(".err").textContent = e.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+  $("#person").showModal();
+}
+$("#invite").onclick = () => editPerson();
+
+// Freigaben eines Bots
+const shareForm = $("#shareForm");
+let shareBot;
+function levelSelect(select, value) {
+  const all = Object.entries(levels).filter(([key]) => key !== "owner" || me.admin);
+  select.replaceChildren(...all.map(([key, text]) => new Option(text, key)));
+  select.value = value;
+  return select;
+}
+function showShares(all) {
+  $("#shareList").replaceChildren(
+    ...all.map(({ name, level }) => {
+      const line = document.createElement("div"),
+        title = document.createElement("strong");
+      line.className = "line";
+      title.textContent = name;
+      line.append(title);
+      if (level === "owner" && !me.admin) {
+        line.append(levels.owner);
+        return line;
+      }
+      const select = levelSelect(document.createElement("select"), level),
+        remove = document.createElement("button");
+      select.setAttribute("aria-label", "Recht von " + name);
+      select.onchange = () => runShare("PUT", { name, level: select.value });
+      remove.type = "button";
+      remove.className = "icon";
+      remove.innerHTML = icon("trash", 17);
+      remove.setAttribute("aria-label", "Freigabe für " + name + " beenden");
+      remove.onclick = () => runShare("PUT", { name, level: null });
+      line.append(select, remove);
+      return line;
+    }),
+  );
+  if (!all.length) $("#shareList").textContent = "Bisher haben nur Admins Zugriff.";
+}
+async function runShare(method, data) {
+  const error = shareForm.querySelector(".err"),
+    bot = shareBot;
+  error.textContent = "";
+  try {
+    const all = await request("/" + bot + "/rights", method, data);
+    if (bot === shareBot) showShares(all);
+    return true;
+  } catch (e) {
+    error.textContent = e.message;
+    // Eine abgelehnte Auswahl zeigt wieder den gespeicherten Stand.
+    if (data) request("/" + bot + "/rights").then(showShares, () => {});
+    return false;
+  }
+}
+async function openShare(bot) {
+  shareBot = bot.id;
+  shareForm.reset();
+  $("#shareTitle").textContent = bot.name + " freigeben";
+  $("#shareList").textContent = "Wird geladen …";
+  levelSelect(shareForm.elements.level, "view");
+  $("#share").showModal();
+  runShare("GET");
+  if (!me.admin) return;
+  const { users } = await usersApi("/users").catch(() => ({ users: [] }));
+  $("#names").replaceChildren(...users.filter((user) => !user.admin).map((user) => new Option(user.name)));
+}
+shareForm.onsubmit = async (event) => {
+  event.preventDefault();
+  const { name, level } = shareForm.elements;
+  if (await runShare("PUT", { name: name.value.trim(), level: level.value })) name.value = "";
 };
 enter();

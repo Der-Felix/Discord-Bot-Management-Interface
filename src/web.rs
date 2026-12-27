@@ -5,22 +5,27 @@ mod profile;
 mod settings;
 mod sounds;
 mod sources;
+mod users;
 
 use std::sync::Arc;
 
 use axum::{
-    extract::{rejection::JsonRejection, DefaultBodyLimit, Path, Request, State},
+    extract::{rejection::JsonRejection, DefaultBodyLimit, MatchedPath, Path, Request, State},
     http::{header, HeaderValue, Method, StatusCode},
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::{delete, get, post, put},
-    Json, Router,
+    Extension, Json, Router,
 };
+use serde::Serialize;
 use serde_json::json;
 
 pub use login::Access;
 
-use crate::manager::{BotView, CreateBot, Manager, ManagerError, SetAiKey, SetToken, UpdateBot};
+use crate::{
+    auth::{Level, Who},
+    manager::{BotView, CreateBot, Manager, ManagerError, SetAiKey, SetToken, UpdateBot},
+};
 
 pub const PORT: u16 = 9090;
 const CSP: &str = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com; \
@@ -53,6 +58,7 @@ impl From<ManagerError> for ApiError {
 type ApiResult<T> = Result<T, ApiError>;
 
 pub fn router(manager: Arc<Manager>, access: Arc<Access>) -> Router {
+    let shared = manager.clone();
     Router::new()
         .route(
             "/space-grotesk.woff2",
@@ -163,8 +169,17 @@ pub fn router(manager: Arc<Manager>, access: Arc<Access>) -> Router {
             ApiError::new(StatusCode::METHOD_NOT_ALLOWED, "Methode nicht erlaubt.")
         })
         .layer(DefaultBodyLimit::max(64 * 1024))
-        .layer(middleware::from_fn_with_state(manager.clone(), persist))
+        .layer(middleware::from_fn_with_state(
+            (manager.clone(), access.clone()),
+            persist,
+        ))
+        .layer(Extension(access.clone()))
         .with_state(manager)
+        .merge(
+            users::routes(access.clone())
+                .layer(Extension(shared))
+                .layer(DefaultBodyLimit::max(4 * 1024)),
+        )
         .merge(login::routes(access.clone()).layer(DefaultBodyLimit::max(4 * 1024)))
         .layer(middleware::from_fn_with_state(
             access.clone(),
@@ -177,15 +192,56 @@ async fn asset(content_type: &'static str, body: &'static [u8]) -> impl IntoResp
     ([(header::CONTENT_TYPE, content_type)], body)
 }
 
-async fn list(State(m): State<Arc<Manager>>) -> Json<Vec<BotView>> {
-    Json(m.list())
+/// Ein Bot und was das angemeldete Konto mit ihm darf.
+#[derive(Serialize)]
+struct Listed {
+    #[serde(flatten)]
+    bot: BotView,
+    level: Level,
+}
+
+async fn list(
+    State(m): State<Arc<Manager>>,
+    Extension(a): Extension<Arc<Access>>,
+    Extension(who): Extension<Who>,
+) -> ApiResult<Json<Vec<Listed>>> {
+    let rights = match who.admin {
+        true => Default::default(),
+        false => a.auth.rights(who.id).await?,
+    };
+    let level = |bot: &BotView| match who.admin {
+        true => Some(Level::Owner),
+        false => rights.get(&bot.id).copied(),
+    };
+    let bots = m.list().into_iter();
+    let bots = bots.filter_map(|bot| {
+        Some(Listed {
+            level: level(&bot)?,
+            bot,
+        })
+    });
+    Ok(Json(bots.collect()))
 }
 
 async fn create(
     State(m): State<Arc<Manager>>,
+    Extension(a): Extension<Arc<Access>>,
+    Extension(who): Extension<Who>,
     body: Result<Json<CreateBot>, JsonRejection>,
-) -> ApiResult<(StatusCode, Json<BotView>)> {
-    Ok((StatusCode::CREATED, Json(m.create(parse(body)?)?)))
+) -> ApiResult<(StatusCode, Json<Listed>)> {
+    let req = parse(body)?;
+    settings::finish(async move {
+        let bot = m.create(req)?;
+        let name = who.name.clone();
+        if let Err(e) = a.auth.claim(who, bot.id.clone()).await {
+            m.delete(&bot.id).await?;
+            return Err(e.into());
+        }
+        a.auth.record(&name, &bot.name, "Bot erstellt").await;
+        let level = Level::Owner;
+        Ok((StatusCode::CREATED, Json(Listed { bot, level })))
+    })
+    .await
 }
 
 async fn update(
@@ -253,16 +309,69 @@ async fn stop(State(m): State<Arc<Manager>>, Path(id): Path<String>) -> ApiResul
     detached(async move { m.stop(&id).await }).await.map(Json)
 }
 
-async fn remove(State(m): State<Arc<Manager>>, Path(id): Path<String>) -> ApiResult<StatusCode> {
-    detached(async move { m.delete(&id).await }).await?;
-    Ok(StatusCode::NO_CONTENT)
+async fn remove(
+    State(m): State<Arc<Manager>>,
+    Extension(a): Extension<Arc<Access>>,
+    Path(id): Path<String>,
+) -> ApiResult<StatusCode> {
+    settings::finish(async move {
+        m.delete(&id).await?;
+        // Scheitert das, raeumt der naechste Programmstart auf.
+        let _ = a.auth.forget_bot(id).await;
+        Ok(StatusCode::NO_CONTENT)
+    })
+    .await
 }
 
-/// Antwortet auf eine Änderung erst, wenn sie auf der Platte liegt.
-async fn persist(State(m): State<Arc<Manager>>, req: Request, next: Next) -> Response {
-    let reads = matches!(*req.method(), Method::GET | Method::HEAD);
+/// Was im Verlauf steht. `create` traegt sich selbst ein, dort fehlt vorher der Name.
+fn action(method: &Method, route: &str) -> Option<&'static str> {
+    let end = route.strip_prefix("/api/bots/{id}");
+    let end = end.map(|e| e.strip_prefix("/servers/{server}").unwrap_or(e));
+    let removed = method == Method::DELETE;
+    Some(match (route, end) {
+        ("/api/bots", _) => return None,
+        ("/api/music/sources", _) => "Musikquellen geändert",
+        (_, Some("")) if removed => "Bot gelöscht",
+        (_, Some("")) => "Name, Module oder Regeln geändert",
+        (_, Some("/token")) => "Token geändert",
+        (_, Some("/ai-key")) => "API-Schlüssel geändert",
+        (_, Some("/presence")) => "Status geändert",
+        (_, Some("/profile")) => "Profil geändert",
+        (_, Some("/settings/{module}")) => "Einstellungen geändert",
+        (_, Some("/feeds")) => "Abo angelegt",
+        (_, Some("/feeds/{number}")) => "Abo entfernt",
+        (_, Some("/sounds/{name}")) if removed => "Sound gelöscht",
+        (_, Some("/sounds/{name}")) => "Sound hochgeladen",
+        (_, Some("/start")) => "Bot gestartet",
+        (_, Some("/stop")) => "Bot gestoppt",
+        _ => "Etwas anderes geändert",
+    })
+}
+
+/// Antwortet auf eine Änderung erst, wenn sie auf der Platte liegt, und hält sie fest.
+async fn persist(
+    State((m, a)): State<(Arc<Manager>, Arc<Access>)>,
+    req: Request,
+    next: Next,
+) -> Response {
+    if matches!(*req.method(), Method::GET | Method::HEAD) {
+        return next.run(req).await;
+    }
+    let who = req.extensions().get::<Who>().cloned();
+    let route = req.extensions().get::<MatchedPath>();
+    let what = route.and_then(|route| action(req.method(), route.as_str()));
+    // Vorher, denn nach dem Löschen ist der Name weg.
+    let bot = req.uri().path().strip_prefix("/api/bots/");
+    let bot = bot.and_then(|end| m.get(end.split('/').next()?).ok());
+    let bot = bot.map_or_else(String::new, |bot| bot.config().name.clone());
     let res = next.run(req).await;
-    if reads || !res.status().is_success() || m.save().await {
+    if !res.status().is_success() {
+        return res;
+    }
+    if let (Some(who), Some(what)) = (who, what) {
+        a.auth.record(&who.name, &bot, what).await;
+    }
+    if m.save().await {
         return res;
     }
     ApiError::new(

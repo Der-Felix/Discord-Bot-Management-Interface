@@ -50,7 +50,7 @@ Das Dashboard ist nur auf dem Server selbst erreichbar. Öffne auf deinem PC ein
 
     ssh -N -L 9090:127.0.0.1:9090 ${SUDO_USER:-benutzer}@$(hostname)
 
-und dann http://127.0.0.1:9090 im Browser. Beim ersten Mal legst du dort ein Passwort fest.
+und dann http://127.0.0.1:9090 im Browser. Beim ersten Mal legst du dort dein Konto an.
 
 Mit eigener Domain und HTTPS geht es auch ohne Tunnel, siehe README.
 

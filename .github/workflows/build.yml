@@ -17,7 +17,7 @@ env:
   CMAKE_POLICY_VERSION_MINIMUM: "3.5"
   API: http://127.0.0.1:9090/api
   JSON: "Content-Type: application/json"
-  LOGIN: '{"password":"nur dieser Test"}'
+  LOGIN: '{"name":"Chef","password":"nur dieser Test"}'
 
 jobs:
   build:
@@ -80,7 +80,7 @@ jobs:
           kill -TERM $pid && wait $pid
           grep -q Probe discord-bmi.db && ls backups/discord-bmi-*.db
           if grep -q 'nur dieser Test' discord-bmi.db; then exit 1; fi
-          DISCORD_BMI_STATE=discord-bmi.db ../target/release/bot-manager passwort-zuruecksetzen
+          DISCORD_BMI_STATE=discord-bmi.db ../target/release/bot-manager passwort-zuruecksetzen | grep "#reset="
           if grep -q argon2id discord-bmi.db; then exit 1; fi
       - name: Programm startet unter Windows
         if: runner.os == 'Windows'
@@ -116,6 +116,11 @@ jobs:
           ready
           curl -fsS -c jar -H "$JSON" -d "$LOGIN" "$API/setup"
           curl -fsS -b jar -H "$JSON" -d '{"name":"Server"}' "$API/bots"
+          # Ein zweites Konto kommt per Link dazu und sieht den fremden Bot nicht.
+          link=$(curl -fsS -b jar -H "$JSON" -d '{"admin":false,"bots":1}' "$API/invites" | grep -oE 'invite=[0-9a-f]{64}')
+          curl -fsS -c anna -H "$JSON" -d "{\"token\":\"${link#invite=}\",\"name\":\"Anna\",\"password\":\"noch ein Test\"}" "$API/join"
+          test "$(curl -fsS -b anna "$API/bots")" = "[]"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b anna "$API/users")" = 403
           sudo installation/discord-bmi/install.sh
           ready
           curl -fsS -b jar "$API/bots" | grep Server
@@ -123,8 +128,9 @@ jobs:
           sudo systemctl start discord-bmi-yt-dlp.service
           /opt/discord-bmi/yt-dlp --version
           sudo stat -c '%a %U %n' /var/lib/discord-bmi /var/lib/discord-bmi/discord-bmi.db /var/lib/discord-bmi/backups
-          sudo -u discord-bmi env DISCORD_BMI_STATE=/var/lib/discord-bmi/discord-bmi.db /opt/discord-bmi/discord-bmi passwort-zuruecksetzen
-          curl -fsS "$API/session" | grep '"password":false'
+          sudo -u discord-bmi env DISCORD_BMI_STATE=/var/lib/discord-bmi/discord-bmi.db /opt/discord-bmi/discord-bmi passwort-zuruecksetzen Chef
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b jar "$API/bots")" = 401
+          curl -fsS -b anna "$API/bots"
           sudo journalctl -u discord-bmi --no-pager | tail -20
       - uses: actions/upload-artifact@v7
         with:
@@ -162,7 +168,7 @@ jobs:
           ask -f -c own -H "$JSON" -d "$LOGIN" "$own/login"
           ask -f -b own "$own/bots" | grep Container
           for _ in 1 2 3 4 5 6; do
-            code=$(ask -o /dev/null -w '%{http_code}' -H "$JSON" -d '{"password":"geraten 123"}' "$own/login")
+            code=$(ask -o /dev/null -w '%{http_code}' -H "$JSON" -d '{"name":"Chef","password":"geraten 123"}' "$own/login")
           done
           test "$code" = 429
           docker compose exec -T discord-bmi /opt/discord-bmi/discord-bmi passwort-zuruecksetzen

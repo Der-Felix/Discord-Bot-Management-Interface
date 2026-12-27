@@ -76,6 +76,10 @@ impl Connector for Fake {
 
 const PASSWORD: &str = "nur für die Tests";
 
+fn login() -> Value {
+    json!({"name": "Chef", "password": PASSWORD})
+}
+
 fn router(manager: Arc<Manager>, url: Option<&str>) -> Router {
     web::router(manager, web::Access::new(Auth::in_memory(), url).unwrap())
 }
@@ -83,8 +87,7 @@ fn router(manager: Arc<Manager>, url: Option<&str>) -> Router {
 /// Dashboard, bei dem jede Anfrage von einem angemeldeten Gerät kommt.
 async fn signed_in(manager: Arc<Manager>) -> Router {
     let app = router(manager, None);
-    let setup = json!({"password": PASSWORD});
-    let req = request(Method::POST, "/api/setup", Some(setup));
+    let req = request(Method::POST, "/api/setup", Some(login()));
     let cookie = cookie(app.clone().oneshot(req).await.unwrap()).0;
     app.layer(axum::middleware::map_request(
         move |mut req: Request<Body>| {
@@ -205,7 +208,7 @@ async fn full_lifecycle() {
     // Exakt der Vertrag: optionale Felder fehlen, statt null zu sein.
     assert_eq!(
         v,
-        json!({"id": id, "name": "Mein Bot", "modules": ["ping", "rules"], "rules": "Seid nett", "status": "stopped", "has_token": true, "has_ai_key": false, "servers": [], "presence": first_presence()})
+        json!({"id": id, "level": "owner", "name": "Mein Bot", "modules": ["ping", "rules"], "rules": "Seid nett", "status": "stopped", "has_token": true, "has_ai_key": false, "servers": [], "presence": first_presence()})
     );
 
     let path = |action: &str| format!("/api/bots/{id}{action}");
@@ -599,7 +602,7 @@ async fn draft_becomes_a_running_bot_step_by_step() {
     let id = v["id"].as_str().unwrap().to_owned();
     assert_eq!(
         v,
-        json!({"id": id, "name": "Entwurf", "modules": [], "rules": "", "status": "stopped", "has_token": false, "has_ai_key": false, "servers": [], "presence": first_presence()})
+        json!({"id": id, "level": "owner", "name": "Entwurf", "modules": [], "rules": "", "status": "stopped", "has_token": false, "has_ai_key": false, "servers": [], "presence": first_presence()})
     );
     // Entwuerfe ohne Token gelten nicht als doppelt.
     let (status, _) = call(&app, Method::POST, "/api/bots", Some(draft)).await;
@@ -748,13 +751,15 @@ async fn servers_follow_discord_and_stay_with_their_identity() {
     // Zurueckgesetztes Token desselben Discord-Bots.
     assert_eq!(set_token(&app, &id, &token(2)).await.1["servers"], known);
     // Anderer Discord-Bot: nichts geht ueber, auch nicht vom alten Lauf.
-    let (_, v) = set_token(&app, &id, &other_identity(1)).await;
+    let (_, mut v) = set_token(&app, &id, &other_identity(1)).await;
     s.update(|l| l.guild_available(1, "Eins".into()));
     assert_eq!(v["servers"], json!([]));
     for key in ["application_id", "username", "guilds"] {
         assert!(v.get(key).is_none(), "{key}");
     }
     let (_, list) = call(&app, Method::GET, "/api/bots", None).await;
+    // Was das Konto darf, steht nur in der Liste.
+    v["level"] = json!("owner");
     assert_eq!(list[0], v);
 
     // Massgeblich ist am Ende die von Discord bestaetigte Nutzer-ID.
@@ -1164,7 +1169,7 @@ async fn profile_changes_are_refused_before_discord_is_asked() {
 async fn without_login_only_the_sign_in_page_is_reachable() {
     let app = router(Manager::new(Arc::new(Fake::default())), None);
     let (status, v) = call(&app, Method::GET, "/api/session", None).await;
-    let expected = json!({"signed_in": false, "password": false, "local": true});
+    let expected = json!({"signed_in": false, "accounts": false, "local": true});
     assert_eq!((status, v), (StatusCode::OK, expected));
     for path in ["/", "/app.js", "/app.css", "/theme.js", "/favicon.ico"] {
         let (status, _) = call_raw(&app, path).await;
@@ -1184,6 +1189,11 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
         (Method::POST, "/api/logout".into()),
         (Method::POST, "/api/logout-all".into()),
         (Method::PUT, "/api/password".into()),
+        (Method::PUT, "/api/name".into()),
+        (Method::GET, "/api/users".into()),
+        (Method::POST, "/api/invites".into()),
+        (Method::GET, "/api/history".into()),
+        (Method::PUT, "/api/bots/a/rights".into()),
         (Method::GET, "/api/gibt-es-nicht".into()),
         (Method::GET, "/api/session/".into()),
         (Method::GET, "//api/bots".into()),
@@ -1239,18 +1249,19 @@ async fn password_is_set_once_and_devices_can_be_signed_out() {
     let app = router(Manager::new(Arc::new(Fake::default())), None);
     let post = |path: &str, body| request(Method::POST, path, Some(body));
     for bad in [
-        json!({"password": "kurz"}),
-        json!({"password": PASSWORD, "x": 1}),
+        json!({"name": "Chef", "password": "kurz"}),
+        json!({"password": PASSWORD}),
+        json!({"name": "Chef", "password": PASSWORD, "x": 1}),
         json!([]),
     ] {
         let status = send(&app, post("/api/setup", bad)).await.0;
         assert!(status.is_client_error());
     }
-    let password = json!({"password": PASSWORD});
+    let password = login();
     let res = app.clone().oneshot(post("/api/setup", password.clone()));
     let (first, rules) = cookie(res.await.unwrap());
     assert_eq!(rules, "Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict");
-    let again = json!({"password": "ein ganz anderes"});
+    let again = json!({"name": "Chef", "password": "ein ganz anderes"});
     assert_eq!(
         send(&app, post("/api/setup", again.clone())).await.0,
         StatusCode::BAD_REQUEST
@@ -1309,7 +1320,7 @@ fn outside(path: &str, address: &str, body: Value) -> Request<Body> {
 async fn own_domain_works_only_with_https_and_after_the_setup() {
     let manager = Manager::new(Arc::new(Fake::default()));
     let app = router(manager.clone(), Some("https://Bots.example.org/"));
-    let password = json!({"password": PASSWORD});
+    let password = login();
     let ip = "203.0.113.7";
     let (status, text) = send(&app, outside("/api/setup", ip, password.clone())).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
@@ -1380,13 +1391,17 @@ async fn own_domain_works_only_with_https_and_after_the_setup() {
 async fn guessing_from_outside_does_not_lock_out_the_owner() {
     let manager = Manager::new(Arc::new(Fake::default()));
     let app = router(manager, Some("https://bots.example.org"));
-    let password = json!({"password": PASSWORD});
+    let password = login();
     let setup = request(Method::POST, "/api/setup", Some(password.clone()));
     assert_eq!(send(&app, setup).await.0, StatusCode::NO_CONTENT);
     for n in 0..5 {
         // Die vorderen Adressen kann der Angreifer frei erfinden.
         let address = format!("10.0.0.{n}, 203.0.113.7");
-        let guess = outside("/api/login", &address, json!({"password": "geraten 123"}));
+        let guess = outside(
+            "/api/login",
+            &address,
+            json!({"name": "chef", "password": "geraten 123"}),
+        );
         assert_eq!(send(&app, guess).await.0, StatusCode::UNAUTHORIZED);
     }
     let right = outside("/api/login", "1.2.3.4, 203.0.113.7", password.clone());
@@ -1397,4 +1412,314 @@ async fn guessing_from_outside_does_not_lock_out_the_owner() {
     assert_eq!(send(&app, other).await.0, StatusCode::NO_CONTENT);
     let local = request(Method::POST, "/api/login", Some(password));
     assert_eq!(send(&app, local).await.0, StatusCode::NO_CONTENT);
+}
+
+/// Wie `call`, aber von dem Gerät mit diesem Cookie.
+async fn ask(
+    app: &Router,
+    cookie: &str,
+    method: Method,
+    uri: &str,
+    body: Option<Value>,
+) -> (StatusCode, Value) {
+    let mut req = request(method, uri, body);
+    req.headers_mut()
+        .insert(header::COOKIE, cookie.parse().unwrap());
+    let (status, text) = send(app, req).await;
+    (status, serde_json::from_str(&text).unwrap_or_default())
+}
+
+/// Ein Dashboard mit einem Admin und den eingeladenen Konten `Anna` und `Bert`.
+struct Team {
+    app: Router,
+    admin: String,
+    anna: String,
+    bert: String,
+}
+
+async fn team(anna_bots: u32) -> Team {
+    let manager = Manager::with_retry(Arc::new(Fake::default()), Duration::from_millis(20));
+    let app = router(manager, None);
+    let setup = request(Method::POST, "/api/setup", Some(login()));
+    let admin = cookie(app.clone().oneshot(setup).await.unwrap()).0;
+    let mut joined = vec![];
+    for (name, bots) in [("Anna", anna_bots), ("Bert", 0)] {
+        let body = json!({"admin": false, "bots": bots});
+        let (status, v) = ask(&app, &admin, Method::POST, "/api/invites", Some(body)).await;
+        assert_eq!((status, &v["local"]), (StatusCode::OK, &json!(true)));
+        let link = v["link"].as_str().unwrap();
+        let token = link.strip_prefix("http://127.0.0.1:9090/#invite=").unwrap();
+        let body = json!({"token": token, "name": name, "password": PASSWORD});
+        let req = request(Method::POST, "/api/join", Some(body.clone()));
+        joined.push(cookie(app.clone().oneshot(req).await.unwrap()).0);
+        let again = request(Method::POST, "/api/join", Some(body));
+        assert_eq!(send(&app, again).await.0, StatusCode::BAD_REQUEST);
+    }
+    let bert = joined.pop().unwrap();
+    let anna = joined.pop().unwrap();
+    Team {
+        app,
+        admin,
+        anna,
+        bert,
+    }
+}
+
+#[tokio::test]
+async fn everyone_sees_only_their_own_bots() {
+    let t = team(1).await;
+    let new = |name: &str| Some(json!({ "name": name }));
+    let make = |who, name| ask(&t.app, who, Method::POST, "/api/bots", new(name));
+    let (status, v) = make(&t.admin, "Nova").await;
+    assert_eq!(
+        (status, &v["level"]),
+        (StatusCode::CREATED, &json!("owner"))
+    );
+    let (status, v) = make(&t.anna, "Luna").await;
+    assert_eq!(status, StatusCode::CREATED);
+    let luna = v["id"].as_str().unwrap().to_owned();
+    // Einer ist erlaubt, Bert darf keinen anlegen. Nichts davon bleibt zurück.
+    let (status, v) = make(&t.anna, "Zuviel").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(v["error"].as_str().unwrap().contains("nur einen"));
+    assert_eq!(make(&t.bert, "Zuviel").await.0, StatusCode::BAD_REQUEST);
+
+    let names = |who| {
+        let app = t.app.clone();
+        async move {
+            let (_, v) = ask(&app, who, Method::GET, "/api/bots", None).await;
+            let all = v.as_array().unwrap().iter();
+            all.map(|b| b["name"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        }
+    };
+    assert_eq!(names(&t.admin).await, ["Nova", "Luna"]);
+    assert_eq!(names(&t.anna).await, ["Luna"]);
+    assert!(names(&t.bert).await.is_empty());
+
+    // Nach dem Löschen ist wieder Platz.
+    let gone = ask(
+        &t.app,
+        &t.anna,
+        Method::DELETE,
+        &format!("/api/bots/{luna}"),
+        None,
+    )
+    .await;
+    assert_eq!(gone.0, StatusCode::NO_CONTENT);
+    assert_eq!(make(&t.anna, "Luna 2").await.0, StatusCode::CREATED);
+}
+
+/// Jede Route eines Bots und die Stufe, die sie mindestens verlangt.
+fn bot_routes() -> Vec<(Method, &'static str, usize)> {
+    let server = [
+        (Method::GET, "/servers/5/settings", 1),
+        (Method::PUT, "/servers/5/settings/levels", 2),
+        (Method::POST, "/servers/5/feeds", 2),
+        (Method::DELETE, "/servers/5/feeds/1", 2),
+        (Method::GET, "/servers/5/sounds", 1),
+        (Method::PUT, "/servers/5/sounds/x", 2),
+        (Method::DELETE, "/servers/5/sounds/x", 2),
+        (Method::GET, "/servers/5/profile", 1),
+        (Method::PUT, "/servers/5/profile", 2),
+    ];
+    let bot = [
+        (Method::GET, "/profile", 1),
+        (Method::PUT, "/profile", 2),
+        (Method::PUT, "/presence", 2),
+        (Method::PUT, "", 2),
+        (Method::POST, "/start", 2),
+        (Method::POST, "/stop", 2),
+        (Method::PUT, "/token", 3),
+        (Method::PUT, "/ai-key", 3),
+        (Method::GET, "/rights", 3),
+        (Method::PUT, "/rights", 3),
+        (Method::DELETE, "", 3),
+    ];
+    server.into_iter().chain(bot).collect()
+}
+
+#[tokio::test]
+async fn every_bot_route_checks_the_level() {
+    let t = team(1).await;
+    let new = Some(json!({"name": "Luna"}));
+    let (_, v) = ask(&t.app, &t.anna, Method::POST, "/api/bots", new).await;
+    let bot = format!("/api/bots/{}", v["id"].as_str().unwrap());
+    // Dieselbe ID in anderer Schreibweise darf nichts ändern.
+    let odd = bot.replacen('-', "%2D", 1);
+    let share = |who, name: &str, level: Value| {
+        let body = json!({"name": name, "level": level});
+        let path = format!("{bot}/rights");
+        let app = t.app.clone();
+        async move { ask(&app, who, Method::PUT, &path, Some(body)).await }
+    };
+    for (level, given) in [None, Some("view"), Some("edit"), Some("owner")]
+        .into_iter()
+        .enumerate()
+    {
+        if let Some(given) = given {
+            let by = if given == "owner" { &t.admin } else { &t.anna };
+            let (status, v) = share(by, "bert", json!(given)).await;
+            assert_eq!(status, StatusCode::OK);
+            let expected = json!({"name": "Bert", "level": given});
+            assert!(v.as_array().unwrap().contains(&expected), "{v}");
+        }
+        for (method, end, needed) in bot_routes() {
+            // Der leere Inhalt scheitert, aber erst nach der Prüfung des Rechts.
+            for bot in [&bot, &odd] {
+                if level == 3 && end.is_empty() && method == Method::DELETE {
+                    continue;
+                }
+                let uri = format!("{bot}{end}");
+                let body = Some(json!([]));
+                let (status, _) = ask(&t.app, &t.bert, method.clone(), &uri, body).await;
+                let refused = status == StatusCode::FORBIDDEN;
+                assert_eq!(
+                    refused,
+                    level > 0 && level < needed,
+                    "{given:?} {method} {uri}"
+                );
+                assert_ne!(status, StatusCode::UNAUTHORIZED);
+                if level == 0 {
+                    assert_eq!(status, StatusCode::NOT_FOUND, "{method} {uri}");
+                }
+            }
+        }
+    }
+    // Besitz vergibt und nimmt nur ein Admin.
+    for (name, level) in [
+        ("Bert", json!(null)),
+        ("Anna", json!("edit")),
+        ("Bert", json!("owner")),
+    ] {
+        assert_eq!(share(&t.anna, name, level).await.0, StatusCode::BAD_REQUEST);
+    }
+    let bad = share(&t.anna, "Bert", json!("admin")).await;
+    assert!(bad.0.is_client_error());
+    assert_eq!(share(&t.admin, "Bert", json!(null)).await.0, StatusCode::OK);
+    let (status, _) = ask(&t.app, &t.bert, Method::POST, &format!("{bot}/stop"), None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn only_admins_manage_accounts() {
+    let t = team(0).await;
+    let rights = json!({"admin": true, "bots": 0});
+    let (_, v) = ask(&t.app, &t.admin, Method::GET, "/api/users", None).await;
+    let id = |name: &str| {
+        let all = v["users"].as_array().unwrap();
+        let user = all.iter().find(|u| u["name"] == name).unwrap();
+        user["id"].as_str().unwrap().to_owned()
+    };
+    let (chief, anna, bert) = (id("Chef"), id("Anna"), id("Bert"));
+    assert_eq!(v["me"], json!(chief));
+    let text = v.to_string();
+    assert!(!text.contains("argon2") && !text.contains("hash"), "{text}");
+
+    let anna_path = format!("/api/users/{anna}");
+    for (method, uri, body) in [
+        (Method::GET, "/api/users".to_owned(), None),
+        (Method::GET, "/api/history".into(), None),
+        (Method::GET, "/api/music/sources".into(), None),
+        (Method::PUT, "/api/music/sources".into(), Some(json!([]))),
+        (Method::POST, "/api/invites".into(), Some(rights.clone())),
+        (Method::DELETE, "/api/invites/x".into(), None),
+        (Method::PUT, anna_path.clone(), Some(rights.clone())),
+        (Method::DELETE, anna_path.clone(), None),
+        (Method::POST, format!("{anna_path}/password"), None),
+    ] {
+        let (status, _) = ask(&t.app, &t.anna, method.clone(), &uri, body).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{method} {uri}");
+    }
+    let (status, v) = ask(&t.app, &t.anna, Method::GET, "/api/session", None).await;
+    let expected = json!({"signed_in": true, "name": "Anna", "admin": false, "bots": 0});
+    assert_eq!((status, v), (StatusCode::OK, expected));
+
+    // Sich selbst sperrt niemand aus Versehen aus.
+    let me = format!("/api/users/{chief}");
+    let own = [
+        (Method::DELETE, me.clone(), None),
+        (Method::POST, format!("{me}/password"), None),
+        (Method::PUT, me, Some(json!({"admin": false, "bots": 1}))),
+    ];
+    for (method, uri, body) in own {
+        let (status, _) = ask(&t.app, &t.admin, method.clone(), &uri, body).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{method} {uri}");
+    }
+
+    let path = format!("{anna_path}/password");
+    let (_, v) = ask(&t.app, &t.admin, Method::POST, &path, None).await;
+    let link = v["link"].as_str().unwrap();
+    let token = link.split_once("#reset=").unwrap().1;
+    let bots = |who| ask(&t.app, who, Method::GET, "/api/bots", None);
+    assert_eq!(bots(&t.anna).await.0, StatusCode::UNAUTHORIZED);
+    let body = json!({"token": token, "password": "ein neues Passwort"});
+    let req = request(Method::POST, "/api/join", Some(body));
+    let anna = cookie(t.app.clone().oneshot(req).await.unwrap()).0;
+    let name = Some(json!({"name": "Anna K."}));
+    let (status, _) = ask(&t.app, &anna, Method::PUT, "/api/name", name).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+
+    let (status, _) = ask(&t.app, &t.admin, Method::PUT, &anna_path, Some(rights)).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let path = format!("/api/users/{bert}");
+    assert_eq!(
+        ask(&t.app, &anna, Method::DELETE, &path, None).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(bots(&t.bert).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        ask(&t.app, &anna, Method::DELETE, &path, None).await.0,
+        StatusCode::NOT_FOUND
+    );
+
+    let (_, v) = ask(&t.app, &anna, Method::GET, "/api/history", None).await;
+    let last = &v[0];
+    assert_eq!(last["who"], "Anna K.");
+    assert_eq!(last["what"], "Konto Bert gelöscht");
+    assert!(!v.to_string().contains(token), "{v}");
+}
+
+#[tokio::test]
+async fn history_names_the_bot_even_after_its_removal() {
+    let t = team(1).await;
+    let new = Some(json!({"name": "Luna"}));
+    let (_, v) = ask(&t.app, &t.anna, Method::POST, "/api/bots", new).await;
+    let bot = format!("/api/bots/{}", v["id"].as_str().unwrap());
+    let secret = token(7);
+    let body = Some(json!({"token": secret}));
+    let calls = [
+        (Method::PUT, format!("{bot}/token"), body, StatusCode::OK),
+        (
+            Method::PUT,
+            format!("{bot}/token"),
+            Some(json!({"token": "x"})),
+            StatusCode::BAD_REQUEST,
+        ),
+        (Method::POST, format!("{bot}/start"), None, StatusCode::OK),
+        (Method::DELETE, bot, None, StatusCode::NO_CONTENT),
+    ];
+    for (method, uri, body, expected) in calls {
+        let (status, _) = ask(&t.app, &t.anna, method, &uri, body).await;
+        assert_eq!(status, expected, "{uri}");
+    }
+    let (_, v) = ask(&t.app, &t.admin, Method::GET, "/api/history", None).await;
+    let all = v.as_array().unwrap();
+    let whats: Vec<_> = all
+        .iter()
+        .take(4)
+        .map(|e| e["what"].as_str().unwrap())
+        .collect();
+    let expected = [
+        "Bot gelöscht",
+        "Bot gestartet",
+        "Token geändert",
+        "Bot erstellt",
+    ];
+    assert_eq!(whats, expected);
+    assert!(all
+        .iter()
+        .take(4)
+        .all(|e| e["bot"] == "Luna" && e["who"] == "Anna"));
+    assert!(!v.to_string().contains(&secret));
 }

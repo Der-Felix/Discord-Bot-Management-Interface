@@ -3,22 +3,22 @@
 use std::sync::Arc;
 
 use axum::{
-    extract::{rejection::JsonRejection, Request, State},
+    extract::{rejection::JsonRejection, MatchedPath, RawPathParams, Request, State},
     http::{header, HeaderMap, HeaderValue, Method, StatusCode},
     middleware::Next,
     response::{IntoResponse, Response},
     routing::{get, post, put},
-    Json, Router,
+    Extension, Json, RequestExt, Router,
 };
 use serde::Deserialize;
 use serde_json::json;
 
-use super::{parse, ApiError, ApiResult};
-use crate::auth::{self, Auth, Denied};
+use super::{parse, ApiError, ApiResult, PORT};
+use crate::auth::{self, Auth, Denied, Level, Who};
 
 const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
 /// Ohne Anmeldung erreichbar. Alles andere ist gesperrt, auch was es nicht gibt.
-const PUBLIC: [&str; 12] = [
+const PUBLIC: [&str; 13] = [
     "/",
     "/app.css",
     "/app.js",
@@ -31,6 +31,15 @@ const PUBLIC: [&str; 12] = [
     "/api/session",
     "/api/setup",
     "/api/login",
+    "/api/join",
+];
+/// Eigene Angelegenheiten, die jedes Konto selbst regelt.
+const OWN: [&str; 5] = [
+    "/api/bots",
+    "/api/name",
+    "/api/password",
+    "/api/logout",
+    "/api/logout-all",
 ];
 
 pub struct Access {
@@ -106,6 +115,15 @@ impl Access {
         Ok(outside)
     }
 
+    /// Adresse zum Weitergeben. Ohne eigene Domain gilt sie nur auf dem Geraet selbst.
+    pub fn link(&self, end: &str) -> serde_json::Value {
+        let start = match &self.domain {
+            Some(own) => format!("https://{own}"),
+            None => format!("http://127.0.0.1:{PORT}"),
+        };
+        json!({ "link": format!("{start}/#{end}"), "local": self.domain.is_none() })
+    }
+
     fn is_outside(&self, headers: &HeaderMap) -> bool {
         self.comes_from_outside(headers) != Some(false)
     }
@@ -176,7 +194,10 @@ impl From<Denied> for ApiError {
     fn from(e: Denied) -> Self {
         match e {
             Denied::Invalid(m) => Self(StatusCode::BAD_REQUEST, m),
-            Denied::Wrong => Self::new(StatusCode::UNAUTHORIZED, "Das Passwort stimmt nicht."),
+            Denied::Wrong => {
+                Self::new(StatusCode::UNAUTHORIZED, "Name oder Passwort stimmt nicht.")
+            }
+            Denied::Missing => Self::new(StatusCode::NOT_FOUND, "Das gibt es nicht mehr."),
             Denied::Wait(seconds) => {
                 let minutes = seconds.div_ceil(60);
                 let text = format!("Zu viele Versuche. Warte etwa {minutes} Min.");
@@ -195,35 +216,111 @@ pub fn routes(access: Arc<Access>) -> Router {
         .route("/api/session", get(session))
         .route("/api/setup", post(set_up))
         .route("/api/login", post(sign_in))
+        .route("/api/join", post(join))
+        .route("/api/name", put(rename))
         .route("/api/logout", post(sign_out))
         .route("/api/logout-all", post(sign_out_everywhere))
         .route("/api/password", put(change))
         .with_state(access)
 }
 
-/// Laesst nur angemeldete Geraete durch.
-pub async fn require(State(a): State<Arc<Access>>, req: Request, next: Next) -> Response {
+/// Laesst nur Konten durch, die das Gewuenschte duerfen.
+pub async fn require(State(a): State<Arc<Access>>, mut req: Request, next: Next) -> Response {
     if PUBLIC.contains(&req.uri().path()) {
         return next.run(req).await;
     }
-    let signed_in = match a.token(req.headers()) {
-        Some(token) => a.auth.is_signed_in(token).await,
-        None => Ok(false),
-    };
-    match signed_in {
-        Ok(true) => next.run(req).await,
-        Ok(false) => {
-            ApiError::new(StatusCode::UNAUTHORIZED, "Bitte melde dich an.").into_response()
+    match admit(&a, &mut req).await {
+        Ok(who) => {
+            req.extensions_mut().insert(who);
+            next.run(req).await
         }
-        Err(e) => ApiError::from(e).into_response(),
+        Err(e) => e.into_response(),
+    }
+}
+
+async fn admit(a: &Access, req: &mut Request) -> ApiResult<Who> {
+    let route = req.extensions().get::<MatchedPath>().cloned();
+    let route = route.as_ref().map(MatchedPath::as_str);
+    let is_bot = route.is_some_and(|r| r.starts_with("/api/bots/{id}"));
+    let bot = match is_bot {
+        true => Some(bot_id(req).await?),
+        false => None,
+    };
+    let found = match a.token(req.headers()) {
+        Some(token) => a.auth.who(token, bot).await?,
+        None => None,
+    };
+    let Some((who, level)) = found else {
+        let text = "Bitte melde dich an.";
+        return Err(ApiError::new(StatusCode::UNAUTHORIZED, text));
+    };
+    match route {
+        Some(route) if is_bot => {
+            // Wer nichts mit dem Bot zu tun hat, erfaehrt nicht einmal, dass es ihn gibt.
+            let Some(level) = level else {
+                return Err(crate::manager::ManagerError::NotFound.into());
+            };
+            if level < needed(req.method(), route) {
+                let text = "Dafür fehlt dir das Recht. Frag den Besitzer des Bots.";
+                return Err(ApiError::new(StatusCode::FORBIDDEN, text));
+            }
+        }
+        // Alles, was nicht ausdruecklich fuer alle ist, bleibt den Admins.
+        Some(route) if !who.admin && !OWN.contains(&route) => {
+            let text = "Das können nur Admins.";
+            return Err(ApiError::new(StatusCode::FORBIDDEN, text));
+        }
+        _ => {}
+    }
+    Ok(who)
+}
+
+/// Die ID, wie sie auch die Route sieht, also ohne Prozentzeichen.
+async fn bot_id(req: &mut Request) -> ApiResult<String> {
+    let params = req.extract_parts::<RawPathParams>().await.ok();
+    let id = params
+        .as_ref()
+        .and_then(|p| p.iter().find(|(key, _)| *key == "id"));
+    let id = id.map(|(_, value)| value.to_owned());
+    id.ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "Ungültige Adresse."))
+}
+
+fn needed(method: &Method, route: &str) -> Level {
+    let own = [
+        "/api/bots/{id}/token",
+        "/api/bots/{id}/ai-key",
+        "/api/bots/{id}/rights",
+    ];
+    if own.contains(&route) || (method == Method::DELETE && route == "/api/bots/{id}") {
+        return Level::Owner;
+    }
+    match *method {
+        Method::GET | Method::HEAD => Level::View,
+        _ => Level::Edit,
     }
 }
 
 // Absichtlich kein `Debug`: enthaelt Passwoerter im Klartext.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Password {
+struct Login {
+    name: String,
     password: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Join {
+    token: String,
+    /// Fehlt bei einem neuen Passwort fuer ein vorhandenes Konto.
+    name: Option<String>,
+    password: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Name {
+    name: String,
 }
 
 #[derive(Deserialize)]
@@ -239,51 +336,92 @@ async fn session(
     State(a): State<Arc<Access>>,
     headers: HeaderMap,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let signed_in = match a.token(&headers) {
-        Some(token) => a.auth.is_signed_in(token).await?,
-        None => false,
+    let found = match a.token(&headers) {
+        Some(token) => a.auth.who(token, None).await?,
+        None => None,
     };
-    Ok(Json(json!({
-        "signed_in": signed_in,
-        "password": a.auth.has_password().await?,
-        "local": !a.is_outside(&headers),
-    })))
+    Ok(Json(match found {
+        Some((who, _)) => json!({
+            "signed_in": true,
+            "name": who.name,
+            "admin": who.admin,
+            "bots": who.bots,
+        }),
+        None => json!({
+            "signed_in": false,
+            "accounts": a.auth.has_accounts().await?,
+            "local": !a.is_outside(&headers),
+        }),
+    }))
 }
 
 async fn set_up(
     State(a): State<Arc<Access>>,
     headers: HeaderMap,
-    body: Input<Password>,
+    body: Input<Login>,
 ) -> ApiResult<Response> {
-    let password = parse(body)?.password;
+    let Login { name, password } = parse(body)?;
     // Sonst koennte ein Fremder schneller sein.
     if a.is_outside(&headers) {
         return Err(ApiError::new(
             StatusCode::FORBIDDEN,
-            "Das erste Passwort legst du über den SSH-Tunnel fest, nicht über die Domain.",
+            "Das erste Konto legst du über den SSH-Tunnel an, nicht über die Domain.",
         ));
     }
-    let token = a.auth.set_up(password).await?;
+    let token = a.auth.set_up(name, password).await?;
     Ok(a.cookie(&headers, &token))
 }
 
 async fn sign_in(
     State(a): State<Arc<Access>>,
     headers: HeaderMap,
-    body: Input<Password>,
+    body: Input<Login>,
 ) -> ApiResult<Response> {
-    let password = parse(body)?.password;
-    let token = a.auth.sign_in(&a.source(&headers), password).await?;
+    let Login { name, password } = parse(body)?;
+    let token = a.auth.sign_in(&a.source(&headers), name, password).await?;
     Ok(a.cookie(&headers, &token))
+}
+
+async fn join(
+    State(a): State<Arc<Access>>,
+    headers: HeaderMap,
+    body: Input<Join>,
+) -> ApiResult<Response> {
+    let Join {
+        token,
+        name,
+        password,
+    } = parse(body)?;
+    let is_new = name.is_some();
+    let (token, name) = a.auth.join(token, name, password).await?;
+    let what = match is_new {
+        true => "Konto angelegt",
+        false => "Neues Passwort festgelegt",
+    };
+    a.auth.record(&name, "", what).await;
+    Ok(a.cookie(&headers, &token))
+}
+
+async fn rename(
+    State(a): State<Arc<Access>>,
+    Extension(who): Extension<Who>,
+    body: Input<Name>,
+) -> ApiResult<StatusCode> {
+    let name = a.auth.rename(who.id, parse(body)?.name).await?;
+    let what = format!("Konto umbenannt in {name}");
+    a.auth.record(&who.name, "", what).await;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn change(
     State(a): State<Arc<Access>>,
+    Extension(who): Extension<Who>,
     headers: HeaderMap,
     body: Input<NewPassword>,
 ) -> ApiResult<Response> {
     let NewPassword { old, new } = parse(body)?;
-    let token = match a.auth.change(&a.source(&headers), old, new).await {
+    let source = a.source(&headers);
+    let token = match a.auth.change_password(&source, who.id, old, new).await {
         // 401 hieße „nicht angemeldet“.
         Err(Denied::Wrong) => {
             let text = "Das bisherige Passwort stimmt nicht.";
@@ -303,8 +441,9 @@ async fn sign_out(State(a): State<Arc<Access>>, headers: HeaderMap) -> ApiResult
 
 async fn sign_out_everywhere(
     State(a): State<Arc<Access>>,
+    Extension(who): Extension<Who>,
     headers: HeaderMap,
 ) -> ApiResult<Response> {
-    a.auth.sign_out_everywhere().await?;
+    a.auth.sign_out_everywhere(who.id).await?;
     Ok(a.cookie(&headers, ""))
 }
