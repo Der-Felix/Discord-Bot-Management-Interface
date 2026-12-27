@@ -27,8 +27,10 @@ here=$(cd "$(dirname "$0")" && pwd)
 [ "$(id -u)" = 0 ] || { echo "Bitte mit sudo starten: sudo $0" >&2; exit 1; }
 command -v systemctl >/dev/null || { echo "Dieses Skript braucht systemd. Nimm sonst Docker." >&2; exit 1; }
 
-# Läuft hier schon ein anderer Webserver, käme Caddy nicht an seine Ports.
-if [ -n "$domain" ] && command -v ss >/dev/null; then
+# Läuft hier schon ein anderer Webserver, käme Caddy nicht an seine Ports. Mit default_bind
+# in /etc/caddy/Caddyfile lauscht Caddy nur auf bestimmten Adressen und stört niemanden.
+if [ -n "$domain" ] && command -v ss >/dev/null &&
+    ! grep -qsE '^[[:space:]]*default_bind[[:space:]]' /etc/caddy/Caddyfile; then
     taken=$(ss -Hltnp "( sport = :80 or sport = :443 )" | grep -v '"caddy"' || true)
     if [ -n "$taken" ]; then
         echo "Port 80 oder 443 ist schon belegt. Beende das andere Programm oder nutze es als Proxy (siehe README):" >&2

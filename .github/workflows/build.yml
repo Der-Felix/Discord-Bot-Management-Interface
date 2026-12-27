@@ -178,6 +178,14 @@ jobs:
           # Dieses alte Ubuntu hat noch kein eigenes Caddy-Paket.
           gh release download "$CADDY" --repo caddyserver/caddy --pattern '*linux_amd64.deb' --output caddy.deb
           sudo apt-get install -yq ./caddy.deb
+          # Ein fremdes Programm auf Port 443 muss auffallen. Manche Rechner von GitHub haben
+          # selbst so einen Dienst, deshalb lauscht Caddy hier danach nur auf 127.0.0.1.
+          sudo python3 -c 'import socket, time; s = socket.create_server(("127.0.0.3", 443)); time.sleep(1200)' > /dev/null 2>&1 &
+          for _ in $(seq 50); do sudo ss -Hltn "sport = :443" | grep -q 127.0.0.3 && break; sleep 0.1; done
+          if sudo installation/discord-bmi/install.sh --domain bots.localhost 2> refused; then exit 1; fi
+          grep 'Port 80 oder 443 ist schon belegt' refused
+          printf '{\n\tdefault_bind 127.0.0.1\n}\n' | cat - /etc/caddy/Caddyfile > Caddyfile.neu
+          sudo cp Caddyfile.neu /etc/caddy/Caddyfile
           # Ohne öffentliche Domain stellt Caddy für .localhost selbst ein Zertifikat aus.
           sudo installation/discord-bmi/install.sh --domain bots.localhost --status status.localhost
           ask() { curl -ksS --resolve bots.localhost:443:127.0.0.1 --resolve status.localhost:443:127.0.0.1 "$@"; }
@@ -261,6 +269,9 @@ jobs:
         run: |
           trap 'echo "::error::Zeile $LINENO: $BASH_COMMAND%0A$( (sudo ss -Hltnp "( sport = :80 or sport = :443 )"; docker ps -a; docker compose logs --tail 6 caddy 2>&1) | cut -c1-300 | sed "s/%/%25/g; s/$/%0A/" | tr -d "\n")"' ERR
           sudo ss -Hltnp '( sport = :80 or sport = :443 )'
+          # Manche Rechner von GitHub haben selbst einen Dienst auf 127.0.0.2:443.
+          sed -i '0,/^{$/s//{\n\tdefault_bind 127.0.0.1/' deploy/Caddyfile
+          grep -A1 -m1 '^{$' deploy/Caddyfile
           printf 'COMPOSE_PROFILES=https\nDISCORD_BMI_DOMAIN=bots.localhost\n' > .env
           docker compose up --detach
           own=https://bots.localhost/api
