@@ -1,0 +1,55 @@
+Welcher Planet ist der Sonne am nächsten?|Merkur|Venus|Mars|Erde
+Wie viele Bundesländer hat Deutschland?|16|15|14|18
+Welches Gas atmen Pflanzen bei der Fotosynthese ein?|Kohlendioxid|Sauerstoff|Stickstoff|Helium
+Wie viele Saiten hat eine normale Gitarre?|6|4|5|8
+Was ist die Hauptstadt von Australien?|Canberra|Sydney|Melbourne|Perth
+Wie heißt der längste Fluss Europas?|Wolga|Donau|Rhein|Dnepr
+Wie viele Herzen hat ein Oktopus?|3|1|2|8
+Welches Element hat das Zeichen Fe?|Eisen|Fluor|Blei|Silber
+Wie viele Felder hat ein Schachbrett?|64|49|81|100
+In welchem Jahr fiel die Berliner Mauer?|1989|1990|1987|1991
+Welches Tier ist das größte der Erde?|Blauwal|Elefant|Walhai|Pottwal
+Wie viele Minuten hat ein Tag?|1440|1240|1640|3600
+Welche Farbe entsteht aus Blau und Gelb?|Grün|Orange|Violett|Braun
+Wer malte die Mona Lisa?|Leonardo da Vinci|Michelangelo|Raffael|Botticelli
+Wie viele Knochen hat ein erwachsener Mensch etwa?|206|156|306|256
+Welcher Kontinent ist der kleinste?|Australien|Europa|Antarktis|Südamerika
+Was misst man mit einem Barometer?|Luftdruck|Temperatur|Feuchtigkeit|Windstärke
+Wie heißt die Hauptstadt von Kanada?|Ottawa|Toronto|Montreal|Vancouver
+Wie viele Spieler einer Fußballmannschaft stehen auf dem Feld?|11|10|12|9
+Welches Metall ist bei Zimmertemperatur flüssig?|Quecksilber|Zinn|Aluminium|Zink
+Wer schrieb den „Faust“?|Goethe|Schiller|Lessing|Kafka
+Wie viele Zähne hat ein vollständiges Erwachsenengebiss?|32|28|30|36
+Welcher Ozean ist der größte?|Pazifik|Atlantik|Indischer Ozean|Arktischer Ozean
+Wie viele Bit hat ein Byte?|8|4|16|10
+Welches Land hat die meisten Einwohner?|Indien|USA|Indonesien|Brasilien
+Was ist die Quadratwurzel von 144?|12|14|11|16
+Welches Organ produziert Insulin?|Bauchspeicheldrüse|Leber|Niere|Milz
+Wie heißt der höchste Berg der Alpen?|Mont Blanc|Zugspitze|Matterhorn|Großglockner
+In welcher Stadt steht das Brandenburger Tor?|Berlin|Potsdam|München|Hamburg
+Welche Einheit misst den elektrischen Widerstand?|Ohm|Volt|Ampere|Watt
+Wie viele Beine hat eine Spinne?|8|6|10|12
+Welcher Vogel kann rückwärts fliegen?|Kolibri|Schwalbe|Falke|Spatz
+Wer komponierte die 9. Sinfonie mit der „Ode an die Freude“?|Beethoven|Mozart|Bach|Brahms
+Wie lange braucht das Licht von der Sonne zur Erde etwa?|8 Minuten|8 Sekunden|8 Stunden|80 Minuten
+Welches Land erfand das Papier?|China|Ägypten|Griechenland|Indien
+Wie nennt man ein Dreieck mit drei gleichen Seiten?|gleichseitig|gleichschenklig|rechtwinklig|stumpfwinklig
+Welcher Planet hat die auffälligsten Ringe?|Saturn|Jupiter|Uranus|Neptun
+Was ist die Hauptstadt der Schweiz?|Bern|Zürich|Genf|Basel
+Wie viele Tage hat ein Schaltjahr?|366|365|364|367
+Aus welcher Frucht wird Wein gemacht?|Trauben|Äpfel|Pflaumen|Kirschen
+Welche Programmiersprache trägt den Namen einer Schlange?|Python|Java|Ruby|Rust
+Wie heißt die Währung Japans?|Yen|Won|Yuan|Baht
+Welches Säugetier kann aktiv fliegen?|Fledermaus|Flughörnchen|Gleitbeutler|Lemur
+Wie viele Ringe hat das olympische Symbol?|5|4|6|7
+Welches Vitamin bildet die Haut im Sonnenlicht?|Vitamin D|Vitamin C|Vitamin A|Vitamin K
+Wo liegt die Sahara?|Afrika|Asien|Australien|Südamerika
+Wie heißt der tiefste Punkt der Weltmeere?|Marianengraben|Tongagraben|Sundagraben|Puerto-Rico-Graben
+Wie viele Sekunden hat eine Stunde?|3600|600|6000|1800
+Welches Tier schläft im Stehen?|Pferd|Hund|Katze|Hase
+Was ist H2O?|Wasser|Wasserstoff|Salz|Sauerstoff
+Wer war der erste Mensch auf dem Mond?|Neil Armstrong|Buzz Aldrin|Juri Gagarin|Michael Collins
+Welche Stadt nennt man „Ewige Stadt“?|Rom|Athen|Paris|Jerusalem
+Wie viele Kanten hat ein Würfel?|12|6|8|10
+Welcher Stoff macht Blätter grün?|Chlorophyll|Karotin|Melanin|Keratin
+In welchem Land steht die Chinesische Mauer?|China|Japan|Mongolei|Korea

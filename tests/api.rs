@@ -1,0 +1,996 @@
+//! HTTP- und Lebenszyklus-Tests ohne Netzwerk: Der Connector ist simuliert.
+
+use std::{
+    sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc, Mutex,
+    },
+    time::Duration,
+};
+
+use axum::{
+    body::{to_bytes, Body},
+    http::{header, Method, Request, StatusCode},
+    Router,
+};
+use bot_manager::{
+    manager::{Connector, Exit, Manager, Session, Status, MODULES},
+    web,
+};
+use futures::{future::BoxFuture, FutureExt};
+use serde_json::{json, Value};
+use tower::ServiceExt;
+
+/// Verhaelt sich je nach Botname unterschiedlich.
+#[derive(Default)]
+struct Fake {
+    runs: AtomicUsize,
+    active: Arc<AtomicUsize>,
+    /// Hoechste Zahl gleichzeitiger Verbindungen.
+    max_active: Arc<AtomicUsize>,
+    /// Anzahl der Module je Lauf.
+    modules: Mutex<Vec<usize>>,
+    session: Mutex<Option<Session>>,
+}
+
+impl Connector for Fake {
+    fn run(&self, s: Session) -> BoxFuture<'static, Exit> {
+        let run = self.runs.fetch_add(1, Ordering::SeqCst);
+        let config = s.bot.config();
+        *self.session.lock().unwrap() = Some(s.clone());
+        self.modules.lock().unwrap().push(config.modules.len());
+        let active = self.active.clone();
+        let max_active = self.max_active.clone();
+        async move {
+            match config.name.as_str() {
+                "fatal" => return Exit::Fatal("Discord lehnt das Token ab.".into()),
+                "panic" => panic!("Testpanik"),
+                "wackelig" if run < 2 => return Exit::Retry("Netz weg".into()),
+                "offline" => return Exit::Retry("Netz weg".into()),
+                _ => {}
+            }
+            let now = active.fetch_add(1, Ordering::SeqCst) + 1;
+            max_active.fetch_max(now, Ordering::SeqCst);
+            s.update(|l| {
+                l.status = Status::Online;
+                l.error = None;
+                l.username = Some("bot#1".into());
+                l.guilds = Some(3);
+            });
+            s.cancelled().await;
+            // Verspaetete Meldungen duerfen "stopped" nicht ueberschreiben.
+            let late = s.clone();
+            tokio::spawn(async move {
+                tokio::time::sleep(Duration::from_millis(30)).await;
+                late.update(|l| l.status = Status::Online);
+            });
+            // Trennen dauert: Ein zu frueher Neustart wuerde sich ueberschneiden.
+            tokio::time::sleep(Duration::from_millis(5)).await;
+            active.fetch_sub(1, Ordering::SeqCst);
+            Exit::Retry("Gestoppt".into())
+        }
+        .boxed()
+    }
+}
+
+fn app() -> (Router, Arc<Fake>, Arc<Manager>) {
+    let fake = Arc::new(Fake::default());
+    let manager = Manager::with_retry(fake.clone(), Duration::from_millis(20));
+    (web::router(manager.clone()), fake, manager)
+}
+
+fn token(n: usize) -> String {
+    format!("TESTTESTTESTTESTTESTTEST.GEHEIM.{n:030}")
+}
+
+fn request(method: Method, uri: &str, body: Option<Value>) -> Request<Body> {
+    let b = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header(header::HOST, "127.0.0.1:9090");
+    match body {
+        Some(v) => b
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(v.to_string())),
+        None => b.body(Body::empty()),
+    }
+    .unwrap()
+}
+
+async fn send(app: &Router, req: Request<Body>) -> (StatusCode, String) {
+    let res = app.clone().oneshot(req).await.unwrap();
+    let status = res.status();
+    let body = to_bytes(res.into_body(), 1 << 20).await.unwrap();
+    (status, String::from_utf8(body.to_vec()).unwrap())
+}
+
+async fn call(app: &Router, method: Method, uri: &str, body: Option<Value>) -> (StatusCode, Value) {
+    let (status, text) = send(app, request(method, uri, body)).await;
+    assert!(!text.contains("GEHEIM"), "Token in Antwort: {text}");
+    (status, serde_json::from_str(&text).unwrap_or(Value::Null))
+}
+
+async fn create(app: &Router, name: &str, n: usize) -> String {
+    let body = json!({"name": name, "token": token(n), "modules": ["ping"], "rules": ""});
+    let (status, v) = call(app, Method::POST, "/api/bots", Some(body)).await;
+    assert_eq!(status, StatusCode::CREATED, "{v}");
+    v["id"].as_str().unwrap().to_owned()
+}
+
+#[tokio::test]
+async fn music_sources_reject_foreign_origins_and_private_links() {
+    let (app, _, _) = app();
+    let path = "/api/music/sources";
+    let mut req = request(
+        Method::PUT,
+        path,
+        Some(json!(["https://example.org/audio/"])),
+    );
+    req.headers_mut()
+        .insert(header::ORIGIN, "https://example.org".parse().unwrap());
+    assert_eq!(send(&app, req).await.0, StatusCode::FORBIDDEN);
+    for bad in [
+        json!(["https://example.org/?token=GEHEIM"]),
+        json!(["http://localhost/"]),
+        json!({"url":"GEHEIM"}),
+    ] {
+        let (status, response) = call(&app, Method::PUT, path, Some(bad)).await;
+        assert!(matches!(
+            status,
+            StatusCode::BAD_REQUEST | StatusCode::UNPROCESSABLE_ENTITY
+        ));
+        assert!(response["error"].is_string());
+    }
+}
+
+/// Wartet, bis der einzige Bot den Status erreicht.
+async fn wait_for(app: &Router, status: &str) -> Value {
+    for _ in 0..200 {
+        let (_, v) = call(app, Method::GET, "/api/bots", None).await;
+        if v[0]["status"] == status {
+            return v[0].clone();
+        }
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    panic!("Status {status} nicht erreicht");
+}
+
+#[tokio::test]
+async fn full_lifecycle() {
+    let (app, fake, _) = app();
+    assert_eq!(
+        call(&app, Method::GET, "/api/bots", None).await.1,
+        json!([])
+    );
+
+    let body = json!({"name": " Mein Bot ", "token": token(1), "modules": ["rules", "ping", "ping"], "rules": "Seid nett"});
+    let (status, v) = call(&app, Method::POST, "/api/bots", Some(body)).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let id = v["id"].as_str().unwrap().to_owned();
+    // Exakt der Vertrag: optionale Felder fehlen, statt null zu sein.
+    assert_eq!(
+        v,
+        json!({"id": id, "name": "Mein Bot", "modules": ["ping", "rules"], "rules": "Seid nett", "status": "stopped", "has_token": true, "has_ai_key": false, "servers": []})
+    );
+
+    let path = |action: &str| format!("/api/bots/{id}{action}");
+    let (status, _) = call(&app, Method::POST, &path("/start"), None).await;
+    assert_eq!(status, StatusCode::OK);
+    // Doppelter Start erzeugt keine zweite Verbindung.
+    call(&app, Method::POST, &path("/start"), None).await;
+    let v = wait_for(&app, "online").await;
+    assert_eq!(v["username"], "bot#1");
+    assert_eq!(v["guilds"], 3);
+    assert_eq!(fake.runs.load(Ordering::SeqCst), 1);
+
+    let (status, v) = call(&app, Method::POST, &path("/stop"), None).await;
+    assert_eq!((status, &v["status"]), (StatusCode::OK, &json!("stopped")));
+    assert_eq!(fake.active.load(Ordering::SeqCst), 0);
+    tokio::time::sleep(Duration::from_millis(60)).await;
+    wait_for(&app, "stopped").await;
+
+    // Loeschen trennt auch einen laufenden Bot.
+    call(&app, Method::POST, &path("/start"), None).await;
+    wait_for(&app, "online").await;
+    let (status, _) = call(&app, Method::DELETE, &path(""), None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert_eq!(fake.active.load(Ordering::SeqCst), 0);
+    assert_eq!(
+        call(&app, Method::GET, "/api/bots", None).await.1,
+        json!([])
+    );
+    let (status, v) = call(&app, Method::POST, &path("/start"), None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert!(v["error"].is_string());
+}
+
+#[tokio::test]
+async fn failures_are_reported() {
+    for (name, expected) in [
+        ("fatal", "Discord lehnt das Token ab."),
+        ("panic", "Interner Fehler im Bot."),
+    ] {
+        let (app, fake, _) = app();
+        let id = create(&app, name, 1).await;
+        call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+        assert_eq!(wait_for(&app, "error").await["error"], expected);
+        tokio::time::sleep(Duration::from_millis(60)).await;
+        assert_eq!(fake.runs.load(Ordering::SeqCst), 1, "kein Wiederholen");
+        // Nach einem Fehler ist ein neuer Start moeglich.
+        call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+        wait_for(&app, "error").await;
+        assert_eq!(fake.runs.load(Ordering::SeqCst), 2);
+    }
+}
+
+#[tokio::test]
+async fn reconnects_after_transient_errors() {
+    let (app, fake, _) = app();
+    let id = create(&app, "wackelig", 1).await;
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    assert_eq!(wait_for(&app, "reconnecting").await["error"], "Netz weg");
+    assert!(wait_for(&app, "online").await.get("error").is_none());
+    assert_eq!(fake.runs.load(Ordering::SeqCst), 3);
+}
+
+#[tokio::test]
+async fn stop_interrupts_retry_wait() {
+    let fake = Arc::new(Fake::default());
+    let app = web::router(Manager::with_retry(fake, Duration::from_secs(600)));
+    let id = create(&app, "offline", 1).await;
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "reconnecting").await;
+    let stop = call(&app, Method::POST, "/api/bots/x/stop", None).await;
+    assert_eq!(stop.0, StatusCode::NOT_FOUND);
+    let path = format!("/api/bots/{id}/stop");
+    let stop = call(&app, Method::POST, &path, None);
+    let (_, v) = tokio::time::timeout(Duration::from_secs(2), stop)
+        .await
+        .unwrap();
+    assert_eq!(v["status"], "stopped");
+    assert!(v.get("error").is_none());
+}
+
+#[tokio::test]
+async fn several_bots_run_independently() {
+    let (app, fake, manager) = app();
+    let a = create(&app, "a", 1).await;
+    let b = create(&app, "b", 2).await;
+    for id in [&a, &b] {
+        call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    }
+    wait_for(&app, "online").await;
+    call(&app, Method::POST, &format!("/api/bots/{a}/stop"), None).await;
+    let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
+    assert_eq!(v[0]["status"], "stopped");
+    assert_eq!(v[1]["status"], "online");
+    manager.stop_all().await;
+    assert_eq!(fake.active.load(Ordering::SeqCst), 0);
+}
+
+async fn put(app: &Router, id: &str, body: Value) -> (StatusCode, Value) {
+    call(app, Method::PUT, &format!("/api/bots/{id}"), Some(body)).await
+}
+
+#[tokio::test]
+async fn update_reconnects_running_bot_only_for_module_changes() {
+    let (app, fake, _) = app();
+    let id = create(&app, "alt", 1).await;
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "online").await;
+
+    let mut all: Vec<&str> = MODULES.to_vec();
+    all.reverse();
+    let body = json!({"name": " neu ", "modules": all, "rules": " Seid nett "});
+    let (status, v) = put(&app, &id, body).await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    assert_eq!(v["id"], id);
+    assert_eq!(v["name"], "neu");
+    assert_eq!(v["modules"], json!(MODULES));
+    assert_eq!(v["rules"], "Seid nett");
+    assert_ne!(v["status"], "stopped");
+    let v = wait_for(&app, "online").await;
+    assert_eq!(v["rules"], "Seid nett");
+    // Der neue Lauf sieht die neuen Module, der alte war vorher getrennt.
+    assert_eq!(*fake.modules.lock().unwrap(), [1, MODULES.len()]);
+    assert_eq!(fake.max_active.load(Ordering::SeqCst), 1);
+
+    // Name und Regeln wirken ohne Neuverbindung, auch bei anderer Modulreihenfolge.
+    let body = json!({"name": "neuer", "modules": MODULES, "rules": ""});
+    let (_, v) = put(&app, &id, body).await;
+    assert_eq!((&v["name"], &v["rules"]), (&json!("neuer"), &json!("")));
+    assert_eq!(v["status"], "online");
+    assert_eq!(fake.runs.load(Ordering::SeqCst), 2);
+
+    // Das Token gehoert weiter zu diesem Bot.
+    let same = json!({"name": "x", "token": token(1)});
+    let (status, _) = call(&app, Method::POST, "/api/bots", Some(same)).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+}
+
+#[tokio::test]
+async fn update_does_not_start_idle_bots() {
+    let (app, fake, _) = app();
+    let id = create(&app, "fatal", 1).await;
+    let body = |modules: &[&str]| json!({"name": "fatal", "modules": modules, "rules": ""});
+    let (_, v) = put(&app, &id, body(&["poll"])).await;
+    assert_eq!(v["status"], "stopped");
+    assert_eq!(fake.runs.load(Ordering::SeqCst), 0);
+
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "error").await;
+    let (_, v) = put(&app, &id, body(&["moderation"])).await;
+    assert_eq!(v["status"], "error");
+    assert_eq!(v["modules"], json!(["moderation"]));
+    assert_eq!(fake.runs.load(Ordering::SeqCst), 1);
+}
+
+/// Auch ein Bot, der gerade auf den naechsten Versuch wartet, uebernimmt sofort.
+#[tokio::test]
+async fn update_interrupts_retry_wait() {
+    let fake = Arc::new(Fake::default());
+    let app = web::router(Manager::with_retry(fake, Duration::from_secs(600)));
+    let id = create(&app, "offline", 1).await;
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "reconnecting").await;
+    let body = json!({"name": "ok", "modules": ["poll"], "rules": ""});
+    put(&app, &id, body).await;
+    assert!(wait_for(&app, "online").await.get("error").is_none());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn concurrent_updates_never_overlap_or_mix() {
+    let (app, fake, _) = app();
+    let id = create(&app, "0", 1).await;
+    let start = format!("/api/bots/{id}/start");
+    let stop = format!("/api/bots/{id}/stop");
+    call(&app, Method::POST, &start, None).await;
+
+    let updates = (0..30).map(|i| {
+        let (app, id, start, stop) = (app.clone(), id.clone(), start.clone(), stop.clone());
+        tokio::spawn(async move {
+            let module = MODULES[i % MODULES.len()];
+            // Alle Felder tragen dieselbe Kennung.
+            let body = json!({"name": module, "modules": [module], "rules": module});
+            let (status, v) = put(&app, &id, body).await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(
+                (&v["name"], &v["modules"][0]),
+                (&json!(module), &json!(module))
+            );
+            if i % 5 == 0 {
+                call(&app, Method::POST, &stop, None).await;
+                call(&app, Method::POST, &start, None).await;
+            }
+        })
+    });
+    for r in futures::future::join_all(updates).await {
+        r.unwrap();
+    }
+    let v = wait_for(&app, "online").await;
+    assert_eq!(v["name"], v["rules"]);
+    assert_eq!(v["modules"], json!([v["name"]]));
+    assert_eq!(fake.max_active.load(Ordering::SeqCst), 1);
+    assert_eq!(fake.active.load(Ordering::SeqCst), 1);
+
+    // Loeschen gewinnt gegen gleichzeitige Aenderungen; nichts laeuft weiter.
+    let path = format!("/api/bots/{id}");
+    let body = json!({"name": "x", "modules": ["ping", "poll"], "rules": ""});
+    tokio::join!(
+        put(&app, &id, body.clone()),
+        call(&app, Method::DELETE, &path, None)
+    );
+    assert_eq!(
+        put(&app, &id, body).await.0,
+        StatusCode::NOT_FOUND,
+        "geloescht"
+    );
+    assert_eq!(fake.active.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
+async fn invalid_updates_change_nothing() {
+    let (app, ..) = app();
+    let id = create(&app, "alt", 1).await;
+    let before = call(&app, Method::GET, "/api/bots", None).await.1;
+    let valid = json!({"name": "x", "modules": ["poll"], "rules": ""});
+    let with = |key: &str, value: Value| {
+        let mut v = valid.clone();
+        v[key] = value;
+        v
+    };
+    let without = |key: &str| {
+        let mut v = valid.clone();
+        v.as_object_mut().unwrap().remove(key);
+        v
+    };
+    for (expected, body) in [
+        (400, with("name", json!(" "))),
+        (400, with("name", json!("x".repeat(65)))),
+        (400, with("modules", json!(["GEHEIM"]))),
+        (400, with("rules", json!("x".repeat(4001)))),
+        // Unvollstaendig oder mit Token: kein stilles Teilergebnis.
+        (422, without("name")),
+        (422, without("modules")),
+        (422, without("rules")),
+        (422, with("token", json!(token(2)))),
+        (413, with("rules", json!("x".repeat(70_000)))),
+    ] {
+        let (status, v) = put(&app, &id, body).await;
+        assert_eq!(status.as_u16(), expected, "{v}");
+        assert!(v["error"].is_string());
+    }
+    assert_eq!(put(&app, "x", valid.clone()).await.0, StatusCode::NOT_FOUND);
+    let mut foreign = request(Method::PUT, &format!("/api/bots/{id}"), Some(valid));
+    foreign
+        .headers_mut()
+        .insert(header::ORIGIN, "http://evil.example".parse().unwrap());
+    assert_eq!(send(&app, foreign).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(call(&app, Method::GET, "/api/bots", None).await.1, before);
+}
+
+#[tokio::test]
+async fn invalid_input_is_rejected_without_echo() {
+    let (app, ..) = app();
+    let valid = json!({"name": "x", "token": token(1), "modules": ["ping"], "rules": ""});
+    let with = |key: &str, value: Value| {
+        let mut v = valid.clone();
+        v[key] = value;
+        v
+    };
+    for body in [
+        with("name", json!("  ")),
+        with("name", json!("x".repeat(65))),
+        with("token", json!("GEHEIM")),
+        with("token", json!(format!("{}\r\nX: GEHEIM", token(1)))),
+        with("modules", json!(["ping", "GEHEIM"])),
+        with("rules", json!("x".repeat(4001))),
+    ] {
+        let (status, v) = call(&app, Method::POST, "/api/bots", Some(body)).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(v["error"].is_string());
+    }
+    // Serde wuerde den falschen Wert zitieren.
+    let body = with("modules", json!(token(1)));
+    let (status, v) = call(&app, Method::POST, "/api/bots", Some(body)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(v["error"], "Ungültige JSON-Daten.");
+
+    let big = with("rules", json!("x".repeat(70_000)));
+    let (status, _) = call(&app, Method::POST, "/api/bots", Some(big)).await;
+    assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+
+    create(&app, "eins", 1).await;
+    let (status, _) = call(&app, Method::POST, "/api/bots", Some(valid)).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+}
+
+#[tokio::test]
+async fn foreign_hosts_and_origins_are_blocked() {
+    let (app, ..) = app();
+    let status = |method: Method, headers: &[(&'static str, &'static str)]| {
+        let mut b = Request::builder().method(method).uri("/api/bots");
+        for (k, v) in headers {
+            b = b.header(*k, *v);
+        }
+        let app = app.clone();
+        let req = b.body(Body::empty()).unwrap();
+        async move { send(&app, req).await.0 }
+    };
+    let ok = ("host", "localhost:9090");
+    assert_eq!(status(Method::GET, &[ok]).await, StatusCode::OK);
+    assert_eq!(status(Method::GET, &[]).await, StatusCode::FORBIDDEN);
+    for host in [
+        "evil.example:9090",
+        "127.0.0.1",
+        "127.0.0.1:9090.evil.example",
+    ] {
+        assert_eq!(
+            status(Method::GET, &[("host", host)]).await,
+            StatusCode::FORBIDDEN
+        );
+    }
+    for bad in [
+        ("origin", "http://evil.example"),
+        ("origin", "null"),
+        ("origin", "http://127.0.0.1:8080"),
+        ("sec-fetch-site", "cross-site"),
+        ("sec-fetch-site", "same-site"),
+    ] {
+        assert_eq!(
+            status(Method::POST, &[ok, bad]).await,
+            StatusCode::FORBIDDEN,
+            "{bad:?}"
+        );
+    }
+    // Erlaubter Ursprung kommt durch den Schutz und scheitert erst am fehlenden JSON.
+    let own = ("origin", "http://localhost:9090");
+    assert_eq!(
+        status(Method::POST, &[ok, own, ("sec-fetch-site", "same-origin")]).await,
+        StatusCode::UNSUPPORTED_MEDIA_TYPE
+    );
+}
+
+#[tokio::test]
+async fn assets_and_fallbacks() {
+    let (app, ..) = app();
+    for (path, content_type) in [
+        ("/", "text/html"),
+        ("/app.css", "text/css"),
+        ("/app.js", "text/javascript"),
+        ("/inter.woff2", "font/woff2"),
+        ("/space-grotesk.woff2", "font/woff2"),
+    ] {
+        let res = app
+            .clone()
+            .oneshot(request(Method::GET, path, None))
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK, "{path}");
+        let got = res.headers()[header::CONTENT_TYPE].to_str().unwrap();
+        assert!(got.starts_with(content_type), "{path}: {got}");
+        assert!(res.headers().contains_key(header::CONTENT_SECURITY_POLICY));
+    }
+    let (status, v) = call(&app, Method::GET, "/nichts", None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert!(v["error"].is_string());
+    let (status, v) = call(&app, Method::PUT, "/api/bots", None).await;
+    assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+    assert!(v["error"].is_string());
+}
+
+async fn set_token(app: &Router, id: &str, token: &str) -> (StatusCode, Value) {
+    let body = json!({ "token": token });
+    call(
+        app,
+        Method::PUT,
+        &format!("/api/bots/{id}/token"),
+        Some(body),
+    )
+    .await
+}
+
+/// Gleiche Form wie `token`, aber eine andere Discord-Identitaet.
+fn other_identity(n: usize) -> String {
+    format!("ANDEREANDEREANDEREANDERE.GEHEIM.{n:030}")
+}
+
+#[tokio::test]
+async fn draft_becomes_a_running_bot_step_by_step() {
+    let (app, fake, _) = app();
+    let draft = json!({"name": "Entwurf"});
+    let (status, v) = call(&app, Method::POST, "/api/bots", Some(draft.clone())).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let id = v["id"].as_str().unwrap().to_owned();
+    assert_eq!(
+        v,
+        json!({"id": id, "name": "Entwurf", "modules": [], "rules": "", "status": "stopped", "has_token": false, "has_ai_key": false, "servers": []})
+    );
+    // Entwuerfe ohne Token gelten nicht als doppelt.
+    let (status, _) = call(&app, Method::POST, "/api/bots", Some(draft)).await;
+    assert_eq!(status, StatusCode::CREATED);
+
+    let start = format!("/api/bots/{id}/start");
+    let (status, v) = call(&app, Method::POST, &start, None).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert!(v["error"].as_str().unwrap().contains("kein Token"), "{v}");
+    let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
+    assert_eq!(v[0]["status"], "stopped");
+    assert!(v[0].get("error").is_none());
+
+    let body = json!({"name": "Entwurf", "modules": ["poll"], "rules": ""});
+    let (_, v) = put(&app, &id, body).await;
+    assert_eq!(
+        (&v["has_token"], &v["status"]),
+        (&json!(false), &json!("stopped"))
+    );
+    assert_eq!(fake.runs.load(Ordering::SeqCst), 0);
+
+    let (status, v) = set_token(&app, &id, &token(1)).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        (&v["has_token"], &v["status"], &v["modules"]),
+        (&json!(true), &json!("stopped"), &json!(["poll"]))
+    );
+    call(&app, Method::POST, &start, None).await;
+    wait_for(&app, "online").await;
+}
+
+#[tokio::test]
+async fn token_changes_are_validated() {
+    let (app, ..) = app();
+    let id = create(&app, "a", 1).await;
+    create(&app, "b", 2).await;
+    let before = call(&app, Method::GET, "/api/bots", None).await.1;
+    assert_eq!(set_token(&app, &id, "GEHEIM").await.0, 400);
+    assert_eq!(set_token(&app, &id, "").await.0, 400);
+    assert_eq!(set_token(&app, &id, &token(2)).await.0, 409);
+    assert_eq!(set_token(&app, "x", &token(3)).await.0, 404);
+    let path = format!("/api/bots/{id}/token");
+    for body in [
+        json!({}),
+        json!({ "token": null }),
+        json!({"token": token(3), "x": 1}),
+    ] {
+        assert_eq!(call(&app, Method::PUT, &path, Some(body)).await.0, 422);
+    }
+    // Beim Anlegen ist nur ein fehlendes Token erlaubt, kein leeres.
+    for (value, expected) in [(json!(""), 400), (json!(null), 422)] {
+        let body = json!({"name": "x", "token": value});
+        let (status, _) = call(&app, Method::POST, "/api/bots", Some(body)).await;
+        assert_eq!(status, expected);
+    }
+    assert_eq!(call(&app, Method::GET, "/api/bots", None).await.1, before);
+
+    // Das eigene Token ist kein Duplikat, das ersetzte wird wieder frei.
+    assert_eq!(set_token(&app, &id, &token(1)).await.0, 200);
+    assert_eq!(set_token(&app, &id, &token(3)).await.0, 200);
+    create(&app, "c", 1).await;
+
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "online").await;
+    assert_eq!(set_token(&app, &id, &token(4)).await.0, 409);
+    wait_for(&app, "online").await;
+}
+
+#[tokio::test]
+async fn token_can_be_replaced_after_an_error() {
+    let (app, ..) = app();
+    let id = create(&app, "fatal", 1).await;
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "error").await;
+    let (status, v) = set_token(&app, &id, &token(2)).await;
+    assert_eq!((status, &v["status"]), (StatusCode::OK, &json!("stopped")));
+    assert!(v.get("error").is_none());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn concurrent_token_changes_never_duplicate() {
+    let (app, ..) = app();
+    let mut ids = Vec::new();
+    for _ in 0..20 {
+        let draft = Some(json!({"name": "x"}));
+        let (_, v) = call(&app, Method::POST, "/api/bots", draft).await;
+        ids.push(v["id"].as_str().unwrap().to_owned());
+    }
+    let tasks = ids.into_iter().map(|id| {
+        let app = app.clone();
+        tokio::spawn(async move { set_token(&app, &id, &token(1)).await.0 })
+    });
+    let results = futures::future::join_all(tasks).await;
+    let ok = results.into_iter().filter(|r| *r.as_ref().unwrap() == 200);
+    assert_eq!(ok.count(), 1);
+}
+
+#[tokio::test]
+async fn servers_follow_discord_and_stay_with_their_identity() {
+    let (app, fake, _) = app();
+    let id = create(&app, "a", 1).await;
+    let start = format!("/api/bots/{id}/start");
+    let stop = format!("/api/bots/{id}/stop");
+    call(&app, Method::POST, &start, None).await;
+    wait_for(&app, "online").await;
+    let session = || fake.session.lock().unwrap().clone().unwrap();
+    let server = |id: &str, name: &str, on: bool| json!({"id": id, "name": name, "available": on});
+
+    const BIG: u64 = 1_234_567_890_123_456_789;
+    let s = session();
+    s.identify(1);
+    s.update(|l| {
+        l.application_id = Some("42".into());
+        l.guilds_ready([(1, None), (2, None), (BIG, Some("Groß".into()))]);
+        l.guild_available(1, "Eins".into());
+        l.guild_renamed(1, "Eins neu".into());
+    });
+    // Server 2 zaehlt mit, hat aber noch keinen bekannten Namen.
+    let v = wait_for(&app, "online").await;
+    assert_eq!(
+        (&v["guilds"], &v["application_id"]),
+        (&json!(3), &json!("42"))
+    );
+    let big = "1234567890123456789";
+    assert_eq!(
+        v["servers"],
+        json!([server("1", "Eins neu", true), server(big, "Groß", true)])
+    );
+
+    s.update(|l| {
+        l.guild_unavailable(1);
+        l.guild_removed(BIG);
+    });
+    let v = wait_for(&app, "online").await;
+    assert_eq!(v["servers"], json!([server("1", "Eins neu", false)]));
+    assert_eq!(v["guilds"], 2);
+
+    // Getrennt: letzter bekannter Stand, aber nicht verfuegbar.
+    s.update(|l| l.guild_available(1, "Eins".into()));
+    let (_, v) = call(&app, Method::POST, &stop, None).await;
+    let known = json!([server("1", "Eins", false)]);
+    assert_eq!(v["servers"], known);
+    assert_eq!(v["application_id"], "42");
+    assert!(v.get("guilds").is_none());
+
+    // Zurueckgesetztes Token desselben Discord-Bots.
+    assert_eq!(set_token(&app, &id, &token(2)).await.1["servers"], known);
+    // Anderer Discord-Bot: nichts geht ueber, auch nicht vom alten Lauf.
+    let (_, v) = set_token(&app, &id, &other_identity(1)).await;
+    s.update(|l| l.guild_available(1, "Eins".into()));
+    assert_eq!(v["servers"], json!([]));
+    for key in ["application_id", "username", "guilds"] {
+        assert!(v.get(key).is_none(), "{key}");
+    }
+    let (_, list) = call(&app, Method::GET, "/api/bots", None).await;
+    assert_eq!(list[0], v);
+
+    // Massgeblich ist am Ende die von Discord bestaetigte Nutzer-ID.
+    call(&app, Method::POST, &start, None).await;
+    wait_for(&app, "online").await;
+    let s = session();
+    s.identify(7);
+    s.update(|l| l.guild_available(5, "Fünf".into()));
+    s.identify(7);
+    let v = wait_for(&app, "online").await;
+    assert_eq!(v["servers"], json!([server("5", "Fünf", true)]));
+    s.identify(8);
+    assert_eq!(wait_for(&app, "online").await["servers"], json!([]));
+}
+
+fn temp_file(name: &str) -> std::path::PathBuf {
+    let id = format!(
+        "botdeck-{name}-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    );
+    let dir = std::env::temp_dir().join(id.replace(['(', ')'], ""));
+    std::fs::create_dir_all(&dir).unwrap();
+    dir.join("botdeck.json")
+}
+
+fn cleanup(file: &std::path::Path) {
+    std::fs::remove_dir_all(file.parent().unwrap()).unwrap();
+}
+
+#[tokio::test]
+async fn everything_survives_a_restart_and_running_bots_come_back() {
+    let file = temp_file("restart");
+    let (app1, fake, manager) = app();
+    manager.restore(file.clone()).await.unwrap();
+    let id = create(&app1, "bleibt", 1).await;
+    create(&app1, "gestoppt", 2 << 10).await;
+    let (status, _) = call(
+        &app1,
+        Method::POST,
+        "/api/bots",
+        Some(json!({"name": "Entwurf"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let body = json!({"name": "bleibt", "modules": ["music", "rules"], "rules": "Nett sein"});
+    assert_eq!(put(&app1, &id, body).await.0, StatusCode::OK);
+    call(&app1, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app1, "online").await;
+    fake.session.lock().unwrap().clone().unwrap().identify(5);
+    // Wie beim Beenden des Programms: trennen, aber den Wunsch „läuft“ behalten.
+    manager.stop_all().await;
+    manager.save().await;
+
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(
+        !text.contains("GEHEIM") && !text.contains("TESTTEST"),
+        "Token im Klartext"
+    );
+
+    let (app2, fake, manager) = app();
+    manager.restore(file.clone()).await.unwrap();
+    let first = wait_for(&app2, "online").await;
+    assert_eq!(
+        (&first["id"], &first["rules"]),
+        (&json!(id), &json!("Nett sein"))
+    );
+    assert_eq!(first["modules"], json!(["music", "rules"]));
+    let (_, all) = call(&app2, Method::GET, "/api/bots", None).await;
+    let list: Vec<_> = all.as_array().unwrap().iter().collect();
+    assert_eq!(list.len(), 3);
+    assert_eq!(
+        (&list[1]["status"], &list[1]["has_token"]),
+        (&json!("stopped"), &json!(true))
+    );
+    assert_eq!(list[2]["has_token"], false);
+    assert_eq!(fake.runs.load(Ordering::SeqCst), 1);
+
+    // Von Hand gestoppt bleibt gestoppt.
+    call(&app2, Method::POST, &format!("/api/bots/{id}/stop"), None).await;
+    manager.save().await;
+    let (app3, fake, manager) = app();
+    manager.restore(file.clone()).await.unwrap();
+    let (_, all) = call(&app3, Method::GET, "/api/bots", None).await;
+    assert_eq!(all[0]["status"], "stopped");
+    assert_eq!(fake.runs.load(Ordering::SeqCst), 0);
+    cleanup(&file);
+}
+
+#[tokio::test]
+async fn a_broken_state_file_is_kept_aside() {
+    let file = temp_file("broken");
+    std::fs::write(&file, "{kaputt").unwrap();
+    let (app, _, manager) = app();
+    manager.restore(file.clone()).await.unwrap();
+    create(&app, "neu", 1).await;
+    manager.save().await;
+    let names: Vec<_> = std::fs::read_dir(file.parent().unwrap())
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
+    let aside = names.iter().find(|n| n.contains(".defekt-")).unwrap();
+    let old = std::fs::read_to_string(file.with_file_name(aside)).unwrap();
+    assert_eq!(old, "{kaputt");
+    assert!(std::fs::read_to_string(&file).unwrap().contains("neu"));
+    cleanup(&file);
+}
+
+#[tokio::test]
+async fn sounds_need_a_known_server_and_a_valid_file() {
+    let (app, fake, _) = app();
+    let id = create(&app, "a", 1).await;
+    let path = |server: &str| format!("/api/bots/{id}/servers/{server}/sounds");
+    let raw = |uri: String, body: Vec<u8>| {
+        let mut req = request(Method::PUT, &uri, None);
+        *req.body_mut() = Body::from(body);
+        req
+    };
+    for server in ["5", "0", "abc", "../x"] {
+        let (status, _) = call(&app, Method::GET, &path(server), None).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{server}");
+    }
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "online").await;
+    let s = fake.session.lock().unwrap().clone().unwrap();
+    s.identify(1);
+    s.update(|l| l.guild_available(5, "Fünf".into()));
+    let (status, v) = call(&app, Method::GET, &path("5"), None).await;
+    assert_eq!((status, v), (StatusCode::OK, json!([])));
+    let (status, _) = call(&app, Method::GET, &path("6"), None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    // Ungültige Namen und leere Dateien legen nichts an.
+    for name in ["play", "Gro%C3%9F", "..%2Fx", "a%20b"] {
+        let (status, _) = send(&app, raw(format!("{}/{name}", path("5")), vec![1])).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{name}");
+    }
+    let (status, _) = send(&app, raw(format!("{}/ok", path("5")), vec![])).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let big = vec![0; 25 * 1024 * 1024 + 1];
+    let (status, _) = send(&app, raw(format!("{}/ok", path("5")), big)).await;
+    assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+    let mut foreign = raw(format!("{}/ok", path("5")), vec![1]);
+    foreign
+        .headers_mut()
+        .insert(header::ORIGIN, "https://evil.example".parse().unwrap());
+    assert_eq!(send(&app, foreign).await.0, StatusCode::FORBIDDEN);
+    let (status, _) = call(&app, Method::DELETE, &format!("{}/ok", path("5")), None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+/// Alles hier scheitert, bevor Discord gefragt wird.
+#[tokio::test]
+async fn settings_need_a_known_server_and_valid_data() {
+    let (app, fake, _) = app();
+    let id = create(&app, "a", 1).await;
+    let path = |server: &str, rest: &str| format!("/api/bots/{id}/servers/{server}/{rest}");
+    for server in ["5", "0", "abc"] {
+        let (status, _) = call(&app, Method::GET, &path(server, "settings"), None).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{server}");
+    }
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "online").await;
+    let s = fake.session.lock().unwrap().clone().unwrap();
+    s.identify(1);
+    s.update(|l| l.guild_available(5, "Fünf".into()));
+
+    for (method, rest, body, expected) in [
+        (Method::PUT, "settings/music", json!({}), 404),
+        (Method::PUT, "settings/feeds", json!({}), 404),
+        (
+            Method::PUT,
+            "settings/welcome",
+            json!({"channel": "x"}),
+            400,
+        ),
+        (Method::PUT, "settings/logs", json!({"off": "alles"}), 400),
+        (
+            Method::PUT,
+            "settings/levels",
+            json!({"rewards": [{"level": -1, "role": "1"}]}),
+            400,
+        ),
+        (Method::POST, "feeds", json!({}), 422),
+        (
+            Method::POST,
+            "feeds",
+            json!({"kind": "x", "source": "a", "channel": "1"}),
+            400,
+        ),
+        (
+            Method::POST,
+            "feeds",
+            json!({"kind": "rss", "source": " ", "channel": "1"}),
+            400,
+        ),
+        (Method::DELETE, "feeds/1", json!({}), 404),
+        (Method::DELETE, "feeds/x", json!({}), 404),
+    ] {
+        let (status, v) = call(&app, method, &path("5", rest), Some(body)).await;
+        assert_eq!(status.as_u16(), expected, "{rest}");
+        assert!(v["error"].is_string(), "{rest}");
+    }
+    let mut foreign = request(Method::PUT, &path("5", "settings/logs"), Some(json!({})));
+    foreign
+        .headers_mut()
+        .insert(header::ORIGIN, "https://evil.example".parse().unwrap());
+    assert_eq!(send(&app, foreign).await.0, StatusCode::FORBIDDEN);
+}
+
+/// Fragt das echte Discord mit einem erfundenen Token ab:
+/// `cargo test -- --ignored`
+#[tokio::test]
+#[ignore = "braucht Internet"]
+async fn discord_rejects_bogus_token() {
+    let app = web::router(Manager::new(Arc::new(
+        bot_manager::discord::DiscordConnector,
+    )));
+    let id = create(&app, "echt", 1).await;
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    for _ in 0..100 {
+        let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
+        if v[0]["status"] != "starting" {
+            assert_eq!(v[0]["status"], "error", "{v}");
+            assert_eq!(v[0]["error"], "Discord lehnt das Token ab.");
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    panic!("keine Antwort von Discord");
+}
+
+#[tokio::test]
+async fn ai_key_is_stored_sealed_and_never_returned() {
+    let (app, _, manager) = app();
+    let file = temp_file("ki-schluessel");
+    manager.restore(file.clone()).await.unwrap();
+    let id = create(&app, "KI", 1).await;
+    let path = format!("/api/bots/{id}/ai-key");
+    let key = "sk-ant-GEHEIMGEHEIMGEHEIM";
+
+    for (body, expected) in [
+        (json!({"key": "kurz"}), StatusCode::BAD_REQUEST),
+        (
+            json!({"key": "mit leerzeichen dazwischen drin"}),
+            StatusCode::BAD_REQUEST,
+        ),
+        (json!({"token": key}), StatusCode::UNPROCESSABLE_ENTITY),
+    ] {
+        let (status, v) = call(&app, Method::PUT, &path, Some(body)).await;
+        assert_eq!(status, expected, "{v}");
+        assert!(!v.to_string().contains("GEHEIM"));
+    }
+    let missing = "/api/bots/gibt-es-nicht/ai-key";
+    let (status, _) = call(&app, Method::PUT, missing, Some(json!({"key": key}))).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let (status, v) = call(&app, Method::PUT, &path, Some(json!({"key": key}))).await;
+    assert_eq!((status, &v["has_ai_key"]), (StatusCode::OK, &json!(true)));
+    assert!(!v.to_string().contains("GEHEIM"));
+    manager.save().await;
+    let saved = std::fs::read_to_string(&file).unwrap();
+    assert!(!saved.contains("GEHEIM"));
+    {
+        let (app, _, manager) = self::app();
+        manager.restore(file.clone()).await.unwrap();
+        let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
+        assert_eq!(v[0]["has_ai_key"], true);
+    }
+
+    let (_, v) = call(&app, Method::PUT, &path, Some(json!({"key": ""}))).await;
+    assert_eq!(v["has_ai_key"], false);
+    cleanup(&file);
+}

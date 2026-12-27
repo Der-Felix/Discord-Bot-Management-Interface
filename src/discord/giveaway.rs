@@ -1,0 +1,593 @@
+//! Gewinnspiele mit Teilnahme-Button.
+
+use std::{
+    collections::{HashMap, HashSet},
+    sync::{Arc, Mutex},
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+
+use rand::Rng;
+use serde::{Deserialize, Serialize};
+use serenity::all::{
+    ButtonStyle, ChannelId, CommandInteraction, CommandOptionType, ComponentInteraction, Context,
+    CreateActionRow, CreateAllowedMentions, CreateButton, CreateCommand, CreateEmbed,
+    CreateInteractionResponse, CreateInteractionResponseMessage, CreateMessage, EditMessage,
+    GuildId, Http, MessageId, Permissions, RoleId, UserId,
+};
+
+use super::{
+    describe, finish, int_arg, kit, option, reply, shorten, slash, str_arg, sub_args, subcommand,
+};
+use crate::manager::{lock, Bot, Session};
+
+pub const BUTTON: &str = "giveaway:join";
+/// Je Server.
+const MAX_ACTIVE: usize = 25;
+/// Je Bot; darueber werden die aeltesten beendeten vergessen.
+const MAX_STORED: usize = 200;
+const ANNOUNCE_ATTEMPTS: u8 = 5;
+
+#[derive(Default)]
+pub struct Giveaways(Mutex<HashMap<MessageId, Giveaway>>);
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Giveaway {
+    guild: GuildId,
+    channel: ChannelId,
+    prize: String,
+    winners: usize,
+    ends_at: u64,
+    entrants: HashSet<UserId>,
+    /// Wer davon die doppelte Chance hat.
+    #[serde(default)]
+    lucky: HashSet<UserId>,
+    /// `Some` = beendet und ausgelost.
+    drawn: Option<Vec<UserId>>,
+    announced: bool,
+    attempts: u8,
+    #[serde(default)]
+    needs: Needs,
+}
+
+/// Bedingungen für die Teilnahme.
+#[derive(Clone, Default, Debug, Serialize, Deserialize)]
+#[serde(default)]
+struct Needs {
+    role: Option<RoleId>,
+    level: u32,
+    /// Mindestalter des Kontos in Tagen.
+    days: u64,
+    /// Doppelte Gewinnchance für Booster und diese Rolle.
+    bonus: Option<RoleId>,
+}
+
+impl Needs {
+    fn describe(&self) -> String {
+        let mut all = vec![];
+        if let Some(role) = self.role {
+            all.push(format!("Rolle <@&{role}>"));
+        }
+        if self.level > 0 {
+            all.push(format!("mindestens Level {}", self.level));
+        }
+        if self.days > 0 {
+            all.push(format!("Konto älter als {} Tage", self.days));
+        }
+        all.join(", ")
+    }
+
+    /// Was fehlt, `None` = darf teilnehmen.
+    fn missing(&self, roles: &[RoleId], level: u32, created: u64, now: u64) -> Option<String> {
+        let ok = self.role.is_none_or(|r| roles.contains(&r))
+            && level >= self.level
+            && created + self.days * 86_400 <= now;
+        (!ok).then(|| format!("Dafür fehlt dir etwas. Nötig: {}.", self.describe()))
+    }
+}
+
+impl Giveaway {
+    fn draw(&self, exclude: &[UserId]) -> Vec<UserId> {
+        let mut rng = rand::rng();
+        let mut left: Vec<UserId> = self.entrants.iter().copied().collect();
+        left.retain(|u| !exclude.contains(u));
+        let mut drawn = vec![];
+        while drawn.len() < self.winners && !left.is_empty() {
+            let weight = |u: &UserId| 1 + usize::from(self.lucky.contains(u));
+            let mut at = rng.random_range(0..left.iter().map(weight).sum());
+            let hit = left.iter().position(|u| {
+                let own = weight(u);
+                let hit = at < own;
+                at = at.saturating_sub(own);
+                hit
+            });
+            drawn.push(left.swap_remove(hit.unwrap_or(0)));
+        }
+        drawn
+    }
+}
+
+impl Giveaways {
+    pub fn save(&self) -> Vec<(MessageId, Giveaway)> {
+        lock(&self.0)
+            .iter()
+            .map(|(id, g)| (*id, g.clone()))
+            .collect()
+    }
+
+    pub fn load(data: Vec<(MessageId, Giveaway)>) -> Self {
+        Self(Mutex::new(data.into_iter().collect()))
+    }
+
+    /// `None` = nicht (mehr) aktiv, sonst (nimmt jetzt teil, Anzahl).
+    fn toggle(&self, id: MessageId, user: UserId, now: u64) -> Option<(bool, usize)> {
+        let mut all = lock(&self.0);
+        let g = all
+            .get_mut(&id)
+            .filter(|g| g.drawn.is_none() && g.ends_at > now)?;
+        let joined = g.entrants.insert(user);
+        if !joined {
+            g.entrants.remove(&user);
+        }
+        Some((joined, g.entrants.len()))
+    }
+
+    /// Lost faellige Gewinnspiele aus und liefert alle, die noch zu verkuenden sind.
+    fn take_due(&self, now: u64) -> Vec<(MessageId, Giveaway)> {
+        let mut due = Vec::new();
+        for (id, g) in lock(&self.0).iter_mut() {
+            if g.drawn.is_none() && g.ends_at <= now {
+                g.drawn = Some(g.draw(&[]));
+            }
+            if g.drawn.is_some() && !g.announced && g.attempts < ANNOUNCE_ATTEMPTS {
+                g.attempts += 1;
+                due.push((*id, g.clone()));
+            }
+        }
+        due
+    }
+
+    fn insert(&self, id: MessageId, g: Giveaway) {
+        let mut all = lock(&self.0);
+        if all.len() >= MAX_STORED {
+            let old = all
+                .iter()
+                .filter(|(_, g)| g.drawn.is_some())
+                .min_by_key(|(_, g)| g.ends_at)
+                .map(|(id, _)| *id);
+            if let Some(old) = old {
+                all.remove(&old);
+            }
+        }
+        all.insert(id, g);
+    }
+}
+
+fn now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+pub fn definition() -> CreateCommand {
+    let id = || {
+        option(
+            CommandOptionType::String,
+            "nachricht_id",
+            "ID der Gewinnspiel-Nachricht",
+        )
+    };
+    slash("giveaway", "Verwaltet Gewinnspiele")
+        .default_member_permissions(Permissions::MANAGE_GUILD)
+        .add_option(
+            subcommand("start", "Startet ein Gewinnspiel in diesem Kanal")
+                .add_sub_option(
+                    option(
+                        CommandOptionType::String,
+                        "preis",
+                        "Was gibt es zu gewinnen?",
+                    )
+                    .max_length(200),
+                )
+                .add_sub_option(
+                    option(CommandOptionType::Integer, "minuten", "Laufzeit in Minuten")
+                        .min_int_value(1)
+                        .max_int_value(40_320),
+                )
+                .add_sub_option(
+                    option(
+                        CommandOptionType::Integer,
+                        "gewinner",
+                        "Anzahl (Standard: 1)",
+                    )
+                    .required(false)
+                    .min_int_value(1)
+                    .max_int_value(20),
+                )
+                .add_sub_option(
+                    option(CommandOptionType::Role, "rolle", "Nur mit dieser Rolle")
+                        .required(false),
+                )
+                .add_sub_option(kit::number("level", "Nur ab diesem Level", 1, 500).required(false))
+                .add_sub_option(
+                    kit::number("kontoalter", "Konto mindestens so viele Tage alt", 1, 3650)
+                        .required(false),
+                )
+                .add_sub_option(
+                    option(
+                        CommandOptionType::Role,
+                        "bonusrolle",
+                        "Doppelte Gewinnchance",
+                    )
+                    .required(false),
+                ),
+        )
+        .add_option(subcommand("end", "Beendet ein Gewinnspiel sofort").add_sub_option(id()))
+        .add_option(subcommand("reroll", "Lost neue Gewinner aus").add_sub_option(id()))
+        .add_option(subcommand("list", "Zeigt laufende Gewinnspiele"))
+}
+
+pub async fn command(
+    ctx: &Context,
+    bot: &Bot,
+    cmd: &CommandInteraction,
+    guild: GuildId,
+) -> serenity::Result<()> {
+    let store = bot.store();
+    let store = &store.giveaways;
+    let (sub, args) = sub_args(cmd.data.options());
+    let id = str_arg(&args, "nachricht_id")
+        .trim()
+        .parse::<u64>()
+        .ok()
+        .filter(|id| *id != 0)
+        .map(MessageId::new);
+    match sub {
+        "start" => {
+            cmd.defer_ephemeral(ctx).await?;
+            let active = lock(&store.0)
+                .values()
+                .filter(|g| g.guild == guild && g.drawn.is_none())
+                .count();
+            if active >= MAX_ACTIVE {
+                return finish(ctx, cmd, "Es laufen bereits zu viele Gewinnspiele.").await;
+            }
+            let minutes = int_arg(&args, "minuten").unwrap_or(1).clamp(1, 40_320) as u64;
+            let g = Giveaway {
+                guild,
+                channel: cmd.channel_id,
+                prize: str_arg(&args, "preis").to_owned(),
+                winners: int_arg(&args, "gewinner").unwrap_or(1).clamp(1, 20) as usize,
+                ends_at: now() + minutes * 60,
+                entrants: HashSet::new(),
+                drawn: None,
+                announced: false,
+                attempts: 0,
+                lucky: HashSet::new(),
+                needs: Needs {
+                    role: kit::role_arg(&args, "rolle").map(|r| r.id),
+                    level: int_arg(&args, "level").unwrap_or(0) as u32,
+                    days: int_arg(&args, "kontoalter").unwrap_or(0) as u64,
+                    bonus: kit::role_arg(&args, "bonusrolle").map(|r| r.id),
+                },
+            };
+            let button = CreateButton::new(BUTTON)
+                .label("Teilnehmen")
+                .emoji('🎉')
+                .style(ButtonStyle::Primary);
+            let message = CreateMessage::new()
+                .embed(embed(&g))
+                .components(vec![CreateActionRow::Buttons(vec![button])]);
+            let text = match cmd.channel_id.send_message(ctx, message).await {
+                Ok(m) => {
+                    store.insert(m.id, g);
+                    format!("Gewinnspiel gestartet. Nachrichten-ID: `{}`", m.id)
+                }
+                Err(e) => format!("Ich kann hier nicht schreiben. {}", describe(&e)),
+            };
+            finish(ctx, cmd, text).await
+        }
+        "end" => {
+            let ended = id.is_some_and(|id| {
+                lock(&store.0)
+                    .get_mut(&id)
+                    .filter(|g| g.guild == guild && g.drawn.is_none())
+                    .map(|g| g.ends_at = 0)
+                    .is_some()
+            });
+            let text = if ended {
+                "Das Gewinnspiel wird jetzt ausgelost."
+            } else {
+                "Kein laufendes Gewinnspiel mit dieser ID gefunden."
+            };
+            reply(ctx, cmd, text, true).await
+        }
+        "reroll" => {
+            let drawn = id.and_then(|id| {
+                let mut all = lock(&store.0);
+                let g = all.get_mut(&id).filter(|g| g.guild == guild)?;
+                let new = g.draw(g.drawn.as_deref()?);
+                if !new.is_empty() {
+                    g.drawn = Some(new.clone());
+                }
+                Some((g.prize.clone(), new))
+            });
+            let Some((prize, new)) = drawn else {
+                let text = "Kein beendetes Gewinnspiel mit dieser ID gefunden.";
+                return reply(ctx, cmd, text, true).await;
+            };
+            if new.is_empty() {
+                return reply(ctx, cmd, "Es gibt keine weiteren Teilnehmenden.", true).await;
+            }
+            let message = CreateInteractionResponseMessage::new()
+                .content(format!(
+                    "🎉 Neu ausgelost: {} – **{prize}**",
+                    mentions(&new)
+                ))
+                .allowed_mentions(CreateAllowedMentions::new().users(new));
+            cmd.create_response(ctx, CreateInteractionResponse::Message(message))
+                .await
+        }
+        _ => {
+            let mut lines: Vec<String> = lock(&store.0)
+                .iter()
+                .filter(|(_, g)| g.guild == guild && g.drawn.is_none())
+                .map(|(id, g)| {
+                    let prize = shorten(&g.prize, 30);
+                    format!(
+                        "`{id}` {prize} – <t:{}:R>, {} dabei",
+                        g.ends_at,
+                        g.entrants.len()
+                    )
+                })
+                .collect();
+            if lines.is_empty() {
+                lines.push("Keine laufenden Gewinnspiele.".into());
+            }
+            reply(ctx, cmd, shorten(&lines.join("\n"), 2000), true).await
+        }
+    }
+}
+
+pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> serenity::Result<()> {
+    let active = bot.has("giveaway");
+    let store = bot.store();
+    let needs = lock(&store.giveaways.0)
+        .get(&c.message.id)
+        .map(|g| g.needs.clone())
+        .unwrap_or_default();
+    let roles = c.member.as_ref().map(|m| m.roles.as_slice());
+    let roles = roles.unwrap_or_default();
+    let level = c
+        .guild_id
+        .map_or(0, |g| store.levels.get(g).level(c.user.id));
+    let created = c.user.created_at().unix_timestamp().max(0) as u64;
+    if let Some(text) = needs.missing(roles, level, created, now()) {
+        // Austragen geht immer.
+        let inside = lock(&store.giveaways.0)
+            .get(&c.message.id)
+            .is_some_and(|g| g.entrants.contains(&c.user.id));
+        if active && !inside {
+            return kit::whisper(ctx, c, text).await;
+        }
+    }
+    if needs.bonus.is_some_and(|r| roles.contains(&r)) {
+        if let Some(g) = lock(&store.giveaways.0).get_mut(&c.message.id) {
+            g.lucky.insert(c.user.id);
+        }
+    }
+    let text = match active
+        .then(|| bot.store().giveaways.toggle(c.message.id, c.user.id, now()))
+        .flatten()
+    {
+        // Der Button bleibt sichtbar, auch wenn das Modul abgeschaltet wird.
+        _ if !active => "Dieses Modul ist nicht aktiv.".into(),
+        Some((true, n)) => format!("🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen."),
+        Some((false, _)) => "Du nimmst nicht mehr teil.".into(),
+        None => "Dieses Gewinnspiel ist beendet.".into(),
+    };
+    let message = CreateInteractionResponseMessage::new()
+        .content(text)
+        .ephemeral(true);
+    c.create_response(ctx, CreateInteractionResponse::Message(message))
+        .await
+}
+
+/// Lost faellige Gewinnspiele aus, solange der Bot laeuft. Was waehrend eines
+/// Stopps ablief, wird beim naechsten Start nachgeholt.
+pub async fn ticker(http: Arc<Http>, session: Session) {
+    let store = session.bot.store();
+    let store = &store.giveaways;
+    loop {
+        tokio::time::sleep(Duration::from_secs(3)).await;
+        for (id, g) in store.take_due(now()) {
+            match announce(&http, id, &g).await {
+                Ok(()) => {
+                    if let Some(g) = lock(&store.0).get_mut(&id) {
+                        g.announced = true;
+                    }
+                }
+                Err(e) => tracing::warn!(bot = %session.bot.id, "Gewinnspiel: {}", describe(&e)),
+            }
+        }
+    }
+}
+
+async fn announce(http: &Http, id: MessageId, g: &Giveaway) -> serenity::Result<()> {
+    let winners = g.drawn.clone().unwrap_or_default();
+    let text = if winners.is_empty() {
+        format!("Das Gewinnspiel **{}** endet ohne Teilnehmende.", g.prize)
+    } else {
+        format!(
+            "🎉 Glückwunsch {}! Gewonnen: **{}**",
+            mentions(&winners),
+            g.prize
+        )
+    };
+    let message = CreateMessage::new()
+        .content(text)
+        .allowed_mentions(CreateAllowedMentions::new().users(winners));
+    g.channel.send_message(http, message).await?;
+    // Die Originalnachricht kann geloescht sein; die Verkuendung zaehlt.
+    let edit = EditMessage::new().embed(embed(g)).components(vec![]);
+    let _ = g.channel.edit_message(http, id, edit).await;
+    Ok(())
+}
+
+fn embed(g: &Giveaway) -> CreateEmbed {
+    let state = match &g.drawn {
+        None => format!("Endet <t:{}:R>\nGewinner: {}", g.ends_at, g.winners),
+        Some(w) if w.is_empty() => "Beendet – keine Teilnehmenden".into(),
+        Some(w) => format!("Beendet – gewonnen: {}", mentions(w)),
+    };
+    let needs = match g.needs.describe() {
+        t if t.is_empty() => t,
+        t => format!("\nVoraussetzung: {t}"),
+    };
+    let bonus = g
+        .needs
+        .bonus
+        .map_or(String::new(), |r| format!("\nDoppelte Chance mit <@&{r}>"));
+    CreateEmbed::new()
+        .title("🎉 Gewinnspiel")
+        .description(format!("**{}**\n\n{state}{needs}{bonus}", g.prize))
+}
+
+fn mentions(users: &[UserId]) -> String {
+    let all: Vec<String> = users.iter().map(|u| format!("<@{u}>")).collect();
+    all.join(", ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn conditions_name_what_is_missing() {
+        let day = 86_400;
+        let needs = Needs {
+            role: Some(RoleId::new(7)),
+            level: 3,
+            days: 30,
+            bonus: None,
+        };
+        let role = [RoleId::new(7)];
+        assert_eq!(needs.missing(&role, 3, 0, 30 * day), None);
+        assert!(needs.missing(&[], 3, 0, 30 * day).is_some());
+        assert!(needs.missing(&role, 2, 0, 30 * day).is_some());
+        let text = needs.missing(&role, 3, day, 30 * day).unwrap();
+        assert!(text.contains("<@&7>") && text.contains("Level 3") && text.contains("30 Tage"));
+        assert_eq!(Needs::default().missing(&[], 0, 5, 5), None);
+    }
+
+    #[test]
+    fn bonus_entries_win_twice_as_often() {
+        let mut g = giveaway(1);
+        g.entrants = [1, 2, 3].map(UserId::new).into();
+        g.lucky = [3].map(UserId::new).into();
+        let wins = (0..4000)
+            .filter(|_| g.draw(&[]) == [UserId::new(3)])
+            .count();
+        assert!((1800..2200).contains(&wins), "{wins}");
+        g.winners = 5;
+        assert_eq!(g.draw(&[UserId::new(1)]).len(), 2);
+    }
+
+    fn giveaway(winners: usize) -> Giveaway {
+        Giveaway {
+            lucky: HashSet::new(),
+            needs: Needs::default(),
+            guild: GuildId::new(1),
+            channel: ChannelId::new(1),
+            prize: "Preis".into(),
+            winners,
+            ends_at: 100,
+            entrants: HashSet::new(),
+            drawn: None,
+            announced: false,
+            attempts: 0,
+        }
+    }
+
+    #[test]
+    fn join_leave_and_draw() {
+        let all = Giveaways::default();
+        let id = MessageId::new(7);
+        all.insert(id, giveaway(2));
+        for u in 1..=3 {
+            assert!(all.toggle(id, UserId::new(u), 50).unwrap().0);
+        }
+        assert_eq!(all.toggle(id, UserId::new(3), 50), Some((false, 2)));
+        assert!(all.take_due(99).is_empty());
+        // Nach Ablauf ist keine Teilnahme mehr moeglich, auch vor der Auslosung.
+        assert_eq!(all.toggle(id, UserId::new(9), 100), None);
+
+        let first = all.take_due(100)[0].1.drawn.clone().unwrap();
+        let unique: HashSet<_> = first.iter().map(|u| u.get()).collect();
+        assert_eq!(unique, HashSet::from([1, 2]));
+        // Fehlgeschlagene Verkuendung wird mit denselben Gewinnern wiederholt, aber begrenzt.
+        assert_eq!(all.take_due(101)[0].1.drawn.as_ref(), Some(&first));
+        for _ in 0..ANNOUNCE_ATTEMPTS {
+            all.take_due(102);
+        }
+        assert!(all.take_due(103).is_empty());
+    }
+
+    #[test]
+    fn reroll_excludes_previous_winners() {
+        let mut g = giveaway(5);
+        g.entrants = (1..=4).map(UserId::new).collect();
+        let next = g.draw(&[UserId::new(1), UserId::new(2)]);
+        assert_eq!(next.len(), 2);
+        assert!(!next.contains(&UserId::new(1)) && !next.contains(&UserId::new(2)));
+    }
+
+    /// Auch wenn das Modul zwischendurch abgeschaltet war.
+    #[tokio::test]
+    async fn giveaways_and_token_survive_updates() {
+        use crate::manager::{CreateBot, Manager, SetToken, UpdateBot};
+
+        let manager = Manager::new(Arc::new(crate::discord::DiscordConnector));
+        let token = format!("{0}.{0}.{0}", "a".repeat(20));
+        let view = manager
+            .create(CreateBot {
+                name: "Alt".into(),
+                token: Some(token.clone()),
+                modules: vec!["giveaway".into()],
+                rules: String::new(),
+            })
+            .unwrap();
+        let bot = manager.get(&view.id).unwrap();
+        bot.store().giveaways.insert(MessageId::new(7), giveaway(1));
+
+        for modules in [vec!["poll".to_owned()], vec!["giveaway".to_owned()]] {
+            let new = UpdateBot {
+                name: "Neu".into(),
+                modules,
+                rules: "R".into(),
+            };
+            assert_eq!(manager.update(&view.id, new).await.unwrap().id, view.id);
+        }
+        let bot = manager.get(&view.id).unwrap();
+        assert_eq!(bot.token().unwrap().expose(), token);
+        assert_eq!(bot.config().name, "Neu");
+        let joined = bot
+            .store()
+            .giveaways
+            .toggle(MessageId::new(7), UserId::new(1), 50);
+        assert_eq!(joined, Some((true, 1)));
+
+        // Ein zurueckgesetztes Token gehoert zum selben Discord-Bot, ein fremdes nicht.
+        let old_run = bot.store();
+        for (first, kept) in [("a", 1), ("b", 0)] {
+            let token = format!("{}.{1}.{1}", first.repeat(20), "c".repeat(20));
+            manager
+                .set_token(&view.id, SetToken { token })
+                .await
+                .unwrap();
+            assert_eq!(lock(&bot.store().giveaways.0).len(), kept);
+        }
+        // Nachzuegler des alten Laufs erreichen den neuen Zustand nicht.
+        old_run.giveaways.insert(MessageId::new(8), giveaway(1));
+        assert!(lock(&bot.store().giveaways.0).is_empty());
+    }
+}

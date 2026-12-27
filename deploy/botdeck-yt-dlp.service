@@ -1,0 +1,13 @@
+[Unit]
+Description=Aktualisiert yt-dlp für Botdeck
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/botdeck/update-yt-dlp.sh /opt/botdeck
+ProtectSystem=strict
+ReadWritePaths=/opt/botdeck
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true

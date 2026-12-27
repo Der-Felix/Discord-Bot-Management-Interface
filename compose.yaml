@@ -1,0 +1,13 @@
+services:
+  botdeck:
+    build: .
+    init: true
+    restart: unless-stopped
+    # Das Dashboard hat keine Anmeldung und lauscht nur auf 127.0.0.1. Mit dem Netz
+    # des Servers bleibt es dort erreichbar, aber nicht von außen.
+    network_mode: host
+    volumes:
+      - botdeck:/data
+
+volumes:
+  botdeck:

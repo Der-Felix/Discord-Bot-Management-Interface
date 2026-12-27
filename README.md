@@ -1,0 +1,247 @@
+# Botdeck
+
+Botdeck verwaltet mehrere Discord-Bots auf einem Rechner. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
+
+## Start
+
+Botdeck läuft unter Linux, Windows und macOS. Fertige Archive liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases), sobald eine Version veröffentlicht ist. Bis dahin [baust du selbst](#selbst-bauen).
+
+Öffne nach dem Start [http://127.0.0.1:9090](http://127.0.0.1:9090). Das Dashboard hat keine Anmeldung und ist deshalb nur auf dem Rechner selbst erreichbar. Jede Person und jeder Prozess mit Zugriff auf diesen Rechner kann die Bots verwalten. Gib den Port nicht im Internet frei.
+
+### Linux-Server mit systemd
+
+```sh
+tar -xzf botdeck-linux-x86_64.tar.gz
+sudo ./botdeck/install.sh
+```
+
+Für ARM-Server nimmst du `botdeck-linux-arm64.tar.gz`. Das Skript legt den Benutzer `botdeck` an, installiert das Programm nach `/opt/botdeck` und startet es als Dienst, auch nach jedem Neustart des Servers. Unter Debian und Ubuntu installiert es FFmpeg, espeak-ng und eine Schriftart mit, auf anderen Systemen nennt es fehlende Programme. `yt-dlp` lädt es von GitHub und aktualisiert es täglich. Bots und Musik liegen in `/var/lib/botdeck`.
+
+Das Dashboard öffnest du von deinem PC aus über einen SSH-Tunnel. Lass das Fenster offen und rufe dann `http://127.0.0.1:9090` auf. Läuft Botdeck auch auf deinem PC, beende es vorher, sonst ist der Port belegt.
+
+```sh
+ssh -N -L 9090:127.0.0.1:9090 benutzer@server
+```
+
+| Aufgabe | Befehl |
+|---|---|
+| Protokoll ansehen | `journalctl -u botdeck -f` |
+| Neu starten | `sudo systemctl restart botdeck` |
+| Aktualisieren | neues Archiv entpacken und `install.sh` erneut ausführen |
+| Sichern | `/var/lib/botdeck` kopieren |
+
+YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. Dann helfen eigene Cookies in `/var/lib/botdeck/music/cookies.txt`, siehe [Links mit yt-dlp laden](#links-mit-yt-dlp-laden).
+
+### Docker auf einem Linux-Server
+
+```sh
+git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git botdeck
+cd botdeck
+docker compose up --build --detach
+```
+
+Der Container nutzt das Netz des Servers, damit das Dashboard nur dort erreichbar bleibt. Öffne es über denselben SSH-Tunnel. Bots und Musik liegen im Volume `botdeck`. `yt-dlp` aktualisierst du mit `docker compose build --no-cache --pull` und `docker compose up --detach`.
+
+### Windows
+
+Entpacke `botdeck-windows-x86_64.zip`, öffne `Botdeck.exe` und lasse das Fenster offen. Lege `ffmpeg.exe` und `yt-dlp.exe` für Musik daneben oder in den PATH.
+
+### macOS
+
+Nimm `botdeck-macos-arm64.tar.gz` für Macs mit Apple-Chip, sonst `botdeck-macos-x86_64.tar.gz`. Das Programm ist nicht bei Apple signiert, deshalb hebst du nach dem Entpacken die Sperre für Downloads auf.
+
+```sh
+tar -xzf botdeck-macos-arm64.tar.gz
+cd botdeck
+xattr -d com.apple.quarantine botdeck
+./botdeck
+```
+
+FFmpeg und `yt-dlp` installierst du mit `brew install ffmpeg yt-dlp`.
+
+### Selbst bauen
+
+Du brauchst aktuelles stabiles Rust, einen C/C++-Compiler und CMake. Unter Debian und Ubuntu installierst du die Werkzeuge mit `sudo apt install build-essential cmake ca-certificates`, unter macOS mit `xcode-select --install` und `brew install cmake`, unter Windows mit den Visual Studio C++ Build Tools.
+
+```sh
+cargo build --locked --release
+./target/release/bot-manager
+```
+
+Bricht der Build bei `libopus_sys` ab, weil CMake zu neu ist, setze vorher die Umgebungsvariable `CMAKE_POLICY_VERSION_MINIMUM` auf `3.5`. Auf einem Linux-Server richtet danach `sudo ./deploy/install.sh` den Dienst ein. Mit Strg+C oder SIGTERM beendest du den Server und trennst die Bots.
+
+## Mit einem Namen anfangen
+
+1. Wähle **Bot erstellen**, gib deinem Bot einen lokalen Namen und klicke auf **Bot anlegen**. Die [Bot-Map](http://127.0.0.1:9090/#map) zeigt den Entwurf. Du kannst Module schon vor dem Verbinden ausprobieren und konfigurieren.
+2. Klicke auf **Token einrichten**. Erstelle im [Discord Developer Portal](https://discord.com/developers/applications) eine eigene Anwendung für den Bot. Kopiere unter „Bot“ den Token und trage ihn ausschließlich im lokalen Formular ein. Beim Start ersetzt Botdeck die globalen Slash-Befehle dieser Anwendung. Das Löschen einer Instanz entfernt die Anwendung und ihre registrierten Befehle bei Discord nicht.
+3. Klicke in der Map auf **Server-Werkzeuge** und dann auf **Basics**. Die Anleitung erklärt die ersten Befehle. Wähle **Modul einrichten** und **Speichern**. Jedes weitere Modul hat eine eigene Anleitung.
+4. Klicke auf **Starten**. Sobald der Bot online ist, öffnet **Bot einladen** die Installation bei Discord. Erlaube das Anzeigen von Kanälen, das Senden von Nachrichten und das Einbetten von Links. Prüfe unter **Verwalten → Benötigte Discord-Rechte** die weiteren Berechtigungen. Rufe im Textkanal `/menu` oder bei aktivierten Basics `/ping` auf. Die Registrierung globaler Befehle kann etwas dauern.
+
+## Die Bot-Map lesen
+
+Die Map zeigt für jeden Bot die sechs Bereiche und die Discord-Server. Durchgezogene blaue Linien markieren Bereiche mit aktivierten Modulen und erreichbare Server. Ein Klick auf einen Bereich öffnet seine Module. Getrennte Bots zeigen ihre zuletzt bekannten Server. Ein Klick auf einen Server filtert die Liste nach allen ihm zugeordneten Bots. Wähle **Alle Server**, um den Filter zurückzusetzen.
+
+Zum Ändern des Tokens musst du einen laufenden Bot stoppen. Wechselst du damit zu einem anderen Discord-Bot, löscht Botdeck die bisherigen Serverdaten, Playlists, Musikeinstellungen, Begrüßungen, Reaktionsrollen-Zuordnungen und Gewinnspiele. Name, Module und Regeln bleiben erhalten.
+
+## Einen vorhandenen Bot anpassen
+
+Wähle den Bot in der Seitenleiste und öffne **Verwalten**. Hier kannst du den lokalen Namen ändern, Module ein- oder ausschalten und den Regeltext bearbeiten. Der Token bleibt erhalten. Du kannst auch direkt unter **Module** eine Funktion auswählen und die gewünschte Instanz auswählen. Bereits aktivierte Module bleiben dabei ausgewählt.
+
+Die Konfiguration gilt auf allen Discord-Servern der Instanz. Wenn du die Modulauswahl bei einem laufenden Bot änderst, verbindet er sich neu. Dabei wird laufende Musik unterbrochen. Ein gestoppter Bot bleibt gestoppt. Überprüfe vor dem Aktivieren der Moderation die Rollen und Berechtigungen für „Mitglieder moderieren“ und „Nachrichten verwalten“.
+
+**Alles bleibt gespeichert.** Botdeck sichert Bots, Module, Regeln, Gewinnspiele, Reaktionsrollen, Begrüßungen, Playlists und Klangeinstellungen in `botdeck.json` im Startordner. Den Pfad ändert die Umgebungsvariable `BOTDECK_STATE`. Bots, die beim Beenden oder bei einem Absturz liefen, verbinden sich beim nächsten Programmstart von selbst. Die laufende Warteschlange wird nicht gespeichert.
+
+- Tokens und API-Schlüssel stehen nie im Klartext in der Datei. Unter Windows hängen sie an deinem Benutzerkonto, auf einem anderen PC oder Konto gibst du sie neu ein. Unter Linux und macOS liegt der Schlüssel dazu in `botdeck.key` neben der Datei, nur für das eigene Konto lesbar. Den Pfad ändert `BOTDECK_KEY_FILE`. Zum Umziehen auf einen anderen Server brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen, also bewahre Sicherungen entsprechend auf.
+- Ist die Datei beschädigt, legt Botdeck sie als `botdeck.json.defekt-…` beiseite und beginnt leer.
+- Das Aktivitätsprotokoll zeigt nur die in diesem Tab beobachteten Änderungen.
+
+## Module auf einem Server einstellen
+
+Die Übersicht ordnet alle Module in sechs Bereiche: Musik & Sprache, Moderation & Schutz, Community, Spiele, Server-Werkzeuge, Internet & KI. Klappe einen Bereich auf und wähle ein Modul mit **Einstellen**. Für Willkommen, Protokoll, Tickets, Level und Meldungen wählst du Kanäle und Rollen dort aus Listen, statt Befehle einzugeben. Die Einstellungen gelten nur für den gewählten Server und sofort, ohne Neustart. Sie gehen auch, während der Bot gestoppt ist. Rollen über der höchsten Rolle des Bots kann er nicht vergeben, sie sind in der Liste gesperrt.
+
+**In Discord hilft `/setup`.** Wer „Server verwalten“ darf, sieht damit, welche Rechte dem Bot fehlen, welche Rollen er nicht vergeben kann und was noch nicht eingerichtet ist. Danach führt der Befehl durch Begrüßung, Protokoll, Tickets und Level. Eine Auswahl gilt sofort. **Rechte ergänzen** öffnet Discord und lädt den Bot mit den fehlenden Rechten erneut ein.
+
+Die Befehle wie `/welcome` und `/level` ändern dieselben Einstellungen und bleiben verfügbar.
+
+## Fertige Pakete
+
+Unter **Module** und beim Verwalten eines Bots gibt es vier Pakete: **Musik-Bot**, **Community**, **Gaming** und **Alles**. Ein Klick wählt genau die passenden Module aus, danach kannst du die Auswahl noch ändern. Es gilt erst, wenn du speicherst. Was dabei abgeschaltet wird, steht über der Liste, seine Einstellungen bleiben erhalten.
+
+## Befehle
+
+Befehle für das Team blendet Discord bei allen aus, denen das passende Recht fehlt. Einstellungen zu Befehlen, die auch Mitglieder nutzen, stehen unter `/manage`, zum Beispiel `/manage shop add`. Dafür brauchst du „Server verwalten“. Wer weniger Rechte hat, aber zum Beispiel Räume oder Sounds verwalten soll, bekommt `/manage` von dir in Discord unter **Servereinstellungen → Integrationen** freigegeben. Der Bot prüft trotzdem bei jeder Aktion das nötige Recht.
+
+| Modul | Verwendung |
+| --- | --- |
+| Basics | `/ping`, `/serverinfo`, `/userinfo`, `/roll` |
+| Musik | `/play` akzeptiert Suchtext und Links zu allen Seiten, die `yt-dlp` unterstützt, dazu Audiodateien und Radiostreams. Spotify-Links spielen Titel der lokalen Musikbibliothek. `/queue`, `/pause`, `/resume`, `/skip`, `/stop`, `/loop`, `/shuffle`, `/seek`, `/remove` und `/nowplaying` steuern die Warteschlange. `/volume` ändert Lautstärke, Bass, Höhen und Effekte, `/playlist` speichert eigene Listen, `/sound` verwaltet das Soundboard, `/dj` legt fest, wer steuern darf. |
+| Gewinnspiel | `/giveaway start` mit Preis, Minuten und optionaler Gewinnerzahl. Als Bedingung gehen Rolle, Level und Zeit auf dem Server, dazu eine Rolle mit mehr Losen. Teilnehmer klicken auf den Button. Weitere Unterbefehle sind `list`, `end` und `reroll`. |
+| React | `/reactionrole add` mit Nachrichten-ID, Emoji und Rolle im betreffenden Kanal. Verknüpfungen mit `list` und `remove` verwalten. `/rolepanel` sendet Rollen zum Anklicken. |
+| Regeln | `/rules` zeigt den hinterlegten Text an. |
+| Moderation | `/timeout`, `/untimeout`, `/kick`, `/ban` (auch auf Zeit), `/unban`, `/warn` mit Verlauf und automatischen Strafen, `/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick`. |
+| Umfragen | `/poll` startet eine Abstimmung. |
+| Willkommen | `/welcome message` begrüßt neue Mitglieder in einem Kanal, `/welcome role` gibt ihnen eine Rolle. `picture` ergänzt eine Bildkarte, `private` eine Direktnachricht, `goodbye` einen Abschied. `test`, `show` und `off` zeigen eine Vorschau, die Einstellungen und schalten ab. |
+| AutoMod | `/automod` richtet Discords eigene Filter ein: Wörter, Einladungen, Links, Erwähnungen, Spam und Beleidigungen. |
+| Protokoll | `/logs channel` hält Nachrichten, Beitritte, Rollen und Banns in einem Kanal fest. |
+| Schutz | `/antiraid` stoppt massenhafte Beitritte und neue Konten, `/verify` verlangt eine Bestätigung. |
+| Tickets | `/manage ticket setup` sendet die Schaltfläche für Support-Tickets. `claim`, `add`, `remove` und `close` verwalten sie. |
+| Eigene Befehle | `/command`, `/autoreply`, `/embed` und `/schedule`. |
+| Backup | `/backup` sichert Rollen, Kanäle und Rechte und legt Fehlendes wieder an, auch auf einem anderen Server. |
+| Level | `/rank`, `/leaderboard`, `/level` mit XP fürs Schreiben und Sprechen und Rollen als Belohnung. |
+| Community | `/starboard`, `/birthday`, `/suggestion`, `/remind`, `/afk`. |
+| Statistik | `/invites`, `/activity`, `/counter` (Kanäle, die Zahlen im Namen zeigen). |
+| Termine | `/events` zeigt die nächsten Termine. `/event` legt sie an, mit Zu- und Absagen und Erinnerung. |
+| Sprachkanäle | `/room` öffnet eigene Räume auf Zeit, `/tts` liest vor, `/record` nimmt bis zu 45 Minuten auf. |
+| Spielgeld | `/money`, `/shop`, `/casino`. Die Währung hat keinen echten Wert. |
+| Spiele | `/game` (Tic-Tac-Toe, Vier gewinnt, Galgenraten, Quiz und mehr), `/counting`, `/meme`. |
+| Sammelkarten | `/cards` mit eigenen Figuren zum Ziehen, Sammeln und Tauschen. |
+| Meldungen | `/feed` meldet neue Videos, Livestreams, Reddit-Beiträge und RSS-Einträge. |
+| Übersetzer | `/translate` oder Rechtsklick auf eine Nachricht → Apps → Übersetzen. |
+| KI-Chat | `/ai ask` oder den Bot erwähnen. Braucht einen eigenen API-Schlüssel für Claude. |
+
+### Zwei Schalter im Developer Portal
+
+Manche Funktionen brauchen eine Freigabe unter **Bot → Privileged Gateway Intents**. Fehlt sie, bleibt der Bot online und zeigt im Dashboard einen Hinweis. Starte ihn nach dem Einschalten neu.
+
+- **Server Members Intent:** Willkommen, Schutz, Protokoll und Statistik.
+- **Message Content Intent:** automatische Antworten, Protokoll gelöschter Texte, Zählkanal, das Vorlesen eines Kanals und der KI-Chat in einem festen Kanal.
+
+### Dienste im Internet
+
+- **KI-Chat:** Klicke im Dashboard auf **KI-Chat → API-Schlüssel eintragen**. Den Schlüssel legst du in der [Claude Console](https://platform.claude.com/) an. Jede Antwort kostet dort Geld, setze am besten ein Ausgabenlimit. Standard ist Claude Opus 5.6, `/manage ai model` wählt ein günstigeres Modell, `/manage ai limit` begrenzt die Fragen je Mitglied und Tag (Standard: 30). Fragen, Namen und die letzten 20 Nachrichten des Gesprächs gehen an Anthropic und werden dort bis zu 30 Tage aufbewahrt. Lehnt das Modell eine Frage ab, darf ein anderes Claude-Modell antworten.
+- **Übersetzer:** Texte gehen an MyMemory. Der Dienst ist kostenlos und begrenzt die Menge pro Tag.
+- **Meldungen:** Der Bot prüft jede Quelle alle fünf Minuten, bei Fehlern seltener. Twitch braucht `yt-dlp`. Reddit sperrt Abrufe ohne Konto zeitweise. Dann holt der Bot nur Bildbeiträge über meme-api.com.
+- **Songtexte** kommen von lrclib.net, **Memes** von meme-api.com.
+
+### Aufnahmen
+
+`/record start` zeigt im Kanal einen Hinweis. Aufgenommen wird nur, wer per Schaltfläche zustimmt. Kläre trotzdem vorher, ob alle einverstanden sind.
+
+## Musikbibliothek
+
+### Links mit yt-dlp laden
+
+Liegt `yt-dlp` neben der Botdeck-Programmdatei oder im PATH, lädt `/play` jeden öffentlichen Link, den `yt-dlp` unterstützt. Dafür musst du nichts freigeben. Anbieter, Dateityp, Dateigröße, Downloaddauer und Titellänge sind nicht begrenzt. FFmpeg konvertiert die Tonspur für Discord. Radiostreams spielt der Bot ohne Download.
+
+- YouTube verlangt zunehmend eine JavaScript-Laufzeit. Installiere [Deno](https://deno.com) im PATH, falls einzelne Videos nicht laden. Halte `yt-dlp` aktuell.
+- **Playlists, Kanäle und Alben:** Der erste Titel startet sofort. Die übrigen lädt der Bot nach und nach, bis die Liste zu Ende ist oder jemand `/stop` nutzt. Ein YouTube-Link mit Video und Playlist spielt nur das Video.
+- **Livestreams** laufen direkt, bis sie enden oder jemand `/skip` nutzt.
+- **Suche:** Ein Suchtext bei `/play` zeigt neben der Bibliothek fünf YouTube-Treffer zum Abspielen. Die Suchbefehle von `yt-dlp` gehen auch direkt, z. B. `ytsearch:titel` oder `scsearch:titel` für SoundCloud.
+- Spotify schützt seine Titel per DRM, `yt-dlp` kann sie nicht laden. Ordne solchen Links eine eigene Datei zu.
+- Adressen im lokalen Netz bleiben gesperrt. Sonst könnte jedes Servermitglied über den Bot interne Geräte und das Dashboard erreichen.
+
+#### Steuerung
+
+Sobald Musik läuft, zeigt der Bot im Textkanal „Jetzt läuft“ mit Fortschritt und Schaltflächen. `/nowplaying` holt die Anzeige wieder nach unten.
+
+- `/loop` wiederholt den Titel oder die ganze Warteschlange, `/shuffle` mischt sie, `/remove` entfernt einen Titel mit der Nummer aus `/queue`.
+- `/seek stelle:1:30` springt zu einer Stelle, `+30` und `-15` spulen. In Livestreams geht das nicht.
+- `/playlist save name:party` speichert die Warteschlange mit bis zu 500 Titeln, `/playlist play` hängt sie wieder an. Je Server sind 50 Playlists möglich. Überschreiben und löschen dürfen sie nur wer sie angelegt hat und die Serververwaltung.
+- **DJ-Rolle:** Mit `/dj rolle:@DJ` steuern nur noch diese Rolle, die Serververwaltung und wer allein zuhört. Titel hinzufügen dürfen weiter alle. `/skip` überspringt eigene Titel sofort, sonst entscheidet mehr als die Hälfte der Zuhörer. `/dj` ohne Rolle hebt das auf.
+- `/autoplay` spielt ähnliche Titel weiter, wenn die Warteschlange leer ist. `/lyrics` zeigt den Songtext.
+- Mit `/stay` bleibt der Bot dauerhaft in deinem Sprachkanal und kommt nach einem Neustart zurück.
+- Hört sonst eine Minute lang niemand zu, verlässt der Bot den Kanal und leert die Warteschlange.
+
+#### Klang
+
+YouTube liefert den Ton meist schon in Opus, dem Format von Discord. Botdeck reicht ihn dann unverändert weiter, besser geht es nicht. Andere Formate kodiert der Bot einmal mit 256 kbit/s.
+
+- `/volume` öffnet eine Seite mit Schaltflächen für Lautstärke, Bass, Höhen und Effekte. Dieselbe Seite öffnet **Klang** unter „Jetzt läuft“. Alles wirkt sofort, gilt für den ganzen Server und bleibt gespeichert.
+- Schneller geht es mit Angaben: `/volume prozent:80 bass:mittel`. Die Lautstärke reicht von 0 bis 200 %, Bass und `hoehen` gibt es in den Stufen aus, leicht, mittel und stark.
+- `effekt` schaltet Nightcore (schneller und höher), Slowed (langsamer und tiefer) oder 8D (der Klang wandert um den Kopf) ein. Nightcore und Slowed wirken nicht bei Livestreams.
+- Das Original hörst du bei 100 % ohne Bass, Höhen und Effekt. Mit Effekten kodiert der Bot den Ton live neu, ebenfalls mit 256 kbit/s.
+
+#### Soundboard mit eigenen Befehlen
+
+`/manage sound add name:airhorn` mit einer `datei` oder einem `link` speichert einen Sound von bis zu 60 Sekunden und legt auf diesem Server den Befehl `/airhorn` an. Mit `start` und `dauer` wählst du einen Ausschnitt in Sekunden.
+
+- Sounds laufen über die Musik, ohne sie zu unterbrechen. Abspielen kann sie jedes Mitglied per eigenem Befehl, mit `/sound play` oder über die Schaltflächen von `/sound list`.
+- `/sound intro name:airhorn` spielt den Sound, sobald du einen Sprachkanal betrittst, höchstens alle 30 Sekunden. Ist der Bot frei, kommt er kurz dazu. Ohne Namen schaltest du es ab. Für andere Mitglieder brauchst du dasselbe Recht wie zum Anlegen.
+- Im Dashboard verwaltest du die Sounds unter **Musik → Soundboard verwalten** und lädst dort Dateien bis 25 MiB hoch.
+- Anlegen und Löschen (`/manage sound remove`) erfordert das Recht „Server verwalten“ oder „Ausdrücke verwalten“.
+- Discord erlaubt 100 eigene Befehle je Server. Die Sounds liegen unter `music/.sounds-BOTID-SERVERID` und bleiben nach einem Neustart erhalten.
+
+#### Eigene Optionen und Anmeldung
+
+Alle weiteren Optionen von `yt-dlp` stellst du als Betreiber im Musikordner ein. Beide Dateien sind optional und wirken ab dem nächsten Download.
+
+- `music/yt-dlp.conf` enthält Optionen wie in der [yt-dlp-Dokumentation](https://github.com/yt-dlp/yt-dlp#configuration), eine je Zeile, z. B. `--sponsorblock-remove sponsor`. Format, Ausgabedatei und Proxy legt Botdeck fest.
+- `music/cookies.txt` enthält Cookies im Netscape-Format für Seiten mit Anmeldung oder Altersprüfung. Alle Mitglieder laden damit über dein Konto. Nutze am besten ein eigenes Konto und halte die Datei geheim.
+
+Servermitglieder können keine Optionen übergeben, weil `yt-dlp` damit Programme auf deinem Rechner starten könnte.
+
+Du bist dafür verantwortlich, dass du die geladenen Inhalte nutzen darfst.
+
+### Eigene HTTPS-Ordner
+
+Die Ordnerliste ist mit `yt-dlp` optional. Dateien aus eingetragenen Ordnern importiert der Bot immer in die Bibliothek, statt sie nur zu streamen. Ohne `yt-dlp` lädt der Bot ausschließlich einzelne Dateien aus diesen Ordnern.
+
+Öffne im Dashboard deinen Bot, dann **Musik → Musikquellen verwalten**. Trage pro Zeile einen öffentlichen HTTPS-Ordner ein, aus dem du Dateien importieren darfst. Verwende Ordner ohne Zugangsdaten, Parameter oder Anker. Wähle möglichst einen eigenen Unterordner, der nur freigegebene Medien enthält. Diese Einstellung gilt für alle Bot-Instanzen.
+
+Für den Beispielordner `https://media.example.org/aufnahmen/` gibst du in Discord etwa `/play url:https://media.example.org/aufnahmen/probe.mp4` ein. Die Beispieladresse ist ein Platzhalter. Du kannst dieselbe direkte Dateiadresse auch im Hauptmenü eingeben. Die Ordnerliste bleibt im Musikverzeichnis in `sources.json` gespeichert. Entferne eine Zeile, um die Titel dieses Ordners aus der Suche zu nehmen.
+
+Botdeck speichert die konvertierten Titel in `music/.library/`. Alle Bots und Server des Hosts können diese Titel suchen. Entfernte Quellen verschwinden aus der Suche. Ihre Dateien bleiben bis zur automatischen Bereinigung im Cache. Ändert sich eine Datei unter derselben Adresse, lösche ihre lokale Kopie, um sie erneut zu laden.
+
+Übersteigt der Cache etwa 1,6 GiB oder 1.000 Dateien, löscht der Bot vor dem nächsten Download die ältesten Titel, die seit sechs Stunden ungenutzt sind. Reicht das nicht, nimmt er vorerst keine neuen an. Ohne `yt-dlp` gelten 100 MiB je Datei und jeweils zwei Minuten für Download und Konvertierung. Für Radiostreams ohne Dateiendung nutze eine Adresse außerhalb der eingetragenen Ordner.
+
+### Suche und Wiedergabe
+
+Mit `/menu` öffnest du ein privates Hauptmenü mit denselben Bereichen wie im Dashboard. `/help` zeigt die Befehle eines Bereichs. Wähle unter „Musik & Sprache“ „Titel suchen oder Link öffnen“ oder gib bei `/play url:` einen Suchtext ein. Alle eingegebenen Wörter müssen im Dateinamen vorkommen. Bis zu fünf Treffer aus dem Musikordner und seinen Unterordnern `youtube` und `spotify` sind per Nummer abspielbar. Pause, Weiter, Überspringen und Stopp erfordern denselben Sprachkanal wie der Bot.
+
+Mit `yt-dlp` sind auch YouTube-Treffer per Nummer abspielbar. Der Suchtext geht dafür an YouTube. Ohne `yt-dlp` öffnet sich die YouTube-Suche per Link. Optional zeigt Botdeck bis zu drei Video-Links direkt in Discord an, wenn beim Start die Umgebungsvariable `YOUTUBE_API_KEY` mit einem Schlüssel für die YouTube Data API v3 gesetzt ist. In diesem Fall gehen Suchtexte an Google. Bei fehlendem Schlüssel oder Ausfall bleibt die Suche per Link verfügbar.
+
+Eigene MP4-, WebM-, MKV-, MOV-, WMA-, Opus- und AIFF-Dateien konvertiert FFmpeg bei der ersten Wiedergabe in Ogg Opus. Lege FFmpeg neben die Botdeck-Programmdatei oder installiere es im PATH (Linux z. B. `sudo apt install ffmpeg`). Der Ordner `.botdeck` neben der Quelldatei speichert die Ergebnisse. Der Bot verarbeitet jeweils eine Konvertierung mit maximal zwei Minuten Laufzeit und 256 MiB Ausgabe.
+
+Bei einzelnen YouTube-Videos und Spotify-Tracks fragt Botdeck über oEmbed den Titel ab. Eine zugeordnete eigene Datei hat Vorrang. Fehlt sie, lädt `yt-dlp` das YouTube-Video. Wenn die Titelabfrage fehlschlägt, funktioniert die Zuordnung über die ID weiterhin.
+
+1. Tritt einem Sprachkanal bei und wähle in Discord `/upload`. Wähle eine eigene Datei (bis zu 25 MiB, abhängig vom Discord-Limit). Im optionalen Feld `link` kannst du einen YouTube- oder Spotify-Link zuordnen.
+2. Alternativ kannst du bei einem fehlenden Titel „Datei zuordnen“ wählen. Der Bot merkt sich den Link für deinen nächsten Upload im selben Textkanal für fünf Minuten. Ein explizit angegebener Link hat Vorrang.
+3. FFmpeg konvertiert die Datei in Ogg Opus. Der Bot speichert sie für alle Mitglieder dieses Servers und reiht sie im Sprachkanal ein. Ohne Sprachkanal kannst du sie später über die Suche oder den zugeordneten Link abspielen.
+
+Uploads bleiben auf dem Host unter `music/.uploads-BOTID-SERVERID` erhalten. Dort kann der Betreiber sie löschen. Ab 768 MiB belegtem Speicher nimmt der Bot für diesen Server keine weiteren Uploads an. Die Dateien in `music`, `music/youtube` und `music/spotify` sind dagegen für alle Instanzen zugänglich. Der Basisordner lässt sich mit `BOTDECK_MUSIC_DIR` ändern.
+
+YouTube-Kurzlinks, Shorts, YouTube Music und Spotify-Tracklinks mit Sprachpräfix sind möglich. Verwende bei Spotify die vollständige Adresse von `open.spotify.com/track/…`. Spotify-Alben und -Playlists werden nicht importiert.
+
+## Entwicklung
+
+Mit `cargo test --locked` laufen die lokalen Tests. Die Webdateien werden beim Kompilieren eingebettet. Nach Änderungen ist ein neuer Build und ein Neustart erforderlich. Die Schriften Inter und Space Grotesk liegen mit ihren OFL-Lizenzen unter `web/`.

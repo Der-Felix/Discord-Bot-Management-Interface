@@ -1,0 +1,1194 @@
+//! Anbindung an Discord ueber serenity.
+
+mod ai;
+mod automod;
+mod backup;
+mod basic;
+mod card;
+mod cards;
+mod cases;
+mod community;
+mod custom;
+pub(crate) use custom::registered as custom_commands;
+mod economy;
+mod events;
+pub(crate) mod feeds;
+mod games;
+mod giveaway;
+mod kit;
+mod levels;
+mod logs;
+mod manage;
+mod menu;
+mod moderation;
+mod music;
+mod net;
+pub(crate) use music::{parse_source, sounds};
+mod panels;
+mod poll;
+mod protection;
+mod reaction;
+mod recording;
+mod rooms;
+pub(crate) mod settings;
+mod setup;
+mod stats;
+mod tickets;
+mod translate;
+mod welcome;
+
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
+    time::{Duration, Instant},
+};
+
+use futures::{future::BoxFuture, FutureExt};
+use serde::{Deserialize, Serialize};
+use serenity::{
+    all::{
+        ActivityData, ApplicationFlags, AuditLogEntry, ChannelId, Client, Command,
+        CommandInteraction, CommandOptionType, ComponentInteraction, ConnectionStage, Context,
+        CreateAllowedMentions, CreateCommand, CreateCommandOption, CreateInteractionResponse,
+        CreateInteractionResponseMessage, EditInteractionResponse, EventHandler, GatewayError,
+        GatewayIntents, Guild, GuildChannel, GuildId, Http, HttpError, Interaction,
+        InviteCreateEvent, InviteDeleteEvent, Member, Message, MessageId, MessageUpdateEvent,
+        ModalInteraction, PartialGuild, Reaction, Ready, ResolvedOption, ResolvedValue,
+        ResumedEvent, RoleId, ShardManager, ShardStageUpdateEvent, UnavailableGuild, User,
+        VoiceState,
+    },
+    async_trait,
+};
+use songbird::SerenityInit;
+use tokio::{runtime::Runtime, task::JoinSet};
+
+use crate::manager::{Bot, Connector, Exit, Session, Status};
+
+/// Zustand der Module eines Bots.
+#[derive(Default)]
+pub struct Store {
+    giveaways: giveaway::Giveaways,
+    roles: reaction::ReactionRoles,
+    music: music::Players,
+    welcome: welcome::Welcomes,
+    logs: logs::Data,
+    protection: protection::Data,
+    cases: cases::Data,
+    tickets: tickets::Data,
+    custom: custom::Data,
+    panels: panels::Data,
+    backups: backup::Data,
+    levels: levels::Data,
+    community: community::Data,
+    stats: stats::Data,
+    events: events::Data,
+    rooms: rooms::Data,
+    economy: economy::Data,
+    games: games::Data,
+    cards: cards::Data,
+    feeds: feeds::Data,
+    ai: ai::Data,
+    // Fluechtiges, das nicht gespeichert wird.
+    watch: protection::Watch,
+    cooldowns: levels::Cooldowns,
+    invites: stats::Invites,
+    speakers: rooms::Speakers,
+    recordings: recording::Recordings,
+    tables: economy::Tables,
+    rounds: games::Rounds,
+    trades: cards::Trades,
+    chats: ai::Chats,
+}
+
+/// Derselbe Zustand zum Speichern. Fehlende Teile einer aelteren Datei sind leer.
+#[derive(Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StoreData {
+    giveaways: Vec<(MessageId, giveaway::Giveaway)>,
+    roles: Vec<reaction::Saved>,
+    music: Vec<(GuildId, music::Saved)>,
+    welcome: Vec<(GuildId, welcome::Welcome)>,
+    logs: Vec<(GuildId, logs::Logs)>,
+    protection: Vec<(GuildId, protection::Protection)>,
+    cases: Vec<(GuildId, cases::Cases)>,
+    tickets: Vec<(GuildId, tickets::Tickets)>,
+    custom: Vec<(GuildId, custom::Custom)>,
+    panels: Vec<(GuildId, HashMap<MessageId, panels::Panel>)>,
+    backups: Vec<(GuildId, Vec<backup::Backup>)>,
+    levels: Vec<(GuildId, levels::Levels)>,
+    community: Vec<(GuildId, community::Community)>,
+    stats: Vec<(GuildId, stats::Stats)>,
+    events: Vec<(GuildId, BTreeMap<MessageId, events::Meeting>)>,
+    rooms: Vec<(GuildId, rooms::Rooms)>,
+    economy: Vec<(GuildId, economy::Economy)>,
+    games: Vec<(GuildId, games::Games)>,
+    cards: Vec<(GuildId, cards::Cards)>,
+    feeds: Vec<(GuildId, feeds::Feeds)>,
+    ai: Vec<(GuildId, ai::Ai)>,
+}
+
+impl Store {
+    pub fn save(&self) -> StoreData {
+        StoreData {
+            giveaways: self.giveaways.save(),
+            roles: self.roles.save(),
+            music: self.music.save(),
+            welcome: self.welcome.save(),
+            logs: self.logs.save(),
+            protection: self.protection.save(),
+            cases: self.cases.save(),
+            tickets: self.tickets.save(),
+            custom: self.custom.save(),
+            panels: self.panels.save(),
+            backups: self.backups.save(),
+            levels: self.levels.save(),
+            community: self.community.save(),
+            stats: self.stats.save(),
+            events: self.events.save(),
+            rooms: self.rooms.save(),
+            economy: self.economy.save(),
+            games: self.games.save(),
+            cards: self.cards.save(),
+            feeds: self.feeds.save(),
+            ai: self.ai.save(),
+        }
+    }
+
+    pub fn load(data: StoreData) -> Self {
+        Self {
+            giveaways: giveaway::Giveaways::load(data.giveaways),
+            roles: reaction::ReactionRoles::load(data.roles),
+            music: music::Players::load(data.music),
+            welcome: welcome::Welcomes::load(data.welcome),
+            logs: kit::Guilds::load(data.logs),
+            protection: kit::Guilds::load(data.protection),
+            cases: kit::Guilds::load(data.cases),
+            tickets: kit::Guilds::load(data.tickets),
+            custom: kit::Guilds::load(data.custom),
+            panels: kit::Guilds::load(data.panels),
+            backups: kit::Guilds::load(data.backups),
+            levels: kit::Guilds::load(data.levels),
+            community: kit::Guilds::load(data.community),
+            stats: kit::Guilds::load(data.stats),
+            events: kit::Guilds::load(data.events),
+            rooms: kit::Guilds::load(data.rooms),
+            economy: kit::Guilds::load(data.economy),
+            games: kit::Guilds::load(data.games),
+            cards: kit::Guilds::load(data.cards),
+            feeds: kit::Guilds::load(data.feeds),
+            ai: kit::Guilds::load(data.ai),
+            ..Self::default()
+        }
+    }
+}
+
+pub struct DiscordConnector;
+
+impl Connector for DiscordConnector {
+    fn run(&self, session: Session) -> BoxFuture<'static, Exit> {
+        async move {
+            let runtime = match BotRuntime::new() {
+                Ok(r) => r,
+                Err(_) => return Exit::Fatal("Zu wenig Systemressourcen für den Bot.".into()),
+            };
+            match runtime.0.as_ref().map(|r| r.spawn(connect(session))) {
+                Some(task) => task
+                    .await
+                    .unwrap_or_else(|_| Exit::Fatal("Interner Fehler im Bot.".into())),
+                None => Exit::Fatal("Interner Fehler im Bot.".into()),
+            }
+        }
+        .boxed()
+    }
+}
+
+/// Eigene Runtime je Lauf. serenity laesst sonst Hintergrundtasks zurueck: Wird ein
+/// Bot waehrend des Verbindens gestoppt, wuerde dessen Shard-Warteschlange weiter
+/// versuchen, ihn online zu bringen. Mit der Runtime endet garantiert alles.
+struct BotRuntime(Option<Runtime>);
+
+impl BotRuntime {
+    fn new() -> std::io::Result<Self> {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .thread_name("discord-bot")
+            .enable_all()
+            .build()
+            .map(|r| Self(Some(r)))
+    }
+}
+
+impl Drop for BotRuntime {
+    fn drop(&mut self) {
+        if let Some(r) = self.0.take() {
+            // Ein normaler Drop wuerde blockieren und im async-Kontext abstuerzen.
+            r.shutdown_background();
+        }
+    }
+}
+
+/// Fehlertext ohne URLs und Rohdaten; Interaktions-URLs enthalten Tokens.
+fn describe(e: &serenity::Error) -> String {
+    match e {
+        serenity::Error::Http(HttpError::UnsuccessfulRequest(r)) => format!(
+            "Discord antwortet mit {} (Code {}): {}",
+            r.status_code.as_u16(),
+            r.error.code,
+            r.error.message
+        ),
+        serenity::Error::Http(_) => "Discord ist nicht erreichbar.".into(),
+        serenity::Error::Gateway(g) => format!("Gateway-Fehler: {g}"),
+        _ => "Verbindung zu Discord unterbrochen.".into(),
+    }
+}
+
+fn classify(e: &serenity::Error) -> Exit {
+    match e {
+        serenity::Error::Http(h) if h.status_code().is_some_and(|s| s.as_u16() == 401) => {
+            Exit::Fatal("Discord lehnt das Token ab.".into())
+        }
+        serenity::Error::Gateway(
+            GatewayError::InvalidAuthentication | GatewayError::NoAuthentication,
+        ) => Exit::Fatal("Discord lehnt das Token ab.".into()),
+        serenity::Error::Gateway(
+            GatewayError::DisallowedGatewayIntents | GatewayError::InvalidGatewayIntents,
+        ) => Exit::Fatal("Discord lehnt die angeforderten Intents ab.".into()),
+        serenity::Error::Gateway(
+            GatewayError::OverloadedShard | GatewayError::InvalidShardData,
+        ) => Exit::Fatal("Der Bot ist auf zu vielen Servern für einen einzelnen Shard.".into()),
+        other => Exit::Retry(describe(other)),
+    }
+}
+
+/// Module, die ohne den „Server Members Intent“ nichts von neuen Mitgliedern erfahren.
+const NEED_MEMBERS: [&str; 4] = ["welcome", "protection", "logs", "stats"];
+/// Module, die Nachrichteninhalte lesen muessen.
+const NEED_CONTENT: [&str; 5] = ["custom", "logs", "voice", "games", "ai"];
+
+fn any(bot: &Bot, modules: &[&str]) -> bool {
+    modules.iter().any(|m| bot.has(m))
+}
+
+/// Im Developer Portal freigeschaltete Intents. Ohne Freigabe wuerde Discord die ganze
+/// Verbindung ablehnen.
+#[derive(Clone, Copy, Default)]
+struct Granted {
+    members: bool,
+    content: bool,
+}
+
+impl Granted {
+    fn new(flags: ApplicationFlags) -> Self {
+        use ApplicationFlags as F;
+        let members = F::GATEWAY_GUILD_MEMBERS | F::GATEWAY_GUILD_MEMBERS_LIMITED;
+        let content = F::GATEWAY_MESSAGE_CONTENT | F::GATEWAY_MESSAGE_CONTENT_LIMITED;
+        Self {
+            members: flags.intersects(members),
+            content: flags.intersects(content),
+        }
+    }
+
+    /// Hinweis auf Module, denen eine Freigabe fehlt.
+    fn warning(self, bot: &Bot) -> Option<String> {
+        let members = !self.members && any(bot, &NEED_MEMBERS);
+        let content = !self.content && any(bot, &NEED_CONTENT);
+        let names = match (members, content) {
+            (true, true) => "„Server Members Intent“ und „Message Content Intent“",
+            (true, false) => "„Server Members Intent“",
+            (false, true) => "„Message Content Intent“",
+            _ => return None,
+        };
+        Some(format!("Einige Module sind noch eingeschränkt: Schalte im Discord Developer Portal unter „Bot“ {names} ein und starte den Bot neu."))
+    }
+}
+
+fn intents(bot: &Bot, granted: Granted) -> GatewayIntents {
+    use GatewayIntents as I;
+    let mut i = I::GUILDS;
+    let wanted: [(&[&str], I); 6] = [
+        (
+            &["music", "logs", "levels", "stats", "voice"],
+            I::GUILD_VOICE_STATES,
+        ),
+        (&["reaction", "community"], I::GUILD_MESSAGE_REACTIONS),
+        (
+            &[
+                "logs",
+                "levels",
+                "stats",
+                "community",
+                "custom",
+                "voice",
+                "games",
+                "ai",
+            ],
+            I::GUILD_MESSAGES,
+        ),
+        (&["logs"], I::GUILD_MODERATION),
+        (&["stats"], I::GUILD_INVITES),
+        (
+            &NEED_MEMBERS,
+            if granted.members {
+                I::GUILD_MEMBERS
+            } else {
+                I::empty()
+            },
+        ),
+    ];
+    for (modules, intent) in wanted {
+        if any(bot, modules) {
+            i |= intent;
+        }
+    }
+    if granted.content && any(bot, &NEED_CONTENT) {
+        i |= I::MESSAGE_CONTENT;
+    }
+    i
+}
+
+async fn connect(session: Session) -> Exit {
+    let stopped = || Exit::Retry("Gestoppt.".into());
+    let bot = session.bot.clone();
+
+    // Erst per REST pruefen: liefert bei falschem Token sofort einen klaren Fehler.
+    let Some(token) = bot.token() else {
+        return Exit::Fatal("Für diesen Bot ist kein Token hinterlegt.".into());
+    };
+    let http = Http::new(token.expose());
+    let me = tokio::select! {
+        _ = session.cancelled() => return stopped(),
+        r = tokio::time::timeout(Duration::from_secs(30), http.get_current_user()) => match r {
+            Ok(Ok(me)) => me,
+            Ok(Err(e)) => return classify(&e),
+            Err(_) => return Exit::Retry("Zeitüberschreitung bei Discord.".into()),
+        },
+    };
+    session.identify(me.id.get());
+    session.update(|l| l.username = Some(me.tag()));
+
+    let mut granted = Granted::default();
+    if any(&bot, &NEED_MEMBERS) || any(&bot, &NEED_CONTENT) {
+        let info = http.get_current_application_info();
+        let info = tokio::time::timeout(Duration::from_secs(15), info).await;
+        let flags = info.ok().and_then(Result::ok).and_then(|i| i.flags);
+        granted = flags.map_or(granted, Granted::new);
+    }
+
+    let mut cache = serenity::cache::Settings::default();
+    // Fuer das Protokoll geloeschter und bearbeiteter Nachrichten, je Kanal.
+    cache.max_messages = if bot.has("logs") { 200 } else { 0 };
+    let intents = intents(&bot, granted);
+    let mut builder = Client::builder(token.expose(), intents)
+        .cache_settings(cache)
+        .event_handler(Handler {
+            session: session.clone(),
+            warning: granted.warning(&bot),
+            ticking: AtomicBool::new(false),
+        });
+    let voice = any(&bot, &["music", "voice"]).then(songbird::Songbird::serenity);
+    if let Some(voice) = &voice {
+        builder = builder.register_songbird_with(voice.clone());
+    }
+    let mut client = match builder.await {
+        Ok(c) => c,
+        Err(e) => return classify(&e),
+    };
+
+    let shards = client.shard_manager.clone();
+    // Wird beim Verlassen der Funktion abgebrochen.
+    let mut helpers = JoinSet::new();
+    helpers.spawn(watch_shard(shards.clone(), session.clone()));
+    if bot.has("giveaway") {
+        helpers.spawn(giveaway::ticker(client.http.clone(), session.clone()));
+    }
+
+    let cache = client.cache.clone();
+    let result = {
+        tokio::select! {
+            r = client.start() => Some(r),
+            _ = session.cancelled() => {
+                if let Some(voice) = &voice {
+                    bot.store().music.close();
+                    let active = cache.guilds().into_iter().filter(|g| voice.get(*g).is_some());
+                    let leave = futures::future::join_all(active.map(|g| voice.remove(g)));
+                    let _ = tokio::time::timeout(Duration::from_secs(3), leave).await;
+                }
+                let _ = tokio::time::timeout(Duration::from_secs(8), shards.shutdown_all()).await;
+                None
+            }
+        }
+    };
+    match result {
+        None => stopped(),
+        Some(Ok(())) => Exit::Retry("Verbindung zu Discord unterbrochen.".into()),
+        Some(Err(e)) => classify(&e),
+    }
+}
+
+/// serenity verbindet abgebrochene Shards selbst neu, meldet Fehlversuche aber nicht.
+/// Ohne diesen Abgleich bliebe der Status bei einem Netzausfall auf "online".
+async fn watch_shard(shards: Arc<ShardManager>, session: Session) {
+    let began = Instant::now();
+    loop {
+        tokio::time::sleep(Duration::from_secs(5)).await;
+        let connected = shards
+            .runners
+            .lock()
+            .await
+            .values()
+            .any(|r| r.stage == ConnectionStage::Connected);
+        session.update(|l| match l.status {
+            Status::Reconnecting if connected => {
+                l.status = Status::Online;
+                l.error = None;
+            }
+            Status::Online if !connected => l.status = Status::Reconnecting,
+            Status::Starting if !connected && began.elapsed() > Duration::from_secs(60) => {
+                l.status = Status::Reconnecting;
+                l.error = Some("Das Discord-Gateway ist nicht erreichbar.".into());
+            }
+            _ => {}
+        });
+    }
+}
+
+struct Handler {
+    session: Session,
+    /// Hinweis, der auch bei bestehender Verbindung sichtbar bleibt.
+    warning: Option<String>,
+    /// Die Uhr laeuft schon; `ready` kommt nach jeder neuen Sitzung wieder.
+    ticking: AtomicBool,
+}
+
+impl Handler {
+    fn online(&self) {
+        self.session.update(|l| {
+            l.status = Status::Online;
+            l.error = self.warning.clone();
+        });
+    }
+}
+
+#[async_trait]
+impl EventHandler for Handler {
+    async fn ready(&self, ctx: Context, ready: Ready) {
+        self.session.update(|l| {
+            l.username = Some(ready.user.tag());
+            l.application_id = Some(ready.application.id.to_string());
+            // serenity fuehrt Ereignisse nebenlaeufig aus. Der Cache kennt auch Server,
+            // deren `guild_create` dieses `ready` schon ueberholt hat.
+            l.guilds_ready(ready.guilds.iter().map(|g| {
+                let name = ctx.cache.guild(g.id).map(|g| g.name.clone());
+                (g.id.get(), name)
+            }));
+        });
+        self.online();
+        ctx.http.set_application_id(ready.application.id);
+        ctx.set_activity(Some(ActivityData::listening("/help")));
+        if let Err(e) = Command::set_global_commands(&ctx, commands(&self.session.bot)).await {
+            let message = format!("Slash-Befehle nicht registriert: {}", describe(&e));
+            tracing::warn!(bot = %self.session.bot.id, "{message}");
+            self.session.update(|l| l.error = Some(message));
+        }
+        if !self.ticking.swap(true, Ordering::Relaxed) {
+            if self.session.bot.has("feeds") {
+                tokio::spawn(feeds::run(ctx.clone(), self.session.bot.clone()));
+            }
+            tokio::spawn(clock(ctx, self.session.bot.clone()));
+        }
+    }
+
+    async fn resume(&self, _: Context, _: ResumedEvent) {
+        self.online();
+    }
+
+    async fn shard_stage_update(&self, _: Context, event: ShardStageUpdateEvent) {
+        self.session.update(|l| {
+            // Beim ersten Verbindungsaufbau bleibt es bei "starting". "online"
+            // setzen nur `ready` und `resume`.
+            if event.new != ConnectionStage::Connected && l.status == Status::Online {
+                l.status = Status::Reconnecting;
+            }
+        });
+    }
+
+    async fn guild_create(&self, ctx: Context, guild: Guild, _: Option<bool>) {
+        let id = guild.id;
+        self.session
+            .update(|l| l.guild_available(id.get(), guild.name));
+        // `guild_create` kann `ready` ueberholen, erst danach steht die Anwendungs-ID fest.
+        for _ in 0..50 {
+            if ctx.http.application_id().is_some() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        let user = ctx.cache.current_user().id;
+        let bot = &self.session.bot;
+        let custom = custom::registered(bot, id);
+        music::sounds::sync(&ctx.http, user, id, bot.has("music"), custom).await;
+        if bot.has("stats") {
+            stats::remember(&ctx, bot, id).await;
+        }
+    }
+
+    async fn guild_member_addition(&self, ctx: Context, member: Member) {
+        let bot = &self.session.bot;
+        if bot.has("stats") {
+            stats::on_join(&ctx, bot, &member).await;
+        }
+        if bot.has("logs") {
+            logs::joined(&ctx, bot, &member).await;
+        }
+        // Wer beim Beitritt gekickt wird, braucht keine Begruessung.
+        if bot.has("protection") && !protection::on_join(&ctx, bot, &member).await {
+            return;
+        }
+        if bot.has("welcome") {
+            welcome::on_join(&ctx, bot, &member).await;
+        }
+    }
+
+    async fn guild_member_removal(
+        &self,
+        ctx: Context,
+        guild: GuildId,
+        user: User,
+        _: Option<Member>,
+    ) {
+        let bot = &self.session.bot;
+        if bot.has("stats") {
+            stats::on_leave(bot, guild, user.id);
+        }
+        if bot.has("logs") {
+            logs::left(&ctx, bot, guild, &user).await;
+        }
+        if bot.has("welcome") {
+            welcome::on_leave(&ctx, bot, guild, &user).await;
+        }
+    }
+
+    async fn message(&self, ctx: Context, m: Message) {
+        let bot = &self.session.bot;
+        let Some(guild) = m
+            .guild_id
+            .filter(|_| !m.author.bot && m.webhook_id.is_none())
+        else {
+            return;
+        };
+        if bot.has("stats") {
+            stats::on_message(bot, guild);
+        }
+        if bot.has("levels") {
+            levels::on_message(&ctx, bot, guild, &m).await;
+        }
+        if bot.has("community") {
+            community::on_message(&ctx, bot, guild, &m).await;
+        }
+        if bot.has("custom") {
+            custom::on_message(&ctx, bot, guild, &m).await;
+        }
+        if bot.has("voice") {
+            rooms::on_message(&ctx, bot, guild, &m).await;
+        }
+        if bot.has("games") {
+            games::on_message(&ctx, bot, guild, &m).await;
+        }
+        if bot.has("ai") {
+            ai::on_message(&ctx, bot, guild, &m).await;
+        }
+    }
+
+    async fn message_delete(
+        &self,
+        ctx: Context,
+        channel: ChannelId,
+        id: MessageId,
+        guild: Option<GuildId>,
+    ) {
+        if let Some(guild) = guild.filter(|_| self.session.bot.has("logs")) {
+            logs::deleted(&ctx, &self.session.bot, guild, channel, &[id]).await;
+        }
+    }
+
+    async fn message_delete_bulk(
+        &self,
+        ctx: Context,
+        channel: ChannelId,
+        ids: Vec<MessageId>,
+        guild: Option<GuildId>,
+    ) {
+        if let Some(guild) = guild.filter(|_| self.session.bot.has("logs")) {
+            logs::deleted(&ctx, &self.session.bot, guild, channel, &ids).await;
+        }
+    }
+
+    async fn message_update(
+        &self,
+        ctx: Context,
+        old: Option<Message>,
+        new: Option<Message>,
+        _: MessageUpdateEvent,
+    ) {
+        if let Some(new) = new.filter(|_| self.session.bot.has("logs")) {
+            logs::edited(&ctx, &self.session.bot, old, &new).await;
+        }
+    }
+
+    async fn guild_audit_log_entry_create(&self, ctx: Context, e: AuditLogEntry, guild: GuildId) {
+        if self.session.bot.has("logs") {
+            logs::audit(&ctx, &self.session.bot, guild, &e).await;
+        }
+    }
+
+    async fn channel_delete(&self, _: Context, channel: GuildChannel, _: Option<Vec<Message>>) {
+        let bot = &self.session.bot;
+        tickets::on_channel_delete(bot, channel.guild_id, channel.id);
+        stats::on_channel_delete(bot, channel.guild_id, channel.id);
+        rooms::on_channel_delete(bot, channel.guild_id, channel.id);
+    }
+
+    async fn invite_create(&self, ctx: Context, data: InviteCreateEvent) {
+        if let Some(guild) = data.guild_id.filter(|_| self.session.bot.has("stats")) {
+            stats::remember(&ctx, &self.session.bot, guild).await;
+        }
+    }
+
+    async fn invite_delete(&self, ctx: Context, data: InviteDeleteEvent) {
+        if let Some(guild) = data.guild_id.filter(|_| self.session.bot.has("stats")) {
+            stats::remember(&ctx, &self.session.bot, guild).await;
+        }
+    }
+
+    async fn voice_state_update(&self, ctx: Context, old: Option<VoiceState>, new: VoiceState) {
+        let bot = &self.session.bot;
+        if bot.has("logs") {
+            logs::voice(&ctx, bot, old.as_ref(), &new).await;
+        }
+        if bot.has("voice") {
+            recording::on_voice(&ctx, bot, old.as_ref(), &new).await;
+            rooms::on_voice(&ctx, bot, old.as_ref(), &new).await;
+        }
+        if bot.has("music") {
+            music::on_voice(&ctx, bot, old.as_ref(), &new).await;
+        }
+    }
+
+    async fn guild_update(&self, _: Context, _: Option<Guild>, guild: PartialGuild) {
+        self.session
+            .update(|l| l.guild_renamed(guild.id.get(), guild.name));
+    }
+
+    async fn guild_delete(&self, _: Context, guild: UnavailableGuild, _: Option<Guild>) {
+        // `unavailable` heisst Discord-Stoerung, nicht Rauswurf.
+        let id = guild.id.get();
+        self.session.update(|l| match guild.unavailable {
+            true => l.guild_unavailable(id),
+            false => l.guild_removed(id),
+        });
+    }
+
+    async fn reaction_add(&self, ctx: Context, r: Reaction) {
+        if self.session.bot.has("reaction") {
+            reaction::on_reaction(&ctx, &self.session.bot, &r, true).await;
+        }
+        if self.session.bot.has("community") {
+            community::on_reaction(&ctx, &self.session.bot, &r).await;
+        }
+    }
+
+    async fn reaction_remove(&self, ctx: Context, r: Reaction) {
+        if self.session.bot.has("reaction") {
+            reaction::on_reaction(&ctx, &self.session.bot, &r, false).await;
+        }
+    }
+
+    async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
+        let bot = &self.session.bot;
+        let result = match &interaction {
+            Interaction::Component(c) if c.data.custom_id.starts_with("menu:") => {
+                menu::button_pressed(&ctx, bot, c).await
+            }
+            Interaction::Modal(m) if m.data.custom_id == "menu:query" => {
+                menu::modal(&ctx, bot, m).await
+            }
+            Interaction::Command(cmd) => {
+                let inner = manage::unwrap(cmd);
+                dispatch(&ctx, bot, inner.as_ref().unwrap_or(cmd)).await
+            }
+            Interaction::Autocomplete(cmd) if bot.has("music") => {
+                let inner = manage::unwrap(cmd);
+                music::autocomplete(&ctx, bot, inner.as_ref().unwrap_or(cmd)).await
+            }
+            Interaction::Component(c) => component(&ctx, bot, c).await,
+            Interaction::Modal(m) => modal(&ctx, bot, m).await,
+            _ => Ok(()),
+        };
+        if let Err(e) = result {
+            tracing::warn!(bot = %bot.id, "Interaktion fehlgeschlagen: {}", describe(&e));
+        }
+    }
+}
+
+async fn component(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> serenity::Result<()> {
+    let id = c.data.custom_id.as_str();
+    match id.split(':').next().unwrap_or_default() {
+        _ if id == giveaway::BUTTON => giveaway::on_button(ctx, bot, c).await,
+        "setup" => setup::on_component(ctx, bot, c).await,
+        "tone" if bot.has("music") => match c.guild_id {
+            Some(guild) => music::tone::on_button(ctx, bot, c, guild).await,
+            None => Ok(()),
+        },
+        "verify" if bot.has("protection") => protection::on_button(ctx, bot, c).await,
+        "ticket" if bot.has("tickets") => tickets::on_button(ctx, bot, c).await,
+        "roles" if bot.has("reaction") => panels::on_button(ctx, bot, c).await,
+        "backup" if bot.has("backup") => backup::on_button(ctx, bot, c).await,
+        "idea" if bot.has("community") => community::on_button(ctx, bot, c).await,
+        "event" if bot.has("events") => events::on_button(ctx, bot, c).await,
+        "record" if bot.has("voice") => recording::on_button(ctx, bot, c).await,
+        "blackjack" if bot.has("economy") => economy::on_button(ctx, bot, c).await,
+        "game" if bot.has("games") => games::on_button(ctx, bot, c).await,
+        "cards" if bot.has("cards") => cards::on_button(ctx, bot, c).await,
+        _ => kit::whisper(ctx, c, "Dieses Modul ist nicht aktiv.").await,
+    }
+}
+
+async fn modal(ctx: &Context, bot: &Bot, m: &ModalInteraction) -> serenity::Result<()> {
+    match m.data.custom_id.split(':').next().unwrap_or_default() {
+        "ticket" if bot.has("tickets") => tickets::on_modal(ctx, bot, m).await,
+        "embed" if bot.has("custom") => custom::on_modal(ctx, m).await,
+        "game" if bot.has("games") => games::on_modal(ctx, bot, m).await,
+        _ => kit::whisper_modal(ctx, m, "Dieses Modul ist nicht aktiv.").await,
+    }
+}
+
+/// Zeitgesteuerte Aufgaben aller Module. Endet mit der Runtime des Bots.
+async fn clock(ctx: Context, bot: Arc<Bot>) {
+    let mut every = tokio::time::interval(Duration::from_secs(5));
+    every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let mut last = Instant::now();
+    let mut minutes = 0u32;
+    loop {
+        every.tick().await;
+        if bot.has("custom") {
+            custom::tick(&ctx, &bot).await;
+        }
+        if bot.has("community") {
+            community::tick(&ctx, &bot).await;
+        }
+        if bot.has("events") {
+            events::tick(&ctx, &bot).await;
+        }
+        if bot.has("voice") {
+            recording::tick(&ctx, &bot).await;
+        }
+        if last.elapsed() < Duration::from_secs(60) {
+            continue;
+        }
+        last = Instant::now();
+        minutes += 1;
+        if bot.has("levels") {
+            levels::on_minute(&ctx, &bot).await;
+        }
+        if bot.has("music") {
+            music::on_minute(&ctx, &bot).await;
+        }
+        if bot.has("voice") {
+            rooms::on_minute(&ctx, &bot).await;
+        }
+        if bot.has("stats") {
+            stats::on_minute(&ctx, &bot);
+            if minutes % 10 == 1 {
+                stats::on_ten_minutes(&ctx, &bot).await;
+            }
+        }
+    }
+}
+
+/// Zu welchem Modul ein Befehl gehoert; `None` = immer verfuegbar.
+fn module_of(command: &str) -> Option<&'static str> {
+    Some(match command {
+        "ping" | "serverinfo" | "userinfo" | "roll" => "ping",
+        "rules" => "rules",
+        "giveaway" => "giveaway",
+        "reactionrole" | "rolepanel" => "reaction",
+        "timeout" | "untimeout" | "clear" | "kick" | "ban" | "unban" | "warn" | "slowmode"
+        | "lock" | "unlock" | "nick" => "moderation",
+        "automod" => "automod",
+        "logs" => "logs",
+        "antiraid" | "verify" => "protection",
+        "ticket" => "tickets",
+        "command" | "autoreply" | "embed" | "schedule" => "custom",
+        "backup" => "backup",
+        "rank" | "leaderboard" | "level" => "levels",
+        "starboard" | "birthday" | "suggestion" | "remind" | "afk" => "community",
+        "invites" | "activity" | "counter" => "stats",
+        "event" | "events" => "events",
+        "room" | "tts" | "record" => "voice",
+        "money" | "shop" | "casino" => "economy",
+        "game" | "counting" | "meme" => "games",
+        "cards" => "cards",
+        "feed" => "feeds",
+        "translate" | translate::MENU => "translate",
+        "ai" => "ai",
+        "poll" => "poll",
+        "welcome" => "welcome",
+        "upload" | "play" | "pause" | "resume" | "skip" | "stop" | "queue" | "volume" | "loop"
+        | "shuffle" | "seek" | "remove" | "nowplaying" | "playlist" | "dj" | "sound"
+        | "autoplay" | "stay" | "lyrics" => "music",
+        _ => return None,
+    })
+}
+
+/// Namen, die eigene Befehle eines Servers nicht überdecken dürfen.
+fn reserved(name: &str) -> bool {
+    module_of(name).is_some() || matches!(name, "help" | "menu" | "setup" | "manage")
+}
+
+async fn dispatch(ctx: &Context, bot: &Bot, cmd: &CommandInteraction) -> serenity::Result<()> {
+    let module = module_of(&cmd.data.name);
+    // Discord kann noch Befehle eines frueheren Laufs anzeigen.
+    if module.is_some_and(|m| !bot.has(m)) {
+        return reply(ctx, cmd, "Dieses Modul ist nicht aktiv.", true).await;
+    }
+    let Some(guild) = cmd.guild_id else {
+        return reply(
+            ctx,
+            cmd,
+            "Dieser Befehl funktioniert nur auf einem Server.",
+            true,
+        )
+        .await;
+    };
+    // Nur eigene Befehle und Sounds sind auf einem einzelnen Server registriert.
+    if cmd.data.guild_id.is_some() {
+        if bot.has("custom") {
+            if let Some(done) = custom::run(ctx, bot, cmd, guild).await {
+                return done;
+            }
+        }
+        if bot.has("music") {
+            return music::own_command(ctx, bot, cmd, guild).await;
+        }
+        return reply(ctx, cmd, "Dieses Modul ist nicht aktiv.", true).await;
+    }
+    if cmd.data.name == "menu" {
+        return menu::open(ctx, bot, cmd).await;
+    }
+    if cmd.data.name == "setup" {
+        return setup::command(ctx, bot, cmd, guild).await;
+    }
+    match module {
+        Some("giveaway") => giveaway::command(ctx, bot, cmd, guild).await,
+        Some("reaction") if cmd.data.name == "rolepanel" => {
+            panels::command(ctx, bot, cmd, guild).await
+        }
+        Some("reaction") => reaction::command(ctx, bot, cmd, guild).await,
+        Some("music") => music::command(ctx, bot, cmd, guild).await,
+        Some("welcome") => welcome::command(ctx, bot, cmd, guild).await,
+        Some("moderation") => match cmd.data.name.as_str() {
+            "timeout" | "untimeout" | "clear" => moderation::command(ctx, cmd, guild).await,
+            _ => cases::command(ctx, bot, cmd, guild).await,
+        },
+        Some("poll") => poll::command(ctx, cmd).await,
+        Some("automod") => automod::command(ctx, cmd, guild).await,
+        Some("logs") => logs::command(ctx, bot, cmd, guild).await,
+        Some("protection") => protection::command(ctx, bot, cmd, guild).await,
+        Some("tickets") => tickets::command(ctx, bot, cmd, guild).await,
+        Some("custom") => custom::command(ctx, bot, cmd, guild).await,
+        Some("backup") => backup::command(ctx, bot, cmd, guild).await,
+        Some("levels") => levels::command(ctx, bot, cmd, guild).await,
+        Some("community") => community::command(ctx, bot, cmd, guild).await,
+        Some("stats") => stats::command(ctx, bot, cmd, guild).await,
+        Some("events") => events::command(ctx, bot, cmd, guild).await,
+        Some("voice") => rooms::command(ctx, bot, cmd, guild).await,
+        Some("economy") => economy::command(ctx, bot, cmd, guild).await,
+        Some("games") => games::command(ctx, bot, cmd, guild).await,
+        Some("cards") => cards::command(ctx, bot, cmd, guild).await,
+        Some("feeds") => feeds::command(ctx, bot, cmd, guild).await,
+        Some("translate") => translate::command(ctx, cmd).await,
+        Some("ai") => ai::command(ctx, bot, cmd, guild).await,
+        _ => basic::command(ctx, bot, cmd, guild).await,
+    }
+}
+
+fn commands(bot: &Bot) -> Vec<CreateCommand> {
+    let mut all = basic::commands(bot);
+    all.push(slash("menu", "Öffnet dein persönliches Hauptmenü"));
+    all.push(setup::definition());
+    all.extend(manage::definition(bot));
+    if bot.has("giveaway") {
+        all.push(giveaway::definition());
+    }
+    if bot.has("reaction") {
+        all.push(reaction::definition());
+        all.push(panels::definition());
+    }
+    if bot.has("music") {
+        all.extend(music::definitions());
+    }
+    if bot.has("moderation") {
+        all.extend(moderation::definitions());
+        all.extend(cases::definitions());
+    }
+    if bot.has("poll") {
+        all.push(poll::definition());
+    }
+    if bot.has("welcome") {
+        all.push(welcome::definition());
+    }
+    type Definitions = fn() -> Vec<CreateCommand>;
+    let more: [(&str, Definitions); 17] = [
+        ("automod", || vec![automod::definition()]),
+        ("logs", || vec![logs::definition()]),
+        ("protection", protection::definitions),
+        ("tickets", || vec![tickets::definition()]),
+        ("custom", custom::definitions),
+        ("backup", || vec![backup::definition()]),
+        ("levels", levels::definitions),
+        ("community", community::definitions),
+        ("stats", stats::definitions),
+        ("events", events::definitions),
+        ("voice", rooms::definitions),
+        ("economy", economy::definitions),
+        ("games", games::definitions),
+        ("cards", || vec![cards::definition()]),
+        ("feeds", || vec![feeds::definition()]),
+        ("translate", translate::definitions),
+        ("ai", || vec![ai::definition()]),
+    ];
+    for (module, definitions) in more {
+        if bot.has(module) {
+            all.extend(definitions());
+        }
+    }
+    // `dm_permission` ist abgekuendigt, `contexts` der Nachfolger.
+    all.into_iter()
+        .map(|c| c.contexts(vec![serenity::all::InteractionContext::Guild]))
+        .collect()
+}
+
+fn slash(name: &str, description: &str) -> CreateCommand {
+    CreateCommand::new(name).description(description)
+}
+
+/// Pflichtoption; `.required(false)` macht sie optional.
+fn option(kind: CommandOptionType, name: &str, description: &str) -> CreateCommandOption {
+    CreateCommandOption::new(kind, name, description).required(true)
+}
+
+fn subcommand(name: &str, description: &str) -> CreateCommandOption {
+    CreateCommandOption::new(CommandOptionType::SubCommand, name, description)
+}
+
+fn str_arg<'a>(options: &[ResolvedOption<'a>], name: &str) -> &'a str {
+    options
+        .iter()
+        .find_map(|o| match o.value {
+            ResolvedValue::String(s) if o.name == name => Some(s),
+            _ => None,
+        })
+        .unwrap_or_default()
+}
+
+fn int_arg(options: &[ResolvedOption<'_>], name: &str) -> Option<i64> {
+    options.iter().find_map(|o| match o.value {
+        ResolvedValue::Integer(i) if o.name == name => Some(i),
+        _ => None,
+    })
+}
+
+/// Erster Unterbefehl samt Optionen.
+fn sub_args(options: Vec<ResolvedOption<'_>>) -> (&str, Vec<ResolvedOption<'_>>) {
+    match options.into_iter().next() {
+        Some(ResolvedOption {
+            name,
+            value: ResolvedValue::SubCommand(inner),
+            ..
+        }) => (name, inner),
+        _ => ("", Vec::new()),
+    }
+}
+
+fn top_position(guild: &PartialGuild, roles: &[RoleId]) -> u16 {
+    roles
+        .iter()
+        .filter_map(|r| guild.roles.get(r))
+        .map(|r| r.position)
+        .max()
+        .unwrap_or(0)
+}
+
+fn no_mentions() -> CreateAllowedMentions {
+    CreateAllowedMentions::new()
+}
+
+async fn reply(
+    ctx: &Context,
+    cmd: &CommandInteraction,
+    text: impl Into<String>,
+    private: bool,
+) -> serenity::Result<()> {
+    let message = CreateInteractionResponseMessage::new()
+        .content(text)
+        .ephemeral(private)
+        .allowed_mentions(no_mentions());
+    cmd.create_response(ctx, CreateInteractionResponse::Message(message))
+        .await
+}
+
+/// Antwort nach `defer`/`defer_ephemeral`.
+async fn finish(
+    ctx: &Context,
+    cmd: &CommandInteraction,
+    text: impl Into<String>,
+) -> serenity::Result<()> {
+    let edit = EditInteractionResponse::new()
+        .content(text)
+        .allowed_mentions(no_mentions());
+    cmd.edit_response(ctx, edit).await.map(drop)
+}
+
+/// Kuerzt auf `max` Zeichen.
+fn shorten(text: &str, max: usize) -> String {
+    if text.chars().count() <= max {
+        return text.to_owned();
+    }
+    text.chars().take(max - 1).chain(['…']).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashSet;
+
+    use super::*;
+    use crate::manager::{Bot, MODULES};
+
+    fn names(modules: &[&str]) -> Vec<String> {
+        let bot = Bot::for_test(modules);
+        commands(&bot)
+            .iter()
+            .map(|c| {
+                serde_json::to_value(c).unwrap()["name"]
+                    .as_str()
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn only_enabled_modules_register_commands() {
+        assert_eq!(names(&[]), ["help", "menu", "setup"]);
+        assert_eq!(names(&["rules"]), ["help", "rules", "menu", "setup"]);
+        let all = names(&MODULES);
+        assert!((33..=100).contains(&all.len()), "{}", all.len());
+        assert!(all.iter().all(|name| reserved(name)));
+        let unique: HashSet<_> = all.iter().collect();
+        assert_eq!(unique.len(), all.len());
+        for module in MODULES {
+            for name in names(&[module])
+                .iter()
+                .filter(|n| !["help", "menu", "setup", "manage"].contains(&n.as_str()))
+            {
+                assert_eq!(module_of(name), Some(module));
+                assert!(all.contains(name));
+            }
+        }
+    }
+
+    /// Ein Befehl ist für alle sichtbar, wenn Discord kein Recht des Teams verlangt.
+    fn is_public(c: &serde_json::Value) -> bool {
+        let need = c["default_member_permissions"].as_str();
+        need.is_none_or(|p| p == serenity::all::Permissions::SEND_POLLS.bits().to_string())
+    }
+
+    #[test]
+    fn members_only_see_what_they_may_use() {
+        let mut public = vec![];
+        for c in commands(&Bot::for_test(&MODULES)) {
+            let c = serde_json::to_value(c).unwrap();
+            if is_public(&c) {
+                assert!(!c.to_string().contains("verwalten)"), "{c}");
+                public.push(c["name"].as_str().unwrap().to_owned());
+            }
+        }
+        assert!(public.len() <= 47, "{} {public:?}", public.len());
+        for hidden in ["manage", "setup", "event", "ban", "stay", "level"] {
+            assert!(!public.iter().any(|n| n == hidden), "{hidden}");
+        }
+    }
+
+    #[test]
+    fn help_lists_every_command_for_the_right_people() {
+        let words = |text: &str| -> HashSet<String> {
+            let parts = text.split(['`', ' ', ',', '\n']);
+            let names = parts.filter_map(|p| p.strip_prefix('/'));
+            names.map(str::to_owned).collect()
+        };
+        for module in MODULES {
+            let bot = Bot::for_test(&[module]);
+            let public = words(&basic::help(&bot, &[module], false));
+            let all = words(&basic::help(&bot, &[module], true));
+            for c in commands(&bot) {
+                let c = serde_json::to_value(c).unwrap();
+                let name = c["name"].as_str().unwrap();
+                if ["help", "menu", "setup"].contains(&name) || c["type"] == 3 {
+                    continue;
+                }
+                assert!(all.contains(name), "{module}: {name}");
+                assert_eq!(public.contains(name), is_public(&c), "{module}: {name}");
+            }
+        }
+    }
+
+    #[test]
+    fn command_definitions_respect_discord_limits() {
+        fn check(v: &serde_json::Value) {
+            let name = v["name"].as_str().unwrap();
+            assert!(
+                (1..=32).contains(&name.len())
+                    && name
+                        .chars()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'),
+                "{name}"
+            );
+            let description = v["description"].as_str().unwrap();
+            assert!(
+                (1..=100).contains(&description.chars().count()),
+                "{description}"
+            );
+            let empty = Vec::new();
+            let options = v["options"].as_array().unwrap_or(&empty);
+            assert!(options.len() <= 25, "{name}");
+            // Pflichtoptionen muessen vor optionalen stehen.
+            let required: Vec<bool> = options
+                .iter()
+                .map(|o| o["required"].as_bool().unwrap_or(false))
+                .collect();
+            assert!(required.windows(2).all(|w| w[0] || !w[1]), "{name}");
+            options.iter().for_each(check);
+        }
+        /// Namen, Beschreibungen und Auswahlwerte zählen zusammen.
+        fn size(v: &serde_json::Value) -> usize {
+            let own = ["name", "description", "value"].iter();
+            let own = own.filter_map(|key| v[key].as_str());
+            let own: usize = own.map(|t| t.chars().count()).sum();
+            let parts = ["options", "choices"].iter();
+            let parts = parts.filter_map(|key| v[key].as_array()).flatten();
+            own + parts.map(size).sum::<usize>()
+        }
+        for c in commands(&Bot::for_test(&MODULES)) {
+            let c = serde_json::to_value(c).unwrap();
+            assert!(size(&c) <= 8000, "{}", c["name"]);
+            // Einträge im Kontextmenü haben nur einen Namen, dafür mit Großbuchstaben.
+            match c["type"].as_u64() {
+                Some(3) => assert!(c["name"].as_str().unwrap().chars().count() <= 32),
+                _ => check(&c),
+            }
+        }
+    }
+}

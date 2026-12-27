@@ -1,0 +1,719 @@
+//! Spielgeld: Verdienen, Überweisen, Shop und Glücksspiele. Es hat keinen echten Wert.
+
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::Mutex,
+};
+
+use rand::Rng;
+use serde::{Deserialize, Serialize};
+use serenity::all::{
+    ButtonStyle, CommandInteraction, ComponentInteraction, Context, CreateCommand,
+    CreateCommandOption, CreateEmbed, CreateInteractionResponse, GuildId, Permissions, RoleId,
+    UserId,
+};
+
+use super::{
+    describe, finish, int_arg,
+    kit::{
+        self, allowed, button, choices, embed, now, number, plain, ranking, role, role_arg, rows,
+        text, user, user_arg, Guilds, GREEN, RED,
+    },
+    manage::group,
+    reaction::check_role,
+    reply, slash, str_arg, sub_args, subcommand,
+};
+use crate::manager::{lock, Bot};
+
+const DAY: u64 = 86_400;
+const DAILY: u64 = 200;
+const WORK_PAUSE: u64 = 3600;
+const MAX_BET: u64 = 1_000_000;
+const MAX_COINS: u64 = 1_000_000_000_000;
+const MAX_OFFERS: usize = 25;
+const JOBS: [&str; 10] = [
+    "Du hast Pizza ausgeliefert",
+    "Du hast einen Server repariert",
+    "Du hast Hunde ausgeführt",
+    "Du hast ein Konzert gemischt",
+    "Du hast im Café ausgeholfen",
+    "Du hast einen Garten umgegraben",
+    "Du hast Kisten geschleppt",
+    "Du hast ein Logo entworfen",
+    "Du hast Nachhilfe gegeben",
+    "Du hast ein Fahrrad geflickt",
+];
+
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+struct Purse {
+    coins: u64,
+    daily: u64,
+    streak: u32,
+    work: u64,
+    items: BTreeMap<String, u32>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+struct Offer {
+    name: String,
+    price: u64,
+    role: Option<RoleId>,
+}
+
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Economy {
+    users: HashMap<UserId, Purse>,
+    offers: Vec<Offer>,
+    unit: String,
+}
+
+pub type Data = Guilds<Economy>;
+
+impl Economy {
+    fn unit(&self) -> &str {
+        if self.unit.is_empty() {
+            "🪙"
+        } else {
+            &self.unit
+        }
+    }
+
+    pub fn earn(&mut self, user: UserId, coins: u64) {
+        let purse = self.users.entry(user).or_default();
+        purse.coins = purse.coins.saturating_add(coins).min(MAX_COINS);
+    }
+
+    /// Zieht den Betrag ab, wenn er da ist.
+    pub fn spend(&mut self, user: UserId, coins: u64) -> bool {
+        let purse = self.users.entry(user).or_default();
+        let left = purse.coins.checked_sub(coins);
+        purse.coins = left.unwrap_or(purse.coins);
+        left.is_some()
+    }
+
+    fn coins(&self, user: UserId) -> u64 {
+        self.users.get(&user).map_or(0, |p| p.coins)
+    }
+
+    /// Verdienst und Serie, sonst der Zeitpunkt der nächsten Abholung.
+    fn daily(&mut self, user: UserId, now: u64) -> Result<(u64, u32), u64> {
+        let purse = self.users.entry(user).or_default();
+        if now < purse.daily + DAY {
+            return Err(purse.daily + DAY);
+        }
+        // Wer einen ganzen Tag auslässt, beginnt von vorn.
+        let kept = purse.daily > 0 && now < purse.daily + 2 * DAY;
+        purse.streak = if kept { purse.streak + 1 } else { 1 };
+        purse.daily = now;
+        let streak = purse.streak;
+        let coins = DAILY + 20 * u64::from(streak.min(30) - 1);
+        self.earn(user, coins);
+        Ok((coins, streak))
+    }
+
+    fn work(&mut self, user: UserId, coins: u64, now: u64) -> Result<(), u64> {
+        let purse = self.users.entry(user).or_default();
+        if now < purse.work + WORK_PAUSE {
+            return Err(purse.work + WORK_PAUSE);
+        }
+        purse.work = now;
+        self.earn(user, coins);
+        Ok(())
+    }
+}
+
+/// Belohnung aus einem anderen Modul, nur wenn es hier Spielgeld gibt.
+pub fn reward(bot: &Bot, guild: GuildId, user: UserId, coins: u64) -> String {
+    if !bot.has("economy") {
+        return String::new();
+    }
+    bot.store().economy.with(guild, |e| {
+        e.earn(user, coins);
+        format!(" (+{coins} {})", e.unit())
+    })
+}
+
+/// Holt die tägliche Belohnung ab.
+pub fn daily(bot: &Bot, guild: GuildId, user: UserId) -> String {
+    let store = bot.store();
+    store.economy.with(guild, |e| match e.daily(user, now()) {
+        Ok((coins, days)) => format!(
+            "🎁 Du bekommst **{coins}** {}. Serie: {days} Tage.",
+            e.unit()
+        ),
+        Err(next) => format!("Die nächste Belohnung gibt es <t:{next}:R>."),
+    })
+}
+
+pub fn balance(bot: &Bot, guild: GuildId, who: UserId) -> CreateEmbed {
+    let e = bot.store().economy.get(guild);
+    let purse = e.users.get(&who).cloned().unwrap_or_default();
+    let items = purse.items.iter().map(|(n, c)| format!("{c}× {n}"));
+    let items = items.collect::<Vec<_>>().join(", ");
+    let items = if items.is_empty() {
+        "nichts".into()
+    } else {
+        items
+    };
+    let body = format!(
+        "<@{who}> hat **{}** {}\nBesitz: {items}",
+        purse.coins,
+        e.unit()
+    );
+    embed("💰 Guthaben", body)
+}
+
+pub fn definitions() -> Vec<CreateCommand> {
+    let bet = || number("einsatz", "Wie viel du setzt", 1, MAX_BET);
+    let sides = [("Kopf", "kopf"), ("Zahl", "zahl")];
+    vec![
+        slash("money", "Spielgeld ohne echten Wert")
+            .add_option(
+                subcommand("balance", "Zeigt Guthaben und Besitz")
+                    .add_sub_option(user("Standard: du selbst").required(false)),
+            )
+            .add_option(subcommand("daily", "Holt die tägliche Belohnung ab"))
+            .add_option(subcommand("work", "Verdient stündlich etwas dazu"))
+            .add_option(
+                subcommand("pay", "Schenkt jemandem Spielgeld")
+                    .add_sub_option(user("Wem"))
+                    .add_sub_option(number("betrag", "Wie viel", 1, MAX_COINS)),
+            )
+            .add_option(subcommand("top", "Zeigt die Reichsten")),
+        slash("shop", "Kauft Rollen und Dinge für Spielgeld")
+            .add_option(subcommand("list", "Zeigt das Angebot"))
+            .add_option(subcommand("buy", "Kauft etwas").add_sub_option(text("name", "Was", 50))),
+        slash("casino", "Glücksspiele um Spielgeld ohne echten Wert")
+            .add_option(subcommand("slots", "Drei gleiche gewinnen").add_sub_option(bet()))
+            .add_option(
+                subcommand("coinflip", "Kopf oder Zahl")
+                    .add_sub_option(bet())
+                    .add_sub_option(choices(text("seite", "Worauf du setzt", 10), &sides)),
+            )
+            .add_option(
+                subcommand("roulette", "Rot, Schwarz oder eine Zahl")
+                    .add_sub_option(bet())
+                    .add_sub_option(text(
+                        "feld",
+                        "rot, schwarz, gerade, ungerade oder 0 bis 36",
+                        10,
+                    )),
+            )
+            .add_option(subcommand("blackjack", "Näher an 21 als die Bank").add_sub_option(bet())),
+    ]
+}
+
+pub fn manage() -> Vec<CreateCommandOption> {
+    vec![
+        group("money", "Spielgeld")
+            .add_sub_option(
+                subcommand("set", "Setzt ein Guthaben")
+                    .add_sub_option(user("Wessen"))
+                    .add_sub_option(number("betrag", "Neues Guthaben", 0, MAX_COINS)),
+            )
+            .add_sub_option(
+                subcommand("unit", "Name oder Emoji der Währung").add_sub_option(text(
+                    "name",
+                    "Zum Beispiel 🪙 oder Taler",
+                    20,
+                )),
+            ),
+        group("shop", "Angebote im Shop")
+            .add_sub_option(
+                subcommand("add", "Bietet etwas an")
+                    .add_sub_option(text("name", "Was", 50))
+                    .add_sub_option(number("preis", "Was es kostet", 1, MAX_COINS))
+                    .add_sub_option(role("Rolle, die man dafür bekommt").required(false)),
+            )
+            .add_sub_option(
+                subcommand("remove", "Entfernt ein Angebot")
+                    .add_sub_option(text("name", "Was", 50)),
+            ),
+    ]
+}
+
+pub async fn command(
+    ctx: &Context,
+    bot: &Bot,
+    cmd: &CommandInteraction,
+    guild: GuildId,
+) -> serenity::Result<()> {
+    match cmd.data.name.as_str() {
+        "money" => money(ctx, bot, cmd, guild).await,
+        "shop" => shop(ctx, bot, cmd, guild).await,
+        _ => casino(ctx, bot, cmd, guild).await,
+    }
+}
+
+async fn money(
+    ctx: &Context,
+    bot: &Bot,
+    cmd: &CommandInteraction,
+    guild: GuildId,
+) -> serenity::Result<()> {
+    let store = bot.store();
+    let store = &store.economy;
+    let (sub, options) = sub_args(cmd.data.options());
+    let own = cmd.user.id;
+    if matches!(sub, "set" | "unit") && !allowed(cmd, Permissions::MANAGE_GUILD) {
+        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+    }
+    let target = user_arg(&options, "mitglied");
+    let amount = int_arg(&options, "betrag").unwrap_or(0).max(0) as u64;
+    let text = match sub {
+        "top" => {
+            let e = store.get(guild);
+            let all = e.users.iter().map(|(u, p)| (*u, p.coins)).collect();
+            let list = embed("💰 Die Reichsten", ranking(all, e.unit()));
+            return kit::show(ctx, cmd, list, false).await;
+        }
+        "balance" => {
+            let who = target.map_or(own, |u| u.id);
+            return kit::show(ctx, cmd, balance(bot, guild, who), false).await;
+        }
+        "daily" => daily(bot, guild, own),
+        "work" => {
+            let (coins, job) = {
+                let mut rng = rand::rng();
+                (
+                    rng.random_range(20..=80),
+                    JOBS[rng.random_range(0..JOBS.len())],
+                )
+            };
+            store.with(guild, |e| match e.work(own, coins, now()) {
+                Ok(()) => format!("💼 {job} und **{coins}** {} verdient.", e.unit()),
+                Err(next) => format!("Du bist müde. Arbeiten geht wieder <t:{next}:R>."),
+            })
+        }
+        "pay" => match target {
+            Some(u) if u.bot || u.id == own => "Wähle ein anderes Mitglied.".into(),
+            Some(u) => store.with(guild, |e| {
+                if !e.spend(own, amount) {
+                    return "So viel hast du nicht.".into();
+                }
+                e.earn(u.id, amount);
+                format!("💸 <@{own}> schenkt <@{}> **{amount}** {}.", u.id, e.unit())
+            }),
+            None => "Das Mitglied ist ungültig.".into(),
+        },
+        "set" => match target {
+            Some(u) => store.with(guild, |e| {
+                e.users.entry(u.id).or_default().coins = amount.min(MAX_COINS);
+                format!("<@{}> hat jetzt **{amount}** {}.", u.id, e.unit())
+            }),
+            None => "Das Mitglied ist ungültig.".into(),
+        },
+        _ => store.with(guild, |e| {
+            e.unit = plain(str_arg(&options, "name"), 20);
+            format!("Die Währung heißt jetzt {}.", e.unit())
+        }),
+    };
+    reply(ctx, cmd, text, false).await
+}
+
+async fn shop(
+    ctx: &Context,
+    bot: &Bot,
+    cmd: &CommandInteraction,
+    guild: GuildId,
+) -> serenity::Result<()> {
+    let store = bot.store();
+    let store = &store.economy;
+    let (sub, options) = sub_args(cmd.data.options());
+    let name = plain(str_arg(&options, "name").trim(), 50);
+    let same = |o: &Offer| o.name.to_lowercase() == name.to_lowercase();
+    if sub == "list" {
+        let e = store.get(guild);
+        let lines = e.offers.iter().map(|o| {
+            let role = o.role.map_or(String::new(), |r| format!(" (<@&{r}>)"));
+            format!("**{}**{role} · {} {}", o.name, o.price, e.unit())
+        });
+        let body = match lines.collect::<Vec<_>>().join("\n") {
+            t if t.is_empty() => "Noch leer. Mit `/manage shop add` kommt etwas dazu.".into(),
+            t => t,
+        };
+        return kit::show(ctx, cmd, embed("🛒 Shop", body), false).await;
+    }
+    if sub == "buy" {
+        cmd.defer(ctx).await?;
+        let offer = store.get(guild).offers.into_iter().find(same);
+        let Some(offer) = offer else {
+            return finish(ctx, cmd, "Das gibt es hier nicht. Schau in `/shop list`.").await;
+        };
+        let has = cmd
+            .member
+            .as_ref()
+            .map(|m| m.roles.as_slice())
+            .unwrap_or_default();
+        if offer.role.is_some_and(|r| has.contains(&r)) {
+            return finish(ctx, cmd, "Diese Rolle hast du schon.").await;
+        }
+        let user = cmd.user.id;
+        if !store.with(guild, |e| e.spend(user, offer.price)) {
+            return finish(ctx, cmd, "Dafür reicht dein Guthaben nicht.").await;
+        }
+        if let Some(role) = offer.role {
+            let reason = Some("Im Shop gekauft");
+            if let Err(e) = ctx.http.add_member_role(guild, user, role, reason).await {
+                // Ohne Ware kein Geld.
+                store.with(guild, |e| e.earn(user, offer.price));
+                return finish(
+                    ctx,
+                    cmd,
+                    format!("{} Du hast nichts bezahlt.", describe(&e)),
+                )
+                .await;
+            }
+        } else {
+            store.with(guild, |e| {
+                let items = &mut e.users.entry(user).or_default().items;
+                *items.entry(offer.name.clone()).or_default() += 1;
+            });
+        }
+        return finish(ctx, cmd, format!("🛍️ Du hast **{}** gekauft.", offer.name)).await;
+    }
+    if !allowed(cmd, Permissions::MANAGE_GUILD) {
+        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+    }
+    cmd.defer_ephemeral(ctx).await?;
+    let role = role_arg(&options, "rolle");
+    if let Some(role) = role {
+        if let Err(text) = check_role(ctx, cmd, guild, role).await {
+            return finish(ctx, cmd, text).await;
+        }
+    }
+    let text = store.with(guild, |e| {
+        let before = e.offers.len();
+        e.offers.retain(|o| !same(o));
+        if sub == "remove" {
+            let gone = e.offers.len() < before;
+            return if gone {
+                "Entfernt."
+            } else {
+                "Das gibt es nicht."
+            };
+        }
+        if name.is_empty() || e.offers.len() >= MAX_OFFERS {
+            return "Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).";
+        }
+        e.offers.push(Offer {
+            name: name.clone(),
+            price: int_arg(&options, "preis").unwrap_or(1).max(1) as u64,
+            role: role.map(|r| r.id),
+        });
+        "Gespeichert."
+    });
+    finish(ctx, cmd, text).await
+}
+
+const REELS: [&str; 6] = ["🍒", "🍋", "🍇", "🔔", "⭐", "💎"];
+
+/// Vielfaches des Einsatzes.
+fn slots(reels: [usize; 3]) -> u64 {
+    let [a, b, c] = reels;
+    match () {
+        _ if a == b && b == c => [6, 8, 10, 14, 20, 40][a],
+        _ if a == b || b == c || a == c => 1,
+        _ => 0,
+    }
+}
+
+const RED_FIELDS: [u32; 18] = [
+    1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36,
+];
+
+/// Vielfaches des Einsatzes, `None` bei einem Feld, das es nicht gibt.
+fn roulette(field: &str, ball: u32) -> Option<u64> {
+    let win = match field.trim().to_lowercase().as_str() {
+        "rot" => RED_FIELDS.contains(&ball),
+        "schwarz" => ball > 0 && !RED_FIELDS.contains(&ball),
+        "gerade" => ball > 0 && ball.is_multiple_of(2),
+        "ungerade" => ball % 2 == 1,
+        number => {
+            let number = number.parse::<u32>().ok().filter(|n| *n <= 36)?;
+            return Some(if number == ball { 36 } else { 0 });
+        }
+    };
+    Some(if win { 2 } else { 0 })
+}
+
+/// Wert einer Karte: 1 = Ass, 11 bis 13 = Bube, Dame, König.
+fn value(hand: &[u8]) -> u32 {
+    let sum: u32 = hand.iter().map(|c| u32::from((*c).min(10))).sum();
+    if hand.contains(&1) && sum <= 11 {
+        sum + 10
+    } else {
+        sum
+    }
+}
+
+fn cards(hand: &[u8]) -> String {
+    let all = hand.iter().map(|c| match c {
+        1 => "A".to_owned(),
+        11 => "B".into(),
+        12 => "D".into(),
+        13 => "K".into(),
+        n => n.to_string(),
+    });
+    let all = all.map(|c| format!("`{c}`"));
+    format!(
+        "{} = **{}**",
+        all.collect::<Vec<_>>().join(" "),
+        value(hand)
+    )
+}
+
+fn draw() -> u8 {
+    rand::rng().random_range(1..=13)
+}
+
+struct Hand {
+    bet: u64,
+    own: Vec<u8>,
+    bank: Vec<u8>,
+}
+
+/// Laufende Blackjack-Runden, eine je Mitglied.
+#[derive(Default)]
+pub struct Tables(Mutex<HashMap<(GuildId, UserId), Hand>>);
+
+/// Auszahlung am Ende einer Runde.
+fn payout(own: &[u8], bank: &[u8], bet: u64) -> u64 {
+    let (a, b) = (value(own), value(bank));
+    match () {
+        _ if a > 21 => 0,
+        _ if a == 21 && own.len() == 2 && !(b == 21 && bank.len() == 2) => bet * 5 / 2,
+        _ if b > 21 || a > b => bet * 2,
+        _ if a == b => bet,
+        _ => 0,
+    }
+}
+
+fn table(hand: &Hand, user: UserId) -> kit::Response {
+    let body = format!(
+        "Einsatz: {}\nDu: {}\nBank: {} `?`",
+        hand.bet,
+        cards(&hand.own),
+        cards(&hand.bank[..1])
+    );
+    let id = |what: &str| format!("blackjack:{what}:{user}");
+    let buttons = vec![
+        button(id("hit"), "Karte", ButtonStyle::Primary),
+        button(id("stand"), "Halten", ButtonStyle::Secondary),
+    ];
+    kit::response("", false)
+        .embed(embed("🃏 Blackjack", body))
+        .components(rows(buttons))
+}
+
+/// Die Bank zieht, danach wird abgerechnet.
+fn settle(bot: &Bot, guild: GuildId, user: UserId, mut hand: Hand) -> kit::Response {
+    while value(&hand.own) <= 21 && value(&hand.bank) < 17 {
+        hand.bank.push(draw());
+    }
+    let won = payout(&hand.own, &hand.bank, hand.bet);
+    let coins = bot.store().economy.with(guild, |e| {
+        e.earn(user, won);
+        format!("{} {}", e.coins(user), e.unit())
+    });
+    let (result, colour) = match won {
+        0 => (format!("Verloren (−{})", hand.bet), RED),
+        w if w == hand.bet => ("Unentschieden, Einsatz zurück".into(), kit::BLUE),
+        w => (format!("Gewonnen (+{})", w - hand.bet), GREEN),
+    };
+    let body = format!(
+        "Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}",
+        cards(&hand.own),
+        cards(&hand.bank)
+    );
+    kit::response("", false)
+        .embed(embed("🃏 Blackjack", body).colour(colour))
+        .components(vec![])
+}
+
+async fn casino(
+    ctx: &Context,
+    bot: &Bot,
+    cmd: &CommandInteraction,
+    guild: GuildId,
+) -> serenity::Result<()> {
+    let store = bot.store();
+    let (sub, options) = sub_args(cmd.data.options());
+    let user = cmd.user.id;
+    let bet = int_arg(&options, "einsatz").unwrap_or(1).max(1) as u64;
+    let bet = bet.min(MAX_BET);
+    let field = str_arg(&options, "feld");
+    if sub == "roulette" && roulette(field, 0).is_none() {
+        let text = "Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.";
+        return reply(ctx, cmd, text, true).await;
+    }
+    if sub == "blackjack" && lock(&store.tables.0).contains_key(&(guild, user)) {
+        // Die alte Nachricht kann weg sein, deshalb hier weiterspielen.
+        let message = lock(&store.tables.0)
+            .get(&(guild, user))
+            .map(|h| table(h, user));
+        if let Some(message) = message {
+            let message = CreateInteractionResponse::Message(message);
+            return cmd.create_response(ctx, message).await;
+        }
+    }
+    if !store.economy.with(guild, |e| e.spend(user, bet)) {
+        let text = "So viel hast du nicht. `/money daily` und `/money work` helfen.";
+        return reply(ctx, cmd, text, true).await;
+    }
+    if sub == "blackjack" {
+        let hand = Hand {
+            bet,
+            own: vec![draw(), draw()],
+            bank: vec![draw(), draw()],
+        };
+        let message = if value(&hand.own) == 21 {
+            settle(bot, guild, user, hand)
+        } else {
+            let message = table(&hand, user);
+            lock(&store.tables.0).insert((guild, user), hand);
+            message
+        };
+        let message = CreateInteractionResponse::Message(message);
+        return cmd.create_response(ctx, message).await;
+    }
+    let (shown, factor) = {
+        let mut rng = rand::rng();
+        match sub {
+            "slots" => {
+                let reels = [(); 3].map(|()| rng.random_range(0..REELS.len()));
+                let shown = reels.map(|r| REELS[r]).join(" ");
+                (format!("🎰 {shown}"), slots(reels))
+            }
+            "roulette" => {
+                let ball = rng.random_range(0..=36);
+                let colour = match ball {
+                    0 => "🟢",
+                    n if RED_FIELDS.contains(&n) => "🔴",
+                    _ => "⚫",
+                };
+                (
+                    format!("🎡 {colour} {ball}"),
+                    roulette(field, ball).unwrap_or(0),
+                )
+            }
+            _ => {
+                let side = if rng.random_bool(0.5) { "kopf" } else { "zahl" };
+                let won = str_arg(&options, "seite") == side;
+                (format!("🪙 {side}"), if won { 2 } else { 0 })
+            }
+        }
+    };
+    let text = store.economy.with(guild, |e| {
+        e.earn(user, bet * factor);
+        let result = match factor {
+            0 => format!("Verloren (−{bet})"),
+            1 => "Einsatz zurück".into(),
+            f => format!("Gewonnen (+{})", bet * (f - 1)),
+        };
+        format!(
+            "{shown}\n**{result}** · Guthaben: {} {}",
+            e.coins(user),
+            e.unit()
+        )
+    });
+    reply(ctx, cmd, text, false).await
+}
+
+pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> serenity::Result<()> {
+    let Some(guild) = c.guild_id else {
+        return Ok(());
+    };
+    let mut parts = c.data.custom_id.split(':').skip(1);
+    let (what, owner) = (
+        parts.next().unwrap_or_default(),
+        parts.next().unwrap_or_default(),
+    );
+    let user = c.user.id;
+    if owner != user.to_string() {
+        return kit::whisper(
+            ctx,
+            c,
+            "Das ist nicht dein Spiel. Starte mit `/casino blackjack`.",
+        )
+        .await;
+    }
+    let hand = lock(&bot.store().tables.0).remove(&(guild, user));
+    let Some(mut hand) = hand else {
+        return kit::whisper(ctx, c, "Diese Runde ist schon vorbei.").await;
+    };
+    if what == "hit" {
+        hand.own.push(draw());
+    }
+    let message = if what == "stand" || value(&hand.own) >= 21 {
+        settle(bot, guild, user, hand)
+    } else {
+        let message = table(&hand, user);
+        lock(&bot.store().tables.0).insert((guild, user), hand);
+        message
+    };
+    kit::replace(ctx, c, message).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const U: UserId = UserId::new(1);
+
+    #[test]
+    fn nobody_spends_what_they_do_not_have() {
+        let mut e = Economy::default();
+        assert!(!e.spend(U, 1));
+        e.earn(U, 10);
+        assert!(!e.spend(U, 11) && e.coins(U) == 10);
+        assert!(e.spend(U, 10) && e.coins(U) == 0);
+        e.earn(U, u64::MAX);
+        assert_eq!(e.coins(U), MAX_COINS);
+    }
+
+    #[test]
+    fn daily_rewards_grow_and_reset() {
+        let mut e = Economy::default();
+        let t = 1_000_000;
+        assert_eq!(e.daily(U, t), Ok((DAILY, 1)));
+        assert_eq!(e.daily(U, t + 5), Err(t + DAY));
+        assert_eq!(e.daily(U, t + DAY), Ok((DAILY + 20, 2)));
+        assert_eq!(e.daily(U, t + 4 * DAY), Ok((DAILY, 1)));
+        assert_eq!(e.work(U, 5, t), Ok(()));
+        assert_eq!(e.work(U, 5, t), Err(t + WORK_PAUSE));
+    }
+
+    #[test]
+    fn games_favour_the_house_a_little() {
+        let mut paid = 0;
+        for a in 0..6 {
+            for b in 0..6 {
+                for c in 0..6 {
+                    paid += slots([a, b, c]);
+                }
+            }
+        }
+        assert!((180..216).contains(&paid), "{paid}");
+        for field in ["rot", "schwarz", "gerade", "ungerade", "0", "17"] {
+            let paid: u64 = (0..=36).map(|b| roulette(field, b).unwrap()).sum();
+            assert_eq!(paid, 36, "{field}");
+        }
+        assert_eq!(roulette("37", 0), None);
+        assert_eq!(roulette("blau", 0), None);
+    }
+
+    #[test]
+    fn blackjack_counts_aces_and_pays() {
+        assert_eq!(value(&[1, 13]), 21);
+        assert_eq!(value(&[1, 1, 9]), 21);
+        assert_eq!(value(&[1, 13, 12]), 21);
+        assert_eq!(payout(&[1, 13], &[10, 9], 10), 25);
+        assert_eq!(payout(&[1, 13], &[1, 12], 10), 10);
+        assert_eq!(payout(&[10, 9], &[10, 6, 10], 10), 20);
+        assert_eq!(payout(&[10, 9, 5], &[10, 6, 10], 10), 0);
+        assert_eq!(payout(&[10, 7], &[10, 8], 10), 0);
+    }
+}

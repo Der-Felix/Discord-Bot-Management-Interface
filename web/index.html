@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Botdeck · Discord Bot Manager</title>
+    <meta name="theme-color" content="#101217" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/app.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body class="boot">
+    <div id="blueprint" aria-hidden="true"></div>
+    <header>
+      <a class="brand" href="#home" aria-label="Botdeck Startseite">
+        <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
+          <path fill="#26b7f5" d="M22 1 43 12 22 23 1 12Z" />
+          <path fill="#0874dc" d="M1 15 21 25.5V43L1 32.5Z" />
+          <path fill="#0641a8" d="M43 15 23 25.5V43L43 32.5Z" />
+          <path stroke="white" stroke-width="3.6" stroke-linecap="round" d="M11 25v5m22-5v5" /></svg
+        >Botdeck</a
+      >
+
+      <nav aria-label="Arbeitsbereich">
+        <a href="#bots" data-icon="box">Alle Bots<span id="total"></span></a>
+        <a href="#map" data-icon="network">Bot-Map</a>
+        <a href="#modules" data-icon="grid">Module</a>
+        <a href="#log" data-icon="pulse">Aktivität</a>
+      </nav>
+      <div class="botGroup">
+        <div class="sideLabel">
+          Meine Bots<button
+            class="new"
+            data-icon="plus"
+            title="Bot erstellen"
+            aria-label="Bot erstellen"
+          ></button>
+        </div>
+        <div id="shortcuts"></div>
+      </div>
+      <div class="host"><span id="server" role="status">Verbinde …</span><small>127.0.0.1:9090</small></div>
+    </header>
+    <main>
+      <div class="bar">
+        <div class="crumb">
+          <a href="#bots" data-icon="box">Bots</a><span>/</span><strong id="pageName">Übersicht</strong>
+        </div>
+        <div class="right">
+          <button
+            type="button"
+            id="theme"
+            aria-label="Hellen Modus aktivieren"
+            title="Hellen Modus aktivieren"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <g class="sun">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+              </g>
+              <path class="moon" d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+            </svg>
+          </button>
+          <button class="icon" data-icon="help" id="help" aria-label="Hilfe" title="Hilfe">Hilfe</button>
+        </div>
+      </div>
+      <div class="wrap">
+        <section id="home"></section>
+        <section id="library" hidden>
+          <div class="heading">
+            <h2>Module</h2>
+            <button class="outline" id="custom" data-icon="sliders">Module kombinieren</button>
+          </div>
+          <div id="tiles"></div>
+        </section>
+        <section id="instances" hidden>
+          <div class="heading">
+            <h2>Alle Bots <span id="count">0</span></h2>
+            <div class="tools">
+              <label class="search" data-icon="search"
+                ><input id="query" type="search" placeholder="Suchen …" aria-label="Instanzen suchen"
+              /></label>
+              <label class="filter" data-icon="down"
+                ><select id="filter" aria-label="Status filtern">
+                  <option value="">Alle Status</option>
+                  <option value="draft">Entwurf</option>
+                  <option value="online">Online</option>
+                  <option value="stopped">Gestoppt</option>
+                  <option value="starting">Verbindet</option>
+                  <option value="error">Fehler</option>
+                </select></label
+              >
+              <button class="primary new" id="another" data-icon="plus" hidden>Bot erstellen</button>
+            </div>
+          </div>
+          <div id="list" class="build"></div>
+        </section>
+        <section id="maps" hidden>
+          <div class="heading">
+            <h2>Bot-Map</h2>
+            <button class="new primary" data-icon="plus">Bot erstellen</button>
+          </div>
+          <div class="mapFilters">
+            <label
+              >Bot<select id="mapBot">
+                <option value="">Alle Bots</option>
+              </select></label
+            >
+            <label
+              >Discord-Server<select id="mapServer">
+                <option value="">Alle Server</option>
+              </select></label
+            >
+          </div>
+          <div id="graphs"></div>
+        </section>
+        <section id="activity" hidden>
+          <div class="heading">
+            <h2>Aktivität</h2>
+            <button class="text" data-icon="trash" id="clear">Leeren</button>
+          </div>
+          <p>Statusänderungen in diesem Tab seit dem letzten Laden.</p>
+          <div id="events"></div>
+        </section>
+      </div>
+    </main>
+    <dialog id="draft" aria-labelledby="draftTitle">
+      <form method="dialog" id="draftForm">
+        <div class="heading">
+          <h2 id="draftTitle">Wie heißt dein Bot?</h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <p>Mit dem Namen legst du einen Entwurf an. Die Bot-Map führt dich dann durch die Einrichtung.</p>
+        <label
+          >Bot-Name<input name="name" required maxlength="64" autocomplete="off" placeholder="z. B. Nova"
+        /></label>
+        <small>Der Name gilt in Botdeck.</small>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline close">Abbrechen</button
+          ><button type="submit" class="primary">Bot anlegen</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="connect" aria-labelledby="connectTitle">
+      <form method="dialog" id="tokenForm">
+        <div class="heading">
+          <h2 id="connectTitle">Discord verbinden</h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <p id="connectName"></p>
+        <ol>
+          <li>
+            Öffne das
+            <a target="_blank" rel="noopener noreferrer" href="https://discord.com/developers/applications"
+              >Discord Developer Portal ↗</a
+            >. Erstelle mit „New Application“ eine Anwendung oder öffne eine bestehende.
+          </li>
+          <li>Gehe zu „Bot“ und kopiere den Token. „Reset Token“ macht einen bisherigen Token ungültig.</li>
+          <li>Füge ihn unten ein. Danach kannst du Module auswählen und den Bot starten.</li>
+        </ol>
+        <label
+          >Bot-Token<input
+            name="token"
+            required
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Discord Bot-Token"
+        /></label>
+        <small
+          >Botdeck speichert den Token verschlüsselt auf dem Rechner, auf dem es läuft. Beim Start ersetzt Botdeck die globalen Slash-Befehle der
+          Discord-Anwendung.</small
+        >
+        <p id="replaceWarning" hidden>
+          Ein Token für einen anderen Discord-Bot löscht die bisherige Serverliste, Playlists,
+          Reaktionsrollen, Begrüßungen und Gewinnspiele endgültig. Name, Module und Regeln bleiben erhalten.
+        </p>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline close">Abbrechen</button
+          ><button type="submit" class="primary">Token speichern</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="lesson" aria-labelledby="lessonTitle">
+      <div class="heading">
+        <h2 id="lessonTitle"></h2>
+        <button class="icon close" aria-label="Schließen" data-icon="x"></button>
+      </div>
+      <p id="lessonBot"></p>
+      <ol></ol>
+      <code></code>
+      <button type="button" class="outline" id="openSettings" hidden>Auf dem Server einstellen</button>
+      <button type="button" class="outline" id="openKey" hidden>API-Schlüssel eintragen</button>
+      <button type="button" class="outline" id="openSounds" hidden>Soundboard verwalten</button>
+      <button type="button" class="outline" id="openSources" hidden>Musikquellen verwalten</button>
+      <div class="actions">
+        <button class="outline close">Schließen</button
+        ><button class="primary" id="lessonEdit">Modul einrichten</button>
+      </div>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <form method="dialog" id="settingsForm">
+        <div class="heading">
+          <h2 id="settingsTitle"></h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <p id="settingsIntro"></p>
+        <label>Server<select id="settingsServer"></select></label>
+        <p id="settingsState" role="status">Kanäle und Rollen werden geladen …</p>
+        <div id="settingsFields"></div>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="text" id="settingsHelp">Anleitung</button>
+          <button type="button" class="outline close">Schließen</button>
+          <button type="submit" class="primary" id="settingsSave">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="aiKey" aria-labelledby="keyTitle">
+      <form method="dialog" id="keyForm">
+        <div class="heading">
+          <h2 id="keyTitle">API-Schlüssel für den KI-Chat</h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <p>
+          Den Schlüssel legst du in der
+          <a target="_blank" rel="noopener noreferrer" href="https://platform.claude.com/">Claude Console ↗</a>
+          an. Alle Antworten dieses Bots werden darüber abgerechnet.
+        </p>
+        <label>API-Schlüssel<input name="key" required type="password" autocomplete="off" spellcheck="false"
+          placeholder="sk-ant-…" /></label>
+        <small>Botdeck speichert ihn verschlüsselt auf dem Rechner, auf dem es läuft, und zeigt ihn nicht wieder an.</small>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="danger" id="keyRemove" hidden>Entfernen</button>
+          <button type="button" class="outline close">Abbrechen</button>
+          <button type="submit" class="primary">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="sounds" aria-labelledby="soundsTitle">
+      <form method="dialog" id="soundsForm">
+        <div class="heading">
+          <h2 id="soundsTitle">Soundboard</h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <p>Jeder Sound bekommt auf dem gewählten Server seinen eigenen Befehl.</p>
+        <div id="soundFields">
+          <label>Server<select id="soundServer"></select></label>
+          <ul id="soundList"></ul>
+          <p id="soundEmpty">Noch keine Sounds auf diesem Server.</p>
+          <label>Name des Befehls<input id="soundName" required maxlength="32" autocomplete="off"
+            spellcheck="false" autocapitalize="off" placeholder="z. B. airhorn" /></label>
+          <label>Datei<input id="soundFile" type="file" required accept="audio/*,video/*"
+            aria-describedby="soundHint" /></label>
+          <small id="soundHint">Audio oder Video bis 25 MiB. Gespeichert werden die ersten 60 Sekunden.</small>
+        </div>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline close">Schließen</button>
+          <button type="submit" class="primary" id="soundAdd">Hochladen</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="sources" aria-labelledby="sourcesTitle">
+      <form method="dialog" id="sourcesForm">
+        <div class="heading">
+          <h2 id="sourcesTitle">Musikquellen</h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <p>Mit yt-dlp lädt <code>/play</code> jeden öffentlichen Link, auch ohne Eintrag hier. Dateien aus
+          den folgenden HTTPS-Ordnern landen immer in der Bibliothek. Ohne yt-dlp lädt Botdeck nur
+          einzelne Dateien aus diesen Ordnern.</p>
+        <label>Eigene Ordner
+          <textarea id="sourceList" rows="5" spellcheck="false" autocapitalize="off"
+            placeholder="https://media.example.org/meine-musik/" aria-describedby="sourceHint"></textarea>
+        </label>
+        <small id="sourceHint">Eine Adresse pro Zeile. Keine Zugangsdaten. YouTube- und andere Links gibst du
+          direkt bei <code>/play</code> ein. Änderungen gelten für alle Bots.</small>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline close">Abbrechen</button>
+          <button type="submit" class="primary">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="choose" aria-labelledby="chooseTitle">
+      <div class="heading">
+        <h2 id="chooseTitle">Bot auswählen</h2>
+        <button class="icon close" aria-label="Schließen" data-icon="x"></button>
+      </div>
+      <p>Wähle einen Bot, um seine Module anzupassen.</p>
+      <div id="targets"></div>
+      <button id="createTarget" class="outline" data-icon="plus">Neuen Bot erstellen</button>
+    </dialog>
+    <dialog id="wizard" aria-labelledby="editorTitle">
+      <form method="dialog" id="form">
+        <div class="heading">
+          <h2 id="editorTitle">Bot erstellen</h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <div class="credentials">
+          <label
+            >Instanzname<input
+              name="name"
+              required
+              maxlength="64"
+              placeholder="Mein Discord-Bot"
+              autocomplete="off"
+          /></label>
+        </div>
+        <small
+          >Änderungen gelten auf allen Servern dieses Bots. Die Module kannst du jederzeit einzeln
+          aktivieren.</small
+        >
+        <fieldset>
+          <legend>Fertiges Paket wählen</legend>
+          <div id="packs"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Oder Module einzeln auswählen</legend>
+          <div class="moduleBar">
+            <span id="selection" aria-live="polite"></span
+            ><button type="button" class="text" id="selectNone">Auswahl aufheben</button>
+          </div>
+          <p id="dropped" role="status" hidden></p>
+          <div id="options"></div>
+        </fieldset>
+        <details id="permissions">
+          <summary>Benötigte Discord-Rechte</summary>
+          <p>Erlaube dem Bot, Kanäle anzusehen, Nachrichten zu senden und Links einzubetten.</p>
+          <p data-permission="music">Musik · Verbinden und Sprechen im Sprachkanal.</p>
+          <p data-permission="giveaway">Gewinnspiele · Zum Verwalten brauchst du „Server verwalten“.</p>
+          <p data-permission="reaction">
+            Reaktionsrollen · Rollen verwalten, Reaktionen hinzufügen und Nachrichtenverlauf anzeigen. Die
+            Bot-Rolle muss über den Zielrollen stehen.
+          </p>
+          <p data-permission="moderation">
+            Moderation · Mitglieder kicken, bannen und moderieren, Nachrichten, Kanäle, Rollen und Nicknames
+            verwalten.
+          </p>
+          <p data-permission="poll">Umfragen · Umfragen erstellen.</p>
+          <p data-permission="welcome">
+            Willkommen · Rollen verwalten für die automatische Rolle. Schalte zusätzlich im Discord Developer
+            Portal unter „Bot“ den „Server Members Intent“ ein.
+          </p>
+          <p data-permission="automod">AutoMod · Server verwalten und Mitglieder moderieren.</p>
+          <p data-permission="logs">
+            Protokoll · Audit-Log anzeigen. Dazu „Message Content Intent“ und „Server Members Intent“.
+          </p>
+          <p data-permission="protection">
+            Schutz · Mitglieder kicken, bannen und moderieren, Rollen und Kanäle verwalten. Dazu der „Server
+            Members Intent“.
+          </p>
+          <p data-permission="tickets">Tickets · Kanäle und Rollen verwalten.</p>
+          <p data-permission="custom">
+            Eigene Befehle · Für automatische Antworten der „Message Content
+            Intent“.
+          </p>
+          <p data-permission="backup">Backup · Kanäle und Rollen verwalten.</p>
+          <p data-permission="levels">Level · Rollen verwalten für Belohnungen.</p>
+          <p data-permission="community">Community · Reaktionen hinzufügen.</p>
+          <p data-permission="stats">
+            Statistik · Server und Kanäle verwalten. Dazu der „Server Members Intent“.
+          </p>
+          <p data-permission="voice">
+            Sprachkanäle · Kanäle und Rollen verwalten, Mitglieder verschieben, verbinden und sprechen. Zum
+            Vorlesen eines Kanals der „Message Content Intent“.
+          </p>
+          <p data-permission="economy">Spielgeld · Rollen verwalten für den Shop.</p>
+          <p data-permission="games">
+            Spiele · Reaktionen hinzufügen. Für den Zählkanal der „Message Content Intent“.
+          </p>
+          <p data-permission="ai">
+            KI-Chat · Eigener API-Schlüssel. Für einen Kanal ohne Erwähnung der „Message Content Intent“.
+          </p>
+        </details>
+        <label id="rulebox" hidden
+          >Serverregeln (optional)<textarea
+            name="rules"
+            rows="3"
+            maxlength="4000"
+            placeholder="Hier deine Regeln eintragen …"
+          ></textarea>
+        </label>
+        <p id="reconnectNote" hidden>
+          Beim Speichern verbindet sich der Bot neu. Laufende Musik wird unterbrochen.
+        </p>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="close outline">Abbrechen</button
+          ><button type="submit" class="primary">Bot erstellen</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="guide">
+      <div class="heading">
+        <h2>Erste Schritte</h2>
+        <button class="icon close" aria-label="Schließen" data-icon="x"></button>
+      </div>
+      <ol>
+        <li>
+          Klicke auf „Bot erstellen“ und vergib einen Namen. Öffne in der Bot-Map „Token einrichten“. Erstelle
+          im
+          <a target="_blank" rel="noopener noreferrer" href="https://discord.com/developers/applications"
+            >Discord Developer Portal ↗</a
+          >
+          eine Anwendung. Kopiere unter „Bot“ den Bot-Token.
+        </li>
+        <li>
+          Speichere den Token, aktiviere unter „Verwalten“ dein erstes Modul und starte den Bot. In der
+          Bot-Map öffnet ein Klick auf ein Modul die zugehörige Anleitung.
+        </li>
+        <li>
+          Klicke bei einem verbundenen Bot auf „Bot einladen“, wähle deinen Discord-Server und bestätige die
+          Installation. Prüfe die Rechte unter „Verwalten → Benötigte Discord-Rechte“. Neue Slash-Befehle
+          können etwas Zeit benötigen.
+        </li>
+      </ol>
+      <h3>Module</h3>
+      <p>
+        <code>/menu</code> führt Mitglieder per Schaltfläche durch alle Bereiche, <code>/help</code> zeigt die
+        Befehle eines Bereichs. Befehle fürs Team sehen nur Mitglieder mit den passenden Rechten, vieles davon
+        steht unter <code>/manage</code>. <code>/setup</code> richtet den Bot auf einem Server ein und nennt fehlende
+        Rechte.
+      </p>
+      <div id="commands"></div>
+      <h3>Lokaler Betrieb</h3>
+      <p>
+        Ohne Anmeldung kann jeder mit lokalem Zugriff die Instanzen verwalten. Gib den Port nicht im Netzwerk
+        frei. Alle Einstellungen bleiben nach dem Beenden erhalten. Bots, die liefen, verbinden sich beim
+        nächsten Start von selbst.
+      </p>
+    </dialog>
+    <dialog id="remove">
+      <h2>Instanz löschen?</h2>
+      <p></p>
+      <div class="actions">
+        <button class="close outline">Abbrechen</button><button class="danger" id="confirm">Löschen</button>
+      </div>
+    </dialog>
+    <div id="toast" role="alert" hidden></div>
+  </body>
+</html>

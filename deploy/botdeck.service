@@ -1,0 +1,31 @@
+[Unit]
+Description=Botdeck, Verwaltung für Discord-Bots
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=botdeck
+ExecStart=/opt/botdeck/botdeck
+WorkingDirectory=/var/lib/botdeck
+Environment=HOME=/var/lib/botdeck BOTDECK_STATE=/var/lib/botdeck/botdeck.json BOTDECK_MUSIC_DIR=/var/lib/botdeck/music
+StateDirectory=botdeck
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=5
+# Beim Beenden trennt Botdeck die Bots und speichert.
+TimeoutStopSec=60
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

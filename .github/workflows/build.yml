@@ -1,0 +1,152 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_VERSION: "1.100.1"
+  # Neuere CMake-Versionen lehnen das Projekt von libopus sonst ab.
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Ältere Systeme, damit das Programm auch auf älteren Servern läuft.
+          - { name: linux-x86_64, os: ubuntu-22.04 }
+          - { name: linux-arm64, os: ubuntu-22.04-arm }
+          - { name: windows-x86_64, os: windows-latest }
+          - { name: macos-arm64, os: macos-latest }
+          - { name: macos-x86_64, os: macos-15-intel }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Rust einrichten
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy,rustfmt
+          rustup default "$RUST_VERSION"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: ${{ matrix.name }}-${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+      - name: Hilfsprogramme
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq cmake ffmpeg espeak-ng fonts-dejavu-core
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: Tests mit FFmpeg und Sprachausgabe
+        if: runner.os == 'Linux'
+        run: |
+          cargo test --locked --lib -- --ignored \
+            card_is_drawn_with_any_name recording_becomes_a_file text_becomes_speech \
+            upload_convert_search_and_play converts_local_silent_video_audio
+      - name: Sprachausgabe von macOS
+        if: runner.os == 'macOS'
+        run: cargo test --locked --lib -- --ignored text_becomes_speech
+      - run: cargo build --release --locked
+      - name: Programm startet und beendet sich sauber
+        if: runner.os != 'Windows'
+        run: |
+          mkdir probe && cd probe
+          ../target/release/bot-manager & pid=$!
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:9090/api/bots
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{"name":"Probe"}' http://127.0.0.1:9090/api/bots
+          kill -TERM $pid && wait $pid
+          grep -q Probe botdeck.json
+      - name: Programm startet unter Windows
+        if: runner.os == 'Windows'
+        run: |
+          mkdir probe && cd probe
+          ../target/release/bot-manager.exe & pid=$!
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:9090/api/bots
+          kill $pid
+      - name: Packen
+        run: |
+          mkdir -p dist/botdeck
+          cp README.md web/LICENSE-*.txt dist/botdeck/
+          case "$RUNNER_OS" in
+            Windows)
+              cp target/release/bot-manager.exe dist/botdeck/Botdeck.exe
+              (cd dist && 7z a -bso0 "botdeck-${{ matrix.name }}.zip" botdeck) ;;
+            *)
+              cp target/release/bot-manager dist/botdeck/botdeck
+              if [ "$RUNNER_OS" = Linux ]; then
+                cp deploy/*.sh deploy/*.service deploy/*.timer dist/botdeck/
+                chmod 755 dist/botdeck/*.sh
+              fi
+              tar -C dist -czf "dist/botdeck-${{ matrix.name }}.tar.gz" botdeck ;;
+          esac
+      - name: Installation als Dienst
+        if: matrix.name == 'linux-x86_64'
+        run: |
+          mkdir installation && tar -C installation -xzf dist/botdeck-linux-x86_64.tar.gz
+          check() { curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:9090/api/bots; }
+          sudo installation/botdeck/install.sh
+          check
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{"name":"Server"}' http://127.0.0.1:9090/api/bots
+          sudo installation/botdeck/install.sh
+          check | grep Server
+          sudo systemctl is-active botdeck botdeck-yt-dlp.timer
+          sudo systemctl start botdeck-yt-dlp.service
+          /opt/botdeck/yt-dlp --version
+          sudo stat -c '%a %U %n' /var/lib/botdeck /var/lib/botdeck/botdeck.json
+          sudo journalctl -u botdeck --no-pager | tail -20
+      - uses: actions/upload-artifact@v7
+        with:
+          name: botdeck-${{ matrix.name }}
+          path: dist/botdeck-*
+          if-no-files-found: error
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach
+      - name: Container antwortet und behält seinen Stand
+        run: |
+          check() { curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:9090/api/bots; }
+          check
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{"name":"Container"}' http://127.0.0.1:9090/api/bots
+          docker compose down && docker compose up --detach
+          check | grep Container
+          docker compose exec -T botdeck /opt/botdeck/yt-dlp --version
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum botdeck-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes botdeck-* SHA256SUMS

@@ -1,0 +1,821 @@
+//! Verwaltung der Bots: Lebenszyklus, Status und Neuverbindung.
+
+use std::{
+    collections::BTreeMap,
+    panic::AssertUnwindSafe,
+    path::PathBuf,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex, MutexGuard, PoisonError,
+    },
+    time::{Duration, Instant},
+};
+
+use futures::{future::BoxFuture, FutureExt};
+use serde::{Deserialize, Deserializer, Serialize};
+use tokio::{sync::watch, task::JoinHandle};
+use uuid::Uuid;
+
+use crate::{
+    discord::Store,
+    secret::Secret,
+    state::{self, SavedBot, State},
+};
+
+pub const MODULES: [&str; 25] = [
+    "ping",
+    "music",
+    "giveaway",
+    "reaction",
+    "rules",
+    "moderation",
+    "poll",
+    "welcome",
+    "automod",
+    "logs",
+    "protection",
+    "tickets",
+    "custom",
+    "backup",
+    "levels",
+    "community",
+    "stats",
+    "events",
+    "voice",
+    "economy",
+    "games",
+    "cards",
+    "feeds",
+    "translate",
+    "ai",
+];
+pub const MAX_NAME: usize = 64;
+/// Passt in eine Discord-Embed-Beschreibung (Limit 4096).
+pub const MAX_RULES: usize = 4000;
+pub const MAX_BOTS: usize = 100;
+const STOP_TIMEOUT: Duration = Duration::from_secs(15);
+const SAVE_EVERY: Duration = Duration::from_secs(2);
+
+pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Status {
+    Starting,
+    Online,
+    Stopped,
+    Error,
+    Reconnecting,
+}
+
+/// Ein Server, dessen Namen Discord gemeldet hat.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct ServerView {
+    /// Als Text: Discord-IDs sind fuer JavaScript-Zahlen zu gross.
+    pub id: String,
+    pub name: String,
+    /// Nur wahr, solange der Bot verbunden ist und Discord den Server bereitstellt.
+    pub available: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct BotView {
+    pub id: String,
+    pub name: String,
+    pub modules: Vec<String>,
+    pub rules: String,
+    pub has_token: bool,
+    pub has_ai_key: bool,
+    pub servers: Vec<ServerView>,
+    pub status: Status,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub guilds: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub application_id: Option<String>,
+}
+
+// Absichtlich kein `Debug`: enthaelt das Token im Klartext.
+#[derive(Deserialize)]
+pub struct CreateBot {
+    pub name: String,
+    /// Fehlt bei einem Entwurf. Ein vorhandenes Feld muss ein Token enthalten.
+    #[serde(default, deserialize_with = "present")]
+    pub token: Option<String>,
+    #[serde(default)]
+    pub modules: Vec<String>,
+    #[serde(default)]
+    pub rules: String,
+}
+
+/// `null` ist kein fehlendes Feld und wird abgelehnt.
+fn present<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    String::deserialize(d).map(Some)
+}
+
+// Absichtlich kein `Debug`, siehe `CreateBot`.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetToken {
+    pub token: String,
+}
+
+// Absichtlich kein `Debug`, siehe `CreateBot`.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetAiKey {
+    pub key: String,
+}
+
+/// Komplette neue Konfiguration. Ein Token waere hier ein Irrtum und wird abgelehnt.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UpdateBot {
+    pub name: String,
+    pub modules: Vec<String>,
+    pub rules: String,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ManagerError {
+    Invalid(String),
+    Conflict(String),
+    NotFound,
+}
+
+#[derive(Debug)]
+struct Server {
+    /// `None`, solange Discord nur die ID gemeldet hat.
+    name: Option<String>,
+    available: bool,
+}
+
+#[derive(Debug)]
+pub struct Live {
+    pub status: Status,
+    pub error: Option<String>,
+    pub username: Option<String>,
+    pub guilds: Option<usize>,
+    pub application_id: Option<String>,
+    /// Von Discord bestaetigte Nutzer-ID, der die uebrigen Daten gehoeren.
+    user_id: Option<u64>,
+    /// Bleibt nach dem Trennen als letzter bekannter Stand erhalten.
+    servers: BTreeMap<u64, Server>,
+    generation: u64,
+}
+
+impl Live {
+    fn new(generation: u64) -> Self {
+        Self {
+            status: Status::Stopped,
+            error: None,
+            username: None,
+            guilds: None,
+            application_id: None,
+            user_id: None,
+            servers: BTreeMap::new(),
+            generation,
+        }
+    }
+
+    /// Vollstaendige Serverliste einer neuen Verbindung. Ein Name steht nur bei
+    /// Servern, die Discord schon bereitgestellt hat; sonst gilt der letzte bekannte.
+    pub fn guilds_ready(&mut self, all: impl IntoIterator<Item = (u64, Option<String>)>) {
+        let mut old = std::mem::take(&mut self.servers);
+        self.servers = all
+            .into_iter()
+            .map(|(id, name)| {
+                let available = name.is_some();
+                let name = name.or_else(|| old.remove(&id).and_then(|s| s.name));
+                (id, Server { name, available })
+            })
+            .collect();
+        self.guilds = Some(self.servers.len());
+    }
+
+    pub fn guild_available(&mut self, id: u64, name: String) {
+        let server = Server {
+            name: Some(name),
+            available: true,
+        };
+        self.servers.insert(id, server);
+        self.guilds = Some(self.servers.len());
+    }
+
+    /// Stoerung bei Discord; der Bot ist weiter Mitglied.
+    pub fn guild_unavailable(&mut self, id: u64) {
+        let unknown = Server {
+            name: None,
+            available: false,
+        };
+        self.servers.entry(id).or_insert(unknown).available = false;
+        self.guilds = Some(self.servers.len());
+    }
+
+    pub fn guild_renamed(&mut self, id: u64, name: String) {
+        if let Some(server) = self.servers.get_mut(&id) {
+            server.name = Some(name);
+        }
+    }
+
+    pub fn guild_removed(&mut self, id: u64) {
+        self.servers.remove(&id);
+        self.guilds = Some(self.servers.len());
+    }
+}
+
+struct Run {
+    cancel: watch::Sender<bool>,
+    task: JoinHandle<()>,
+}
+
+#[derive(Default)]
+struct Ops {
+    deleted: bool,
+    run: Option<Run>,
+}
+
+impl Ops {
+    fn is_running(&self) -> bool {
+        self.run.as_ref().is_some_and(|r| !r.task.is_finished())
+    }
+}
+
+/// Aenderbarer Teil eines Bots, immer geprueft und als Ganzes ersetzt.
+#[derive(Debug)]
+pub struct Config {
+    pub name: String,
+    pub modules: Vec<String>,
+    pub rules: String,
+}
+
+impl Config {
+    fn parse(name: &str, modules: &[String], rules: &str) -> Result<Self, ManagerError> {
+        let invalid = |m: String| Err(ManagerError::Invalid(m));
+        let name = name.trim();
+        if name.is_empty() || name.chars().count() > MAX_NAME || name.chars().any(char::is_control)
+        {
+            return invalid(format!(
+                "Der Name muss 1 bis {MAX_NAME} Zeichen lang sein und darf keine Steuerzeichen enthalten."
+            ));
+        }
+        if modules.iter().any(|m| !MODULES.contains(&m.as_str())) {
+            return invalid(format!(
+                "Unbekanntes Modul. Erlaubt sind: {}.",
+                MODULES.join(", ")
+            ));
+        }
+        let rules = rules.trim();
+        if rules.chars().count() > MAX_RULES {
+            return invalid(format!(
+                "Die Regeln dürfen höchstens {MAX_RULES} Zeichen lang sein."
+            ));
+        }
+        Ok(Self {
+            name: name.to_owned(),
+            // Feste Reihenfolge, ohne Duplikate.
+            modules: MODULES
+                .iter()
+                .filter(|m| modules.iter().any(|r| r == *m))
+                .map(|m| m.to_string())
+                .collect(),
+            rules: rules.to_owned(),
+        })
+    }
+}
+
+pub struct Bot {
+    pub id: String,
+    /// Fehlt bei einem Entwurf; aendert sich nur ohne Verbindung und unter der
+    /// Sperre von `Manager::bots`, damit kein Token doppelt vergeben wird.
+    token: Mutex<Option<Secret>>,
+    /// API-Schluessel fuer den KI-Chat, jederzeit aenderbar.
+    ai_key: Mutex<Option<Secret>>,
+    /// Die Module aendern sich nur, waehrend keine Verbindung besteht (siehe
+    /// `Manager::update`); Name und Regeln jederzeit.
+    config: Mutex<Arc<Config>>,
+    /// Daten der Module; ueberleben Stop/Start, Aenderungen und einen Neustart, nicht
+    /// aber den Wechsel der Discord-Identitaet. Dabei wird der ganze Store ersetzt,
+    /// sodass Nachzuegler des alten Laufs ins Leere schreiben.
+    store: Mutex<Arc<Store>>,
+    live: Mutex<Live>,
+    /// Soll laufen, auch nach einem Neustart des Programms.
+    wanted: AtomicBool,
+    /// Serialisiert Start/Stop/Aendern/Loeschen dieses Bots.
+    ops: tokio::sync::Mutex<Ops>,
+}
+
+impl Bot {
+    fn new(token: Option<Secret>, config: Config) -> Self {
+        Self {
+            id: Uuid::new_v4().to_string(),
+            token: Mutex::new(token),
+            ai_key: Mutex::default(),
+            config: Mutex::new(Arc::new(config)),
+            store: Mutex::default(),
+            live: Mutex::new(Live::new(0)),
+            wanted: AtomicBool::new(false),
+            ops: Default::default(),
+        }
+    }
+
+    fn save(&self) -> SavedBot {
+        let config = self.config();
+        // Token und Identitaet wechseln gemeinsam, siehe `Manager::set_token`.
+        let token = lock(&self.token);
+        let live = lock(&self.live);
+        SavedBot {
+            id: self.id.clone(),
+            name: config.name.clone(),
+            modules: config.modules.clone(),
+            rules: config.rules.clone(),
+            token: token.as_ref().and_then(Secret::seal),
+            ai_key: self.ai_key().as_ref().and_then(Secret::seal),
+            user_id: live.user_id,
+            running: self.wanted.load(Ordering::Relaxed),
+            store: self.store().save(),
+        }
+    }
+
+    fn load(saved: SavedBot) -> Result<Self, ManagerError> {
+        let mut modules = saved.modules;
+        modules.retain(|m| MODULES.contains(&m.as_str()));
+        let config = Config::parse(&saved.name, &modules, &saved.rules)?;
+        let token = saved.token.as_deref().and_then(Secret::unseal);
+        let mut bot = Self::new(token, config);
+        bot.id = saved.id;
+        bot.ai_key = Mutex::new(saved.ai_key.as_deref().and_then(Secret::unseal_key));
+        bot.store = Mutex::new(Arc::new(Store::load(saved.store)));
+        lock(&bot.live).user_id = saved.user_id;
+        bot.wanted = AtomicBool::new(saved.running);
+        Ok(bot)
+    }
+
+    /// Von Discord bestaetigte Nutzer- und Anwendungs-ID, sofern der Bot auf diesem
+    /// Server ist.
+    pub fn on_server(&self, guild: u64) -> Option<(u64, Option<u64>)> {
+        let live = lock(&self.live);
+        live.servers.get(&guild)?;
+        let application = live.application_id.as_ref().and_then(|id| id.parse().ok());
+        Some((live.user_id?, application))
+    }
+
+    #[cfg(test)]
+    pub fn for_test(modules: &[&str]) -> Self {
+        let modules: Vec<String> = modules.iter().map(|m| m.to_string()).collect();
+        let token = Secret::parse(&format!("{0}.{0}.{0}", "a".repeat(20)));
+        Self::new(token, Config::parse("Test", &modules, "").unwrap())
+    }
+
+    pub fn config(&self) -> Arc<Config> {
+        lock(&self.config).clone()
+    }
+
+    pub fn token(&self) -> Option<Secret> {
+        lock(&self.token).clone()
+    }
+
+    pub fn ai_key(&self) -> Option<Secret> {
+        lock(&self.ai_key).clone()
+    }
+
+    /// Fuer die Dauer eines Vorgangs festhalten, nicht mehrfach abfragen.
+    pub fn store(&self) -> Arc<Store> {
+        lock(&self.store).clone()
+    }
+
+    pub fn has(&self, module: &str) -> bool {
+        self.config().modules.iter().any(|m| m == module)
+    }
+
+    pub fn view(&self) -> BotView {
+        let config = self.config();
+        let has_token = lock(&self.token).is_some();
+        let has_ai_key = lock(&self.ai_key).is_some();
+        let live = lock(&self.live);
+        BotView {
+            id: self.id.clone(),
+            name: config.name.clone(),
+            modules: config.modules.clone(),
+            rules: config.rules.clone(),
+            has_token,
+            has_ai_key,
+            servers: live
+                .servers
+                .iter()
+                .filter_map(|(id, s)| {
+                    Some(ServerView {
+                        id: id.to_string(),
+                        name: s.name.clone()?,
+                        available: s.available && live.status == Status::Online,
+                    })
+                })
+                .collect(),
+            status: live.status,
+            error: live.error.clone(),
+            username: live.username.clone(),
+            guilds: live.guilds,
+            application_id: live.application_id.clone(),
+        }
+    }
+
+    /// Beginnt einen neuen Lauf; Updates aelterer Laeufe werden ab jetzt ignoriert.
+    fn next_generation(&self, status: Status) -> u64 {
+        let mut live = lock(&self.live);
+        live.generation += 1;
+        live.status = status;
+        live.error = None;
+        live.guilds = None;
+        live.generation
+    }
+
+    /// Vergisst alles, was zur bisherigen Discord-Identitaet gehoert.
+    fn forget_identity(&self, live: &mut Live) {
+        *live = Live {
+            status: live.status,
+            ..Live::new(live.generation)
+        };
+        *lock(&self.store) = Arc::default();
+    }
+}
+
+/// Ein Lauf eines Bots, wie ihn der Connector sieht.
+#[derive(Clone)]
+pub struct Session {
+    pub bot: Arc<Bot>,
+    generation: u64,
+    cancel: watch::Receiver<bool>,
+}
+
+impl Session {
+    pub fn update(&self, f: impl FnOnce(&mut Live)) {
+        let mut live = lock(&self.bot.live);
+        if live.generation == self.generation {
+            f(&mut live);
+        }
+    }
+
+    /// Merkt sich die von Discord bestaetigte Nutzer-ID. Weicht sie von der
+    /// bisherigen ab, werden deren Daten verworfen, bevor Module darauf zugreifen.
+    pub fn identify(&self, user_id: u64) {
+        self.update(|l| {
+            if l.user_id.is_some_and(|old| old != user_id) {
+                self.bot.forget_identity(l);
+            }
+            l.user_id = Some(user_id);
+        });
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        *self.cancel.borrow()
+    }
+
+    /// Kehrt zurueck, sobald der Bot gestoppt werden soll.
+    pub async fn cancelled(&self) {
+        let mut rx = self.cancel.clone();
+        // Ein Fehler heisst: Sender weg, also ebenfalls Ende.
+        let _ = rx.wait_for(|c| *c).await;
+    }
+}
+
+pub enum Exit {
+    /// Nicht behebbar ohne Eingriff, z. B. ungueltiges Token.
+    Fatal(String),
+    /// Voruebergehend; wird mit wachsender Wartezeit wiederholt.
+    Retry(String),
+}
+
+/// Baut die Verbindung auf und laeuft, bis sie endet oder abgebrochen wird.
+pub trait Connector: Send + Sync + 'static {
+    fn run(&self, session: Session) -> BoxFuture<'static, Exit>;
+}
+
+pub struct Manager {
+    bots: Mutex<Vec<Arc<Bot>>>,
+    connector: Arc<dyn Connector>,
+    first_retry: Duration,
+    /// Datei und zuletzt gespeicherter Inhalt. `None`: nur im Arbeitsspeicher.
+    file: tokio::sync::Mutex<Option<(PathBuf, Vec<u8>)>>,
+}
+
+impl Manager {
+    pub fn new(connector: Arc<dyn Connector>) -> Arc<Self> {
+        Self::with_retry(connector, Duration::from_secs(5))
+    }
+
+    pub fn with_retry(connector: Arc<dyn Connector>, first_retry: Duration) -> Arc<Self> {
+        Arc::new(Self {
+            bots: Mutex::default(),
+            connector,
+            first_retry,
+            file: Default::default(),
+        })
+    }
+
+    /// Laedt den gespeicherten Stand und verbindet die Bots, die zuletzt liefen. Ab
+    /// jetzt speichert `save` in diese Datei.
+    pub async fn restore(&self, file: PathBuf) -> std::io::Result<()> {
+        let state = state::load(&file).await?;
+        let mut start = vec![];
+        let mut incomplete = false;
+        for saved in state.bots {
+            let sealed = saved.token.is_some();
+            let sealed_key = saved.ai_key.is_some();
+            match Bot::load(saved) {
+                Ok(bot) => {
+                    let has_token = bot.token().is_some();
+                    if sealed && !has_token {
+                        incomplete = true;
+                        tracing::warn!(bot = %bot.id, "Gespeichertes Token nicht lesbar, bitte neu eingeben");
+                    }
+                    if sealed_key && bot.ai_key().is_none() {
+                        incomplete = true;
+                        tracing::warn!(bot = %bot.id, "Gespeicherter API-Schlüssel nicht lesbar, bitte neu eingeben");
+                    }
+                    if has_token && bot.wanted.load(Ordering::Relaxed) {
+                        start.push(bot.id.clone());
+                    }
+                    lock(&self.bots).push(Arc::new(bot));
+                }
+                Err(_) => incomplete = true,
+            }
+        }
+        if incomplete {
+            state::keep_copy(&file).await;
+        }
+        *self.file.lock().await = Some((file, vec![]));
+        for id in start {
+            let _ = self.start(&id).await;
+        }
+        Ok(())
+    }
+
+    /// Schreibt den Stand, wenn er sich seit dem letzten Mal geaendert hat.
+    pub async fn save(&self) {
+        let mut file = self.file.lock().await;
+        let Some((path, last)) = file.as_mut() else {
+            return;
+        };
+        let bots = lock(&self.bots).clone();
+        let state = State {
+            bots: bots.iter().map(|b| b.save()).collect(),
+        };
+        let bytes = match serde_json::to_vec(&state) {
+            Ok(bytes) if bytes != *last => bytes,
+            _ => return,
+        };
+        match state::write(path, &bytes).await {
+            Ok(()) => *last = bytes,
+            Err(e) => tracing::warn!("Der Stand konnte nicht gespeichert werden: {e}"),
+        }
+    }
+
+    pub async fn autosave(self: Arc<Self>) {
+        loop {
+            tokio::time::sleep(SAVE_EVERY).await;
+            self.save().await;
+        }
+    }
+
+    pub fn list(&self) -> Vec<BotView> {
+        lock(&self.bots).iter().map(|b| b.view()).collect()
+    }
+
+    pub(crate) fn get(&self, id: &str) -> Result<Arc<Bot>, ManagerError> {
+        lock(&self.bots)
+            .iter()
+            .find(|b| b.id == id)
+            .cloned()
+            .ok_or(ManagerError::NotFound)
+    }
+
+    pub fn create(&self, req: CreateBot) -> Result<BotView, ManagerError> {
+        let config = Config::parse(&req.name, &req.modules, &req.rules)?;
+        let token = req.token.as_deref().map(parse_token).transpose()?;
+
+        let bot = Arc::new(Bot::new(token, config));
+
+        let mut bots = lock(&self.bots);
+        if bots.len() >= MAX_BOTS {
+            return Err(ManagerError::Conflict(format!(
+                "Es sind höchstens {MAX_BOTS} Bots möglich."
+            )));
+        }
+        if let Some(token) = bot.token() {
+            check_unused(&bots, &token, &bot.id)?;
+        }
+        bots.push(bot.clone());
+        Ok(bot.view())
+    }
+
+    /// Setzt oder ersetzt das Token eines nicht laufenden Bots; danach ist er gestoppt.
+    /// Gehoert das neue Token zu einem anderen Discord-Bot, gehen Serverliste,
+    /// Gewinnspiele und Reaktionsrollen nicht auf ihn ueber.
+    pub async fn set_token(&self, id: &str, req: SetToken) -> Result<BotView, ManagerError> {
+        let token = parse_token(&req.token)?;
+        let bot = self.get(id)?;
+        let mut ops = bot.ops.lock().await;
+        if ops.deleted {
+            return Err(ManagerError::NotFound);
+        }
+        // Im Status "error" kann der Lauf noch in den letzten Zuegen liegen.
+        if ops.is_running() && lock(&bot.live).status != Status::Error {
+            return Err(ManagerError::Conflict(
+                "Der Bot läuft. Stoppe ihn, bevor du das Token änderst.".into(),
+            ));
+        }
+        disconnect(&mut ops).await;
+        bot.wanted.store(false, Ordering::Relaxed);
+
+        let bots = lock(&self.bots);
+        check_unused(&bots, &token, id)?;
+        bot.next_generation(Status::Stopped);
+        let mut current = lock(&bot.token);
+        if !current.as_ref().is_some_and(|t| t.same_identity(&token)) {
+            bot.forget_identity(&mut lock(&bot.live));
+        }
+        *current = Some(token);
+        drop((current, bots));
+        Ok(bot.view())
+    }
+
+    /// Setzt den API-Schluessel fuer den KI-Chat, ein leerer Text entfernt ihn.
+    pub fn set_ai_key(&self, id: &str, req: SetAiKey) -> Result<BotView, ManagerError> {
+        let bot = self.get(id)?;
+        let key = match req.key.trim() {
+            "" => None,
+            key => Some(Secret::parse_key(key).ok_or_else(|| {
+                ManagerError::Invalid("Das sieht nicht nach einem API-Schlüssel aus.".into())
+            })?),
+        };
+        *lock(&bot.ai_key) = key;
+        Ok(bot.view())
+    }
+
+    /// Ersetzt Name, Module und Regeln. Token, ID, Gewinnspiele und Reaktionsrollen
+    /// bleiben. Aendern sich die Module eines laufenden Bots, wird er sauber getrennt
+    /// und neu verbunden, weil Befehle und Intents daran haengen.
+    pub async fn update(&self, id: &str, req: UpdateBot) -> Result<BotView, ManagerError> {
+        let config = Config::parse(&req.name, &req.modules, &req.rules)?;
+        let bot = self.get(id)?;
+        let mut ops = bot.ops.lock().await;
+        if ops.deleted {
+            return Err(ManagerError::NotFound);
+        }
+        let reconnect = ops.is_running() && bot.config().modules != config.modules;
+        if reconnect {
+            // Schon beim Trennen "starting", damit der Bot nicht kurz gestoppt aussieht.
+            bot.next_generation(Status::Starting);
+            disconnect(&mut ops).await;
+        }
+        *lock(&bot.config) = Arc::new(config);
+        if reconnect {
+            self.launch(&bot, &mut ops);
+        }
+        Ok(bot.view())
+    }
+
+    fn launch(&self, bot: &Arc<Bot>, ops: &mut Ops) {
+        let generation = bot.next_generation(Status::Starting);
+        let (cancel, rx) = watch::channel(false);
+        let session = Session {
+            bot: bot.clone(),
+            generation,
+            cancel: rx,
+        };
+        let task = tokio::spawn(supervise(self.connector.clone(), session, self.first_retry));
+        ops.run = Some(Run { cancel, task });
+    }
+
+    /// Startet den Bot im Hintergrund. Laeuft er schon, passiert nichts.
+    pub async fn start(&self, id: &str) -> Result<BotView, ManagerError> {
+        let bot = self.get(id)?;
+        let mut ops = bot.ops.lock().await;
+        if ops.deleted {
+            return Err(ManagerError::NotFound);
+        }
+        if bot.token().is_none() {
+            return Err(ManagerError::Conflict(
+                "Für diesen Bot ist noch kein Token hinterlegt. Füge es hinzu, bevor du ihn startest."
+                    .into(),
+            ));
+        }
+        bot.wanted.store(true, Ordering::Relaxed);
+        if !ops.is_running() {
+            self.launch(&bot, &mut ops);
+        }
+        Ok(bot.view())
+    }
+
+    /// Stoppt den Bot und wartet, bis die Verbindung getrennt ist.
+    pub async fn stop(&self, id: &str) -> Result<BotView, ManagerError> {
+        let bot = self.get(id)?;
+        let mut ops = bot.ops.lock().await;
+        if ops.deleted {
+            return Err(ManagerError::NotFound);
+        }
+        bot.wanted.store(false, Ordering::Relaxed);
+        halt(&bot, &mut ops).await;
+        Ok(bot.view())
+    }
+
+    pub async fn delete(&self, id: &str) -> Result<(), ManagerError> {
+        let bot = self.get(id)?;
+        let mut ops = bot.ops.lock().await;
+        if ops.deleted {
+            return Err(ManagerError::NotFound);
+        }
+        halt(&bot, &mut ops).await;
+        ops.deleted = true;
+        lock(&self.bots).retain(|b| b.id != id);
+        Ok(())
+    }
+
+    pub async fn stop_all(&self) {
+        let bots = lock(&self.bots).clone();
+        futures::future::join_all(bots.iter().map(|bot| async move {
+            halt(bot, &mut *bot.ops.lock().await).await;
+        }))
+        .await;
+    }
+}
+
+fn parse_token(raw: &str) -> Result<Secret, ManagerError> {
+    Secret::parse(raw)
+        .ok_or_else(|| ManagerError::Invalid("Das Token hat kein gültiges Format.".into()))
+}
+
+/// `own_id`: Der Bot selbst darf sein Token behalten.
+fn check_unused(bots: &[Arc<Bot>], token: &Secret, own_id: &str) -> Result<(), ManagerError> {
+    let used = |b: &Arc<Bot>| b.id != own_id && lock(&b.token).as_ref() == Some(token);
+    if bots.iter().any(used) {
+        return Err(ManagerError::Conflict(
+            "Dieses Token wird bereits von einem anderen Bot verwendet.".into(),
+        ));
+    }
+    Ok(())
+}
+
+async fn halt(bot: &Bot, ops: &mut Ops) {
+    disconnect(ops).await;
+    bot.next_generation(Status::Stopped);
+}
+
+/// Kehrt erst zurueck, wenn der Lauf wirklich beendet ist.
+async fn disconnect(ops: &mut Ops) {
+    if let Some(mut run) = ops.run.take() {
+        let _ = run.cancel.send(true);
+        if tokio::time::timeout(STOP_TIMEOUT, &mut run.task)
+            .await
+            .is_err()
+        {
+            run.task.abort();
+            let _ = run.task.await;
+        }
+    }
+}
+
+async fn supervise(connector: Arc<dyn Connector>, session: Session, first_retry: Duration) {
+    let mut wait = first_retry;
+    loop {
+        let began = Instant::now();
+        let exit = AssertUnwindSafe(async { connector.run(session.clone()).await })
+            .catch_unwind()
+            .await
+            .unwrap_or_else(|_| Exit::Fatal("Interner Fehler im Bot.".into()));
+        if session.is_cancelled() {
+            return;
+        }
+        match exit {
+            Exit::Fatal(message) => {
+                tracing::warn!(bot = %session.bot.id, "Bot angehalten: {message}");
+                session.update(|l| {
+                    l.status = Status::Error;
+                    l.error = Some(message);
+                    l.guilds = None;
+                });
+                return;
+            }
+            Exit::Retry(message) => {
+                tracing::warn!(bot = %session.bot.id, "Verbindung verloren: {message}");
+                session.update(|l| {
+                    l.status = Status::Reconnecting;
+                    l.error = Some(message);
+                });
+                if began.elapsed() > Duration::from_secs(60) {
+                    wait = first_retry;
+                }
+                tokio::select! {
+                    _ = session.cancelled() => return,
+                    _ = tokio::time::sleep(wait) => {}
+                }
+                wait = (wait * 2).min(Duration::from_secs(120));
+            }
+        }
+    }
+}
