@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Botdeck · Anleitung</title>
+    <meta name="description" content="Botdeck verwaltet mehrere Discord-Bots mit einem Dashboard. Läuft auf Linux-Servern, Windows und macOS." />
+    <meta name="theme-color" content="#101217" />
+    <meta property="og:title" content="Botdeck" />
+    <meta property="og:description" content="Mehrere Discord-Bots, ein Dashboard. Für Linux-Server, Windows und macOS." />
+    <meta property="og:image" content="https://der-felix.github.io/Discord-Bot-Management-Interface/img/vorschau.png" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="docs.css" />
+    <script src="docs.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#inhalt">Zum Inhalt</a>
+    <header>
+      <a class="brand" href="#start"><img src="icon.svg" width="29" height="29" alt="" />Botdeck</a>
+      <nav aria-label="Abschnitte">
+        <a href="#start"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg>Überblick</a>
+        <a href="#installation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h.01M7 17.5h.01"/></svg>Installation</a>
+        <a href="#erster-bot"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2v-9q0-2 2-2 M12 8V3H9 M1 13v3m22-3v3 M8 13v3m8-3v3"/></svg>Erster Bot</a>
+        <a href="#dashboard"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Dashboard</a>
+        <a href="#module"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>Module</a>
+        <a href="#discord"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.6l-6.4 3.9 1.7-7.2L2 9.6 9 9z"/></svg>In Discord</a>
+        <a href="#musik"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13M9 9l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/></svg>Musik</a>
+        <a href="#daten"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2"/></svg>Daten &amp; Sicherheit</a>
+        <a href="#hilfe"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14 M12 17h.01"/></svg>Hilfe</a>
+      </nav>
+      <div class="host">
+        <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases">Botdeck herunterladen</a>
+        <small>Linux, Windows, macOS</small>
+      </div>
+    </header>
+    <main id="inhalt">
+      <div class="bar">
+        <p>Anleitung<span>/</span><strong id="ort">Überblick</strong></p>
+        <div>
+          <button type="button" class="tool" id="theme" aria-label="Hellen Modus aktivieren">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></g><path class="moon" d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" /></svg>
+          </button>
+          <a class="tool" href="https://github.com/Der-Felix/Discord-Bot-Management-Interface"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>GitHub</a>
+        </div>
+      </div>
+      <div class="wrap">
+        <section class="hero" id="start">
+          <h1>Alle deine <span class="nowrap">Discord-Bots</span> an einem Ort</h1>
+          <p class="lead">
+            Botdeck startet deine Bots, spielt Musik, moderiert, verlost und zählt Level. Du schaltest die 25 Module im
+            Browser ein und stellst sie dort ein. Es läuft auf deinem eigenen Server oder PC, als ein einziges Programm.
+          </p>
+          <div class="actions">
+            <a class="primary" href="#installation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Installieren</a>
+            <a class="outline" href="#module">Module ansehen</a>
+          </div>
+          <figure>
+            <button type="button" class="shot" aria-label="Bild vergrößern: Übersicht">
+              <img class="dunkel" src="img/uebersicht.webp" width="2000" height="1264" alt="Übersicht eines Bots mit sechs Modulbereichen, Einrichtung und verbundenen Servern" />
+              <img class="hell" src="img/uebersicht-hell.webp" width="2000" height="1264" alt="Dieselbe Übersicht im hellen Modus" />
+            </button>
+            <figcaption>Die Übersicht eines Bots. Alle Bilder zeigen Beispiel-Bots, ein Klick vergrößert sie.</figcaption>
+          </figure>
+        </section>
+
+        <section id="installation">
+          <h2>Installation</h2>
+          <p class="lead">
+            Lade das Archiv für dein System unter <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases">Releases</a> herunter. Danach öffnest du
+            <code>http://127.0.0.1:9090</code> im Browser.
+          </p>
+          <div class="tabs" role="tablist" aria-label="System" hidden>
+            <button type="button" role="tab" id="t1" aria-controls="linux">Linux-Server</button>
+            <button type="button" role="tab" id="t2" aria-controls="docker">Docker</button>
+            <button type="button" role="tab" id="t3" aria-controls="windows">Windows</button>
+            <button type="button" role="tab" id="t4" aria-controls="macos">macOS</button>
+            <button type="button" role="tab" id="t5" aria-controls="bauen">Selbst bauen</button>
+          </div>
+          <div class="tab" role="tabpanel" id="linux" aria-labelledby="t1">
+            <h3>Linux-Server</h3>
+            <p>Entpacke das Archiv auf dem Server und starte das Installationsskript. Für ARM-Server nimmst du <code>botdeck-linux-arm64.tar.gz</code>.</p>
+            <div class="code"><pre>tar -xzf botdeck-linux-x86_64.tar.gz
+sudo ./botdeck/install.sh</pre></div>
+            <p>
+              Das Skript richtet Botdeck als Dienst ein, der mit dem Server startet. Unter Debian und Ubuntu installiert es
+              FFmpeg, die Sprachausgabe und eine Schriftart mit. <code>yt-dlp</code> hält es täglich aktuell.
+            </p>
+            <p>Das Dashboard ist nur auf dem Server selbst erreichbar. Öffne auf deinem PC einen SSH-Tunnel und lass das Fenster offen.</p>
+            <div class="code"><pre>ssh -N -L 9090:127.0.0.1:9090 benutzer@server</pre></div>
+            <div class="scroll"><table>
+              <thead><tr><th>Aufgabe</th><th>Befehl</th></tr></thead>
+              <tbody>
+                <tr><td>Protokoll ansehen</td><td><code>journalctl -u botdeck -f</code></td></tr>
+                <tr><td>Neu starten</td><td><code>sudo systemctl restart botdeck</code></td></tr>
+                <tr><td>Aktualisieren</td><td>Neues Archiv entpacken und <code>install.sh</code> erneut ausführen</td></tr>
+                <tr><td>Sichern</td><td>Ordner <code>/var/lib/botdeck</code> kopieren</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="tab" role="tabpanel" id="docker" aria-labelledby="t2">
+            <h3>Docker</h3>
+            <p>Der Aufbau ist für Linux-Server gedacht, weil der Container das Netz des Servers nutzt.</p>
+            <div class="code"><pre>git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git botdeck
+cd botdeck
+docker compose up --build --detach</pre></div>
+            <p>Öffne das Dashboard von deinem PC aus über einen SSH-Tunnel.</p>
+            <div class="code"><pre>ssh -N -L 9090:127.0.0.1:9090 benutzer@server</pre></div>
+            <p>Bots und Musik liegen im Volume <code>botdeck</code>. So aktualisierst du auch <code>yt-dlp</code>:</p>
+            <div class="code"><pre>git pull
+docker compose build --no-cache --pull
+docker compose up --detach</pre></div>
+          </div>
+          <div class="tab" role="tabpanel" id="windows" aria-labelledby="t3">
+            <h3>Windows</h3>
+            <p>Entpacke <code>botdeck-windows-x86_64.zip</code>, öffne <code>Botdeck.exe</code> und lass das Fenster offen. Solange es läuft, sind deine Bots online.</p>
+            <p>
+              Für Musik legst du <a href="https://ffmpeg.org/download.html">FFmpeg</a> und
+              <a href="https://github.com/yt-dlp/yt-dlp/releases/latest">yt-dlp</a> als <code>ffmpeg.exe</code> und
+              <code>yt-dlp.exe</code> in denselben Ordner.
+            </p>
+          </div>
+          <div class="tab" role="tabpanel" id="macos" aria-labelledby="t4">
+            <h3>macOS</h3>
+            <p>Macs mit Apple-Chip brauchen <code>botdeck-macos-arm64.tar.gz</code>, ältere <code>botdeck-macos-x86_64.tar.gz</code>. Das Programm ist nicht bei Apple signiert, deshalb hebst du die Sperre für Downloads auf.</p>
+            <div class="code"><pre>tar -xzf botdeck-macos-arm64.tar.gz
+cd botdeck
+xattr -d com.apple.quarantine botdeck
+./botdeck</pre></div>
+            <p>Für Musik installierst du zwei Hilfsprogramme mit Homebrew.</p>
+            <div class="code"><pre>brew install ffmpeg yt-dlp</pre></div>
+          </div>
+          <div class="tab" role="tabpanel" id="bauen" aria-labelledby="t5">
+            <h3>Selbst bauen</h3>
+            <p>Du brauchst aktuelles stabiles Rust, einen C/C++-Compiler und CMake.</p>
+            <div class="code"><pre>git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git botdeck
+cd botdeck
+cargo build --locked --release
+./target/release/bot-manager</pre></div>
+            <p>Auf einem Linux-Server richtet danach <code>sudo ./deploy/install.sh</code> den Dienst ein. Bricht der Build bei <code>libopus_sys</code> ab, setze <code>CMAKE_POLICY_VERSION_MINIMUM</code> auf <code>3.5</code>.</p>
+          </div>
+          <p class="note"><strong>Port nicht freigeben.</strong> Das Dashboard hat keine Anmeldung. Wer den Port 9090 erreicht, kann deine Bots steuern. Nutze von außen immer den SSH-Tunnel.</p>
+        </section>
+
+        <section id="erster-bot">
+          <h2>Dein erster Bot</h2>
+          <p class="lead">Du brauchst ein Discord-Konto und einen Server, den du verwalten darfst.</p>
+          <ol class="steps">
+            <li><strong>Bot anlegen</strong><p>Klicke auf „Bot erstellen“ und gib ihm einen Namen. Er gilt nur in Botdeck.</p></li>
+            <li><strong>Token eintragen</strong><p>Lege im <a href="https://discord.com/developers/applications">Discord Developer Portal</a> eine Anwendung an, kopiere unter „Bot“ den Token und trage ihn im Dashboard ein.</p></li>
+            <li><strong>Module wählen</strong><p>Nimm ein fertiges Paket oder schalte einzelne Module ein.</p></li>
+            <li><strong>Starten und einladen</strong><p>Klicke auf „Starten“ und dann auf „Bot einladen“. Discord fragt, auf welchen Server er soll.</p></li>
+            <li><strong>Auf dem Server einrichten</strong><p>Gib in Discord <code>/setup</code> ein. Der Bot nennt fehlende Rechte und führt dich durch Begrüßung, Protokoll, Tickets und Level.</p></li>
+          </ol>
+          <div class="pair">
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Discord verbinden mit drei Schritten und Feld für den Token"><img src="img/token.webp" width="1240" height="1254" alt="Dialog Discord verbinden mit drei Schritten und Feld für den Token" loading="lazy" /></button><figcaption><strong>Token eintragen.</strong> Botdeck speichert ihn verschlüsselt und zeigt ihn nicht wieder an.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Bot verwalten mit den Paketen Musik-Bot, Community, Gaming und Alles"><img src="img/pakete.webp" width="1780" height="1800" alt="Dialog Bot verwalten mit den Paketen Musik-Bot, Community, Gaming und Alles" loading="lazy" /></button><figcaption><strong>Fertige Pakete.</strong> Ein Klick wählt passende Module, danach kannst du die Auswahl ändern.</figcaption></figure>
+          </div>
+          <p class="note"><strong>Zwei Schalter im Developer Portal.</strong> Unter „Bot → Privileged Gateway Intents“ schaltest du den „Server Members Intent“ für Willkommen, Schutz, Protokoll und Statistik ein. Den „Message Content Intent“ brauchen automatische Antworten, das Protokoll gelöschter Texte, der Zählkanal, das Vorlesen eines Kanals und der KI-Chat in einem festen Kanal. Starte den Bot danach neu.</p>
+        </section>
+
+        <section id="dashboard">
+          <h2>Das Dashboard</h2>
+          <p class="lead">Kanäle und Rollen wählst du aus Listen. Einstellungen gelten je Server und sofort, auch wenn der Bot gerade gestoppt ist.</p>
+          <div class="wide"><figure><button type="button" class="shot" aria-label="Bild vergrößern: Bot-Map: links sechs Modulbereiche, in der Mitte der Bot, rechts drei verbundene Server"><img src="img/map.webp" width="2000" height="1324" alt="Bot-Map: links sechs Modulbereiche, in der Mitte der Bot, rechts drei verbundene Server" loading="lazy" /></button><figcaption><strong>Bot-Map.</strong> Sie zeigt, welche Bereiche aktiv sind und auf welchen Servern der Bot ist. Ein Klick auf einen Bereich öffnet seine Module.</figcaption></figure></div>
+          <div class="pair">
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Liste mit vier Bots und ihrem Status"><img src="img/bots.webp" width="2000" height="1118" alt="Liste mit vier Bots und ihrem Status" loading="lazy" /></button><figcaption><strong>Alle Bots.</strong> Suche, filtere, starte und stoppe sie einzeln.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Seite Module mit fertigen Paketen und Modulen nach Bereichen"><img src="img/module.webp" width="2000" height="1118" alt="Seite Module mit fertigen Paketen und Modulen nach Bereichen" loading="lazy" /></button><figcaption><strong>Module.</strong> Wähle eine Funktion und dann den Bot, der sie bekommen soll.</figcaption></figure>
+          </div>
+          <div class="trio">
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Willkommen mit Kanal, Text, Bild und Rolle"><img src="img/willkommen.webp" width="1240" height="1800" alt="Formular Willkommen mit Kanal, Text, Bild und Rolle" loading="lazy" /></button><figcaption><strong>Willkommen.</strong> Text, Bildkarte, Rolle und Abschied.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Level mit Meldekanal, Tempo und Rollen als Belohnung"><img src="img/level.webp" width="1240" height="1800" alt="Formular Level mit Meldekanal, Tempo und Rollen als Belohnung" loading="lazy" /></button><figcaption><strong>Level.</strong> Rollen als Belohnung und Kanäle ohne Punkte.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Tickets mit Team-Rolle, Kategorie und Verlauf"><img src="img/tickets.webp" width="1240" height="1800" alt="Formular Tickets mit Team-Rolle, Kategorie und Verlauf" loading="lazy" /></button><figcaption><strong>Tickets.</strong> Private Kanäle für Hilfe vom Team.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Meldungen mit abonnierten Kanälen"><img src="img/meldungen.webp" width="1240" height="1800" alt="Formular Meldungen mit abonnierten Kanälen" loading="lazy" /></button><figcaption><strong>Meldungen.</strong> YouTube, Twitch, Reddit und RSS.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Soundboard mit vier Sounds und Upload"><img src="img/sounds.webp" width="1240" height="1800" alt="Dialog Soundboard mit vier Sounds und Upload" loading="lazy" /></button><figcaption><strong>Soundboard.</strong> Jeder Sound bekommt seinen eigenen Befehl.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Aufgeklappte Bereiche mit einzelnen Modulen"><img src="img/bereich.webp" width="1300" height="1887" alt="Aufgeklappte Bereiche mit einzelnen Modulen" loading="lazy" /></button><figcaption><strong>Bereiche.</strong> Aufgeklappt siehst du jedes Modul und seinen Status.</figcaption></figure>
+          </div>
+          <div class="phones">
+            <div>
+              <h3>Auch am Handy</h3>
+              <p class="lead">Alles lässt sich auch auf einem kleinen Bildschirm bedienen. Das Handy braucht dafür Zugriff auf den SSH-Tunnel, zum Beispiel über eine SSH-App.</p>
+            </div>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Übersicht auf dem Handy"><img src="img/handy.webp" width="780" height="1688" alt="Übersicht auf dem Handy" loading="lazy" /></button></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Bot-Map auf dem Handy"><img src="img/handy-map.webp" width="780" height="1688" alt="Bot-Map auf dem Handy" loading="lazy" /></button></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Level-Einstellungen auf dem Handy"><img src="img/handy-level.webp" width="780" height="1688" alt="Level-Einstellungen auf dem Handy" loading="lazy" /></button></figure>
+          </div>
+        </section>
+
+        <section id="module">
+          <h2>Module und Befehle</h2>
+          <p class="lead">25 Module in sechs Bereichen. Befehle fürs Team sehen nur Mitglieder mit den passenden Rechten.</p>
+          <div class="areas">
+            <details open>
+              <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13M9 9l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/></svg><span><strong>Musik &amp; Sprache</strong><small>Musik hören, Sounds abspielen, eigene Sprachkanäle</small></span><span class="count">2 Module</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13M9 9l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/></svg><strong>Musik</strong><p>Spiele Audio im Sprachkanal und verwalte die Warteschlange.</p><code>/menu · /play · /upload · /queue · /nowplaying · /pause · /resume · /skip · /stop · /loop · /shuffle · /seek · /remove · /volume · /playlist · /sound · /manage sound · /dj · /autoplay · /stay · /lyrics</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3 M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><strong>Sprachkanäle</strong><p>Eigene Räume, Vorlesen und Aufnahmen.</p><code>/room · /tts · /record · /manage room · tts</code></div>
+            </details>
+            <details>
+              <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2q4 3 9 3v6q0 7-9 11-9-4-9-11V5q5 0 9-3z M8 12l3 3 5-6"/></svg><span><strong>Moderation &amp; Schutz</strong><small>Regeln, Filter, Protokoll, Werkzeuge fürs Team</small></span><span class="count">5 Module</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2q4 3 9 3v6q0 7-9 11-9-4-9-11V5q5 0 9-3z M8 12l3 3 5-6"/></svg><strong>Moderation</strong><p>Verwarne, kicke, banne und räume den Chat auf.</p><code>/timeout · /untimeout · /kick · /ban · /unban · /warn · /clear · /slowmode · /lock · /unlock · /nick</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 9v7l-4-2v-5z"/></svg><strong>AutoMod</strong><p>Filtere Wörter, Links, Einladungen und Spam automatisch.</p><code>/automod words · invites · links · mentions · spam · insults · show · off</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2"/></svg><strong>Schutz</strong><p>Stoppe Raids und prüfe neue Mitglieder.</p><code>/antiraid on · age · show · off · /verify setup · off</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h10l4 4v16H5z M15 2v4h4 M9 11h6M9 15h6M9 19h3"/></svg><strong>Protokoll</strong><p>Halte gelöschte Nachrichten, Beitritte und Banns fest.</p><code>/logs channel · events · show · off</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></svg><strong>Regeln</strong><p>Hinterlege die Serverregeln für den Befehl /rules.</p><code>/rules</code></div>
+            </details>
+            <details>
+              <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 21v-2q0-5 7-5t7 5v2 M19 8v6M16 11h6"/></svg><span><strong>Community</strong><small>Begrüßung, Level, Umfragen, Termine, Gewinnspiele</small></span><span class="count">7 Module</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 21v-2q0-5 7-5t7 5v2 M19 8v6M16 11h6"/></svg><strong>Willkommen</strong><p>Begrüße neue Mitglieder mit Text, Bild und Rolle.</p><code>/welcome message · role · picture · private · goodbye · test · show · off</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z M7 5H3q0 5 4 5M17 5h4q0 5-4 5 M12 14v4M8 21h8M9 18h6v3H9z"/></svg><strong>Level</strong><p>Belohne aktive Mitglieder mit XP, Rang und Rollen.</p><code>/rank · /leaderboard · /level</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.6l-6.4 3.9 1.7-7.2L2 9.6 9 9z"/></svg><strong>Community</strong><p>Starboard, Geburtstage, Vorschläge und Erinnerungen.</p><code>/starboard · /birthday · /suggestion · /remind · /afk · /manage birthday · suggestion</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 14q4 5 8 0 M9 9h.01M15 9h.01"/></svg><strong>Reaktionsrollen</strong><p>Mitglieder wählen ihre Rollen per Emoji aus.</p><code>/reactionrole add · list · remove · /rolepanel</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-5M13 16V4M18 16V8"/></svg><strong>Umfragen</strong><p>Starte Abstimmungen direkt in Discord.</p><code>/poll</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3z M3 10h18M8 2v5M16 2v5 M8 15l3 3 5-5"/></svg><strong>Termine</strong><p>Plane Treffen mit Anmeldung und Erinnerung.</p><code>/events · /event create · cancel</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h20v5H2zM4 13v8h16v-8M12 8v13M12 8C1 8 5-2 10 4l2 4c11 0 7-10 2-4z"/></svg><strong>Gewinnspiele</strong><p>Verlose Preise und lass den Bot die Gewinner ziehen.</p><code>/giveaway start · list · end · reroll</code></div>
+            </details>
+            <details>
+              <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10q5 0 5 7 0 5-3 5-2 0-4-4H9q-2 4-4 4-3 0-3-5 0-7 5-7 M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg><span><strong>Spiele</strong><small>Minispiele, Spielgeld, Sammelkarten</small></span><span class="count">3 Module</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10q5 0 5 7 0 5-3 5-2 0-4-4H9q-2 4-4 4-3 0-3-5 0-7 5-7 M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg><strong>Spiele</strong><p>Minispiele, Quiz, Zählkanal und Memes.</p><code>/game · /counting · /meme</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M15 8q-6-3-6 1 0 2 3 3t3 3q0 4-6 1M12 5v2m0 10v2"/></svg><strong>Spielgeld</strong><p>Tägliche Belohnung, Shop und Casino ohne echtes Geld.</p><code>/money · /shop · /casino · /manage money · shop</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h12v15H8z M8 6H4v15h12v-3 M14 7l2.5 3.5L14 14l-2.5-3.5z"/></svg><strong>Sammelkarten</strong><p>Karten ziehen, sammeln und tauschen.</p><code>/cards pull · album · show · trade · sell · top</code></div>
+            </details>
+            <details>
+              <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg><span><strong>Server-Werkzeuge</strong><small>Tickets, eigene Befehle, Statistik, Backup</small></span><span class="count">5 Module</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z M14 6v3m0 2v2m0 2v3"/></svg><strong>Tickets</strong><p>Biete Support in privaten Kanälen an.</p><code>/manage ticket setup · /ticket close · claim · add · remove</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg><strong>Eigene Befehle</strong><p>Baue Befehle, Antworten und Embeds.</p><code>/command · /autoreply · /embed · /schedule</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 17l5-6 4 3 6-9M16 5h4v4"/></svg><strong>Statistik</strong><p>Sieh Einladungen, Aktivität und Zählkanäle.</p><code>/invites · /activity · /counter</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-5-5 5 5 5-5 M3 16v5h18v-5"/></svg><strong>Backup</strong><p>Sichere Rollen und Kanäle und stelle sie wieder her.</p><code>/backup create · list · restore · export · import · delete</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg><strong>Basics</strong><p>Prüfe die Latenz und zeige Infos zu Servern und Mitgliedern.</p><code>/ping · /roll · /serverinfo · /userinfo</code></div>
+            </details>
+            <details>
+              <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16M6 18h.01"/></svg><span><strong>Internet &amp; KI</strong><small>Meldungen, Übersetzer, KI-Chat</small></span><span class="count">3 Module</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16M6 18h.01"/></svg><strong>Meldungen</strong><p>Neues von Twitch, YouTube, Reddit und RSS.</p><code>/feed add · list · remove</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h10M8 3v2M11 5q-1 6-7 9M5 9q2 4 6 5 M12 21l4.5-11L21 21M14 17h5"/></svg><strong>Übersetzer</strong><p>Übersetze Texte und Nachrichten.</p><code>/translate</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z M19 16v5M16.5 18.5h5"/></svg><strong>KI-Chat</strong><p>Chatte mit Claude über deinen eigenen API-Schlüssel.</p><code>/ai ask · forget · /manage ai channel · persona · model · limit</code></div>
+            </details>
+
+          </div>
+        </section>
+
+        <section id="discord">
+          <h2>In Discord</h2>
+          <p class="lead">Deine Mitglieder müssen keine Befehle auswendig lernen. <code>/menu</code> öffnet ein Menü mit Schaltflächen, das nur sie selbst sehen.</p>
+          <div class="pair">
+            <figure>
+              <div class="chat">
+                <div class="who"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2v-9q0-2 2-2 M12 8V3H9 M1 13v3m22-3v3 M8 13v3m8-3v3"/></svg></i><span>Nova <small>/menu</small></span></div>
+                <div class="embed">
+                  <strong>Hauptmenü</strong>
+                  <p>Was möchtest du machen? Nur du siehst dieses Menü.</p>
+                  <dl>
+                    <dt>🎵 Musik &amp; Sprache</dt><dd>Musik hören, Sounds abspielen und eigene Sprachkanäle.</dd>
+                    <dt>👋 Community</dt><dd>Level, Umfragen, Termine, Gewinnspiele und Rollen.</dd>
+                    <dt>🎮 Spiele</dt><dd>Minispiele, Spielgeld und Sammelkarten.</dd>
+                  </dl>
+                </div>
+                <div class="keys"><span>🎵 Musik &amp; Sprache</span><span>👋 Community</span><span>🎮 Spiele</span></div>
+              </div>
+              <figcaption><strong>/menu</strong> zeigt die Bereiche, die auf dem Bot aktiv sind. Nachgebaut, in Discord sieht es je nach App etwas anders aus.</figcaption>
+            </figure>
+            <figure>
+              <div class="chat">
+                <div class="who"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2v-9q0-2 2-2 M12 8V3H9 M1 13v3m22-3v3 M8 13v3m8-3v3"/></svg></i><span>Nova <small>/menu → Musik &amp; Sprache</small></span></div>
+                <div class="embed">
+                  <strong>🎵 Musik &amp; Sprache</strong>
+                  <p>Musik hören, Sounds abspielen und eigene Sprachkanäle.</p>
+                </div>
+                <div class="keys"><span class="p">Titel suchen oder Link öffnen</span><span>Datei hinzufügen</span><span>Warteschlange</span></div>
+                <div class="keys"><span>Pause</span><span class="g">Weiter</span><span>Überspringen</span><span class="r">Stopp</span></div>
+                <div class="keys"><span>Leiser</span><span>Lauter</span><span>Klang</span><span class="p">Soundboard</span></div>
+                <div class="keys"><span>Jetzt läuft</span><span>Wiederholen</span><span>Mischen</span></div>
+              </div>
+              <figcaption><strong>Musik per Schaltfläche.</strong> Ebenfalls nachgebaut.</figcaption>
+            </figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Rangkarte von Mika mit Level 12, Platz 3 und Fortschrittsbalken"><img src="img/rang.webp" width="934" height="282" alt="Rangkarte von Mika mit Level 12, Platz 3 und Fortschrittsbalken" loading="lazy" /></button><figcaption><strong>/rank</strong> zeichnet eine Karte mit Level, Platz und Fortschritt.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Begrüßungskarte für Juno"><img src="img/begruessung.webp" width="934" height="282" alt="Begrüßungskarte für Juno" loading="lazy" /></button><figcaption><strong>Begrüßungskarte</strong> mit Profilbild und Namen für neue Mitglieder.</figcaption></figure>
+          </div>
+          <ul class="plain">
+            <li><strong>/setup</strong> prüft Rechte und Rollen und richtet die wichtigsten Module ein. Dafür brauchst du „Server verwalten“.</li>
+            <li><strong>/manage</strong> bündelt die Einstellungen fürs Team, zum Beispiel <code>/manage shop add</code>.</li>
+            <li><strong>/help</strong> zeigt alle Befehle eines Bereichs.</li>
+          </ul>
+        </section>
+
+        <section id="musik">
+          <h2>Musik und Klang</h2>
+          <p class="lead">Mit <code>yt-dlp</code> spielt <code>/play</code> Links von allen Seiten, die das Programm unterstützt, dazu Playlists, Livestreams und Radiosender. Ein Suchtext zeigt Treffer aus deiner Bibliothek und von YouTube.</p>
+          <div class="scroll"><table>
+            <thead><tr><th>Befehl</th><th>Was er macht</th></tr></thead>
+            <tbody>
+              <tr><td><code>/play</code></td><td>Spielt einen Link oder sucht nach einem Titel</td></tr>
+              <tr><td><code>/volume</code></td><td>Lautstärke von 0 bis 200 %, Bass, Höhen und Effekte wie Nightcore, Slowed und 8D</td></tr>
+              <tr><td><code>/playlist</code></td><td>Speichert die Warteschlange mit bis zu 500 Titeln und spielt sie wieder ab</td></tr>
+              <tr><td><code>/manage sound add</code></td><td>Legt einen Sound mit eigenem Befehl an, zum Beispiel <code>/airhorn</code></td></tr>
+              <tr><td><code>/dj</code></td><td>Legt fest, welche Rolle die Musik steuern darf</td></tr>
+              <tr><td><code>/stay</code></td><td>Der Bot bleibt im Sprachkanal und kommt nach einem Neustart zurück</td></tr>
+            </tbody>
+          </table></div>
+          <p class="note">Spotify schützt seine Titel, deshalb lassen sie sich nicht laden. Du kannst einem Spotify-Link aber mit <code>/upload</code> eine eigene Datei zuordnen. Du bist dafür verantwortlich, dass du die Inhalte nutzen darfst. Mehr zu Bibliothek, Cookies und eigenen Optionen steht in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface#musikbibliothek">README</a>.</p>
+        </section>
+
+        <section id="daten">
+          <h2>Daten und Sicherheit</h2>
+          <p class="lead">Bots, Module und Einstellungen bleiben auf deinem Rechner. Nach einem Neustart verbinden sich laufende Bots von selbst wieder.</p>
+          <ul class="plain">
+            <li><strong>Tokens sind verschlüsselt.</strong> Unter Windows hängen sie an deinem Benutzerkonto. Unter Linux und macOS liegt der Schlüssel in <code>botdeck.key</code> neben <code>botdeck.json</code>. Zum Umziehen brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen.</li>
+            <li><strong>Einige Module nutzen Dienste im Internet.</strong> Übersetzungen gehen an MyMemory, Fragen im KI-Chat an Anthropic. Der KI-Chat braucht einen eigenen API-Schlüssel, und jede Antwort kostet dort Geld.</li>
+            <li><strong>Aufnahmen nur mit Zustimmung.</strong> <code>/record</code> nimmt nur auf, wer per Schaltfläche zugestimmt hat.</li>
+          </ul>
+          <div class="scroll"><table>
+            <thead><tr><th>Umgebungsvariable</th><th>Zweck</th></tr></thead>
+            <tbody>
+              <tr><td><code>BOTDECK_STATE</code></td><td>Pfad der Datei mit Bots und Einstellungen, sonst <code>botdeck.json</code> im Startordner</td></tr>
+              <tr><td><code>BOTDECK_KEY_FILE</code></td><td>Pfad der Schlüsseldatei unter Linux und macOS</td></tr>
+              <tr><td><code>BOTDECK_MUSIC_DIR</code></td><td>Ordner der Musikbibliothek, sonst <code>music</code> im Startordner</td></tr>
+              <tr><td><code>YOUTUBE_API_KEY</code></td><td>Optional für die YouTube-Suche ohne <code>yt-dlp</code></td></tr>
+            </tbody>
+          </table></div>
+        </section>
+
+        <section id="hilfe">
+          <h2>Wenn etwas nicht klappt</h2>
+          <div class="faq">
+            <details><summary>Die Befehle erscheinen nicht in Discord</summary><p>Neue Befehle brauchen manchmal ein paar Minuten. Lade Discord neu. Fehlen sie weiter, lade den Bot über „Bot einladen“ noch einmal ein.</p></details>
+            <details><summary>Der Bot kann eine Rolle nicht vergeben</summary><p>Zieh die Rolle des Bots in den Servereinstellungen unter „Rollen“ über die Rolle, die er vergeben soll. <code>/setup</code> zeigt dir, welche Rollen betroffen sind.</p></details>
+            <details><summary>YouTube lehnt Titel auf dem Server ab</summary><p>YouTube blockt Rechenzentren öfter als Anschlüsse zu Hause. Lege Cookies im Netscape-Format als <code>cookies.txt</code> in den Musikordner, unter Linux ist das <code>/var/lib/botdeck/music</code>. Nutze am besten ein eigenes Konto und halte die Datei geheim. Lädt nur ein Teil der Videos nicht, hilft oft <a href="https://deno.com">Deno</a> im PATH.</p></details>
+            <details><summary>Das Dashboard öffnet sich nicht</summary><p>Prüfe auf einem Server zuerst, ob der SSH-Tunnel noch offen ist, und dann mit <code>systemctl status botdeck</code>, ob der Dienst läuft. Läuft Botdeck auch auf deinem PC, belegt es dort denselben Port.</p></details>
+            <details><summary>Der Bot antwortet doppelt</summary><p>Derselbe Token läuft an zwei Orten, zum Beispiel auf dem PC und auf dem Server. Stoppe einen davon.</p></details>
+          </div>
+          <p class="note">Dein Problem ist nicht dabei? <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/issues">Melde es auf GitHub</a>. Poste dort nie deinen Token.</p>
+        </section>
+        <footer>Botdeck · <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface">Quellcode</a> · <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/blob/main/BACKEND.md">Technik und API</a> · Schriften Inter und Space Grotesk unter <a href="LICENSE-inter.txt">OFL</a></footer>
+      </div>
+    </main>
+    <dialog id="lupe" aria-label="Bild"><button type="button" aria-label="Schließen"><img src="icon.svg" alt="" /></button></dialog>
+  </body>
+</html>

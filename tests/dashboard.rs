@@ -41,3 +41,34 @@ async fn dashboard_is_self_contained() {
         );
     }
 }
+
+/// Texte in Anführungszeichen aus einem Abschnitt von `web/app.js`.
+fn quoted(start: &str) -> Vec<&'static str> {
+    let js = include_str!("../web/app.js");
+    let part = js.split_once(start).unwrap().1;
+    let part = part.split_once("\n};").unwrap().0;
+    part.split('"').skip(1).step_by(2).collect()
+}
+
+#[test]
+fn guide_lists_every_module_and_only_existing_files() {
+    let page = include_str!("../docs/index.html");
+    let commands = quoted("const commands = {");
+    let presets = quoted("const presets = {");
+    assert_eq!((commands.len(), presets.len()), (25, 50));
+    for text in commands.into_iter().chain(presets) {
+        assert!(page.contains(&format!(">{text}<")), "fehlt: {text}");
+    }
+
+    let docs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs");
+    for start in ["src=\"", "href=\""] {
+        for link in page.split(start).skip(1) {
+            let link = link.split('"').next().unwrap();
+            if let Some(id) = link.strip_prefix('#') {
+                assert!(page.contains(&format!("id=\"{id}\"")), "{link}");
+            } else if !link.starts_with("https://") {
+                assert!(docs.join(link).is_file(), "{link}");
+            }
+        }
+    }
+}

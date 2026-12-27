@@ -1,10 +1,28 @@
 # Botdeck
 
+**[Anleitung mit Bildern](https://der-felix.github.io/Discord-Bot-Management-Interface/)** · [Herunterladen](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases) · [Technik und API](BACKEND.md)
+
+![Übersicht eines Bots im Dashboard mit Modulen, Einrichtung und Servern](docs/img/uebersicht.webp)
+
 Botdeck verwaltet mehrere Discord-Bots auf einem Rechner. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
+
+## Bilder
+
+Alle Bilder zeigen Beispiel-Bots.
+
+![Bot-Map mit Modulbereichen, Bot und verbundenen Servern](docs/img/map.webp)
+
+| Fertige Pakete | Willkommen | Level |
+|---|---|---|
+| ![Dialog mit den vier Paketen](docs/img/pakete.webp) | ![Formular für die Begrüßung](docs/img/willkommen.webp) | ![Formular für Level und Belohnungen](docs/img/level.webp) |
+
+| Rangkarte in Discord | Begrüßungskarte in Discord |
+|---|---|
+| ![Rangkarte mit Level, Platz und Fortschritt](docs/img/rang.webp) | ![Begrüßungskarte mit Profilbild und Namen](docs/img/begruessung.webp) |
 
 ## Start
 
-Botdeck läuft unter Linux, Windows und macOS. Fertige Archive liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases), sobald eine Version veröffentlicht ist. Bis dahin [baust du selbst](#selbst-bauen).
+Botdeck läuft unter Linux, Windows und macOS. Fertige Archive liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases), du kannst Botdeck aber auch [selbst bauen](#selbst-bauen).
 
 Öffne nach dem Start [http://127.0.0.1:9090](http://127.0.0.1:9090). Das Dashboard hat keine Anmeldung und ist deshalb nur auf dem Rechner selbst erreichbar. Jede Person und jeder Prozess mit Zugriff auf diesen Rechner kann die Bots verwalten. Gib den Port nicht im Internet frei.
 
@@ -245,3 +263,5 @@ YouTube-Kurzlinks, Shorts, YouTube Music und Spotify-Tracklinks mit Sprachpräfi
 ## Entwicklung
 
 Mit `cargo test --locked` laufen die lokalen Tests. Die Webdateien werden beim Kompilieren eingebettet. Nach Änderungen ist ein neuer Build und ein Neustart erforderlich. Die Schriften Inter und Space Grotesk liegen mit ihren OFL-Lizenzen unter `web/`.
+
+Die Anleitung liegt unter `docs/` und erscheint über GitHub Pages. Ein Test prüft, dass sie jedes Modul mit seinen Befehlen und nur vorhandene Bilder nennt.
