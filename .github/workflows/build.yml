@@ -218,9 +218,13 @@ jobs:
           ipaddresses.update({"discord-bmi": "127.0.0.1"})
           datasource_programs.insert(0, {"id": "bmi", "value": "~/local/bin/discord_bmi ~/etc/discord_bmi.cfg", "condition": {"host_name": ["discord-bmi"]}})
           TEXT
-          docker exec -u cmk checkmk bash -lc 'command -v curl; ~/local/bin/discord_bmi ~/etc/discord_bmi.cfg; cmk -vI discord-bmi && cmk -nv discord-bmi' 2>&1 | tee services
+          site() { docker exec -u cmk checkmk bash -lc "$1" 2>&1; }
+          # Erst das Skript allein, dann die Suche nach Diensten, dann die Prüfung selbst.
+          site 'command -v curl; ~/local/bin/discord_bmi ~/etc/discord_bmi.cfg' | tee report
+          site 'cmk -vI discord-bmi' | tee -a report
+          site 'cmk -nv discord-bmi' | tee services
           grep 'Discord BMI ' services
-          grep 'Discord Bot Container' services
+          grep 'Discord Bot Container.*Absichtlich gestoppt' services
           docker rm -f checkmk
       - name: Eigene Domain mit HTTPS über Caddy
         if: ${{ !cancelled() }}
