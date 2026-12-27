@@ -17,7 +17,7 @@ env:
   CMAKE_POLICY_VERSION_MINIMUM: "3.5"
   API: http://127.0.0.1:9090/api
   JSON: "Content-Type: application/json"
-  LOGIN: '{"password":"nur für diesen Test"}'
+  LOGIN: '{"password":"nur dieser Test"}'
 
 jobs:
   build:
@@ -79,7 +79,7 @@ jobs:
           sleep 5
           kill -TERM $pid && wait $pid
           grep -q Probe discord-bmi.db && ls backups/discord-bmi-*.db
-          if grep -q 'nur für diesen Test' discord-bmi.db; then exit 1; fi
+          if grep -q 'nur dieser Test' discord-bmi.db; then exit 1; fi
           DISCORD_BMI_STATE=discord-bmi.db ../target/release/bot-manager passwort-zuruecksetzen
           if grep -q argon2id discord-bmi.db; then exit 1; fi
       - name: Programm startet unter Windows
