@@ -160,6 +160,7 @@ jobs:
           CADDY: v2.11.9
         run: |
           logs() {
+            sudo ss -Hltnp "( sport = :80 or sport = :443 )"
             curl -ksS -m 5 -i --resolve bots.localhost:443:127.0.0.1 https://bots.localhost/api/session 2>&1 | head -c 400
             for unit in discord-bmi caddy; do
               echo "== $unit: $(systemctl is-active "$unit")"
@@ -251,7 +252,8 @@ jobs:
       - name: Eigene Domain mit HTTPS über Caddy
         if: ${{ !cancelled() }}
         run: |
-          trap 'echo "::error::Zeile $LINENO: $BASH_COMMAND%0A$(docker compose logs --tail 12 caddy 2>&1 | cut -c1-300 | sed "s/%/%25/g; s/$/%0A/" | tr -d "\n")"' ERR
+          trap 'echo "::error::Zeile $LINENO: $BASH_COMMAND%0A$( (sudo ss -Hltnp "( sport = :80 or sport = :443 )"; docker ps -a; docker compose logs --tail 6 caddy 2>&1) | cut -c1-300 | sed "s/%/%25/g; s/$/%0A/" | tr -d "\n")"' ERR
+          sudo ss -Hltnp '( sport = :80 or sport = :443 )'
           printf 'COMPOSE_PROFILES=https\nDISCORD_BMI_DOMAIN=bots.localhost\n' > .env
           docker compose up --detach
           own=https://bots.localhost/api

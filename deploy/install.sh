@@ -27,6 +27,16 @@ here=$(cd "$(dirname "$0")" && pwd)
 [ "$(id -u)" = 0 ] || { echo "Bitte mit sudo starten: sudo $0" >&2; exit 1; }
 command -v systemctl >/dev/null || { echo "Dieses Skript braucht systemd. Nimm sonst Docker." >&2; exit 1; }
 
+# Läuft hier schon ein anderer Webserver, käme Caddy nicht an seine Ports.
+if [ -n "$domain" ] && command -v ss >/dev/null; then
+    taken=$(ss -Hltnp "( sport = :80 or sport = :443 )" | grep -v '"caddy"' || true)
+    if [ -n "$taken" ]; then
+        echo "Port 80 oder 443 ist schon belegt. Beende das andere Programm oder nutze es als Proxy (siehe README):" >&2
+        echo "$taken" >&2
+        exit 1
+    fi
+fi
+
 program=
 for file in "$here/discord-bmi" "$here/../target/release/bot-manager"; do
     if [ -f "$file" ]; then program=$file; break; fi
