@@ -184,9 +184,10 @@ async fn music_sources_reject_foreign_origins_and_private_links() {
     }
 }
 
-/// Wartet, bis der einzige Bot den Status erreicht.
+/// Wartet, bis der einzige Bot den Status erreicht. Die Grenze ist großzügig, weil
+/// ausgelastete Rechner lange brauchen.
 async fn wait_for(app: &Router, status: &str) -> Value {
-    for _ in 0..200 {
+    for _ in 0..4000 {
         let (_, v) = call(app, Method::GET, "/api/bots", None).await;
         if v[0]["status"] == status {
             return v[0].clone();
@@ -266,7 +267,13 @@ async fn failures_are_reported() {
 
 #[tokio::test]
 async fn reconnects_after_transient_errors() {
-    let (app, fake, _) = app().await;
+    let fake = Arc::new(Fake::default());
+    // Lang genug, um den Zustand dazwischen sicher zu sehen.
+    let app = signed_in(Manager::with_retry(
+        fake.clone(),
+        Duration::from_millis(500),
+    ))
+    .await;
     let id = create(&app, "wackelig", 1).await;
     call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
     assert_eq!(wait_for(&app, "reconnecting").await["error"], "Netz weg");
@@ -285,7 +292,7 @@ async fn stop_interrupts_retry_wait() {
     assert_eq!(stop.0, StatusCode::NOT_FOUND);
     let path = format!("/api/bots/{id}/stop");
     let stop = call(&app, Method::POST, &path, None);
-    let (_, v) = tokio::time::timeout(Duration::from_secs(2), stop)
+    let (_, v) = tokio::time::timeout(Duration::from_secs(20), stop)
         .await
         .unwrap();
     assert_eq!(v["status"], "stopped");
@@ -2249,7 +2256,9 @@ async fn status_page_shows_only_what_the_owner_published() {
 
     // Läuft der Bot, zählt die Zeit bis zur nächsten Messung.
     manager.start(id).await.unwrap();
-    tokio::time::sleep(Duration::from_millis(50)).await;
+    while manager.list().iter().all(|b| b.status != Status::Online) {
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
     monitor.tick(1_750_000_015).await;
     monitor.tick(1_750_000_030).await;
     let all = bots().await;

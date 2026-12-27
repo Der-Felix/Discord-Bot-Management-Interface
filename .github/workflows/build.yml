@@ -69,7 +69,14 @@ jobs:
           sudo apt-get install -yq cmake ffmpeg espeak-ng fonts-dejavu-core
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked
+      - name: cargo test
+        run: |
+          set -o pipefail
+          cargo test --locked 2>&1 | tee tests.log || {
+            # Welcher Test es war, steht gleich in der Übersicht des Laufs.
+            echo "::error::$(grep -E "panicked at|FAILED|^  (left|right):|^error" -A2 tests.log | head -c 3000 | sed "s/%/%25/g; s/$/%0A/" | tr -d "\r\n")"
+            exit 1
+          }
       - name: Tests mit FFmpeg und Sprachausgabe
         if: runner.os == 'Linux'
         run: |

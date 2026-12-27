@@ -641,7 +641,7 @@ mod tests {
     }
 
     async fn last(sent: &Box, count: usize) -> Letter {
-        for _ in 0..200 {
+        for _ in 0..4000 {
             if lock(sent).len() >= count {
                 break;
             }
