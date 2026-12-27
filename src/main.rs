@@ -16,7 +16,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, web::PORT))
         .await
         .map_err(|e| format!("127.0.0.1:{} ist nicht verfügbar: {e}", web::PORT))?;
-    tracing::info!("Bot-Manager läuft auf http://127.0.0.1:{}", web::PORT);
+    tracing::info!(
+        "Discord Bot Management Interface läuft auf http://127.0.0.1:{}",
+        web::PORT
+    );
 
     // Erst nach dem Port: So nutzt nie eine zweite Instanz dieselbe Datei.
     let restored = manager.restore(state::path()).await;

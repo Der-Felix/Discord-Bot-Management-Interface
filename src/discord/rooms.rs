@@ -423,8 +423,8 @@ impl Drop for Spoken {
 const SCRIPT: &str = "[Console]::InputEncoding=[Text.Encoding]::UTF8;\
 Add-Type -AssemblyName System.Speech;\
 $s=New-Object System.Speech.Synthesis.SpeechSynthesizer;\
-try{$s.SelectVoiceByHints('NotSet','NotSet',0,[Globalization.CultureInfo]$env:BOTDECK_LANG)}catch{};\
-$s.SetOutputToWaveFile($env:BOTDECK_OUT);\
+try{$s.SelectVoiceByHints('NotSet','NotSet',0,[Globalization.CultureInfo]$env:DISCORD_BMI_LANG)}catch{};\
+$s.SetOutputToWaveFile($env:DISCORD_BMI_OUT);\
 $s.Speak([Console]::In.ReadToEnd());\
 $s.Dispose()";
 
@@ -442,12 +442,13 @@ fn mac_voice(language: &str) -> &'static str {
 
 async fn synthesize(text: &str, language: &str) -> Result<Spoken, String> {
     let error = "Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.";
-    let file = Spoken(std::env::temp_dir().join(format!("botdeck-{}.wav", uuid::Uuid::new_v4())));
+    let file =
+        Spoken(std::env::temp_dir().join(format!("discord-bmi-{}.wav", uuid::Uuid::new_v4())));
     let mut cmd = if cfg!(windows) {
         let mut cmd = Command::new("powershell.exe");
         cmd.args(["-NoProfile", "-NonInteractive", "-Command", SCRIPT])
-            .env("BOTDECK_LANG", language)
-            .env("BOTDECK_OUT", &file.0);
+            .env("DISCORD_BMI_LANG", language)
+            .env("DISCORD_BMI_OUT", &file.0);
         cmd
     } else if cfg!(target_os = "macos") {
         let mut cmd = Command::new("/usr/bin/say");

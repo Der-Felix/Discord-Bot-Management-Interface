@@ -1,0 +1,13 @@
+[Unit]
+Description=Aktualisiert yt-dlp für das Discord Bot Management Interface
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/discord-bmi/update-yt-dlp.sh /opt/discord-bmi
+ProtectSystem=strict
+ReadWritePaths=/opt/discord-bmi
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true

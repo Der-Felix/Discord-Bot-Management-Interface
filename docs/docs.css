@@ -142,6 +142,17 @@ header {
   font: 700 23px Space, Arial, sans-serif;
   letter-spacing: -1.1px;
 }
+.brand span {
+  display: grid;
+  font-size: 18px;
+  line-height: 1.15;
+  letter-spacing: -0.7px;
+}
+.brand small {
+  font: 500 12px Inter, Arial, sans-serif;
+  letter-spacing: 0;
+  color: var(--muted);
+}
 nav {
   display: grid;
   gap: 3px;
@@ -255,6 +266,9 @@ section > h2 {
 }
 section h3 {
   font-size: 18px;
+}
+section > h3 {
+  margin-top: 44px;
 }
 .lead {
   max-width: 66ch;

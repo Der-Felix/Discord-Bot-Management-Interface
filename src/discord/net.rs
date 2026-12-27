@@ -2,7 +2,10 @@
 
 use std::time::Duration;
 
-use reqwest::header::{HeaderMap, HeaderValue, USER_AGENT};
+use reqwest::{
+    header::{HeaderMap, HeaderValue, USER_AGENT},
+    Method,
+};
 use serde_json::Value;
 
 use super::music;
@@ -10,15 +13,17 @@ use super::music;
 /// Größer ist kein Feed und keine Antwort eines Dienstes.
 const MAX_BODY: usize = 4 * 1024 * 1024;
 const TIME: Duration = Duration::from_secs(20);
+pub const AGENT: &str = concat!(
+    "DiscordBot (https://github.com/Der-Felix/Discord-Bot-Management-Interface, ",
+    env!("CARGO_PKG_VERSION"),
+    ")"
+);
 const UNREACHABLE: &str = "Der Dienst ist gerade nicht erreichbar.";
 
 pub async fn fetch(url: &str) -> Result<Vec<u8>, String> {
     let url = music::parse_url(url).ok_or("Diese Adresse ist nicht erlaubt.")?;
     let mut headers = HeaderMap::new();
-    headers.insert(
-        USER_AGENT,
-        HeaderValue::from_static("Botdeck/0.1 (Discord bot)"),
-    );
+    headers.insert(USER_AGENT, HeaderValue::from_static(AGENT));
     let run = async {
         let client = music::client().map_err(|_| UNREACHABLE)?;
         let request = client.get(url).headers(headers).send();
@@ -51,6 +56,16 @@ pub async fn post(
     body: &Value,
     time: Duration,
 ) -> Result<(u16, Value), String> {
+    send(Method::POST, url, headers, body, time).await
+}
+
+pub async fn send(
+    method: Method,
+    url: &str,
+    headers: &[(&'static str, &str)],
+    body: &Value,
+    time: Duration,
+) -> Result<(u16, Value), String> {
     let client = reqwest::Client::builder()
         .https_only(true)
         .redirect(reqwest::redirect::Policy::none())
@@ -58,7 +73,7 @@ pub async fn post(
         .build()
         .map_err(|_| UNREACHABLE)?;
     let mut request = client
-        .post(url)
+        .request(method, url)
         .header("content-type", "application/json")
         .body(body.to_string());
     for (name, value) in headers {

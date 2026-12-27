@@ -65,7 +65,7 @@ fn text(file: &str, font: &str, size: u32, colour: &str, x: &str, y: u32) -> Str
 pub async fn render(card: &Card) -> Option<Vec<u8>> {
     let font = FONTS.iter().find(|f| std::path::Path::new(f).is_file())?;
     let _slot = SLOTS.acquire().await.ok()?;
-    let folder = std::env::temp_dir().join(format!("botdeck-{}", uuid::Uuid::new_v4()));
+    let folder = std::env::temp_dir().join(format!("discord-bmi-{}", uuid::Uuid::new_v4()));
     fs::create_dir(&folder).await.ok()?;
     let folder = Folder(folder);
     let picture = match &card.avatar {
@@ -152,7 +152,7 @@ mod tests {
         };
         let png = render(&card).await.unwrap();
         assert!(png.starts_with(b"\x89PNG"));
-        if let Some(path) = std::env::var_os("BOTDECK_CARD") {
+        if let Some(path) = std::env::var_os("DISCORD_BMI_CARD") {
             std::fs::write(path, png).unwrap();
         }
     }

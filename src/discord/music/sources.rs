@@ -1055,9 +1055,9 @@ mod tests {
     }
 
     #[tokio::test]
-    #[ignore = "braucht Internet, yt-dlp, ffmpeg und einen leeren BOTDECK_MUSIC_DIR"]
+    #[ignore = "braucht Internet, yt-dlp, ffmpeg und einen leeren DISCORD_BMI_MUSIC_DIR"]
     async fn playlist_plays_first_title_and_keeps_the_rest() {
-        assert!(std::env::var_os("BOTDECK_MUSIC_DIR").is_some());
+        assert!(std::env::var_os("DISCORD_BMI_MUSIC_DIR").is_some());
         let client = super::super::client().unwrap();
         let link = "https://www.youtube.com/@BlenderOfficial/shorts";
         let mut pending = VecDeque::from([Entry::new(link)]);

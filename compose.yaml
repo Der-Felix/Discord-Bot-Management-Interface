@@ -1,5 +1,5 @@
 services:
-  botdeck:
+  discord-bmi:
     build: .
     init: true
     restart: unless-stopped
@@ -7,7 +7,7 @@ services:
     # des Servers bleibt es dort erreichbar, aber nicht von außen.
     network_mode: host
     volumes:
-      - botdeck:/data
+      - discord-bmi:/data
 
 volumes:
-  botdeck:
+  discord-bmi:

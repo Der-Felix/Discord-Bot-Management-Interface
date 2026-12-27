@@ -3,13 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Botdeck · Anleitung</title>
-    <meta name="description" content="Botdeck verwaltet mehrere Discord-Bots mit einem Dashboard. Läuft auf Linux-Servern, Windows und macOS." />
+    <title>Discord Bot Management Interface · Anleitung</title>
+    <meta name="description" content="Das Discord Bot Management Interface verwaltet mehrere Discord-Bots mit einem Dashboard. Läuft auf Linux-Servern, Windows und macOS." />
     <meta name="theme-color" content="#101217" />
-    <meta property="og:title" content="Botdeck" />
+    <meta property="og:title" content="Discord Bot Management Interface" />
     <meta property="og:description" content="Mehrere Discord-Bots, ein Dashboard. Für Linux-Server, Windows und macOS." />
     <meta property="og:image" content="https://der-felix.github.io/Discord-Bot-Management-Interface/img/vorschau.png" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="touch-icon.png" />
     <script src="theme.js"></script>
     <link rel="stylesheet" href="docs.css" />
     <script src="docs.js" defer></script>
@@ -17,7 +19,7 @@
   <body>
     <a class="skip" href="#inhalt">Zum Inhalt</a>
     <header>
-      <a class="brand" href="#start"><img src="icon.svg" width="29" height="29" alt="" />Botdeck</a>
+      <a class="brand" href="#start"><img src="icon.svg" width="29" height="29" alt="" /><span>Discord Bot <small>Management Interface</small></span></a>
       <nav aria-label="Abschnitte">
         <a href="#start"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg>Überblick</a>
         <a href="#installation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h.01M7 17.5h.01"/></svg>Installation</a>
@@ -30,7 +32,7 @@
         <a href="#hilfe"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14 M12 17h.01"/></svg>Hilfe</a>
       </nav>
       <div class="host">
-        <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases">Botdeck herunterladen</a>
+        <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases">Programm herunterladen</a>
         <small>Linux, Windows, macOS</small>
       </div>
     </header>
@@ -48,7 +50,7 @@
         <section class="hero" id="start">
           <h1>Alle deine <span class="nowrap">Discord-Bots</span> an einem Ort</h1>
           <p class="lead">
-            Botdeck startet deine Bots, spielt Musik, moderiert, verlost und zählt Level. Du schaltest die 25 Module im
+            Dieses Programm startet deine Bots, spielt Musik, moderiert, verlost und zählt Level. Du schaltest die 25 Module im
             Browser ein und stellst sie dort ein. Es läuft auf deinem eigenen Server oder PC, als ein einziges Programm.
           </p>
           <div class="actions">
@@ -79,11 +81,11 @@
           </div>
           <div class="tab" role="tabpanel" id="linux" aria-labelledby="t1">
             <h3>Linux-Server</h3>
-            <p>Entpacke das Archiv auf dem Server und starte das Installationsskript. Für ARM-Server nimmst du <code>botdeck-linux-arm64.tar.gz</code>.</p>
-            <div class="code"><pre>tar -xzf botdeck-linux-x86_64.tar.gz
-sudo ./botdeck/install.sh</pre></div>
+            <p>Entpacke das Archiv auf dem Server und starte das Installationsskript. Für ARM-Server nimmst du <code>discord-bmi-linux-arm64.tar.gz</code>.</p>
+            <div class="code"><pre>tar -xzf discord-bmi-linux-x86_64.tar.gz
+sudo ./discord-bmi/install.sh</pre></div>
             <p>
-              Das Skript richtet Botdeck als Dienst ein, der mit dem Server startet. Unter Debian und Ubuntu installiert es
+              Das Skript richtet das Programm als Dienst ein, der mit dem Server startet. Unter Debian und Ubuntu installiert es
               FFmpeg, die Sprachausgabe und eine Schriftart mit. <code>yt-dlp</code> hält es täglich aktuell.
             </p>
             <p>Das Dashboard ist nur auf dem Server selbst erreichbar. Öffne auf deinem PC einen SSH-Tunnel und lass das Fenster offen.</p>
@@ -91,29 +93,29 @@ sudo ./botdeck/install.sh</pre></div>
             <div class="scroll"><table>
               <thead><tr><th>Aufgabe</th><th>Befehl</th></tr></thead>
               <tbody>
-                <tr><td>Protokoll ansehen</td><td><code>journalctl -u botdeck -f</code></td></tr>
-                <tr><td>Neu starten</td><td><code>sudo systemctl restart botdeck</code></td></tr>
+                <tr><td>Protokoll ansehen</td><td><code>journalctl -u discord-bmi -f</code></td></tr>
+                <tr><td>Neu starten</td><td><code>sudo systemctl restart discord-bmi</code></td></tr>
                 <tr><td>Aktualisieren</td><td>Neues Archiv entpacken und <code>install.sh</code> erneut ausführen</td></tr>
-                <tr><td>Sichern</td><td>Ordner <code>/var/lib/botdeck</code> kopieren</td></tr>
+                <tr><td>Sichern</td><td>Ordner <code>/var/lib/discord-bmi</code> kopieren</td></tr>
               </tbody>
             </table></div>
           </div>
           <div class="tab" role="tabpanel" id="docker" aria-labelledby="t2">
             <h3>Docker</h3>
             <p>Der Aufbau ist für Linux-Server gedacht, weil der Container das Netz des Servers nutzt.</p>
-            <div class="code"><pre>git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git botdeck
-cd botdeck
+            <div class="code"><pre>git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git discord-bmi
+cd discord-bmi
 docker compose up --build --detach</pre></div>
             <p>Öffne das Dashboard von deinem PC aus über einen SSH-Tunnel.</p>
             <div class="code"><pre>ssh -N -L 9090:127.0.0.1:9090 benutzer@server</pre></div>
-            <p>Bots und Musik liegen im Volume <code>botdeck</code>. So aktualisierst du auch <code>yt-dlp</code>:</p>
+            <p>Bots und Musik liegen im Volume <code>discord-bmi</code>. So aktualisierst du auch <code>yt-dlp</code>:</p>
             <div class="code"><pre>git pull
 docker compose build --no-cache --pull
 docker compose up --detach</pre></div>
           </div>
           <div class="tab" role="tabpanel" id="windows" aria-labelledby="t3">
             <h3>Windows</h3>
-            <p>Entpacke <code>botdeck-windows-x86_64.zip</code>, öffne <code>Botdeck.exe</code> und lass das Fenster offen. Solange es läuft, sind deine Bots online.</p>
+            <p>Entpacke <code>discord-bmi-windows-x86_64.zip</code>, öffne <code>discord-bmi.exe</code> und lass das Fenster offen. Solange es läuft, sind deine Bots online.</p>
             <p>
               Für Musik legst du <a href="https://ffmpeg.org/download.html">FFmpeg</a> und
               <a href="https://github.com/yt-dlp/yt-dlp/releases/latest">yt-dlp</a> als <code>ffmpeg.exe</code> und
@@ -122,19 +124,19 @@ docker compose up --detach</pre></div>
           </div>
           <div class="tab" role="tabpanel" id="macos" aria-labelledby="t4">
             <h3>macOS</h3>
-            <p>Macs mit Apple-Chip brauchen <code>botdeck-macos-arm64.tar.gz</code>, ältere <code>botdeck-macos-x86_64.tar.gz</code>. Das Programm ist nicht bei Apple signiert, deshalb hebst du die Sperre für Downloads auf.</p>
-            <div class="code"><pre>tar -xzf botdeck-macos-arm64.tar.gz
-cd botdeck
-xattr -d com.apple.quarantine botdeck
-./botdeck</pre></div>
+            <p>Macs mit Apple-Chip brauchen <code>discord-bmi-macos-arm64.tar.gz</code>, ältere <code>discord-bmi-macos-x86_64.tar.gz</code>. Das Programm ist nicht bei Apple signiert, deshalb hebst du die Sperre für Downloads auf.</p>
+            <div class="code"><pre>tar -xzf discord-bmi-macos-arm64.tar.gz
+cd discord-bmi
+xattr -d com.apple.quarantine discord-bmi
+./discord-bmi</pre></div>
             <p>Für Musik installierst du zwei Hilfsprogramme mit Homebrew.</p>
             <div class="code"><pre>brew install ffmpeg yt-dlp</pre></div>
           </div>
           <div class="tab" role="tabpanel" id="bauen" aria-labelledby="t5">
             <h3>Selbst bauen</h3>
             <p>Du brauchst aktuelles stabiles Rust, einen C/C++-Compiler und CMake.</p>
-            <div class="code"><pre>git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git botdeck
-cd botdeck
+            <div class="code"><pre>git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git discord-bmi
+cd discord-bmi
 cargo build --locked --release
 ./target/release/bot-manager</pre></div>
             <p>Auf einem Linux-Server richtet danach <code>sudo ./deploy/install.sh</code> den Dienst ein. Bricht der Build bei <code>libopus_sys</code> ab, setze <code>CMAKE_POLICY_VERSION_MINIMUM</code> auf <code>3.5</code>.</p>
@@ -146,14 +148,14 @@ cargo build --locked --release
           <h2>Dein erster Bot</h2>
           <p class="lead">Du brauchst ein Discord-Konto und einen Server, den du verwalten darfst.</p>
           <ol class="steps">
-            <li><strong>Bot anlegen</strong><p>Klicke auf „Bot erstellen“ und gib ihm einen Namen. Er gilt nur in Botdeck.</p></li>
+            <li><strong>Bot anlegen</strong><p>Klicke auf „Bot erstellen“ und gib ihm einen Namen. Er gilt nur im Dashboard. Den Namen in Discord änderst du später unter „Profil &amp; Status“.</p></li>
             <li><strong>Token eintragen</strong><p>Lege im <a href="https://discord.com/developers/applications">Discord Developer Portal</a> eine Anwendung an, kopiere unter „Bot“ den Token und trage ihn im Dashboard ein.</p></li>
             <li><strong>Module wählen</strong><p>Nimm ein fertiges Paket oder schalte einzelne Module ein.</p></li>
             <li><strong>Starten und einladen</strong><p>Klicke auf „Starten“ und dann auf „Bot einladen“. Discord fragt, auf welchen Server er soll.</p></li>
             <li><strong>Auf dem Server einrichten</strong><p>Gib in Discord <code>/setup</code> ein. Der Bot nennt fehlende Rechte und führt dich durch Begrüßung, Protokoll, Tickets und Level.</p></li>
           </ol>
           <div class="pair">
-            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Discord verbinden mit drei Schritten und Feld für den Token"><img src="img/token.webp" width="1240" height="1254" alt="Dialog Discord verbinden mit drei Schritten und Feld für den Token" loading="lazy" /></button><figcaption><strong>Token eintragen.</strong> Botdeck speichert ihn verschlüsselt und zeigt ihn nicht wieder an.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Discord verbinden mit drei Schritten und Feld für den Token"><img src="img/token.webp" width="1240" height="1254" alt="Dialog Discord verbinden mit drei Schritten und Feld für den Token" loading="lazy" /></button><figcaption><strong>Token eintragen.</strong> Er wird verschlüsselt gespeichert und nicht wieder angezeigt.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Bot verwalten mit den Paketen Musik-Bot, Community, Gaming und Alles"><img src="img/pakete.webp" width="1780" height="1800" alt="Dialog Bot verwalten mit den Paketen Musik-Bot, Community, Gaming und Alles" loading="lazy" /></button><figcaption><strong>Fertige Pakete.</strong> Ein Klick wählt passende Module, danach kannst du die Auswahl ändern.</figcaption></figure>
           </div>
           <p class="note"><strong>Zwei Schalter im Developer Portal.</strong> Unter „Bot → Privileged Gateway Intents“ schaltest du den „Server Members Intent“ für Willkommen, Schutz, Protokoll und Statistik ein. Den „Message Content Intent“ brauchen automatische Antworten, das Protokoll gelöschter Texte, der Zählkanal, das Vorlesen eines Kanals und der KI-Chat in einem festen Kanal. Starte den Bot danach neu.</p>
@@ -167,6 +169,13 @@ cargo build --locked --release
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Liste mit vier Bots und ihrem Status"><img src="img/bots.webp" width="2000" height="1118" alt="Liste mit vier Bots und ihrem Status" loading="lazy" /></button><figcaption><strong>Alle Bots.</strong> Suche, filtere, starte und stoppe sie einzeln.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Seite Module mit fertigen Paketen und Modulen nach Bereichen"><img src="img/module.webp" width="2000" height="1118" alt="Seite Module mit fertigen Paketen und Modulen nach Bereichen" loading="lazy" /></button><figcaption><strong>Module.</strong> Wähle eine Funktion und dann den Bot, der sie bekommen soll.</figcaption></figure>
           </div>
+          <h3 id="profil">Profil und Status</h3>
+          <p class="lead">In der Übersicht öffnet „Profil &amp; Status“ alles, was deinen Bot in Discord ausmacht. Der Status wechselt nach wenigen Sekunden, der Bot verbindet sich dafür nicht neu.</p>
+          <div class="pair">
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Profil und Status mit Vorschau, Status und drei Aktivitäten"><img src="img/status.webp" width="1240" height="2000" alt="Dialog Profil und Status mit Vorschau, Status und drei Aktivitäten" loading="lazy" /></button><figcaption><strong>Status.</strong> Online, abwesend, nicht stören oder unsichtbar. Bis zu zehn Aktivitäten wechseln sich ab, auf Wunsch steht dort der laufende Titel.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Profil und Status mit Name, Beschreibung, Profilbild und Banner"><img src="img/profil.webp" width="1240" height="2000" alt="Dialog Profil und Status mit Name, Beschreibung, Profilbild und Banner" loading="lazy" /></button><figcaption><strong>Profil.</strong> Name, Profilbild, Banner und „Über mich“. Unter „Je Server“ bekommt der Bot auf einem Server einen eigenen Namen und eigene Bilder.</figcaption></figure>
+          </div>
+          <h3>Module einstellen</h3>
           <div class="trio">
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Willkommen mit Kanal, Text, Bild und Rolle"><img src="img/willkommen.webp" width="1240" height="1800" alt="Formular Willkommen mit Kanal, Text, Bild und Rolle" loading="lazy" /></button><figcaption><strong>Willkommen.</strong> Text, Bildkarte, Rolle und Abschied.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Level mit Meldekanal, Tempo und Rollen als Belohnung"><img src="img/level.webp" width="1240" height="1800" alt="Formular Level mit Meldekanal, Tempo und Rollen als Belohnung" loading="lazy" /></button><figcaption><strong>Level.</strong> Rollen als Belohnung und Kanäle ohne Punkte.</figcaption></figure>
@@ -302,16 +311,16 @@ cargo build --locked --release
           <h2>Daten und Sicherheit</h2>
           <p class="lead">Bots, Module und Einstellungen bleiben auf deinem Rechner. Nach einem Neustart verbinden sich laufende Bots von selbst wieder.</p>
           <ul class="plain">
-            <li><strong>Tokens sind verschlüsselt.</strong> Unter Windows hängen sie an deinem Benutzerkonto. Unter Linux und macOS liegt der Schlüssel in <code>botdeck.key</code> neben <code>botdeck.json</code>. Zum Umziehen brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen.</li>
+            <li><strong>Tokens sind verschlüsselt.</strong> Unter Windows hängen sie an deinem Benutzerkonto. Unter Linux und macOS liegt der Schlüssel in <code>discord-bmi.key</code> neben <code>discord-bmi.json</code>. Zum Umziehen brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen.</li>
             <li><strong>Einige Module nutzen Dienste im Internet.</strong> Übersetzungen gehen an MyMemory, Fragen im KI-Chat an Anthropic. Der KI-Chat braucht einen eigenen API-Schlüssel, und jede Antwort kostet dort Geld.</li>
             <li><strong>Aufnahmen nur mit Zustimmung.</strong> <code>/record</code> nimmt nur auf, wer per Schaltfläche zugestimmt hat.</li>
           </ul>
           <div class="scroll"><table>
             <thead><tr><th>Umgebungsvariable</th><th>Zweck</th></tr></thead>
             <tbody>
-              <tr><td><code>BOTDECK_STATE</code></td><td>Pfad der Datei mit Bots und Einstellungen, sonst <code>botdeck.json</code> im Startordner</td></tr>
-              <tr><td><code>BOTDECK_KEY_FILE</code></td><td>Pfad der Schlüsseldatei unter Linux und macOS</td></tr>
-              <tr><td><code>BOTDECK_MUSIC_DIR</code></td><td>Ordner der Musikbibliothek, sonst <code>music</code> im Startordner</td></tr>
+              <tr><td><code>DISCORD_BMI_STATE</code></td><td>Pfad der Datei mit Bots und Einstellungen, sonst <code>discord-bmi.json</code> im Startordner</td></tr>
+              <tr><td><code>DISCORD_BMI_KEY_FILE</code></td><td>Pfad der Schlüsseldatei unter Linux und macOS</td></tr>
+              <tr><td><code>DISCORD_BMI_MUSIC_DIR</code></td><td>Ordner der Musikbibliothek, sonst <code>music</code> im Startordner</td></tr>
               <tr><td><code>YOUTUBE_API_KEY</code></td><td>Optional für die YouTube-Suche ohne <code>yt-dlp</code></td></tr>
             </tbody>
           </table></div>
@@ -322,13 +331,14 @@ cargo build --locked --release
           <div class="faq">
             <details><summary>Die Befehle erscheinen nicht in Discord</summary><p>Neue Befehle brauchen manchmal ein paar Minuten. Lade Discord neu. Fehlen sie weiter, lade den Bot über „Bot einladen“ noch einmal ein.</p></details>
             <details><summary>Der Bot kann eine Rolle nicht vergeben</summary><p>Zieh die Rolle des Bots in den Servereinstellungen unter „Rollen“ über die Rolle, die er vergeben soll. <code>/setup</code> zeigt dir, welche Rollen betroffen sind.</p></details>
-            <details><summary>YouTube lehnt Titel auf dem Server ab</summary><p>YouTube blockt Rechenzentren öfter als Anschlüsse zu Hause. Lege Cookies im Netscape-Format als <code>cookies.txt</code> in den Musikordner, unter Linux ist das <code>/var/lib/botdeck/music</code>. Nutze am besten ein eigenes Konto und halte die Datei geheim. Lädt nur ein Teil der Videos nicht, hilft oft <a href="https://deno.com">Deno</a> im PATH.</p></details>
-            <details><summary>Das Dashboard öffnet sich nicht</summary><p>Prüfe auf einem Server zuerst, ob der SSH-Tunnel noch offen ist, und dann mit <code>systemctl status botdeck</code>, ob der Dienst läuft. Läuft Botdeck auch auf deinem PC, belegt es dort denselben Port.</p></details>
+            <details><summary>YouTube lehnt Titel auf dem Server ab</summary><p>YouTube blockt Rechenzentren öfter als Anschlüsse zu Hause. Lege Cookies im Netscape-Format als <code>cookies.txt</code> in den Musikordner, unter Linux ist das <code>/var/lib/discord-bmi/music</code>. Nutze am besten ein eigenes Konto und halte die Datei geheim. Lädt nur ein Teil der Videos nicht, hilft oft <a href="https://deno.com">Deno</a> im PATH.</p></details>
+            <details><summary>Das Dashboard öffnet sich nicht</summary><p>Prüfe auf einem Server zuerst, ob der SSH-Tunnel noch offen ist, und dann mit <code>systemctl status discord-bmi</code>, ob der Dienst läuft. Läuft das Programm auch auf deinem PC, belegt es dort denselben Port.</p></details>
+            <details><summary>Discord nimmt den neuen Namen nicht an</summary><p>Discord erlaubt nur wenige Namenswechsel pro Stunde. Warte und versuch es dann noch einmal. Das Wort „discord“ darf im Namen nicht vorkommen.</p></details>
             <details><summary>Der Bot antwortet doppelt</summary><p>Derselbe Token läuft an zwei Orten, zum Beispiel auf dem PC und auf dem Server. Stoppe einen davon.</p></details>
           </div>
           <p class="note">Dein Problem ist nicht dabei? <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/issues">Melde es auf GitHub</a>. Poste dort nie deinen Token.</p>
         </section>
-        <footer>Botdeck · <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface">Quellcode</a> · <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/blob/main/BACKEND.md">Technik und API</a> · Schriften Inter und Space Grotesk unter <a href="LICENSE-inter.txt">OFL</a></footer>
+        <footer>Discord Bot Management Interface · <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface">Quellcode</a> · <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/blob/main/BACKEND.md">Technik und API</a> · Schriften Inter und Space Grotesk unter <a href="LICENSE-inter.txt">OFL</a></footer>
       </div>
     </main>
     <dialog id="lupe" aria-label="Bild"><button type="button" aria-label="Schließen"><img src="icon.svg" alt="" /></button></dialog>

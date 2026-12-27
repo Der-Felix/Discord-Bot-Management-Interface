@@ -36,7 +36,7 @@ async fn places((bot, user, guild, _): &Place) -> ApiResult<(Http, Places)> {
 }
 
 /// Führt die Änderung zu Ende, auch wenn der Browser die Anfrage abbricht.
-async fn finish<T: Send + 'static>(
+pub(super) async fn finish<T: Send + 'static>(
     action: impl std::future::Future<Output = ApiResult<T>> + Send + 'static,
 ) -> ApiResult<T> {
     tokio::spawn(action).await.unwrap_or_else(|_| {

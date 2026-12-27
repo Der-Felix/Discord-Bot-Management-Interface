@@ -5,7 +5,7 @@ use std::{
 };
 
 pub(super) fn root() -> PathBuf {
-    std::env::var_os("BOTDECK_MUSIC_DIR")
+    std::env::var_os("DISCORD_BMI_MUSIC_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("music"))
 }

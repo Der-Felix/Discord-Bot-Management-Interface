@@ -1,10 +1,10 @@
-# Botdeck
+# Discord Bot Management Interface
 
 **[Anleitung mit Bildern](https://der-felix.github.io/Discord-Bot-Management-Interface/)** · [Herunterladen](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases) · [Technik und API](BACKEND.md)
 
 ![Übersicht eines Bots im Dashboard mit Modulen, Einrichtung und Servern](docs/img/uebersicht.webp)
 
-Botdeck verwaltet mehrere Discord-Bots auf einem Rechner. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
+Dieses Programm verwaltet mehrere Discord-Bots auf einem Rechner. In Befehlen und Dateinamen heißt es kurz `discord-bmi`. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
 
 ## Bilder
 
@@ -16,26 +16,30 @@ Alle Bilder zeigen Beispiel-Bots.
 |---|---|---|
 | ![Dialog mit den vier Paketen](docs/img/pakete.webp) | ![Formular für die Begrüßung](docs/img/willkommen.webp) | ![Formular für Level und Belohnungen](docs/img/level.webp) |
 
+| Status und Aktivität | Profil in Discord |
+|---|---|
+| ![Dialog mit Vorschau, Status und Aktivitäten](docs/img/status.webp) | ![Dialog mit Name, Beschreibung und Bildern](docs/img/profil.webp) |
+
 | Rangkarte in Discord | Begrüßungskarte in Discord |
 |---|---|
 | ![Rangkarte mit Level, Platz und Fortschritt](docs/img/rang.webp) | ![Begrüßungskarte mit Profilbild und Namen](docs/img/begruessung.webp) |
 
 ## Start
 
-Botdeck läuft unter Linux, Windows und macOS. Fertige Archive liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases), du kannst Botdeck aber auch [selbst bauen](#selbst-bauen).
+Das Programm läuft unter Linux, Windows und macOS. Fertige Archive liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases), du kannst es aber auch [selbst bauen](#selbst-bauen).
 
 Öffne nach dem Start [http://127.0.0.1:9090](http://127.0.0.1:9090). Das Dashboard hat keine Anmeldung und ist deshalb nur auf dem Rechner selbst erreichbar. Jede Person und jeder Prozess mit Zugriff auf diesen Rechner kann die Bots verwalten. Gib den Port nicht im Internet frei.
 
 ### Linux-Server mit systemd
 
 ```sh
-tar -xzf botdeck-linux-x86_64.tar.gz
-sudo ./botdeck/install.sh
+tar -xzf discord-bmi-linux-x86_64.tar.gz
+sudo ./discord-bmi/install.sh
 ```
 
-Für ARM-Server nimmst du `botdeck-linux-arm64.tar.gz`. Das Skript legt den Benutzer `botdeck` an, installiert das Programm nach `/opt/botdeck` und startet es als Dienst, auch nach jedem Neustart des Servers. Unter Debian und Ubuntu installiert es FFmpeg, espeak-ng und eine Schriftart mit, auf anderen Systemen nennt es fehlende Programme. `yt-dlp` lädt es von GitHub und aktualisiert es täglich. Bots und Musik liegen in `/var/lib/botdeck`.
+Für ARM-Server nimmst du `discord-bmi-linux-arm64.tar.gz`. Das Skript legt den Benutzer `discord-bmi` an, installiert das Programm nach `/opt/discord-bmi` und startet es als Dienst, auch nach jedem Neustart des Servers. Unter Debian und Ubuntu installiert es FFmpeg, espeak-ng und eine Schriftart mit, auf anderen Systemen nennt es fehlende Programme. `yt-dlp` lädt es von GitHub und aktualisiert es täglich. Bots und Musik liegen in `/var/lib/discord-bmi`.
 
-Das Dashboard öffnest du von deinem PC aus über einen SSH-Tunnel. Lass das Fenster offen und rufe dann `http://127.0.0.1:9090` auf. Läuft Botdeck auch auf deinem PC, beende es vorher, sonst ist der Port belegt.
+Das Dashboard öffnest du von deinem PC aus über einen SSH-Tunnel. Lass das Fenster offen und rufe dann `http://127.0.0.1:9090` auf. Läuft das Programm auch auf deinem PC, beende es vorher, sonst ist der Port belegt.
 
 ```sh
 ssh -N -L 9090:127.0.0.1:9090 benutzer@server
@@ -43,36 +47,36 @@ ssh -N -L 9090:127.0.0.1:9090 benutzer@server
 
 | Aufgabe | Befehl |
 |---|---|
-| Protokoll ansehen | `journalctl -u botdeck -f` |
-| Neu starten | `sudo systemctl restart botdeck` |
+| Protokoll ansehen | `journalctl -u discord-bmi -f` |
+| Neu starten | `sudo systemctl restart discord-bmi` |
 | Aktualisieren | neues Archiv entpacken und `install.sh` erneut ausführen |
-| Sichern | `/var/lib/botdeck` kopieren |
+| Sichern | `/var/lib/discord-bmi` kopieren |
 
-YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. Dann helfen eigene Cookies in `/var/lib/botdeck/music/cookies.txt`, siehe [Links mit yt-dlp laden](#links-mit-yt-dlp-laden).
+YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. Dann helfen eigene Cookies in `/var/lib/discord-bmi/music/cookies.txt`, siehe [Links mit yt-dlp laden](#links-mit-yt-dlp-laden).
 
 ### Docker auf einem Linux-Server
 
 ```sh
-git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git botdeck
-cd botdeck
+git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git discord-bmi
+cd discord-bmi
 docker compose up --build --detach
 ```
 
-Der Container nutzt das Netz des Servers, damit das Dashboard nur dort erreichbar bleibt. Öffne es über denselben SSH-Tunnel. Bots und Musik liegen im Volume `botdeck`. `yt-dlp` aktualisierst du mit `docker compose build --no-cache --pull` und `docker compose up --detach`.
+Der Container nutzt das Netz des Servers, damit das Dashboard nur dort erreichbar bleibt. Öffne es über denselben SSH-Tunnel. Bots und Musik liegen im Volume `discord-bmi`. `yt-dlp` aktualisierst du mit `docker compose build --no-cache --pull` und `docker compose up --detach`.
 
 ### Windows
 
-Entpacke `botdeck-windows-x86_64.zip`, öffne `Botdeck.exe` und lasse das Fenster offen. Lege `ffmpeg.exe` und `yt-dlp.exe` für Musik daneben oder in den PATH.
+Entpacke `discord-bmi-windows-x86_64.zip`, öffne `discord-bmi.exe` und lasse das Fenster offen. Lege `ffmpeg.exe` und `yt-dlp.exe` für Musik daneben oder in den PATH.
 
 ### macOS
 
-Nimm `botdeck-macos-arm64.tar.gz` für Macs mit Apple-Chip, sonst `botdeck-macos-x86_64.tar.gz`. Das Programm ist nicht bei Apple signiert, deshalb hebst du nach dem Entpacken die Sperre für Downloads auf.
+Nimm `discord-bmi-macos-arm64.tar.gz` für Macs mit Apple-Chip, sonst `discord-bmi-macos-x86_64.tar.gz`. Das Programm ist nicht bei Apple signiert, deshalb hebst du nach dem Entpacken die Sperre für Downloads auf.
 
 ```sh
-tar -xzf botdeck-macos-arm64.tar.gz
-cd botdeck
-xattr -d com.apple.quarantine botdeck
-./botdeck
+tar -xzf discord-bmi-macos-arm64.tar.gz
+cd discord-bmi
+xattr -d com.apple.quarantine discord-bmi
+./discord-bmi
 ```
 
 FFmpeg und `yt-dlp` installierst du mit `brew install ffmpeg yt-dlp`.
@@ -91,7 +95,7 @@ Bricht der Build bei `libopus_sys` ab, weil CMake zu neu ist, setze vorher die U
 ## Mit einem Namen anfangen
 
 1. Wähle **Bot erstellen**, gib deinem Bot einen lokalen Namen und klicke auf **Bot anlegen**. Die [Bot-Map](http://127.0.0.1:9090/#map) zeigt den Entwurf. Du kannst Module schon vor dem Verbinden ausprobieren und konfigurieren.
-2. Klicke auf **Token einrichten**. Erstelle im [Discord Developer Portal](https://discord.com/developers/applications) eine eigene Anwendung für den Bot. Kopiere unter „Bot“ den Token und trage ihn ausschließlich im lokalen Formular ein. Beim Start ersetzt Botdeck die globalen Slash-Befehle dieser Anwendung. Das Löschen einer Instanz entfernt die Anwendung und ihre registrierten Befehle bei Discord nicht.
+2. Klicke auf **Token einrichten**. Erstelle im [Discord Developer Portal](https://discord.com/developers/applications) eine eigene Anwendung für den Bot. Kopiere unter „Bot“ den Token und trage ihn ausschließlich im lokalen Formular ein. Beim Start ersetzt der Bot die globalen Slash-Befehle dieser Anwendung. Das Löschen einer Instanz entfernt die Anwendung und ihre registrierten Befehle bei Discord nicht.
 3. Klicke in der Map auf **Server-Werkzeuge** und dann auf **Basics**. Die Anleitung erklärt die ersten Befehle. Wähle **Modul einrichten** und **Speichern**. Jedes weitere Modul hat eine eigene Anleitung.
 4. Klicke auf **Starten**. Sobald der Bot online ist, öffnet **Bot einladen** die Installation bei Discord. Erlaube das Anzeigen von Kanälen, das Senden von Nachrichten und das Einbetten von Links. Prüfe unter **Verwalten → Benötigte Discord-Rechte** die weiteren Berechtigungen. Rufe im Textkanal `/menu` oder bei aktivierten Basics `/ping` auf. Die Registrierung globaler Befehle kann etwas dauern.
 
@@ -99,7 +103,7 @@ Bricht der Build bei `libopus_sys` ab, weil CMake zu neu ist, setze vorher die U
 
 Die Map zeigt für jeden Bot die sechs Bereiche und die Discord-Server. Durchgezogene blaue Linien markieren Bereiche mit aktivierten Modulen und erreichbare Server. Ein Klick auf einen Bereich öffnet seine Module. Getrennte Bots zeigen ihre zuletzt bekannten Server. Ein Klick auf einen Server filtert die Liste nach allen ihm zugeordneten Bots. Wähle **Alle Server**, um den Filter zurückzusetzen.
 
-Zum Ändern des Tokens musst du einen laufenden Bot stoppen. Wechselst du damit zu einem anderen Discord-Bot, löscht Botdeck die bisherigen Serverdaten, Playlists, Musikeinstellungen, Begrüßungen, Reaktionsrollen-Zuordnungen und Gewinnspiele. Name, Module und Regeln bleiben erhalten.
+Zum Ändern des Tokens musst du einen laufenden Bot stoppen. Wechselst du damit zu einem anderen Discord-Bot, löscht das Programm die bisherigen Serverdaten, Playlists, Musikeinstellungen, Begrüßungen, Reaktionsrollen-Zuordnungen und Gewinnspiele. Name, Module und Regeln bleiben erhalten.
 
 ## Einen vorhandenen Bot anpassen
 
@@ -107,11 +111,21 @@ Wähle den Bot in der Seitenleiste und öffne **Verwalten**. Hier kannst du den 
 
 Die Konfiguration gilt auf allen Discord-Servern der Instanz. Wenn du die Modulauswahl bei einem laufenden Bot änderst, verbindet er sich neu. Dabei wird laufende Musik unterbrochen. Ein gestoppter Bot bleibt gestoppt. Überprüfe vor dem Aktivieren der Moderation die Rollen und Berechtigungen für „Mitglieder moderieren“ und „Nachrichten verwalten“.
 
-**Alles bleibt gespeichert.** Botdeck sichert Bots, Module, Regeln, Gewinnspiele, Reaktionsrollen, Begrüßungen, Playlists und Klangeinstellungen in `botdeck.json` im Startordner. Den Pfad ändert die Umgebungsvariable `BOTDECK_STATE`. Bots, die beim Beenden oder bei einem Absturz liefen, verbinden sich beim nächsten Programmstart von selbst. Die laufende Warteschlange wird nicht gespeichert.
+**Alles bleibt gespeichert.** Das Programm sichert Bots, Status, Module, Regeln, Gewinnspiele, Reaktionsrollen, Begrüßungen, Playlists und Klangeinstellungen in `discord-bmi.json` im Startordner. Den Pfad ändert die Umgebungsvariable `DISCORD_BMI_STATE`. Bots, die beim Beenden oder bei einem Absturz liefen, verbinden sich beim nächsten Programmstart von selbst. Die laufende Warteschlange wird nicht gespeichert. Eine `botdeck.json` aus der Zeit vor der Umbenennung wird weiter benutzt, solange es keine `discord-bmi.json` gibt.
 
-- Tokens und API-Schlüssel stehen nie im Klartext in der Datei. Unter Windows hängen sie an deinem Benutzerkonto, auf einem anderen PC oder Konto gibst du sie neu ein. Unter Linux und macOS liegt der Schlüssel dazu in `botdeck.key` neben der Datei, nur für das eigene Konto lesbar. Den Pfad ändert `BOTDECK_KEY_FILE`. Zum Umziehen auf einen anderen Server brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen, also bewahre Sicherungen entsprechend auf.
-- Ist die Datei beschädigt, legt Botdeck sie als `botdeck.json.defekt-…` beiseite und beginnt leer.
+- Tokens und API-Schlüssel stehen nie im Klartext in der Datei. Unter Windows hängen sie an deinem Benutzerkonto, auf einem anderen PC oder Konto gibst du sie neu ein. Unter Linux und macOS liegt der Schlüssel dazu in `discord-bmi.key` neben der Datei, nur für das eigene Konto lesbar. Den Pfad ändert `DISCORD_BMI_KEY_FILE`. Zum Umziehen auf einen anderen Server brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen, also bewahre Sicherungen entsprechend auf.
+- Ist die Datei beschädigt, legt das Programm sie als `discord-bmi.json.defekt-…` beiseite und beginnt leer.
 - Das Aktivitätsprotokoll zeigt nur die in diesem Tab beobachteten Änderungen.
+
+## Profil und Status ändern
+
+Öffne den Bot in der Übersicht und wähle **Profil & Status**. Eine Vorschau zeigt, wie er in Discord aussieht.
+
+- **Status:** Online, abwesend, bitte nicht stören oder unsichtbar. Dazu kommen bis zu zehn Aktivitäten, die sich abwechseln: Spielt, Hört, Schaut, Tritt an in, Streamt oder ein eigener Text. `{server}` und `{mitglieder}` ersetzt der Bot durch aktuelle Zahlen. Auf Wunsch zeigt er stattdessen den laufenden Titel. Bei mehreren Servern sehen dann alle denselben Titel. Änderungen gelten nach wenigen Sekunden, der Bot verbindet sich dafür nicht neu.
+- **Profil:** Name, „Über mich“, Profilbild und Banner. Diese Angaben speichert Discord. Es erlaubt nur wenige Namenswechsel pro Stunde.
+- **Je Server:** eigener Name, eigenes Profilbild und eigenes Banner auf einem einzelnen Server.
+
+Ob der Bot öffentlich ist und welche Intents er nutzt, lässt Discord nur im Developer Portal ändern.
 
 ## Module auf einem Server einstellen
 
@@ -179,7 +193,7 @@ Manche Funktionen brauchen eine Freigabe unter **Bot → Privileged Gateway Inte
 
 ### Links mit yt-dlp laden
 
-Liegt `yt-dlp` neben der Botdeck-Programmdatei oder im PATH, lädt `/play` jeden öffentlichen Link, den `yt-dlp` unterstützt. Dafür musst du nichts freigeben. Anbieter, Dateityp, Dateigröße, Downloaddauer und Titellänge sind nicht begrenzt. FFmpeg konvertiert die Tonspur für Discord. Radiostreams spielt der Bot ohne Download.
+Liegt `yt-dlp` neben der Programmdatei oder im PATH, lädt `/play` jeden öffentlichen Link, den `yt-dlp` unterstützt. Dafür musst du nichts freigeben. Anbieter, Dateityp, Dateigröße, Downloaddauer und Titellänge sind nicht begrenzt. FFmpeg konvertiert die Tonspur für Discord. Radiostreams spielt der Bot ohne Download.
 
 - YouTube verlangt zunehmend eine JavaScript-Laufzeit. Installiere [Deno](https://deno.com) im PATH, falls einzelne Videos nicht laden. Halte `yt-dlp` aktuell.
 - **Playlists, Kanäle und Alben:** Der erste Titel startet sofort. Die übrigen lädt der Bot nach und nach, bis die Liste zu Ende ist oder jemand `/stop` nutzt. Ein YouTube-Link mit Video und Playlist spielt nur das Video.
@@ -202,7 +216,7 @@ Sobald Musik läuft, zeigt der Bot im Textkanal „Jetzt läuft“ mit Fortschri
 
 #### Klang
 
-YouTube liefert den Ton meist schon in Opus, dem Format von Discord. Botdeck reicht ihn dann unverändert weiter, besser geht es nicht. Andere Formate kodiert der Bot einmal mit 256 kbit/s.
+YouTube liefert den Ton meist schon in Opus, dem Format von Discord. Der Bot reicht ihn dann unverändert weiter, besser geht es nicht. Andere Formate kodiert der Bot einmal mit 256 kbit/s.
 
 - `/volume` öffnet eine Seite mit Schaltflächen für Lautstärke, Bass, Höhen und Effekte. Dieselbe Seite öffnet **Klang** unter „Jetzt läuft“. Alles wirkt sofort, gilt für den ganzen Server und bleibt gespeichert.
 - Schneller geht es mit Angaben: `/volume prozent:80 bass:mittel`. Die Lautstärke reicht von 0 bis 200 %, Bass und `hoehen` gibt es in den Stufen aus, leicht, mittel und stark.
@@ -223,7 +237,7 @@ YouTube liefert den Ton meist schon in Opus, dem Format von Discord. Botdeck rei
 
 Alle weiteren Optionen von `yt-dlp` stellst du als Betreiber im Musikordner ein. Beide Dateien sind optional und wirken ab dem nächsten Download.
 
-- `music/yt-dlp.conf` enthält Optionen wie in der [yt-dlp-Dokumentation](https://github.com/yt-dlp/yt-dlp#configuration), eine je Zeile, z. B. `--sponsorblock-remove sponsor`. Format, Ausgabedatei und Proxy legt Botdeck fest.
+- `music/yt-dlp.conf` enthält Optionen wie in der [yt-dlp-Dokumentation](https://github.com/yt-dlp/yt-dlp#configuration), eine je Zeile, z. B. `--sponsorblock-remove sponsor`. Format, Ausgabedatei und Proxy legt das Programm fest.
 - `music/cookies.txt` enthält Cookies im Netscape-Format für Seiten mit Anmeldung oder Altersprüfung. Alle Mitglieder laden damit über dein Konto. Nutze am besten ein eigenes Konto und halte die Datei geheim.
 
 Servermitglieder können keine Optionen übergeben, weil `yt-dlp` damit Programme auf deinem Rechner starten könnte.
@@ -238,7 +252,7 @@ Die Ordnerliste ist mit `yt-dlp` optional. Dateien aus eingetragenen Ordnern imp
 
 Für den Beispielordner `https://media.example.org/aufnahmen/` gibst du in Discord etwa `/play url:https://media.example.org/aufnahmen/probe.mp4` ein. Die Beispieladresse ist ein Platzhalter. Du kannst dieselbe direkte Dateiadresse auch im Hauptmenü eingeben. Die Ordnerliste bleibt im Musikverzeichnis in `sources.json` gespeichert. Entferne eine Zeile, um die Titel dieses Ordners aus der Suche zu nehmen.
 
-Botdeck speichert die konvertierten Titel in `music/.library/`. Alle Bots und Server des Hosts können diese Titel suchen. Entfernte Quellen verschwinden aus der Suche. Ihre Dateien bleiben bis zur automatischen Bereinigung im Cache. Ändert sich eine Datei unter derselben Adresse, lösche ihre lokale Kopie, um sie erneut zu laden.
+Das Programm speichert die konvertierten Titel in `music/.library/`. Alle Bots und Server des Hosts können diese Titel suchen. Entfernte Quellen verschwinden aus der Suche. Ihre Dateien bleiben bis zur automatischen Bereinigung im Cache. Ändert sich eine Datei unter derselben Adresse, lösche ihre lokale Kopie, um sie erneut zu laden.
 
 Übersteigt der Cache etwa 1,6 GiB oder 1.000 Dateien, löscht der Bot vor dem nächsten Download die ältesten Titel, die seit sechs Stunden ungenutzt sind. Reicht das nicht, nimmt er vorerst keine neuen an. Ohne `yt-dlp` gelten 100 MiB je Datei und jeweils zwei Minuten für Download und Konvertierung. Für Radiostreams ohne Dateiendung nutze eine Adresse außerhalb der eingetragenen Ordner.
 
@@ -246,17 +260,17 @@ Botdeck speichert die konvertierten Titel in `music/.library/`. Alle Bots und Se
 
 Mit `/menu` öffnest du ein privates Hauptmenü mit denselben Bereichen wie im Dashboard. `/help` zeigt die Befehle eines Bereichs. Wähle unter „Musik & Sprache“ „Titel suchen oder Link öffnen“ oder gib bei `/play url:` einen Suchtext ein. Alle eingegebenen Wörter müssen im Dateinamen vorkommen. Bis zu fünf Treffer aus dem Musikordner und seinen Unterordnern `youtube` und `spotify` sind per Nummer abspielbar. Pause, Weiter, Überspringen und Stopp erfordern denselben Sprachkanal wie der Bot.
 
-Mit `yt-dlp` sind auch YouTube-Treffer per Nummer abspielbar. Der Suchtext geht dafür an YouTube. Ohne `yt-dlp` öffnet sich die YouTube-Suche per Link. Optional zeigt Botdeck bis zu drei Video-Links direkt in Discord an, wenn beim Start die Umgebungsvariable `YOUTUBE_API_KEY` mit einem Schlüssel für die YouTube Data API v3 gesetzt ist. In diesem Fall gehen Suchtexte an Google. Bei fehlendem Schlüssel oder Ausfall bleibt die Suche per Link verfügbar.
+Mit `yt-dlp` sind auch YouTube-Treffer per Nummer abspielbar. Der Suchtext geht dafür an YouTube. Ohne `yt-dlp` öffnet sich die YouTube-Suche per Link. Optional zeigt der Bot bis zu drei Video-Links direkt in Discord an, wenn beim Start die Umgebungsvariable `YOUTUBE_API_KEY` mit einem Schlüssel für die YouTube Data API v3 gesetzt ist. In diesem Fall gehen Suchtexte an Google. Bei fehlendem Schlüssel oder Ausfall bleibt die Suche per Link verfügbar.
 
-Eigene MP4-, WebM-, MKV-, MOV-, WMA-, Opus- und AIFF-Dateien konvertiert FFmpeg bei der ersten Wiedergabe in Ogg Opus. Lege FFmpeg neben die Botdeck-Programmdatei oder installiere es im PATH (Linux z. B. `sudo apt install ffmpeg`). Der Ordner `.botdeck` neben der Quelldatei speichert die Ergebnisse. Der Bot verarbeitet jeweils eine Konvertierung mit maximal zwei Minuten Laufzeit und 256 MiB Ausgabe.
+Eigene MP4-, WebM-, MKV-, MOV-, WMA-, Opus- und AIFF-Dateien konvertiert FFmpeg bei der ersten Wiedergabe in Ogg Opus. Lege FFmpeg neben die Programmdatei oder installiere es im PATH (Linux z. B. `sudo apt install ffmpeg`). Der Ordner `.converted` neben der Quelldatei speichert die Ergebnisse. Der Bot verarbeitet jeweils eine Konvertierung mit maximal zwei Minuten Laufzeit und 256 MiB Ausgabe.
 
-Bei einzelnen YouTube-Videos und Spotify-Tracks fragt Botdeck über oEmbed den Titel ab. Eine zugeordnete eigene Datei hat Vorrang. Fehlt sie, lädt `yt-dlp` das YouTube-Video. Wenn die Titelabfrage fehlschlägt, funktioniert die Zuordnung über die ID weiterhin.
+Bei einzelnen YouTube-Videos und Spotify-Tracks fragt der Bot über oEmbed den Titel ab. Eine zugeordnete eigene Datei hat Vorrang. Fehlt sie, lädt `yt-dlp` das YouTube-Video. Wenn die Titelabfrage fehlschlägt, funktioniert die Zuordnung über die ID weiterhin.
 
 1. Tritt einem Sprachkanal bei und wähle in Discord `/upload`. Wähle eine eigene Datei (bis zu 25 MiB, abhängig vom Discord-Limit). Im optionalen Feld `link` kannst du einen YouTube- oder Spotify-Link zuordnen.
 2. Alternativ kannst du bei einem fehlenden Titel „Datei zuordnen“ wählen. Der Bot merkt sich den Link für deinen nächsten Upload im selben Textkanal für fünf Minuten. Ein explizit angegebener Link hat Vorrang.
 3. FFmpeg konvertiert die Datei in Ogg Opus. Der Bot speichert sie für alle Mitglieder dieses Servers und reiht sie im Sprachkanal ein. Ohne Sprachkanal kannst du sie später über die Suche oder den zugeordneten Link abspielen.
 
-Uploads bleiben auf dem Host unter `music/.uploads-BOTID-SERVERID` erhalten. Dort kann der Betreiber sie löschen. Ab 768 MiB belegtem Speicher nimmt der Bot für diesen Server keine weiteren Uploads an. Die Dateien in `music`, `music/youtube` und `music/spotify` sind dagegen für alle Instanzen zugänglich. Der Basisordner lässt sich mit `BOTDECK_MUSIC_DIR` ändern.
+Uploads bleiben auf dem Host unter `music/.uploads-BOTID-SERVERID` erhalten. Dort kann der Betreiber sie löschen. Ab 768 MiB belegtem Speicher nimmt der Bot für diesen Server keine weiteren Uploads an. Die Dateien in `music`, `music/youtube` und `music/spotify` sind dagegen für alle Instanzen zugänglich. Der Basisordner lässt sich mit `DISCORD_BMI_MUSIC_DIR` ändern.
 
 YouTube-Kurzlinks, Shorts, YouTube Music und Spotify-Tracklinks mit Sprachpräfix sind möglich. Verwende bei Spotify die vollständige Adresse von `open.spotify.com/track/…`. Spotify-Alben und -Playlists werden nicht importiert.
 

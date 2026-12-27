@@ -80,6 +80,16 @@ impl Players {
         homes.collect()
     }
 
+    /// Titel, der gerade läuft. Bei mehreren Servern immer vom selben.
+    pub fn playing(&self) -> Option<String> {
+        let all = lock(&self.0);
+        let now = all
+            .iter()
+            .filter_map(|(g, p)| Some((*g, lock(&p.run).now.clone()?)));
+        now.min_by_key(|(g, _)| *g)
+            .map(|(_, title)| title.replace('`', ""))
+    }
+
     /// Beendet die Begleitaufgaben, sie räumen dabei ihre Nachrichten auf.
     pub fn close(&self) {
         for player in lock(&self.0).values() {
@@ -161,6 +171,8 @@ struct Run {
     pending: VecDeque<Entry>,
     /// Textkanal für Meldungen und „Jetzt läuft“.
     channel: Option<ChannelId>,
+    /// Laufender Titel für die Aktivität des Bots.
+    now: Option<String>,
     /// „Jetzt läuft“ unten im Kanal neu senden.
     fresh: bool,
     /// Nur für einen Begrüßungssound da.
@@ -753,6 +765,9 @@ impl Link {
         let queue = self.call.lock().await.queue().current_queue();
         let (channel, fresh, repeat, next, waiting) = {
             let mut run = lock(&self.player.run);
+            if run.session == self.session {
+                run.now = queue.first().map(|t| t.data::<Item>().title.clone());
+            }
             (
                 run.channel,
                 std::mem::take(&mut run.fresh),

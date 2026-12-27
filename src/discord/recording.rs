@@ -76,7 +76,7 @@ impl Drop for Recording {
 
 impl Recording {
     fn create(voice: ChannelId, text: ChannelId, by: UserId) -> std::io::Result<Self> {
-        let path = std::env::temp_dir().join(format!("botdeck-{}.pcm", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("discord-bmi-{}.pcm", uuid::Uuid::new_v4()));
         let file = File::options().write(true).create_new(true).open(&path)?;
         Ok(Self {
             voice,

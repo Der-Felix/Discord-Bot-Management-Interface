@@ -13,7 +13,10 @@ async fn dashboard_is_self_contained() {
         ("/", "text/html", "<!doctype html>"),
         ("/app.css", "text/css", "@font-face"),
         ("/app.js", "text/javascript", "/api/bots"),
-        ("/theme.js", "text/javascript", "botdeck.theme"),
+        ("/theme.js", "text/javascript", "bmi.theme"),
+        ("/icon.svg", "image/svg+xml", "<svg"),
+        ("/favicon.ico", "image/x-icon", "\0\0\x01\0"),
+        ("/touch-icon.png", "image/png", "PNG"),
         ("/space-grotesk.woff2", "font/woff2", "wOF2"),
         ("/inter.woff2", "font/woff2", "wOF2"),
     ] {

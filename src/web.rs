@@ -1,5 +1,6 @@
 //! HTTP-API und eingebettete Oberflaeche. Nur fuer localhost gedacht.
 
+mod profile;
 mod settings;
 mod sounds;
 mod sources;
@@ -21,7 +22,7 @@ use crate::manager::{BotView, CreateBot, Manager, ManagerError, SetAiKey, SetTok
 pub const PORT: u16 = 9090;
 const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
 const ORIGINS: [&str; 2] = ["http://127.0.0.1:9090", "http://localhost:9090"];
-const CSP: &str = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; \
+const CSP: &str = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com; \
                    object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 pub struct ApiError(StatusCode, String);
@@ -101,12 +102,36 @@ pub fn router(manager: Arc<Manager>) -> Router {
                 )
             }),
         )
-        .route("/favicon.ico", get(|| async { StatusCode::NO_CONTENT }))
+        .route(
+            "/icon.svg",
+            get(|| asset("image/svg+xml", include_bytes!("../web/icon.svg"))),
+        )
+        .route(
+            "/favicon.ico",
+            get(|| asset("image/x-icon", include_bytes!("../web/favicon.ico"))),
+        )
+        .route(
+            "/touch-icon.png",
+            get(|| asset("image/png", include_bytes!("../web/touch-icon.png"))),
+        )
         .route("/api/bots", get(list).post(create))
         .route("/api/music/sources", get(sources::list).put(sources::save))
         .route("/api/bots/{id}", delete(remove).put(update))
         .route("/api/bots/{id}/token", put(set_token))
         .route("/api/bots/{id}/ai-key", put(set_ai_key))
+        .route("/api/bots/{id}/presence", put(profile::set_presence))
+        .route(
+            "/api/bots/{id}/profile",
+            get(profile::show)
+                .put(profile::save)
+                .layer(DefaultBodyLimit::max(profile::MAX)),
+        )
+        .route(
+            "/api/bots/{id}/servers/{server}/profile",
+            get(profile::show_local)
+                .put(profile::save_local)
+                .layer(DefaultBodyLimit::max(profile::MAX)),
+        )
         .route(
             "/api/bots/{id}/servers/{server}/settings",
             get(settings::show),

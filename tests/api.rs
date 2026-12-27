@@ -79,6 +79,11 @@ fn app() -> (Router, Arc<Fake>, Arc<Manager>) {
     (web::router(manager.clone()), fake, manager)
 }
 
+fn first_presence() -> Value {
+    json!({"status": "online", "every": 60, "song": false,
+        "lines": [{"kind": "listening", "text": "/help"}]})
+}
+
 fn token(n: usize) -> String {
     format!("TESTTESTTESTTESTTESTTEST.GEHEIM.{n:030}")
 }
@@ -170,7 +175,7 @@ async fn full_lifecycle() {
     // Exakt der Vertrag: optionale Felder fehlen, statt null zu sein.
     assert_eq!(
         v,
-        json!({"id": id, "name": "Mein Bot", "modules": ["ping", "rules"], "rules": "Seid nett", "status": "stopped", "has_token": true, "has_ai_key": false, "servers": []})
+        json!({"id": id, "name": "Mein Bot", "modules": ["ping", "rules"], "rules": "Seid nett", "status": "stopped", "has_token": true, "has_ai_key": false, "servers": [], "presence": first_presence()})
     );
 
     let path = |action: &str| format!("/api/bots/{id}{action}");
@@ -564,7 +569,7 @@ async fn draft_becomes_a_running_bot_step_by_step() {
     let id = v["id"].as_str().unwrap().to_owned();
     assert_eq!(
         v,
-        json!({"id": id, "name": "Entwurf", "modules": [], "rules": "", "status": "stopped", "has_token": false, "has_ai_key": false, "servers": []})
+        json!({"id": id, "name": "Entwurf", "modules": [], "rules": "", "status": "stopped", "has_token": false, "has_ai_key": false, "servers": [], "presence": first_presence()})
     );
     // Entwuerfe ohne Token gelten nicht als doppelt.
     let (status, _) = call(&app, Method::POST, "/api/bots", Some(draft)).await;
@@ -737,13 +742,13 @@ async fn servers_follow_discord_and_stay_with_their_identity() {
 
 fn temp_file(name: &str) -> std::path::PathBuf {
     let id = format!(
-        "botdeck-{name}-{}-{:?}",
+        "discord-bmi-{name}-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     );
     let dir = std::env::temp_dir().join(id.replace(['(', ')'], ""));
     std::fs::create_dir_all(&dir).unwrap();
-    dir.join("botdeck.json")
+    dir.join("discord-bmi.json")
 }
 
 fn cleanup(file: &std::path::Path) {
@@ -993,4 +998,89 @@ async fn ai_key_is_stored_sealed_and_never_returned() {
     let (_, v) = call(&app, Method::PUT, &path, Some(json!({"key": ""}))).await;
     assert_eq!(v["has_ai_key"], false);
     cleanup(&file);
+}
+
+#[tokio::test]
+async fn presence_is_checked_saved_and_changed_without_reconnecting() {
+    let (app, fake, manager) = app();
+    let file = temp_file("status");
+    manager.restore(file.clone()).await.unwrap();
+    let id = create(&app, "Nova", 1).await;
+    let path = format!("/api/bots/{id}/presence");
+    let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
+    assert_eq!(v[0]["presence"], first_presence());
+
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "online").await;
+    let runs = fake.runs.load(Ordering::SeqCst);
+    let own = json!({"status": "idle", "every": 30, "song": true, "lines": [
+        {"kind": "custom", "text": "Wartung um 20 Uhr"},
+        {"kind": "streaming", "text": "Live", "url": "https://twitch.tv/nova"}]});
+    let (status, v) = call(&app, Method::PUT, &path, Some(own.clone())).await;
+    assert_eq!((status, &v["presence"]), (StatusCode::OK, &own));
+    assert_eq!(v["status"], "online");
+    assert_eq!(fake.runs.load(Ordering::SeqCst), runs);
+
+    let mut bad = own.clone();
+    bad["every"] = json!(1);
+    let (status, _) = call(&app, Method::PUT, &path, Some(bad)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let missing = "/api/bots/gibt-es-nicht/presence";
+    let (status, _) = call(&app, Method::PUT, missing, Some(own.clone())).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    manager.save().await;
+    let (app, _, manager) = self::app();
+    manager.restore(file.clone()).await.unwrap();
+    let (_, v) = call(&app, Method::GET, "/api/bots", None).await;
+    assert_eq!(v[0]["presence"], own);
+    cleanup(&file);
+}
+
+#[tokio::test]
+async fn profile_changes_are_refused_before_discord_is_asked() {
+    let (app, _, _) = app();
+    let (_, draft) = call(
+        &app,
+        Method::POST,
+        "/api/bots",
+        Some(json!({"name": "Entwurf"})),
+    )
+    .await;
+    let path = format!("/api/bots/{}/profile", draft["id"].as_str().unwrap());
+    for (method, body, expected) in [
+        (Method::GET, None, StatusCode::CONFLICT),
+        (
+            Method::PUT,
+            Some(json!({"username": "Nova"})),
+            StatusCode::CONFLICT,
+        ),
+        (
+            Method::PUT,
+            Some(json!({"username": "x"})),
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            Method::PUT,
+            Some(json!({"avatar": "https://example.org/a.png"})),
+            StatusCode::BAD_REQUEST,
+        ),
+    ] {
+        assert_eq!(call(&app, method, &path, body).await.0, expected);
+    }
+    // Größer als andere Anfragen erlaubt, aber nicht beliebig groß.
+    for (size, expected) in [
+        (1024 * 1024, StatusCode::CONFLICT),
+        (25 * 1024 * 1024, StatusCode::PAYLOAD_TOO_LARGE),
+    ] {
+        let image = format!("data:image/png;base64,{}", "A".repeat(size));
+        let body = Some(json!({ "banner": image }));
+        assert_eq!(call(&app, Method::PUT, &path, body).await.0, expected);
+    }
+    let server = format!(
+        "/api/bots/{}/servers/5/profile",
+        draft["id"].as_str().unwrap()
+    );
+    let (status, _) = call(&app, Method::GET, &server, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
 }

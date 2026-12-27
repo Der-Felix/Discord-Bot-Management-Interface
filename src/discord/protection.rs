@@ -211,7 +211,7 @@ pub async fn on_join(ctx: &Context, bot: &Bot, member: &Member) -> bool {
     let p = store.protection.get(guild);
     let created = member.user.created_at().unix_timestamp().max(0) as u64;
     if now().saturating_sub(created) < u64::from(p.min_age_days) * 86_400 {
-        let reason = "Konto zu neu (Botdeck)";
+        let reason = "Konto zu neu (automatisch)";
         let kicked = guild.kick_with_reason(ctx, member.user.id, reason).await;
         return kicked.is_err();
     }
@@ -232,7 +232,15 @@ pub async fn on_join(ctx: &Context, bot: &Bot, member: &Member) -> bool {
         logs::write(ctx, bot, guild, "moderation", entry).await;
     }
     for user in &targets {
-        if let Err(e) = punish(ctx, guild, *user, &p.punishment, "Raid-Schutz (Botdeck)").await {
+        if let Err(e) = punish(
+            ctx,
+            guild,
+            *user,
+            &p.punishment,
+            "Raid-Schutz (automatisch)",
+        )
+        .await
+        {
             tracing::warn!(bot = %bot.id, "Raid-Schutz: {}", describe(&e));
         }
     }

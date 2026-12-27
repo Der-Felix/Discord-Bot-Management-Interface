@@ -158,7 +158,7 @@ fn reason(stderr: &str) -> String {
     format!("{FAILED} `{}`", shorten(&line.replace('`', "'"), 300))
 }
 
-/// Programmordner von FFmpeg, falls es neben Botdeck liegt. Sonst gilt der PATH.
+/// Programmordner von FFmpeg, falls es neben dem Programm liegt. Sonst gilt der PATH.
 fn ffmpeg_dir() -> Option<PathBuf> {
     let exe = search::ffmpeg();
     exe.is_file().then(|| exe.parent().map(Path::to_owned))?

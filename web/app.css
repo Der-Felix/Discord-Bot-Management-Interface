@@ -232,6 +232,7 @@ textarea {
   margin-top: 14px;
 }
 #soundServer,
+#personaForm select,
 #settingsForm select {
   width: 100%;
   height: auto;
@@ -282,7 +283,7 @@ textarea {
 #settingsHelp {
   margin-right: auto;
 }
-:is(#soundServer, #settingsForm select) {
+:is(#soundServer, #settingsForm select, #personaForm select) {
   padding-right: 36px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23808ea5' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E")
     no-repeat right 12px center;
@@ -292,7 +293,7 @@ textarea {
   align-items: center;
   gap: 10px;
 }
-#settingsForm .actions {
+:is(#settingsForm, #personaForm) .actions {
   position: sticky;
   bottom: -28px;
   margin: 14px 0 -18px;
@@ -1958,3 +1959,163 @@ code,
 }
 
 
+
+/* Name aus zwei Zeilen */
+.brand span {
+  display: grid;
+  justify-items: start;
+  font-size: 18px;
+  line-height: 1.15;
+  letter-spacing: -0.7px;
+}
+.brand small {
+  font: 500 12px Inter, Arial, sans-serif;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* Profil & Status */
+:is(.avatar, .facePicture) img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.face {
+  --dot: #8a93a5;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--field);
+}
+.face.online {
+  --dot: #23a55a;
+}
+.face.idle {
+  --dot: #f0b232;
+}
+.face.dnd {
+  --dot: #f23f43;
+}
+.faceBanner {
+  height: 84px;
+  background: linear-gradient(110deg, #26b7f5, #0874dc 55%, #0641a8) center / cover;
+}
+.faceBody {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px 14px;
+}
+.faceBody > div:last-child {
+  min-width: 0;
+  padding-top: 10px;
+}
+.faceBody strong {
+  display: block;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.faceBody p {
+  margin: 1px 0 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.facePicture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 68px;
+  height: 68px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 0 0 5px var(--field);
+}
+.facePicture:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 4px var(--field);
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 18px 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  padding: 9px 13px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+.tabs [aria-selected="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+#personaForm label:not(.check) {
+  display: block;
+  margin-top: 14px;
+  font-weight: 500;
+}
+#personaForm .check {
+  margin-top: 14px;
+}
+#personaForm :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  margin-top: 6px;
+}
+#personaForm .line input[type="file"] {
+  flex: 1;
+  min-width: 0;
+}
+#personaForm small {
+  display: block;
+  margin-top: 5px;
+  font-weight: 400;
+}
+#personaForm .line :is(input, select) {
+  margin-top: 0;
+}
+.activities .line {
+  flex-wrap: wrap;
+}
+.activities .line select {
+  flex: 0 0 138px;
+  width: 138px;
+}
+.activities .line input {
+  flex: 1 1 180px;
+  width: auto;
+  min-width: 0;
+}
+.activities .line input[type="url"] {
+  flex-basis: 100%;
+  order: 1;
+}
+@media (max-width: 480px) {
+  .activities .line select {
+    flex: 1 1 60%;
+  }
+  .activities .line input {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+@media (max-width: 480px) {
+  .workspaceHeader .tools {
+    flex-wrap: wrap;
+  }
+  .workspaceHeader .tools .faceBot {
+    flex: 1 1 100%;
+  }
+}

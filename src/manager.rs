@@ -17,7 +17,7 @@ use tokio::{sync::watch, task::JoinHandle};
 use uuid::Uuid;
 
 use crate::{
-    discord::Store,
+    discord::{presence::Presence, Store},
     secret::Secret,
     state::{self, SavedBot, State},
 };
@@ -98,6 +98,10 @@ pub struct BotView {
     pub guilds: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub application_id: Option<String>,
+    /// Adresse des Profilbilds bei Discord.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub avatar: Option<String>,
+    pub presence: Presence,
 }
 
 // Absichtlich kein `Debug`: enthaelt das Token im Klartext.
@@ -162,6 +166,7 @@ pub struct Live {
     pub username: Option<String>,
     pub guilds: Option<usize>,
     pub application_id: Option<String>,
+    pub avatar: Option<String>,
     /// Von Discord bestaetigte Nutzer-ID, der die uebrigen Daten gehoeren.
     user_id: Option<u64>,
     /// Bleibt nach dem Trennen als letzter bekannter Stand erhalten.
@@ -177,6 +182,7 @@ impl Live {
             username: None,
             guilds: None,
             application_id: None,
+            avatar: None,
             user_id: None,
             servers: BTreeMap::new(),
             generation,
@@ -299,6 +305,8 @@ pub struct Bot {
     /// Die Module aendern sich nur, waehrend keine Verbindung besteht (siehe
     /// `Manager::update`); Name und Regeln jederzeit.
     config: Mutex<Arc<Config>>,
+    /// Status und Aktivitaet, jederzeit aenderbar.
+    presence: Mutex<Presence>,
     /// Daten der Module; ueberleben Stop/Start, Aenderungen und einen Neustart, nicht
     /// aber den Wechsel der Discord-Identitaet. Dabei wird der ganze Store ersetzt,
     /// sodass Nachzuegler des alten Laufs ins Leere schreiben.
@@ -317,6 +325,7 @@ impl Bot {
             token: Mutex::new(token),
             ai_key: Mutex::default(),
             config: Mutex::new(Arc::new(config)),
+            presence: Mutex::default(),
             store: Mutex::default(),
             live: Mutex::new(Live::new(0)),
             wanted: AtomicBool::new(false),
@@ -336,6 +345,7 @@ impl Bot {
             rules: config.rules.clone(),
             token: token.as_ref().and_then(Secret::seal),
             ai_key: self.ai_key().as_ref().and_then(Secret::seal),
+            presence: self.presence(),
             user_id: live.user_id,
             running: self.wanted.load(Ordering::Relaxed),
             store: self.store().save(),
@@ -350,6 +360,7 @@ impl Bot {
         let mut bot = Self::new(token, config);
         bot.id = saved.id;
         bot.ai_key = Mutex::new(saved.ai_key.as_deref().and_then(Secret::unseal_key));
+        bot.presence = Mutex::new(saved.presence);
         bot.store = Mutex::new(Arc::new(Store::load(saved.store)));
         lock(&bot.live).user_id = saved.user_id;
         bot.wanted = AtomicBool::new(saved.running);
@@ -382,6 +393,23 @@ impl Bot {
 
     pub fn ai_key(&self) -> Option<Secret> {
         lock(&self.ai_key).clone()
+    }
+
+    pub fn presence(&self) -> Presence {
+        lock(&self.presence).clone()
+    }
+
+    pub fn set_presence(&self, presence: Presence) {
+        *lock(&self.presence) = presence;
+    }
+
+    /// Neuer Name und neues Bild, falls das Token inzwischen nicht gewechselt hat.
+    pub fn set_face(&self, user_id: u64, username: String, avatar: Option<String>) {
+        let mut live = lock(&self.live);
+        if live.user_id.is_none_or(|id| id == user_id) {
+            live.username = Some(username);
+            live.avatar = avatar;
+        }
     }
 
     /// Fuer die Dauer eines Vorgangs festhalten, nicht mehrfach abfragen.
@@ -421,6 +449,8 @@ impl Bot {
             username: live.username.clone(),
             guilds: live.guilds,
             application_id: live.application_id.clone(),
+            avatar: live.avatar.clone(),
+            presence: self.presence(),
         }
     }
 

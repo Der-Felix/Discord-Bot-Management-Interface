@@ -80,7 +80,13 @@ pub fn definition() -> CreateCommand {
 
 fn title(kind: &str) -> String {
     let label = KINDS.iter().find(|(_, k)| *k == kind).map_or(kind, |k| k.0);
-    format!("Botdeck: {label}")
+    format!("Bot-Filter: {label}")
+}
+
+/// Bis 0.1 hießen die Regeln „Botdeck: …“. Sie bleiben auf den Servern gültig.
+fn is_own(name: &str, kind: &str) -> bool {
+    let title = title(kind);
+    name == title || name.strip_prefix("Botdeck") == title.strip_prefix("Bot-Filter")
 }
 
 fn list(text: &str) -> Vec<String> {
@@ -138,7 +144,7 @@ fn trigger(kind: &str, options: &[ResolvedOption<'_>]) -> Result<Trigger, &'stat
 
 async fn find(ctx: &Context, guild: GuildId, kind: &str) -> serenity::Result<Option<Rule>> {
     let rules = guild.automod_rules(ctx).await?;
-    Ok(rules.into_iter().find(|r| r.name == title(kind)))
+    Ok(rules.into_iter().find(|r| is_own(&r.name, kind)))
 }
 
 pub async fn command(
@@ -216,6 +222,15 @@ async fn set(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rules_from_older_versions_are_still_found() {
+        for (label, kind) in KINDS {
+            assert!(is_own(&format!("Bot-Filter: {label}"), kind));
+            assert!(is_own(&format!("Botdeck: {label}"), kind));
+            assert!(!is_own(&format!("Eigene: {label}"), kind));
+        }
+    }
 
     #[test]
     fn word_lists_are_cleaned() {

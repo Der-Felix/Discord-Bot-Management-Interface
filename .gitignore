@@ -2,4 +2,6 @@
 .env
 /music/
 /botdeck.json*
+/discord-bmi.json*
 /botdeck.key
+/discord-bmi.key

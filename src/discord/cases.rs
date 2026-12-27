@@ -345,7 +345,7 @@ async fn add(
         text.push_str(" Die Direktnachricht kam nicht an.");
     }
     if let Some(kind) = due {
-        let why = format!("{count} Verwarnungen (Botdeck)");
+        let why = format!("{count} Verwarnungen (automatisch)");
         match punish(ctx, guild, user, &kind, &why).await {
             Ok(()) => text.push_str(" Die automatische Strafe wurde ausgeführt."),
             Err(e) => text.push_str(&format!(" Automatische Strafe: {}", describe(&e))),

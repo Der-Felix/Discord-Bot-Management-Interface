@@ -1,19 +1,19 @@
 [Unit]
-Description=Botdeck, Verwaltung für Discord-Bots
+Description=Discord Bot Management Interface
 Wants=network-online.target
 After=network-online.target
 
 [Service]
-User=botdeck
-ExecStart=/opt/botdeck/botdeck
-WorkingDirectory=/var/lib/botdeck
-Environment=HOME=/var/lib/botdeck BOTDECK_STATE=/var/lib/botdeck/botdeck.json BOTDECK_MUSIC_DIR=/var/lib/botdeck/music
-StateDirectory=botdeck
+User=discord-bmi
+ExecStart=/opt/discord-bmi/discord-bmi
+WorkingDirectory=/var/lib/discord-bmi
+Environment=HOME=/var/lib/discord-bmi DISCORD_BMI_STATE=/var/lib/discord-bmi/discord-bmi.json DISCORD_BMI_MUSIC_DIR=/var/lib/discord-bmi/music
+StateDirectory=discord-bmi
 StateDirectoryMode=0700
 UMask=0077
 Restart=on-failure
 RestartSec=5
-# Beim Beenden trennt Botdeck die Bots und speichert.
+# Beim Beenden trennt das Programm die Bots und speichert.
 TimeoutStopSec=60
 
 NoNewPrivileges=true

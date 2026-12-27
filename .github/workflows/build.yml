@@ -72,7 +72,7 @@ jobs:
           curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:9090/api/bots
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{"name":"Probe"}' http://127.0.0.1:9090/api/bots
           kill -TERM $pid && wait $pid
-          grep -q Probe botdeck.json
+          grep -q Probe discord-bmi.json
       - name: Programm startet unter Windows
         if: runner.os == 'Windows'
         run: |
@@ -82,39 +82,39 @@ jobs:
           kill $pid
       - name: Packen
         run: |
-          mkdir -p dist/botdeck
-          cp README.md web/LICENSE-*.txt dist/botdeck/
+          mkdir -p dist/discord-bmi
+          cp README.md web/LICENSE-*.txt dist/discord-bmi/
           case "$RUNNER_OS" in
             Windows)
-              cp target/release/bot-manager.exe dist/botdeck/Botdeck.exe
-              (cd dist && 7z a -bso0 "botdeck-${{ matrix.name }}.zip" botdeck) ;;
+              cp target/release/bot-manager.exe dist/discord-bmi/discord-bmi.exe
+              (cd dist && 7z a -bso0 "discord-bmi-${{ matrix.name }}.zip" discord-bmi) ;;
             *)
-              cp target/release/bot-manager dist/botdeck/botdeck
+              cp target/release/bot-manager dist/discord-bmi/discord-bmi
               if [ "$RUNNER_OS" = Linux ]; then
-                cp deploy/*.sh deploy/*.service deploy/*.timer dist/botdeck/
-                chmod 755 dist/botdeck/*.sh
+                cp deploy/*.sh deploy/*.service deploy/*.timer dist/discord-bmi/
+                chmod 755 dist/discord-bmi/*.sh
               fi
-              tar -C dist -czf "dist/botdeck-${{ matrix.name }}.tar.gz" botdeck ;;
+              tar -C dist -czf "dist/discord-bmi-${{ matrix.name }}.tar.gz" discord-bmi ;;
           esac
       - name: Installation als Dienst
         if: matrix.name == 'linux-x86_64'
         run: |
-          mkdir installation && tar -C installation -xzf dist/botdeck-linux-x86_64.tar.gz
+          mkdir installation && tar -C installation -xzf dist/discord-bmi-linux-x86_64.tar.gz
           check() { curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:9090/api/bots; }
-          sudo installation/botdeck/install.sh
+          sudo installation/discord-bmi/install.sh
           check
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{"name":"Server"}' http://127.0.0.1:9090/api/bots
-          sudo installation/botdeck/install.sh
+          sudo installation/discord-bmi/install.sh
           check | grep Server
-          sudo systemctl is-active botdeck botdeck-yt-dlp.timer
-          sudo systemctl start botdeck-yt-dlp.service
-          /opt/botdeck/yt-dlp --version
-          sudo stat -c '%a %U %n' /var/lib/botdeck /var/lib/botdeck/botdeck.json
-          sudo journalctl -u botdeck --no-pager | tail -20
+          sudo systemctl is-active discord-bmi discord-bmi-yt-dlp.timer
+          sudo systemctl start discord-bmi-yt-dlp.service
+          /opt/discord-bmi/yt-dlp --version
+          sudo stat -c '%a %U %n' /var/lib/discord-bmi /var/lib/discord-bmi/discord-bmi.json
+          sudo journalctl -u discord-bmi --no-pager | tail -20
       - uses: actions/upload-artifact@v7
         with:
-          name: botdeck-${{ matrix.name }}
-          path: dist/botdeck-*
+          name: discord-bmi-${{ matrix.name }}
+          path: dist/discord-bmi-*
           if-no-files-found: error
 
   docker:
@@ -130,7 +130,7 @@ jobs:
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{"name":"Container"}' http://127.0.0.1:9090/api/bots
           docker compose down && docker compose up --detach
           check | grep Container
-          docker compose exec -T botdeck /opt/botdeck/yt-dlp --version
+          docker compose exec -T discord-bmi /opt/discord-bmi/yt-dlp --version
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -148,5 +148,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
-          sha256sum botdeck-* > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes botdeck-* SHA256SUMS
+          sha256sum discord-bmi-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes discord-bmi-* SHA256SUMS

@@ -3,7 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Botdeck · Discord Bot Manager</title>
+    <title>Discord Bot Management Interface</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/touch-icon.png" />
     <meta name="theme-color" content="#101217" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/app.css" />
@@ -12,13 +15,13 @@
   <body class="boot">
     <div id="blueprint" aria-hidden="true"></div>
     <header>
-      <a class="brand" href="#home" aria-label="Botdeck Startseite">
+      <a class="brand" href="#home" aria-label="Discord Bot Management Interface, Startseite">
         <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
           <path fill="#26b7f5" d="M22 1 43 12 22 23 1 12Z" />
           <path fill="#0874dc" d="M1 15 21 25.5V43L1 32.5Z" />
           <path fill="#0641a8" d="M43 15 23 25.5V43L43 32.5Z" />
           <path stroke="white" stroke-width="3.6" stroke-linecap="round" d="M11 25v5m22-5v5" /></svg
-        >Botdeck</a
+        ><span>Discord Bot <small>Management Interface</small></span></a
       >
 
       <nav aria-label="Arbeitsbereich">
@@ -143,7 +146,7 @@
         <label
           >Bot-Name<input name="name" required maxlength="64" autocomplete="off" placeholder="z. B. Nova"
         /></label>
-        <small>Der Name gilt in Botdeck.</small>
+        <small>Der Name gilt nur hier im Dashboard. Wie der Bot in Discord heißt, änderst du später unter „Profil &amp; Status“.</small>
         <p class="err" role="alert"></p>
         <div class="actions">
           <button type="button" class="outline close">Abbrechen</button
@@ -178,7 +181,7 @@
             placeholder="Discord Bot-Token"
         /></label>
         <small
-          >Botdeck speichert den Token verschlüsselt auf dem Rechner, auf dem es läuft. Beim Start ersetzt Botdeck die globalen Slash-Befehle der
+          >Der Token wird verschlüsselt auf dem Rechner gespeichert, auf dem das Programm läuft. Beim Start ersetzt es die globalen Slash-Befehle der
           Discord-Anwendung.</small
         >
         <p id="replaceWarning" hidden>
@@ -227,6 +230,34 @@
         </div>
       </form>
     </dialog>
+    <dialog id="persona" aria-labelledby="personaTitle">
+      <form method="dialog" id="personaForm">
+        <div class="heading">
+          <h2 id="personaTitle">Profil &amp; Status</h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <div class="face" aria-hidden="true">
+          <div class="faceBanner"></div>
+          <div class="faceBody">
+            <div class="facePicture"></div>
+            <div><strong></strong><p></p></div>
+          </div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Bereich">
+          <button type="button" role="tab" data-tab="presence">Status</button>
+          <button type="button" role="tab" data-tab="profile">Profil</button>
+          <button type="button" role="tab" data-tab="local">Je Server</button>
+        </div>
+        <label id="personaPlace" hidden>Server<select id="personaServer"></select></label>
+        <p id="personaState" role="status" hidden>Das Profil wird bei Discord geladen …</p>
+        <div id="personaFields"></div>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline close">Schließen</button>
+          <button type="submit" class="primary" id="personaSave">Speichern</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="aiKey" aria-labelledby="keyTitle">
       <form method="dialog" id="keyForm">
         <div class="heading">
@@ -240,7 +271,7 @@
         </p>
         <label>API-Schlüssel<input name="key" required type="password" autocomplete="off" spellcheck="false"
           placeholder="sk-ant-…" /></label>
-        <small>Botdeck speichert ihn verschlüsselt auf dem Rechner, auf dem es läuft, und zeigt ihn nicht wieder an.</small>
+        <small>Er wird verschlüsselt auf dem Rechner gespeichert, auf dem das Programm läuft, und nicht wieder angezeigt.</small>
         <p class="err" role="alert"></p>
         <div class="actions">
           <button type="button" class="danger" id="keyRemove" hidden>Entfernen</button>
@@ -280,7 +311,7 @@
           <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
         </div>
         <p>Mit yt-dlp lädt <code>/play</code> jeden öffentlichen Link, auch ohne Eintrag hier. Dateien aus
-          den folgenden HTTPS-Ordnern landen immer in der Bibliothek. Ohne yt-dlp lädt Botdeck nur
+          den folgenden HTTPS-Ordnern landen immer in der Bibliothek. Ohne yt-dlp lädt der Bot nur
           einzelne Dateien aus diesen Ordnern.</p>
         <label>Eigene Ordner
           <textarea id="sourceList" rows="5" spellcheck="false" autocapitalize="off"

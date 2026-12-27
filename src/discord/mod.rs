@@ -26,6 +26,8 @@ mod net;
 pub(crate) use music::{parse_source, sounds};
 mod panels;
 mod poll;
+pub mod presence;
+pub(crate) mod profile;
 mod protection;
 mod reaction;
 mod recording;
@@ -50,9 +52,9 @@ use futures::{future::BoxFuture, FutureExt};
 use serde::{Deserialize, Serialize};
 use serenity::{
     all::{
-        ActivityData, ApplicationFlags, AuditLogEntry, ChannelId, Client, Command,
-        CommandInteraction, CommandOptionType, ComponentInteraction, ConnectionStage, Context,
-        CreateAllowedMentions, CreateCommand, CreateCommandOption, CreateInteractionResponse,
+        ApplicationFlags, AuditLogEntry, ChannelId, Client, Command, CommandInteraction,
+        CommandOptionType, ComponentInteraction, ConnectionStage, Context, CreateAllowedMentions,
+        CreateCommand, CreateCommandOption, CreateInteractionResponse,
         CreateInteractionResponseMessage, EditInteractionResponse, EventHandler, GatewayError,
         GatewayIntents, Guild, GuildChannel, GuildId, Http, HttpError, Interaction,
         InviteCreateEvent, InviteDeleteEvent, Member, Message, MessageId, MessageUpdateEvent,
@@ -367,7 +369,10 @@ async fn connect(session: Session) -> Exit {
         },
     };
     session.identify(me.id.get());
-    session.update(|l| l.username = Some(me.tag()));
+    session.update(|l| {
+        l.username = Some(me.tag());
+        l.avatar = me.avatar_url();
+    });
 
     let mut granted = Granted::default();
     if any(&bot, &NEED_MEMBERS) || any(&bot, &NEED_CONTENT) {
@@ -381,12 +386,15 @@ async fn connect(session: Session) -> Exit {
     // Fuer das Protokoll geloeschter und bearbeiteter Nachrichten, je Kanal.
     cache.max_messages = if bot.has("logs") { 200 } else { 0 };
     let intents = intents(&bot, granted);
+    let renew = Arc::new(AtomicBool::new(true));
     let mut builder = Client::builder(token.expose(), intents)
+        .status(bot.presence().status())
         .cache_settings(cache)
         .event_handler(Handler {
             session: session.clone(),
             warning: granted.warning(&bot),
             ticking: AtomicBool::new(false),
+            renew: renew.clone(),
         });
     let voice = any(&bot, &["music", "voice"]).then(songbird::Songbird::serenity);
     if let Some(voice) = &voice {
@@ -401,6 +409,12 @@ async fn connect(session: Session) -> Exit {
     // Wird beim Verlassen der Funktion abgebrochen.
     let mut helpers = JoinSet::new();
     helpers.spawn(watch_shard(shards.clone(), session.clone()));
+    helpers.spawn(presence::run(
+        shards.clone(),
+        client.cache.clone(),
+        bot.clone(),
+        renew,
+    ));
     if bot.has("giveaway") {
         helpers.spawn(giveaway::ticker(client.http.clone(), session.clone()));
     }
@@ -461,6 +475,8 @@ struct Handler {
     warning: Option<String>,
     /// Die Uhr laeuft schon; `ready` kommt nach jeder neuen Sitzung wieder.
     ticking: AtomicBool,
+    /// Status und Aktivität neu senden.
+    renew: Arc<AtomicBool>,
 }
 
 impl Handler {
@@ -487,7 +503,7 @@ impl EventHandler for Handler {
         });
         self.online();
         ctx.http.set_application_id(ready.application.id);
-        ctx.set_activity(Some(ActivityData::listening("/help")));
+        self.renew.store(true, Ordering::Relaxed);
         if let Err(e) = Command::set_global_commands(&ctx, commands(&self.session.bot)).await {
             let message = format!("Slash-Befehle nicht registriert: {}", describe(&e));
             tracing::warn!(bot = %self.session.bot.id, "{message}");

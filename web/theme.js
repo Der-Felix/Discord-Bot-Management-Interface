@@ -2,7 +2,7 @@
 
 // Apply the saved palette before the stylesheet and the wireframe appear.
 (() => {
-  const key = "botdeck.theme";
+  const key = "bmi.theme";
   const root = document.documentElement;
   function apply(value) {
     const light = value === "light";

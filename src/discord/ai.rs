@@ -246,7 +246,7 @@ async fn chat(
     question: &str,
 ) -> Result<String, String> {
     let key = bot.ai_key().ok_or(
-        "Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn in Botdeck ein.",
+        "Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn im Dashboard ein.",
     )?;
     let store = bot.store();
     let ai = store.ai.get(guild);
@@ -320,7 +320,7 @@ fn read(status: u16, answer: &Value) -> Result<String, String> {
     let kind = answer["error"]["type"].as_str().unwrap_or_default();
     match status {
         200 => {}
-        401 | 403 => return Err("Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn in Botdeck prüfen.".into()),
+        401 | 403 => return Err("Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.".into()),
         402 => return Err("Das Guthaben des API-Kontos ist aufgebraucht.".into()),
         429 => return Err("Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.".into()),
         500.. => return Err("Claude ist gerade überlastet. Versuch es gleich noch einmal.".into()),
@@ -328,7 +328,7 @@ fn read(status: u16, answer: &Value) -> Result<String, String> {
             // Die Meldung enthält keinen Schlüssel, aber sie ist nur etwas fürs Protokoll.
             let text = answer["error"]["message"].as_str().unwrap_or_default();
             tracing::warn!("KI-Chat: Fehler {status} {kind}: {text}");
-            return Err("Die Anfrage wurde abgelehnt. Mehr steht im Protokoll von Botdeck.".into());
+            return Err("Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.".into());
         }
     }
     if answer["stop_reason"] == "refusal" {

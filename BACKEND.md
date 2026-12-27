@@ -32,7 +32,7 @@ cargo clippy --all-targets
 
 ## Server und automatische Builds
 
-`deploy/` enthält den systemd-Dienst, das Installationsskript und den täglichen Abruf von `yt-dlp` mit Prüfsumme. `Dockerfile` und `compose.yaml` bauen denselben Aufbau als Container. `.github/workflows/build.yml` prüft jeden Stand auf Linux (x86-64, ARM), Windows und macOS (Apple-Chip, Intel), installiert den Dienst zur Probe und legt die Archive ab. Ein Tag wie `v0.1.0` veröffentlicht sie als Release.
+`deploy/` enthält den systemd-Dienst, das Installationsskript und den täglichen Abruf von `yt-dlp` mit Prüfsumme. `Dockerfile` und `compose.yaml` bauen denselben Aufbau als Container. `.github/workflows/build.yml` prüft jeden Stand auf Linux (x86-64, ARM), Windows und macOS (Apple-Chip, Intel), installiert den Dienst zur Probe und legt die Archive ab. Ein Tag wie `v0.2.0` veröffentlicht sie als Release.
 
 ## API
 
@@ -47,6 +47,11 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `PUT /api/bots/{id}` mit `{name, modules, rules}` | `200`, Bot | `400`, `404`, `413`, `415` wie oben, `422` falsche, fehlende oder unbekannte Felder (auch `token`) |
 | `PUT /api/bots/{id}/token` mit `{token}` | `200`, Bot (gestoppt) | `400` Format, `404`, `409` Bot läuft noch oder Token schon vergeben, `413`, `415`, `422` wie oben |
 | `PUT /api/bots/{id}/ai-key` mit `{key}`, leer entfernt ihn | `200`, Bot | `400` Format, `404`, `413`, `415`, `422` wie oben |
+| `PUT /api/bots/{id}/presence` mit `{status, lines, every, song}` | `200`, Bot | `400` Text, Link oder Sekunden ungültig, `404`, `413`, `415`, `422` wie oben |
+| `GET /api/bots/{id}/profile` | `200`, `{username, avatar, banner, about}` | `404`, `409` kein Token, `502` Discord lehnt ab oder antwortet nicht |
+| `PUT /api/bots/{id}/profile` mit `{username?, about?, avatar?, banner?}` | `200`, Bot | `400` Name, Text oder Bild ungültig, `404`, `409`, `413` über 24 MiB, `422`, `502` |
+| `GET /api/bots/{id}/servers/{server}/profile` | `200`, `{nick, avatar, banner}` | `404` Bot oder Server unbekannt, `409`, `502` |
+| `PUT /api/bots/{id}/servers/{server}/profile` mit `{nick?, avatar?, banner?}` | `200`, wie `GET` | `400`, `404`, `409`, `413`, `422`, `502` |
 | `POST /api/bots/{id}/start` | `200`, Bot | `404`, `409` kein Token hinterlegt |
 | `POST /api/bots/{id}/stop` | `200`, Bot | `404` |
 | `DELETE /api/bots/{id}` | `204`, leer | `404` |
@@ -58,7 +63,11 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `PUT /api/bots/{id}/servers/{server}/sounds/{name}` mit der Datei als Inhalt | `200`, Array der Soundnamen | `400` Name oder Datei ungültig, `404`, `413` über 25 MiB |
 | `DELETE /api/bots/{id}/servers/{server}/sounds/{name}` | `200`, Array der Soundnamen | `404` |
 
-Bot: `{id, name, modules, rules, has_token, has_ai_key, servers, status, error?, username?, guilds?, application_id?}`. Optionale Felder fehlen, wenn es keinen Wert gibt. Token und API-Schlüssel kommen in keiner Antwort vor.
+Bot: `{id, name, modules, rules, has_token, has_ai_key, servers, status, presence, error?, username?, avatar?, guilds?, application_id?}`. Optionale Felder fehlen, wenn es keinen Wert gibt. Token und API-Schlüssel kommen in keiner Antwort vor.
+
+`presence`: `status` ist `online`, `idle`, `dnd` oder `invisible`. `lines` enthält bis zu 10 Einträge `{kind, text, url?}` mit `kind` aus `playing`, `listening`, `watching`, `competing`, `custom`, `streaming`; `url` gehört nur zu `streaming` und führt zu Twitch oder YouTube. `every` sind die Sekunden bis zur nächsten Zeile (15 bis 3600), `song` zeigt stattdessen den laufenden Titel. Der Bot sendet höchstens alle fünf Sekunden eine Änderung, Discord erlaubt fünf in 20 Sekunden.
+
+Profil: Ein fehlendes Feld bleibt unverändert. Bilder sind Data-URLs (PNG, JPEG, GIF, je bis 8 MiB), `null` entfernt sie, ein leerer `nick` ebenfalls. Der Server speichert davon nichts, Discord ist die einzige Quelle. `about` ist die Beschreibung der Anwendung.
 
 Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. Kanäle und Rollen fragt der Server vor jeder Änderung bei Discord ab, dafür muss der Bot nicht laufen. `panel` bei `tickets` sendet einmalig die Schaltfläche in diesen Kanal und wird nicht gespeichert.
 
@@ -136,12 +145,12 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 
 ## Sicherheit und Grenzen
 
-- **Gespeicherter Stand:** `botdeck.json` im Startordner (oder `BOTDECK_STATE`) enthält Bots, Module und ihre Daten. Der Server schreibt sie alle zwei Sekunden, wenn sich etwas geändert hat, und beim Beenden. Unter Windows sind Tokens mit DPAPI an das Konto gebunden: Andere Konten können sie nicht lesen, Programme desselben Kontos schon. Unter Linux und macOS verschlüsselt sie XChaCha20-Poly1305 mit einem zufälligen Schlüssel in `botdeck.key` (oder `BOTDECK_KEY_FILE`, Rechte `0600`). Das schützt eine einzeln kopierte `botdeck.json`, nicht vor Root oder demselben Konto. Ist die Schlüsseldatei beschädigt, bleibt sie liegen und Botdeck speichert keine Tokens, bis sie ersetzt ist. Bots, die liefen, starten mit dem Server wieder.
+- **Gespeicherter Stand:** `discord-bmi.json` im Startordner (oder `DISCORD_BMI_STATE`) enthält Bots, Module und ihre Daten. Der Server schreibt sie alle zwei Sekunden, wenn sich etwas geändert hat, und beim Beenden. Unter Windows sind Tokens mit DPAPI an das Konto gebunden: Andere Konten können sie nicht lesen, Programme desselben Kontos schon. Unter Linux und macOS verschlüsselt sie XChaCha20-Poly1305 mit einem zufälligen Schlüssel in `discord-bmi.key` (oder `DISCORD_BMI_KEY_FILE`, Rechte `0600`). Das schützt eine einzeln kopierte `discord-bmi.json`, nicht vor Root oder demselben Konto. Ist die Schlüsseldatei beschädigt, bleibt sie liegen und das Programm speichert keine Tokens, bis sie ersetzt ist. Bots, die liefen, starten mit dem Server wieder.
 - Der API-Schlüssel für den KI-Chat ist genauso verschlüsselt und geht nur an `api.anthropic.com`, ohne Weiterleitungen.
 - Tokens stehen weder in Antworten noch im Log. Der Log-Filter ist fest, `RUST_LOG` wirkt nicht.
 - Es gibt keinen Login: Jedes Programm und jeder Benutzer auf diesem Rechner kann die API bedienen. Den Port nicht per Proxy oder öffentlichem Tunnel freigeben, ein eigener SSH-Tunnel ist in Ordnung.
 - Der `Host` muss `127.0.0.1:9090` oder `localhost:9090` sein. Schreibende Anfragen mit fremdem `Origin` oder `Sec-Fetch-Site` werden mit `403` abgelehnt; ohne diese Header (z. B. `curl`) sind sie erlaubt.
-- Die CSP erlaubt nur Skripte, Schriften und Verbindungen vom eigenen Server; Inline-Styles sind erlaubt, Inline-Skripte nicht.
+- Die CSP erlaubt nur Skripte, Schriften und Verbindungen vom eigenen Server; Bilder zusätzlich von `cdn.discordapp.com` für Profilbilder und Banner; Inline-Styles sind erlaubt, Inline-Skripte nicht.
 - `/play` und `/feed` rufen keine internen Adressen ab (localhost, private Netze), auch nicht über DNS oder Weiterleitungen.
 - Ein Shard je Bot, also höchstens 2500 Server.
 
@@ -151,8 +160,10 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 |---|---|
 | `src/web.rs` | Routen, Herkunftsprüfung, Sicherheits-Header |
 | `src/manager.rs` | Bots anlegen, ändern, starten, stoppen; Status und Neuverbindung |
-| `src/state.rs` | Gespeicherter Stand in `botdeck.json` |
+| `src/state.rs` | Gespeicherter Stand in `discord-bmi.json` |
 | `src/secret.rs` | Token-Typ mit geschwärzter Ausgabe und Verschlüsselung |
+| `src/discord/presence.rs` | Status und Aktivitäten |
+| `src/discord/profile.rs` | Name, Bilder und Beschreibung bei Discord |
 | `src/discord/settings.rs` | Kanäle, Rollen und Formulare für die Weboberfläche |
 | `src/discord/` | Verbindung und je ein Modul pro Funktion |
 | `tests/api.rs` | HTTP- und Lebenszyklus-Tests mit simulierter Discord-Verbindung |

@@ -115,7 +115,7 @@ pub(super) async fn audio(path: PathBuf) -> Result<PathBuf, String> {
         .try_acquire()
         .map_err(|_| "FFmpeg ist beschäftigt. Versuche es gleich noch einmal.")?;
     let error = "Die lokale Datei konnte nicht konvertiert werden.";
-    let dir = path.parent().ok_or(error)?.join(".botdeck");
+    let dir = path.parent().ok_or(error)?.join(".converted");
     fs::create_dir_all(&dir).await.map_err(|_| error)?;
     if dir.is_symlink() {
         return Err(error.into());

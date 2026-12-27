@@ -1,7 +1,7 @@
 //! Verschluesselung fuer Linux und macOS mit einem Schluessel in eigener Datei.
 //!
 //! Der Schluessel liegt getrennt vom gespeicherten Stand und ist nur fuer das eigene
-//! Konto lesbar. Eine kopierte `botdeck.json` verraet damit kein Token. Wer beide
+//! Konto lesbar. Eine kopierte `discord-bmi.json` verraet damit kein Token. Wer beide
 //! Dateien lesen darf, kann sie entschluesseln, wie unter Windows dasselbe Konto.
 
 use std::{
@@ -79,9 +79,9 @@ mod tests {
 
     #[test]
     fn key_is_created_once_and_opens_only_its_own_data() {
-        let dir = std::env::temp_dir().join(format!("botdeck-key-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("discord-bmi-key-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&dir).unwrap();
-        let file = dir.join("botdeck.key");
+        let file = dir.join("discord-bmi.key");
         let key = load(&file).unwrap();
         assert_eq!(load(&file).unwrap(), key);
         #[cfg(unix)]

@@ -8,6 +8,7 @@ const icons = {
   grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   box: "M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5",
   pulse: "M2 12h5l3-9 4 18 3-9h5",
+  user: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1q0-6 8-6t8 6v1",
   help: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14 M12 17h.01",
   sliders: "M3 7h3m4 0h11M3 17h11m4 0h3 M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   plus: "M12 4v16M4 12h16",
@@ -308,7 +309,8 @@ function renderWorkspace() {
   const draft = !bot.has_token;
   target.innerHTML = `<div class="workspaceHeader">
     <div class="identity"><div class="avatar">${icon("bot", 29)}</div><div><h1></h1><span class="status ${bot.status}">${draft ? "Entwurf" : labels[bot.status]}</span><span class="handle"></span></div></div>
-    <div class="tools"><button class="outline editBot">${icon("sliders", 16)}Verwalten</button>
+    <div class="tools"><button class="outline faceBot">${icon("user", 16)}Profil &amp; Status</button>
+    <button class="outline editBot">${icon("sliders", 16)}Verwalten</button>
     <button class="primary runBot">${icon(draft ? "plus" : running ? "stop" : "play", 16)}${draft ? "Token hinzufügen" : running ? "Stoppen" : "Starten"}</button></div>
   </div>
   <p class="err" role="alert"></p>
@@ -332,6 +334,8 @@ function renderWorkspace() {
   q("h1").textContent = bot.name;
   q(".err").textContent = bot.error || "";
   q(".handle").textContent = bot.username || "";
+  showPicture(q(".avatar"), bot.avatar, 29);
+  q(".faceBot").onclick = () => openPersona(bot);
   q(".editBot").onclick = q(".editModules").onclick = () => openWizard(null, bot);
   q(".runBot").onclick = () => (draft ? editToken(bot) : change(bot.id, running ? "stop" : "start"));
   q(".mapLink").onclick = () => showMap(bot.id);
@@ -625,7 +629,7 @@ function render() {
       !b.has_token ? showMap(b.id) : change(b.id, running ? "stop" : "start");
     row.querySelector(".icon").onclick = () => {
       $("#remove p").textContent =
-        "„" + b.name + "“ wird gestoppt und aus Botdeck entfernt. Die Discord-Anwendung bleibt bestehen.";
+        "„" + b.name + "“ wird gestoppt und hier entfernt. Die Discord-Anwendung bleibt bestehen.";
       $("#confirm").onclick = () => {
         $("#remove").close();
         change(b.id, "delete");
@@ -921,14 +925,14 @@ const tutorials = {
     "/meme holt ein zufälliges Bild von Reddit, ohne Inhalte ab 18.",
   ],
   cards: [
-    "Jedes Mitglied zieht mit /cards pull stündlich eine Karte mit eigenen Botdeck-Figuren.",
+    "Jedes Mitglied zieht mit /cards pull stündlich eine Karte mit eigenen Figuren.",
     "/cards album zeigt die Sammlung, /cards trade bietet einen Tausch an.",
     "Doppelte Karten verkauft /cards sell gegen Spielgeld, wenn das Modul aktiv ist.",
   ],
   feeds: [
     "Rufe /feed add auf und wähle Twitch, YouTube, Reddit oder RSS, die Quelle und den Zielkanal.",
     "Der Bot prüft alle fünf Minuten und meldet nur, was danach neu dazukommt.",
-    "Für Twitch muss yt-dlp neben Botdeck liegen. Reddit begrenzt Abrufe ohne Konto, dort können Meldungen fehlen.",
+    "Für Twitch muss yt-dlp neben dem Programm liegen. Reddit begrenzt Abrufe ohne Konto, dort können Meldungen fehlen.",
   ],
   translate: [
     "/translate übersetzt einen Text in 16 Sprachen.",
@@ -1296,6 +1300,312 @@ settingsForm.onsubmit = async (event) => {
   if (!(await runSettings(feed ? "/feeds" : "/settings/" + module, feed ? "POST" : "PUT", data))) return;
   if (!feed) settingsDialog.close();
   message(presets[module][0] + (feed ? " · Abo angelegt." : " · Gespeichert."));
+};
+// Profil & Status. Den Status merkt sich dieser Server, das Profil liegt bei Discord.
+const persona = $("#persona"),
+  personaForm = $("#personaForm"),
+  personaFields = $("#personaFields"),
+  personaServer = $("#personaServer"),
+  personaError = $("#personaForm .err");
+let personaBot,
+  personaTab,
+  personaData,
+  personaImages = {},
+  personaRun = 0;
+const statuses = {
+  online: "Online",
+  idle: "Abwesend",
+  dnd: "Bitte nicht stören",
+  invisible: "Unsichtbar",
+};
+// Auswahltext und wie Discord die Aktivität anzeigt.
+const activities = {
+  playing: ["Spielt", (text) => "Spielt " + text],
+  listening: ["Hört", (text) => "Hört " + text + " zu"],
+  watching: ["Schaut", (text) => "Schaut " + text],
+  competing: ["Tritt an in", (text) => "Tritt an in: " + text],
+  custom: ["Eigener Text", (text) => text],
+  streaming: ["Streamt", (text) => "Streamt " + text],
+};
+function showPicture(target, url, size) {
+  target.innerHTML = icon("bot", size);
+  if (!url) return;
+  const image = new Image();
+  image.alt = "";
+  // Ohne Internet bleibt das Symbol stehen.
+  image.onload = () => target.replaceChildren(image);
+  image.src = url;
+}
+function activityLine(item) {
+  const kind = document.createElement("select"),
+    text = document.createElement("input"),
+    url = document.createElement("input");
+  kind.name = "kind";
+  kind.append(...Object.entries(activities).map(([key, [name]]) => new Option(name, key)));
+  kind.value = item?.kind || "playing";
+  Object.assign(text, { name: "text", value: item?.text || "", maxLength: 128, required: true, autocomplete: "off" });
+  Object.assign(url, { type: "url", name: "url", value: item?.url || "", maxLength: 300, autocomplete: "off" });
+  url.placeholder = "https://twitch.tv/…";
+  const update = () => {
+    url.hidden = kind.value !== "streaming";
+    url.required = !url.hidden;
+  };
+  kind.onchange = update;
+  update();
+  return [named(kind, "Art"), named(text, "Text"), named(url, "Link zum Stream")];
+}
+function imageField(key, title, hint) {
+  const group = document.createElement("fieldset"),
+    legend = document.createElement("legend"),
+    file = document.createElement("input"),
+    remove = document.createElement("button"),
+    small = document.createElement("small");
+  legend.textContent = title;
+  Object.assign(file, { type: "file", accept: "image/png,image/jpeg,image/gif" });
+  named(file, title);
+  remove.type = "button";
+  remove.className = "text";
+  remove.innerHTML = icon("trash", 15) + "Entfernen";
+  remove.hidden = !personaData[key];
+  small.textContent = hint;
+  file.onchange = () => {
+    const chosen = file.files[0];
+    personaError.textContent = "";
+    if (!chosen) return;
+    if (chosen.size > 8 * 1024 * 1024) {
+      file.value = "";
+      personaError.textContent = "Ein Bild darf höchstens 8 MiB groß sein.";
+      return;
+    }
+    const reader = new FileReader(),
+      run = personaRun;
+    reader.onload = () => {
+      if (run !== personaRun) return;
+      personaImages[key] = reader.result;
+      remove.hidden = false;
+      preview();
+    };
+    reader.readAsDataURL(chosen);
+  };
+  remove.onclick = () => {
+    file.value = "";
+    // Ein bloß ausgesuchtes Bild verwerfen, ein gespeichertes bei Discord löschen.
+    if (personaData[key]) personaImages[key] = null;
+    else delete personaImages[key];
+    remove.hidden = true;
+    preview();
+  };
+  const row = document.createElement("div");
+  row.className = "line";
+  row.append(file, remove);
+  group.append(legend, row, small);
+  return group;
+}
+function textLine(name, value, min, max) {
+  const box = document.createElement("input");
+  Object.assign(box, { name, value, minLength: min, maxLength: max, required: min > 0, autocomplete: "off" });
+  return box;
+}
+const personaTabs = {
+  presence: {
+    path: "/presence",
+    build(v) {
+      const status = document.createElement("select");
+      status.name = "status";
+      status.append(...Object.entries(statuses).map(([key, name]) => new Option(name, key)));
+      status.value = v.status;
+      const rows = lines("Aktivität", v.lines, activityLine, "Aktivität hinzufügen");
+      rows.classList.add("activities");
+      const hint = document.createElement("small");
+      hint.textContent = "{server} zeigt die Zahl der Server, {mitglieder} die aller Mitglieder.";
+      rows.append(hint);
+      return [
+        field("Status", status),
+        rows,
+        field(
+          "Wechsel nach Sekunden",
+          numberBox("every", v.every, 15, 3600),
+          "Bei mehreren Aktivitäten zeigt der Bot sie reihum.",
+        ),
+        tick("song", "Läuft Musik, stattdessen den Titel zeigen", v.song),
+      ];
+    },
+    read(f) {
+      const text = f.getAll("text"),
+        url = f.getAll("url");
+      return {
+        status: f.get("status"),
+        lines: f.getAll("kind").map((kind, i) => ({
+          kind,
+          text: text[i],
+          ...(kind === "streaming" ? { url: url[i].trim() } : {}),
+        })),
+        every: Number(f.get("every")),
+        song: f.has("song"),
+      };
+    },
+  },
+  profile: {
+    path: "/profile",
+    build: (v) => [
+      field("Name", textLine("username", v.username, 2, 32), "Discord erlaubt nur wenige Namenswechsel pro Stunde."),
+      field("Über mich", textBox("about", v.about, 400, 3)),
+      imageField("avatar", "Profilbild", "PNG, JPEG oder GIF bis 8 MiB, am besten quadratisch."),
+      imageField("banner", "Banner", "PNG, JPEG oder GIF bis 8 MiB, am besten 680 × 240 Pixel."),
+    ],
+    // Nur Geändertes senden, Discord zählt jeden Namenswechsel.
+    read(f) {
+      const data = { ...personaImages };
+      for (const key of ["username", "about"]) {
+        const value = f.get(key).trim();
+        if (value !== personaData[key].trim().replace(/\r?\n/g, "\n")) data[key] = value;
+      }
+      return data;
+    },
+  },
+  local: {
+    get path() {
+      return "/servers/" + personaServer.value + "/profile";
+    },
+    build: (v) => [
+      field("Name auf diesem Server", textLine("nick", v.nick || "", 0, 32), "Leer: der Name aus dem Profil."),
+      imageField("avatar", "Profilbild auf diesem Server", "Ohne eigenes Bild gilt das aus dem Profil."),
+      imageField("banner", "Banner auf diesem Server", "Ohne eigenes Banner gilt das aus dem Profil."),
+    ],
+    read(f) {
+      const nick = f.get("nick").trim();
+      return { ...personaImages, ...(nick !== (personaData.nick || "") ? { nick } : {}) };
+    },
+  },
+};
+// Zeigt den Bot so, wie er nach dem Speichern aussieht.
+function preview() {
+  const bot = personaBot,
+    face = $("#persona .face"),
+    data = personaData || {},
+    f = new FormData(personaForm);
+  const image = (key) => (key in personaImages ? personaImages[key] : data[key]);
+  const presence = personaTab === "presence" ? personaTabs.presence.read(f) : bot.presence;
+  const line = presence.lines[0];
+  const text = line?.text.replaceAll("{server}", bot.servers.length).replaceAll("{mitglieder}", "…");
+  const own = personaTab === "presence" ? bot.avatar : image("avatar") || (personaTab === "local" && bot.avatar);
+  face.className = "face " + presence.status;
+  face.querySelector("strong").textContent =
+    f.get("nick") || f.get("username") || bot.username?.replace(/#\d+$/, "") || bot.name;
+  face.querySelector("p").textContent = text ? activities[line.kind][1](text) : statuses[presence.status];
+  if (face.dataset.picture !== (own || "")) {
+    face.dataset.picture = own || "";
+    showPicture(face.querySelector(".facePicture"), own, 30);
+  }
+  const banner = personaTab === "presence" ? null : image("banner");
+  face.querySelector(".faceBanner").style.backgroundImage = banner ? `url("${banner}")` : "";
+}
+function showPersona(data) {
+  personaData = data;
+  personaImages = {};
+  personaFields.replaceChildren(...personaTabs[personaTab].build(data));
+  personaFields.hidden = $("#personaSave").hidden = false;
+  preview();
+}
+// Nur die letzte Anfrage zählt, falls inzwischen ein anderer Bereich gewählt wurde.
+async function loadPersona() {
+  const run = ++personaRun,
+    bot = personaBot,
+    tab = personaTabs[personaTab];
+  personaError.textContent = "";
+  personaFields.replaceChildren();
+  personaFields.hidden = $("#personaSave").hidden = true;
+  $("#personaState").hidden = true;
+  $("#personaPlace").hidden = personaTab !== "local" || !bot.servers.length;
+  personaData = null;
+  personaImages = {};
+  preview();
+  if (personaTab === "presence") return showPersona(bot.presence);
+  if (!bot.has_token) {
+    personaError.textContent = "Hinterlege zuerst den Token, dann kannst du das Profil hier ändern.";
+    return;
+  }
+  if (personaTab === "local" && !bot.servers.length) {
+    personaError.textContent = "Starte den Bot und lade ihn auf einen Server ein, dann kannst du ihn hier anpassen.";
+    return;
+  }
+  $("#personaState").hidden = false;
+  try {
+    const data = await request("/" + bot.id + tab.path, "GET", null, "/api/bots", 60000);
+    if (run === personaRun) showPersona(data);
+  } catch (error) {
+    if (run === personaRun) personaError.textContent = error.message;
+  } finally {
+    if (run === personaRun) $("#personaState").hidden = true;
+  }
+}
+function choosePersona(tab) {
+  personaTab = tab;
+  for (const button of document.querySelectorAll("#persona [role=tab]")) {
+    const on = button.dataset.tab === tab;
+    button.setAttribute("aria-selected", on);
+    button.tabIndex = on ? 0 : -1;
+  }
+  loadPersona();
+}
+function openPersona(bot) {
+  personaBot = bot;
+  personaServer.replaceChildren(...bot.servers.map((s) => new Option(s.name || s.id, s.id)));
+  choosePersona("presence");
+  persona.showModal();
+  persona.scrollTop = 0;
+}
+const personaButtons = Array.from(document.querySelectorAll("#persona [role=tab]"));
+personaButtons.forEach((button, i) => {
+  button.onclick = () => choosePersona(button.dataset.tab);
+  button.onkeydown = (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    const next = personaButtons[(i + step + personaButtons.length) % personaButtons.length];
+    next.focus();
+    next.click();
+  };
+});
+personaServer.onchange = loadPersona;
+personaForm.oninput = () => personaData && preview();
+persona.onclose = () => {
+  if (persona.open) return;
+  personaRun++;
+  personaFields.replaceChildren();
+};
+personaForm.onsubmit = async (event) => {
+  event.preventDefault();
+  const tab = personaTab,
+    bot = personaBot,
+    data = personaTabs[tab].read(new FormData(personaForm)),
+    path = "/" + bot.id + personaTabs[tab].path;
+  if (!Object.keys(data).length) return persona.close();
+  const controls = Array.from(personaForm.querySelectorAll("button:not(.close),input,select,textarea")).filter(
+    (el) => !el.disabled,
+  );
+  const run = personaRun,
+    save = $("#personaSave");
+  controls.forEach((el) => (el.disabled = true));
+  personaError.textContent = "";
+  save.textContent = "Speichert …";
+  let error;
+  try {
+    await request(path, "PUT", data, "/api/bots", 120000);
+  } catch (e) {
+    error = e.message;
+  }
+  controls.forEach((el) => (el.disabled = false));
+  save.textContent = "Speichern";
+  if (error) {
+    if (run === personaRun) personaError.textContent = error;
+    else message(error);
+    return;
+  }
+  if (run === personaRun) persona.close();
+  const done = { presence: "Status gespeichert.", profile: "Profil gespeichert.", local: "Profil auf dem Server gespeichert." };
+  const later = tab === "presence" && bot.status !== "online" ? " Er gilt, sobald der Bot online ist." : "";
+  message(done[tab] + later);
+  await refresh();
 };
 // Der Schlüssel geht nur an den lokalen Server und kommt nie zurück.
 const keyForm = $("#keyForm");

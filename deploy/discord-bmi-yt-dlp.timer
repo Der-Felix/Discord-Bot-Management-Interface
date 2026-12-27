@@ -1,5 +1,5 @@
 [Unit]
-Description=Hält yt-dlp für Botdeck aktuell
+Description=Hält yt-dlp für das Discord Bot Management Interface aktuell
 
 [Timer]
 OnCalendar=daily

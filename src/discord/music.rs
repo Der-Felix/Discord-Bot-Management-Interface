@@ -57,7 +57,7 @@ pub fn definitions() -> Vec<CreateCommand> {
     vec![
         slash(
             "play",
-            "Spielt einen Link oder einen Titel aus der Botdeck-Bibliothek",
+            "Spielt einen Link oder einen Titel aus der Bibliothek",
         )
         .add_option(
             option(
