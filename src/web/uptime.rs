@@ -16,7 +16,8 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use super::{asset, parse, ApiError, ApiResult, Bots, STATUS_PORT};
+use super::{asset, legal, parse, Access, ApiError, ApiResult, Bots, STATUS_PORT};
+use crate::legal::links;
 use crate::uptime::{Error, Monitor, NewIncident};
 
 const CSP: &str = "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; \
@@ -124,22 +125,22 @@ async fn remove(
 }
 
 /// Die oeffentliche Seite. `/` zeigt alle freigegebenen Bots, `/{id}` nur einen.
-pub fn status_page(monitor: Arc<Monitor>) -> Router {
-    let page = || {
-        asset(
-            "text/html; charset=utf-8",
-            include_bytes!("../../web/status.html"),
-        )
+pub fn status_page(monitor: Arc<Monitor>, access: Arc<Access>) -> Router {
+    let own = access.clone();
+    let page = || async move {
+        let texts = own.texts().await?;
+        let page = include_str!("../../web/status.html");
+        ApiResult::Ok(legal::html(page.replace("<!-- links -->", &links(&texts))))
     };
-    let css = include_bytes!("../../web/status.css");
+
     let js = include_bytes!("../../web/status.js");
     let theme = include_bytes!("../../web/theme.js");
     let script = "text/javascript; charset=utf-8";
     Router::new()
-        .route("/", get(page))
+        .route("/", get(page.clone()))
         .route("/{id}", get(page))
+        .merge(legal::pages(access))
         .route("/status.json", get(current))
-        .route("/status.css", get(|| asset("text/css; charset=utf-8", css)))
         .route("/status.js", get(move || asset(script, js)))
         .route("/theme.js", get(move || asset(script, theme)))
         .merge(super::shared_files())

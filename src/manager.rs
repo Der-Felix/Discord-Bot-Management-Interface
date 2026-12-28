@@ -18,6 +18,7 @@ use uuid::Uuid;
 
 use crate::{
     discord::{kit, presence::Presence, Store, StoreData},
+    journal::{self, Journal, Level, Tally},
     secret::Secret,
     state::{self, Db, SavedBot},
 };
@@ -103,6 +104,17 @@ pub struct ServerView {
     pub available: bool,
 }
 
+/// Wie es dem Bot gerade geht, fuer die Kacheln der Uebersicht.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+pub struct Pulse {
+    /// Seit wann die Verbindung steht, in Sekunden seit 1970.
+    pub since: Option<u64>,
+    /// Laufzeit zu Discord in Millisekunden.
+    pub latency: Option<u64>,
+    #[serde(flatten)]
+    pub tally: Tally,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct BotView {
     pub id: String,
@@ -125,6 +137,8 @@ pub struct BotView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub avatar: Option<String>,
     pub presence: Presence,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pulse: Option<Pulse>,
 }
 
 // Absichtlich kein `Debug`: enthaelt das Token im Klartext.
@@ -192,6 +206,8 @@ pub struct Live {
     pub guilds: Option<usize>,
     pub application_id: Option<String>,
     pub avatar: Option<String>,
+    pub latency: Option<u64>,
+    since: Option<u64>,
     /// Von Discord bestaetigte Nutzer-ID, der die uebrigen Daten gehoeren.
     user_id: Option<u64>,
     /// Bleibt nach dem Trennen als letzter bekannter Stand erhalten.
@@ -208,6 +224,8 @@ impl Live {
             guilds: None,
             application_id: None,
             avatar: None,
+            latency: None,
+            since: None,
             user_id: None,
             servers: BTreeMap::new(),
             generation,
@@ -342,6 +360,7 @@ pub struct Bot {
     /// aber den Wechsel der Discord-Identitaet. Dabei wird der ganze Store ersetzt,
     /// sodass Nachzuegler des alten Laufs ins Leere schreiben.
     store: Mutex<Arc<Store>>,
+    pub journal: Arc<Journal>,
     live: Mutex<Live>,
     /// Soll laufen, auch nach einem Neustart des Programms.
     wanted: AtomicBool,
@@ -358,6 +377,7 @@ impl Bot {
             config: Mutex::new(Arc::new(config)),
             presence: Mutex::default(),
             store: Mutex::default(),
+            journal: Arc::default(),
             live: Mutex::new(Live::new(0)),
             wanted: AtomicBool::new(false),
             ops: Default::default(),
@@ -482,6 +502,11 @@ impl Bot {
             application_id: live.application_id.clone(),
             avatar: live.avatar.clone(),
             presence: self.presence(),
+            pulse: Some(Pulse {
+                since: live.since,
+                latency: live.latency.filter(|_| live.status == Status::Online),
+                tally: self.journal.tally(),
+            }),
         }
     }
 
@@ -489,9 +514,18 @@ impl Bot {
     fn next_generation(&self, status: Status) -> u64 {
         let mut live = lock(&self.live);
         live.generation += 1;
+        if live.status != status {
+            let text = match status {
+                Status::Starting => "Bot startet",
+                _ => "Bot gestoppt",
+            };
+            self.journal.add(Level::Info, "", None, text);
+        }
         live.status = status;
         live.error = None;
         live.guilds = None;
+        live.since = None;
+        live.latency = None;
         live.generation
     }
 
@@ -516,8 +550,29 @@ pub struct Session {
 impl Session {
     pub fn update(&self, f: impl FnOnce(&mut Live)) {
         let mut live = lock(&self.bot.live);
-        if live.generation == self.generation {
-            f(&mut live);
+        if live.generation != self.generation {
+            return;
+        }
+        let (status, error) = (live.status, live.error.clone());
+        f(&mut live);
+        let journal = &self.bot.journal;
+        if live.status != status {
+            live.since = (live.status == Status::Online).then(kit::now);
+            let text = match live.status {
+                Status::Online => "Mit Discord verbunden",
+                Status::Reconnecting => "Verbindung zu Discord unterbrochen, der Bot verbindet neu",
+                Status::Starting => "Bot startet",
+                Status::Stopped => "Bot gestoppt",
+                Status::Error => "Bot angehalten",
+            };
+            journal.add(Level::Info, "", None, text);
+        }
+        if let Some(text) = live.error.as_deref().filter(|_| live.error != error) {
+            let level = match live.status {
+                Status::Error => Level::Error,
+                _ => Level::Warn,
+            };
+            journal.add(level, "", None, text);
         }
     }
 
@@ -643,6 +698,9 @@ impl Manager {
             blocking(move || lock(&db).copy_to(&copy)).await??;
         }
         let _ = self.db.set(db);
+        for bot in lock(&self.bots).iter() {
+            journal::follow(bot);
+        }
         for id in start {
             let _ = self.start(&id).await;
         }
@@ -738,6 +796,7 @@ impl Manager {
         if let Some(token) = bot.token() {
             check_unused(&bots, &token, &bot.id)?;
         }
+        journal::follow(&bot);
         bots.push(bot.clone());
         Ok(bot.view())
     }
@@ -937,7 +996,8 @@ async fn supervise(connector: Arc<dyn Connector>, session: Session, first_retry:
         }
         match exit {
             Exit::Fatal(message) => {
-                tracing::warn!(bot = %session.bot.id, "Bot angehalten: {message}");
+                // Ins Protokoll kommt es mit dem Status.
+                tracing::warn!(target: journal::OWN, bot = %session.bot.id, "Bot angehalten: {message}");
                 session.update(|l| {
                     l.status = Status::Error;
                     l.error = Some(message);
@@ -946,7 +1006,7 @@ async fn supervise(connector: Arc<dyn Connector>, session: Session, first_retry:
                 return;
             }
             Exit::Retry(message) => {
-                tracing::warn!(bot = %session.bot.id, "Verbindung verloren: {message}");
+                tracing::warn!(target: journal::OWN, bot = %session.bot.id, "Verbindung verloren: {message}");
                 session.update(|l| {
                     l.status = Status::Reconnecting;
                     l.error = Some(message);

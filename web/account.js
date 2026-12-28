@@ -112,6 +112,23 @@ function emptyBox(symbol, title, details) {
 }
 
 // Anmeldung. Bis der Server zustimmt, bleibt das Dashboard verborgen und fragt nichts ab.
+// Nur zu Texten, die der Betreiber hinterlegt hat.
+function showLegal() {
+  const all = [
+    ["imprint", "/impressum", "Impressum"],
+    ["privacy", "/datenschutz", "Datenschutz"],
+  ].filter(([key]) => me?.legal?.[key]);
+  for (const place of document.querySelectorAll(".legalLinks")) {
+    place.hidden = !all.length;
+    place.replaceChildren(
+      ...all.map(([, path, name]) => {
+        const link = document.createElement("a");
+        Object.assign(link, { href: path, textContent: name, target: "_blank", rel: "noopener" });
+        return link;
+      }),
+    );
+  }
+}
 const gate = $("#gateForm");
 const login = $("#login");
 const passwordForm = $("#passwordForm");
@@ -310,6 +327,7 @@ async function enter() {
     const state = await api("/session");
     const link = ticket();
     me = state;
+    showLegal();
     if (link && link.kind !== "mail") showGate(link.kind, link.token);
     else if (state.signed_in) open(state);
     else if (link) showGate("login", null, "Melde dich an, um deine E-Mail-Adresse zu bestätigen.");
@@ -445,6 +463,26 @@ $("#account").onclick = () => {
   login.showModal();
   login.scrollTop = 0;
 };
+$("#ownData").onclick = () =>
+  own(async () => {
+    const data = JSON.stringify(await api("/me"), null, 2);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+    link.download = "meine-daten.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  });
+$("#ownEnd").onclick = () =>
+  ask(
+    "Dein Konto löschen?",
+    "Du wirst überall abgemeldet und kannst dich nicht mehr anmelden. Bots, die nur dir gehören, verwalten danach die Admins. Das lässt sich nicht rückgängig machen.",
+    "Konto löschen",
+    () =>
+      own(async () => {
+        await api("/me", "DELETE");
+        location.reload();
+      }),
+  );
 // Führt eine Änderung am eigenen Konto aus und zeigt Fehler im Fenster.
 async function own(action, done, again) {
   accountError.textContent = "";
@@ -751,6 +789,8 @@ const adminParts = {
   rules: { allowed: () => me.admin, load: loadUsers },
   mailer: { allowed: () => me.admin, load: loadMailer },
   discord: { allowed: () => me.admin, load: loadDiscord },
+  offsite: { allowed: () => me.admin, load: loadOffsite },
+  legal: { allowed: () => me.admin, load: loadLegal },
   watchers: { allowed: () => me.admin, load: loadWatchers },
   entries: { allowed: () => me.history, load: loadHistory },
 };
@@ -1322,6 +1362,116 @@ $("#discordOff").onclick = () =>
     "Ausschalten",
     () => act(() => api("/discord", "DELETE"), "Anmeldung mit Discord ausgeschaltet."),
   );
+// Verschlüsselte Sicherung an einem zweiten Ort
+const offsiteForm = $("#offsiteForm");
+async function loadOffsite() {
+  const saved = await api("/offsite");
+  const { url, user, password } = offsiteForm.elements;
+  offsiteForm.reset();
+  $("#offsiteState").textContent = !saved.on
+    ? "Noch nicht eingerichtet, die Sicherungen liegen nur auf diesem Server." +
+      (saved.folder ? " Der Ordner auf dem Server ist schon festgelegt, die Adresse kann leer bleiben." : "")
+    : (saved.done ? "Eingerichtet. Zuletzt gesichert " + momentOf(saved.done) + "." : "Eingerichtet.") +
+      (saved.error ? " Der letzte Versuch ging schief: " + saved.error : "");
+  $("#offsiteOff").hidden = $("#offsiteNow").hidden = !saved.on;
+  password.placeholder = saved.password ? "Unverändert" : "";
+  url.required = !saved.folder;
+  url.value = saved.url;
+  user.value = saved.user;
+}
+offsiteForm.onsubmit = async (event) => {
+  event.preventDefault();
+  const { url, user, password } = offsiteForm.elements,
+    button = offsiteForm.querySelector("[type=submit]"),
+    caption = button.textContent;
+  const data = { url: url.value.trim(), user: user.value.trim() };
+  if (password.value) data.password = password.value;
+  button.disabled = true;
+  button.textContent = "Sichert zur Probe …";
+  adminError.textContent = "";
+  try {
+    const { key } = await api("/offsite", "PUT", data, 600000);
+    message("Gespeichert. Die erste Sicherung liegt am zweiten Ort.");
+    if (key)
+      showLink({
+        title: "Schlüssel für die Sicherung",
+        text: "Schreib ihn auf oder leg ihn in deinen Passwortmanager, nicht auf diesen Server. Ohne ihn lässt sich keine Sicherung zurückholen.",
+        name: "Wiederherstellungsschlüssel",
+        value: key,
+        hint: "Er wird nicht wieder angezeigt. Wer ihn und eine Sicherung hat, kann alles darin lesen.",
+      });
+    await loadOffsite();
+  } catch (e) {
+    adminError.textContent = e.message;
+    adminError.scrollIntoView({ block: "center" });
+  } finally {
+    button.disabled = false;
+    button.textContent = caption;
+  }
+};
+$("#offsiteNow").onclick = async (event) => {
+  const button = event.target;
+  button.disabled = true;
+  await act(() => api("/offsite/run", "POST", undefined, 600000), "Gesichert.");
+  button.disabled = false;
+};
+$("#offsiteOff").onclick = () =>
+  ask(
+    "Sicherung am zweiten Ort ausschalten?",
+    "Die Dateien, die schon dort liegen, bleiben. Richtest du die Sicherung später neu ein, bekommst du einen neuen Schlüssel.",
+    "Ausschalten",
+    () => act(() => api("/offsite", "DELETE"), "Sicherung am zweiten Ort ausgeschaltet."),
+  );
+// Impressum und Datenschutzerklärung
+const legalForm = $("#legalForm");
+async function loadLegal() {
+  const texts = await api("/legal");
+  legalForm.elements.imprint.value = texts.imprint;
+  legalForm.elements.privacy.value = texts.privacy;
+  $("#legalDraft").open = !texts.imprint && !texts.privacy;
+}
+legalForm.onsubmit = async (event) => {
+  event.preventDefault();
+  const button = legalForm.querySelector("[type=submit]");
+  const { imprint, privacy } = legalForm.elements;
+  button.disabled = true;
+  adminError.textContent = "";
+  try {
+    await api("/legal", "PUT", { imprint: imprint.value, privacy: privacy.value });
+    me.legal = { imprint: !!imprint.value.trim(), privacy: !!privacy.value.trim() };
+    showLegal();
+    message("Gespeichert.");
+  } catch (e) {
+    adminError.textContent = e.message;
+    adminError.scrollIntoView({ block: "center" });
+  } finally {
+    button.disabled = false;
+  }
+};
+$("#makeDraft").onclick = () => {
+  const { imprint, privacy } = legalForm.elements;
+  const make = async () => {
+    adminError.textContent = "";
+    try {
+      const texts = await api("/legal/draft", "POST", {
+        name: $("#draftOwner").value,
+        address: $("#draftAddress").value,
+        mail: $("#draftMail").value,
+        phone: $("#draftPhone").value,
+        host: $("#draftHost").value,
+      });
+      imprint.value = texts.imprint;
+      privacy.value = texts.privacy;
+      $("#legalDraft").open = false;
+      message("Entwurf eingesetzt. Lies ihn durch und speichere ihn dann.");
+    } catch (e) {
+      adminError.textContent = e.message;
+      adminError.scrollIntoView({ block: "center" });
+    }
+  };
+  if (!imprint.value.trim() && !privacy.value.trim()) return make();
+  ask("Texte durch den Entwurf ersetzen?", "Was gerade in den beiden Feldern steht, geht dabei verloren.", "Ersetzen", make);
+};
 async function loadWatchers() {
   const all = await api("/watchers");
   const rows = all.map((watcher) =>

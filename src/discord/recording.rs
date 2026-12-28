@@ -262,7 +262,11 @@ pub async fn on_voice(ctx: &Context, bot: &Bot, old: Option<&VoiceState>, new: &
     let text = say!("🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst." | "🔴 <@{user}>, a recording is running in <#{}>. You are only recorded if you agree above.", r.voice);
     let mentions = serenity::all::CreateAllowedMentions::new().users([user]);
     let message = kit::message(text).allowed_mentions(mentions);
-    let _ = r.text.send_message(ctx, message).await;
+    crate::journal::tell(
+        "voice",
+        "Hinweis auf die Aufnahme",
+        r.text.send_message(ctx, message).await,
+    );
 }
 
 pub async fn stop(
@@ -346,7 +350,11 @@ async fn end(ctx: &Context, bot: &Bot, guild: GuildId, discard: bool) {
             None => tr("Die Aufnahme ließ sich nicht umwandeln."),
         },
     };
-    let _ = r.text.send_message(ctx, kit::message(text)).await;
+    crate::journal::tell(
+        "voice",
+        "Aufnahme senden",
+        r.text.send_message(ctx, kit::message(text)).await,
+    );
 }
 
 /// Bitrate, mit der die Datei sicher klein genug wird.

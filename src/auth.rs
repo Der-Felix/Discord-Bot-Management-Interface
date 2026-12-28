@@ -7,6 +7,7 @@ mod guests;
 mod mails;
 pub mod passkey;
 pub mod password;
+mod personal;
 pub mod second;
 mod sessions;
 mod watchers;
@@ -74,6 +75,8 @@ const MAX_WAIT: Duration = Duration::from_secs(5);
 pub const SCHEMA_6: &str = include_str!("auth/schema.sql");
 /// Neu in Fassung 7: Gaeste mit einem Discord-Konto.
 pub const SCHEMA_7: &str = include_str!("auth/schema_7.sql");
+/// Neu in Fassung 8: Datenschutz und Sicherungen an einem zweiten Ort.
+pub const SCHEMA_8: &str = include_str!("auth/schema_8.sql");
 
 /// Ohne `hash` ist das alte Passwort geloescht und das neue noch nicht gesetzt.
 /// `rights.bot` verweist absichtlich nicht auf `bots`: Dort steht ein neuer Bot erst
@@ -224,7 +227,8 @@ impl Auth {
             db.execute_batch(SCHEMA)?;
             db.execute_batch(second::SCHEMA)?;
             db.execute_batch(SCHEMA_6)?;
-            db.execute_batch(SCHEMA_7).map(|()| db)
+            db.execute_batch(SCHEMA_7)?;
+            db.execute_batch(SCHEMA_8).map(|()| db)
         });
         Self::new(db.expect("SQLite im Arbeitsspeicher"))
     }
@@ -865,6 +869,9 @@ mod tests {
         let right = enter(&auth, "böse", "Chef", PASSWORD).await;
         assert!(matches!(right, Err(Denied::Wait(s)) if s > 800));
 
+        // Von vorn: Welche Namen die gleichzeitigen Versuche trafen, ist Zufall, und je Name
+        // gibt es eine eigene Bremse.
+        let auth = with_admin().await;
         // Richtige Anmeldungen kosten keinen Versuch, geben aber auch keinen zurueck.
         for _ in 0..TRIES - 1 {
             let wrong = enter(&auth, "ich", "Chef", "geraten 123").await;

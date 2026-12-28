@@ -1,6 +1,6 @@
 [package]
 name = "bot-manager"
-version = "0.8.0"
+version = "0.10.0"
 edition = "2021"
 description = "Lokale Weboberflaeche zum Verwalten mehrerer Discord-Bots"
 
@@ -15,7 +15,7 @@ serenity = { version = "0.12", default-features = false, features = ["builder", 
 songbird = { version = "0.6", features = ["builtin-queue", "receive"] }
 # Schaltet die Decoder fuer songbird frei.
 symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "ogg", "vorbis", "flac", "wav", "pcm"] }
-reqwest = { version = "0.12", default-features = false }
+reqwest = { version = "0.12", default-features = false, features = ["stream"] }
 rand = "0.9"
 uuid = { version = "1", features = ["v4"] }
 tracing = "0.1"

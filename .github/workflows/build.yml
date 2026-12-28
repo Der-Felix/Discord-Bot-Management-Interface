@@ -151,6 +151,9 @@ jobs:
           ready
           curl -fsS -b jar "$API/bots" | grep Server
           sudo systemctl is-active discord-bmi discord-bmi-yt-dlp.timer
+          # harden.sh lief mit. Updates sind an, und der Verlauf steht im Systemprotokoll.
+          grep -r 'Unattended-Upgrade "1"' /etc/apt/apt.conf.d
+          sudo journalctl -u discord-bmi --no-pager -o cat | grep verlauf
           sudo systemctl start discord-bmi-yt-dlp.service
           /opt/discord-bmi/yt-dlp --version
           sudo stat -c '%a %U %n' /var/lib/discord-bmi /var/lib/discord-bmi/discord-bmi.db /var/lib/discord-bmi/backups

@@ -543,6 +543,15 @@ impl Monitor {
         .await
     }
 
+    /// Ob es auf der oeffentlichen Seite etwas zu sehen gibt.
+    pub async fn has_public(&self) -> Result<bool> {
+        self.change(|tx| {
+            let mut query = tx.prepare_cached("SELECT 1 FROM status WHERE shown = 1")?;
+            Ok(query.exists([])?)
+        })
+        .await
+    }
+
     pub async fn show(&self, bot: &str, shown: bool) -> Result<()> {
         let bot = self.find(bot).await?.id;
         self.change(move |tx| {

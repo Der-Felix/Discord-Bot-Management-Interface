@@ -9,17 +9,19 @@ Melde Sicherheitslücken nicht als öffentliches Issue, sondern über [Security 
 Das Dashboard ist dafür gebaut, über eine eigene Domain erreichbar zu sein. Diese Punkte gehören dazu:
 
 1. Lege das erste Konto über den SSH-Tunnel an, erst danach richtest du die Domain ein.
-2. Nimm `install.sh --domain …` oder das Compose-Profil `https`. Beide stellen Caddy mit der Verschlüsselung aus der TR-02102-2 davor. Port 9090 und 9091 bleiben in der Firewall geschlossen.
+2. Nimm `install.sh --domain …` oder das Compose-Profil `https`. Beide stellen Caddy mit der Verschlüsselung aus der TR-02102-2 davor. Unter Debian und Ubuntu schaltet `install.sh` auch eine Firewall und automatische Sicherheitsupdates ein. Port 9090 und 9091 bleiben geschlossen.
 3. Richte für dich einen Passkey oder die Authenticator-App ein. Über die Domain kommen Konten mit besonderen Rechten ohne zweiten Faktor nicht weiter.
 4. Hinterlege einen Mailserver und deine Adresse, damit du von neuen Geräten und Rateversuchen erfährst.
 5. Schaltest du die Anmeldung mit Discord ein, lass „Nur Discord-Konten mit Zwei-Faktor-Anmeldung“ an und gib nur die Bots frei, bei denen du das willst.
-6. Halte Server und Programm aktuell und kopiere `backups` samt Schlüsseldatei regelmäßig auf ein anderes Gerät.
+6. Richte unter **Verwaltung → Sicherung** einen zweiten Ort ein und bewahre den Wiederherstellungsschlüssel getrennt vom Server auf. Hol zur Probe einmal eine Sicherung zurück.
+7. Hinterlege unter **Verwaltung → Rechtliches** Impressum und Datenschutzerklärung und schließe mit dem Anbieter des Servers einen Vertrag zur Auftragsverarbeitung ab.
+8. Halte das Programm aktuell. Updates des Servers kommen von selbst, neue Versionen des Programms nicht.
 
 Kein Programm ist unangreifbar. Wer Root-Rechte auf dem Server oder den Rechner eines Admins übernimmt, kommt an die Bots.
 
 ## Abgleich mit dem BSI
 
-Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices (IT-Grundschutz-Kompendium) und ORP.4 Identitäts- und Berechtigungsmanagement sowie die Technischen Richtlinien TR-02102-1 und TR-02102-2. Der Abgleich ist eine Selbsteinschätzung. Ein Zertifikat vergibt nur eine zugelassene Stelle, und es gilt immer für einen ganzen Betrieb, nie für ein Programm allein.
+Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices und ORP.4 Identitäts- und Berechtigungsmanagement (IT-Grundschutz-Kompendium), dazu Teile von CON.3 Datensicherungskonzept, OPS.1.1.3 Patch- und Änderungsmanagement und OPS.1.1.5 Protokollierung sowie die Technischen Richtlinien TR-02102-1 und TR-02102-2. Der Abgleich ist eine Selbsteinschätzung. Ein Zertifikat vergibt nur eine zugelassene Stelle, und es gilt immer für einen ganzen Betrieb, nie für ein Programm allein.
 
 | Anforderung | Umsetzung |
 |---|---|
@@ -40,6 +42,9 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices (IT-Grundsch
 | ORP.4.A10 und A21 Zweiter Faktor | Passkeys oder Authenticator-App. Über die Domain Pflicht für Admins, Benutzerverwalter und alle, die den Verlauf sehen, auf Wunsch für alle. |
 | ORP.4.A11 Zurücksetzen | Link per Mail (30 Minuten) oder vom Admin (24 Stunden), einmal gültig. Der zweite Faktor bleibt nötig. |
 | ORP.4.A23 Passwortverarbeitung | Übertragung nur mit HTTPS oder auf dem Gerät selbst. Passwörter stehen in keinem Protokoll. |
+| CON.3 Datensicherung | Täglich eine geprüfte Kopie auf dem Server, dazu auf Wunsch eine verschlüsselte an einem zweiten Ort (ChaCha20-Poly1305, Schlüssel mit 160 Bit Zufall). Verschlüsselt wird vor dem Versand, der Anbieter kann nichts lesen, und eine veränderte oder abgeschnittene Datei fällt beim Zurückholen auf. Klappt es zwei Tage lang nicht, bekommen die Admins eine Mail, wenn ein Mailserver eingerichtet ist, und Checkmk schlägt an. |
+| OPS.1.1.3 Updates | `install.sh` schaltet unter Debian und Ubuntu tägliche Sicherheitsupdates ein. |
+| OPS.1.1.5 Protokollierung | Jeder Eintrag im Verlauf geht zusätzlich ins Systemprotokoll. Der Dienst selbst kann dort nichts ändern oder löschen. |
 | TR-02102-2 TLS | TLS 1.3, dazu TLS 1.2 nur mit ECDHE und AES-GCM. Die Kurven sind `secp256r1` und `secp384r1`. |
 
 ### Was nicht oder nur teilweise erfüllt ist
@@ -49,8 +54,25 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices (IT-Grundsch
 - **SHA-1 bei der Authenticator-App:** Das Verfahren (RFC 6238) verwendet HMAC-SHA-1, weil viele Apps nichts anderes können. Passkeys sind die bessere Wahl.
 - **Verbindungen des Programms nach außen:** Zu Discord, Mailserver und Musikquellen handelt die Bibliothek rustls die Verschlüsselung aus. Sie bietet auch X25519 und ChaCha20 an, die in der TR-02102-2 nicht stehen.
 - **Anmeldung mit Discord:** Sie ist so sicher wie das Discord-Konto dahinter. Übernimmt jemand ein solches Konto, kann er die Bots auf dessen Servern einstellen, aber nichts darüber hinaus. Von Haus aus ist sie abgeschaltet.
-- **Zeitstempel und Verlauf:** Der Verlauf liegt in derselben Datenbank. Wer die Datei ändern darf, kann ihn ändern.
+- **ChaCha20-Poly1305 für Sicherungen und Tokens:** Das Verfahren ist weltweit üblich, steht aber nicht in der TR-02102-1, die AES empfiehlt.
+- **Verlauf:** Die Kopie im Systemprotokoll schützt vor Änderungen durch das Programm und sein Konto. Wer Root-Rechte auf dem Server hat, kann beides ändern. Dagegen hilft nur ein zweites Gerät, das die Protokolle laufend abholt.
+- **Kein zweites Gerät ohne dich:** Den Ort für die Sicherung und den Schlüssel dazu musst du selbst einrichten. Bis dahin liegt alles nur auf dem Server.
 - **Regeln für deinen Betrieb:** Zuständigkeiten, Notfallplan, Updates des Servers und Schulung kann ein Programm nicht erfüllen.
+
+## Personenbezogene Daten
+
+| Daten | Wie lange |
+|---|---|
+| Daten der Mitglieder auf einem Server, etwa Level, Geburtstag, Spielgeld | bis das Mitglied sie mit `/privacy` löscht, sonst 30 Tage nach dem Austritt oder nachdem der Bot entfernt wurde (einstellbar, 1 bis 365) |
+| Verwarnungen | ein Jahr (einstellbar, bis fünf Jahre), nach dem Austritt wie oben |
+| Fragen an den KI-Chat | höchstens einen Tag im Arbeitsspeicher |
+| Protokoll eines Bots: genutzte Befehle und Fehler, ohne Namen, Nutzer-IDs und Nachrichten | höchstens 7 Tage im Arbeitsspeicher, weg nach einem Neustart |
+| Konten im Dashboard | bis zum Löschen, das jeder selbst kann |
+| Verlauf | ein Jahr, Adressen und Namen gelöschter Konten 90 Tage |
+| Verlauf im Systemprotokoll | so lange, wie der Server es aufhebt, siehe unten |
+| Sicherungen | 14 Tage auf dem Server, bis 31 Tage am zweiten Ort. So lange stecken gelöschte Daten noch darin |
+
+Das Systemprotokoll verwaltet der Server. Damit Namen und Adressen auch dort nach 90 Tagen verschwinden, schreibst du `MaxRetentionSec=90day` unter `[Journal]` in `/etc/systemd/journald.conf` und rufst `sudo systemctl restart systemd-journald` auf.
 
 ## Was das Programm nach außen sendet
 
@@ -58,6 +80,7 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices (IT-Grundsch
 |---|---|---|
 | `api.pwnedpasswords.com` | die ersten fünf Zeichen der SHA-1-Prüfsumme eines neuen Passworts, nie das Passwort selbst | Verwaltung → Sicherheit |
 | dein Mailserver | Einladungen, Links, Warnungen | Verwaltung → E-Mail |
+| dein zweiter Ort für Sicherungen | jeden Tag eine verschlüsselte Kopie der Datenbank | Verwaltung → Sicherung |
 | Discord, bei der Anmeldung mit Discord | Client-ID, Client-Secret und der Einmalcode des Gastes. Zurück kommen Nummer, Name und Serverliste. Gespeichert werden Nummer, Name und die passenden Server, höchstens zwölf Stunden gültig | Verwaltung → Discord |
 | Discord, Musikquellen, Übersetzung, KI-Chat | siehe [README](README.md#dienste-im-internet) | Modul ausschalten |
 

@@ -278,7 +278,7 @@ async fn room(
             // Offene Räume bleiben, bis sie leer sind.
             let old = store.rooms.with(guild, |r| r.hub.take());
             if let Some(old) = old {
-                let _ = old.delete(ctx).await;
+                crate::journal::tell("voice", "Alten Startkanal löschen", old.delete(ctx).await);
             }
             return finish(ctx, cmd, tr("Räume sind abgeschaltet.")).await;
         }
@@ -410,7 +410,7 @@ pub async fn on_voice(ctx: &Context, bot: &Bot, old: Option<&VoiceState>, new: &
 
 async fn remove(ctx: &Context, bot: &Bot, guild: GuildId, room: ChannelId) {
     bot.store().rooms.with(guild, |r| r.rooms.remove(&room));
-    let _ = room.delete(ctx).await;
+    crate::journal::tell("voice", "Eigenen Raum löschen", room.delete(ctx).await);
 }
 
 /// Löscht einen eigenen Raum, sobald er leer ist.

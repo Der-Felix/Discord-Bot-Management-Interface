@@ -25,7 +25,7 @@ type Input<T> = Result<Json<T>, JsonRejection>;
 type Shared = State<Arc<Access>>;
 
 /// Mehr erreicht ein Gast nicht. Alles mit `{server}` nur fuer seine eigenen Server.
-const ROUTES: [(&str, &[Method]); 7] = [
+const ROUTES: [(&str, &[Method]); 8] = [
     ("/api/bots", &[Method::GET]),
     ("/api/logout", &[Method::POST]),
     ("/api/bots/{id}/servers/{server}/settings", &[Method::GET]),
@@ -38,6 +38,10 @@ const ROUTES: [(&str, &[Method]); 7] = [
     (
         "/api/bots/{id}/servers/{server}/feeds/{number}",
         &[Method::DELETE],
+    ),
+    (
+        "/api/bots/{id}/servers/{server}/members/{user}",
+        &[Method::GET, Method::DELETE],
     ),
 ];
 const MUSIC: &str = "/api/bots/{id}/servers/{server}/music";
@@ -257,6 +261,7 @@ pub fn view(bot: BotView, guest: &Guest) -> BotView {
         guilds: None,
         application_id: None,
         presence: Presence::default(),
+        pulse: None,
         ..bot
     }
 }

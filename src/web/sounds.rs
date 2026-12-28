@@ -1,6 +1,10 @@
 //! Soundboard eines Servers in der Weboberflaeche.
 use super::{ApiError, ApiResult, Arc, Json, Manager, Path, State, StatusCode};
-use crate::{discord::sounds, manager::Status};
+use crate::{
+    discord::sounds,
+    journal::{self, Here},
+    manager::Status,
+};
 use axum::{body::Bytes, extract::rejection::BytesRejection};
 use serenity::all::{ApplicationId, GuildId, Http, UserId};
 
@@ -30,7 +34,9 @@ pub(super) async fn sync((bot, user, guild, application): Place) {
     let http = Http::new(token.expose());
     http.set_application_id(ApplicationId::new(application));
     let custom = crate::discord::custom_commands(&bot, guild);
-    sounds::sync(&http, user, guild, bot.has("music"), custom).await;
+    let here = Here::new(&bot).on(Some(guild));
+    let sync = sounds::sync(&http, user, guild, bot.has("music"), custom);
+    journal::within(Some(here), sync).await;
 }
 
 pub(super) async fn list(

@@ -6,8 +6,8 @@ use rusqlite::{types::Type, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 
 use super::{
-    add_account, add_session, check_name, groups, id, invalid, key, mails, random, second,
-    sessions, set_password, Auth, Denied, Result, Who,
+    add_account, add_session, check_name, groups, id, invalid, key, mails, personal, random,
+    second, sessions, set_password, Auth, Denied, Result, Who,
 };
 use crate::discord::kit::now;
 
@@ -410,6 +410,7 @@ impl Auth {
             if tx.prepare(query)?.exists([&key(&name), &account])? {
                 return invalid("Diesen Namen gibt es schon.");
             }
+            personal::remember_former(tx, &name_of(tx, &account)?)?;
             let query = "UPDATE accounts SET name = ?2, key = ?3 WHERE id = ?1";
             found(tx.execute(query, [&account, &name, &key(&name)])?)?;
             Ok(name)
@@ -493,6 +494,7 @@ impl Auth {
             let name = name_of(tx, &account)?;
             tx.execute("DELETE FROM accounts WHERE id = ?1", [account])?;
             keep_admin(tx)?;
+            personal::remember_former(tx, &name)?;
             Ok(name)
         })
         .await
@@ -624,6 +626,12 @@ impl Auth {
         let at = now() as i64;
         let (who, bot, source) = (who.to_owned(), bot.to_owned(), source.to_owned());
         let entry = (at, who, bot, what.into(), source);
+        // Auch ins Systemprotokoll: Das kann dieses Programm nicht nachtraeglich aendern.
+        // `?` maskiert Zeilenumbrueche, niemand kann damit Eintraege vortaeuschen.
+        tracing::info!(
+            target: "bot_manager::verlauf",
+            konto = ?entry.1, bot = ?entry.2, von = ?entry.4, "{:?}", entry.3
+        );
         let done = self.change(move |tx| {
             // Wer an einem Bot zehnmal dasselbe aendert, steht einmal da.
             tx.execute(
@@ -635,6 +643,7 @@ impl Auth {
             tx.execute("INSERT INTO history VALUES (?1, ?2, ?3, ?4, ?5)", entry)?;
             let query = "UPDATE history SET source = '' WHERE at < ?1 AND source <> ''";
             tx.execute(query, [at - KEEP_SOURCE])?;
+            personal::forget_names(tx, at - KEEP_SOURCE)?;
             tx.execute("DELETE FROM history WHERE at < ?1", [at - KEEP_HISTORY])?;
             // Getrennt, damit Aenderungen an Bots keine an Konten verdraengen.
             for (accounts, most) in [(false, MAX_HISTORY), (true, MAX_HISTORY_ACCOUNTS)] {

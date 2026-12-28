@@ -2,14 +2,18 @@
 
 use crate::discord::tr;
 use serenity::all::{
-    CommandInteraction, CommandType, Context, CreateCommand, CreateEmbedFooter, InteractionContext,
-    ResolvedTarget,
+    CommandInteraction, CommandType, Context, CreateCommand, CreateEmbedFooter, GuildId,
+    InteractionContext, ResolvedTarget,
 };
+
+use crate::manager::Bot;
 
 use super::{
     finish,
     kit::{choices, embed, text},
-    net, slash, str_arg,
+    net,
+    privacy::{self, Purpose},
+    slash, str_arg,
 };
 
 pub const MENU: &str = "Übersetzen";
@@ -49,7 +53,15 @@ pub fn definitions() -> Vec<CreateCommand> {
     ]
 }
 
-pub async fn command(ctx: &Context, cmd: &CommandInteraction) -> serenity::Result<()> {
+pub async fn command(
+    ctx: &Context,
+    bot: &Bot,
+    cmd: &CommandInteraction,
+    guild: GuildId,
+) -> serenity::Result<()> {
+    if !privacy::ask(ctx, bot, cmd, guild, Purpose::Translate).await? {
+        return Ok(());
+    }
     let options = cmd.data.options();
     let (source, target) = match cmd.data.target() {
         // Rechtsklick auf eine Nachricht: in die Sprache der klickenden Person.

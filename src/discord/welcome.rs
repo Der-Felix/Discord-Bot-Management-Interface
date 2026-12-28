@@ -78,6 +78,14 @@ impl Welcomes {
         Self(Mutex::new(data.into_iter().collect()))
     }
 
+    pub fn forget_guild(&self, guild: GuildId) {
+        lock(&self.0).remove(&guild);
+    }
+
+    pub fn guilds(&self) -> Vec<GuildId> {
+        lock(&self.0).keys().copied().collect()
+    }
+
     fn get(&self, guild: GuildId) -> Welcome {
         lock(&self.0).get(&guild).cloned().unwrap_or_default()
     }
@@ -336,7 +344,11 @@ pub async fn on_leave(ctx: &Context, bot: &Bot, guild: GuildId, user: &User) {
     let name = user.global_name.as_deref().unwrap_or(&user.name);
     let text = text.replace("{user}", &format!("**{name}**"));
     let text = preview(ctx, guild, user.id, &text);
-    let _ = channel.send_message(ctx, super::kit::message(text)).await;
+    crate::journal::tell(
+        "welcome",
+        "Abschied senden",
+        channel.send_message(ctx, super::kit::message(text)).await,
+    );
 }
 
 #[cfg(test)]

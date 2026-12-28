@@ -21,6 +21,7 @@ use super::{
         text, user, user_arg, Guilds, GREEN, RED,
     },
     manage::group,
+    privacy::Personal,
     reaction::check_role,
     reply,
     settings::{length, Places},
@@ -73,6 +74,31 @@ pub struct Economy {
 }
 
 pub type Data = Guilds<Economy>;
+
+impl Personal for Economy {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let Some(own) = self.users.get(&user) else {
+            return vec![];
+        };
+        let mut all = vec![say!(
+            "Spielgeld: {}, Tagesserie: {}" | "Coins: {}, daily streak: {}",
+            own.coins,
+            own.streak
+        )];
+        all.extend(own.items.iter().map(|(name, n)| {
+            say!("Gekauft im Shop: {n}× {name}" | "Bought in the shop: {n}× {name}")
+        }));
+        all
+    }
+
+    fn forget(&mut self, user: UserId, _: bool) {
+        self.users.remove(&user);
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        self.users.keys().copied().collect()
+    }
+}
 
 #[derive(Serialize, Deserialize)]
 pub struct Form {

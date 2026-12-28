@@ -234,6 +234,10 @@ async fn bots_in_several_processes_look_like_one_program() {
     let token = json!({ "token": TOKEN.replace('N', "4") }).to_string();
     let path = format!("/api/bots/{}/token", ids[5]);
     assert_eq!(call("PUT", &path, "", token).await.0, 409);
+    // Das Protokoll liegt beim Arbeiter und ist trotzdem zu sehen.
+    let (status, _, log) = call("GET", &format!("{own}/log"), "", String::new()).await;
+    let entries = log["entries"].as_array().unwrap();
+    assert!(status == 200 && !entries.is_empty(), "{log}");
     let wrong = call("PUT", &path, "", "{".into()).await;
     assert_eq!(
         (wrong.0, &wrong.2["error"]),

@@ -66,6 +66,24 @@ impl<T: Clone + Default> Guilds<T> {
         f(own.data.entry(guild).or_default())
     }
 
+    /// Liest nur und merkt deshalb nichts zum Speichern vor.
+    pub fn read<R>(&self, guild: GuildId, f: impl FnOnce(&T) -> R) -> R
+    where
+        T: Default,
+    {
+        match lock(&self.0).data.get(&guild) {
+            Some(own) => f(own),
+            None => f(&T::default()),
+        }
+    }
+
+    /// Die Zeilen in der Datenbank verschwinden erst mit `Store::save_again`.
+    pub fn remove(&self, guild: GuildId) {
+        let mut own = lock(&self.0);
+        own.data.remove(&guild);
+        own.touched.remove(&guild);
+    }
+
     pub fn ids(&self) -> Vec<GuildId> {
         lock(&self.0).data.keys().copied().collect()
     }

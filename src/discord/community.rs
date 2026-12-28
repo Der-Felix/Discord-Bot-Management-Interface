@@ -19,6 +19,7 @@ use super::{
         plain, role, role_arg, rows, text, Guilds, GREEN, RED, YELLOW,
     },
     manage::group,
+    privacy::{day, Personal},
     reaction::check_role,
     reply,
     settings::Places,
@@ -87,6 +88,63 @@ pub struct Community {
 }
 
 pub type Data = Guilds<Community>;
+
+impl Personal for Community {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let mut all = vec![];
+        if let Some((day, month)) = self.birthdays.get(&user) {
+            all.push(say!(
+                "Geburtstag: {day}.{month}." | "Birthday: {month}/{day}"
+            ));
+        }
+        if let Some((text, since)) = self.away.get(&user) {
+            all.push(say!(
+                "Abwesend seit {}: {text}" | "Away since {}: {text}",
+                day(*since)
+            ));
+        }
+        for r in self.reminders.iter().filter(|r| r.user == user) {
+            all.push(say!(
+                "Erinnerung am {}: {}" | "Reminder on {}: {}",
+                day(r.at),
+                r.text
+            ));
+        }
+        let mut votes = 0;
+        for idea in self.ideas.values() {
+            votes += usize::from(idea.yes.contains(&user) || idea.no.contains(&user));
+            if idea.user == user {
+                all.push(say!("Vorschlag: {}" | "Suggestion: {}", idea.text));
+            }
+        }
+        if votes > 0 {
+            all.push(say!(
+                "Abgestimmt über {votes} Vorschläge" | "Voted on {votes} suggestions"
+            ));
+        }
+        all
+    }
+
+    fn forget(&mut self, user: UserId, _: bool) {
+        self.birthdays.remove(&user);
+        self.celebrating.retain(|u| *u != user);
+        self.away.remove(&user);
+        self.reminders.retain(|r| r.user != user);
+        self.ideas.retain(|_, idea| idea.user != user);
+        for idea in self.ideas.values_mut() {
+            idea.yes.remove(&user);
+            idea.no.remove(&user);
+        }
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        let ideas = self.ideas.values();
+        let ideas = ideas.flat_map(|i| i.yes.iter().chain(&i.no).chain([&i.user]));
+        let own = self.birthdays.keys().chain(self.away.keys());
+        let own = own.chain(self.reminders.iter().map(|r| &r.user));
+        own.chain(&self.celebrating).chain(ideas).copied().collect()
+    }
+}
 
 #[derive(Serialize, Deserialize)]
 pub struct Form {
@@ -546,7 +604,11 @@ pub async fn on_message(ctx: &Context, bot: &Bot, guild: GuildId, m: &Message) {
     }
     if !lines.is_empty() {
         let message = kit::message(lines.join("\n")).reference_message(m);
-        let _ = m.channel_id.send_message(ctx, message).await;
+        crate::journal::tell(
+            "community",
+            "Hinweis auf Abwesenheit",
+            m.channel_id.send_message(ctx, message).await,
+        );
     }
 }
 
@@ -587,7 +649,11 @@ pub async fn tick(ctx: &Context, bot: &Bot) {
             let text = format!("⏰ <@{}>: {}", r.user, r.text);
             let mentions = CreateAllowedMentions::new().users(vec![r.user]);
             let message = kit::message(text).allowed_mentions(mentions);
-            let _ = r.channel.send_message(ctx, message).await;
+            crate::journal::tell(
+                "community",
+                "Erinnerung senden",
+                r.channel.send_message(ctx, message).await,
+            );
         }
         let greeted = store.community.with(guild, |c| {
             let users = c.celebrate(now)?;
@@ -599,10 +665,18 @@ pub async fn tick(ctx: &Context, bot: &Bot) {
         };
         if let Some(role) = role {
             for user in old {
-                let _ = ctx.http.remove_member_role(guild, user, role, None).await;
+                crate::journal::tell(
+                    "community",
+                    "Geburtstagsrolle nehmen",
+                    ctx.http.remove_member_role(guild, user, role, None).await,
+                );
             }
             for user in &users {
-                let _ = ctx.http.add_member_role(guild, *user, role, None).await;
+                crate::journal::tell(
+                    "community",
+                    "Geburtstagsrolle geben",
+                    ctx.http.add_member_role(guild, *user, role, None).await,
+                );
             }
         }
         if let Some(channel) = channel.filter(|_| !users.is_empty()) {
@@ -614,7 +688,11 @@ pub async fn tick(ctx: &Context, bot: &Bot) {
             let message = CreateMessage::new()
                 .content(shorten(&text, 2000))
                 .allowed_mentions(CreateAllowedMentions::new().users(users));
-            let _ = channel.send_message(ctx, message).await;
+            crate::journal::tell(
+                "community",
+                "Glückwunsch senden",
+                channel.send_message(ctx, message).await,
+            );
         }
     }
 }

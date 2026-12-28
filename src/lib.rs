@@ -1,8 +1,11 @@
 pub mod auth;
 pub mod discord;
 pub mod fleet;
+pub mod journal;
+pub mod legal;
 pub mod mail;
 pub mod manager;
+pub mod offsite;
 mod qr;
 pub mod secret;
 pub mod state;

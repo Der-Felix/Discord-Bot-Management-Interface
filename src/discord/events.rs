@@ -14,6 +14,7 @@ use super::{
     custom::when,
     describe, finish, int_arg,
     kit::{self, allowed, button, embed, now, number, plain, rows, text, Guilds, RED},
+    privacy::{day, Personal},
     reply, slash, str_arg, sub_args, subcommand,
 };
 use crate::manager::Bot;
@@ -25,7 +26,8 @@ const REMIND: u64 = 15 * 60;
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Meeting {
     channel: ChannelId,
-    by: UserId,
+    /// Fehlt, wenn dessen Daten gelöscht wurden.
+    by: Option<UserId>,
     title: String,
     text: String,
     at: u64,
@@ -38,6 +40,49 @@ pub struct Meeting {
 }
 
 pub type Data = Guilds<BTreeMap<MessageId, Meeting>>;
+
+impl Personal for BTreeMap<MessageId, Meeting> {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let mut all = vec![];
+        for e in self.values() {
+            let (title, at) = (&e.title, day(e.at));
+            if e.by == Some(user) {
+                all.push(say!(
+                    "Termin angelegt: {title} am {at}" | "Event created: {title} on {at}"
+                ));
+            }
+            for (list, german, english) in [
+                (&e.yes, "zugesagt", "going"),
+                (&e.maybe, "vielleicht", "maybe"),
+                (&e.no, "abgesagt", "not going"),
+            ] {
+                if list.contains(&user) {
+                    all.push(say!(
+                        "Termin {title} am {at}: {german}" | "Event {title} on {at}: {english}"
+                    ));
+                }
+            }
+        }
+        all
+    }
+
+    fn forget(&mut self, user: UserId, _: bool) {
+        for e in self.values_mut() {
+            for list in [&mut e.yes, &mut e.maybe, &mut e.no] {
+                list.retain(|u| *u != user);
+            }
+            e.by = e.by.filter(|by| *by != user);
+        }
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        let each = |e: &Meeting| {
+            let lists = [&e.yes, &e.maybe, &e.no].into_iter().flatten();
+            lists.copied().chain(e.by).collect::<Vec<_>>()
+        };
+        self.values().flat_map(each).collect()
+    }
+}
 
 impl Meeting {
     fn answer(&mut self, user: UserId, what: &str) {
@@ -93,7 +138,11 @@ impl Meeting {
                 list(&self.no),
                 true,
             )
-            .field(tr("Von"), format!("<@{}>", self.by), false);
+            .field(
+                tr("Von"),
+                self.by.map_or("–".into(), |by| format!("<@{by}>")),
+                false,
+            );
         if !waiting.is_empty() {
             e = e.field(tr("⏳ Warteliste"), list(waiting), false);
         }
@@ -176,7 +225,7 @@ pub async fn command(
             .unwrap_or(0);
         let found = store.events.with(guild, |all| {
             let e = all.get_mut(&MessageId::new(id.max(1)))?;
-            (manages || e.by == cmd.user.id).then(|| {
+            (manages || e.by == Some(cmd.user.id)).then(|| {
                 e.cancelled = true;
                 e.clone()
             })
@@ -203,7 +252,7 @@ pub async fn command(
     };
     let event = Meeting {
         channel: cmd.channel_id,
-        by: cmd.user.id,
+        by: Some(cmd.user.id),
         title: str_arg(&options, "titel").into(),
         text: str_arg(&options, "text").into(),
         at,
@@ -291,7 +340,11 @@ pub async fn tick(ctx: &Context, bot: &Bot) {
             });
             let mentions = CreateAllowedMentions::new().users(users);
             let message = kit::message(text).allowed_mentions(mentions);
-            let _ = e.channel.send_message(ctx, message).await;
+            crate::journal::tell(
+                "events",
+                "Erinnerung an den Termin",
+                e.channel.send_message(ctx, message).await,
+            );
         }
     }
 }
@@ -304,7 +357,7 @@ mod tests {
     fn full_events_have_a_waiting_list() {
         let mut e = Meeting {
             channel: ChannelId::new(1),
-            by: UserId::new(1),
+            by: Some(UserId::new(1)),
             title: "x".into(),
             text: String::new(),
             at: 0,

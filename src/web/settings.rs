@@ -13,7 +13,7 @@ use crate::discord::{
     Rank,
 };
 use serde_json::{json, Value};
-use serenity::all::Http;
+use serenity::all::{Http, UserId};
 
 /// Viele eigene Befehle und Antworten ergeben ein langes Formular.
 pub(super) const MAX: usize = 2 * 1024 * 1024;
@@ -153,6 +153,32 @@ pub(super) async fn save(
         Ok(Json(view(&store, guild)))
     })
     .await
+}
+
+fn user(raw: &str) -> ApiResult<UserId> {
+    let id = raw.parse().ok().filter(|id| *id > 0 && *id != u64::MAX);
+    let missing = || bad("Das ist keine Nummer eines Discord-Kontos.");
+    id.map(UserId::new).ok_or_else(missing)
+}
+
+/// Was der Bot auf diesem Server über ein Mitglied gespeichert hat.
+pub(super) async fn member(
+    State(m): State<Arc<Manager>>,
+    Path((id, server, raw)): Path<(String, String, String)>,
+) -> ApiResult<Json<Value>> {
+    let (bot, _, guild, _) = place(&m, &id, &server)?;
+    let about = bot.store().about_member(guild, user(&raw)?);
+    Ok(Json(json!({ "about": about })))
+}
+
+/// Löscht alles davon, auch Verwarnungen. Darüber entscheidet die Serverleitung.
+pub(super) async fn forget_member(
+    State(m): State<Arc<Manager>>,
+    Path((id, server, raw)): Path<(String, String, String)>,
+) -> ApiResult<StatusCode> {
+    let (bot, _, guild, _) = place(&m, &id, &server)?;
+    bot.store().forget_member(guild, user(&raw)?, true);
+    Ok(StatusCode::NO_CONTENT)
 }
 
 pub(super) async fn subscribe(

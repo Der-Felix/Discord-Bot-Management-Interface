@@ -22,7 +22,7 @@ use crate::{
     uptime,
 };
 
-const VERSION: i64 = 7;
+const VERSION: i64 = 8;
 /// So viele taegliche Sicherungen bleiben erhalten.
 const BACKUPS: usize = 14;
 
@@ -51,7 +51,9 @@ CREATE TABLE data (
 ";
 
 /// Felder, die einzeln gespeichert werden, weil sie mit den Mitgliedern oder Tagen wachsen.
-const SPLIT: [(&str, &[&str]); 9] = [
+const SPLIT: [(&str, &[&str]); 11] = [
+    ("custom", &["used"]),
+    ("privacy", &["gone", "agreed"]),
     ("giveaways", &["all"]),
     ("levels", &["users"]),
     ("economy", &["users"]),
@@ -118,7 +120,6 @@ fn legacy(file: &Path, end: &str) -> Option<PathBuf> {
 }
 
 /// `DISCORD_BMI_KEY_FILE` oder dieselbe Datei wie der Stand mit der Endung `.key`. Unter Windows ungenutzt.
-#[cfg(not(windows))]
 pub fn key_path() -> PathBuf {
     let own = || legacy(&path(), "key").unwrap_or_else(|| path().with_extension("key"));
     std::env::var_os("DISCORD_BMI_KEY_FILE").map_or_else(own, PathBuf::from)
@@ -231,7 +232,7 @@ impl Db {
             0 => create(&mut conn, file)?,
             // Neu in 2: die Anmeldung. Neu in 3: mehrere Konten. Neu in 4: Verfuegbarkeit.
             // Neu in 5: der zweite Faktor. Neu in 6: Gruppen, Passkeys und Post.
-            // Neu in 7: die Anmeldung mit Discord.
+            // Neu in 7: die Anmeldung mit Discord. Neu in 8: Datenschutz.
             1..VERSION => {
                 let tx = conn.transaction()?;
                 match version {
@@ -249,7 +250,10 @@ impl Db {
                     tx.execute_batch(auth::SCHEMA_6)?;
                     tx.execute_batch(uptime::SCHEMA_6)?;
                 }
-                tx.execute_batch(auth::SCHEMA_7)?;
+                if version < 7 {
+                    tx.execute_batch(auth::SCHEMA_7)?;
+                }
+                tx.execute_batch(auth::SCHEMA_8)?;
                 tx.pragma_update(None, "user_version", VERSION)?;
                 tx.commit()?;
             }
@@ -391,6 +395,27 @@ impl Db {
     }
 }
 
+/// Kopie fuer eine Sicherung an einem anderen Ort, ueber eine eigene Verbindung.
+pub fn snapshot(file: &Path, target: &Path) -> Result<()> {
+    let _ = fs::remove_file(target);
+    private(target)?;
+    let name = target.to_str().ok_or_else(|| {
+        Error::Other(format!(
+            "{target:?} enthält Zeichen, die SQLite nicht kennt"
+        ))
+    })?;
+    connect(file)?.execute("VACUUM INTO ?1", [name])?;
+    Ok(())
+}
+
+/// Prueft eine zurueckgeholte Datenbank, ohne sie zu veraendern.
+pub fn is_intact(file: &Path) -> Result<()> {
+    check(&Connection::open_with_flags(
+        file,
+        OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )?)
+}
+
 /// Wann die letzte Sicherung entstand, in Sekunden seit 1970.
 pub fn last_backup(file: &Path) -> Option<u64> {
     let newest = backups(file).pop()?;
@@ -485,6 +510,7 @@ fn create(conn: &mut Connection, file: &Path) -> Result<()> {
     tx.execute_batch(auth::SCHEMA_6)?;
     tx.execute_batch(uptime::SCHEMA_6)?;
     tx.execute_batch(auth::SCHEMA_7)?;
+    tx.execute_batch(auth::SCHEMA_8)?;
     write(&tx, &Known::new(), &bots)?;
     tx.pragma_update(None, "user_version", VERSION)?;
     tx.commit()?;
@@ -993,7 +1019,7 @@ mod tests {
             .execute_batch(
                 "INSERT INTO sessions (id, account, created) VALUES ('y', '1', 5);
                  DROP TABLE guests; DROP TABLE open_bots; DROP TABLE discord;
-                 PRAGMA user_version = 6",
+                 DROP TABLE settings; DROP TABLE former; PRAGMA user_version = 6",
             )
             .unwrap();
         drop(db);
@@ -1002,6 +1028,14 @@ mod tests {
         let query = "SELECT (SELECT count(*) FROM guests) + (SELECT count(*) FROM open_bots)";
         let sum: i64 = db.conn.query_row(query, [], |r| r.get(0)).unwrap();
         assert_eq!(sum, 0);
+
+        // 0.8.0 kannte weder Rechtstexte noch einen zweiten Ort für Sicherungen.
+        let old = "DROP TABLE settings; DROP TABLE former; PRAGMA user_version = 7";
+        db.conn.execute_batch(old).unwrap();
+        drop(db);
+        let (db, _) = Db::open(&dir.db()).unwrap();
+        assert_eq!(account(&db).3, 1);
+        db.conn.execute_batch("SELECT * FROM settings").unwrap();
 
         assert!(auth::reset(&dir.db(), Some("anna")).is_err());
         let (name, token) = auth::reset(&dir.db(), None).unwrap();

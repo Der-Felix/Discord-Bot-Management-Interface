@@ -3,9 +3,9 @@
 
 use crate::discord::{speak_in, spoken, tr};
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::{HashMap, HashSet, VecDeque},
     sync::Mutex,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use serde::{Deserialize, Serialize};
@@ -19,7 +19,9 @@ use super::{
     finish, int_arg,
     kit::{self, allowed, channel, channel_arg, choices, now, number, plain, text, Guilds},
     manage::group,
-    net, no_mentions, reply,
+    net, no_mentions,
+    privacy::{self, Purpose},
+    reply,
     settings::{length, Places},
     slash, str_arg, sub_args, subcommand, Store,
 };
@@ -90,16 +92,37 @@ pub fn apply(store: &Store, guild: GuildId, form: Ai, places: &Places) -> Result
 
 type Turn = (&'static str, String);
 
+/// Länger bleibt ein ruhendes Gespräch nicht im Speicher.
+const REMEMBER: Duration = Duration::from_secs(86_400);
+
+struct Talk {
+    turns: VecDeque<Turn>,
+    /// Wer mitgeredet hat.
+    people: HashSet<UserId>,
+    last: Instant,
+}
+
 /// Gesprächsverlauf je Kanal und Verbrauch je Tag, beides nur im Speicher.
 #[derive(Default)]
 pub struct Chats {
-    history: Mutex<HashMap<ChannelId, VecDeque<Turn>>>,
+    history: Mutex<HashMap<ChannelId, Talk>>,
     used: Mutex<HashMap<(GuildId, UserId), (u64, u32)>>,
     /// Kanäle, in denen gerade geantwortet wird.
     busy: Mutex<HashMap<ChannelId, ()>>,
 }
 
 impl Chats {
+    /// Vergisst alle Gespräche, an denen dieses Mitglied beteiligt war.
+    pub fn forget(&self, user: UserId) {
+        lock(&self.history).retain(|_, talk| !talk.people.contains(&user));
+        lock(&self.used).retain(|(_, u), _| *u != user);
+    }
+
+    /// Vergisst alte Gespräche.
+    pub fn expire(&self) {
+        lock(&self.history).retain(|_, talk| talk.last.elapsed() < REMEMBER);
+    }
+
     /// Zählt eine Frage, `false` = Tageslimit erreicht.
     fn take(&self, key: (GuildId, UserId), limit: u32, day: u64) -> bool {
         let mut used = lock(&self.used);
@@ -165,6 +188,9 @@ pub async fn command(
     let (sub, options) = sub_args(cmd.data.options());
     match sub {
         "ask" => {
+            if !privacy::ask(ctx, bot, cmd, guild, Purpose::Ai).await? {
+                return Ok(());
+            }
             cmd.defer(ctx).await?;
             let question = str_arg(&options, "frage");
             let name = cmd
@@ -246,6 +272,9 @@ pub async fn on_message(ctx: &Context, bot: &std::sync::Arc<Bot>, guild: GuildId
     if question.trim().is_empty() {
         return;
     }
+    if !privacy::ask_in_channel(ctx, bot, m, guild, Purpose::Ai).await {
+        return;
+    }
     let name = m
         .author
         .global_name
@@ -263,7 +292,11 @@ pub async fn on_message(ctx: &Context, bot: &std::sync::Arc<Bot>, guild: GuildId
             if i == 0 {
                 message = message.reference_message(&m);
             }
-            let _ = m.channel_id.send_message(&ctx, message).await;
+            crate::journal::tell(
+                "ai",
+                "Antwort der KI",
+                m.channel_id.send_message(&ctx, message).await,
+            );
         }
     };
     tokio::spawn(speak_in(spoken(), answer));
@@ -304,10 +337,12 @@ async fn chat(
     }
     let short: String = question.chars().take(MAX_INPUT).collect();
     let turn = ("user", format!("{}: {}", plain(name, 40), short.trim()));
-    let mut history = lock(&store.chats.history)
-        .get(&channel)
-        .cloned()
-        .unwrap_or_default();
+    store.chats.expire();
+    let (mut history, mut people) = match lock(&store.chats.history).get(&channel) {
+        Some(talk) => (talk.turns.clone(), talk.people.clone()),
+        None => Default::default(),
+    };
+    people.insert(user);
     history.push_back(turn);
     let body = request(&ai, &history);
     let model = body["model"].as_str().unwrap_or_default();
@@ -322,7 +357,15 @@ async fn chat(
     while history.len() > MEMORY || history.front().is_some_and(|(role, _)| *role != "user") {
         history.pop_front();
     }
-    lock(&store.chats.history).insert(channel, history);
+    // Wer in der Zwischenzeit widerrufen hat, soll nicht wieder auftauchen.
+    if privacy::has_agreed(&store, guild, user, Purpose::Ai) {
+        let talk = Talk {
+            turns: history,
+            people,
+            last: Instant::now(),
+        };
+        lock(&store.chats.history).insert(channel, talk);
+    }
     Ok(text)
 }
 

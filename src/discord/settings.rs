@@ -7,12 +7,13 @@ use serenity::all::{ChannelId, ChannelType, GuildId, Http, RoleId, UserId};
 
 use super::{
     ai, applications, automod, cases, community, custom, describe, economy, feeds, games, language,
-    levels, logs, modmail, music, panels, protection, rank::Rank, rooms, stats, tickets, welcome,
-    Store,
+    levels, logs, modmail, music, panels, privacy, protection, rank::Rank, rooms, stats, tickets,
+    welcome, Store,
 };
 
 /// Module mit eigenem Formular. Abos werden einzeln angelegt und entfernt.
-pub const FORMS: [&str; 19] = [
+pub const FORMS: [&str; 20] = [
+    "privacy",
     "ping",
     "applications",
     "modmail",
@@ -297,7 +298,8 @@ pub fn view(store: &Store, guild: GuildId) -> Value {
     let all = || {
         json!({
             "ping": language::form(store, guild),
-        "welcome": store.welcome.form(guild),
+            "privacy": privacy::form(store, guild),
+            "welcome": store.welcome.form(guild),
             "logs": store.logs.get(guild),
             "tickets": tickets::form(store, guild),
             "levels": levels::form(store, guild),
@@ -329,6 +331,7 @@ pub async fn rules(http: &Http, guild: GuildId) -> Result<Value, String> {
 pub enum Form {
     /// Die Sprache steht beim Modul mit den Grundbefehlen.
     Ping(language::Form),
+    Privacy(privacy::Form),
     Welcome(welcome::Welcome),
     Logs(logs::Logs),
     Tickets(tickets::Form),
@@ -357,6 +360,7 @@ impl Form {
         }
         match module {
             "ping" => read(data).map(Self::Ping),
+            "privacy" => read(data).map(Self::Privacy),
             "welcome" => read(data).map(Self::Welcome),
             "logs" => read(data).map(Self::Logs),
             "tickets" => read(data).map(Self::Tickets),
@@ -391,6 +395,7 @@ impl Form {
                 language::apply(store, guild, form);
                 Ok(())
             }
+            Self::Privacy(form) => privacy::apply(store, guild, form),
             Self::Welcome(form) => store.welcome.apply(guild, form, places),
             Self::Logs(form) => logs::apply(store, guild, form, places),
             Self::Tickets(form) => tickets::apply(store, http, guild, form, places).await,
@@ -431,6 +436,7 @@ mod tests {
         let store = Store::default();
         for (module, data) in [
             ("ping", json!({"language": "english"})),
+            ("privacy", json!({"days": 14, "warnings": 90})),
             (
                 "welcome",
                 json!({"channel": "1", "text": "Hallo {user}", "role": "10", "picture": true,
@@ -454,8 +460,23 @@ mod tests {
             ("moderation", json!({"after": 3, "punishment": "kick"})),
             (
                 "custom",
-                json!({"commands": [{"name": "regeln", "text": "Hallo {user}"}],
-                       "replies": [{"word": "hi", "text": "Hallo", "exact": true}],
+                json!({"commands": [{"name": "regeln", "about": "Die Regeln", "text": "Hallo {user}",
+                                     "title": "Regeln", "colour": "#5865f2", "image": "",
+                                     "footer": "Stand heute",
+                                     "links": [{"label": "Mehr", "url": "https://example.org"}],
+                                     "private": true, "ask": "optional", "hint": "Welche",
+                                     "member": "required", "roles": ["10"], "channels": ["1"],
+                                     "pause": 30, "role": "10", "action": "toggle", "to": "2",
+                                     "off": false, "used": 0}],
+                       "replies": [{"word": "hi", "text": "Hallo", "title": "", "colour": "",
+                                    "image": "", "footer": "", "links": [], "exact": true,
+                                    "emojis": "👋", "channels": ["1"], "pause": 10, "off": false}],
+                       "flows": [{"name": "Willkommen", "when": "gained", "channel": null,
+                                  "only": "all", "word": "", "role": "11", "text": "Hallo {user}",
+                                  "title": "", "colour": "", "image": "", "footer": "",
+                                  "links": [], "to": "1", "private": false, "give": "10",
+                                  "take": null, "emojis": "", "thread": "", "delete": false,
+                                  "pause": 0, "off": false}],
                        "planned": [{"id": 1, "channel": "1", "text": "Guten Morgen",
                                     "at": kit::now() + 3600, "every": 86400}],
                        "sticky": [{"channel": "2", "text": "Lies die Regeln"}]}),
@@ -614,6 +635,9 @@ mod tests {
             ("protection", protection(json!({"role": "11"}))),
             // Ohne Rolle hätte die Bestätigung keine Folge.
             ("protection", protection(json!({"panel": "1"}))),
+            ("privacy", json!({"days": 0, "warnings": 90})),
+            ("privacy", json!({"days": 366, "warnings": 90})),
+            ("privacy", json!({"days": 30, "warnings": 0})),
             ("moderation", json!({"after": 21, "punishment": "kick"})),
             ("moderation", json!({"after": 3, "punishment": "off"})),
             ("custom", command("Ä b", "x")),

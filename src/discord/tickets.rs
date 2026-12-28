@@ -19,7 +19,9 @@ use super::{
         role_arg, rows, text, user, user_arg, Guilds,
     },
     manage::group,
-    option, reply,
+    option,
+    privacy::{day, Personal},
+    reply,
     settings::{length, Places},
     slash, str_arg, sub_args, subcommand, Store,
 };
@@ -47,6 +49,42 @@ pub struct Tickets {
 }
 
 pub type Data = Guilds<Tickets>;
+
+impl Personal for Tickets {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let mut all = vec![];
+        for t in self.open.values() {
+            if t.user == user {
+                all.push(say!(
+                    "Offenes Ticket Nr. {} vom {}" | "Open ticket no. {} from {}",
+                    t.number,
+                    day(t.at)
+                ));
+            }
+            if t.claimed == Some(user) {
+                all.push(say!(
+                    "Kümmert sich um Ticket Nr. {}" | "Takes care of ticket no. {}",
+                    t.number
+                ));
+            }
+        }
+        all
+    }
+
+    fn forget(&mut self, user: UserId, all: bool) {
+        if all {
+            self.open.retain(|_, t| t.user != user);
+            for t in self.open.values_mut() {
+                t.claimed = t.claimed.filter(|by| *by != user);
+            }
+        }
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        let each = |t: &Ticket| [Some(t.user), t.claimed].into_iter().flatten();
+        self.open.values().flat_map(each).collect()
+    }
+}
 
 pub fn definition() -> CreateCommand {
     slash("ticket", "Support-Tickets")

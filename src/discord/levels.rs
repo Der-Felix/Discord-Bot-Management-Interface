@@ -21,6 +21,7 @@ use super::{
         text, user, user_arg, Guilds,
     },
     option,
+    privacy::Personal,
     reaction::check_role,
     reply,
     settings::{length, Places},
@@ -55,6 +56,31 @@ pub struct Levels {
 }
 
 pub type Data = Guilds<Levels>;
+
+impl Personal for Levels {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let own = self.users.get(&user).into_iter();
+        own.map(|s| {
+            say!(
+                "Level {}: {} Punkte, {} Nachrichten, {} Minuten im Sprachkanal"
+                    | "Level {}: {} points, {} messages, {} minutes in voice channels",
+                level(s.xp).0,
+                s.xp,
+                s.messages,
+                s.voice
+            )
+        })
+        .collect()
+    }
+
+    fn forget(&mut self, user: UserId, _: bool) {
+        self.users.remove(&user);
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        self.users.keys().copied().collect()
+    }
+}
 
 #[derive(Default)]
 pub struct Cooldowns(Mutex<HashMap<(GuildId, UserId), Instant>>);
@@ -504,7 +530,11 @@ async fn rise(
             .replace("{level}", &level.to_string());
         let mentions = serenity::all::CreateAllowedMentions::new().users(vec![user]);
         let message = kit::message(text).allowed_mentions(mentions);
-        let _ = channel.send_message(ctx, message).await;
+        crate::journal::tell(
+            "levels",
+            "Meldung zum Aufstieg",
+            channel.send_message(ctx, message).await,
+        );
     }
 }
 

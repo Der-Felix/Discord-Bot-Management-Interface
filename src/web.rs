@@ -1,6 +1,8 @@
 //! HTTP-API und eingebettete Oberflaeche. Lauscht nur auf localhost.
 
 mod guests;
+mod journal;
+mod legal;
 mod limit;
 mod login;
 mod monitoring;
@@ -125,6 +127,15 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
             }),
         )
         .route(
+            "/bot.js",
+            get(|| {
+                asset(
+                    "text/javascript; charset=utf-8",
+                    include_bytes!("../web/bot.js"),
+                )
+            }),
+        )
+        .route(
             "/theme.js",
             get(|| {
                 asset(
@@ -134,9 +145,11 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
             }),
         )
         .merge(shared_files())
+        .merge(legal::pages(access.clone()))
         .merge(uptime::routes())
         .route("/api/bots", get(list).post(create))
         .route("/api/music/sources", get(sources::list).put(sources::save))
+        .route("/api/log", get(journal::program))
         .route("/api/bots/{id}", delete(remove))
         .merge(own)
         .fallback(|| async { ApiError::new(StatusCode::NOT_FOUND, "Nicht gefunden.") })
@@ -160,6 +173,13 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
             users::routes(access.clone())
                 .layer(Extension(bots.clone()))
                 .layer(DefaultBodyLimit::max(64 * 1024)),
+        )
+        .merge(
+            legal::routes(access.clone())
+                .layer(Extension(bots.clone()))
+                .layer(Extension(monitor))
+                // Zwei lange Texte, Umlaute zaehlen doppelt.
+                .layer(DefaultBodyLimit::max(256 * 1024)),
         )
         .merge(
             guests::routes(access.clone())
@@ -220,6 +240,10 @@ fn bot_routes() -> Router<Arc<Manager>> {
             "/api/bots/{id}/servers/{server}/music",
             get(settings::music).post(settings::steer),
         )
+        .route(
+            "/api/bots/{id}/servers/{server}/members/{user}",
+            get(settings::member).delete(settings::forget_member),
+        )
         .route("/api/bots/{id}/servers/{server}/sounds", get(sounds::list))
         .route(
             "/api/bots/{id}/servers/{server}/sounds/{name}",
@@ -228,6 +252,13 @@ fn bot_routes() -> Router<Arc<Manager>> {
                 .layer(DefaultBodyLimit::max(sounds::MAX))
                 .layer(middleware::from_fn(few_at_once)),
         )
+        .route(
+            "/api/bots/{id}/log",
+            get(journal::show)
+                .put(journal::detail)
+                .delete(journal::clear),
+        )
+        .route("/api/bots/{id}/check", post(journal::check))
         .route("/api/bots/{id}/start", post(start))
         .route("/api/bots/{id}/stop", post(stop))
 }
@@ -567,6 +598,8 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
         (_, Some("/presence")) => "Status geändert",
         (_, Some("/profile")) => "Profil geändert",
         (_, Some("/settings/{module}")) => "Einstellungen geändert",
+        // Ohne die Nummer, sonst bliebe genau das übrig, was weg soll.
+        (_, Some("/members/{user}")) => "Daten eines Mitglieds gelöscht",
         (_, Some("/feeds")) => "Abo angelegt",
         (_, Some("/feeds/{number}")) => "Abo entfernt",
         // Pause und Lautstärke füllten sonst den ganzen Verlauf.

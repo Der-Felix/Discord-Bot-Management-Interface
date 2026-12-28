@@ -99,6 +99,10 @@ impl Needs {
 }
 
 impl Giveaway {
+    fn has(&self, user: UserId) -> bool {
+        self.entrants.contains(&user) || self.drawn.as_ref().is_some_and(|d| d.contains(&user))
+    }
+
     fn draw(&self, exclude: &[UserId]) -> Vec<UserId> {
         let mut rng = rand::rng();
         let mut left: Vec<UserId> = self.entrants.iter().copied().collect();
@@ -129,6 +133,46 @@ impl Giveaways {
 
     pub fn load(data: Vec<(MessageId, Giveaway)>) -> Self {
         Self(Mutex::new(data.into_iter().collect()))
+    }
+
+    pub fn about(&self, guild: GuildId, user: UserId) -> Vec<String> {
+        let all = lock(&self.0);
+        let own = all.values().filter(|g| g.guild == guild && g.has(user));
+        own.map(|g| {
+            say!(
+                "Teilnahme am Gewinnspiel „{}“" | "Entry in the giveaway \"{}\"",
+                g.prize
+            )
+        })
+        .collect()
+    }
+
+    pub fn forget(&self, guild: GuildId, user: UserId) {
+        for g in lock(&self.0).values_mut().filter(|g| g.guild == guild) {
+            g.entrants.remove(&user);
+            g.lucky.remove(&user);
+            if let Some(drawn) = &mut g.drawn {
+                drawn.retain(|u| *u != user);
+            }
+        }
+    }
+
+    pub fn forget_guild(&self, guild: GuildId) {
+        lock(&self.0).retain(|_, g| g.guild != guild);
+    }
+
+    pub fn people(&self, guild: GuildId) -> Vec<UserId> {
+        let all = lock(&self.0);
+        let own = all.values().filter(|g| g.guild == guild);
+        let each = |g: &Giveaway| {
+            let drawn = g.drawn.iter().flatten();
+            g.entrants.iter().chain(drawn).copied().collect::<Vec<_>>()
+        };
+        own.flat_map(each).collect()
+    }
+
+    pub fn guilds(&self) -> Vec<GuildId> {
+        lock(&self.0).values().map(|g| g.guild).collect()
     }
 
     /// `None` = nicht (mehr) aktiv, sonst (nimmt jetzt teil, Anzahl).

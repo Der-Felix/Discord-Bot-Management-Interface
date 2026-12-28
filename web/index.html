@@ -11,6 +11,8 @@
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/app.css" />
     <script src="/app.js" defer></script>
+    <!-- account.js startet die Seite und kommt deshalb zuletzt. -->
+    <script src="/bot.js" defer></script>
     <script src="/account.js" defer></script>
   </head>
   <body class="boot locked">
@@ -51,6 +53,7 @@
             dir dann so einen Link. Bots und Einstellungen bleiben erhalten.
           </p>
         </details>
+        <p class="legalLinks" hidden></p>
       </form>
     </section>
     <header>
@@ -176,6 +179,11 @@
           </div>
           <p>Statusänderungen in diesem Tab seit dem letzten Laden.</p>
           <div id="events"></div>
+          <section id="programLog" hidden>
+            <h3>Meldungen des Programms</h3>
+            <p>Was keinen einzelnen Bot betrifft, zum Beispiel Sicherungen, E-Mail und Speicher.</p>
+            <div class="logList"></div>
+          </section>
         </section>
         <section id="people" hidden>
           <div class="heading">
@@ -188,6 +196,8 @@
             <button type="button" role="tab" data-tab="rules">Sicherheit</button>
             <button type="button" role="tab" data-tab="mailer">E-Mail</button>
             <button type="button" role="tab" data-tab="discord">Discord</button>
+            <button type="button" role="tab" data-tab="offsite">Sicherung</button>
+            <button type="button" role="tab" data-tab="legal">Rechtliches</button>
             <button type="button" role="tab" data-tab="watchers">Überwachung</button>
             <button type="button" role="tab" data-tab="entries">Verlauf</button>
           </div>
@@ -276,6 +286,48 @@
               ><button type="submit" class="primary">Prüfen und speichern</button>
             </div>
           </form>
+          <form data-part="offsite" id="offsiteForm" hidden>
+            <p>
+              Jeden Tag geht eine Kopie von Bots, Einstellungen und Konten an einen zweiten Ort. Geht der Server kaputt oder
+              verschlüsselt ihn jemand, ist sie noch da. Die Kopie ist verschlüsselt, auch der Anbieter kann sie nicht lesen.
+            </p>
+            <p id="offsiteState"></p>
+            <label>WebDAV-Ordner<input type="url" name="url" maxlength="500" placeholder="https://cloud.example.org/remote.php/dav/files/name/sicherung" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+            <small>In einer Nextcloud steht die Adresse unter „Dateieinstellungen“. Häng den Namen eines Ordners an, den es dort schon gibt.</small>
+            <label>Benutzername<input type="text" name="user" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+            <label>Passwort<input type="password" name="password" maxlength="200" autocomplete="new-password" /></label>
+            <small>Nimm ein eigenes App-Passwort. Es wird verschlüsselt gespeichert und nie wieder angezeigt.</small>
+            <div class="actions">
+              <button type="button" class="outline" id="offsiteOff" hidden>Ausschalten</button
+              ><button type="button" class="outline" id="offsiteNow" hidden>Jetzt sichern</button
+              ><button type="submit" class="primary">Testen und speichern</button>
+            </div>
+          </form>
+          <form data-part="legal" id="legalForm" hidden>
+            <p>
+              Ein öffentliches Dashboard braucht in der Regel ein Impressum und eine Datenschutzerklärung. Beide stehen
+              dann auf der Anmeldeseite, auf der Statusseite und beim Befehl /privacy.
+            </p>
+            <details id="legalDraft">
+              <summary>Entwurf erstellen</summary>
+              <p>
+                Der Entwurf passt zu den Funktionen, die deine Bots benutzen. Er ersetzt keine Rechtsberatung: Lies ihn durch
+                und lass ihn im Zweifel prüfen.
+              </p>
+              <label>Name<input type="text" id="draftOwner" maxlength="200" autocomplete="name" /></label>
+              <label>Anschrift<textarea id="draftAddress" rows="2" maxlength="500" placeholder="Straße und Hausnummer&#10;Postleitzahl und Ort"></textarea></label>
+              <small>Eine Adresse, unter der dich Post erreicht. Ein Postfach reicht nicht.</small>
+              <label>E-Mail-Adresse<input type="email" id="draftMail" maxlength="200" autocomplete="email" /></label>
+              <label>Telefon, wenn du möchtest<input type="tel" id="draftPhone" maxlength="60" autocomplete="tel" /></label>
+              <label>Anbieter des Servers, mit Ort<input type="text" id="draftHost" maxlength="300" placeholder="z. B. Muster Hosting GmbH, Berlin" autocomplete="off" /></label>
+              <div class="signOut"><button type="button" class="outline" id="makeDraft">Entwurf einsetzen</button></div>
+            </details>
+            <label>Impressum<textarea name="imprint" rows="8" maxlength="40000"></textarea></label>
+            <label>Datenschutzerklärung<textarea name="privacy" rows="18" maxlength="40000"></textarea></label>
+            <small>Eine Zeile mit „# “ davor wird zur Überschrift, mit „- “ davor zur Liste. Leere Texte werden nirgends verlinkt.</small>
+            <p class="legalLinks" hidden></p>
+            <div class="actions"><button type="submit" class="primary">Speichern</button></div>
+          </form>
           <div data-part="watchers" hidden>
             <div class="partHead">
               <p>
@@ -290,7 +342,7 @@
             </p>
           </div>
           <div data-part="entries" hidden>
-            <div class="partHead"><p>Wer hat zuletzt was geändert? Einträge bleiben ein Jahr, Adressen 90 Tage.</p></div>
+            <div class="partHead"><p>Wer hat zuletzt was geändert? Einträge bleiben ein Jahr, Adressen und Namen gelöschter Konten 90 Tage.</p></div>
             <div id="history"></div>
           </div>
         </section>
@@ -661,6 +713,16 @@
         <div class="signOut">
           <button type="button" class="outline" id="signOut">Abmelden</button>
         </div>
+        <h3>Deine Daten</h3>
+        <p>
+          Die Datei enthält alles, was hier über dich gespeichert ist. Löschst du dein Konto, verschwindet das meiste sofort,
+          dein Name im Verlauf nach 90 Tagen. Bots bleiben erhalten.
+        </p>
+        <div class="signOut">
+          <button type="button" class="outline" id="ownData">Herunterladen</button>
+          <button type="button" class="outline" id="ownEnd">Konto löschen</button>
+        </div>
+        <p class="legalLinks" hidden></p>
       </div>
       <div data-part="safety" hidden>
         <h3>Passkeys</h3>
@@ -840,7 +902,7 @@
       </div>
       <p id="linkText"></p>
       <div class="nameLine">
-        <label><span id="linkName">Link</span><input type="text" id="linkValue" readonly spellcheck="false" /></label>
+        <label><span id="linkName">Link</span><textarea id="linkValue" rows="2" readonly spellcheck="false"></textarea></label>
         <button type="button" class="primary" id="copyLink">Kopieren</button>
       </div>
       <small id="linkHint"></small>

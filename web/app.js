@@ -81,7 +81,7 @@ const presets = {
   tickets: ["Tickets", "Biete Support in privaten Kanälen an."],
   modmail: ["Modmail", "Beantworte im Team, was Mitglieder dem Bot privat schreiben."],
   applications: ["Bewerbungen", "Stelle Fragen und entscheide per Schaltfläche."],
-  custom: ["Eigene Befehle", "Baue Befehle, Antworten, Embeds und feste Nachrichten."],
+  custom: ["Eigene Befehle", "Baue Befehle, Antworten, Abläufe und feste Nachrichten."],
   backup: ["Backup", "Sichere Rollen und Kanäle und stelle sie wieder her."],
   levels: ["Level", "Belohne aktive Mitglieder mit XP, Rang und Rollen."],
   community: ["Community", "Starboard, Geburtstage, Vorschläge und Erinnerungen."],
@@ -94,6 +94,8 @@ const presets = {
   feeds: ["Meldungen", "Neues von Twitch, YouTube, Reddit und RSS."],
   translate: ["Übersetzer", "Übersetze Texte und Nachrichten."],
   ai: ["KI-Chat", "Chatte mit Claude über deinen eigenen API-Schlüssel."],
+  // Kein Modul: gilt für jeden Server.
+  privacy: ["Datenschutz", "Löschfristen und Auskunft über Mitglieder."],
 };
 const commands = {
   ping: "/ping · /roll · /serverinfo · /userinfo",
@@ -171,6 +173,7 @@ const packs = [
   ["pack:all", "Alles", moduleKeys.join(" "), "Jede Funktion in einem Bot"],
 ].map(([key, name, modules, text]) => ({ key, name, text, modules: modules.split(" ") }));
 Object.assign(icons, {
+  privacy: icons.shield,
   "pack:music": icons.music,
   "pack:community": icons.welcome,
   "pack:gaming": icons.games,
@@ -185,6 +188,7 @@ const adjustable =
 // Discord-Rechte als Bitnummern: Kanäle sehen, schreiben, einbetten, anhängen, Verlauf lesen, Emojis, Threads.
 const baseRights = [10, 11, 14, 15, 16, 18, 38];
 const rights = {
+  custom: [6, 13, 28, 35],
   music: [20, 21],
   reaction: [6, 28],
   moderation: [1, 2, 4, 13, 27, 28, 40],
@@ -278,6 +282,8 @@ for (const pack of packs) {
 const openAreas = new Set();
 function showArea(bot, key) {
   openAreas.add(key);
+  moduleQuery = "";
+  botTab = "modules";
   selectBot(bot.id);
   $(`#home [data-area="${key}"]`)?.scrollIntoView({ block: "nearest" });
 }
@@ -335,121 +341,7 @@ function renderWorkspace() {
     target.querySelector("button").onclick = () => newDraft();
     return;
   }
-  const running = !["error", "stopped"].includes(bot.status),
-    online = bot.status === "online";
-  const linked = bot.servers.some((s) => s.available) && online;
-  const draft = !bot.has_token;
-  target.innerHTML = `<div class="workspaceHeader">
-    <div class="identity"><div class="avatar">${icon("bot", 29)}</div><div><h1></h1><span class="status ${bot.status}">${draft ? "Entwurf" : labels[bot.status]}</span><span class="handle"></span></div></div>
-    <div class="tools"><button class="outline shareBot">${icon("welcome", 16)}Freigeben</button><button class="outline faceBot">${icon("user", 16)}Profil &amp; Status</button>
-    <button class="outline editBot">${icon("sliders", 16)}Verwalten</button>
-    <button class="primary runBot">${icon(draft ? "plus" : running ? "stop" : "play", 16)}${draft ? "Token hinzufügen" : running ? "Stoppen" : "Starten"}</button></div>
-  </div>
-  <p class="err" role="alert"></p>
-  <div class="workspaceGrid">
-    <section class="workspacePanel functions"><div class="sectionLine"><h3>Module</h3><span>${bot.modules.length} von ${moduleKeys.length} aktiviert</span></div>
-      <div class="moduleRows"></div>
-      <button class="editModules">${icon("sliders", 15)}Module verwalten</button>
-    </section>
-    <div class="sidePanels">
-      <section class="workspacePanel onboarding">
-        <div class="sectionLine"><h3>Einrichtung</h3><span class="stepCount"></span></div>
-        <div class="tasks"></div>
-      </section>
-      <section class="workspacePanel guildList">
-        <div class="sectionLine"><h3>Discord-Server</h3><button class="mapLink">${icon("network", 15)}Bot-Map</button></div>
-        <div class="serverRows"></div>
-      </section>
-      <section class="workspacePanel uptimePanel">
-        <div class="sectionLine"><h3>Verfügbarkeit</h3><button class="uptimeLink">${icon("pulse", 15)}Öffnen</button></div>
-        <p>Ausfälle, öffentliche Statusseite und Warnungen in Discord.</p>
-      </section>
-    </div>
-  </div>`;
-  const q = (selector) => target.querySelector(selector);
-  q("h1").textContent = bot.name;
-  q(".err").textContent = bot.error || "";
-  q(".handle").textContent = bot.username || "";
-  showPicture(q(".avatar"), bot.avatar, 29);
-  q(".faceBot").onclick = () => openPersona(bot);
-  q(".shareBot").onclick = () => openShare(bot);
-  const edits = may(bot, "edit"),
-    owns = may(bot, "owner");
-  q(".shareBot").hidden = !owns;
-  q(".faceBot").hidden = q(".editBot").hidden = q(".editModules").hidden = q(".onboarding").hidden = !edits;
-  q(".runBot").hidden = draft ? !owns : !edits;
-  q(".editBot").onclick = q(".editModules").onclick = () => openWizard(null, bot);
-  q(".runBot").onclick = () => (draft ? editToken(bot) : change(bot.id, running ? "stop" : "start"));
-  q(".mapLink").onclick = () => showMap(bot.id);
-  q(".uptimeLink").onclick = () => openUptime(bot);
-  for (const area of areas) {
-    const box = areaBox(area);
-    const active = area.modules.filter((key) => bot.modules.includes(key)).length;
-    box.open = openAreas.has(area.key);
-    box.ontoggle = () => (box.open ? openAreas.add(area.key) : openAreas.delete(area.key));
-    box.querySelector(".areaCount").textContent = active + " von " + area.modules.length + " an";
-    for (const key of area.modules) {
-      const row = document.createElement("button"),
-        on = bot.modules.includes(key),
-        form = mayAdjust(bot) && on && adjustable.includes(key);
-      row.className = "moduleRow";
-      row.innerHTML = `${icon(key, 18)}<strong>${presets[key][0]}</strong><span class="rowAction">${form ? "Einstellen" : on || !edits ? "Anleitung" : "Einrichten"}</span><span class="moduleState ${on ? "enabled" : ""}">${on ? "Aktiv" : "Aus"}</span>${icon("chevron", 14)}`;
-      row.onclick = () => (form ? openSettings(bot, key) : lesson(bot, key));
-      box.append(row);
-    }
-    q(".moduleRows").append(box);
-  }
-  const tasks = [
-    ["Bot angelegt", true, () => openWizard(null, bot)],
-    ["Token hinterlegen", !draft && bot.status !== "error", () => editToken(bot), running || !owns],
-    ["Module auswählen", !!bot.modules.length, () => openWizard(null, bot)],
-    ["Bot starten", online, () => change(bot.id, "start"), draft || running],
-    ["Server verbinden", linked, () => showMap(bot.id), !online],
-  ];
-  const current = tasks.findIndex((t) => !t[1]);
-  q(".stepCount").textContent = tasks.filter((t) => t[1]).length + " / " + tasks.length;
-  for (const [i, [name, done, action, disabled]] of tasks.entries()) {
-    const item = document.createElement("button");
-    item.className = "task" + (done ? " complete" : current === i ? " nextTask" : "");
-    item.innerHTML = `<span>${done ? icon("check", 13) : i + 1}</span>${name}${current === i && !disabled ? icon("arrow", 16) : ""}`;
-    item.disabled = !!disabled;
-    item.onclick = action;
-    q(".tasks").append(item);
-  }
-  if (!bot.servers.length) {
-    q(".serverRows").innerHTML =
-      icon("server", 19) +
-      "<p>" +
-      (online
-        ? "Noch kein Server verbunden. Lade den Bot über die Bot-Map ein."
-        : "Nach dem Start siehst du hier die verbundenen Server.") +
-      "</p>";
-  } else {
-    q(".serverRows").classList.add("populated");
-    for (const server of bot.servers) {
-      const entry = document.createElement("button");
-      entry.className = "status " + (online && server.available ? "online" : "stopped");
-      entry.textContent = server.name || server.id;
-      entry.title = online && server.available ? "Verbunden" : "Zuletzt bekannt";
-      entry.disabled = !!me.guest;
-      entry.onclick = () => {
-        showMap("", server.id);
-      };
-      const row = document.createElement("div");
-      row.className = "serverRow";
-      row.append(entry);
-      q(".serverRows").append(row);
-      if (!online || !server.available || !bot.modules.includes("music") || !mayAdjust(bot)) continue;
-      const music = document.createElement("button");
-      music.className = "icon";
-      music.innerHTML = icon("music", 17);
-      music.title = "Musik steuern";
-      music.setAttribute("aria-label", "Musik auf " + (server.name || server.id) + " steuern");
-      music.onclick = () => openPlayer(bot, server.id);
-      row.append(music);
-    }
-  }
-  if (pending.has(bot.id)) target.querySelectorAll("button").forEach((el) => (el.disabled = true));
+  renderBot(target, bot);
 }
 
 // Dashboard
@@ -526,6 +418,7 @@ function navigate() {
   $("#maps").hidden = view !== "#map";
   if (view === "#map") renderMaps();
   $("#activity").hidden = view !== "#log";
+  if (view === "#log") loadProgram();
   $("#another").hidden = view !== "#bots";
   window.scrollTo(0, 0);
 }
@@ -1029,7 +922,9 @@ const tutorials = {
     "Dein Team nimmt an oder lehnt ab. Das Mitglied bekommt eine Nachricht und bei einer Zusage die gewählte Rolle.",
   ],
   custom: [
-    "/command add legt einen eigenen Slash-Befehl mit Antwort an. Je Server sind 100 möglich, zusammen mit den Sounds.",
+    "Unter „Einstellen“ baust du Befehle mit Karte, Bild und Schaltflächen, legst fest, wer sie wo nutzen darf, und lässt sie Rollen vergeben. Je Server sind 100 möglich, zusammen mit den Sounds.",
+    "Abläufe verbinden ein Ereignis mit einer Folge, zum Beispiel: Wer in „vorschläge“ schreibt, bekommt 👍 und 👎 und einen Thread darunter. Für fast alles gibt es Vorlagen.",
+    "In Discord legt /command add schnell einen Befehl an und /command toggle schaltet ihn aus.",
     "/embed gestaltet eine Nachricht, /schedule add sendet sie später oder regelmäßig. /sticky on hält einen Text immer unten im Kanal.",
     "/autoreply antwortet auf Wörter. Dafür muss im Developer Portal der „Message Content Intent“ eingeschaltet sein.",
   ],
@@ -1092,7 +987,7 @@ const tutorials = {
     "Lege in der Claude Console einen API-Schlüssel an und trage ihn unten ein. Anthropic berechnet jede Antwort deinem Konto. Setze dort am besten ein Ausgabenlimit.",
     "Mitglieder fragen mit /ai ask oder erwähnen den Bot. /manage ai channel lässt ihn in einem Kanal auf alles antworten, dafür brauchst du den „Message Content Intent“.",
     "/manage ai persona gibt ihm eine Rolle, /manage ai model wählt ein günstigeres Modell, /manage ai limit begrenzt die Fragen je Mitglied und Tag.",
-    "Fragen, Namen und die letzten Nachrichten des Gesprächs gehen an Anthropic. Sag das deinen Mitgliedern.",
+    "Fragen, Namen und die letzten Nachrichten des Gesprächs gehen an Anthropic. Vor der ersten Frage zeigt der Bot das jedem Mitglied an und fragt, ob das in Ordnung ist.",
   ],
 };
 function lesson(bot, key) {
@@ -1280,7 +1175,100 @@ const filters = [
   ["spam", "Spam blockieren, den Discord erkennt"],
   ["insults", "Beleidigungen nach Discords Wortlisten blockieren"],
 ];
+// Auskunft über ein Mitglied und Löschen seiner Daten, unabhängig vom Formular darum.
+function memberData() {
+  const group = document.createElement("fieldset"),
+    legend = document.createElement("legend"),
+    row = document.createElement("div"),
+    id = lineBox("", "", 20, "z. B. 123456789012345678"),
+    show = document.createElement("button"),
+    state = document.createElement("p"),
+    list = document.createElement("ul"),
+    erase = document.createElement("button");
+  legend.textContent = "Daten eines Mitglieds";
+  row.className = "nameLine";
+  id.inputMode = "numeric";
+  show.type = erase.type = "button";
+  show.className = erase.className = "outline";
+  show.textContent = "Anzeigen";
+  erase.textContent = "Alles davon löschen";
+  erase.hidden = true;
+  state.setAttribute("role", "status");
+  state.textContent =
+    "Die Nummer bekommst du in Discord mit einem Rechtsklick auf das Mitglied und „Nutzer-ID kopieren“. Dafür muss in Discord der Entwicklermodus an sein.";
+  const member = (method) =>
+    request("/members/" + encodeURIComponent(id.value.trim()), method, undefined, "/api/bots/" + settingsBot + "/servers/" + settingsServer.value);
+  async function run(action) {
+    show.disabled = erase.disabled = true;
+    try {
+      await action();
+    } catch (e) {
+      state.textContent = e.message;
+      list.replaceChildren();
+      erase.hidden = true;
+    } finally {
+      show.disabled = erase.disabled = false;
+    }
+  }
+  show.onclick = () =>
+    run(async () => {
+      if (!id.value.trim()) return id.focus();
+      const { about } = await member("GET");
+      list.replaceChildren(
+        ...about.map((line) => {
+          const li = document.createElement("li");
+          li.textContent = line;
+          return li;
+        }),
+      );
+      state.textContent = about.length ? "" : "Über dieses Mitglied ist auf diesem Server nichts gespeichert.";
+      erase.hidden = !about.length;
+    });
+  id.oninput = () => {
+    list.replaceChildren();
+    erase.hidden = true;
+  };
+  id.onkeydown = (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    show.click();
+  };
+  erase.onclick = () =>
+    ask(
+      "Alle Daten dieses Mitglieds löschen?",
+      "Auch Verwarnungen, offene Tickets und Gespräche mit dem Team verschwinden aus dem Speicher des Bots. Das lässt sich nicht rückgängig machen.",
+      "Löschen",
+      () =>
+        run(async () => {
+          await member("DELETE");
+          list.replaceChildren();
+          erase.hidden = true;
+          state.textContent = "Alles gelöscht.";
+        }),
+    );
+  row.append(field("Nutzer-ID", id), show);
+  group.className = "memberData";
+  group.append(legend, row, state, list, erase);
+  return group;
+}
 const settingForms = {
+  privacy: {
+    intro: "Mit /privacy sieht jedes Mitglied selbst, was der Bot gespeichert hat, und kann es löschen. Hier legst du fest, was von allein verschwindet.",
+    build: (v) => [
+      field(
+        "Daten löschen nach dem Austritt (Tage)",
+        numberBox("days", v.days, 1, 365),
+        "Gilt auch für alle Einstellungen, wenn der Bot vom Server entfernt wird. Wer vorher zurückkommt, findet alles wie vorher.",
+      ),
+      field(
+        "Verwarnungen löschen nach (Tage)",
+        numberBox("warnings", v.warnings, 1, 1825),
+        "Alte Verwarnungen zählen danach auch nicht mehr für automatische Strafen.",
+      ),
+      memberData(),
+    ],
+    read: (f) => ({ days: Number(f.get("days")), warnings: Number(f.get("warnings")) }),
+  },
   ping: {
     intro: "In dieser Sprache antwortet der Bot auf dem Server. Texte, die du selbst geschrieben hast, bleiben, wie sie sind.",
     build: (v) => [
@@ -1365,104 +1353,6 @@ const settingForms = {
       ]),
     ],
     read: (f) => ({ after: Number(f.get("after") || 0), punishment: f.get("punishment") || "timeout" }),
-  },
-  custom: {
-    intro:
-      "In den Texten ersetzt der Bot {user}, {server} und {text}. {zufall:a|b|c} wählt eines davon. In geplanten Nachrichten gilt das nicht.",
-    build: (v) => [
-      lines(
-        "Eigene Befehle",
-        v.commands,
-        (item) => [
-          named(lineBox("command", item?.name ?? "", 33, "Name, z. B. regeln"), "Name des Befehls"),
-          named(textBox("commandText", item?.text ?? "", 2000), "Antwort"),
-        ],
-        "Befehl hinzufügen",
-        "card",
-      ),
-      lines(
-        "Automatische Antworten",
-        v.replies,
-        (item) => [
-          named(lineBox("word", item?.word ?? "", 100, "Wort oder Satz"), "Auslöser"),
-          named(
-            choose(
-              "exact",
-              [
-                ["Kommt in der Nachricht vor", ""],
-                ["Ist die ganze Nachricht", "on"],
-              ],
-              item?.exact ? "on" : "",
-            ),
-            "Wann geantwortet wird",
-          ),
-          named(textBox("replyText", item?.text ?? "", 2000), "Antwort"),
-        ],
-        "Antwort hinzufügen",
-        "card",
-      ),
-      lines(
-        "Geplante Nachrichten",
-        v.planned,
-        (item) => {
-          const every = String(item?.every ?? "");
-          const known = repeats.some(([, value]) => value === every);
-          const number = lineBox("planned", item?.id ?? "", 12);
-          number.type = "hidden";
-          return [
-            number,
-            named(pick("plannedChannel", "channel", item?.channel, "Kanal wählen"), "Kanal"),
-            named(timeBox("plannedAt", item?.at), "Zeitpunkt"),
-            named(
-              choose("every", known ? repeats : [...repeats, [`Alle ${item.every / 60} Minuten`, every]], every),
-              "Wiederholung",
-            ),
-            named(textBox("plannedText", item?.text ?? "", 2000), "Text"),
-          ];
-        },
-        "Nachricht planen",
-        "card",
-      ),
-      lines(
-        "Feste Nachrichten",
-        v.sticky,
-        (item) => [
-          named(pick("stickyChannel", "channel", item?.channel, "Kanal wählen"), "Kanal"),
-          named(textBox("stickyText", item?.text ?? "", 2000), "Text, der immer unten steht"),
-        ],
-        "Feste Nachricht hinzufügen",
-        "card",
-      ),
-    ],
-    read(f) {
-      const all = (name) => f.getAll(name);
-      const texts = all("commandText"),
-        exact = all("exact"),
-        answers = all("replyText");
-      const channels = all("plannedChannel"),
-        times = all("plannedAt"),
-        every = all("every"),
-        planned = all("plannedText"),
-        stickyTexts = all("stickyText");
-      return {
-        commands: all("command").map((name, i) => ({ name, text: texts[i] })),
-        replies: all("word").map((word, i) => ({ word, text: answers[i], exact: exact[i] === "on" })),
-        planned: all("planned").map((number, i) => {
-          if (!channels[i]) throw new Error("Wähle für jede geplante Nachricht einen Kanal.");
-          return {
-            id: number ? Number(number) : null,
-            channel: channels[i],
-            text: planned[i],
-            at: Math.floor(new Date(times[i]).getTime() / 1000),
-            every: every[i] ? Number(every[i]) : null,
-          };
-        }),
-        sticky: all("stickyChannel").map((channel, i) => {
-          if (!channel) throw new Error("Wähle für jede feste Nachricht einen Kanal.");
-          return { channel, text: stickyTexts[i] };
-        }),
-      };
-    },
   },
   modmail: {
     intro:
@@ -1925,6 +1815,7 @@ function openSettings(bot, key) {
   $("#settingsTitle").innerHTML = art(key) + presets[key][0];
   $("#settingsIntro").textContent = config.intro;
   $("#settingsSave").textContent = config.submit || "Speichern";
+  $("#settingsHelp").hidden = !tutorials[key];
   $("#settingsHelp").onclick = () => {
     settingsDialog.close();
     lesson(bots.find((b) => b.id === bot.id) || bot, key);
@@ -2812,43 +2703,164 @@ observeGraphs.observe($("#graphs"), { childList: true });
 window.addEventListener("resize", drawConnections);
 document.fonts?.ready.then(drawConnections);
 
-// Trace the actual layout, including the navigation and the currently selected view.
-function buildPage() {
+// Die Seite baut sich beim Laden sichtbar auf: Hilfslinien, Rahmen, Platzhalter für Texte und Symbole,
+// dann füllt sich Block für Block. Gemessen wird die echte Seite, deshalb passt es zu jeder Ansicht.
+async function buildPage() {
   const layer = $("#blueprint");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const finish = () => {
     layer.remove();
     document.body.classList.remove("boot");
-    return;
+  };
+  if (!layer.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+  // Ohne die Bots wäre die Seite noch leer. Länger als eine Sekunde wartet niemand.
+  const start = performance.now();
+  while (connected === undefined && performance.now() - start < 1000) await new Promise((r) => setTimeout(r, 30));
+  await new Promise((r) => setTimeout(r, 90));
+  let length = 0;
+  try {
+    length = drawPage(layer);
+  } catch {
+    // Der Aufbau ist nur Schmuck und darf die Seite nie verdecken.
   }
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  if (!length) return finish();
+  // Wer schon loslegt, muss nicht zusehen.
+  const events = ["pointerdown", "keydown", "wheel", "touchmove", "resize", "hashchange"],
+    width = innerWidth;
+  const skip = (event) => {
+    // Auf dem Handy ändert schon die Adressleiste die Höhe.
+    if (event?.type === "resize" && innerWidth === width) return;
+    events.forEach((name) => removeEventListener(name, skip));
+    clearTimeout(timer);
+    layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+    setTimeout(finish, 160);
+  };
+  const timer = setTimeout(() => skip(), length);
+  events.forEach((name) => addEventListener(name, skip, { passive: true }));
+}
+// Zerlegt die sichtbare Seite in Rahmen und kleine Teile.
+function measurePage() {
   const width = innerWidth,
-    height = innerHeight;
-  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  const elements = document.querySelectorAll(
-    "header,.brand,nav a,.bar,.workspaceHeader,.workspacePanel,.moduleRow,.task,.heading h2,.heading button,.tile,.tile strong,.tile small,.tile .art,.tools label,.empty,.row,.graph,.mapFilters label,.setup,.network,.node,.hub,#events>div",
-  );
-  for (const item of elements) {
-    const r = item.getBoundingClientRect();
-    if (!r.width || !r.height || r.y > height || r.bottom < 0) continue;
-    const rect = document.createElementNS(svg.namespaceURI, "rect");
-    const attrs = {
-      x: r.x + 1,
-      y: r.y + 1,
-      width: Math.max(1, r.width - 2),
-      height: Math.max(1, r.height - 2),
-      rx: Math.min(14, r.height / 5),
-      pathLength: 1,
-    };
-    for (const [k, v] of Object.entries(attrs)) rect.setAttribute(k, v);
-    rect.style.animationDelay = (Math.max(0, r.top) / height) * 0.38 + (r.left / width) * 0.13 + "s";
-    if (item.matches(".tile,.workspacePanel,.row,.graph,header,.empty")) rect.classList.add("outlineBox");
-    svg.append(rect);
+    height = innerHeight,
+    frames = [],
+    parts = [],
+    bars = [];
+  const solid = (colour) => {
+    const alpha = colour.match(/[\d.]+/g)?.map(Number) || [];
+    return alpha.length < 4 ? colour !== "transparent" : alpha[3] > 0.5;
+  };
+  const add = (list, box, more) => {
+    if (box.width < 2 || box.height < 2 || box.top >= height || box.bottom <= 0 || box.left >= width || box.right <= 0) return;
+    let { top, bottom } = box;
+    // Was hinter einer festen Leiste liegt, wie der Navigation auf dem Handy, ist nicht zu sehen.
+    for (const bar of more.fixed ? [] : bars) {
+      if (box.right <= bar.left || box.left >= bar.right) continue;
+      if (bottom > bar.top && top < bar.top) bottom = bar.top;
+      else if (top < bar.bottom && bottom > bar.bottom) top = bar.bottom;
+      else if (top >= bar.top && bottom <= bar.bottom) return;
+    }
+    // Oben und links zuerst.
+    const turn = Math.min(1, Math.max(0, (top / height) * 0.75 + (box.left / width) * 0.25));
+    list.push({ x: box.left, y: top, width: box.width, height: bottom - top, turn, ...more });
+  };
+  const walk = (item, ground, depth, fixed) => {
+    if (parts.length > 320 || item.matches("dialog,script,[hidden]")) return;
+    const style = getComputedStyle(item);
+    if (style.display === "none" || style.visibility === "hidden") return;
+    const box = item.getBoundingClientRect();
+    if (style.position === "fixed" && box.width && box.height) {
+      fixed = true;
+      bars.push(box);
+    }
+    if (item.matches("svg,img")) return add(parts, box, { kind: "icon", ground, fixed });
+    const filled = solid(style.backgroundColor) && style.backgroundColor !== ground,
+      edged = ["Top", "Right", "Bottom", "Left"].every((side) => parseFloat(style["border" + side + "Width"]) > 0);
+    const inside = filled ? style.backgroundColor : ground;
+    if (item.matches("input,select,textarea")) return add(parts, box, { kind: "control", ground, fixed });
+    if (filled || edged) {
+      const small = box.width < 18 && box.height < 18;
+      if (small) add(parts, box, { kind: "bar", ground, fixed });
+      else if (box.width * box.height < width * height * 0.9)
+        add(frames, box, { ground, depth, fixed, radius: Math.min(parseFloat(style.borderRadius) || 0, box.height / 2) });
+      depth++;
+    }
+    for (const node of item.childNodes) {
+      if (node.nodeType === 1) walk(node, inside, depth, fixed);
+      else if (node.nodeType === 3 && node.data.trim()) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const line of [...range.getClientRects()].slice(0, 4)) add(parts, line, { kind: "bar", ground: inside, fixed });
+      }
+    }
+  };
+  const page = getComputedStyle(document.body).backgroundColor;
+  for (const item of document.querySelectorAll("body > header,body > main")) walk(item, page, 0, false);
+  return { width, height, page, frames, parts };
+}
+// Gibt zurück, wie viele Millisekunden der Aufbau dauert.
+function drawPage(layer) {
+  const { width, height, page, frames, parts } = measurePage();
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const draw = (name, attributes, kind = "") => {
+    const shape = document.createElementNS(svg.namespaceURI, name);
+    for (const [key, value] of Object.entries(attributes)) shape.setAttribute(key, value);
+    if (kind) shape.setAttribute("class", kind);
+    svg.append(shape);
+    return shape;
+  };
+  const play = (shape, frames, delay, duration, easing = "ease-out", fill = "both") =>
+    shape.animate(frames, { delay, duration, easing, fill });
+  const fade = [{ opacity: 1 }, { opacity: 0 }],
+    trace = [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }];
+  const shown = (frame) => 1250 + frame.turn * 650,
+    filled = (part) => 1500 + part.turn * 750;
+  const area = ({ x, y, width, height }, grow) => ({
+    x: x - grow,
+    y: y - grow,
+    width: Math.max(1, width + 2 * grow),
+    height: Math.max(1, height + 2 * grow),
+  });
+  // Abdeckungen: unten die Teile, darüber die Rahmen, außen zuoberst, ganz oben die leere Seite.
+  for (const part of parts) play(draw("rect", { ...area(part, 1), fill: part.ground }), fade, filled(part), 260);
+  for (const frame of [...frames].sort((a, b) => b.depth - a.depth))
+    play(draw("rect", { ...area(frame, 1), fill: frame.ground }), fade, shown(frame), 340);
+  play(draw("rect", { x: 0, y: 0, width, height, fill: page }), fade, 1050, 260);
+
+  // Hilfslinien an den Kanten der großen Blöcke
+  const large = frames.filter((frame) => frame.width > 150 && frame.height > 60);
+  const edges = (values, limit) => [...new Set(values.map(Math.round))].filter((v) => v > 2 && v < limit - 2).slice(0, 14);
+  const guide = (attributes, n) => {
+    const line = draw("line", { ...attributes, pathLength: 1 }, "guide");
+    play(line, trace, n * 28, 520, "cubic-bezier(.3,0,.2,1)");
+    play(line, [{ opacity: 0.5 }, { opacity: 0 }], 1250 + n * 25, 500);
+  };
+  edges(large.flatMap((f) => [f.x, f.x + f.width]), width).forEach((x, n) => guide({ x1: x, x2: x, y1: 0, y2: height }, n));
+  edges(large.flatMap((f) => [f.y, f.y + f.height]), height).forEach((y, n) => guide({ x1: 0, x2: width, y1: y, y2: y }, n));
+
+  for (const frame of frames) {
+    const box = draw("rect", { ...area(frame, -0.5), rx: frame.radius, pathLength: 1 }, "frame");
+    play(box, trace, 180 + Math.min(frame.depth, 3) * 110 + frame.turn * 380, 560, "cubic-bezier(.4,0,.2,1)");
+    // Beim Füllen leuchtet der Block kurz auf.
+    play(box, [{ fillOpacity: 0 }, { fillOpacity: 0.16, offset: 0.35 }, { fillOpacity: 0 }], shown(frame) - 120, 620);
+    play(box, fade, shown(frame) + 260, 420);
+  }
+  for (const part of parts) {
+    const from = 620 + part.turn * 480;
+    let shape;
+    if (part.kind === "bar") {
+      const thick = Math.min(part.height * 0.5, 14);
+      shape = draw("rect", { ...area(part, 0), y: part.y + (part.height - thick) / 2, height: thick, rx: Math.min(3, thick / 2) }, "words");
+      play(shape, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], from, 340, "cubic-bezier(.2,0,.1,1)");
+    } else {
+      const { x, y, width: w, height: h } = part;
+      const cross = part.kind === "icon" ? `M${x} ${y}l${w} ${h}M${x + w} ${y}l${-w} ${h}` : "";
+      shape = draw("path", { d: `M${x} ${y}h${w}v${h}h${-w}z` + cross, pathLength: 1 }, "symbol");
+      play(shape, trace, from, 380);
+    }
+    play(shape, fade, filled(part), 260);
   }
   layer.append(svg);
-  setTimeout(() => {
-    layer.remove();
-    document.body.classList.remove("boot");
-  }, 1800);
+  layer.classList.add("drawn");
+  return 2520;
 }
 // Freigaben eines Bots
 const shareForm = $("#shareForm");

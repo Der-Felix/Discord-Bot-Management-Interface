@@ -23,6 +23,7 @@ async fn dashboard_is_self_contained() {
         ("/app.css", "text/css", "@font-face"),
         ("/app.js", "text/javascript", "/api/bots"),
         ("/account.js", "text/javascript", "/confirm/passkey"),
+        ("/bot.js", "text/javascript", "renderBot"),
         ("/theme.js", "text/javascript", "bmi.theme"),
         ("/icon.svg", "image/svg+xml", "<svg"),
         ("/favicon.ico", "image/x-icon", "\0\0\x01\0"),
@@ -68,7 +69,7 @@ fn guide_lists_every_module_and_only_existing_files() {
     let page = include_str!("../docs/index.html");
     let commands = quoted("const commands = {");
     let presets = quoted("const presets = {");
-    assert_eq!((commands.len(), presets.len()), (27, 54));
+    assert_eq!((commands.len(), presets.len()), (27, 56));
     for text in commands.into_iter().chain(presets) {
         assert!(page.contains(&format!(">{text}<")), "fehlt: {text}");
     }

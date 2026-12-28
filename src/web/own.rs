@@ -58,6 +58,7 @@ struct Alerts {
 
 pub fn routes(access: Arc<Access>) -> Router {
     Router::new()
+        .route("/api/me", get(about).delete(remove))
         .route("/api/passkey/start", post(ask))
         .route("/api/passkey/enter", post(enter))
         .route("/api/forgot", post(forgot))
@@ -78,6 +79,15 @@ pub fn routes(access: Arc<Access>) -> Router {
         .route("/api/contact/confirm", post(confirm_address))
         .route("/api/contact/alerts", put(set_alerts))
         .with_state(access)
+}
+
+async fn about(State(a): Shared, Extension(who): Me) -> ApiResult<Json<Value>> {
+    Ok(Json(a.auth.about(who.id).await?))
+}
+
+async fn remove(State(a): Shared, Extension(who): Me) -> ApiResult<StatusCode> {
+    a.auth.leave(&who).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn ask(State(a): Shared, headers: HeaderMap) -> ApiResult<Json<Value>> {

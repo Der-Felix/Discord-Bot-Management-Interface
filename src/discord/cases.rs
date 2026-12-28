@@ -16,6 +16,7 @@ use super::{
     logs,
     moderation::{audit, check_target},
     option,
+    privacy::{day, Personal},
     protection::{punish, PUNISHMENTS},
     reply, shorten, slash, str_arg, sub_args, subcommand, Store,
 };
@@ -31,7 +32,8 @@ const AUTOMATIC: [(&str, &str); 4] = [
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Warning {
-    by: UserId,
+    /// Fehlt, wenn dessen Daten gelöscht wurden.
+    by: Option<UserId>,
     at: u64,
     reason: String,
 }
@@ -69,6 +71,50 @@ pub fn apply(store: &Store, guild: GuildId, form: Form) -> Result<(), String> {
     let rule = (form.after > 0).then_some((form.after, form.punishment));
     store.cases.with(guild, |c| c.automatic = rule);
     Ok(())
+}
+
+impl Personal for Cases {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let own = self.warnings.get(&user).into_iter().flatten();
+        own.map(|w| {
+            say!(
+                "Verwarnung vom {}: {}" | "Warning from {}: {}",
+                day(w.at),
+                w.reason
+            )
+        })
+        .collect()
+    }
+
+    fn forget(&mut self, user: UserId, all: bool) {
+        if all {
+            self.warnings.remove(&user);
+        }
+        let given = self.warnings.values_mut().flatten();
+        given
+            .filter(|w| w.by == Some(user))
+            .for_each(|w| w.by = None);
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        let by = self.warnings.values().flatten().filter_map(|w| w.by);
+        self.warnings.keys().copied().chain(by).collect()
+    }
+}
+
+impl Guilds<Cases> {
+    /// Entfernt Verwarnungen, die älter sind.
+    pub fn expire(&self, guild: GuildId, oldest: u64) {
+        let old = |w: &Warning| w.at < oldest;
+        if self.read(guild, |c| c.warnings.values().flatten().any(old)) {
+            self.with(guild, |c| {
+                c.warnings
+                    .values_mut()
+                    .for_each(|all| all.retain(|w| !old(w)));
+                c.warnings.retain(|_, all| !all.is_empty());
+            });
+        }
+    }
 }
 
 impl Cases {
@@ -337,11 +383,11 @@ async fn warn(
                 .into_iter()
                 .enumerate()
                 .map(|(i, w)| {
+                    let by = w.by.map_or("–".into(), |by| format!("<@{by}>"));
                     say!(
-                        "{}. <t:{}:d> von <@{}>: {}" | "{}. <t:{}:d> by <@{}>: {}",
+                        "{}. <t:{}:d> von {by}: {}" | "{}. <t:{}:d> by {by}: {}",
                         i + 1,
                         w.at,
-                        w.by,
                         w.reason
                     )
                 });
@@ -373,7 +419,7 @@ async fn add(
     check_target(ctx, cmd, guild, user).await?;
     let reason = kit::plain(str_arg(options, "grund"), 300);
     let warning = Warning {
-        by: cmd.user.id,
+        by: Some(cmd.user.id),
         at: now(),
         reason: reason.clone(),
     };
@@ -425,7 +471,7 @@ mod tests {
         let mut cases = Cases::default();
         let user = UserId::new(1);
         let warning = || Warning {
-            by: UserId::new(2),
+            by: Some(UserId::new(2)),
             at: 0,
             reason: "x".into(),
         };

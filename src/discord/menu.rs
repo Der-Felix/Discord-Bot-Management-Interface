@@ -497,12 +497,15 @@ mod tests {
         let offered: HashSet<_> = list.split(' ').collect();
         let mut expected: HashSet<_> = crate::discord::settings::FORMS.into_iter().collect();
         expected.insert("feeds");
+        // Gilt für jeden Server, egal welche Module laufen.
+        expected.remove("privacy");
         assert_eq!(offered, expected);
-        for module in offered {
-            assert!(
-                script.contains(&format!("\n  {module}: {{\n    intro:")),
-                "{module}"
-            );
+        // Der Baukasten ist so groß, dass er bei der Seite des Bots steht.
+        let page = include_str!("../../web/bot.js");
+        for module in offered.into_iter().chain(["privacy"]) {
+            let form = script.contains(&format!("\n  {module}: {{\n    intro:"))
+                || page.contains(&format!("\nsettingForms.{module} = {{\n  intro:"));
+            assert!(form, "{module}");
         }
     }
 

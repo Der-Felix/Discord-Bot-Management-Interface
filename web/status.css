@@ -210,6 +210,9 @@ footer {
   gap: 8px 20px;
   margin-top: 22px;
 }
+#updated {
+  margin-right: auto;
+}
 a {
   color: var(--accent);
 }
@@ -224,4 +227,14 @@ a {
   .days {
     gap: 1px;
   }
+}
+.legal h2 {
+  margin: 28px 0 8px;
+}
+.legal p,
+.legal ul {
+  margin: 0 0 12px;
+}
+.legal ul {
+  padding-left: 20px;
 }

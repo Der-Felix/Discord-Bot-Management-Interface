@@ -32,7 +32,7 @@ cargo clippy --all-targets
 
 ## Server und automatische Builds
 
-`deploy/` enthält den systemd-Dienst, das Installationsskript und den täglichen Abruf von `yt-dlp` mit Prüfsumme. `Dockerfile` und `compose.yaml` bauen denselben Aufbau als Container. `install.sh --domain` und das Compose-Profil `https` stellen Caddy davor, `deploy/checkmk` enthält die Skripte für Checkmk. `.github/workflows/build.yml` prüft jeden Stand auf Linux (x86-64, ARM), Windows und macOS (Apple-Chip, Intel), installiert den Dienst zur Probe, liest ihn mit einem echten Checkmk-Server aus und legt die Archive ab. `cargo deny check advisories bans sources` prüft die Pakete, Ausnahmen stehen mit Grund in `deny.toml`. Ein Tag wie `v0.2.0` veröffentlicht sie als Release.
+`deploy/` enthält den systemd-Dienst, das Installationsskript und den täglichen Abruf von `yt-dlp` mit Prüfsumme. `Dockerfile` und `compose.yaml` bauen denselben Aufbau als Container. `install.sh` ruft `harden.sh` auf, das unter Debian und Ubuntu Sicherheitsupdates und eine Firewall einschaltet. `install.sh --domain` und das Compose-Profil `https` stellen Caddy davor, `deploy/checkmk` enthält die Skripte für Checkmk. `.github/workflows/build.yml` prüft jeden Stand auf Linux (x86-64, ARM), Windows und macOS (Apple-Chip, Intel), installiert den Dienst zur Probe, liest ihn mit einem echten Checkmk-Server aus und legt die Archive ab. `cargo deny check advisories bans sources` prüft die Pakete, Ausnahmen stehen mit Grund in `deny.toml`. Ein Tag wie `v0.2.0` veröffentlicht sie als Release.
 
 ## API
 
@@ -91,6 +91,11 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `PUT /api/bots/{id}/token` mit `{token}` | `200`, Bot (gestoppt) | `400` Format, `404`, `409` Bot läuft noch oder Token schon vergeben, `413`, `415`, `422` wie oben |
 | `PUT /api/bots/{id}/ai-key` mit `{key}`, leer entfernt ihn | `200`, Bot | `400` Format, `404`, `413`, `415`, `422` wie oben |
 | `PUT /api/bots/{id}/presence` mit `{status, lines, every, song}` | `200`, Bot | `400` Text, Link oder Sekunden ungültig, `404`, `413`, `415`, `422` wie oben |
+| `GET /api/bots/{id}/log` (ab Verwalten) | `200`, `{entries, detailed}`; ein Eintrag hat `id`, `at` (ms), `level` (`debug`, `info`, `warn`, `error`), `area`, `text`, `times` und wahlweise `server` und `took` (ms). `detailed` ist das Ende der ausführlichen Aufzeichnung in Sekunden oder `null` | `404` |
+| `PUT /api/bots/{id}/log` mit `{minutes}`, 0 bis 60 | `200`, wie `GET`; 0 schaltet die ausführliche Aufzeichnung aus | `400`, `404`, `422` |
+| `DELETE /api/bots/{id}/log` | `204` | `404` |
+| `POST /api/bots/{id}/check` (ab Verwalten) | `200`, Liste aus `{state, title, text, help?}`, `state` ist `good`, `note` oder `bad` | `404`, `409` kein Token, `429` drei Prüfungen laufen schon, `502` |
+| `GET /api/log` (Admin) | `200`, Meldungen des Programms ohne Bot | `403` |
 | `GET /api/bots/{id}/profile` | `200`, `{username, avatar, banner, about}` | `404`, `409` kein Token, `502` Discord lehnt ab oder antwortet nicht |
 | `PUT /api/bots/{id}/profile` mit `{username?, about?, avatar?, banner?}` | `200`, Bot | `400` Name, Text oder Bild ungültig, `404`, `409`, `413` über 24 MiB, `422`, `502` |
 | `GET /api/bots/{id}/servers/{server}/profile` | `200`, `{nick, avatar, banner}` | `404` Bot oder Server unbekannt, `409`, `502` |
@@ -108,8 +113,20 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `GET /api/bots/{id}/servers/{server}/sounds` | `200`, Array der Soundnamen | `404` Bot oder Server unbekannt |
 | `PUT /api/bots/{id}/servers/{server}/sounds/{name}` mit der Datei als Inhalt | `200`, Array der Soundnamen | `400` Name oder Datei ungültig, `404`, `413` über 25 MiB |
 | `DELETE /api/bots/{id}/servers/{server}/sounds/{name}` | `200`, Array der Soundnamen | `404` |
+| `GET /api/bots/{id}/servers/{server}/members/{user}` | `200`, `{about: […]}`, was über das Mitglied gespeichert ist, als lesbare Zeilen. Braucht das Recht „Verwalten“ | `400` keine Nutzer-ID, `404` |
+| `DELETE /api/bots/{id}/servers/{server}/members/{user}` | `204`, löscht alles davon, auch Verwarnungen | `400`, `404` |
+| `GET /api/me` | `200`, alles, was über das eigene Konto gespeichert ist | |
+| `DELETE /api/me` | `204`, löscht das eigene Konto | `400` letzter Admin |
+| `GET /impressum`, `GET /datenschutz` | `200`, ohne Anmeldung, auch an der Statusseite | |
+| `GET /api/legal` | `200`, `{imprint, privacy}` (nur Admins, wie alle folgenden) | |
+| `PUT /api/legal` mit `{imprint, privacy}` | `204`, leere Texte werden nirgends verlinkt | `400` zu lang |
+| `POST /api/legal/draft` mit `{name, address, mail, phone?, host?}` | `200`, `{imprint, privacy}` als Entwurf, gespeichert wird nichts | `400` |
+| `GET /api/offsite` | `200`, `{on, url, user, password, folder, done, error}`. `password` und `folder` sagen nur, ob es sie gibt | `503` ohne Datenbankdatei |
+| `PUT /api/offsite` mit `{url, user, password?}` | `200`, `{key}` nach einer Sicherung zur Probe. `key` steht nur beim ersten Einrichten darin | `400` |
+| `POST /api/offsite/run` | `200`, sichert sofort und liefert dasselbe wie `GET` | `400` |
+| `DELETE /api/offsite` | `204` | |
 
-Bot: `{id, name, modules, rules, has_token, has_ai_key, servers, status, presence, error?, username?, avatar?, guilds?, application_id?}`. Optionale Felder fehlen, wenn es keinen Wert gibt. Token und API-Schlüssel kommen in keiner Antwort vor.
+Bot: `{id, name, modules, rules, has_token, has_ai_key, servers, status, presence, error?, username?, avatar?, guilds?, application_id?, pulse?}`. `pulse` ist `{since, latency, commands, trouble}`: Beginn der Verbindung als Unix-Zeit, Laufzeit zu Discord in Millisekunden, genutzte Befehle und Auffälligkeiten seit dem Programmstart. Optionale Felder fehlen, wenn es keinen Wert gibt. Token und API-Schlüssel kommen in keiner Antwort vor.
 
 `presence`: `status` ist `online`, `idle`, `dnd` oder `invisible`. `lines` enthält bis zu 10 Einträge `{kind, text, url?}` mit `kind` aus `playing`, `listening`, `watching`, `competing`, `custom`, `streaming`; `url` gehört nur zu `streaming` und führt zu Twitch oder YouTube. `every` sind die Sekunden bis zur nächsten Zeile (15 bis 3600), `song` zeigt stattdessen den laufenden Titel. Der Bot sendet höchstens alle fünf Sekunden eine Änderung, Discord erlaubt fünf in 20 Sekunden.
 
@@ -152,7 +169,7 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 
 ## Befehle
 
-`/menu`, `/help` und `/setup` gibt es immer. `/setup` nutzt dieselben Formulare wie das Dashboard, seine Rechtetabelle entspricht `rights` in `web/app.js`. `/menu` und `/help` sind nach den Bereichen in `AREAS` (`src/discord/menu.rs`) geordnet, das Dashboard nutzt dieselbe Einteilung. Alle anderen Befehle gibt es nur mit dem passenden Modul. Discord blendet nur ganze Befehle aus, deshalb sammelt `/manage` (`src/discord/manage.rs`) die Unterbefehle, die nur das Team nutzt, und reicht sie an ihr Modul weiter. Befehle gelten nur auf Servern, nicht in Direktnachrichten.
+`/menu`, `/help` und `/setup` gibt es immer. `/setup` nutzt dieselben Formulare wie das Dashboard, seine Rechtetabelle entspricht `rights` in `web/app.js`. `/menu` und `/help` sind nach den Bereichen in `AREAS` (`src/discord/menu.rs`) geordnet, das Dashboard nutzt dieselbe Einteilung. Auch `/privacy` gibt es immer. Alle anderen Befehle gibt es nur mit dem passenden Modul. Discord blendet nur ganze Befehle aus, deshalb sammelt `/manage` (`src/discord/manage.rs`) die Unterbefehle, die nur das Team nutzt, und reicht sie an ihr Modul weiter. Befehle gelten nur auf Servern, nicht in Direktnachrichten.
 
 | Modul | Befehle |
 |---|---|
@@ -196,6 +213,8 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 
 - **Gespeicherter Stand:** Die SQLite-Datenbank `discord-bmi.db` im Startordner (oder `DISCORD_BMI_STATE`) enthält Bots, Module und ihre Daten. Die Bots arbeiten im Arbeitsspeicher. Eine schreibende Anfrage antwortet erst, wenn die Änderung auf der Platte liegt, sonst mit `500`. Änderungen aus Discord schreibt der Server alle zwei Sekunden und beim Beenden, jeweils nur die geänderten Zeilen in einem Schritt (WAL, `synchronous=FULL`). Alles, was mit den Mitgliedern wächst, hat je Eintrag eine eigene Zeile in `data`.
 - **Sicherungen:** `backups/` neben der Datenbank enthält je Tag eine geprüfte Kopie, die letzten 14 bleiben. Beim Start prüft der Server die Datenbank. Eine beschädigte legt er beiseite und nimmt die neueste brauchbare Kopie. Eine Datenbank aus einer neueren Version lässt er unberührt und beendet sich. `DISCORD_BMI_STATE` darf noch auf eine JSON-Datei einer älteren Version zeigen, dann liegt die Datenbank daneben.
+- **Zweiter Ort:** `src/offsite.rs` schickt einmal am Tag eine Kopie per WebDAV oder in den Ordner `DISCORD_BMI_BACKUP_DIR`. Eine Datei besteht aus Salz und Stücken von 64 KiB, jedes mit ChaCha20-Poly1305 verschlüsselt. Nummer und Endezeichen stehen im Nonce, fehlende, vertauschte oder veränderte Stücke fallen also auf. Der Schlüssel (160 Bit) liegt verschlüsselt in der Datenbank und erscheint im Dashboard nur einmal. Die Dateien heißen `discord-bmi-TT.bmi` nach dem Tag im Monat, nach spätestens 31 Tagen ist jede überschrieben. Unter Linux und macOS steckt die Schlüsseldatei mit darin. `wiederherstellen DATEI` liest den Schlüssel von der Standardeingabe und überschreibt nichts.
+- **Datenschutz:** Jedes Modul, das etwas zu Mitgliedern speichert, setzt `Personal` um (`src/discord/privacy.rs`): Auskunft, Löschen und die Liste der Betroffenen. Danach richten sich `/privacy`, das Dashboard und die Fristen. Ein neues Modul mit solchen Daten muss dort eingetragen sein. Wer beim Prüfen nicht mehr auf dem Server ist, wird vorgemerkt und nach der Frist gelöscht.
 - **Verschlüsselung:** Unter Windows sind Tokens mit DPAPI an das Konto gebunden: Andere Konten können sie nicht lesen, Programme desselben Kontos schon. Unter Linux und macOS verschlüsselt sie XChaCha20-Poly1305 mit einem zufälligen Schlüssel in `discord-bmi.key` (oder `DISCORD_BMI_KEY_FILE`, Rechte `0600`). Das schützt eine einzeln kopierte Datenbank, nicht vor Root oder demselben Konto. Ist die Schlüsseldatei beschädigt, bleibt sie liegen und das Programm speichert keine Tokens, bis sie ersetzt ist. Bots, die liefen, starten mit dem Server wieder.
 - Der API-Schlüssel für den KI-Chat ist genauso verschlüsselt und geht nur an `api.anthropic.com`, ohne Weiterleitungen.
 - Tokens stehen weder in Antworten noch im Log. Der Log-Filter ist fest, `RUST_LOG` wirkt nicht.
@@ -203,7 +222,7 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 - **Rechte:** `require` in `src/web/login.rs` prüft sie zentral anhand der Route. Eine neue Route außerhalb von `/api/bots/{id}` ist nur für Admins offen, bis sie in `OWN`, `USERS` oder `PUBLIC` steht. `DELICATE` nennt alles, was eine frische Bestätigung verlangt. Änderungen an Rechten und Konten gelten ab der nächsten Anfrage. Mindestens ein Admin bleibt immer.
 - **Gäste:** Die Anmeldung mit Discord nutzt OAuth2 mit PKCE (S256). `state` hängt an einem `HttpOnly`-Cookie, das Zugangstoken nimmt der Server sofort nach dem Lesen zurück und speichert es nie. Ein Gast ist im Code kein Konto (`Guest` statt `Who`). `ROUTES` in `src/web/guests.rs` nennt, was er erreicht. `src/discord/rank.rs` fragt vor jeder Anfrage außer der Botliste bei Discord, ob er den Server verwaltet (höchstens 30 Sekunden alt), und begrenzt, welche Rollen er wählen kann. Ein Gast löst höchstens 30 solche Anfragen je Minute aus, alle Gäste eines Bots zusammen 300, damit Discord die Bots nicht sperrt. Änderungen stehen mit seinem Namen im Verlauf.
 - **Links:** Einladungen gelten 1 Stunde bis 30 Tage, Links für ein neues Passwort einen Tag vom Admin oder 30 Minuten per Mail. Beim Einlösen prüft der Server, ob der Ersteller all das noch vergeben darf. Der Schlüssel steht hinter dem `#`, damit er in keinem Protokoll landet. Gespeichert ist nur seine SHA-256-Prüfsumme.
-- **Verlauf:** Die letzten 10.000 Änderungen an Bots und 50.000 an Konten bleiben, höchstens ein Jahr und ohne Inhalte. Die Adresse steht 90 Tage dabei. Befehle aus Discord stehen nicht darin.
+- **Verlauf:** Die letzten 10.000 Änderungen an Bots und 50.000 an Konten bleiben, höchstens ein Jahr und ohne Inhalte. Die Adresse steht 90 Tage dabei, der Name eines gelöschten Kontos ebenso lange. Jeder Eintrag geht auch als Zeile mit dem Ziel `bot_manager::verlauf` ins Protokoll des Programms, unter systemd also ins Journal. Befehle aus Discord stehen nicht darin.
 - **Ausprobieren:** Je Adresse (bei IPv6 je /64-Netz) sind fünf Fehlversuche möglich, dann ist 15 Minuten Pause. Aus einem ganzen /48-Netz sind es fünfzig. Je Name wächst die Pause nach fünf Fehlversuchen von 30 Sekunden bis zu einer Stunde, außer für bekannte Geräte und das Gerät selbst. Sind zu viele Adressen gemerkt, fällt die mit den wenigsten Versuchen heraus. Es zählt der letzte Eintrag in `X-Forwarded-For`. Eine richtige Anmeldung löscht frühere Fehlversuche nicht, sonst könnte jemand mit eigenem Konto die Bremse umgehen. Ein unbekannter Name dauert so lange wie ein falsches Passwort. Je nach Prozessor werden zwei bis acht Passwörter gleichzeitig geprüft. Ein Neustart setzt die Zähler zurück.
 - **Statusseite:** Sie läuft getrennt auf `127.0.0.1:9091`, ohne Anmeldung, Cookies und Schreibzugriff. `/status.json` ist nach jeder Messung fertig vorbereitet, Besucher lösen also keine Abfrage der Datenbank aus. Ist der Port belegt, fehlt nur die Seite.
 - **Webhook:** Angenommen werden nur Adressen von Discord. Sie sind wie die Tokens verschlüsselt, stehen in keiner Antwort und werden ohne Weiterleitungen aufgerufen. Eine nicht zugestellte Warnung versucht der Server einen Tag lang erneut.
@@ -248,6 +267,9 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | `src/auth/second.rs` | Zwei-Faktor-Anmeldung und Ersatzcodes |
 | `src/auth/passkey.rs` | Passkeys |
 | `src/auth/mails.rs`, `src/mail.rs` | Mailserver, Adressen und Versand |
+| `src/auth/personal.rs`, `src/discord/privacy.rs` | Auskunft, Löschen und Fristen für Konten und Mitglieder |
+| `src/legal.rs`, `src/web/legal.rs` | Impressum, Datenschutzerklärung und ihr Entwurf |
+| `src/offsite.rs` | Verschlüsselte Sicherung an einem zweiten Ort und Zurückholen |
 | `src/auth/watchers.rs`, `src/web/monitoring.rs` | Schlüssel und Ausgabe für Checkmk |
 | `src/web/own.rs` | Passkeys, Geräte und Adresse des eigenen Kontos |
 | `src/auth/guests.rs`, `src/web/guests.rs` | Anmeldung mit Discord und was Gäste erreichen |

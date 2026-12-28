@@ -1,28 +1,42 @@
-//! Eigene Befehle, automatische Antworten, Embed-Baukasten und geplante Nachrichten.
+//! Eigene Befehle, automatische Antworten, Abläufe, Embed-Baukasten und geplante
+//! Nachrichten.
 
-use crate::discord::tr;
+mod command;
+pub mod flows;
+mod message;
+
+pub use command::{run, Pauses};
+
+use crate::discord::{localized, tr};
 use std::collections::{BTreeMap, HashSet};
 
-use rand::seq::IndexedRandom;
-use serde::{Deserialize, Serialize};
+use command::{Command, Stored, MAX_LIST, MAX_PAUSE};
+use flows::Flow;
+use message::{colour, emojis, Draft, Values};
+use serde::{Deserialize, Deserializer, Serialize};
 use serenity::all::{
     ChannelId, CommandInteraction, CommandOptionType, Context, CreateActionRow,
     CreateAllowedMentions, CreateCommand, CreateEmbed, CreateInputText, CreateInteractionResponse,
     CreateModal, EditMessage, GuildId, InputTextStyle, Message, MessageId, ModalInteraction,
-    Permissions, UserId,
+    Permissions, RoleId,
 };
 
 use super::{
     describe, finish, int_arg,
     kit::{
-        self, allowed, bool_arg, channel, channel_arg, inputs, moment, now, number, seconds, text,
-        whisper_modal, Guilds, BLUE,
+        self, allowed, bool_arg, channel, channel_arg, inputs, moment, now, number, role, role_arg,
+        seconds, text, whisper_modal, Guilds, BLUE,
     },
-    option, reply, reserved,
+    option,
+    reaction::check_role,
+    reply, reserved,
     settings::{length, Places},
     shorten, slash, sticky, str_arg, sub_args, subcommand, Store,
 };
-use crate::manager::Bot;
+use crate::{
+    journal::{self, tell},
+    manager::Bot,
+};
 
 const MAX_COMMANDS: usize = 50;
 const MAX_REPLIES: usize = 100;
@@ -40,20 +54,38 @@ struct Planned {
     every: Option<u64>,
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 struct Answer {
-    text: String,
+    #[serde(flatten)]
+    draft: Draft,
     /// Nur wenn die ganze Nachricht dem Auslöser entspricht.
     exact: bool,
+    /// Reagiert damit auf die Nachricht.
+    emojis: String,
+    /// Leer: überall.
+    channels: Vec<ChannelId>,
+    /// Sekunden, bis der Auslöser auf dem Server wieder zählt.
+    pause: u32,
+    off: bool,
 }
 
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Custom {
-    commands: BTreeMap<String, String>,
+    #[serde(deserialize_with = "stored")]
+    commands: BTreeMap<String, Command>,
+    /// Wie oft jeder Befehl schon lief. Steht in der Datenbank einzeln.
+    used: BTreeMap<String, u64>,
     replies: BTreeMap<String, Answer>,
+    flows: Vec<Flow>,
     planned: Vec<Planned>,
     next: u32,
+}
+
+fn stored<'de, D: Deserializer<'de>>(d: D) -> Result<BTreeMap<String, Command>, D::Error> {
+    let all = BTreeMap::<String, Stored>::deserialize(d)?.into_iter();
+    Ok(all.map(|(name, own)| (name, own.into())).collect())
 }
 
 pub type Data = Guilds<Custom>;
@@ -61,14 +93,17 @@ pub type Data = Guilds<Custom>;
 #[derive(Serialize, Deserialize)]
 struct CommandLine {
     name: String,
-    text: String,
+    #[serde(flatten)]
+    command: Command,
+    #[serde(default, skip_deserializing)]
+    used: u64,
 }
 
 #[derive(Serialize, Deserialize)]
 struct ReplyLine {
     word: String,
-    text: String,
-    exact: bool,
+    #[serde(flatten)]
+    answer: Answer,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -91,6 +126,8 @@ struct StickyLine {
 pub struct Form {
     commands: Vec<CommandLine>,
     replies: Vec<ReplyLine>,
+    #[serde(default)]
+    flows: Vec<Flow>,
     planned: Vec<PlannedLine>,
     sticky: Vec<StickyLine>,
 }
@@ -108,11 +145,16 @@ pub fn form(store: &Store, guild: GuildId) -> Form {
     });
     Form {
         commands: commands
-            .map(|(name, text)| CommandLine { name, text })
+            .map(|(name, command)| CommandLine {
+                used: own.used.get(&name).copied().unwrap_or_default(),
+                name,
+                command,
+            })
             .collect(),
         replies: replies
-            .map(|(word, Answer { text, exact })| ReplyLine { word, text, exact })
+            .map(|(word, answer)| ReplyLine { word, answer })
             .collect(),
+        flows: own.flows,
         planned: planned.collect(),
         sticky: sticky::texts(&store.sticky.get(guild))
             .map(|(channel, text)| StickyLine { channel, text })
@@ -131,14 +173,15 @@ pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Resu
         ));
     }
     let mut commands = BTreeMap::new();
-    for CommandLine { name, text } in form.commands {
+    for CommandLine { name, command, .. } in form.commands {
         let name = name.trim().trim_start_matches('/').to_lowercase();
         check_name(&name)?;
         if places.sounds.contains(&name) {
             return Err(format!("`/{name}` ist schon ein Sound."));
         }
-        filled(&text)?;
-        if commands.insert(name.clone(), text).is_some() {
+        let command = command.checked(places);
+        let command = command.map_err(|text| format!("`/{name}`: {text}"))?;
+        if commands.insert(name.clone(), command).is_some() {
             return Err(format!("`/{name}` steht zweimal in der Liste."));
         }
     }
@@ -146,19 +189,26 @@ pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Resu
         return Err(format!("Höchstens {MAX_REPLIES} Antworten je Server."));
     }
     let mut replies = BTreeMap::new();
-    for ReplyLine { word, text, exact } in form.replies {
+    for ReplyLine { word, answer } in form.replies {
         let word = word.trim().to_lowercase();
         if word.is_empty() {
             return Err("Der Auslöser fehlt.".into());
         }
         length(&word, 100)?;
-        filled(&text)?;
-        if replies
-            .insert(word.clone(), Answer { text, exact })
-            .is_some()
-        {
+        let answer = answer.checked(places);
+        let answer = answer.map_err(|text| format!("Antwort auf „{word}“: {text}"))?;
+        if replies.insert(word.clone(), answer).is_some() {
             return Err(format!("„{word}“ steht zweimal in der Liste."));
         }
+    }
+    if form.flows.len() > flows::MAX_FLOWS {
+        return Err(format!("Höchstens {} Abläufe je Server.", flows::MAX_FLOWS));
+    }
+    let own_flows = form.flows.into_iter().map(|f| f.checked(places));
+    let own_flows = own_flows.collect::<Result<Vec<_>, _>>()?;
+    let mut names = HashSet::new();
+    if let Some(twice) = own_flows.iter().find(|f| !names.insert(f.name.as_str())) {
+        return Err(format!("Den Ablauf „{}“ gibt es zweimal.", twice.name));
     }
     if form.planned.len() > MAX_PLANNED {
         return Err(format!("Höchstens {MAX_PLANNED} geplante Nachrichten."));
@@ -212,10 +262,43 @@ pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Resu
         });
         let planned = planned.collect();
         c.planned = planned;
+        c.used.retain(|name, _| commands.contains_key(name));
         c.commands = commands;
         c.replies = replies;
+        c.flows = own_flows;
     });
     Ok(())
+}
+
+/// Für „Bot prüfen“: Befehle und Abläufe, denen auf dem Server etwas fehlt.
+pub fn troubles(
+    store: &Store,
+    guild: GuildId,
+    channel: impl Fn(ChannelId) -> bool,
+    role: impl Fn(RoleId) -> bool,
+) -> Vec<String> {
+    let own = store.custom.get(guild);
+    let mut all = vec![];
+    let mut check = |name: String, channels: Vec<ChannelId>, given: Vec<RoleId>| {
+        if !channels.into_iter().all(&channel) {
+            all.push(format!("{name}: Ein eingestellter Kanal wurde gelöscht."));
+        }
+        if !given.into_iter().all(&role) {
+            all.push(format!(
+                "{name}: Die Rolle gibt es nicht mehr, oder sie steht über der des Bots."
+            ));
+        }
+    };
+    for (name, c) in own.commands.iter().filter(|(_, c)| !c.off) {
+        let channels = c.channels.iter().chain(&c.to).copied().collect();
+        check(format!("/{name}"), channels, c.role.into_iter().collect());
+    }
+    for f in own.flows.iter().filter(|f| !f.off) {
+        let channels = f.channel.into_iter().chain(f.to).collect();
+        let given = f.give.into_iter().chain(f.take).collect();
+        check(format!("Ablauf „{}“", f.name), channels, given);
+    }
+    all
 }
 
 /// Weiter als fünf Jahre plant niemand, dahinter steckt ein Tippfehler.
@@ -232,16 +315,42 @@ impl Planned {
     }
 }
 
+impl Answer {
+    fn checked(mut self, places: &Places) -> Result<Self, String> {
+        self.draft = self.draft.checked()?;
+        emojis(&self.emojis, 5)?;
+        if self.draft.is_empty() && self.emojis.trim().is_empty() {
+            return Err(tr("Es fehlt noch ein Text.").into());
+        }
+        if self.channels.len() > MAX_LIST {
+            return Err(format!("Höchstens {MAX_LIST} Kanäle."));
+        }
+        if self.pause > MAX_PAUSE {
+            return Err("Die Pause darf höchstens einen Tag dauern.".into());
+        }
+        for channel in &self.channels {
+            places.channel(Some(*channel))?;
+        }
+        Ok(self)
+    }
+}
+
 impl Custom {
-    fn answer(&self, message: &str) -> Option<&str> {
+    fn answer(&self, message: &str, channel: ChannelId) -> Option<(&str, &Answer)> {
+        if self.replies.is_empty() {
+            return None;
+        }
         let message = message.trim().to_lowercase();
-        let hit = |trigger: &str, exact: bool| match exact {
-            true => message == trigger,
-            false => contains_word(&message, trigger),
+        let hit = |trigger: &str, a: &Answer| {
+            let here = a.channels.is_empty() || a.channels.contains(&channel);
+            let said = match a.exact {
+                true => message == trigger,
+                false => contains_word(&message, trigger),
+            };
+            !a.off && here && said
         };
         let mut all = self.replies.iter();
-        all.find(|(t, a)| hit(t, a.exact))
-            .map(|(_, a)| a.text.as_str())
+        all.find(|(t, a)| hit(t, a)).map(|(t, a)| (t.as_str(), a))
     }
 
     /// Fällige Nachrichten. Verpasste Termine werden einmal nachgeholt, nicht mehrfach.
@@ -278,7 +387,33 @@ pub fn definitions() -> Vec<CreateCommand> {
                         "antwort",
                         "Platzhalter: {user}, {server}, {text}, {zufall:a|b|c}",
                         2000,
-                    )),
+                    ))
+                    .add_sub_option(
+                        text("beschreibung", "Steht in Discord unter dem Namen", 100)
+                            .required(false),
+                    )
+                    .add_sub_option(
+                        text("titel", "Überschrift, macht daraus eine Karte", 200).required(false),
+                    )
+                    .add_sub_option(text("farbe", "Zum Beispiel #5865f2", 7).required(false))
+                    .add_sub_option(text("bild", "Bildadresse mit https://", 500).required(false))
+                    .add_sub_option(
+                        option(
+                            CommandOptionType::Boolean,
+                            "privat",
+                            "Nur wer den Befehl nutzt, sieht die Antwort",
+                        )
+                        .required(false),
+                    )
+                    .add_sub_option(
+                        text("pause", "Wartezeit je Mitglied, z. B. 30s oder 5m", 10)
+                            .required(false),
+                    )
+                    .add_sub_option(role("Bekommt, wer den Befehl nutzt").required(false)),
+            )
+            .add_option(
+                subcommand("toggle", "Schaltet einen Befehl aus oder wieder ein")
+                    .add_sub_option(text("name", "Name des Befehls", 32)),
             )
             .add_option(
                 subcommand("remove", "Löscht einen Befehl").add_sub_option(text(
@@ -364,11 +499,6 @@ fn valid(name: &str) -> bool {
     (1..=32).contains(&name.chars().count()) && name.chars().all(fits)
 }
 
-pub fn own(name: &str) -> CreateCommand {
-    slash(name, "Eigener Befehl dieses Servers")
-        .add_option(text("text", "Optionaler Text", 500).required(false))
-}
-
 /// Eigene Befehle eines Servers zum Anmelden bei Discord.
 pub fn registered(bot: &Bot, guild: GuildId) -> Option<Vec<CreateCommand>> {
     let store = bot.store();
@@ -377,80 +507,56 @@ pub fn registered(bot: &Bot, guild: GuildId) -> Option<Vec<CreateCommand>> {
     }
     let all = store.custom.get(guild).commands;
     Some(match bot.has("custom") {
-        true => all.keys().map(|n| own(n)).collect(),
+        true => {
+            let on = all.iter().filter(|(_, own)| !own.off);
+            on.map(|(name, own)| own.definition(name)).collect()
+        }
         false => vec![],
     })
 }
 
-fn fill(template: &str, user: UserId, server: &str, input: &str) -> String {
-    let mut out = String::new();
-    let mut rest = template;
-    // Zufallsblöcke zuerst, damit Eingaben keine eigenen einschleusen.
-    while let Some((start, block)) = ["{zufall:", "{random:"]
-        .iter()
-        .filter_map(|b| Some((rest.find(b)?, *b)))
-        .min()
-    {
-        let Some(end) = rest[start..].find('}') else {
-            break;
-        };
-        out.push_str(&rest[..start]);
-        let all: Vec<_> = rest[start + block.len()..start + end].split('|').collect();
-        out.push_str(all.choose(&mut rand::rng()).unwrap_or(&""));
-        rest = &rest[start + end + 1..];
-    }
-    out.push_str(rest);
-    let out = out
-        .replace("{user}", &format!("<@{user}>"))
-        .replace("{server}", server)
-        .replace("{text}", input);
-    match shorten(&out, 2000) {
-        t if t.trim().is_empty() => "…".into(),
-        t => t,
-    }
-}
-
-fn server(ctx: &Context, guild: GuildId) -> String {
-    ctx.cache
-        .guild(guild)
-        .map(|g| g.name.clone())
-        .unwrap_or_default()
-}
-
-/// Führt einen eigenen Befehl aus; `None`, wenn es ihn nicht gibt.
-pub async fn run(
-    ctx: &Context,
-    bot: &Bot,
-    cmd: &CommandInteraction,
-    guild: GuildId,
-) -> Option<serenity::Result<()>> {
-    let template = bot
-        .store()
-        .custom
-        .with(guild, |c| c.commands.get(&cmd.data.name).cloned())?;
-    let options = cmd.data.options();
-    let text = fill(
-        &template,
-        cmd.user.id,
-        &server(ctx, guild),
-        str_arg(&options, "text"),
-    );
-    Some(reply(ctx, cmd, text, false).await)
-}
-
 pub async fn on_message(ctx: &Context, bot: &Bot, guild: GuildId, m: &Message) {
-    let answer = bot
-        .store()
-        .custom
-        .with(guild, |c| c.answer(&m.content).map(str::to_owned));
-    if let Some(template) = answer {
-        let text = fill(&template, m.author.id, &server(ctx, guild), &m.content);
-        let mentions = CreateAllowedMentions::new().replied_user(true);
-        let message = kit::message(text)
-            .reference_message(m)
-            .allowed_mentions(mentions);
-        let _ = m.channel_id.send_message(ctx, message).await;
+    let store = bot.store();
+    let answer = store.custom.read(guild, |c| {
+        let found = c.answer(&m.content, m.channel_id);
+        found.map(|(word, answer)| (word.to_owned(), answer.clone()))
+    });
+    let Some((word, answer)) = answer else {
+        return;
+    };
+    let pause = store
+        .pauses
+        .wait(guild, None, format!("reply:{word}"), answer.pause);
+    if pause.is_some() {
+        return journal::note(
+            journal::Level::Debug,
+            "custom",
+            &format!("Antwort auf „{word}“ macht Pause"),
+        );
     }
+    for emoji in emojis(&answer.emojis, 5).unwrap_or_default() {
+        let done = m.react(ctx, emoji).await;
+        tell("custom", &format!("Antwort auf „{word}“, reagieren"), done);
+    }
+    if answer.draft.is_empty() {
+        return;
+    }
+    let values = Values {
+        channel: Some(m.channel_id),
+        input: m.content.clone(),
+        ..Values::new(ctx, guild, m.author.id, m.author.display_name())
+    };
+    let built = answer.draft.build(&values);
+    let mentions = CreateAllowedMentions::new().replied_user(true);
+    let mut message = kit::message(built.content)
+        .reference_message(m)
+        .allowed_mentions(mentions)
+        .components(built.rows);
+    if let Some(embed) = built.embed {
+        message = message.embed(embed);
+    }
+    let done = m.channel_id.send_message(ctx, message).await;
+    tell("custom", &format!("Antwort auf „{word}“"), done);
 }
 
 pub async fn command(
@@ -492,30 +598,78 @@ async fn own_commands(
         "list" => Ok(match all.is_empty() {
             true => tr("Noch keine eigenen Befehle. Lege einen mit `/command add` an.").into(),
             false => {
-                let lines = all
-                    .iter()
-                    .map(|(n, t)| format!("`/{n}` – {}", kit::plain(t, 60)));
+                let used = store.custom.get(guild).used;
+                let lines = all.iter().map(|(name, own)| {
+                    let text = match own.about.is_empty() {
+                        true => &own.draft.text,
+                        false => &own.about,
+                    };
+                    let mark = if own.off { "⏸️ " } else { "" };
+                    let used = used.get(name).copied().unwrap_or_default();
+                    format!("{mark}`/{name}` – {} · {used}×", kit::plain(text, 60))
+                });
                 lines.collect::<Vec<_>>().join("\n")
             }
         }),
+        "toggle" => {
+            let own = store.custom.with(guild, |c| {
+                let own = c.commands.get_mut(&name)?;
+                own.off = !own.off;
+                Some(own.clone())
+            });
+            let own = own.ok_or(tr("Diesen Befehl gibt es nicht."))?;
+            if own.off {
+                unregister(ctx, guild, &name).await.map_err(fail)?;
+                return Ok(say!("⏸️ `/{name}` ist aus." | "⏸️ `/{name}` is off."));
+            }
+            register(ctx, guild, &name, &own).await.map_err(fail)?;
+            Ok(say!("✅ `/{name}` ist bereit." | "✅ `/{name}` is ready."))
+        }
         "remove" => {
-            if store
-                .custom
-                .with(guild, |c| c.commands.remove(&name))
-                .is_none()
-            {
+            let gone = store.custom.with(guild, |c| {
+                c.used.remove(&name);
+                c.commands.remove(&name)
+            });
+            if gone.is_none() {
                 return Err(tr("Diesen Befehl gibt es nicht.").into());
             }
-            for old in guild.get_commands(ctx).await.map_err(fail)? {
-                if old.name == name {
-                    guild.delete_command(ctx, old.id).await.map_err(fail)?;
-                }
-            }
+            unregister(ctx, guild, &name).await.map_err(fail)?;
             Ok(say!("🗑️ `/{name}` gelöscht." | "🗑️ `/{name}` deleted."))
         }
         _ => {
             check_name(&name)?;
-            let known = all.contains_key(&name);
+            // Was nicht angegeben ist, bleibt bei einem vorhandenen Befehl, wie es war.
+            let old = all.get(&name).cloned();
+            let known = old.is_some();
+            let mut own = old.unwrap_or_else(|| Command::simple(String::new()));
+            own.draft.text = str_arg(&options, "antwort").to_owned();
+            let given = |name| Some(str_arg(&options, name)).filter(|t| !t.is_empty());
+            for (option, field) in [
+                ("beschreibung", &mut own.about),
+                ("titel", &mut own.draft.title),
+                ("farbe", &mut own.draft.colour),
+                ("bild", &mut own.draft.image),
+            ] {
+                if let Some(text) = given(option) {
+                    *field = text.trim().to_owned();
+                }
+            }
+            if let Some(private) = bool_arg(&options, "privat") {
+                own.private = private;
+            }
+            if let Some(text) = given("pause") {
+                let pause = seconds(text).and_then(|s| u32::try_from(s).ok());
+                own.pause = pause.filter(|s| *s <= MAX_PAUSE).ok_or(tr(
+                    "Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `1d`.",
+                ))?;
+            }
+            if let Some(role) = role_arg(&options, "rolle") {
+                check_role(ctx, cmd, guild, role).await?;
+                own.role = Some(role.id);
+                own.action = command::Action::Give;
+            }
+            own.draft = own.draft.checked()?;
+            own.off = false;
             if !known {
                 let taken = guild.get_commands(ctx).await.map_err(fail)?;
                 if taken.iter().any(|c| c.name == name) {
@@ -529,15 +683,36 @@ async fn own_commands(
                             | "At most {MAX_COMMANDS} custom commands per server."
                     ));
                 }
-                guild.create_command(ctx, own(&name)).await.map_err(fail)?;
             }
-            let answer = str_arg(&options, "antwort").to_owned();
+            register(ctx, guild, &name, &own).await.map_err(fail)?;
             store
                 .custom
-                .with(guild, |c| c.commands.insert(name.clone(), answer));
-            Ok(say!("✅ `/{name}` ist bereit." | "✅ `/{name}` is ready."))
+                .with(guild, |c| c.commands.insert(name.clone(), own));
+            Ok(say!(
+                "✅ `/{name}` ist bereit. Schaltflächen, erlaubte Rollen und mehr stellst du im Dashboard ein." | "✅ `/{name}` is ready. Buttons, allowed roles and more can be set in the dashboard."
+            ))
         }
     }
+}
+
+async fn register(
+    ctx: &Context,
+    guild: GuildId,
+    name: &str,
+    own: &Command,
+) -> serenity::Result<()> {
+    let command = &localized(&[own.definition(name)])[0];
+    let done = ctx.http.create_guild_command(guild, command).await;
+    done.map(drop)
+}
+
+async fn unregister(ctx: &Context, guild: GuildId, name: &str) -> serenity::Result<()> {
+    for old in guild.get_commands(ctx).await? {
+        if old.name == name {
+            guild.delete_command(ctx, old.id).await?;
+        }
+    }
+    Ok(())
 }
 
 fn replies(bot: &Bot, cmd: &CommandInteraction, guild: GuildId) -> String {
@@ -552,11 +727,9 @@ fn replies(bot: &Bot, cmd: &CommandInteraction, guild: GuildId) -> String {
             )
         }
         "add" => {
-            let answer = Answer {
-                text: str_arg(&options, "antwort").into(),
-                exact: bool_arg(&options, "genau").unwrap_or(false),
-            };
-            c.replies.insert(trigger.clone(), answer);
+            let answer = c.replies.entry(trigger.clone()).or_default();
+            answer.draft.text = str_arg(&options, "antwort").into();
+            answer.exact = bool_arg(&options, "genau").unwrap_or(answer.exact);
             say!("✅ Ich antworte jetzt auf „{trigger}“." | "✅ I now reply to \"{trigger}\".")
         }
         "remove" => match c.replies.remove(&trigger) {
@@ -566,7 +739,10 @@ fn replies(bot: &Bot, cmd: &CommandInteraction, guild: GuildId) -> String {
         _ if c.replies.is_empty() => tr("Noch keine automatischen Antworten.").into(),
         _ => {
             let lines = c.replies.iter();
-            let lines = lines.map(|(t, a)| format!("„{t}“ → {}", kit::plain(&a.text, 60)));
+            let lines = lines.map(|(t, a)| {
+                let text = format!("{} {}", a.emojis, a.draft.text);
+                format!("„{t}“ → {}", kit::plain(text.trim(), 60))
+            });
             lines.collect::<Vec<_>>().join("\n")
         }
     })
@@ -694,11 +870,6 @@ async fn builder(ctx: &Context, cmd: &CommandInteraction) -> serenity::Result<()
         .await
 }
 
-fn colour(text: &str) -> Option<u32> {
-    let hex = text.trim().trim_start_matches('#');
-    (hex.len() == 6).then(|| u32::from_str_radix(hex, 16).ok())?
-}
-
 pub async fn on_modal(ctx: &Context, m: &ModalInteraction) -> serenity::Result<()> {
     if !kit::may(m.member.as_ref(), Permissions::MANAGE_GUILD) {
         return whisper_modal(ctx, m, tr("Dafür brauchst du „Server verwalten“.")).await;
@@ -760,12 +931,21 @@ mod tests {
     #[test]
     fn replies_match_whole_words() {
         let mut c = Custom::default();
-        let answer = |text: &str, exact| Answer {
-            text: text.into(),
-            exact,
+        let answer = |text: &str, exact| -> Answer {
+            serde_json::from_value(serde_json::json!({"text": text, "exact": exact})).unwrap()
         };
         c.replies.insert("hi".into(), answer("Hallo", false));
         c.replies.insert("wie geht es".into(), answer("Gut", true));
+        let elsewhere = Answer {
+            channels: vec![ChannelId::new(2)],
+            ..answer("Dort", false)
+        };
+        c.replies.insert("hier".into(), elsewhere);
+        let off = Answer {
+            off: true,
+            ..answer("Nie", false)
+        };
+        c.replies.insert("aus".into(), off);
         for (message, wanted) in [
             ("Hi!", Some("Hallo")),
             ("na hi du", Some("Hallo")),
@@ -773,20 +953,44 @@ mod tests {
             ("Wie geht es", Some("Gut")),
             ("wie geht es dir", None),
             ("ähi", None),
+            ("hier", None),
+            ("aus", None),
         ] {
-            assert_eq!(c.answer(message), wanted, "{message}");
+            let found = c.answer(message, ChannelId::new(1));
+            let found = found.map(|(_, a)| a.draft.text.as_str());
+            assert_eq!(found, wanted, "{message}");
         }
+        assert!(c.answer("hier", ChannelId::new(2)).is_some());
     }
 
     #[test]
-    fn placeholders_are_filled_once() {
-        let user = UserId::new(7);
-        let text = fill("{user} auf {server}: {text}", user, "S", "{zufall:x|y}");
-        assert_eq!(text, "<@7> auf S: {zufall:x|y}");
-        let pick = fill("{zufall:a|b}!", user, "", "");
-        assert!(["a!", "b!"].contains(&pick.as_str()));
-        assert_eq!(fill("{zufall:a", user, "", ""), "{zufall:a");
-        assert_eq!(fill("{text}", user, "", ""), "…");
+    fn stored_text_commands_become_full_ones() {
+        let old = serde_json::json!({"commands": {"hi": "Hallo {user}"},
+            "replies": {"x": {"text": "y", "exact": true}}, "planned": [], "next": 3});
+        let own: Custom = serde_json::from_value(old).unwrap();
+        assert_eq!(own.commands["hi"], Command::simple("Hallo {user}".into()));
+        assert!(own.replies["x"].exact && own.flows.is_empty());
+        let again: Custom = serde_json::from_value(serde_json::to_value(&own).unwrap()).unwrap();
+        assert_eq!(again.commands, own.commands);
+    }
+
+    #[test]
+    fn troubles_name_what_is_gone() {
+        let store = Store::default();
+        let guild = GuildId::new(1);
+        let own = |channel, off| Command {
+            to: Some(ChannelId::new(channel)),
+            off,
+            ..Command::simple("x".into())
+        };
+        store.custom.with(guild, |c| {
+            c.commands.insert("gut".into(), own(1, false));
+            c.commands.insert("weg".into(), own(2, false));
+            c.commands.insert("aus".into(), own(2, true));
+        });
+        let all = troubles(&store, guild, |id| id.get() == 1, |_| true);
+        assert_eq!(all.len(), 1);
+        assert!(all[0].starts_with("/weg"));
     }
 
     #[test]

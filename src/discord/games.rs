@@ -22,7 +22,9 @@ use super::{
         self, allowed, button, channel, channel_arg, choices, embed, number, plain, ranking,
         response, rows, text, user, user_arg, Guilds, Response,
     },
-    net, reply,
+    net,
+    privacy::Personal,
+    reply,
     settings::Places,
     slash, str_arg, sub_args, subcommand, Store,
 };
@@ -61,6 +63,33 @@ pub struct Games {
 }
 
 pub type Data = Guilds<Games>;
+
+impl Personal for Games {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let mut all = vec![];
+        if let Some(n) = self.quiz.get(&user) {
+            all.push(say!(
+                "Richtige Antworten im Quiz: {n}" | "Correct quiz answers: {n}"
+            ));
+        }
+        if self.counted_by == Some(user) {
+            all.push(say!(
+                "Hat im Zählkanal zuletzt gezählt"
+                    | "Was the last to count in the counting channel"
+            ));
+        }
+        all
+    }
+
+    fn forget(&mut self, user: UserId, _: bool) {
+        self.quiz.remove(&user);
+        self.counted_by = self.counted_by.filter(|by| *by != user);
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        self.quiz.keys().copied().chain(self.counted_by).collect()
+    }
+}
 
 #[derive(Serialize, Deserialize)]
 pub struct Form {
@@ -807,16 +836,24 @@ pub async fn on_message(ctx: &Context, bot: &Bot, guild: GuildId, m: &Message) {
     match result {
         Some(Counted::Right { record }) => {
             let emoji = if record { "☑️" } else { "✅" };
-            let _ = m.react(ctx, ReactionType::Unicode(emoji.into())).await;
+            crate::journal::tell(
+                "games",
+                "Zählkanal, reagieren",
+                m.react(ctx, ReactionType::Unicode(emoji.into())).await,
+            );
         }
         Some(Counted::Wrong(reached, why)) => {
-            let _ = m.react(ctx, '❌').await;
+            crate::journal::tell("games", "Zählkanal, reagieren", m.react(ctx, '❌').await);
             let text = say!(
                 "💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**."
                     | "💥 <@{}> ended it at **{reached}**. {why} It continues with **1**.",
                 m.author.id
             );
-            let _ = m.channel_id.send_message(ctx, kit::message(text)).await;
+            crate::journal::tell(
+                "games",
+                "Zählkanal, antworten",
+                m.channel_id.send_message(ctx, kit::message(text)).await,
+            );
         }
         None => {}
     }

@@ -5,14 +5,19 @@
 # Mit eigener Domain, direkt aus dem Internet erreichbar:
 #     sudo ./install.sh --domain bots.example.org [--status status.example.org]
 # Das richtet zusätzlich Caddy mit HTTPS ein. Die Domain muss schon auf den Server zeigen.
+#
+# Beides schaltet auch automatische Sicherheitsupdates und eine Firewall ein (harden.sh).
+# Ohne: --ohne-updates, --ohne-firewall
 set -eu
 
 domain=
 status=
+harden=
 while [ $# -gt 0 ]; do
     case $1 in
         --domain) domain=${2:?--domain braucht einen Namen}; shift 2 ;;
         --status) status=${2:?--status braucht einen Namen}; shift 2 ;;
+        --ohne-firewall | --ohne-updates) harden="$harden $1"; shift ;;
         *) echo "Unbekannt: $1" >&2; exit 1 ;;
     esac
 done
@@ -120,6 +125,11 @@ if [ -n "$domain" ]; then
     systemctl reload-or-restart caddy
 fi
 systemctl restart discord-bmi.service
+
+[ -z "$domain" ] || harden="$harden --web"
+# Der Dienst läuft auch ohne, deshalb bricht ein Fehler hier nichts ab.
+# shellcheck disable=SC2086
+sh "$here/harden.sh" $harden || echo "Hinweis: Das Absichern des Servers ist fehlgeschlagen, siehe oben." >&2
 
 cat <<TEXT
 

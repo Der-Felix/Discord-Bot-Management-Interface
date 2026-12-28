@@ -18,7 +18,9 @@ use super::{
     kit::{
         self, allowed, berlin, choices, date, embed, now, ranking, text, user, user_arg, Guilds,
     },
-    levels, logs, reply,
+    levels, logs,
+    privacy::Personal,
+    reply,
     settings::Places,
     slash, str_arg, sub_args, subcommand, Store,
 };
@@ -55,6 +57,34 @@ pub struct Stats {
 }
 
 pub type Data = Guilds<Stats>;
+
+impl Personal for Stats {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let mut all = vec![];
+        if let Some((came, left)) = self.invited.get(&user) {
+            all.push(say!(
+                "Eingeladene Mitglieder: {came}, davon wieder gegangen: {left}"
+                    | "Invited members: {came}, of which left again: {left}"
+            ));
+        }
+        if let Some(by) = self.by.get(&user) {
+            all.push(say!(
+                "Eingeladen vom Discord-Konto {by}" | "Invited by the Discord account {by}"
+            ));
+        }
+        all
+    }
+
+    fn forget(&mut self, user: UserId, _: bool) {
+        self.invited.remove(&user);
+        self.by.retain(|member, by| *member != user && *by != user);
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        let by = self.by.iter().flat_map(|(a, b)| [*a, *b]);
+        self.invited.keys().copied().chain(by).collect()
+    }
+}
 
 #[derive(Serialize, Deserialize)]
 pub struct Form {
@@ -258,7 +288,7 @@ async fn counter(
     if sub == "remove" {
         let all = store.stats.with(guild, |s| std::mem::take(&mut s.counters));
         for channel in all.keys() {
-            let _ = channel.delete(ctx).await;
+            crate::journal::tell("stats", "Zählkanal löschen", channel.delete(ctx).await);
         }
         return finish(
             ctx,
@@ -323,7 +353,11 @@ pub async fn on_ten_minutes(ctx: &Context, bot: &Bot) {
                 .guild(guild)
                 .and_then(|g| g.channels.get(&channel).map(|c| c.name.clone()));
             if old.as_ref() != Some(&name) {
-                let _ = channel.edit(ctx, EditChannel::new().name(name)).await;
+                crate::journal::tell(
+                    "stats",
+                    "Zählkanal umbenennen",
+                    channel.edit(ctx, EditChannel::new().name(name)).await,
+                );
             }
         }
     }

@@ -175,6 +175,19 @@ pub(in crate::discord) fn ffmpeg() -> PathBuf {
         .unwrap_or_else(|| "ffmpeg".into())
 }
 
+pub(in crate::discord) async fn has_ffmpeg() -> bool {
+    let mut cmd = Command::new(ffmpeg());
+    #[cfg(windows)]
+    cmd.creation_flags(0x08000000);
+    cmd.kill_on_drop(true)
+        .arg("-version")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    let done = tokio::time::timeout(Duration::from_secs(10), cmd.status()).await;
+    matches!(done, Ok(Ok(status)) if status.success())
+}
+
 /// FFmpeg bis einschließlich `-i`. Es folgen Eingabe und Ausgabe.
 pub(super) fn ffmpeg_command(protocol: &str) -> Command {
     let mut cmd = Command::new(ffmpeg());

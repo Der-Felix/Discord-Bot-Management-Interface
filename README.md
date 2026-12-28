@@ -2,7 +2,7 @@
 
 **[Anleitung mit Bildern](https://der-felix.github.io/Discord-Bot-Management-Interface/)** · [Herunterladen](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases) · [Technik und API](BACKEND.md)
 
-![Übersicht eines Bots im Dashboard mit Modulen, Einrichtung und Servern](docs/img/uebersicht.webp)
+![Übersicht eines Bots im Dashboard mit Kennzahlen, Baukasten und Servern](docs/img/uebersicht.webp)
 
 Dieses Programm verwaltet mehrere Discord-Bots auf einem Rechner. In Befehlen und Dateinamen heißt es kurz `discord-bmi`. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
 
@@ -39,6 +39,8 @@ sudo ./discord-bmi/install.sh
 
 Für ARM-Server nimmst du `discord-bmi-linux-arm64.tar.gz`. Das Skript legt den Benutzer `discord-bmi` an, installiert das Programm nach `/opt/discord-bmi` und startet es als Dienst, auch nach jedem Neustart des Servers. Unter Debian und Ubuntu installiert es FFmpeg, espeak-ng und eine Schriftart mit, auf anderen Systemen nennt es fehlende Programme. `yt-dlp` lädt es von GitHub und aktualisiert es täglich. Bots und Musik liegen in `/var/lib/discord-bmi`.
 
+Unter Debian und Ubuntu sichert das Skript auch den Server ab: Sicherheitsupdates kommen jeden Tag von selbst, und eine Firewall (`ufw`) lässt von außen nur SSH und mit eigener Domain die Webseiten durch. Gibt es schon eine Firewall oder sind andere Programme von außen erreichbar, ändert es daran nichts und sagt dir, was zu tun ist. Willst du das nicht, hängst du `--ohne-firewall` oder `--ohne-updates` an. Viele Anbieter haben zusätzlich eine eigene Firewall im Kundenbereich, die stellst du dort ein.
+
 Das Dashboard öffnest du von deinem PC aus über einen SSH-Tunnel. Lass das Fenster offen und rufe dann `http://127.0.0.1:9090` auf. Läuft das Programm auch auf deinem PC, beende es vorher, sonst ist der Port belegt.
 
 ```sh
@@ -50,7 +52,8 @@ ssh -N -L 9090:127.0.0.1:9090 benutzer@server
 | Protokoll ansehen | `journalctl -u discord-bmi -f` |
 | Neu starten | `sudo systemctl restart discord-bmi` |
 | Aktualisieren | neues Archiv entpacken und `install.sh` erneut ausführen |
-| Sichern | `/var/lib/discord-bmi` kopieren, tägliche Sicherungen liegen dort in `backups` |
+| Sichern | siehe [Sicherung an einem zweiten Ort](#sicherung-an-einem-zweiten-ort) |
+| Verlauf der Änderungen im Systemprotokoll | `journalctl -u discord-bmi --grep verlauf` |
 
 YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. Dann helfen eigene Cookies in `/var/lib/discord-bmi/music/cookies.txt`, siehe [Links mit yt-dlp laden](#links-mit-yt-dlp-laden).
 
@@ -59,7 +62,7 @@ YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. D
 Mit einer Domain öffnest du das Dashboard ohne Tunnel, auch am Handy. [Caddy](https://caddyserver.com) kümmert sich um die Verschlüsselung und erneuert das Zertifikat von selbst.
 
 1. Lege das erste Konto über den SSH-Tunnel an. Über die Domain geht das nicht, damit dir kein Fremder zuvorkommt.
-2. Leite die Domain beim Anbieter auf die Adresse deines Servers und gib in der Firewall die Ports 80 und 443 frei. Port 9090 bleibt geschlossen.
+2. Leite die Domain beim Anbieter auf die Adresse deines Servers. Hat der Anbieter eine eigene Firewall, gib dort die Ports 80 und 443 frei. Port 9090 bleibt geschlossen.
 3. Rufe das Installationsskript mit der Domain auf. Die zweite für die [Statusseite](#verfügbarkeit-und-statusseite) kannst du weglassen.
 
    ```sh
@@ -111,13 +114,54 @@ Voreingestellt kommen nur Discord-Konten mit Zwei-Faktor-Anmeldung herein. Bei j
 
 Auf seinem Server stellt er alles ein, was dort auch die Befehle für „Server verwalten“ erlauben. Dazu gehören beim KI-Chat das Modell und die Zahl der Fragen, die über deinen API-Schlüssel laufen.
 
+### Datenschutz
+
+Betreibst du Bots für andere, bist du für ihre Daten verantwortlich. Das Programm nimmt dir dabei ab, was es kann. Eine Rechtsberatung ersetzt es nicht.
+
+- **Auskunft und Löschen:** Mit `/privacy` sieht jedes Mitglied, was der Bot auf diesem Server gespeichert hat, lädt es herunter oder löscht es. Verwarnungen und offene Vorgänge löscht nur das Team, beim Bot unter **Datenschutz**.
+- **Fristen:** Verlässt jemand den Server oder wird der Bot entfernt, verschwinden die Daten nach 30 Tagen, Verwarnungen nach einem Jahr. Beides stellst du je Server unter **Datenschutz** ein.
+- **Zustimmung:** Vor der ersten Frage an den KI-Chat und der ersten Übersetzung zeigt der Bot, wohin der Text geht. Ohne Zustimmung schickt er nichts ab.
+- **Eigenes Konto:** Unter **Personen-Symbol → Konto** lädt jeder seine Daten herunter oder löscht sein Konto. Der Name verschwindet nach 90 Tagen auch aus dem Verlauf.
+- **Impressum und Datenschutzerklärung:** Unter **Verwaltung → Rechtliches** hinterlegst du beide. Sie stehen dann auf der Anmeldeseite, der Statusseite und bei `/privacy`. Auf Wunsch entsteht ein Entwurf, der zu den eingeschalteten Modulen passt. Lies ihn durch und lass ihn im Zweifel prüfen.
+
+Mit dem Anbieter deines Servers schließt du einen Vertrag zur Auftragsverarbeitung ab, meist geht das in dessen Kundenbereich.
+
+### Sicherung an einem zweiten Ort
+
+Jeden Tag legt das Programm eine Kopie der Datenbank in den Ordner `backups`, die letzten 14 bleiben. Geht der Server kaputt, sind sie mit weg. Deshalb kann es zusätzlich jeden Tag eine verschlüsselte Kopie an einen anderen Ort schicken, zum Beispiel in deine Nextcloud. Dort bleibt für jeden Tag im Monat eine.
+
+1. Lege in der Nextcloud einen Ordner und ein eigenes App-Passwort an. Andere Anbieter gehen auch, wenn sie WebDAV können.
+2. Trag beides unter **Verwaltung → Sicherung** ein. Das Dashboard sichert sofort zur Probe.
+3. Es zeigt dir einmal den Wiederherstellungsschlüssel. Bewahre ihn getrennt vom Server auf, zum Beispiel im Passwortmanager. **Ohne ihn ist die Sicherung wertlos.**
+
+Statt oder zusätzlich zur Nextcloud geht auch ein Ordner auf einem anderen Laufwerk. Den legst du auf dem Server mit `DISCORD_BMI_BACKUP_DIR` fest und schaltest die Sicherung dann ebenfalls im Dashboard ein. Unter Linux gibst du dem Dienst den Ordner frei:
+
+```sh
+sudo install -d -o discord-bmi -m 700 /mnt/sicherung/discord-bmi
+echo 'DISCORD_BMI_BACKUP_DIR=/mnt/sicherung/discord-bmi' | sudo tee -a /etc/discord-bmi.env
+sudo mkdir -p /etc/systemd/system/discord-bmi.service.d
+printf '[Service]\nReadWritePaths=/mnt/sicherung/discord-bmi\n' | sudo tee /etc/systemd/system/discord-bmi.service.d/sicherung.conf
+sudo systemctl daemon-reload && sudo systemctl restart discord-bmi
+```
+
+**Zurückholen:** Installiere das Programm auf dem neuen Gerät, beende es und verschiebe dort eine schon vorhandene Datenbank samt Schlüsseldatei. Lade die Sicherung herunter und rufe den Befehl auf. Er fragt nach dem Schlüssel und überschreibt nie etwas.
+
+| Installation | Befehl |
+|---|---|
+| Linux-Dienst | `sudo -u discord-bmi env DISCORD_BMI_STATE=/var/lib/discord-bmi/discord-bmi.db /opt/discord-bmi/discord-bmi wiederherstellen /tmp/DATEI` |
+| Docker | `docker compose run --rm -v /pfad/DATEI:/sicherung:ro discord-bmi /opt/discord-bmi/discord-bmi wiederherstellen /sicherung` |
+| Windows | im Ordner des Programms `.\discord-bmi.exe wiederherstellen DATEI` |
+| macOS | im Ordner des Programms `./discord-bmi wiederherstellen DATEI` |
+
+Stammt die Sicherung von einem Windows-PC oder holst du sie auf einem zurück, trägst du die Tokens und Schlüssel danach neu ein. Windows bindet sie an das Benutzerkonto. Musik, Sounds und Cookies sind in keiner Sicherung.
+
 ### Mails verschicken
 
 Unter **Verwaltung → E-Mail** trägst du den Mailserver deines Anbieters ein. Beim Speichern schickt das Dashboard eine Testmail. Danach verschickt es Einladungen, Links für vergessene Passwörter und Warnungen, zum Beispiel bei einem neuen Gerät. Jeder hinterlegt seine Adresse selbst unter **Personen-Symbol → E-Mail** und bestätigt sie per Link. Auf Wunsch kommt auch eine Mail, wenn ein Bot ausfällt. Empfangen kann das Dashboard nichts.
 
 ### Überwachung mit Checkmk
 
-Checkmk zeigt jeden Bot als eigenen Dienst, dazu die Zahl der Bots online, das Alter der letzten Sicherung und falsche Anmeldungen. Unter **Verwaltung → Überwachung** erstellst du zuerst einen Schlüssel. Er kann nur diesen Zustand lesen. Die Skripte liegen im Archiv und in [`deploy/checkmk`](deploy/checkmk).
+Checkmk zeigt jeden Bot als eigenen Dienst, dazu die Zahl der Bots online, das Alter der letzten Sicherung, auch am zweiten Ort, und falsche Anmeldungen. Unter **Verwaltung → Überwachung** erstellst du zuerst einen Schlüssel. Er kann nur diesen Zustand lesen. Die Skripte liegen im Archiv und in [`deploy/checkmk`](deploy/checkmk).
 
 **Mit dem Agent unter Linux:**
 
@@ -245,7 +289,16 @@ Die Konfiguration gilt auf allen Discord-Servern der Instanz. Wenn du die Modula
 - **Tägliche Sicherung:** Im Ordner `backups` neben der Datenbank liegt für jeden der letzten 14 Tage, an denen das Programm lief, eine geprüfte Kopie. Kopiere den Ordner ab und zu auf ein anderes Gerät, sonst hilft er bei einem Plattenschaden nicht.
 - **Zurückholen:** Beende das Programm, lösche `discord-bmi.db`, `discord-bmi.db-wal` und `discord-bmi.db-shm`, kopiere eine Sicherung als `discord-bmi.db` dorthin und starte neu.
 - Ist die Datenbank beschädigt, legt das Programm sie als `discord-bmi.db.defekt-…` beiseite und nimmt selbst die neueste brauchbare Sicherung.
-- Das Aktivitätsprotokoll zeigt nur die in diesem Tab beobachteten Änderungen.
+- Die Seite „Aktivität“ zeigt die in diesem Tab beobachteten Statusänderungen. Admins sehen darunter auch Meldungen des Programms, etwa zu Sicherungen und E-Mail.
+
+## Fehler finden
+
+Jeder Bot hat unter **Protokoll** seine eigene Aufzeichnung: welche Befehle liefen und wie lange, was Discord abgelehnt hat und was dagegen hilft. Du kannst sie nach Wichtigkeit, Modul und Server filtern, durchsuchen, kopieren und herunterladen. Eine Zahl am Reiter zeigt neue Warnungen und Fehler.
+
+- **Bot prüfen** fragt Discord nach Token, Verbindung, Intents, angemeldeten Befehlen und den Rechten auf bis zu 20 Servern. Dazu prüft es die Musikwerkzeuge und deine eigenen Befehle und Abläufe. Neben jedem Fund steht, was hilft.
+- **Ausführlich aufzeichnen** hält 30 Minuten lang auch fest, welche Abläufe liefen oder Pause machten und welche Anfrage Discord abgelehnt hat.
+- Die Einträge liegen nur im Arbeitsspeicher, höchstens 7 Tage, und sind nach einem Neustart weg. Namen, Nutzer-IDs und Nachrichten von Mitgliedern stehen nicht darin. Sehen kann sie, wer den Bot verwalten darf.
+- Für die Ausgabe des Programms selbst setzt du `DISCORD_BMI_LOG` auf `debug`, `info` (Standard) oder `warn`.
 
 ## Profil und Status ändern
 
@@ -259,11 +312,30 @@ Ob der Bot öffentlich ist und welche Intents er nutzt, lässt Discord nur im De
 
 ## Module auf einem Server einstellen
 
-Die Übersicht ordnet alle Module in sechs Bereiche: Musik & Sprache, Moderation & Schutz, Community, Spiele, Server-Werkzeuge, Internet & KI. Klappe einen Bereich auf und wähle ein Modul mit **Einstellen**. Kanäle und Rollen wählst du dort aus Listen, statt Befehle einzugeben. Ein Formular hat jedes Modul, bei dem es etwas dauerhaft einzustellen gibt. Die Einstellungen gelten nur für den gewählten Server und sofort, ohne Neustart. Sie gehen auch, während der Bot gestoppt ist. Rollen über der höchsten Rolle des Bots kann er nicht vergeben, sie sind in der Liste gesperrt.
+Der Reiter **Module** ordnet alle Module in sechs Bereiche: Musik & Sprache, Moderation & Schutz, Community, Spiele, Server-Werkzeuge, Internet & KI. Klappe einen Bereich auf und wähle ein Modul mit **Einstellen**. Kanäle und Rollen wählst du dort aus Listen, statt Befehle einzugeben. Ein Formular hat jedes Modul, bei dem es etwas dauerhaft einzustellen gibt. Die Einstellungen gelten nur für den gewählten Server und sofort, ohne Neustart. Sie gehen auch, während der Bot gestoppt ist. Rollen über der höchsten Rolle des Bots kann er nicht vergeben, sie sind in der Liste gesperrt.
 
 **In Discord hilft `/setup`.** Wer „Server verwalten“ darf, sieht damit, welche Rechte dem Bot fehlen, welche Rollen er nicht vergeben kann und was noch nicht eingerichtet ist. Danach führt der Befehl durch Begrüßung, Protokoll, Tickets und Level. Eine Auswahl gilt sofort. **Rechte ergänzen** öffnet Discord und lädt den Bot mit den fehlenden Rechten erneut ein.
 
 Die Befehle wie `/welcome` und `/level` ändern dieselben Einstellungen und bleiben verfügbar.
+
+### Eigene Befehle, Antworten und Abläufe
+
+Der **Baukasten** in der Übersicht eines Bots öffnet alles, was du dir selbst ausdenkst. Für das meiste gibt es Vorlagen, und eine Vorschau zeigt ungefähr, wie die Nachricht aussieht.
+
+- **Befehle:** bis zu 100 je Server, zusammen mit den Sounds. Ein Befehl antwortet mit Text oder mit einer Karte aus Überschrift, Farbe, Bild und Fußzeile, dazu bis zu fünf Schaltflächen mit Link. Er kann nach einem Text oder Mitglied fragen, eine Rolle geben, nehmen oder umschalten und seine Antwort in einen anderen Kanal senden. Du legst fest, welche Rollen ihn in welchen Kanälen nutzen dürfen und wie lange ein Mitglied danach warten muss.
+- **Antworten:** Der Bot antwortet oder reagiert mit Emojis, wenn ein Wort fällt, auf Wunsch nur in bestimmten Kanälen.
+- **Abläufe:** Auslöser sind eine Nachricht, ein Beitritt, ein Austritt, eine bekommene oder verlorene Rolle und das Betreten eines Sprachkanals. Dann sendet der Bot eine Nachricht, gibt oder nimmt Rollen, reagiert, öffnet einen Thread oder löscht die Nachricht. Bis zu 25 je Server.
+
+| Platzhalter | Wird zu |
+|---|---|
+| `{user}`, `{name}` | Erwähnung oder Name des Mitglieds |
+| `{server}`, `{mitglieder}`, `{kanal}` | Name des Servers, Zahl der Mitglieder, Kanal |
+| `{text}` | eingegebener Text oder die Nachricht |
+| `{mitglied}`, `{anzahl}` | nur bei Befehlen: ausgesuchtes Mitglied, bisherige Aufrufe |
+| `{datum}`, `{uhrzeit}` | heute und jetzt |
+| `{zahl:1-6}`, `{zufall:a\|b\|c}` | zufällige Zahl, zufällige Auswahl |
+
+Ein Ablauf löst sich nicht selbst aus: Rollen, die ein Ablauf vergibt, starten 30 Sekunden lang keinen anderen. Antworten erwähnen nur das betroffene Mitglied, nie `@everyone` oder Rollen.
 
 ### Sprache
 
@@ -301,7 +373,7 @@ Befehle für das Team blendet Discord bei allen aus, denen das passende Recht fe
 | Tickets | `/manage ticket setup` sendet die Schaltfläche für Support-Tickets. `claim`, `add`, `remove` und `close` verwalten sie. |
 | Modmail | `/modmail reply`, `close`, `block` und `unblock` für das Team. Mitglieder schreiben dem Bot einfach privat. |
 | Bewerbungen | `/apply` öffnet ein Formular mit deinen Fragen. |
-| Eigene Befehle | `/command`, `/autoreply`, `/embed` und `/schedule`. `/sticky on` hält einen Text immer unten im Kanal. |
+| Eigene Befehle | `/command`, `/autoreply`, `/embed` und `/schedule`. `/sticky on` hält einen Text immer unten im Kanal. Abläufe und alle Feinheiten baust du im [Baukasten](#eigene-befehle-antworten-und-abläufe). |
 | Backup | `/backup` sichert Rollen, Kanäle und Rechte und legt Fehlendes wieder an, auch auf einem anderen Server. |
 | Level | `/rank`, `/leaderboard`, `/level` mit XP fürs Schreiben und Sprechen und Rollen als Belohnung. |
 | Community | `/starboard`, `/birthday`, `/suggestion`, `/remind`, `/afk`. |
@@ -319,8 +391,8 @@ Befehle für das Team blendet Discord bei allen aus, denen das passende Recht fe
 
 Manche Funktionen brauchen eine Freigabe unter **Bot → Privileged Gateway Intents**. Fehlt sie, bleibt der Bot online und zeigt im Dashboard einen Hinweis. Starte ihn nach dem Einschalten neu.
 
-- **Server Members Intent:** Willkommen, Schutz, Protokoll und Statistik.
-- **Message Content Intent:** automatische Antworten, Modmail, Protokoll gelöschter Texte, Zählkanal, das Vorlesen eines Kanals und der KI-Chat in einem festen Kanal.
+- **Server Members Intent:** Willkommen, Schutz, Protokoll, Statistik und Abläufe zu Beitritten und Rollen.
+- **Message Content Intent:** automatische Antworten, Abläufe zu Nachrichten, Modmail, Protokoll gelöschter Texte, Zählkanal, das Vorlesen eines Kanals und der KI-Chat in einem festen Kanal.
 
 ### Dienste im Internet
 

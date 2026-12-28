@@ -53,9 +53,9 @@ pub(super) async fn command(
             .iter()
             .map(|(name, p)| {
                 say!(
-                    "`{name}` – {} Titel, von <@{}>" | "`{name}` – {} titles, by <@{}>",
+                    "`{name}` – {} Titel, von {}" | "`{name}` – {} titles, by {}",
                     p.tracks.len(),
-                    p.owner
+                    p.owner.map_or("–".into(), |by| format!("<@{by}>"))
                 )
             })
             .collect();
@@ -94,7 +94,7 @@ pub(super) async fn command(
     };
     match sub {
         "delete" => {
-            if list.owner != req.user && !manager {
+            if list.owner != Some(req.user) && !manager {
                 let text = tr(
                     "Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.",
                 );

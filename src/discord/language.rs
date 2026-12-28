@@ -13,6 +13,7 @@ use serenity::all::GuildId;
 use serenity::all::CreateCommand;
 
 use super::{english::WORDS, kit::Guilds, Store};
+use crate::journal;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -71,11 +72,18 @@ pub fn or_default<'a>(own: &'a str, default: &'static str) -> &'a str {
 /// Fuehrt eine Aufgabe in der Sprache dieses Servers aus. Ohne Server auf Deutsch.
 pub async fn speak<T>(store: &Store, guild: Option<GuildId>, task: impl Future<Output = T>) -> T {
     let language = guild.map_or(Language::German, |g| store.language.get(g));
-    speak_in(language, task).await
+    let here = journal::here().map(|here| here.on(guild));
+    SPOKEN.scope(language, journal::within(here, task)).await
 }
 
-pub async fn speak_in<T>(language: Language, task: impl Future<Output = T>) -> T {
-    SPOKEN.scope(language, task).await
+/// Fuer eine Aufgabe, die eigenstaendig weiterlaeuft. Sie gehoert weiter zu demselben Bot.
+pub fn speak_in<T>(language: Language, task: impl Future<Output = T>) -> impl Future<Output = T> {
+    SPOKEN.scope(language, journal::within(journal::here(), task))
+}
+
+/// Das Dashboard ist immer deutsch, gleich, wer den Text ausgeloest hat.
+pub fn in_german<T>(make: impl FnOnce() -> T) -> T {
+    SPOKEN.sync_scope(Language::German, make)
 }
 
 /// Baut etwas in der Sprache dieses Servers, etwa eine Nachricht aus dem Dashboard.
@@ -120,6 +128,11 @@ const NAMES: &[(&str, &str)] = &[
     ("ausloeser", "trigger"),
     ("beitritte", "joins"),
     ("bekommst", "get"),
+    ("beschreibung", "description"),
+    ("bild", "image"),
+    ("farbe", "colour"),
+    ("pause", "pause"),
+    ("privat", "private"),
     ("bereich", "area"),
     ("betrag", "amount"),
     ("bis", "up_to"),

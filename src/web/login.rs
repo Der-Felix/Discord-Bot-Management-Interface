@@ -1,6 +1,6 @@
 //! Anmeldung und die Frage, wer das Dashboard benutzen darf.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use axum::{
     extract::{rejection::JsonRejection, MatchedPath, RawPathParams, Request, State},
@@ -14,26 +14,34 @@ use serde::Deserialize;
 use serde_json::json;
 
 use super::{guests, limit::Limits, parse, ApiError, ApiResult, PORT};
-use crate::auth::{
-    self,
-    passkey::Site,
-    second::{Second, Setup},
-    Auth, Denied, Guest, Level, Notice, Who,
+use crate::{
+    auth::{
+        self,
+        passkey::Site,
+        second::{Second, Setup},
+        Auth, Denied, Guest, Level, Notice, Who,
+    },
+    legal::{self, Texts},
+    offsite::Offsite,
 };
 
 const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
 /// Ohne Anmeldung erreichbar. Alles andere ist gesperrt, auch was es nicht gibt.
-const PUBLIC: [&str; 20] = [
+const PUBLIC: [&str; 24] = [
     "/",
     "/app.css",
+    "/status.css",
     "/app.js",
     "/account.js",
+    "/bot.js",
     "/theme.js",
     "/icon.svg",
     "/favicon.ico",
     "/touch-icon.png",
     "/inter.woff2",
     "/space-grotesk.woff2",
+    legal::IMPRINT,
+    legal::PRIVACY,
     "/api/session",
     "/api/setup",
     "/api/login",
@@ -47,8 +55,9 @@ const PUBLIC: [&str; 20] = [
     "/api/monitoring/checkmk",
 ];
 /// Eigene Angelegenheiten, die jedes Konto selbst regelt.
-const OWN: [&str; 18] = [
+const OWN: [&str; 19] = [
     "/api/bots",
+    "/api/me",
     "/api/name",
     "/api/password",
     "/api/logout",
@@ -76,7 +85,10 @@ const USERS: [(&str, &[Method]); 5] = [
     ("/api/invites/{invite}", &[Method::DELETE]),
 ];
 /// Davor muss sich das Geraet vor Kurzem ausgewiesen haben.
-const DELICATE: [&str; 10] = [
+const DELICATE: [&str; 13] = [
+    "/api/me",
+    "/api/legal",
+    "/api/offsite",
     "/api/discord",
     "/api/users",
     "/api/groups",
@@ -89,7 +101,8 @@ const DELICATE: [&str; 10] = [
     "/api/name",
 ];
 /// Erreichbar, solange ein Konto den zweiten Faktor erst noch einrichten muss.
-const FIRST: [&str; 7] = [
+const FIRST: [&str; 8] = [
+    "/api/me",
     "/api/second",
     "/api/logout",
     "/api/logout-all",
@@ -104,9 +117,14 @@ const MAX_GUESTS: u32 = 300;
 /// Und so viele ein einzelner Gast, mit und ohne Nachfrage bei Discord.
 const MAX_ASKS: u32 = 30;
 const MAX_CALLS: u32 = 300;
+const TEXTS: &str = "legal";
 
 pub struct Access {
-    pub auth: Auth,
+    pub auth: Arc<Auth>,
+    /// Fehlt in Tests, dort gibt es keine Datei.
+    pub offsite: OnceLock<Arc<Offsite>>,
+    /// Fragt nicht bei jedem Besuch der oeffentlichen Seiten die Datenbank.
+    texts: tokio::sync::RwLock<Option<Arc<Texts>>>,
     /// Eigene Domain hinter einem Proxy mit HTTPS, z. B. `bots.example.org`.
     domain: Option<String>,
     limits: Limits,
@@ -120,10 +138,29 @@ impl Access {
             auth.open_to_outside(&format!("https://{domain}"));
         }
         Ok(Arc::new(Self {
-            auth,
+            auth: Arc::new(auth),
+            offsite: OnceLock::new(),
+            texts: Default::default(),
             domain,
             limits: Limits::default(),
         }))
+    }
+
+    /// Impressum und Datenschutzerklaerung.
+    pub async fn texts(&self) -> ApiResult<Arc<Texts>> {
+        if let Some(texts) = &*self.texts.read().await {
+            return Ok(texts.clone());
+        }
+        let mut kept = self.texts.write().await;
+        let found = self.auth.setting(TEXTS).await?.unwrap_or_default();
+        Ok(kept.insert(Arc::new(found)).clone())
+    }
+
+    pub async fn set_texts(&self, new: Texts) -> ApiResult<()> {
+        let mut kept = self.texts.write().await;
+        self.auth.set_setting(TEXTS, Some(&new)).await?;
+        *kept = Some(Arc::new(new));
+        Ok(())
     }
 
     /// `Some(true)`: ueber die eigene Domain, `Some(false)`: auf dem Geraet selbst.
@@ -577,6 +614,10 @@ fn needed(method: &Method, route: &str) -> Level {
         return Level::Owner;
     }
     match *method {
+        // Was über einzelne Mitglieder gespeichert ist, geht nur an, wer es auch löschen darf.
+        _ if route == "/api/bots/{id}/servers/{server}/members/{user}" => Level::Edit,
+        // Das Protokoll nennt Befehle und Fehler, das braucht nur, wer etwas ändern kann.
+        _ if route == "/api/bots/{id}/log" => Level::Edit,
         Method::GET | Method::HEAD => Level::View,
         _ => Level::Edit,
     }
@@ -654,6 +695,11 @@ async fn session(
         (None, Some(token)) => a.auth.guest(token).await?,
         _ => None,
     };
+    let texts = a.texts().await?;
+    let legal = json!({
+        "imprint": !texts.imprint.is_empty(),
+        "privacy": !texts.privacy.is_empty(),
+    });
     if let Some(guest) = guest {
         return Ok(Json(json!({
             "signed_in": true,
@@ -665,6 +711,7 @@ async fn session(
             "history": false,
             "must": false,
             "passkeys": false,
+            "legal": legal,
         })));
     }
     Ok(Json(match found {
@@ -677,6 +724,7 @@ async fn session(
             "history": who.history,
             "must": who.must,
             "passkeys": a.site(&headers).is_ok(),
+            "legal": legal,
         }),
         None => json!({
             "signed_in": false,
@@ -685,6 +733,7 @@ async fn session(
             "passkeys": a.site(&headers).is_ok(),
             "mail": a.auth.mailer().await?.is_some(),
             "discord": a.auth.discord().await?.is_some(),
+            "legal": legal,
         }),
     }))
 }

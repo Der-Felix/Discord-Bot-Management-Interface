@@ -17,6 +17,7 @@ use super::{
         self, button, embed, inputs, may, now, plain, response, rows, whisper, whisper_modal,
         Guilds, GREEN, RED,
     },
+    privacy::{day, Personal},
     settings::{length, Places},
     shorten, slash, Store,
 };
@@ -64,6 +65,33 @@ pub struct Applications {
 }
 
 pub type Data = Guilds<Applications>;
+
+impl Personal for Applications {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let own = self.sent.values().filter(|s| s.user == user);
+        own.map(|s| {
+            let name = self.sheet(s.sheet).map_or("–", |sheet| &sheet.name);
+            let state = match s.accepted {
+                None => say!("offen" | "open"),
+                Some(true) => say!("angenommen" | "accepted"),
+                Some(false) => say!("abgelehnt" | "declined"),
+            };
+            say!(
+                "Bewerbung „{name}“ vom {}: {state}" | "Application \"{name}\" from {}: {state}",
+                day(s.at)
+            )
+        })
+        .collect()
+    }
+
+    fn forget(&mut self, user: UserId, _: bool) {
+        self.sent.retain(|_, s| s.user != user);
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        self.sent.values().map(|s| s.user).collect()
+    }
+}
 
 impl Applications {
     fn sheet(&self, id: u32) -> Option<&Sheet> {
@@ -426,7 +454,11 @@ async fn decide(
                 .colour(colour)
                 .field(tr("Entscheidung"), note, false);
             let edit = EditMessage::new().embed(new).components(vec![]);
-            let _ = channel.edit_message(ctx, message, edit).await;
+            crate::journal::tell(
+                "applications",
+                "Entscheidung eintragen",
+                channel.edit_message(ctx, message, edit).await,
+            );
         }
     }
     let told = user.direct_message(ctx, kit::message(text)).await.is_ok();

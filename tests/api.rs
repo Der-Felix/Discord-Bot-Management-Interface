@@ -115,6 +115,13 @@ async fn app() -> (Router, Arc<Fake>, Arc<Manager>) {
     (signed_in(manager.clone()).await, fake, manager)
 }
 
+/// Latenz und Zähler ändern sich von selbst.
+fn without_pulse(mut bot: Value) -> Value {
+    let pulse = bot.as_object_mut().unwrap().remove("pulse").unwrap();
+    assert!(pulse["commands"].is_u64() && pulse["trouble"].is_u64());
+    bot
+}
+
 fn first_presence() -> Value {
     json!({"status": "online", "every": 60, "song": false,
         "lines": [{"kind": "listening", "text": "/help"}]})
@@ -211,7 +218,7 @@ async fn full_lifecycle() {
     let id = v["id"].as_str().unwrap().to_owned();
     // Exakt der Vertrag: optionale Felder fehlen, statt null zu sein.
     assert_eq!(
-        v,
+        without_pulse(v),
         json!({"id": id, "level": "owner", "name": "Mein Bot", "modules": ["ping", "rules"], "rules": "Seid nett", "status": "stopped", "has_token": true, "has_ai_key": false, "servers": [], "presence": first_presence()})
     );
 
@@ -244,6 +251,49 @@ async fn full_lifecycle() {
     let (status, v) = call(&app, Method::POST, &path("/start"), None).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert!(v["error"].is_string());
+}
+
+#[tokio::test]
+async fn the_log_tells_what_happened_to_a_bot() {
+    let (app, _, _) = app().await;
+    let id = create(&app, "fatal", 1).await;
+    let other = create(&app, "ruhig", 2).await;
+    let log = format!("/api/bots/{id}/log");
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    let bot = wait_for(&app, "error").await;
+    assert!(bot["pulse"]["trouble"].as_u64() > Some(0), "{bot}");
+
+    let (status, v) = call(&app, Method::GET, &log, None).await;
+    assert_eq!((status, &v["detailed"]), (StatusCode::OK, &Value::Null));
+    let entries = v["entries"].as_array().unwrap();
+    let error = entries.iter().find(|e| e["level"] == "error").unwrap();
+    assert!(error["text"].as_str().unwrap().contains("Token"), "{error}");
+    assert!(!v.to_string().contains(&token(1)));
+    let (_, quiet) = call(&app, Method::GET, &format!("/api/bots/{other}/log"), None).await;
+    let loud = |e: &Value| e["level"] == "error" || e["level"] == "warn";
+    assert!(!quiet["entries"].as_array().unwrap().iter().any(loud));
+
+    for (minutes, expected) in [(15, 200), (0, 200), (61, 400)] {
+        let body = Some(json!({ "minutes": minutes }));
+        let (status, v) = call(&app, Method::PUT, &log, body).await;
+        assert_eq!(status.as_u16(), expected, "{minutes}");
+        assert_eq!(v["detailed"].is_u64(), minutes == 15);
+    }
+    let (status, _) = call(&app, Method::DELETE, &log, None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (_, v) = call(&app, Method::GET, &log, None).await;
+    assert!(v["entries"].as_array().unwrap().len() <= 1, "{v}");
+    let (status, program) = call(&app, Method::GET, "/api/log", None).await;
+    assert!(status == StatusCode::OK && program.is_array());
+    let missing = call(&app, Method::GET, "/api/bots/x/log", None).await;
+    assert_eq!(missing.0, StatusCode::NOT_FOUND);
+
+    // Ohne Token gibt es nichts zu prüfen.
+    let draft = Some(json!({"name": "Entwurf"}));
+    let (_, v) = call(&app, Method::POST, "/api/bots", draft).await;
+    let check = format!("/api/bots/{}/check", v["id"].as_str().unwrap());
+    let (status, _) = call(&app, Method::POST, &check, None).await;
+    assert_eq!(status, StatusCode::CONFLICT);
 }
 
 #[tokio::test]
@@ -611,7 +661,7 @@ async fn draft_becomes_a_running_bot_step_by_step() {
     assert_eq!(status, StatusCode::CREATED);
     let id = v["id"].as_str().unwrap().to_owned();
     assert_eq!(
-        v,
+        without_pulse(v),
         json!({"id": id, "level": "owner", "name": "Entwurf", "modules": [], "rules": "", "status": "stopped", "has_token": false, "has_ai_key": false, "servers": [], "presence": first_presence()})
     );
     // Entwuerfe ohne Token gelten nicht als doppelt.
@@ -1183,8 +1233,9 @@ async fn profile_changes_are_refused_before_discord_is_asked() {
 async fn without_login_only_the_sign_in_page_is_reachable() {
     let app = router(Manager::new(Arc::new(Fake::default())), None);
     let (status, v) = call(&app, Method::GET, "/api/session", None).await;
+    let legal = json!({"imprint": false, "privacy": false});
     let expected = json!({"signed_in": false, "accounts": false, "discord": false, "local": true,
-        "passkeys": false, "mail": false});
+        "passkeys": false, "mail": false, "legal": legal});
     assert_eq!((status, v), (StatusCode::OK, expected));
     for path in ["/", "/app.js", "/app.css", "/theme.js", "/favicon.ico"] {
         let (status, _) = call_raw(&app, path).await;
@@ -1225,6 +1276,15 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
         (Method::POST, "/api/confirm".into()),
         (Method::POST, "/api/confirm/passkey".into()),
         (Method::PUT, "/api/bots/a/rights".into()),
+        (Method::GET, "/api/me".into()),
+        (Method::DELETE, "/api/me".into()),
+        (Method::GET, "/api/legal".into()),
+        (Method::PUT, "/api/legal".into()),
+        (Method::POST, "/api/legal/draft".into()),
+        (Method::GET, "/api/offsite".into()),
+        (Method::PUT, "/api/offsite".into()),
+        (Method::GET, format!("{server}/members/7")),
+        (Method::DELETE, format!("{server}/members/7")),
         (Method::GET, "/api/gibt-es-nicht".into()),
         (Method::GET, "/api/session/".into()),
         (Method::GET, "//api/bots".into()),
@@ -1552,6 +1612,9 @@ fn bot_routes() -> Vec<(Method, &'static str, usize)> {
         (Method::PUT, "/servers/5/settings/levels", 2),
         (Method::GET, "/servers/5/filters", 1),
         (Method::GET, "/servers/5/music", 1),
+        // Lesen darf personenbezogene Daten nur, wer sie auch löschen darf.
+        (Method::GET, "/servers/5/members/7", 2),
+        (Method::DELETE, "/servers/5/members/7", 2),
         (Method::POST, "/servers/5/music", 2),
         (Method::POST, "/servers/5/feeds", 2),
         (Method::DELETE, "/servers/5/feeds/1", 2),
@@ -1564,6 +1627,11 @@ fn bot_routes() -> Vec<(Method, &'static str, usize)> {
     let bot = [
         (Method::GET, "/profile", 1),
         (Method::PUT, "/profile", 2),
+        // Im Protokoll stehen Fehlertexte aus Discord, das ist nichts zum Mitlesen.
+        (Method::GET, "/log", 2),
+        (Method::PUT, "/log", 2),
+        (Method::DELETE, "/log", 2),
+        (Method::POST, "/check", 2),
         (Method::PUT, "/presence", 2),
         (Method::PUT, "", 2),
         (Method::POST, "/start", 2),
@@ -1666,6 +1734,7 @@ async fn only_admins_manage_accounts() {
     for (method, uri, body) in [
         (Method::GET, "/api/users".to_owned(), None),
         (Method::GET, "/api/history".into(), None),
+        (Method::GET, "/api/log".into(), None),
         (Method::GET, "/api/music/sources".into(), None),
         (Method::PUT, "/api/music/sources".into(), Some(json!([]))),
         (Method::POST, "/api/invites".into(), Some(rights.clone())),
@@ -1689,13 +1758,21 @@ async fn only_admins_manage_accounts() {
         (Method::GET, "/api/watchers".into(), None),
         (Method::POST, "/api/watchers".into(), Some(json!({}))),
         (Method::DELETE, "/api/watchers/x".into(), None),
+        (Method::GET, "/api/legal".into(), None),
+        (Method::PUT, "/api/legal".into(), Some(json!({}))),
+        (Method::POST, "/api/legal/draft".into(), Some(json!({}))),
+        (Method::GET, "/api/offsite".into(), None),
+        (Method::PUT, "/api/offsite".into(), Some(json!({}))),
+        (Method::DELETE, "/api/offsite".into(), None),
+        (Method::POST, "/api/offsite/run".into(), None),
     ] {
         let (status, _) = ask(&t.app, &t.anna, method.clone(), &uri, body).await;
         assert_eq!(status, StatusCode::FORBIDDEN, "{method} {uri}");
     }
     let (status, v) = ask(&t.app, &t.anna, Method::GET, "/api/session", None).await;
     let expected = json!({"signed_in": true, "name": "Anna", "admin": false, "bots": 0, "must": false,
-            "users": false, "history": false, "passkeys": false});
+            "users": false, "history": false, "passkeys": false,
+            "legal": {"imprint": false, "privacy": false}});
     assert_eq!((status, v), (StatusCode::OK, expected));
 
     // Sich selbst sperrt niemand aus Versehen aus.
@@ -1741,6 +1818,105 @@ async fn only_admins_manage_accounts() {
     assert_eq!(last["who"], "Anna K.");
     assert_eq!(last["what"], "Konto Bert gelöscht");
     assert!(!v.to_string().contains(token), "{v}");
+}
+
+#[tokio::test]
+async fn everyone_can_take_their_data_along_and_leave() {
+    let t = team(0).await;
+    let (status, v) = ask(&t.app, &t.anna, Method::GET, "/api/me", None).await;
+    assert_eq!(
+        (status, &v["konto"]["name"]),
+        (StatusCode::OK, &json!("Anna"))
+    );
+    let text = v.to_string();
+    assert!(!text.contains("argon2") && !text.contains("Bert") && !text.contains("Chef"));
+    // Der letzte Admin sperrte sonst alle aus.
+    let (status, _) = ask(&t.app, &t.admin, Method::DELETE, "/api/me", None).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _) = ask(&t.app, &t.anna, Method::DELETE, "/api/me", None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (status, _) = ask(&t.app, &t.anna, Method::GET, "/api/me", None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (_, v) = ask(&t.app, &t.admin, Method::GET, "/api/history", None).await;
+    assert_eq!(v[0]["what"], "Eigenes Konto gelöscht");
+}
+
+#[tokio::test]
+async fn legal_texts_are_public_on_both_pages() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
+    let access = web::Access::new(Auth::in_memory(), None).unwrap();
+    let app = web::router(manager, access.clone(), monitor.clone());
+    let page = web::status_page(monitor, access);
+    let req = request(Method::POST, "/api/setup", Some(login()));
+    let admin = cookie(app.clone().oneshot(req).await.unwrap()).0;
+    let (_, text) = visit(&page, Method::GET, "/").await;
+    assert!(!text.contains("/impressum") && !text.contains("<!-- links"));
+
+    let new = json!({"imprint": "# Wer\n\n<b>Erika</b>", "privacy": ""});
+    let (status, _) = ask(&app, &admin, Method::PUT, "/api/legal", Some(new)).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (_, text) = send(&app, request(Method::GET, "/impressum", None)).await;
+    assert!(text.contains("<h2>Wer</h2><p>&lt;b&gt;Erika&lt;/b&gt;</p>"));
+    let (status, own) = visit(&page, Method::GET, "/impressum").await;
+    assert_eq!((status, &own), (StatusCode::OK, &text));
+    // Gestaltung und Bilder gibt es ohne Anmeldung auf beiden Seiten.
+    let files = text.split("href=\"").chain(text.split("src=\""));
+    let files: Vec<_> = files.filter_map(|s| s.split('"').next()).collect();
+    let files: Vec<_> = files.into_iter().filter(|f| f.starts_with('/')).collect();
+    assert!(files.contains(&"/status.css") && files.contains(&"/theme.js"));
+    for file in files {
+        for page in [&app, &page] {
+            assert_eq!(visit_raw(page, file).await, StatusCode::OK, "{file}");
+        }
+    }
+    let (_, text) = visit(&page, Method::GET, "/").await;
+    assert!(text.contains("href=\"/impressum\"") && !text.contains("href=\"/datenschutz\""));
+    let (_, v) = call(&app, Method::GET, "/api/session", None).await;
+    assert_eq!(v["legal"], json!({"imprint": true, "privacy": false}));
+
+    let operator = json!({"name": "Erika", "address": "Weg 1", "mail": "a@example.org"});
+    let path = "/api/legal/draft";
+    let (status, v) = ask(&app, &admin, Method::POST, path, Some(operator)).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(v["privacy"].as_str().unwrap().contains("Erika"));
+    let (_, v) = ask(&app, &admin, Method::GET, "/api/legal", None).await;
+    assert_eq!(
+        v["privacy"], "",
+        "ein Entwurf wird nicht von selbst gespeichert"
+    );
+    // Ohne Datei gibt es nichts zu sichern.
+    let (status, _) = ask(&app, &admin, Method::GET, "/api/offsite", None).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+}
+
+#[tokio::test]
+async fn member_data_can_be_read_and_deleted_per_server() {
+    let (app, fake, _) = app().await;
+    let id = create(&app, "a", 1).await;
+    let path = |server: &str, user: &str| format!("/api/bots/{id}/servers/{server}/members/{user}");
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "online").await;
+    let s = fake.session.lock().unwrap().clone().unwrap();
+    s.identify(1);
+    s.update(|l| l.guild_available(5, "Fünf".into()));
+    let (status, v) = call(&app, Method::GET, &path("5", "7"), None).await;
+    assert_eq!((status, v), (StatusCode::OK, json!({"about": []})));
+    let (status, _) = call(&app, Method::DELETE, &path("5", "7"), None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    for (server, user, wanted) in [
+        ("6", "7", StatusCode::NOT_FOUND),
+        ("5", "0", StatusCode::BAD_REQUEST),
+        ("5", "18446744073709551615", StatusCode::BAD_REQUEST),
+        ("5", "x", StatusCode::BAD_REQUEST),
+    ] {
+        for method in [Method::GET, Method::DELETE] {
+            let (status, _) = call(&app, method, &path(server, user), None).await;
+            assert_eq!(status, wanted, "{server} {user}");
+        }
+    }
+    let (_, v) = call(&app, Method::GET, "/api/history", None).await;
+    assert_eq!(v[0]["what"], "Daten eines Mitglieds gelöscht");
 }
 
 /// Rechnet wie die App auf dem Handy.
@@ -2193,6 +2369,11 @@ async fn visit(page: &Router, method: Method, path: &str) -> (StatusCode, String
     send(page, req.body(Body::empty()).unwrap()).await
 }
 
+async fn visit_raw(page: &Router, path: &str) -> StatusCode {
+    let req = request(Method::GET, path, None);
+    page.clone().oneshot(req).await.unwrap().status()
+}
+
 #[tokio::test]
 async fn status_page_shows_only_what_the_owner_published() {
     let manager = Manager::new(Arc::new(Fake::default()));
@@ -2212,8 +2393,8 @@ async fn status_page_shows_only_what_the_owner_published() {
     });
     let monitor = Monitor::in_memory(manager.clone(), post);
     let access = web::Access::new(Auth::in_memory(), None).unwrap();
-    let app = web::router(manager.clone(), access, monitor.clone());
-    let page = web::status_page(monitor.clone());
+    let app = web::router(manager.clone(), access.clone(), monitor.clone());
+    let page = web::status_page(monitor.clone(), access.clone());
     let req = request(Method::POST, "/api/setup", Some(login()));
     let admin = cookie(app.clone().oneshot(req).await.unwrap()).0;
     let new =

@@ -70,6 +70,58 @@ impl Players {
         Self(Mutex::new(all.collect()), Mutex::default())
     }
 
+    pub fn about(&self, guild: GuildId, user: UserId) -> Vec<String> {
+        let Some(player) = lock(&self.0).get(&guild).cloned() else {
+            return vec![];
+        };
+        let own = lock(&player.settings);
+        let mut all = vec![];
+        if let Some(name) = own.intros.get(&user.get()) {
+            all.push(say!(
+                "Sound beim Betreten: {name}" | "Sound on joining: {name}"
+            ));
+        }
+        for (name, list) in own.playlists.iter().filter(|(_, l)| l.owner == Some(user)) {
+            all.push(say!(
+                "Playlist „{name}“ mit {} Titeln" | "Playlist \"{name}\" with {} titles",
+                list.tracks.len()
+            ));
+        }
+        all
+    }
+
+    /// Playlists bleiben dem Server erhalten, nur ohne den Namen dahinter.
+    pub fn forget(&self, guild: GuildId, user: UserId) {
+        let Some(player) = lock(&self.0).get(&guild).cloned() else {
+            return;
+        };
+        let mut own = lock(&player.settings);
+        own.intros.remove(&user.get());
+        for list in own.playlists.values_mut() {
+            list.owner = list.owner.filter(|owner| *owner != user);
+        }
+    }
+
+    pub fn people(&self, guild: GuildId) -> Vec<UserId> {
+        let Some(player) = lock(&self.0).get(&guild).cloned() else {
+            return vec![];
+        };
+        let own = lock(&player.settings);
+        let intros = own.intros.keys().filter(|id| **id > 0);
+        let intros = intros.map(|id| UserId::new(*id));
+        intros
+            .chain(own.playlists.values().filter_map(|l| l.owner))
+            .collect()
+    }
+
+    pub fn forget_guild(&self, guild: GuildId) {
+        lock(&self.0).remove(&guild);
+    }
+
+    pub fn guilds(&self) -> Vec<GuildId> {
+        lock(&self.0).keys().copied().collect()
+    }
+
     pub fn set_live(&self, ctx: Option<Context>) {
         *lock(&self.1) = ctx;
     }
@@ -137,7 +189,8 @@ pub(super) struct Home {
 
 #[derive(Clone, Serialize, Deserialize)]
 pub(super) struct Playlist {
-    pub owner: UserId,
+    /// Fehlt, wenn dessen Daten gelöscht wurden.
+    pub owner: Option<UserId>,
     pub tracks: Vec<Entry>,
 }
 
@@ -437,7 +490,7 @@ impl Player {
     ) -> Result<usize, String> {
         let mut settings = lock(&self.settings);
         match settings.playlists.get(name) {
-            Some(old) if old.owner != owner && !manager => {
+            Some(old) if old.owner != Some(owner) && !manager => {
                 return Err(
                     tr("Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.").into(),
                 )
@@ -452,7 +505,10 @@ impl Player {
         }
         tracks.truncate(MAX_TRACKS);
         let count = tracks.len();
-        let list = Playlist { owner, tracks };
+        let list = Playlist {
+            owner: Some(owner),
+            tracks,
+        };
         settings.playlists.insert(name.to_owned(), list);
         Ok(count)
     }
@@ -641,7 +697,11 @@ impl EventHandler for Finished {
             let message = CreateMessage::new()
                 .content(text)
                 .allowed_mentions(no_mentions());
-            let _ = channel.send_message(&self.ctx, message).await;
+            crate::journal::tell(
+                "music",
+                "Meldung im Textkanal",
+                channel.send_message(&self.ctx, message).await,
+            );
             return None;
         }
         {

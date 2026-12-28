@@ -4,12 +4,14 @@ use bot_manager::{
     auth::{self, Auth},
     discord::DiscordConnector,
     fleet::{self, Bots, Fleet},
+    journal,
     manager::Manager,
+    offsite::{self, Offsite},
     state,
     uptime::{self, Monitor},
     web,
 };
-use tracing_subscriber::{filter::Targets, layer::SubscriberExt, util::SubscriberInitExt};
+use tracing_subscriber::{filter::Targets, prelude::*};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -23,10 +25,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             false => Box::new(std::io::stdout()),
         }
     };
+    // Farben nur in der Konsole, im Systemprotokoll stören die Steuerzeichen.
+    let colors = !worker && std::io::IsTerminal::is_terminal(&std::io::stdout());
+    let lines = tracing_subscriber::fmt::layer().with_ansi(colors);
+    let (level, unknown) = match std::env::var("DISCORD_BMI_LOG").as_deref() {
+        Ok("debug") => (tracing::Level::DEBUG, false),
+        Ok("warn") => (tracing::Level::WARN, false),
+        Err(_) | Ok("" | "info") => (tracing::Level::INFO, false),
+        Ok(_) => (tracing::Level::INFO, true),
+    };
+    let own = |level| Targets::new().with_target("bot_manager", level);
     tracing_subscriber::registry()
-        .with(tracing_subscriber::fmt::layer().with_writer(output))
-        .with(Targets::new().with_target("bot_manager", tracing::Level::INFO))
+        .with(lines.with_writer(output).with_filter(own(level)))
+        // Das Protokoll im Dashboard hängt nicht davon ab, was die Konsole zeigt.
+        .with(journal::Collector.with_filter(own(tracing::Level::INFO)))
         .init();
+    if unknown {
+        tracing::warn!("DISCORD_BMI_LOG kennt nur debug, info und warn, es gilt info");
+    }
 
     let args: Vec<_> = std::env::args().skip(1).collect();
     let args: Vec<_> = args.iter().map(String::as_str).collect();
@@ -35,7 +51,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         [fleet::ARGUMENT] => return fleet::work().await,
         ["passwort-zuruecksetzen"] => return new_password(None),
         ["passwort-zuruecksetzen", name] => return new_password(Some(name)),
-        _ => return Err("Aufruf: ohne Angabe oder mit passwort-zuruecksetzen [Name]".into()),
+        ["wiederherstellen", file] => return restore(file),
+        _ => {
+            return Err(
+                "Aufruf: ohne Angabe, mit passwort-zuruecksetzen [Name] oder mit \
+                 wiederherstellen DATEI"
+                    .into(),
+            )
+        }
     }
 
     let workers = workers()?;
@@ -60,6 +83,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if access.auth.keep_bots(ids).await.is_err() {
         return Err("Die Rechte der Konten sind nicht lesbar.".into());
     }
+    let second = Offsite::new(access.auth.clone(), state::path(), offsite::folder());
+    let _ = access.offsite.set(second.clone());
+    tokio::spawn(second.run());
     if let Some(url) = url {
         tracing::info!("Von außen erreichbar über {url}");
     }
@@ -72,7 +98,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tokio::spawn(monitor.clone().run());
     match tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, web::STATUS_PORT)).await {
         Ok(listener) => {
-            let page = web::status_page(monitor.clone());
+            let page = web::status_page(monitor.clone(), access.clone());
             tokio::spawn(async move { axum::serve(listener, page).await });
             tracing::info!("Statusseite auf http://127.0.0.1:{}", web::STATUS_PORT);
         }
@@ -120,6 +146,16 @@ async fn open(workers: Option<usize>) -> Result<Bots, state::Error> {
     let ready = fleet.processes().iter().flatten().count();
     tracing::info!("Die Bots laufen in {ready} von {count} Prozessen");
     Ok(fleet.into())
+}
+
+/// Holt eine verschluesselte Sicherung zurueck. Der Schluessel kommt ueber die Eingabe,
+/// sonst stuende er im Verlauf der Konsole.
+fn restore(file: &str) -> Result<(), Box<dyn std::error::Error>> {
+    eprintln!("Gib den Wiederherstellungsschlüssel ein:");
+    let mut key = String::new();
+    std::io::stdin().read_line(&mut key)?;
+    println!("{}", offsite::restore(file.as_ref(), &key)?);
+    Ok(())
 }
 
 fn new_password(name: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {

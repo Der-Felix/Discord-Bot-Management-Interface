@@ -14,6 +14,8 @@ services:
       DISCORD_BMI_STATUS_URL: ${DISCORD_BMI_STATUS_URL:-${DISCORD_BMI_STATUS_DOMAIN:+https://${DISCORD_BMI_STATUS_DOMAIN}}}
       # Bots auf so viele Prozesse verteilen, sinnvoll ab einigen Hundert Bots
       DISCORD_BMI_WORKERS: ${DISCORD_BMI_WORKERS:-}
+      # Ordner für verschlüsselte Sicherungen, der unten als Volume eingebunden ist, z. B. /sicherung
+      DISCORD_BMI_BACKUP_DIR: ${DISCORD_BMI_BACKUP_DIR:-}
     ulimits:
       # Jeder Bot braucht ein paar Verbindungen.
       nofile: 65536
@@ -27,6 +29,8 @@ services:
       - no-new-privileges:true
     volumes:
       - discord-bmi:/data
+      # Anderes Laufwerk für Sicherungen, beschreibbar für die Nutzer-ID 10001:
+      # - /mnt/sicherung:/sicherung
 
   # Nur mit COMPOSE_PROFILES=https. Braucht die Ports 80 und 443.
   caddy:

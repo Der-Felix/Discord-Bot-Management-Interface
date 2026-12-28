@@ -120,6 +120,11 @@ fn file(dir: &Path, name: &str) -> PathBuf {
     dir.join(format!("sound-{name}.ogg"))
 }
 
+/// Löscht alle Sounds eines Servers.
+pub(super) async fn forget_files(bot: UserId, guild: GuildId) {
+    let _ = fs::remove_dir_all(folder(&library::root(), bot, guild)).await;
+}
+
 async fn names(dir: &Path) -> Vec<String> {
     let mut found = vec![];
     if let Ok(mut entries) = fs::read_dir(dir).await {
@@ -161,13 +166,10 @@ pub(crate) async fn sync(
         commands.extend(names(&dir).await.iter().map(|n| own_command(n)));
     }
     commands.truncate(MAX_SOUNDS);
-    if http
+    let done = http
         .create_guild_commands(guild, &localized(&commands))
-        .await
-        .is_err()
-    {
-        tracing::warn!("Eigene Soundbefehle konnten nicht registriert werden");
-    }
+        .await;
+    crate::journal::tell("custom", "Eigene Befehle und Sounds anmelden", done);
 }
 
 pub(crate) async fn names_for(bot: UserId, guild: GuildId) -> Vec<String> {

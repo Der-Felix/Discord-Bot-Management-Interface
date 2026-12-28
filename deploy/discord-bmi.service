@@ -11,6 +11,8 @@ Environment=HOME=/var/lib/discord-bmi DISCORD_BMI_STATE=/var/lib/discord-bmi/dis
 # Optional: DISCORD_BMI_URL=https://bots.example.org
 #           DISCORD_BMI_STATUS_URL=https://status.example.org
 #           DISCORD_BMI_WORKERS=4
+#           DISCORD_BMI_BACKUP_DIR=/mnt/sicherung
+# Den Ordner für Sicherungen muss der Dienst beschreiben dürfen, siehe README.
 EnvironmentFile=-/etc/discord-bmi.env
 StateDirectory=discord-bmi
 StateDirectoryMode=0700

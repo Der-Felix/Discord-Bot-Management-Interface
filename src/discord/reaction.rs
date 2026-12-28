@@ -32,6 +32,14 @@ impl ReactionRoles {
             .collect()
     }
 
+    pub fn forget_guild(&self, guild: GuildId) {
+        lock(&self.0).retain(|(g, ..), _| *g != guild);
+    }
+
+    pub fn guilds(&self) -> Vec<GuildId> {
+        lock(&self.0).keys().map(|(g, ..)| *g).collect()
+    }
+
     pub fn load(data: Vec<Saved>) -> Self {
         let entries = data
             .into_iter()

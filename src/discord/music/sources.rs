@@ -49,6 +49,10 @@ static DOWNLOAD: Semaphore = Semaphore::const_new(1);
 /// Beginn der Cache-Dateinamen von yt-dlp-Titeln außerhalb der freigegebenen Ordner.
 /// Die Ziffer steigt, wenn sich die Aufbereitung ändert und alte Dateien nicht mehr gelten.
 const YTDLP: &str = "ytdlp2";
+
+pub(in crate::discord) fn has_ytdlp() -> bool {
+    ytdlp::executable().is_some()
+}
 /// Gleichzeitige yt-dlp-Downloads. Gleiche Links treffen immer denselben Platz und
 /// werden deshalb nur einmal geladen.
 static SLOTS: [Mutex<()>; 8] = [const { Mutex::const_new(()) }; 8];

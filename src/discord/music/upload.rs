@@ -20,6 +20,11 @@ pub(super) fn scope(bot: UserId, guild: GuildId) -> String {
     format!(".uploads-{bot}-{guild}")
 }
 
+/// Löscht alle eigenen Dateien eines Servers.
+pub(super) async fn forget_files(bot: UserId, guild: GuildId) {
+    let _ = fs::remove_dir_all(library::root().join(scope(bot, guild))).await;
+}
+
 pub(super) fn buttons(item: &library::Item) -> Vec<CreateActionRow> {
     vec![CreateActionRow::Buttons(vec![CreateButton::new(format!(
         "menu:bind:{}",

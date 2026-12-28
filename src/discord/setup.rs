@@ -2,11 +2,13 @@
 
 use crate::discord::{is_english, speak, tr};
 use serde_json::{json, Value};
+use std::collections::HashMap;
+
 use serenity::all::{
     ButtonStyle, ChannelId, ChannelType, CommandInteraction, ComponentInteraction,
     ComponentInteractionDataKind as Kind, Context, CreateActionRow, CreateButton, CreateCommand,
     CreateEmbed, CreateSelectMenu, CreateSelectMenuKind, EditInteractionResponse, GuildId, Member,
-    Permissions, RoleId,
+    Permissions, Role, RoleId,
 };
 
 use super::{
@@ -30,7 +32,8 @@ const STEPS: [(&str, &str); 4] = [
 const BASE: &[u32] = &[10, 11, 14, 15, 16, 18, 38];
 
 /// Zusätzliche Rechte je Modul als Bitnummern, wie `rights` in `web/app.js`.
-const RIGHTS: [(&str, &[u32]); 18] = [
+const RIGHTS: [(&str, &[u32]); 19] = [
+    ("custom", &[6, 13, 28, 35]),
     ("music", &[20, 21]),
     ("reaction", &[6, 28]),
     ("moderation", &[1, 2, 4, 13, 27, 28, 40]),
@@ -81,7 +84,7 @@ const NAMES: [(u32, &str); 23] = [
 /// Was der Bot in einem Kanal braucht, um dort zu schreiben.
 const WRITE: &[u32] = &[10, 11, 14, 15];
 
-fn needed(bot: &Bot) -> Vec<u32> {
+pub(super) fn needed(bot: &Bot) -> Vec<u32> {
     let extra = RIGHTS.iter().filter(|(m, _)| bot.has(m));
     let mut all = BASE.to_vec();
     all.extend(extra.flat_map(|(_, bits)| bits.iter()));
@@ -106,16 +109,16 @@ fn missing(need: &[u32], have: Permissions) -> Vec<&'static str> {
 
 /// Was der Bot auf dem Server darf und sieht.
 #[derive(Default)]
-struct Look {
-    missing: Vec<&'static str>,
+pub(super) struct Look {
+    pub missing: Vec<&'static str>,
     /// Rollen auf oder über der höchsten des Bots.
-    high: Vec<RoleId>,
+    pub high: Vec<RoleId>,
     /// Gespeicherte Kanäle, in denen dem Bot Rechte fehlen.
-    closed: Vec<(ChannelId, Vec<&'static str>)>,
+    pub closed: Vec<(ChannelId, Vec<&'static str>)>,
     /// Kanäle und Rollen, die es nicht mehr gibt.
-    gone: Vec<String>,
-    invite: Option<String>,
-    warning: Option<String>,
+    pub gone: Vec<String>,
+    pub invite: Option<String>,
+    pub warning: Option<String>,
 }
 
 fn text_of<'a>(settings: &'a Value, module: &str, field: &str) -> Option<&'a str> {
@@ -156,14 +159,34 @@ async fn look(ctx: &Context, bot: &Bot, guild: GuildId, settings: &Value) -> Loo
     let Some(member) = member.as_ref().or_else(|| g.members.get(&me)) else {
         return look;
     };
-    look.missing = missing(&needed(bot), g.member_permissions(member));
+    let seen = Seen {
+        guild,
+        roles: &g.roles,
+        rights: g.member_permissions(member),
+        within: &|id| Some(g.user_permissions_in(g.channels.get(&id)?, member)),
+    };
+    inspect(&mut look, bot, settings, member, seen);
+    look
+}
 
-    let own = member.roles.iter().filter_map(|r| g.roles.get(r));
+/// Was Discord über den Server sagt, aus dem Cache oder frisch gefragt.
+pub(super) struct Seen<'a> {
+    pub guild: GuildId,
+    pub roles: &'a HashMap<RoleId, Role>,
+    /// Rechte des Bots auf dem ganzen Server.
+    pub rights: Permissions,
+    /// Rechte des Bots in einem Kanal; `None`, wenn es ihn nicht gibt.
+    pub within: &'a dyn Fn(ChannelId) -> Option<Permissions>,
+}
+
+pub(super) fn inspect(look: &mut Look, bot: &Bot, settings: &Value, member: &Member, seen: Seen) {
+    look.missing = missing(&needed(bot), seen.rights);
+    let own = member.roles.iter().filter_map(|r| seen.roles.get(r));
     let top = own.map(|r| r.position).max().unwrap_or(0);
-    let mut high: Vec<_> = g
+    let mut high: Vec<_> = seen
         .roles
         .values()
-        .filter(|r| !r.managed && r.id.get() != guild.get() && r.position >= top)
+        .filter(|r| !r.managed && r.id.get() != seen.guild.get() && r.position >= top)
         .filter(|r| !member.roles.contains(&r.id))
         .collect();
     high.sort_by_key(|r| std::cmp::Reverse(r.position));
@@ -174,11 +197,11 @@ async fn look(ctx: &Context, bot: &Bot, guild: GuildId, settings: &Value) -> Loo
             continue;
         };
         let id = ChannelId::new(id);
-        let Some(channel) = g.channels.get(&id) else {
+        let Some(rights) = (seen.within)(id) else {
             look.gone.push(id.to_string());
             continue;
         };
-        let gaps = missing(WRITE, g.user_permissions_in(channel, member));
+        let gaps = missing(WRITE, rights);
         if !gaps.is_empty() && !look.closed.iter().any(|(c, _)| *c == id) {
             look.closed.push((id, gaps));
         }
@@ -190,15 +213,14 @@ async fn look(ctx: &Context, bot: &Bot, guild: GuildId, settings: &Value) -> Loo
     ] {
         if let Some(id) = id_of(settings, module, field) {
             let known = match field {
-                "category" => g.channels.contains_key(&ChannelId::new(id)),
-                _ => g.roles.contains_key(&RoleId::new(id)),
+                "category" => (seen.within)(ChannelId::new(id)).is_some(),
+                _ => seen.roles.contains_key(&RoleId::new(id)),
             };
             if !known {
                 look.gone.push(id.to_string());
             }
         }
     }
-    look
 }
 
 struct Page {

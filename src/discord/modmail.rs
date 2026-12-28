@@ -17,6 +17,7 @@ use serenity::all::{
 use super::{
     describe, finish,
     kit::{self, allowed, button, embed, plain, rows, text, user, user_arg, Guilds},
+    privacy::Personal,
     reply,
     settings::{length, Places},
     shorten, slash, str_arg, sub_args, subcommand, Store,
@@ -47,6 +48,35 @@ pub struct Modmail {
 }
 
 pub type Data = Guilds<Modmail>;
+
+impl Personal for Modmail {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let mut all = vec![];
+        if self.open.values().any(|u| *u == user) {
+            all.push(say!(
+                "Offenes Gespräch mit dem Team" | "Open conversation with the team"
+            ));
+        }
+        if self.blocked.contains(&user) {
+            all.push(say!(
+                "Für private Nachrichten an das Team gesperrt"
+                    | "Blocked from private messages to the team"
+            ));
+        }
+        all
+    }
+
+    fn forget(&mut self, user: UserId, all: bool) {
+        if all {
+            self.open.retain(|_, u| *u != user);
+            self.blocked.remove(&user);
+        }
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        self.open.values().chain(&self.blocked).copied().collect()
+    }
+}
 
 /// Eine private Nachricht, bis feststeht, an welchen Server sie geht.
 struct Letter {
@@ -205,9 +235,17 @@ pub async fn command(
         "Das Team von **{}** hat das Gespräch beendet. Schreib mir einfach wieder, wenn noch etwas ist." | "The team of **{}** has ended the conversation. Just write to me again if there's anything else.",
         server(ctx, guild)
     );
-    let _ = user.direct_message(ctx, kit::message(text)).await;
+    crate::journal::tell(
+        "modmail",
+        "Abschied an das Mitglied",
+        user.direct_message(ctx, kit::message(text)).await,
+    );
     let edit = EditThread::new().archived(true).locked(true);
-    let _ = cmd.channel_id.edit_thread(ctx, edit).await;
+    crate::journal::tell(
+        "modmail",
+        "Gespräch schließen",
+        cmd.channel_id.edit_thread(ctx, edit).await,
+    );
     Ok(())
 }
 
@@ -270,7 +308,11 @@ pub async fn on_message(ctx: &Context, bot: &Bot, guild: GuildId, m: &Message) {
         Ok(()) => drop(m.react(ctx, ReactionType::Unicode(YES.into())).await),
         Err(text) => {
             let answer = kit::message(text).reference_message(m);
-            let _ = m.channel_id.send_message(ctx, answer).await;
+            crate::journal::tell(
+                "modmail",
+                "Antwort im Gespräch",
+                m.channel_id.send_message(ctx, answer).await,
+            );
         }
     }
 }
@@ -307,7 +349,11 @@ pub async fn on_direct(ctx: &Context, bot: &Bot, m: &Message) {
     let store = bot.store();
     let user = m.author.id;
     let say = |text: String| async move {
-        let _ = m.channel_id.send_message(ctx, kit::message(text)).await;
+        crate::journal::tell(
+            "modmail",
+            "Antwort an das Mitglied",
+            m.channel_id.send_message(ctx, kit::message(text)).await,
+        );
     };
     match store.desk.allow(user, Instant::now()) {
         Ok(()) => {}
@@ -350,7 +396,11 @@ pub async fn on_direct(ctx: &Context, bot: &Bot, m: &Message) {
     });
     let message =
         kit::message(tr("An welches Team geht deine Nachricht?")).components(rows(all.collect()));
-    let _ = m.channel_id.send_message(ctx, message).await;
+    crate::journal::tell(
+        "modmail",
+        "Frage nach dem Server",
+        m.channel_id.send_message(ctx, message).await,
+    );
 }
 
 /// Die Wahl des Servers in der Direktnachricht.
@@ -440,7 +490,11 @@ async fn deliver(
         .modmail
         .with(guild, |own| own.open.insert(thread, user.id));
     let help = tr("Was hier geschrieben wird, geht an das Mitglied. Beginnt eine Nachricht mit `//`, bleibt sie im Team. `/modmail close` beendet das Gespräch.");
-    let _ = thread.send_message(ctx, kit::message(help)).await;
+    crate::journal::tell(
+        "modmail",
+        "Hinweis im Gespräch",
+        thread.send_message(ctx, kit::message(help)).await,
+    );
     let sent = thread.send_message(ctx, post(&letter)).await;
     sent.map_err(|e| refused(bot, &e))?;
     Ok(Some(match own.greeting.is_empty() {

@@ -17,6 +17,7 @@ use serenity::all::{
 use super::{
     economy::reward,
     kit::{self, button, embed, now, ranking, response, rows, text, user, user_arg, Guilds},
+    privacy::Personal,
     reply, slash, str_arg, sub_args, subcommand,
 };
 use crate::manager::{lock, Bot};
@@ -153,6 +154,29 @@ pub struct Cards {
 }
 
 pub type Data = Guilds<Cards>;
+
+impl Personal for Cards {
+    fn about(&self, user: UserId) -> Vec<String> {
+        let own = self.albums.get(&user).into_iter();
+        own.map(|a| {
+            say!(
+                "Sammelkarten: {} verschiedene, zusammen {}"
+                    | "Trading cards: {} different ones, {} in total",
+                a.cards.len(),
+                a.cards.values().map(|n| u64::from(*n)).sum::<u64>()
+            )
+        })
+        .collect()
+    }
+
+    fn forget(&mut self, user: UserId, _: bool) {
+        self.albums.remove(&user);
+    }
+
+    fn people(&self) -> Vec<UserId> {
+        self.albums.keys().copied().collect()
+    }
+}
 
 impl Album {
     fn ready(&self, now: u64) -> u64 {

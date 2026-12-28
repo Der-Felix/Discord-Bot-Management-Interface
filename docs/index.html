@@ -31,6 +31,8 @@
         <a href="#musik"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13M9 9l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/></svg>Musik</a>
         <a href="#statusseite"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Statusseite</a>
         <a href="#checkmk"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h.01M7 17.5h.01"/></svg>Checkmk</a>
+        <a href="#datenschutz"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Datenschutz</a>
+        <a href="#sicherung"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-5-5 5 5 5-5 M3 16v5h18v-5"/></svg>Sicherung</a>
         <a href="#daten"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2"/></svg>Daten &amp; Sicherheit</a>
         <a href="#hilfe"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14 M12 17h.01"/></svg>Hilfe</a>
       </nav>
@@ -62,7 +64,7 @@
           </div>
           <figure>
             <button type="button" class="shot" aria-label="Bild vergrößern: Übersicht">
-              <img class="dunkel" src="img/uebersicht.webp" width="2000" height="1265" alt="Übersicht eines Bots mit sechs Modulbereichen, Einrichtung und verbundenen Servern" />
+              <img class="dunkel" src="img/uebersicht.webp" width="2000" height="1265" alt="Übersicht eines Bots mit Kennzahlen, Baukasten, letzten Ereignissen und verbundenen Servern" />
               <img class="hell" src="img/uebersicht-hell.webp" width="2000" height="1265" alt="Dieselbe Übersicht im hellen Modus" />
             </button>
             <figcaption>Die Übersicht eines Bots. Alle Bilder zeigen Beispiel-Bots, ein Klick vergrößert sie.</figcaption>
@@ -91,6 +93,10 @@ sudo ./discord-bmi/install.sh</pre></div>
               Das Skript richtet das Programm als Dienst ein, der mit dem Server startet. Unter Debian und Ubuntu installiert es
               FFmpeg, die Sprachausgabe und eine Schriftart mit. <code>yt-dlp</code> hält es täglich aktuell.
             </p>
+            <p>
+              Dort schaltet es auch eine Firewall und tägliche Sicherheitsupdates ein. Eine Firewall, die es schon gibt, bleibt
+              unverändert. Ohne beides geht es mit <code>--ohne-firewall</code> und <code>--ohne-updates</code>.
+            </p>
             <p>Das Dashboard ist nur auf dem Server selbst erreichbar. Öffne auf deinem PC einen SSH-Tunnel und lass das Fenster offen.</p>
             <div class="code"><pre>ssh -N -L 9090:127.0.0.1:9090 benutzer@server</pre></div>
             <div class="scroll"><table>
@@ -99,7 +105,7 @@ sudo ./discord-bmi/install.sh</pre></div>
                 <tr><td>Protokoll ansehen</td><td><code>journalctl -u discord-bmi -f</code></td></tr>
                 <tr><td>Neu starten</td><td><code>sudo systemctl restart discord-bmi</code></td></tr>
                 <tr><td>Aktualisieren</td><td>Neues Archiv entpacken und <code>install.sh</code> erneut ausführen</td></tr>
-                <tr><td>Sichern</td><td>Ordner <code>/var/lib/discord-bmi</code> kopieren, tägliche Sicherungen liegen dort in <code>backups</code></td></tr>
+                <tr><td>Sichern</td><td>siehe <a href="#sicherung">Sicherung an einem zweiten Ort</a></td></tr>
               </tbody>
             </table></div>
           </div>
@@ -200,6 +206,12 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Liste mit vier Bots und ihrem Status"><img src="img/bots.webp" width="2000" height="1118" alt="Liste mit vier Bots und ihrem Status" loading="lazy" /></button><figcaption><strong>Alle Bots.</strong> Suche, filtere, starte und stoppe sie einzeln.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Seite Module mit fertigen Paketen und Modulen nach Bereichen"><img src="img/module.webp" width="2000" height="1118" alt="Seite Module mit fertigen Paketen und Modulen nach Bereichen" loading="lazy" /></button><figcaption><strong>Module.</strong> Wähle eine Funktion und dann den Bot, der sie bekommen soll.</figcaption></figure>
           </div>
+          <h3 id="fehler">Protokoll und „Bot prüfen“</h3>
+          <p class="lead">Jeder Bot zeichnet auf, welche Befehle liefen und was Discord abgelehnt hat, mit einem Rat dazu. „Bot prüfen“ sucht nach fehlenden Rechten, ausgeschalteten Intents und Bausteinen, deren Kanal oder Rolle es nicht mehr gibt. Reicht das nicht, hält „Ausführlich aufzeichnen“ 30 Minuten lang jede Kleinigkeit fest. Namen und Nachrichten von Mitgliedern stehen nicht darin.</p>
+          <div class="wide"><figure><button type="button" class="shot" aria-label="Bild vergrößern: Protokoll eines Bots mit dem Ergebnis von Bot prüfen und den letzten Einträgen"><img src="img/protokoll.webp" width="2000" height="1265" alt="Protokoll eines Bots mit dem Ergebnis von Bot prüfen und den letzten Einträgen" loading="lazy" /></button><figcaption><strong>Bot prüfen.</strong> Neben jedem Fund steht, was hilft. Darunter folgen die Einträge, nach Wichtigkeit, Modul und Server gefiltert.</figcaption></figure></div>
+          <h3 id="baukasten">Baukasten</h3>
+          <p class="lead">Eigene Befehle mit Karte, Bild und Schaltflächen, Antworten auf Wörter und Abläufe nach dem Muster „Wenn das passiert, dann mach das“. Vorlagen helfen beim Anfang, zum Beispiel für Vorschläge mit Abstimmung, einen Kanal nur für Bilder oder Meldungen an dein Team.</p>
+          <div class="wide"><figure><button type="button" class="shot" aria-label="Bild vergrößern: Baukasten mit einem Ablauf für Vorschläge"><img src="img/baukasten.webp" width="2000" height="1265" alt="Baukasten mit einem Ablauf für Vorschläge" loading="lazy" /></button><figcaption><strong>Abläufe.</strong> Oben steht, was passieren muss, darunter, was der Bot dann tut.</figcaption></figure></div>
           <h3 id="profil">Profil und Status</h3>
           <p class="lead">In der Übersicht öffnet „Profil &amp; Status“ alles, was deinen Bot in Discord ausmacht. Der Status wechselt nach wenigen Sekunden, der Bot verbindet sich dafür nicht neu.</p>
           <div class="pair">
@@ -214,7 +226,7 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Meldungen mit abonnierten Kanälen"><img src="img/meldungen.webp" width="1240" height="1800" alt="Formular Meldungen mit abonnierten Kanälen" loading="lazy" /></button><figcaption><strong>Meldungen.</strong> YouTube, Twitch, Reddit und RSS.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Bewerbungen mit eigenen Fragen und Kanal fürs Team"><img src="img/bewerbungen.webp" width="1240" height="1800" alt="Formular Bewerbungen mit eigenen Fragen und Kanal fürs Team" loading="lazy" /></button><figcaption><strong>Bewerbungen.</strong> Eigene Fragen, das Team entscheidet per Schaltfläche.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Modmail mit Kanal, Team-Rolle und Begrüßung"><img src="img/modmail.webp" width="1240" height="1800" alt="Formular Modmail mit Kanal, Team-Rolle und Begrüßung" loading="lazy" /></button><figcaption><strong>Modmail.</strong> Private Nachrichten an den Bot landen beim Team.</figcaption></figure>
-            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Eigene Befehle mit Befehlen, Antworten und festen Nachrichten"><img src="img/eigene.webp" width="1240" height="1800" alt="Formular Eigene Befehle mit Befehlen, Antworten und festen Nachrichten" loading="lazy" /></button><figcaption><strong>Eigene Befehle.</strong> Auch Antworten, geplante und feste Nachrichten.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Eigene Befehle mit Befehlen, Antworten und festen Nachrichten"><img src="img/eigene.webp" width="1300" height="1887" alt="Formular Eigene Befehle mit Befehlen, Antworten und festen Nachrichten" loading="lazy" /></button><figcaption><strong>Eigene Befehle.</strong> Auch Antworten, Abläufe, geplante und feste Nachrichten.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Soundboard mit vier Sounds und Upload"><img src="img/sounds.webp" width="1240" height="1800" alt="Dialog Soundboard mit vier Sounds und Upload" loading="lazy" /></button><figcaption><strong>Soundboard.</strong> Jeder Sound bekommt seinen eigenen Befehl.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Aufgeklappte Bereiche mit einzelnen Modulen"><img src="img/bereich.webp" width="1300" height="1887" alt="Aufgeklappte Bereiche mit einzelnen Modulen" loading="lazy" /></button><figcaption><strong>Bereiche.</strong> Aufgeklappt siehst du jedes Modul und seinen Status.</figcaption></figure>
           </div>
@@ -267,7 +279,7 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z M14 6v3m0 2v2m0 2v3"/></svg><strong>Tickets</strong><p>Biete Support in privaten Kanälen an.</p><code>/manage ticket setup · /ticket close · claim · add · remove</code></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v12h-9l-5 4v-4H3z M7 9l5 3.5L17 9"/></svg><strong>Modmail</strong><p>Beantworte im Team, was Mitglieder dem Bot privat schreiben.</p><code>/modmail reply · close · block · unblock</code></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z M9 8h6M9 12h6 M9 16l2 2 4-4"/></svg><strong>Bewerbungen</strong><p>Stelle Fragen und entscheide per Schaltfläche.</p><code>/apply</code></div>
-              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg><strong>Eigene Befehle</strong><p>Baue Befehle, Antworten, Embeds und feste Nachrichten.</p><code>/command · /autoreply · /embed · /schedule · /sticky on · off</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg><strong>Eigene Befehle</strong><p>Baue Befehle, Antworten, Abläufe und feste Nachrichten.</p><code>/command · /autoreply · /embed · /schedule · /sticky on · off</code></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 17l5-6 4 3 6-9M16 5h4v4"/></svg><strong>Statistik</strong><p>Sieh Einladungen, Aktivität und Zählkanäle.</p><code>/invites · /activity · /counter</code></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-5-5 5 5 5-5 M3 16v5h18v-5"/></svg><strong>Backup</strong><p>Sichere Rollen und Kanäle und stelle sie wieder her.</p><code>/backup create · list · restore · export · import · delete</code></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg><strong>Basics</strong><p>Prüfe die Latenz und zeige Infos zu Servern und Mitgliedern.</p><code>/ping · /roll · /serverinfo · /userinfo</code></div>
@@ -279,6 +291,10 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z M19 16v5M16.5 18.5h5"/></svg><strong>KI-Chat</strong><p>Chatte mit Claude über deinen eigenen API-Schlüssel.</p><code>/ai ask · forget · /manage ai channel · persona · model · limit</code></div>
             </details>
 
+          </div>
+          <h3>Bei jedem Bot dabei</h3>
+          <div>
+            <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><strong>Datenschutz</strong><p>Löschfristen und Auskunft über Mitglieder.</p><code>/privacy</code></div>
           </div>
         </section>
 
@@ -375,6 +391,36 @@ KEY=bmi_…</pre></div>
           <p>Danach findet die Diensterkennung von Checkmk alle Bots.</p>
         </section>
 
+        <section id="datenschutz">
+          <h2>Datenschutz</h2>
+          <p class="lead">Betreibst du Bots für andere, bist du für ihre Daten verantwortlich. Das Programm nimmt dir dabei ab, was es kann. Eine Rechtsberatung ersetzt es nicht.</p>
+          <ul class="plain">
+            <li><strong>Auskunft und Löschen mit einem Befehl.</strong> <code>/privacy</code> zeigt jedem Mitglied, was der Bot auf diesem Server gespeichert hat, und löscht es auf Wunsch. Verwarnungen und offene Vorgänge löscht nur das Team, beim Bot unter „Datenschutz“.</li>
+            <li><strong>Daten verschwinden von selbst.</strong> Verlässt jemand den Server oder wird der Bot entfernt, nach 30 Tagen. Verwarnungen gelten ein Jahr. Beides stellst du je Server ein.</li>
+            <li><strong>KI und Übersetzer fragen vorher.</strong> Der Bot zeigt jedem Mitglied beim ersten Mal, wohin der Text geht. Ohne Zustimmung schickt er nichts ab.</li>
+            <li><strong>Impressum und Datenschutzerklärung.</strong> Unter „Verwaltung → Rechtliches“ hinterlegst du beide. Auf Wunsch entsteht ein Entwurf, der zu deinen Modulen passt. Lies ihn durch und lass ihn im Zweifel prüfen.</li>
+            <li><strong>Eigenes Konto mitnehmen oder löschen.</strong> Das geht für jeden über das Personen-Symbol unter „Konto“.</li>
+          </ul>
+          <p class="note"><strong>Was du selbst brauchst:</strong> einen Vertrag zur Auftragsverarbeitung mit dem Anbieter deines Servers. Meist schließt du ihn in dessen Kundenbereich ab. Wie lange welche Daten bleiben, steht in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/blob/main/SECURITY.md#personenbezogene-daten">Sicherheitsübersicht</a>.</p>
+        </section>
+
+        <section id="sicherung">
+          <h2>Sicherung an einem zweiten Ort</h2>
+          <p class="lead">Geht der Server kaputt, sind auch die Sicherungen darauf weg. Deshalb schickt das Programm auf Wunsch jeden Tag eine verschlüsselte Kopie in deine Nextcloud oder zu einem anderen Anbieter mit WebDAV.</p>
+          <ol>
+            <li>Lege dort einen Ordner und ein eigenes App-Passwort an.</li>
+            <li>Trag beides unter „Verwaltung → Sicherung“ ein. Das Dashboard sichert sofort zur Probe.</li>
+            <li>Bewahre den Wiederherstellungsschlüssel getrennt vom Server auf, zum Beispiel im Passwortmanager. Er erscheint nur einmal.</li>
+          </ol>
+          <p class="note"><strong>Ohne den Schlüssel ist die Sicherung wertlos.</strong> Niemand kann ihn dir neu ausstellen. Geht er verloren, schaltest du die Sicherung aus und wieder ein und bekommst einen neuen.</p>
+          <h3>Zurückholen</h3>
+          <p>Installiere das Programm auf dem neuen Gerät, beende es und verschiebe eine schon vorhandene Datenbank samt Schlüsseldatei. Lade die Sicherung herunter und rufe den Befehl auf. Er fragt nach dem Schlüssel und überschreibt nie etwas. Auf einem Linux-Server sieht das so aus:</p>
+          <div class="code"><pre>sudo systemctl stop discord-bmi
+sudo -u discord-bmi env DISCORD_BMI_STATE=/var/lib/discord-bmi/discord-bmi.db /opt/discord-bmi/discord-bmi wiederherstellen /tmp/DATEI
+sudo systemctl start discord-bmi</pre></div>
+          <p>Unter Windows rufst du <code>.\discord-bmi.exe wiederherstellen DATEI</code> auf. Tokens und Schlüssel trägst du danach neu ein, weil Windows sie an dein Benutzerkonto bindet. Musik, Sounds und Cookies sind in keiner Sicherung. Docker und ein anderes Laufwerk als Ziel stehen im <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface#sicherung-an-einem-zweiten-ort">README</a>.</p>
+        </section>
+
         <section id="daten">
           <h2>Daten und Sicherheit</h2>
           <p class="lead">Bots, Module und Einstellungen bleiben auf deinem Rechner. Nach einem Neustart verbinden sich laufende Bots von selbst wieder.</p>
@@ -386,8 +432,9 @@ KEY=bmi_…</pre></div>
             <li><strong>Mit den Vorgaben des BSI abgeglichen.</strong> Was erfüllt ist und was nicht, steht in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/blob/main/SECURITY.md">Sicherheitsübersicht</a>. Ein Zertifikat ist das nicht.</li>
             <li><strong>Tokens sind verschlüsselt.</strong> Unter Windows hängen sie an deinem Benutzerkonto. Unter Linux und macOS liegt der Schlüssel in <code>discord-bmi.key</code> neben <code>discord-bmi.db</code>. Zum Umziehen brauchst du beide Dateien. Wer beide hat, kann die Tokens lesen.</li>
             <li><strong>Alles liegt in einer Datenbank.</strong> SQLite steckt schon im Programm, du musst nichts einrichten. Änderungen im Dashboard sind auf der Platte, bevor „gespeichert“ erscheint.</li>
-            <li><strong>Jeden Tag eine Sicherung.</strong> Die letzten 14 liegen im Ordner <code>backups</code>. Ist die Datenbank beschädigt, nimmt das Programm die neueste davon. Kopiere den Ordner ab und zu auf ein anderes Gerät.</li>
-            <li><strong>Einige Module nutzen Dienste im Internet.</strong> Übersetzungen gehen an MyMemory, Fragen im KI-Chat an Anthropic. Der KI-Chat braucht einen eigenen API-Schlüssel, und jede Antwort kostet dort Geld.</li>
+            <li><strong>Jeden Tag eine Sicherung.</strong> Die letzten 14 liegen im Ordner <code>backups</code>. Ist die Datenbank beschädigt, nimmt das Programm die neueste davon. Richte dazu einen <a href="#sicherung">zweiten Ort</a> ein.</li>
+            <li><strong>Änderungen stehen auch im Systemprotokoll.</strong> Unter Linux kann das Programm den Verlauf dort nicht mehr ändern oder löschen.</li>
+            <li><strong>Einige Module nutzen Dienste im Internet.</strong> Übersetzungen gehen an MyMemory, Fragen im KI-Chat an Anthropic. Der KI-Chat braucht einen eigenen API-Schlüssel, und jede Antwort kostet dort Geld. Beide fragen jedes Mitglied vorher.</li>
             <li><strong>Aufnahmen nur mit Zustimmung.</strong> <code>/record</code> nimmt nur auf, wer per Schaltfläche zugestimmt hat.</li>
           </ul>
           <div class="scroll"><table>
@@ -397,7 +444,9 @@ KEY=bmi_…</pre></div>
               <tr><td><code>DISCORD_BMI_URL</code></td><td>Eigene Adresse mit HTTPS, zum Beispiel <code>https://bots.example.org</code></td></tr>
               <tr><td><code>DISCORD_BMI_STATUS_URL</code></td><td>Adresse der Statusseite, zum Beispiel <code>https://status.example.org</code></td></tr>
               <tr><td><code>DISCORD_BMI_WORKERS</code></td><td>Verteilt die Bots auf 2 bis 32 Prozesse, sinnvoll ab einigen Hundert Bots. Stürzt einer ab, laufen die anderen weiter</td></tr>
+              <tr><td><code>DISCORD_BMI_BACKUP_DIR</code></td><td>Ordner auf einem anderen Laufwerk für verschlüsselte Sicherungen</td></tr>
               <tr><td><code>DISCORD_BMI_KEY_FILE</code></td><td>Pfad der Schlüsseldatei unter Linux und macOS</td></tr>
+              <tr><td><code>DISCORD_BMI_LOG</code></td><td>Wie viel das Programm ausgibt: <code>debug</code>, <code>info</code> (Standard) oder <code>warn</code></td></tr>
               <tr><td><code>DISCORD_BMI_MUSIC_DIR</code></td><td>Ordner der Musikbibliothek, sonst <code>music</code> im Startordner</td></tr>
               <tr><td><code>YOUTUBE_API_KEY</code></td><td>Optional für die YouTube-Suche ohne <code>yt-dlp</code></td></tr>
             </tbody>
@@ -411,6 +460,7 @@ KEY=bmi_…</pre></div>
             <details><summary>Mein Handy mit den Codes ist weg</summary><p>Melde dich mit einem deiner Ersatzcodes an und richte App oder Passkey neu ein. Hast du auch die nicht mehr, entfernt ein Admin den zweiten Faktor unter „Verwaltung“. Bist du der einzige Admin, hilft der Befehl <code>passwort-zuruecksetzen</code> aus der Antwort darüber.</p></details>
             <details><summary>Der Passkey-Knopf fehlt</summary><p>Passkeys gehen nur über deine eigene Domain mit HTTPS oder unter <code>http://localhost:9090</code>, nicht unter <code>127.0.0.1</code>.</p></details>
             <details><summary>Wie viele Bots und Server sind möglich?</summary><p>Ein Prozess schafft bis zu 1000 Bots, mit <code>DISCORD_BMI_WORKERS</code> werden es entsprechend mehr. Auch Bots auf mehr als 2.500 Servern funktionieren, das Programm öffnet dafür mehrere Verbindungen zu Discord.</p></details>
+            <details><summary>Eine Funktion tut nichts</summary><p>Öffne den Bot, wähle „Protokoll“ und dann „Bot prüfen“. Dort steht, was fehlt und was hilft. Die letzten Fehler findest du direkt darunter.</p></details>
             <details><summary>Die Befehle erscheinen nicht in Discord</summary><p>Neue Befehle brauchen manchmal ein paar Minuten. Lade Discord neu. Fehlen sie weiter, lade den Bot über „Bot einladen“ noch einmal ein.</p></details>
             <details><summary>Der Bot kann eine Rolle nicht vergeben</summary><p>Zieh die Rolle des Bots in den Servereinstellungen unter „Rollen“ über die Rolle, die er vergeben soll. <code>/setup</code> zeigt dir, welche Rollen betroffen sind.</p></details>
             <details><summary>YouTube lehnt Titel auf dem Server ab</summary><p>YouTube blockt Rechenzentren öfter als Anschlüsse zu Hause. Lege Cookies im Netscape-Format als <code>cookies.txt</code> in den Musikordner, unter Linux ist das <code>/var/lib/discord-bmi/music</code>. Nutze am besten ein eigenes Konto und halte die Datei geheim. Lädt nur ein Teil der Videos nicht, hilft oft <a href="https://deno.com">Deno</a> im PATH.</p></details>

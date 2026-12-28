@@ -89,7 +89,11 @@ async fn checkmk(
         return Err(ApiError::new(StatusCode::UNAUTHORIZED, text));
     }
     let backup = state::last_backup(&state::path()).map(|at| now().saturating_sub(at));
-    let text = report(m.health().await?, backup, a.auth.failures());
+    let second = match a.offsite.get() {
+        Some(offsite) => offsite.age().await?,
+        None => None,
+    };
+    let text = report(m.health().await?, backup, second, a.auth.failures());
     let kind = "text/plain; charset=utf-8";
     Ok(([(header::CONTENT_TYPE, kind)], text))
 }
@@ -112,7 +116,8 @@ fn line(text: &str) -> String {
     text.take(MAX_TEXT).collect()
 }
 
-fn report(bots: Vec<Health>, backup: Option<u64>, failures: usize) -> String {
+/// `second`: Alter der Sicherung am zweiten Ort, wenn es einen gibt.
+fn report(bots: Vec<Health>, backup: Option<u64>, second: Option<u64>, failures: usize) -> String {
     let wanted = bots.iter().filter(|bot| bot.wanted).count();
     let online = bots.iter().filter(|bot| bot.wanted && bot.online).count();
     let mut out = String::from("<<<local:sep(0)>>>\n");
@@ -135,6 +140,16 @@ fn report(bots: Vec<Health>, backup: Option<u64>, failures: usize) -> String {
             "1 \"Discord BMI Backup\" - Es gibt noch keine Sicherung"
         ),
     };
+    if let Some(age) = second {
+        let _ = writeln!(
+            out,
+            "P \"Discord BMI Offsite Backup\" backup_age={age};{};{} \
+             Letzte Sicherung am zweiten Ort vor {} Stunden",
+            BACKUP.0,
+            BACKUP.1,
+            age / 3600
+        );
+    }
     let _ = writeln!(
         out,
         "P \"Discord BMI Login\" failed_logins={failures};{};{} \
@@ -204,7 +219,7 @@ mod tests {
             bot("B\"ö\n2 \"x\" - ;=|", false, Some(5)),
             stopped,
         ];
-        let text = report(bots, Some(7200), 3);
+        let text = report(bots, Some(7200), Some(3600), 3);
         let lines: Vec<_> = text.lines().collect();
         assert_eq!(lines[0], "<<<local:sep(0)>>>");
         assert_eq!(
@@ -215,6 +230,7 @@ mod tests {
                     env!("CARGO_PKG_VERSION")
                 ),
                 "P \"Discord BMI Backup\" backup_age=7200;93600;180000 Letzte Sicherung vor 2 Stunden",
+                "P \"Discord BMI Offsite Backup\" backup_age=3600;93600;180000 Letzte Sicherung am zweiten Ort vor 1 Stunden",
                 "P \"Discord BMI Login\" failed_logins=3;20;100 3 falsche Passwörter in der letzten Stunde",
                 "0 \"Discord Bot Nova\" availability=99.5;;;0;100 Online",
                 "2 \"Discord Bot Nova 12345678\" availability=99.5;;;0;100 Seit 10 Minuten nicht erreichbar: Netz weg 2 \"Falsch\" - x",
@@ -222,6 +238,8 @@ mod tests {
                 "0 \"Discord Bot Aus\" - Absichtlich gestoppt",
             ]
         );
-        assert!(report(vec![], None, 0).contains("1 \"Discord BMI Backup\" - "));
+
+        let empty = report(vec![], None, None, 0);
+        assert!(empty.contains("1 \"Discord BMI Backup\" - ") && !empty.contains("Offsite"));
     }
 }

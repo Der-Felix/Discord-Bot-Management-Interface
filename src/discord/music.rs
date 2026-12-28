@@ -11,6 +11,8 @@ mod sources;
 pub(super) mod tone;
 pub(super) use player::{connect, listeners};
 pub use player::{Players, Saved};
+pub(super) use search::has_ffmpeg;
+pub(super) use sources::has_ytdlp;
 pub(crate) use sources::parse_source;
 pub(crate) mod sounds;
 pub(super) mod upload;
@@ -391,6 +393,12 @@ pub(super) async fn live_title(link: &str) -> Result<Option<String>, String> {
 }
 
 /// Kehrt in Kanäle zurück, in denen der Bot dauerhaft bleiben soll.
+/// Löscht Sounds und hochgeladene Musik eines Servers, den der Bot verlassen hat.
+pub async fn forget_files(bot: UserId, guild: GuildId) {
+    sounds::forget_files(bot, guild).await;
+    upload::forget_files(bot, guild).await;
+}
+
 pub async fn on_minute(ctx: &Context, bot: &Bot) {
     let Some(voice) = songbird::get(ctx).await else {
         return;
