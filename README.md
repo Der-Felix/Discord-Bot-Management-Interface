@@ -332,7 +332,7 @@ Entpacke `discord-bmi-windows-x86_64.zip`, öffne `discord-bmi.exe` und lasse da
 
 ### macOS
 
-Nimm `discord-bmi-macos-arm64.tar.gz` für Macs mit Apple-Chip, sonst `discord-bmi-macos-x86_64.tar.gz`. Das Programm ist nicht bei Apple signiert, deshalb hebst du nach dem Entpacken die Sperre für Downloads auf.
+Nimm `discord-bmi-macos-arm64.tar.gz` für Macs mit Apple-Chip, sonst `discord-bmi-macos-x86_64.tar.gz`. Fehlt die Datei bei einer ganz neuen Version, wird sie noch gebaut und kommt später dazu. Das Programm ist nicht bei Apple signiert, deshalb hebst du nach dem Entpacken die Sperre für Downloads auf.
 
 ```sh
 tar -xzf discord-bmi-macos-arm64.tar.gz
