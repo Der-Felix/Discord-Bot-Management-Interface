@@ -62,6 +62,45 @@ for (const shot of document.querySelectorAll(".shot")) {
 }
 lens.onclick = () => lens.close();
 
+// Videos laufen nur, solange man sie sieht. Wer weniger Bewegung möchte, startet sie selbst.
+// Ohne JavaScript haben sie die Leiste des Browsers.
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stopped = new Set();
+const watch = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) target.pause();
+      else if (!stopped.has(target)) target.play().catch(() => {});
+    }
+  },
+  { threshold: 0.35 },
+);
+for (const video of document.querySelectorAll(".film video")) {
+  const button = document.createElement("button");
+  button.type = "button";
+  const show = () => {
+    button.setAttribute("aria-label", video.paused ? "Video abspielen" : "Video anhalten");
+    const path = video.paused ? "M7 4l13 8-13 8z" : "M7 4h4v16H7zM14 4h4v16h-4z";
+    button.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
+  };
+  button.onclick = video.onclick = () => {
+    if (video.paused) {
+      stopped.delete(video);
+      video.play().catch(() => {});
+    } else {
+      stopped.add(video);
+      video.pause();
+    }
+  };
+  video.onplay = video.onpause = show;
+  video.controls = false;
+  video.muted = true;
+  if (calm) stopped.add(video);
+  show();
+  video.after(button);
+  watch.observe(video);
+}
+
 // Aktuellen Abschnitt in der Leiste markieren
 const links = Array.from(document.querySelectorAll("nav a"));
 const sections = links.map((link) => document.querySelector(link.hash));

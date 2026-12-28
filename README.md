@@ -2,17 +2,69 @@
 
 **[Anleitung mit Bildern](https://der-felix.github.io/Discord-Bot-Management-Interface/)** · [Herunterladen](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases) · [Technik und API](BACKEND.md)
 
-![Übersicht eines Bots im Dashboard mit Kennzahlen, Baukasten und Servern](docs/img/uebersicht.webp)
+![Video: Die Übersicht eines Bots baut sich aus Linien auf](docs/img/aufbau-film.webp)
 
 Dieses Programm verwaltet mehrere Discord-Bots auf einem Rechner. In Befehlen und Dateinamen heißt es kurz `discord-bmi`. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
 
-## Bilder
+## Bilder und Videos
 
-Alle Bilder zeigen Beispiel-Bots.
+Alle Bilder und Videos zeigen Beispiel-Bots. Größer und zum Anhalten findest du sie in der [Anleitung](https://der-felix.github.io/Discord-Bot-Management-Interface/#dashboard).
 
-![Bot-Map mit Modulbereichen, Bot und verbundenen Servern](docs/img/map.webp)
+**Eigenes Dashboard:** Kacheln verschieben, an jeder Seite größer ziehen und mit einem Anker festhalten.
 
-![Eigenes Dashboard mit Auslastung, Bots, Auffälligkeiten, Notiz, Feed und Links](docs/img/dashboard.webp)
+![Video: Kacheln im Dashboard verschieben, größer ziehen und festhalten](docs/img/kacheln-film.webp)
+
+**Bot-Map:** Symbole verschieben, einen Bot öffnen und hineinzoomen.
+
+![Video: Symbole auf der Bot-Map verschieben und zoomen](docs/img/karte-film.webp)
+
+**Aktionen:** Eine Umfrage im Browser schreiben und starten.
+
+![Video: Eine Umfrage im Dashboard starten](docs/img/aktionen-film.webp)
+
+**Module:** Module und ganze Bereiche in die eigene Reihenfolge ziehen.
+
+![Video: Module und Bereiche anordnen](docs/img/module-film.webp)
+
+**Musik:** Titel hinzufügen, überspringen und lauter stellen.
+
+![Video: Musik im Browser steuern](docs/img/musik-film.webp)
+
+**Startseite:** Bots freigeben und festlegen, was Besucher ohne Anmeldung sehen.
+
+![Video: Einen Bot freigeben und die Startseite wählen](docs/img/startseite-film.webp)
+
+### Am Handy
+
+| Bedienung | Menü | Bot-Map | Einstellungen |
+|---|---|---|---|
+| ![Video: Bedienung auf dem Handy](docs/img/handy-film.webp) | ![Aufgeklapptes Menü auf dem Handy](docs/img/handy-menue.webp) | ![Bot-Map auf dem Handy](docs/img/handy-map.webp) | ![Level-Einstellungen auf dem Handy](docs/img/handy-level.webp) |
+
+### Dashboard
+
+| Bot-Map | Eigenes Dashboard |
+|---|---|
+| ![Bot-Map mit Modulbereichen, Bot und verbundenen Servern](docs/img/map.webp) | ![Eigenes Dashboard mit Auslastung, Bots, Auffälligkeiten, Notiz, Feed und Links](docs/img/dashboard.webp) |
+
+| Alle Bots | Module |
+|---|---|
+| ![Liste mit vier Bots und ihrem Status](docs/img/bots.webp) | ![Seite Module mit fertigen Paketen und Modulen nach Bereichen](docs/img/module.webp) |
+
+| Baukasten für Befehle und Abläufe | Elf Sprachen |
+|---|---|
+| ![Baukasten mit einem Ablauf für Vorschläge](docs/img/baukasten.webp) | ![Auswahl der elf Sprachen des Bots](docs/img/sprachen.webp) |
+
+| Protokoll und „Bot prüfen“ | Aktivität aller Bots |
+|---|---|
+| ![Protokoll eines Bots mit dem Ergebnis von Bot prüfen](docs/img/protokoll.webp) | ![Seite Aktivität mit Filtern, Zeitleiste und Einträgen](docs/img/aktivitaet.webp) |
+
+| Statusseite | Warteschlange für Gäste |
+|---|---|
+| ![Statusseite mit drei Bots und einer gemeldeten Störung](docs/img/statusseite.webp) | ![Warteschlange im Browser mit laufendem Titel und Wunschfeld](docs/img/warteschlange.webp) |
+
+| Benutzer und Gruppen | Eigenes Zertifikat |
+|---|---|
+| ![Verwaltung mit Konten, Gruppen und zweitem Faktor](docs/img/benutzer.webp) | ![Verwaltung mit dem Reiter HTTPS](docs/img/https.webp) |
 
 | Fertige Pakete | Willkommen | Level |
 |---|---|---|

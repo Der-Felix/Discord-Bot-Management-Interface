@@ -348,6 +348,33 @@ figure {
   width: 100%;
   height: auto;
 }
+.film {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #101217;
+}
+.film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+}
+.film button {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #ffffff2e;
+  border-radius: 50%;
+  background: #101217d9;
+  color: #fff;
+  cursor: pointer;
+}
 [data-theme="light"] .shot img.dunkel {
   display: none;
 }
@@ -378,11 +405,14 @@ figcaption strong {
 }
 .phones {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 210px));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 26px;
-  align-items: center;
   margin-top: 56px;
 }
+.phones > div {
+  grid-column: 1 / -1;
+}
+.phones .film,
 .phones .shot {
   border-radius: 22px;
 }
@@ -815,12 +845,6 @@ footer {
 }
 
 @media (max-width: 1050px) {
-  .phones {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .phones > div {
-    grid-column: 1 / -1;
-  }
   .trio {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -883,9 +907,6 @@ footer {
   .phones {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-  }
-  .phones figure:last-child {
-    display: none;
   }
   section > h2 {
     font-size: 26px;
