@@ -1,3 +1,4 @@
+use crate::discord::tr;
 use reqwest::{Client, Url};
 use std::{
     path::{Path, PathBuf},
@@ -51,7 +52,9 @@ pub(super) fn identify(url: &Url) -> Result<Option<Item>, &'static str> {
         return id
             .filter(|s| valid(s, 11, true))
             .map(|s| Some(Item::Youtube(s)))
-            .ok_or("Bitte verlinke ein einzelnes YouTube-Video, keine Playlist.");
+            .ok_or(tr(
+                "Bitte verlinke ein einzelnes YouTube-Video, keine Playlist.",
+            ));
     }
     if domain("spotify.com")
         || domain("spotify.link")
@@ -66,9 +69,9 @@ pub(super) fn identify(url: &Url) -> Result<Option<Item>, &'static str> {
         return id
             .filter(|s| valid(s, 22, false))
             .map(|s| Some(Item::Spotify(s.to_owned())))
-            .ok_or(
+            .ok_or(tr(
                 "Bitte nutze einen einzelnen Spotify-Titel als https://open.spotify.com/track/…",
-            );
+            ));
     }
     Ok(None)
 }
@@ -156,7 +159,7 @@ impl Item {
                     .await
                     .map_err(|e| format!("{label}: {e}"));
             }
-            return Err(format!("{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server."));
+            return Err(say!("{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server." | "{label} is missing on this server. Choose \"Assign file\" and send your own file with `/upload`. After that this link works for everyone on the server."));
         };
         let file = super::search::audio(file).await?;
         let link = match self {

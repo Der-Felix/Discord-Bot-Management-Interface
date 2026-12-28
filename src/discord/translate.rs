@@ -1,5 +1,6 @@
 //! Übersetzer über den öffentlichen Dienst MyMemory.
 
+use crate::discord::tr;
 use serenity::all::{
     CommandInteraction, CommandType, Context, CreateCommand, CreateEmbedFooter, InteractionContext,
     ResolvedTarget,
@@ -68,11 +69,11 @@ pub async fn command(ctx: &Context, cmd: &CommandInteraction) -> serenity::Resul
         false => cmd.defer(ctx).await?,
     }
     if source.trim().is_empty() {
-        return finish(ctx, cmd, "Darin steht kein Text.").await;
+        return finish(ctx, cmd, tr("Darin steht kein Text.")).await;
     }
     match translate(&source, target).await {
         Ok(done) => {
-            let e = embed("🌐 Übersetzung", done).footer(CreateEmbedFooter::new("MyMemory"));
+            let e = embed(tr("🌐 Übersetzung"), done).footer(CreateEmbedFooter::new("MyMemory"));
             let edit = serenity::all::EditInteractionResponse::new().embed(e);
             cmd.edit_response(ctx, edit).await.map(drop)
         }
@@ -126,11 +127,12 @@ async fn translate(text: &str, target: &str) -> Result<String, String> {
             Some(200) if !result.is_empty() => done.push_str(result),
             Some(403) => done.push_str(part.trim()),
             Some(429) => {
-                return Err(
-                    "Das kostenlose Kontingent des Übersetzers ist für heute aufgebraucht.".into(),
+                return Err(tr(
+                    "Das kostenlose Kontingent des Übersetzers ist für heute aufgebraucht.",
                 )
+                .into())
             }
-            _ => return Err("Der Übersetzer konnte diesen Text nicht übersetzen.".into()),
+            _ => return Err(tr("Der Übersetzer konnte diesen Text nicht übersetzen.").into()),
         }
         done.push(' ');
     }

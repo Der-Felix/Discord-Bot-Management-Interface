@@ -588,7 +588,8 @@ impl Auth {
     pub async fn forget_bot(&self, bot: String) -> Result<()> {
         self.change(move |tx| {
             tx.execute("DELETE FROM rights WHERE bot = ?1", [&bot])?;
-            tx.execute("DELETE FROM group_rights WHERE bot = ?1", [bot])?;
+            tx.execute("DELETE FROM group_rights WHERE bot = ?1", [&bot])?;
+            tx.execute("DELETE FROM open_bots WHERE bot = ?1", [bot])?;
             Ok(())
         })
         .await
@@ -599,13 +600,14 @@ impl Auth {
         let bots: HashSet<_> = bots.into_iter().collect();
         self.change(move |tx| {
             let query = "SELECT bot FROM rights UNION SELECT bot FROM group_rights
-                         WHERE bot <> '*'";
+                         WHERE bot <> '*' UNION SELECT bot FROM open_bots";
             let mut query = tx.prepare(query)?;
             let known = query.query_map([], |r| r.get::<_, String>(0))?;
             for bot in known.collect::<rusqlite::Result<Vec<_>>>()? {
                 if !bots.contains(&bot) {
                     tx.execute("DELETE FROM rights WHERE bot = ?1", [&bot])?;
-                    tx.execute("DELETE FROM group_rights WHERE bot = ?1", [bot])?;
+                    tx.execute("DELETE FROM group_rights WHERE bot = ?1", [&bot])?;
+                    tx.execute("DELETE FROM open_bots WHERE bot = ?1", [bot])?;
                 }
             }
             Ok(())

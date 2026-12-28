@@ -1,5 +1,6 @@
 //! Termine mit Zu- und Absagen.
 
+use crate::discord::{tr, within};
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -61,7 +62,7 @@ impl Meeting {
             let shown = users.iter().take(25).map(|u| format!("<@{u}>"));
             let mut text = shown.collect::<Vec<_>>().join("\n");
             if users.len() > 25 {
-                text.push_str(&format!("\n+{} weitere", users.len() - 25));
+                text.push_str(&say!("\n+{} weitere" | "\n+{} more", users.len() - 25));
             }
             if text.is_empty() {
                 "–".into()
@@ -72,29 +73,29 @@ impl Meeting {
         let (seats, waiting) = self.seats();
         let max = self.max.map_or(String::new(), |m| format!("/{m}"));
         let title = match self.cancelled {
-            true => format!("❌ Abgesagt: {}", self.title),
+            true => say!("❌ Abgesagt: {}" | "❌ Cancelled: {}", self.title),
             false => format!("📅 {}", self.title),
         };
         let mut e = embed(title, &self.text)
-            .field("Wann", format!("<t:{0}:F> (<t:{0}:R>)", self.at), false)
+            .field(tr("Wann"), format!("<t:{0}:F> (<t:{0}:R>)", self.at), false)
             .field(
-                format!("✅ Dabei ({}{max})", seats.len()),
+                say!("✅ Dabei ({}{max})" | "✅ Going ({}{max})", seats.len()),
                 list(seats),
                 true,
             )
             .field(
-                format!("❔ Vielleicht ({})", self.maybe.len()),
+                say!("❔ Vielleicht ({})" | "❔ Maybe ({})", self.maybe.len()),
                 list(&self.maybe),
                 true,
             )
             .field(
-                format!("🚫 Nicht dabei ({})", self.no.len()),
+                say!("🚫 Nicht dabei ({})" | "🚫 Not going ({})", self.no.len()),
                 list(&self.no),
                 true,
             )
-            .field("Von", format!("<@{}>", self.by), false);
+            .field(tr("Von"), format!("<@{}>", self.by), false);
         if !waiting.is_empty() {
-            e = e.field("⏳ Warteliste", list(waiting), false);
+            e = e.field(tr("⏳ Warteliste"), list(waiting), false);
         }
         if self.cancelled {
             e.colour(RED)
@@ -108,9 +109,9 @@ impl Meeting {
             return vec![];
         }
         rows(vec![
-            button("event:yes", "Dabei", ButtonStyle::Success),
-            button("event:maybe", "Vielleicht", ButtonStyle::Secondary),
-            button("event:no", "Nicht dabei", ButtonStyle::Danger),
+            button("event:yes", tr("Dabei"), ButtonStyle::Success),
+            button("event:maybe", tr("Vielleicht"), ButtonStyle::Secondary),
+            button("event:no", tr("Nicht dabei"), ButtonStyle::Danger),
         ])
     }
 }
@@ -154,18 +155,18 @@ pub async fn command(
         all.sort_by_key(|(_, e)| e.at);
         let lines = all.iter().take(15).map(|(id, e)| {
             let link = format!("https://discord.com/channels/{guild}/{}/{id}", e.channel);
-            format!(
-                "<t:{}:f> · [{}]({link}) · {} dabei",
+            say!(
+                "<t:{}:f> · [{}]({link}) · {} dabei" | "<t:{}:f> · [{}]({link}) · {} going",
                 e.at,
                 plain(&e.title, 80),
                 e.seats().0.len()
             )
         });
         let body = match lines.collect::<Vec<_>>().join("\n") {
-            t if t.is_empty() => "Keine Termine geplant.".into(),
+            t if t.is_empty() => tr("Keine Termine geplant.").into(),
             t => t,
         };
-        return kit::show(ctx, cmd, embed("📅 Termine", body), false).await;
+        return kit::show(ctx, cmd, embed(tr("📅 Termine"), body), false).await;
     }
     let manages = allowed(cmd, Permissions::MANAGE_EVENTS);
     if sub == "cancel" {
@@ -184,20 +185,20 @@ pub async fn command(
             return reply(
                 ctx,
                 cmd,
-                "Diesen Termin gibt es nicht oder er gehört dir nicht.",
+                tr("Diesen Termin gibt es nicht oder er gehört dir nicht."),
                 true,
             )
             .await;
         };
-        reply(ctx, cmd, "Termin abgesagt.", true).await?;
+        reply(ctx, cmd, tr("Termin abgesagt."), true).await?;
         let edit = EditMessage::new().embed(e.embed()).components(vec![]);
         return e.channel.edit_message(ctx, id, edit).await.map(drop);
     }
     if !manages {
-        return reply(ctx, cmd, "Dafür brauchst du „Events verwalten“.", true).await;
+        return reply(ctx, cmd, tr("Dafür brauchst du „Events verwalten“."), true).await;
     }
     let Some(at) = when(str_arg(&options, "wann"), now()) else {
-        let text = "Schreib die Zeit als `24.12. 18:00` oder `in 2h`.";
+        let text = tr("Schreib die Zeit als `24.12. 18:00` oder `in 2h`.");
         return reply(ctx, cmd, text, true).await;
     };
     let event = Meeting {
@@ -225,7 +226,7 @@ pub async fn command(
                     all.pop_first();
                 }
             });
-            "✅ Termin angelegt.".into()
+            tr("✅ Termin angelegt.").into()
         }
         Err(e) => describe(&e),
     };
@@ -251,7 +252,7 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
                 .components(e.buttons());
             kit::replace(ctx, c, message).await
         }
-        None => kit::whisper(ctx, c, "Diesen Termin gibt es nicht mehr.").await,
+        None => kit::whisper(ctx, c, tr("Diesen Termin gibt es nicht mehr.")).await,
     }
 }
 
@@ -281,7 +282,13 @@ pub async fn tick(ctx: &Context, bot: &Bot) {
                 .map(|u| format!("<@{u}>"))
                 .collect::<Vec<_>>()
                 .join(" ");
-            let text = format!("⏰ **{}** beginnt <t:{}:R>. {names}", e.title, e.at);
+            let text = within(&store, guild, || {
+                say!(
+                    "⏰ **{}** beginnt <t:{}:R>. {names}" | "⏰ **{}** starts <t:{}:R>. {names}",
+                    e.title,
+                    e.at
+                )
+            });
             let mentions = CreateAllowedMentions::new().users(users);
             let message = kit::message(text).allowed_mentions(mentions);
             let _ = e.channel.send_message(ctx, message).await;

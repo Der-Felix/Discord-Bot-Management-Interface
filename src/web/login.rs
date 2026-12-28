@@ -13,17 +13,17 @@ use axum::{
 use serde::Deserialize;
 use serde_json::json;
 
-use super::{limit::Limits, parse, ApiError, ApiResult, PORT};
+use super::{guests, limit::Limits, parse, ApiError, ApiResult, PORT};
 use crate::auth::{
     self,
     passkey::Site,
     second::{Second, Setup},
-    Auth, Denied, Level, Notice, Who,
+    Auth, Denied, Guest, Level, Notice, Who,
 };
 
 const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
 /// Ohne Anmeldung erreichbar. Alles andere ist gesperrt, auch was es nicht gibt.
-const PUBLIC: [&str; 18] = [
+const PUBLIC: [&str; 20] = [
     "/",
     "/app.css",
     "/app.js",
@@ -41,6 +41,8 @@ const PUBLIC: [&str; 18] = [
     "/api/forgot",
     "/api/passkey/start",
     "/api/passkey/enter",
+    "/api/discord/start",
+    "/api/discord/enter",
     // Prueft einen eigenen Schluessel.
     "/api/monitoring/checkmk",
 ];
@@ -74,7 +76,8 @@ const USERS: [(&str, &[Method]); 5] = [
     ("/api/invites/{invite}", &[Method::DELETE]),
 ];
 /// Davor muss sich das Geraet vor Kurzem ausgewiesen haben.
-const DELICATE: [&str; 9] = [
+const DELICATE: [&str; 10] = [
+    "/api/discord",
     "/api/users",
     "/api/groups",
     "/api/invites",
@@ -95,6 +98,12 @@ const FIRST: [&str; 7] = [
     "/api/passkeys",
     "/api/passkeys/new",
 ];
+
+/// So viele Anfragen aller Gaeste eines Bots in der Minute fragen bei Discord nach.
+const MAX_GUESTS: u32 = 300;
+/// Und so viele ein einzelner Gast, mit und ohne Nachfrage bei Discord.
+const MAX_ASKS: u32 = 30;
+const MAX_CALLS: u32 = 300;
 
 pub struct Access {
     pub auth: Auth,
@@ -249,6 +258,60 @@ impl Access {
         read_cookie(headers, self.cookie_name(headers))
     }
 
+    pub fn guest_token(&self, headers: &HeaderMap) -> Option<String> {
+        read_cookie(headers, self.guest_name(headers))
+    }
+
+    pub fn guest_name(&self, headers: &HeaderMap) -> &'static str {
+        match self.is_outside(headers) {
+            true => "__Host-bmi_guest",
+            false => "bmi_guest",
+        }
+    }
+
+    /// Zeigt nach dem Umweg ueber Discord, dass es derselbe Browser ist.
+    pub fn way(&self, headers: &HeaderMap) -> Option<String> {
+        read_cookie(headers, self.way_name(headers))
+    }
+
+    pub fn way_name(&self, headers: &HeaderMap) -> &'static str {
+        match self.is_outside(headers) {
+            true => "__Host-bmi_way",
+            false => "bmi_way",
+        }
+    }
+
+    /// Hierhin schickt Discord den Browser zurueck. `check` hat den Host schon geprueft.
+    pub fn home(&self, headers: &HeaderMap) -> String {
+        if let (true, Some(domain)) = (self.is_outside(headers), &self.domain) {
+            return format!("https://{domain}/");
+        }
+        let host = headers.get(header::HOST).and_then(|h| h.to_str().ok());
+        let known = HOSTS
+            .iter()
+            .find(|own| host.is_some_and(|h| own.eq_ignore_ascii_case(h)));
+        format!("http://{}/", known.unwrap_or(&HOSTS[0]))
+    }
+
+    /// Ein Gast bekommt nicht mehr, wenn er von vielen Adressen kommt. `asked` ist der Bot,
+    /// wenn die Anfrage bei Discord nachfragt: Dort zaehlt jede fuer ihn, und zu viele
+    /// wuerden alle Bots auf diesem Geraet aussperren.
+    pub fn limit_guest(&self, guest: &Guest, asked: Option<&str>) -> ApiResult<()> {
+        let user = guest.user;
+        let few = |name: String, most| self.limits.allow_up_to(&name, most);
+        let asks = asked.is_none_or(|bot| {
+            few(format!("discord-ask {user}"), MAX_ASKS)
+                && few(format!("discord-bot {bot}"), MAX_GUESTS)
+        });
+        match few(format!("discord {user}"), MAX_CALLS) && asks {
+            true => Ok(()),
+            false => {
+                let text = "Zu viele Anfragen. Warte eine Minute.";
+                Err(ApiError::new(StatusCode::TOO_MANY_REQUESTS, text))
+            }
+        }
+    }
+
     /// Woran der Server einen Browser wiedererkennt.
     fn mark(&self, headers: &HeaderMap) -> Option<String> {
         let mark = read_cookie(headers, self.mark_name(headers));
@@ -300,7 +363,7 @@ impl Access {
         res
     }
 
-    fn cookie_line(&self, headers: &HeaderMap, name: &str, value: &str, age: u64) -> String {
+    pub fn cookie_line(&self, headers: &HeaderMap, name: &str, value: &str, age: u64) -> String {
         let secure = match self.is_outside(headers) {
             true => "; Secure",
             false => "",
@@ -350,6 +413,7 @@ impl From<Denied> for ApiError {
                 "Dieses Konto ist gesperrt oder abgelaufen. Frag einen Admin.",
             ),
             Denied::Forbidden(m) => Self::new(StatusCode::FORBIDDEN, m),
+            Denied::Unavailable(m) => Self::new(StatusCode::BAD_GATEWAY, m),
             Denied::Missing => Self::new(StatusCode::NOT_FOUND, "Das gibt es nicht mehr."),
             Denied::Wait(seconds) => {
                 let minutes = seconds.div_ceil(60);
@@ -393,6 +457,20 @@ pub async fn require(State(a): State<Arc<Access>>, mut req: Request, next: Next)
             who.source = a.source(req.headers());
             req.extensions_mut().insert(who);
             next.run(req).await
+        }
+        // Kein Konto angemeldet, vielleicht ein Gast.
+        Err(e) if e.0 == StatusCode::UNAUTHORIZED => {
+            let route = req.extensions().get::<MatchedPath>().cloned();
+            let route = route.as_ref().map(MatchedPath::as_str);
+            match guests::admit(&a, &mut req, route).await {
+                Ok(Some(guest)) => {
+                    req.extensions_mut().insert(guests::Acting(guest.user));
+                    req.extensions_mut().insert(guest);
+                    next.run(req).await
+                }
+                Ok(None) => e.into_response(),
+                Err(e) => e.into_response(),
+            }
         }
         Err(e) => e.into_response(),
     }
@@ -470,7 +548,7 @@ fn is_delicate(method: &Method, route: &str) -> bool {
         end.is_some_and(|end| end.is_empty() || end.starts_with('/'))
     };
     DELICATE.iter().any(below)
-        || ["/rights", "/token", "/ai-key", "/uptime/webhook"]
+        || ["/rights", "/guests", "/token", "/ai-key", "/uptime/webhook"]
             .iter()
             .any(|end| route.strip_prefix("/api/bots/{id}") == Some(end))
         || route == "/api/bots/{id}" && *method == Method::DELETE
@@ -491,6 +569,7 @@ fn needed(method: &Method, route: &str) -> Level {
         "/api/bots/{id}/token",
         "/api/bots/{id}/ai-key",
         "/api/bots/{id}/rights",
+        "/api/bots/{id}/guests",
         "/api/bots/{id}/uptime/public",
         "/api/bots/{id}/uptime/webhook",
     ];
@@ -571,6 +650,23 @@ async fn session(
         Some(token) => a.auth.who(token, None).await?,
         None => None,
     };
+    let guest = match (&found, a.guest_token(&headers)) {
+        (None, Some(token)) => a.auth.guest(token).await?,
+        _ => None,
+    };
+    if let Some(guest) = guest {
+        return Ok(Json(json!({
+            "signed_in": true,
+            "guest": true,
+            "name": guest.name,
+            "admin": false,
+            "bots": 0,
+            "users": false,
+            "history": false,
+            "must": false,
+            "passkeys": false,
+        })));
+    }
     Ok(Json(match found {
         Some((who, _)) => json!({
             "signed_in": true,
@@ -588,6 +684,7 @@ async fn session(
             "local": !a.is_outside(&headers),
             "passkeys": a.site(&headers).is_ok(),
             "mail": a.auth.mailer().await?.is_some(),
+            "discord": a.auth.discord().await?.is_some(),
         }),
     }))
 }
@@ -769,7 +866,13 @@ async fn sign_out(State(a): State<Arc<Access>>, headers: HeaderMap) -> ApiResult
     if let Some(token) = a.token(&headers) {
         a.auth.sign_out(token).await?;
     }
-    Ok(a.cookie(&headers, ""))
+    if let Some(token) = a.guest_token(&headers) {
+        a.auth.sign_out_guest(token).await?;
+    }
+    let mut res = a.cookie(&headers, "");
+    let guest = a.cookie_line(&headers, a.guest_name(&headers), "", 0);
+    guests::add_cookie(&mut res, guest);
+    Ok(res)
 }
 
 async fn sign_out_everywhere(

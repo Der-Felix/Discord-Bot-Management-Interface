@@ -1,5 +1,6 @@
 //! Support-Tickets: private Kanäle mit Übernahme und Protokoll.
 
+use crate::discord::{tr, within};
 use std::{collections::HashMap, time::Duration};
 
 use serde::{Deserialize, Serialize};
@@ -101,22 +102,22 @@ fn person(user: UserId) -> PermissionOverwrite {
 
 fn controls() -> Vec<CreateActionRow> {
     rows(vec![
-        button("ticket:claim", "Übernehmen", ButtonStyle::Primary),
-        button("ticket:close", "Schließen", ButtonStyle::Danger),
+        button("ticket:claim", tr("Übernehmen"), ButtonStyle::Primary),
+        button("ticket:close", tr("Schließen"), ButtonStyle::Danger),
     ])
 }
 
 /// Nachricht mit der Schaltfläche zum Öffnen.
 fn panel(text: &str) -> CreateMessage {
     let body = match text.trim() {
-        "" => "Du brauchst Hilfe? Öffne ein Ticket. Nur du und das Team sehen es.",
+        "" => tr("Du brauchst Hilfe? Öffne ein Ticket. Nur du und das Team sehen es."),
         t => t,
     };
     kit::message("")
-        .embed(embed("🎫 Support", body))
+        .embed(embed(tr("🎫 Support"), body))
         .components(rows(vec![button(
             "ticket:open",
-            "Ticket öffnen",
+            tr("Ticket öffnen"),
             ButtonStyle::Primary,
         )]))
 }
@@ -158,7 +159,8 @@ pub async fn apply(
         if form.team.is_none() {
             return Err("Wähle zuerst die Rolle deines Teams.".into());
         }
-        let sent = channel.send_message(http, panel(&form.text)).await;
+        let message = within(store, guild, || panel(&form.text));
+        let sent = channel.send_message(http, message).await;
         sent.map_err(|e| describe(&e))?;
     }
     store.tickets.with(guild, |t| {
@@ -179,12 +181,12 @@ pub async fn command(
     let (sub, options) = sub_args(cmd.data.options());
     if sub == "setup" {
         if !allowed(cmd, Permissions::MANAGE_GUILD) {
-            return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+            return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
         }
         let (Some(target), Some(team)) =
             (channel_arg(&options, "kanal"), role_arg(&options, "rolle"))
         else {
-            return reply(ctx, cmd, "Kanal oder Rolle ist ungültig.", true).await;
+            return reply(ctx, cmd, tr("Kanal oder Rolle ist ungültig."), true).await;
         };
         let panel = panel(str_arg(&options, "text"));
         cmd.defer_ephemeral(ctx).await?;
@@ -196,20 +198,20 @@ pub async fn command(
             t.category = channel_arg(&options, "kategorie").map(|c| c.id);
             t.log = channel_arg(&options, "protokoll").map(|c| c.id);
         });
-        let text = "Tickets sind eingerichtet. Ich brauche dafür „Kanäle verwalten“ und „Rollen verwalten“.";
+        let text = tr("Tickets sind eingerichtet. Ich brauche dafür „Kanäle verwalten“ und „Rollen verwalten“.");
         return finish(ctx, cmd, text).await;
     }
     let tickets = store.tickets.get(guild);
     let Some(ticket) = tickets.open.get(&cmd.channel_id) else {
-        return reply(ctx, cmd, "Das geht nur in einem Ticket.", true).await;
+        return reply(ctx, cmd, tr("Das geht nur in einem Ticket."), true).await;
     };
     let team = is_team(&tickets, cmd.member.as_deref());
     if !team && (sub != "close" || ticket.user != cmd.user.id) {
-        return reply(ctx, cmd, "Das darf nur das Team.", true).await;
+        return reply(ctx, cmd, tr("Das darf nur das Team."), true).await;
     }
     match sub {
         "close" => {
-            reply(ctx, cmd, "🔒 Das Ticket wird geschlossen.", false).await?;
+            reply(ctx, cmd, tr("🔒 Das Ticket wird geschlossen."), false).await?;
             close(ctx, bot, guild, cmd.channel_id, cmd.user.id).await
         }
         "claim" => {
@@ -217,24 +219,33 @@ pub async fn command(
             reply(
                 ctx,
                 cmd,
-                format!("🙋 <@{}> kümmert sich darum.", cmd.user.id),
+                say!(
+                    "🙋 <@{}> kümmert sich darum." | "🙋 <@{}> is taking care of it.",
+                    cmd.user.id
+                ),
                 false,
             )
             .await
         }
         _ => {
             let Some(user) = user_arg(&options, "mitglied") else {
-                return reply(ctx, cmd, "Das Mitglied ist ungültig.", true).await;
+                return reply(ctx, cmd, tr("Das Mitglied ist ungültig."), true).await;
             };
             let kind = PermissionOverwriteType::Member(user.id);
             let (done, text) = match sub {
                 "add" => (
                     cmd.channel_id.create_permission(ctx, person(user.id)).await,
-                    format!("➕ <@{}> ist jetzt dabei.", user.id),
+                    say!(
+                        "➕ <@{}> ist jetzt dabei." | "➕ <@{}> has joined.",
+                        user.id
+                    ),
                 ),
                 _ => (
                     cmd.channel_id.delete_permission(ctx, kind).await,
-                    format!("➖ <@{}> ist nicht mehr dabei.", user.id),
+                    say!(
+                        "➖ <@{}> ist nicht mehr dabei." | "➖ <@{}> is no longer part of it.",
+                        user.id
+                    ),
                 ),
             };
             let text = done.map_or_else(|e| describe(&e), |()| text);
@@ -263,38 +274,44 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
     let tickets = bot.store().tickets.get(guild);
     if c.data.custom_id == "ticket:open" {
         if tickets.team.is_none() {
-            return kit::whisper(ctx, c, "Tickets sind nicht eingerichtet.").await;
+            return kit::whisper(ctx, c, tr("Tickets sind nicht eingerichtet.")).await;
         }
         let own = tickets.open.values().filter(|t| t.user == c.user.id);
         if own.count() >= MAX_OPEN {
-            let text = format!("Du hast schon {MAX_OPEN} offene Tickets.");
+            let text = say!(
+                "Du hast schon {MAX_OPEN} offene Tickets."
+                    | "You already have {MAX_OPEN} open tickets."
+            );
             return kit::whisper(ctx, c, text).await;
         }
-        let input = CreateInputText::new(InputTextStyle::Paragraph, "Worum geht es?", "topic")
+        let input = CreateInputText::new(InputTextStyle::Paragraph, tr("Worum geht es?"), "topic")
             .max_length(1000);
-        let modal = CreateModal::new("ticket:topic", "Ticket öffnen")
+        let modal = CreateModal::new("ticket:topic", tr("Ticket öffnen"))
             .components(vec![CreateActionRow::InputText(input)]);
         return c
             .create_response(ctx, CreateInteractionResponse::Modal(modal))
             .await;
     }
     let Some(ticket) = tickets.open.get(&c.channel_id) else {
-        return kit::whisper(ctx, c, "Dieses Ticket ist schon geschlossen.").await;
+        return kit::whisper(ctx, c, tr("Dieses Ticket ist schon geschlossen.")).await;
     };
     let team = is_team(&tickets, c.member.as_ref());
     let public = |text: String| CreateInteractionResponse::Message(kit::response(text, false));
     match c.data.custom_id.as_str() {
         "ticket:close" if team || ticket.user == c.user.id => {
-            c.create_response(ctx, public("🔒 Das Ticket wird geschlossen.".into()))
+            c.create_response(ctx, public(tr("🔒 Das Ticket wird geschlossen.").into()))
                 .await?;
             close(ctx, bot, guild, c.channel_id, c.user.id).await
         }
         "ticket:claim" if team => {
             claim(bot, guild, c.channel_id, c.user.id);
-            let text = format!("🙋 <@{}> kümmert sich darum.", c.user.id);
+            let text = say!(
+                "🙋 <@{}> kümmert sich darum." | "🙋 <@{}> is taking care of it.",
+                c.user.id
+            );
             c.create_response(ctx, public(text)).await
         }
-        _ => kit::whisper(ctx, c, "Das darf nur das Team.").await,
+        _ => kit::whisper(ctx, c, tr("Das darf nur das Team.")).await,
     }
 }
 
@@ -305,8 +322,11 @@ pub async fn on_modal(ctx: &Context, bot: &Bot, m: &ModalInteraction) -> serenit
     m.defer_ephemeral(ctx).await?;
     let topic = inputs(m).into_iter().next().unwrap_or_default();
     let text = match open(ctx, bot, guild, m.user.id, &topic).await {
-        Ok(channel) => format!("Dein Ticket: <#{channel}>"),
-        Err(e) => format!("Das Ticket konnte nicht erstellt werden. {}", describe(&e)),
+        Ok(channel) => say!("Dein Ticket: <#{channel}>" | "Your ticket: <#{channel}>"),
+        Err(e) => say!(
+            "Das Ticket konnte nicht erstellt werden. {}" | "The ticket could not be created. {}",
+            describe(&e)
+        ),
     };
     let edit = serenity::all::EditInteractionResponse::new().content(text);
     m.edit_response(ctx, edit).await.map(drop)
@@ -363,7 +383,10 @@ async fn open(
     let message = CreateMessage::new()
         .content(format!("<@{user}>{team}"))
         .allowed_mentions(mentions)
-        .embed(embed(format!("Ticket {number:04}"), topic))
+        .embed(embed(
+            say!("Ticket {number:04}" | "Ticket {number:04}"),
+            topic,
+        ))
         .components(controls());
     channel.send_message(ctx, message).await?;
     Ok(channel)
@@ -389,21 +412,27 @@ async fn close(
         let claimed = ticket
             .claimed
             .map_or("niemand".into(), |u| format!("<@{u}>"));
-        let body = format!(
-            "Von <@{}>, geöffnet <t:{}:f>\nBearbeitet: {claimed}\nGeschlossen: <@{by}>",
-            ticket.user, ticket.at
+        let body = say!(
+            "Von <@{}>, geöffnet <t:{}:f>\nBearbeitet: {claimed}\nGeschlossen: <@{by}>"
+                | "By <@{}>, opened <t:{}:f>\nHandled by: {claimed}\nClosed: <@{by}>",
+            ticket.user,
+            ticket.at
         );
         let name = format!("ticket-{:04}.txt", ticket.number);
         let message = kit::message("")
-            .embed(embed(format!("Ticket {:04}", ticket.number), body))
+            .embed(embed(
+                say!("Ticket {:04}" | "Ticket {:04}", ticket.number),
+                body,
+            ))
             .add_file(CreateAttachment::bytes(text.into_bytes(), name));
         if let Err(e) = log.send_message(ctx, message).await {
             // Ohne Protokoll ginge der Verlauf verloren, also bleibt das Ticket offen.
             store
                 .tickets
                 .with(guild, |t| t.open.insert(channel, ticket));
-            let text = format!(
-                "Das Protokoll konnte nicht gespeichert werden, das Ticket bleibt offen. {}",
+            let text = say!(
+                "Das Protokoll konnte nicht gespeichert werden, das Ticket bleibt offen. {}"
+                    | "The transcript could not be saved, the ticket stays open. {}",
                 describe(&e)
             );
             return channel
@@ -440,7 +469,10 @@ async fn transcript(ctx: &Context, channel: ChannelId) -> String {
                 ));
             }
             for a in &m.attachments {
-                text.push_str(&format!(" [Datei: {}]", plain(&a.filename, 100)));
+                text.push_str(&say!(
+                    " [Datei: {}]" | " [File: {}]",
+                    plain(&a.filename, 100)
+                ));
             }
             lines.push(format!("[{}] {}: {text}", m.timestamp, m.author.tag()));
         }

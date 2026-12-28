@@ -7,6 +7,7 @@ use super::{
     player::{connect, LeaveAfter},
     search, sources, upload, Request,
 };
+use crate::discord::{localized, tr};
 use crate::{
     discord::{int_arg, manage::group, option, reserved, slash, str_arg, sub_args, subcommand},
     manager::{lock, Bot},
@@ -160,7 +161,11 @@ pub(crate) async fn sync(
         commands.extend(names(&dir).await.iter().map(|n| own_command(n)));
     }
     commands.truncate(MAX_SOUNDS);
-    if guild.set_commands(http, commands).await.is_err() {
+    if http
+        .create_guild_commands(guild, &localized(&commands))
+        .await
+        .is_err()
+    {
         tracing::warn!("Eigene Soundbefehle konnten nicht registriert werden");
     }
 }
@@ -240,26 +245,35 @@ pub(super) async fn command(
         });
         let member = member.unwrap_or(req.user);
         if member != req.user && !allowed {
-            let text =
-                "Für andere brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.";
+            let text = tr(
+                "Für andere brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.",
+            );
             return req.say(ctx, text).await;
         }
         let player = req.player();
         if name.is_empty() {
             lock(&player.settings).intros.remove(&member.get());
             return req
-                .say(ctx, format!("🔇 Kein Sound mehr für <@{member}>."))
+                .say(
+                    ctx,
+                    say!(
+                        "🔇 Kein Sound mehr für <@{member}>." | "🔇 No more sound for <@{member}>."
+                    ),
+                )
                 .await;
         }
         if !valid(&name) || !file(&dir, &name).is_file() {
-            return req.say(ctx, "Diesen Sound gibt es nicht.").await;
+            return req.say(ctx, tr("Diesen Sound gibt es nicht.")).await;
         }
-        let text = format!("🔊 `{name}` läuft, wenn <@{member}> einen Sprachkanal betritt.");
+        let text = say!(
+            "🔊 `{name}` läuft, wenn <@{member}> einen Sprachkanal betritt."
+                | "🔊 `{name}` plays when <@{member}> joins a voice channel."
+        );
         lock(&player.settings).intros.insert(member.get(), name);
         return req.say(ctx, text).await;
     }
     if !allowed {
-        let text = "Dafür brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.";
+        let text = tr("Dafür brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.");
         return req.say(ctx, text).await;
     }
     if sub == "remove" {
@@ -280,7 +294,10 @@ pub(super) async fn command(
         (None, link) if !link.is_empty() => Source::Link(link),
         _ => {
             return req
-                .say(ctx, "Gib entweder eine **datei** oder einen **link** an.")
+                .say(
+                    ctx,
+                    tr("Gib entweder eine **datei** oder einen **link** an."),
+                )
                 .await
         }
     };
@@ -288,9 +305,9 @@ pub(super) async fn command(
         return req.say(ctx, e).await;
     }
     let text = match req.guild.create_command(ctx, own_command(&name)).await {
-        Ok(command) => format!("🔊 Gespeichert. Abspielen mit </{name}:{}>.", command.id),
-        Err(_) => format!(
-            "🔊 Gespeichert. Discord hat den eigenen Befehl abgelehnt, `/sound play name:{name}` geht."
+        Ok(command) => say!("🔊 Gespeichert. Abspielen mit </{name}:{}>." | "🔊 Saved. Play it with </{name}:{}>.", command.id),
+        Err(_) => say!(
+            "🔊 Gespeichert. Discord hat den eigenen Befehl abgelehnt, `/sound play name:{name}` geht." | "🔊 Saved. Discord rejected the command of its own, `/sound play name:{name}` works."
         ),
     };
     req.say(ctx, text).await
@@ -304,24 +321,30 @@ enum Source<'a> {
 
 async fn save(dir: &Path, name: &str, source: Source<'_>, clip: (u32, u32)) -> Result<(), String> {
     if !valid(name) {
-        return Err(
-            "Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten (höchstens 32 Zeichen)."
-                .into(),
-        );
+        return Err(tr(
+            "Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten (höchstens 32 Zeichen).",
+        )
+        .into());
     }
     if reserved(name) {
-        return Err(format!("`/{name}` ist schon ein Befehl des Bots."));
+        return Err(say!(
+            "`/{name}` ist schon ein Befehl des Bots."
+                | "`/{name}` is already a command of the bot."
+        ));
     }
-    let error = "Der Musikordner ist nicht beschreibbar.";
+    let error = tr("Der Musikordner ist nicht beschreibbar.");
     fs::create_dir_all(dir).await.map_err(|_| error)?;
     let found = names(dir).await;
     if found.iter().any(|n| n == name) {
-        return Err(format!(
+        return Err(say!(
             "`{name}` gibt es schon. Lösche den Sound zuerst mit `/manage sound remove`."
+                | "`{name}` already exists. Delete the sound with `/manage sound remove` first."
         ));
     }
     if found.len() >= MAX_SOUNDS {
-        return Err(format!("Höchstens {MAX_SOUNDS} Sounds je Server."));
+        return Err(say!(
+            "Höchstens {MAX_SOUNDS} Sounds je Server." | "At most {MAX_SOUNDS} sounds per server."
+        ));
     }
     let work = sources::WorkDir::create(dir).await?;
     let media = match source {
@@ -343,14 +366,15 @@ async fn save(dir: &Path, name: &str, source: Source<'_>, clip: (u32, u32)) -> R
 
 async fn remove(ctx: &Context, req: &Request<'_>, dir: &Path, name: &str) -> serenity::Result<()> {
     if !valid(name) || fs::remove_file(file(dir, name)).await.is_err() {
-        return req.say(ctx, "Diesen Sound gibt es nicht.").await;
+        return req.say(ctx, tr("Diesen Sound gibt es nicht.")).await;
     }
     for command in req.guild.get_commands(ctx).await? {
         if command.name == name {
             req.guild.delete_command(ctx, command.id).await?;
         }
     }
-    req.say(ctx, format!("🗑️ `{name}` gelöscht.")).await
+    req.say(ctx, say!("🗑️ `{name}` gelöscht." | "🗑️ `{name}` deleted."))
+        .await
 }
 
 pub(in crate::discord) async fn list(ctx: &Context, req: &Request<'_>) -> serenity::Result<()> {
@@ -358,7 +382,7 @@ pub(in crate::discord) async fn list(ctx: &Context, req: &Request<'_>) -> sereni
     let dir = folder(&library::root(), ctx.cache.current_user().id, req.guild);
     let found = names(&dir).await;
     if found.is_empty() {
-        let text = "Noch keine Sounds. Lege einen mit `/manage sound add` an, z. B. `name:airhorn` und eine Datei. Danach gibt es den Befehl `/airhorn`.";
+        let text = tr("Noch keine Sounds. Lege einen mit `/manage sound add` an, z. B. `name:airhorn` und eine Datei. Danach gibt es den Befehl `/airhorn`.");
         return req.say(ctx, text).await;
     }
     let rows = found
@@ -373,9 +397,12 @@ pub(in crate::discord) async fn list(ctx: &Context, req: &Request<'_>) -> sereni
         .chunks(5)
         .map(|row| CreateActionRow::Buttons(row.to_vec()))
         .collect();
-    let mut text = format!("**Soundboard** · {} Sounds", found.len());
+    let mut text = say!(
+        "**Soundboard** · {} Sounds" | "**Soundboard** · {} sounds",
+        found.len()
+    );
     if found.len() > MAX_BUTTONS {
-        text.push_str("\nWeitere: ");
+        text.push_str(tr("\nWeitere: "));
         let more: Vec<_> = found[MAX_BUTTONS..]
             .iter()
             .map(|n| format!("`/{n}`"))
@@ -396,7 +423,7 @@ pub(in crate::discord) async fn play(
     let bot = ctx.cache.current_user().id;
     let path = file(&folder(&library::root(), bot, req.guild), name);
     if !valid(name) || !path.is_file() {
-        return req.say(ctx, "Diesen Sound gibt es nicht mehr.").await;
+        return req.say(ctx, tr("Diesen Sound gibt es nicht mehr.")).await;
     }
     let effects = req.player().effects.clone();
     let ready = match Audio::File(path).prepare(&effects).await {

@@ -20,7 +20,7 @@ pub(super) fn place(m: &Manager, id: &str, server: &str) -> ApiResult<Place> {
 }
 
 /// Meldet die eigenen Befehle neu an. Ohne Verbindung geschieht das beim Start.
-async fn sync((bot, user, guild, application): Place) {
+pub(super) async fn sync((bot, user, guild, application): Place) {
     let (Some(token), Some(application)) = (bot.token(), application) else {
         return;
     };

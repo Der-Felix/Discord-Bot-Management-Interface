@@ -228,10 +228,12 @@ textarea {
   resize: vertical;
 }
 #openSources,
+#openPlayer,
 #openSounds {
   margin-top: 14px;
 }
 #soundServer,
+#playerForm select,
 #personaForm select,
 #personForm select,
 #shareForm select,
@@ -279,13 +281,51 @@ textarea {
 .line select {
   min-width: 0;
 }
+.card {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 12px 48px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#settingsForm .card :is(input, select, textarea) {
+  margin-top: 0;
+}
+.card > label {
+  font-weight: 500;
+}
+#settingsForm .card > label > select {
+  margin-top: 5px;
+}
+.card > .icon {
+  position: absolute;
+  top: 12px;
+  right: 6px;
+}
+.section {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+#settingsFields .section > .check {
+  font-weight: 500;
+}
+.section > fieldset {
+  margin: 4px 0 0 26px;
+}
+.section > fieldset > label {
+  display: block;
+  margin-top: 12px;
+  font-weight: 500;
+}
 #openSettings {
   margin-top: 14px;
 }
 #settingsHelp {
   margin-right: auto;
 }
-:is(#soundServer, #settingsForm select, #personaForm select, #personForm select, #shareForm select, #uptime select) {
+:is(#soundServer, #playerForm select, #settingsForm select, #personaForm select, #personForm select, #shareForm select, #uptime select) {
   padding-right: 36px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23808ea5' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E")
     no-repeat right 12px center;
@@ -302,6 +342,94 @@ textarea {
   padding: 14px 0 20px;
   border-top: 1px solid var(--line);
   background: var(--panel);
+}
+#playerForm.busy {
+  cursor: progress;
+}
+#playerForm > label,
+#playerFields > label:not(.check),
+#playerSound label {
+  display: block;
+  margin-top: 14px;
+  font-weight: 500;
+}
+#playerFields > .check {
+  margin-top: 14px;
+}
+#playerForm input[type="range"] {
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--accent);
+}
+#playerNow {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#playerNow :is(strong, small) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#playerNow small,
+#playerTime {
+  margin-top: 4px;
+  color: var(--muted);
+}
+#playerTime {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#playerButtons,
+#playerAdd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#playerAdd :is(input, select) {
+  flex: 1 1 150px;
+  width: auto;
+  min-width: 0;
+  margin-top: 0;
+}
+#playerPercent {
+  float: right;
+  color: var(--muted);
+  font-weight: 400;
+}
+#playerSound {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+#playerForm h3 {
+  margin: 20px 0 0;
+  font-size: 15px;
+}
+#playerQueue {
+  margin: 6px 0 0;
+  padding: 0;
+  max-height: 230px;
+  overflow-y: auto;
+  list-style: none;
+}
+#playerQueue:empty::before {
+  content: "Es wartet nichts.";
+  color: var(--muted);
+}
+#playerQueue li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
 }
 #soundList,
 #settingsFields > ul {
@@ -1684,6 +1812,11 @@ code,
   justify-items: start;
   overflow-wrap: anywhere;
 }
+.serverRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .firstBot {
   display: grid;
   justify-items: start;
@@ -2243,8 +2376,38 @@ code,
   height: 34px;
   border-radius: 6px;
 }
-.noCreate :is(.new, #createTarget) {
+.noCreate :is(.new, #createTarget),
+.guest :is(.mapLink, .uptimePanel, #lessonEdit, #openSounds, a[href="#map"], a[href="#modules"], a[href="#log"]) {
   display: none;
+}
+.guest #account {
+  width: auto;
+  padding: 0 12px;
+  gap: 6px;
+}
+#gateGuest {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+#gateGuest[hidden] {
+  display: none;
+}
+#gateGuest button {
+  min-height: 42px;
+}
+.serverRow .status:disabled {
+  opacity: 1;
+}
+#discordState {
+  margin-top: 12px;
+}
+#discordForm ol {
+  margin: 14px 0 4px;
+  padding-left: 20px;
+}
+#discordForm li + li {
+  margin-top: 6px;
 }
 #userList,
 #inviteList {

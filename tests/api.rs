@@ -987,8 +987,10 @@ async fn settings_need_a_known_server_and_valid_data() {
     s.update(|l| l.guild_available(5, "Fünf".into()));
 
     for (method, rest, body, expected) in [
-        (Method::PUT, "settings/music", json!({}), 404),
+        (Method::PUT, "settings/rules", json!({}), 404),
         (Method::PUT, "settings/feeds", json!({}), 404),
+        (Method::PUT, "settings/music", json!({}), 400),
+        (Method::PUT, "settings/custom", json!({}), 400),
         (
             Method::PUT,
             "settings/welcome",
@@ -1181,7 +1183,7 @@ async fn profile_changes_are_refused_before_discord_is_asked() {
 async fn without_login_only_the_sign_in_page_is_reachable() {
     let app = router(Manager::new(Arc::new(Fake::default())), None);
     let (status, v) = call(&app, Method::GET, "/api/session", None).await;
-    let expected = json!({"signed_in": false, "accounts": false, "local": true,
+    let expected = json!({"signed_in": false, "accounts": false, "discord": false, "local": true,
         "passkeys": false, "mail": false});
     assert_eq!((status, v), (StatusCode::OK, expected));
     for path in ["/", "/app.js", "/app.css", "/theme.js", "/favicon.ico"] {
@@ -1548,6 +1550,9 @@ fn bot_routes() -> Vec<(Method, &'static str, usize)> {
     let server = [
         (Method::GET, "/servers/5/settings", 1),
         (Method::PUT, "/servers/5/settings/levels", 2),
+        (Method::GET, "/servers/5/filters", 1),
+        (Method::GET, "/servers/5/music", 1),
+        (Method::POST, "/servers/5/music", 2),
         (Method::POST, "/servers/5/feeds", 2),
         (Method::DELETE, "/servers/5/feeds/1", 2),
         (Method::GET, "/servers/5/sounds", 1),
@@ -1565,6 +1570,8 @@ fn bot_routes() -> Vec<(Method, &'static str, usize)> {
         (Method::POST, "/stop", 2),
         (Method::PUT, "/token", 3),
         (Method::PUT, "/ai-key", 3),
+        (Method::GET, "/guests", 3),
+        (Method::PUT, "/guests", 3),
         (Method::GET, "/rights", 3),
         (Method::PUT, "/rights", 3),
         (Method::DELETE, "", 3),

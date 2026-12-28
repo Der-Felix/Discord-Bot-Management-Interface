@@ -1,5 +1,6 @@
 //! Meldet neue Videos, Livestreams, Reddit-Beiträge und Feed-Einträge.
 
+use crate::discord::{speak, tr};
 use std::time::Duration;
 
 use quick_xml::{events::Event, Reader};
@@ -100,10 +101,10 @@ pub struct Form {
 impl Form {
     pub fn check(&self) -> Result<(), String> {
         if !KINDS.iter().any(|(_, k)| *k == self.kind) {
-            return Err("Diese Art von Quelle gibt es nicht.".into());
+            return Err(tr("Diese Art von Quelle gibt es nicht.").into());
         }
         if self.source.trim().is_empty() || self.source.chars().count() > 300 {
-            return Err("Gib einen Link oder Namen mit höchstens 300 Zeichen an.".into());
+            return Err(tr("Gib einen Link oder Namen mit höchstens 300 Zeichen an.").into());
         }
         Ok(())
     }
@@ -126,7 +127,12 @@ pub fn remove(store: &Store, guild: GuildId, id: u32) -> bool {
 
 /// Prüft die Quelle und legt das Abo an. Liefert Nummer und Name.
 async fn subscribe(store: &Store, guild: GuildId, form: Form) -> Result<(u32, String), String> {
-    let full = || format!("Höchstens {MAX_FEEDS} Abos je Server.");
+    let full = || {
+        say!(
+            "Höchstens {MAX_FEEDS} Abos je Server."
+                | "At most {MAX_FEEDS} subscriptions per server."
+        )
+    };
     if store.feeds.get(guild).all.len() >= MAX_FEEDS {
         return Err(full());
     }
@@ -182,7 +188,7 @@ pub async fn command(
     guild: GuildId,
 ) -> serenity::Result<()> {
     if !allowed(cmd, Permissions::MANAGE_GUILD) {
-        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+        return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
     }
     let store = bot.store();
     let (sub, options) = sub_args(cmd.data.options());
@@ -191,7 +197,7 @@ pub async fn command(
             let all = store.feeds.get(guild).all;
             let lines = all.iter().map(|f| {
                 let state = if f.failures >= 5 {
-                    " ⚠️ nicht erreichbar"
+                    tr(" ⚠️ nicht erreichbar")
                 } else {
                     ""
                 };
@@ -204,24 +210,24 @@ pub async fn command(
                 )
             });
             let body = match lines.collect::<Vec<_>>().join("\n") {
-                t if t.is_empty() => "Noch keine Abos.".into(),
+                t if t.is_empty() => tr("Noch keine Abos.").into(),
                 t => t,
             };
-            kit::show(ctx, cmd, embed("📰 Abos", body), true).await
+            kit::show(ctx, cmd, embed(tr("📰 Abos"), body), true).await
         }
         "remove" => {
             let id = int_arg(&options, "nummer").unwrap_or(0) as u32;
             let text = if remove(&store, guild, id) {
-                "Beendet."
+                tr("Beendet.")
             } else {
-                "Diese Nummer gibt es nicht."
+                tr("Diese Nummer gibt es nicht.")
             };
             reply(ctx, cmd, text, true).await
         }
         _ => {
             cmd.defer_ephemeral(ctx).await?;
             let Some(channel) = channel_arg(&options, "kanal").map(|c| c.id) else {
-                return finish(ctx, cmd, "Der Kanal ist ungültig.").await;
+                return finish(ctx, cmd, tr("Der Kanal ist ungültig.")).await;
             };
             let form = Form {
                 kind: str_arg(&options, "art").to_owned(),
@@ -233,7 +239,7 @@ pub async fn command(
                 Ok(done) => done,
                 Err(e) => return finish(ctx, cmd, e).await,
             };
-            let text = format!("✅ Abo {id}: `{}`. Neues erscheint in <#{channel}>, geprüft wird alle fünf Minuten.", plain(&name, 80));
+            let text = say!("✅ Abo {id}: `{}`. Neues erscheint in <#{channel}>, geprüft wird alle fünf Minuten." | "✅ Subscription {id}: `{}`. News appears in <#{channel}>, checked every five minutes.", plain(&name, 80));
             finish(ctx, cmd, text).await
         }
     }
@@ -279,23 +285,23 @@ async fn prepare(kind: &str, raw: &str) -> Result<Feed, String> {
                 Some(id) => id,
                 None => {
                     let name = handle(raw, "youtube.com")
-                        .ok_or("Gib den Kanal als `@name` oder Link an.")?;
+                        .ok_or(tr("Gib den Kanal als `@name` oder Link an."))?;
                     let page = net::fetch(&format!("https://www.youtube.com/@{name}")).await;
-                    let page = page.map_err(|_| "Diesen YouTube-Kanal finde ich nicht.")?;
+                    let page = page.map_err(|_| tr("Diesen YouTube-Kanal finde ich nicht."))?;
                     let page = String::from_utf8_lossy(&page);
                     channel_id(&page, "\"externalId\":\"")
-                        .ok_or("Diesen YouTube-Kanal finde ich nicht.")?
+                        .ok_or(tr("Diesen YouTube-Kanal finde ich nicht."))?
                 }
             };
             let link = format!("https://www.youtube.com/feeds/videos.xml?channel_id={id}");
             (link, String::new())
         }
         "twitch" => {
-            let name = handle(raw, "twitch.tv").ok_or("Gib den Twitch-Namen oder Link an.")?;
+            let name = handle(raw, "twitch.tv").ok_or(tr("Gib den Twitch-Namen oder Link an."))?;
             (format!("https://www.twitch.tv/{name}"), name)
         }
         "reddit" => {
-            let name = handle(raw, "reddit.com").ok_or("Gib den Namen des Subreddits an.")?;
+            let name = handle(raw, "reddit.com").ok_or(tr("Gib den Namen des Subreddits an."))?;
             (name.clone(), format!("r/{name}"))
         }
         _ => (raw.to_owned(), String::new()),
@@ -336,7 +342,7 @@ async fn check(kind: &str, source: &str) -> Result<(String, Vec<Entry>), String>
             }
             // Reddit lässt Feeds ohne Konto oft nicht zu, Bildbeiträge gibt es trotzdem.
             let found = net::json(&format!("https://meme-api.com/gimme/{source}/20")).await;
-            let found = found.map_err(|_| "Dieses Subreddit ist gerade nicht erreichbar.")?;
+            let found = found.map_err(|_| tr("Dieses Subreddit ist gerade nicht erreichbar."))?;
             let all = found["memes"]
                 .as_array()
                 .map(Vec::as_slice)
@@ -357,7 +363,7 @@ async fn check(kind: &str, source: &str) -> Result<(String, Vec<Entry>), String>
         _ => {
             let body = net::fetch(source).await?;
             parse(&body)
-                .ok_or_else(|| "Unter dieser Adresse liegt kein RSS- oder Atom-Feed.".into())
+                .ok_or_else(|| tr("Unter dieser Adresse liegt kein RSS- oder Atom-Feed.").into())
         }
     }
 }
@@ -514,7 +520,7 @@ pub async fn run(ctx: Context, bot: std::sync::Arc<Bot>) {
                     }
                 });
                 for entry in new {
-                    post(&ctx, &bot, &feed, entry).await;
+                    speak(&store, Some(guild), post(&ctx, &bot, &feed, entry)).await;
                 }
             }
         }
@@ -523,15 +529,24 @@ pub async fn run(ctx: Context, bot: std::sync::Arc<Bot>) {
 
 async fn post(ctx: &Context, bot: &Bot, feed: &Feed, e: Entry) {
     let head = match feed.kind.as_str() {
-        "youtube" => format!("▶️ Neues Video von **{}**", plain(&feed.name, 100)),
-        "twitch" => format!("🔴 **{}** ist jetzt live!", plain(&feed.name, 100)),
-        _ => format!("📰 Neues von **{}**", plain(&feed.name, 100)),
+        "youtube" => say!(
+            "▶️ Neues Video von **{}**" | "▶️ New video from **{}**",
+            plain(&feed.name, 100)
+        ),
+        "twitch" => say!(
+            "🔴 **{}** ist jetzt live!" | "🔴 **{}** is live now!",
+            plain(&feed.name, 100)
+        ),
+        _ => say!(
+            "📰 Neues von **{}**" | "📰 News from **{}**",
+            plain(&feed.name, 100)
+        ),
     };
     let mention = feed.role.map_or(String::new(), |r| format!("<@&{r}> "));
     let web = |l: &str| music::parse_url(l).is_some();
     let mut card = embed(
         if e.title.is_empty() {
-            "Neuer Eintrag"
+            tr("Neuer Eintrag")
         } else {
             &e.title
         },

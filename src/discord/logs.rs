@@ -1,5 +1,6 @@
 //! Protokoll über Nachrichten, Mitglieder, Moderation, Sprache und Serveränderungen.
 
+use crate::discord::tr;
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
@@ -60,7 +61,7 @@ pub fn definition() -> CreateCommand {
 pub fn apply(store: &Store, guild: GuildId, form: Logs, places: &Places) -> Result<(), String> {
     places.channel(form.channel)?;
     if !form.off.iter().all(|k| KINDS.iter().any(|(_, x)| x == k)) {
-        return Err("Diese Art von Einträgen gibt es nicht.".into());
+        return Err(tr("Diese Art von Einträgen gibt es nicht.").into());
     }
     store.logs.with(guild, |l| *l = form);
     Ok(())
@@ -73,14 +74,15 @@ pub async fn command(
     guild: GuildId,
 ) -> serenity::Result<()> {
     if !allowed(cmd, Permissions::MANAGE_GUILD) {
-        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+        return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
     }
     let store = bot.store();
     let (sub, options) = sub_args(cmd.data.options());
     let text = store.logs.with(guild, |l| match sub {
         "channel" => {
             l.channel = channel_arg(&options, "kanal").map(|c| c.id);
-            "Protokoll eingerichtet. Für Moderation brauche ich „Audit-Log einsehen“.".to_owned()
+            tr("Protokoll eingerichtet. Für Moderation brauche ich „Audit-Log einsehen“.")
+                .to_owned()
         }
         "events" => {
             let kind = str_arg(&options, "art").to_owned();
@@ -88,19 +90,22 @@ pub async fn command(
                 Some(true) => l.off.remove(&kind),
                 _ => l.off.insert(kind),
             };
-            "Gespeichert.".into()
+            tr("Gespeichert.").into()
         }
         "off" => {
             l.channel = None;
-            "Protokoll abgeschaltet.".into()
+            tr("Protokoll abgeschaltet.").into()
         }
         _ => {
-            let channel = l.channel.map_or("aus".into(), |c| format!("<#{c}>"));
+            let channel = l.channel.map_or(tr("aus").into(), |c| format!("<#{c}>"));
             let lines = KINDS.map(|(label, k)| {
                 let mark = if l.off.contains(k) { "❌" } else { "✅" };
-                format!("{mark} {label}")
+                format!("{mark} {}", tr(label))
             });
-            format!("**Kanal:** {channel}\n{}", lines.join("\n"))
+            say!(
+                "**Kanal:** {channel}\n{}" | "**Channel:** {channel}\n{}",
+                lines.join("\n")
+            )
         }
     });
     reply(ctx, cmd, text, true).await
@@ -138,20 +143,30 @@ pub async fn deleted(
             match old {
                 Some((author, _)) if author.bot => return,
                 Some((author, text)) => {
-                    format!("Von <@{}> in <#{channel}>\n{}", author.id, quote(&text))
+                    say!(
+                        "Von <@{}> in <#{channel}>\n{}" | "By <@{}> in <#{channel}>\n{}",
+                        author.id,
+                        quote(&text)
+                    )
                 }
-                None => format!("Ältere Nachricht in <#{channel}>, Inhalt nicht bekannt."),
+                None => say!(
+                    "Ältere Nachricht in <#{channel}>, Inhalt nicht bekannt."
+                        | "Older message in <#{channel}>, content unknown."
+                ),
             }
         }
-        ids => format!("{} Nachrichten in <#{channel}>", ids.len()),
+        ids => say!(
+            "{} Nachrichten in <#{channel}>" | "{} messages in <#{channel}>",
+            ids.len()
+        ),
     };
-    let entry = embed("🗑️ Nachricht gelöscht", body).colour(RED);
+    let entry = embed(tr("🗑️ Nachricht gelöscht"), body).colour(RED);
     write(ctx, bot, guild, "messages", entry).await;
 }
 
 fn quote(text: &str) -> String {
     match text.trim() {
-        "" => "(ohne Text)".into(),
+        "" => tr("(ohne Text)").into(),
         t => shorten(t, 1500),
     }
 }
@@ -164,32 +179,34 @@ pub async fn edited(ctx: &Context, bot: &Bot, old: Option<Message>, new: &Messag
     if new.author.bot || old.content == new.content {
         return;
     }
-    let body = format!(
-        "Von <@{}> in <#{}> · [Zur Nachricht]({})\n**Vorher:** {}\n**Jetzt:** {}",
+    let body = say!(
+        "Von <@{}> in <#{}> · [Zur Nachricht]({})\n**Vorher:** {}\n**Jetzt:** {}"
+            | "By <@{}> in <#{}> · [Go to message]({})\n**Before:** {}\n**Now:** {}",
         new.author.id,
         new.channel_id,
         new.link(),
         quote(&old.content),
         quote(&new.content)
     );
-    let entry = embed("✏️ Nachricht bearbeitet", body).colour(YELLOW);
+    let entry = embed(tr("✏️ Nachricht bearbeitet"), body).colour(YELLOW);
     write(ctx, bot, guild, "messages", entry).await;
 }
 
 pub async fn joined(ctx: &Context, bot: &Bot, member: &Member) {
     let created = member.user.created_at().unix_timestamp();
-    let body = format!(
-        "<@{}> ({})\nKonto erstellt <t:{created}:R>",
+    let body = say!(
+        "<@{}> ({})\nKonto erstellt <t:{created}:R>"
+            | "<@{}> ({})\nAccount created <t:{created}:R>",
         member.user.id,
         member.user.tag()
     );
-    let entry = embed("📥 Beigetreten", body).colour(GREEN);
+    let entry = embed(tr("📥 Beigetreten"), body).colour(GREEN);
     write(ctx, bot, member.guild_id, "members", entry).await;
 }
 
 pub async fn left(ctx: &Context, bot: &Bot, guild: GuildId, user: &User) {
     let body = format!("<@{}> ({})", user.id, user.tag());
-    let entry = embed("📤 Verlassen", body).colour(RED);
+    let entry = embed(tr("📤 Verlassen"), body).colour(RED);
     write(ctx, bot, guild, "members", entry).await;
 }
 
@@ -200,29 +217,34 @@ pub async fn voice(ctx: &Context, bot: &Bot, old: Option<&VoiceState>, new: &Voi
     let before = old.and_then(|o| o.channel_id);
     let body = match (before, new.channel_id) {
         (a, b) if a == b => return,
-        (None, Some(c)) => format!("<@{}> kam in <#{c}>", new.user_id),
-        (Some(c), None) => format!("<@{}> verließ <#{c}>", new.user_id),
-        (Some(a), Some(b)) => format!("<@{}> wechselte von <#{a}> zu <#{b}>", new.user_id),
+        (None, Some(c)) => say!("<@{}> kam in <#{c}>" | "<@{}> joined <#{c}>", new.user_id),
+        (Some(c), None) => say!("<@{}> verließ <#{c}>" | "<@{}> left <#{c}>", new.user_id),
+        (Some(a), Some(b)) => say!(
+            "<@{}> wechselte von <#{a}> zu <#{b}>" | "<@{}> moved from <#{a}> to <#{b}>",
+            new.user_id
+        ),
         (None, None) => return,
     };
-    write(ctx, bot, guild, "voice", embed("🔊 Sprachkanal", body)).await;
+    write(ctx, bot, guild, "voice", embed(tr("🔊 Sprachkanal"), body)).await;
 }
 
 /// Überschrift und Art eines Audit-Log-Eintrags; `None` = nicht protokollieren.
 fn title(action: Action) -> Option<(&'static str, &'static str, u32)> {
     Some(match action {
-        Action::Member(MemberAction::Kick) => ("👢 Gekickt", "moderation", RED),
-        Action::Member(MemberAction::BanAdd) => ("🔨 Gebannt", "moderation", RED),
-        Action::Member(MemberAction::BanRemove) => ("🕊️ Entbannt", "moderation", GREEN),
-        Action::Member(MemberAction::Update) => ("🛠️ Mitglied geändert", "moderation", YELLOW),
-        Action::Member(MemberAction::RoleUpdate) => ("🎭 Rollen geändert", "moderation", YELLOW),
-        Action::Channel(ChannelAction::Create) => ("➕ Kanal erstellt", "server", GREEN),
-        Action::Channel(ChannelAction::Delete) => ("➖ Kanal gelöscht", "server", RED),
-        Action::Channel(ChannelAction::Update) => ("🛠️ Kanal geändert", "server", YELLOW),
-        Action::Role(RoleAction::Create) => ("➕ Rolle erstellt", "server", GREEN),
-        Action::Role(RoleAction::Delete) => ("➖ Rolle gelöscht", "server", RED),
-        Action::Role(RoleAction::Update) => ("🛠️ Rolle geändert", "server", YELLOW),
-        Action::GuildUpdate => ("🛠️ Server geändert", "server", BLUE),
+        Action::Member(MemberAction::Kick) => (tr("👢 Gekickt"), "moderation", RED),
+        Action::Member(MemberAction::BanAdd) => (tr("🔨 Gebannt"), "moderation", RED),
+        Action::Member(MemberAction::BanRemove) => (tr("🕊️ Entbannt"), "moderation", GREEN),
+        Action::Member(MemberAction::Update) => (tr("🛠️ Mitglied geändert"), "moderation", YELLOW),
+        Action::Member(MemberAction::RoleUpdate) => {
+            (tr("🎭 Rollen geändert"), "moderation", YELLOW)
+        }
+        Action::Channel(ChannelAction::Create) => (tr("➕ Kanal erstellt"), "server", GREEN),
+        Action::Channel(ChannelAction::Delete) => (tr("➖ Kanal gelöscht"), "server", RED),
+        Action::Channel(ChannelAction::Update) => (tr("🛠️ Kanal geändert"), "server", YELLOW),
+        Action::Role(RoleAction::Create) => (tr("➕ Rolle erstellt"), "server", GREEN),
+        Action::Role(RoleAction::Delete) => (tr("➖ Rolle gelöscht"), "server", RED),
+        Action::Role(RoleAction::Update) => (tr("🛠️ Rolle geändert"), "server", YELLOW),
+        Action::GuildUpdate => (tr("🛠️ Server geändert"), "server", BLUE),
         _ => return None,
     })
 }
@@ -241,9 +263,12 @@ pub async fn audit(ctx: &Context, bot: &Bot, guild: GuildId, entry: &AuditLogEnt
         Action::Role(_) => format!("<@&{target}> "),
         _ => String::new(),
     };
-    let mut body = format!("{target}durch <@{}>", entry.user_id);
+    let mut body = say!("{target}durch <@{}>" | "{target}by <@{}>", entry.user_id);
     if let Some(reason) = entry.reason.as_deref().filter(|r| !r.is_empty()) {
-        body.push_str(&format!("\n**Grund:** {}", shorten(reason, 500)));
+        body.push_str(&say!(
+            "\n**Grund:** {}" | "\n**Reason:** {}",
+            shorten(reason, 500)
+        ));
     }
     write(ctx, bot, guild, kind, embed(title, body).colour(colour)).await;
 }

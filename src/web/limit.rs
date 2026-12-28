@@ -31,6 +31,12 @@ impl Limits {
         self.allow_at(source, costly, Instant::now())
     }
 
+    /// Eigene Grenze je Minute, zum Beispiel fuer alle Gaeste eines Bots zusammen.
+    pub fn allow_up_to(&self, name: &str, most: u32) -> bool {
+        let mut map = lock(&self.0);
+        Self::add(&mut map, name.to_owned(), false, Instant::now()).0 <= most
+    }
+
     fn allow_at(&self, source: &str, costly: bool, now: Instant) -> bool {
         let mut map = lock(&self.0);
         let wide = wider(source).map(|wide| Self::add(&mut map, wide, costly, now));

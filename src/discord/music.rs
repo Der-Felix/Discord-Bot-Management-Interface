@@ -1,9 +1,11 @@
 //! Direkte Audiolinks und lokale Bibliothek für Plattformlinks.
 
+use crate::discord::tr;
 mod audio;
 mod library;
 mod player;
 mod playlists;
+pub(crate) mod remote;
 pub(super) mod search;
 mod sources;
 pub(super) mod tone;
@@ -24,17 +26,21 @@ use reqwest::{
     dns::{Addrs, Name, Resolve, Resolving},
     redirect, Client, Url,
 };
+use serde::{Deserialize, Serialize};
 use serenity::all::{
     Builder, ChannelId, CommandInteraction, CommandOptionType, ComponentInteraction, Context,
     CreateActionRow, CreateAutocompleteResponse, CreateCommand, CreateCommandOption,
     CreateEmbedFooter, CreateInteractionResponse, CreateInteractionResponseMessage,
     EditInteractionResponse, GuildId, InteractionId, Member, ModalInteraction, Permissions,
-    ResolvedValue, UserId, VoiceState,
+    ResolvedValue, RoleId, UserId, VoiceState,
 };
 use songbird::Call;
 use tokio::sync::Mutex;
 
-use super::{int_arg, kit::bool_arg, net, no_mentions, option, shorten, slash, str_arg};
+use super::{
+    int_arg, kit::bool_arg, net, no_mentions, option, settings::Places, shorten, slash, str_arg,
+    Store,
+};
 use crate::manager::{lock, Bot};
 use audio::{EFFECTS, LEVELS, MAX_VOLUME};
 use player::{clock, label, target, Item, Player, Repeat};
@@ -202,8 +208,8 @@ pub async fn command(
             request.defer(ctx, true).await?;
             lock(&request.player().settings).dj = role;
             let text = match role {
-                Some(role) => format!("Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab."),
-                None => "Alle im Sprachkanal dürfen die Musik steuern.".into(),
+                Some(role) => say!("Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab." | "Only <@&{role}> and the server managers control the music now. Everyone can add titles, `/skip` starts a vote."),
+                None => tr("Alle im Sprachkanal dürfen die Musik steuern.").into(),
             };
             return request.say(ctx, text).await;
         }
@@ -214,12 +220,12 @@ pub async fn command(
                 .user_channel(ctx)
                 .map(|c| listeners(&ctx.cache, guild, c));
             if !request.is_dj(&present.unwrap_or_default()) {
-                return request.say(ctx, "Das darf nur die DJ-Rolle.").await;
+                return request.say(ctx, tr("Das darf nur die DJ-Rolle.")).await;
             }
             lock(&request.player().settings).autoplay = on;
             let text = match on {
-                true => "♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.",
-                false => "Autoplay ist aus.",
+                true => tr("♾️ Ist die Warteschlange leer, suche ich ähnliche Titel."),
+                false => tr("Autoplay ist aus."),
             };
             return request.say(ctx, text).await;
         }
@@ -294,6 +300,48 @@ pub async fn on_voice(ctx: &Context, bot: &Bot, old: Option<&VoiceState>, new: &
         return;
     };
     sounds::intro(ctx, bot, guild, channel, &name).await;
+}
+
+/// Einstellungen der Musik für die Weboberfläche.
+#[derive(Serialize, Deserialize)]
+pub struct Form {
+    dj: Option<RoleId>,
+    autoplay: bool,
+    /// Sprachkanal, in dem der Bot dauerhaft bleibt.
+    home: Option<ChannelId>,
+    /// Läuft dort, wenn sonst nichts läuft.
+    link: String,
+}
+
+pub fn form(store: &Store, guild: GuildId) -> Form {
+    let player = store.music.get(guild);
+    let settings = lock(&player.settings);
+    let home = settings.home.as_ref();
+    Form {
+        dj: settings.dj,
+        autoplay: settings.autoplay,
+        home: home.map(|h| h.channel),
+        link: home.and_then(|h| h.link.clone()).unwrap_or_default(),
+    }
+}
+
+pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Result<(), String> {
+    places.role(form.dj)?;
+    places.voice(form.home)?;
+    let link = match form.link.trim() {
+        "" => None,
+        link => Some(
+            parse_url(link)
+                .ok_or(tr("Der Link ist ungültig."))?
+                .to_string(),
+        ),
+    };
+    let player = store.music.get(guild);
+    let mut settings = lock(&player.settings);
+    settings.dj = form.dj;
+    settings.autoplay = form.autoplay;
+    settings.home = form.home.map(|channel| player::Home { channel, link });
+    Ok(())
 }
 
 pub(super) struct Request<'a> {
@@ -453,7 +501,7 @@ impl<'a> Request<'a> {
     async fn join(&self, ctx: &Context) -> Result<Arc<Mutex<Call>>, &'static str> {
         let channel = self
             .user_channel(ctx)
-            .ok_or("Du musst in einem Sprachkanal sein.")?;
+            .ok_or(tr("Du musst in einem Sprachkanal sein."))?;
         connect(ctx, self.bot, self.guild, channel, false).await
     }
     pub async fn run(
@@ -480,7 +528,7 @@ impl<'a> Request<'a> {
         }
         let guild = self.guild;
         let Some(voice) = songbird::get(ctx).await else {
-            return self.say(ctx, "Musik ist nicht verfügbar.").await;
+            return self.say(ctx, tr("Musik ist nicht verfügbar.")).await;
         };
         let player = self.player();
         let call = voice.get(guild);
@@ -492,11 +540,13 @@ impl<'a> Request<'a> {
 
         if name != "queue" {
             let Some(channel) = self.user_channel(ctx) else {
-                return self.say(ctx, "Du musst in einem Sprachkanal sein.").await;
+                return self
+                    .say(ctx, tr("Du musst in einem Sprachkanal sein."))
+                    .await;
             };
             if bot_channel.is_some_and(|b| b.0.get() != channel.get()) {
                 return self
-                    .say(ctx, "Ich spiele gerade in einem anderen Sprachkanal.")
+                    .say(ctx, tr("Ich spiele gerade in einem anderen Sprachkanal."))
                     .await;
             }
             if name == "play" {
@@ -506,11 +556,11 @@ impl<'a> Request<'a> {
         }
         let dj = self.is_dj(&present);
         if needs_dj(name) && !dj {
-            return self.say(ctx, NOT_DJ).await;
+            return self.say(ctx, tr(NOT_DJ)).await;
         }
 
         let Some(call) = call.filter(|_| bot_channel.is_some()) else {
-            return self.say(ctx, NOTHING_PLAYS).await;
+            return self.say(ctx, tr(NOTHING_PLAYS)).await;
         };
         if name == "stop" {
             if player.home().is_some() {
@@ -518,20 +568,23 @@ impl<'a> Request<'a> {
                 return self
                     .say(
                         ctx,
-                        "⏹️ Wiedergabe beendet. Ich bleibe hier (`/stay an:False` ändert das).",
+                        tr("⏹️ Wiedergabe beendet. Ich bleibe hier (`/stay an:False` ändert das)."),
                     )
                     .await;
             }
             player.leave(&voice, guild).await;
-            return self.say(ctx, "⏹️ Wiedergabe beendet.").await;
+            return self.say(ctx, tr("⏹️ Wiedergabe beendet.")).await;
         }
 
         let queue = call.lock().await.queue().clone();
         let pending = player.pending();
         let Some(current) = queue.current() else {
             let text = match pending.len() {
-                0 => NOTHING_PLAYS.into(),
-                n => format!("Der nächste Titel wird geladen, {n} warten."),
+                0 => tr(NOTHING_PLAYS).into(),
+                n => say!(
+                    "Der nächste Titel wird geladen, {n} warten."
+                        | "The next title is loading, {n} are waiting."
+                ),
             };
             return self.say(ctx, text).await;
         };
@@ -543,27 +596,29 @@ impl<'a> Request<'a> {
                     _ => queue.resume(),
                 };
                 match (done, name) {
-                    (Err(_), _) => "Der Titel ist bereits zu Ende.",
-                    (_, "pause") => "⏸️ Pausiert.",
-                    _ => "▶️ Weiter geht's.",
+                    (Err(_), _) => tr("Der Titel ist bereits zu Ende."),
+                    (_, "pause") => tr("⏸️ Pausiert."),
+                    _ => tr("▶️ Weiter geht's."),
                 }
                 .into()
             }
             "skip" => self.skip(&current, &item, &present, dj),
             "nowplaying" => {
                 player.announce_in(self.channel_id, true);
-                "Die Anzeige erscheint gleich unten im Kanal.".into()
+                tr("Die Anzeige erscheint gleich unten im Kanal.").into()
             }
             "loop" => player.set_repeat(&call, query).await.into(),
             "shuffle" => match player.shuffle(&call).await {
-                0 => "Es gibt nichts zu mischen.".into(),
-                n => format!("🔀 {n} Titel gemischt."),
+                0 => tr("Es gibt nichts zu mischen.").into(),
+                n => say!("🔀 {n} Titel gemischt." | "🔀 Shuffled {n} titles."),
             },
-            "remove" => match player.remove(&call, query.parse().unwrap_or(0)).await {
-                Some(title) => format!("🗑️ {title} entfernt."),
-                None => "Diese Nummer gibt es nicht. Schau in `/queue` nach.".into(),
+            "remove" => match player.remove(&call, query.parse().unwrap_or(0), None).await {
+                Some(title) => say!("🗑️ {title} entfernt." | "🗑️ {title} removed."),
+                None => tr("Diese Nummer gibt es nicht. Schau in `/queue` nach.").into(),
             },
-            "seek" => seek(&current, &item, query).await,
+            "seek" => seek(&current, &item, query)
+                .await
+                .unwrap_or_else(|text| text),
             _ => {
                 let mut lines = vec![];
                 for (i, t) in queue.current_queue().iter().enumerate() {
@@ -582,7 +637,7 @@ impl<'a> Request<'a> {
                 }));
                 let hidden = first + pending.len() - lines.len();
                 if hidden > 0 {
-                    lines.push(format!("… und {hidden} weitere"));
+                    lines.push(say!("… und {hidden} weitere" | "… and {hidden} more"));
                 }
                 shorten(&lines.join("\n"), 2000)
             }
@@ -594,28 +649,35 @@ impl<'a> Request<'a> {
     async fn stay(&self, ctx: &Context, on: bool, link: &str) -> serenity::Result<()> {
         self.defer(ctx, true).await?;
         if !self.may(Permissions::MANAGE_GUILD) {
-            return self.say(ctx, "Dafür brauchst du „Server verwalten“.").await;
+            return self
+                .say(ctx, tr("Dafür brauchst du „Server verwalten“."))
+                .await;
         }
         let player = self.player();
         if !on {
             lock(&player.settings).home = None;
             return self
-                .say(ctx, "Ich gehe wieder, wenn niemand mehr zuhört.")
+                .say(ctx, tr("Ich gehe wieder, wenn niemand mehr zuhört."))
                 .await;
         }
         let Some(channel) = self.user_channel(ctx) else {
-            return self.say(ctx, "Du musst in einem Sprachkanal sein.").await;
+            return self
+                .say(ctx, tr("Du musst in einem Sprachkanal sein."))
+                .await;
         };
         let link = match parse_url(link) {
             _ if link.trim().is_empty() => None,
             Some(url) => Some(url.to_string()),
-            None => return self.say(ctx, "Der Link ist ungültig.").await,
+            None => return self.say(ctx, tr("Der Link ist ungültig.")).await,
         };
         if let Err(e) = self.join(ctx).await {
             return self.say(ctx, e).await;
         }
         lock(&player.settings).home = Some(player::Home { channel, link });
-        let text = format!("🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart.");
+        let text = say!(
+            "🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart."
+                | "🏠 I'm staying in <#{channel}>, even after a restart."
+        );
         self.say(ctx, text).await
     }
 
@@ -630,7 +692,7 @@ impl<'a> Request<'a> {
             }
         }
         if query.is_empty() {
-            let text = "Es läuft nichts. Gib einen Titel an.";
+            let text = tr("Es läuft nichts. Gib einen Titel an.");
             return self.say(ctx, text).await;
         }
         let link = net::link("https://lrclib.net/api/search", &[("q", &song(&query))]);
@@ -643,8 +705,8 @@ impl<'a> Request<'a> {
             .iter()
             .find_map(|s| Some((s, s["plainLyrics"].as_str()?)));
         let Some((song, text)) = hit else {
-            let text = format!(
-                "Zu `{}` gibt es keinen Songtext.",
+            let text = say!(
+                "Zu `{}` gibt es keinen Songtext." | "There are no lyrics for `{}`.",
                 super::kit::plain(&query, 100)
             );
             return self.say(ctx, text).await;
@@ -652,7 +714,7 @@ impl<'a> Request<'a> {
         let name = |key: &str| song[key].as_str().unwrap_or("?").to_owned();
         let title = format!("📜 {} – {}", name("artistName"), name("trackName"));
         let embed =
-            super::kit::embed(title, text).footer(CreateEmbedFooter::new("Quelle: lrclib.net"));
+            super::kit::embed(title, text).footer(CreateEmbedFooter::new(tr("Quelle: lrclib.net")));
         EditInteractionResponse::new()
             .embed(embed)
             .execute(ctx, self.token)
@@ -674,23 +736,26 @@ impl<'a> Request<'a> {
             let count = present.iter().filter(|u| votes.contains(u)).count();
             let needed = majority(present.len());
             if count < needed {
-                return format!("🗳️ {count} von {needed} Stimmen zum Überspringen.");
+                return say!(
+                    "🗳️ {count} von {needed} Stimmen zum Überspringen."
+                        | "🗳️ {count} of {needed} votes to skip."
+                );
             }
         }
         match track.stop() {
-            Ok(()) => "⏭️ Übersprungen.".into(),
-            Err(_) => "Der Titel ist bereits zu Ende.".into(),
+            Ok(()) => tr("⏭️ Übersprungen.").into(),
+            Err(_) => tr("Der Titel ist bereits zu Ende.").into(),
         }
     }
 
     async fn play(&self, ctx: &Context, channel: ChannelId, query: &str) -> serenity::Result<()> {
         let Ok(client) = client() else {
-            return self.say(ctx, "Musik ist nicht verfügbar.").await;
+            return self.say(ctx, tr("Musik ist nicht verfügbar.")).await;
         };
         let link = match parse_url(query) {
             Some(url) => url.to_string(),
             None if query.starts_with("local://") || sources::is_search(query) => query.to_owned(),
-            None => return self.say(ctx, "Ungültiger Audiolink.").await,
+            None => return self.say(ctx, tr("Ungültiger Audiolink.")).await,
         };
         let mut pending = VecDeque::from([Entry::new(link)]);
         let track = match load(&client, &self.scope(ctx), &mut pending).await {
@@ -703,7 +768,7 @@ impl<'a> Request<'a> {
         if pending.is_empty() {
             return self.enqueue(ctx, channel, track, "").await.map(drop);
         }
-        let note = " · weitere Titel der Liste folgen automatisch";
+        let note = tr(" · weitere Titel der Liste folgen automatisch");
         if self.enqueue(ctx, channel, track, note).await? {
             self.player().queue_later(pending);
         }
@@ -719,7 +784,8 @@ impl<'a> Request<'a> {
         note: &str,
     ) -> serenity::Result<bool> {
         if self.user_channel(ctx) != Some(channel) {
-            self.say(ctx, "Dein Sprachkanal hat sich geändert.").await?;
+            self.say(ctx, tr("Dein Sprachkanal hat sich geändert."))
+                .await?;
             return Ok(false);
         }
         let player = self.player();
@@ -750,29 +816,46 @@ impl<'a> Request<'a> {
             })
         };
         let text = match position {
-            None => format!("Die Warteschlange ist voll (höchstens {MAX_QUEUE} Titel)."),
-            Some(0 | 1) => format!("▶️ Spiele {title}{note}"),
-            Some(n) => format!("➕ {title} – Platz {}{note}", n - 1),
+            None => say!(
+                "Die Warteschlange ist voll (höchstens {MAX_QUEUE} Titel)."
+                    | "The queue is full (at most {MAX_QUEUE} titles)."
+            ),
+            Some(0 | 1) => say!("▶️ Spiele {title}{note}" | "▶️ Playing {title}{note}"),
+            Some(n) => say!(
+                "➕ {title} – Platz {}{note}" | "➕ {title} – position {}{note}",
+                n - 1
+            ),
         };
         self.say(ctx, text).await?;
         Ok(position.is_some())
     }
 }
 
-async fn seek(track: &songbird::tracks::TrackHandle, item: &Item, text: &str) -> String {
+async fn seek(
+    track: &songbird::tracks::TrackHandle,
+    item: &Item,
+    text: &str,
+) -> Result<String, String> {
     let Some(length) = item.length else {
-        return "In einem Livestream kannst du nicht spulen.".into();
+        return Err(tr("In einem Livestream kannst du nicht spulen.").into());
     };
     let Some(to) = target(text, item.position()) else {
-        return "Schreib die Stelle als `1:30`, `90`, `+30` oder `-15`.".into();
+        return Err(tr("Schreib die Stelle als `1:30`, `90`, `+30` oder `-15`.").into());
     };
     if to >= length {
-        return format!("Der Titel ist nur {} lang.", clock(length));
+        return Err(say!(
+            "Der Titel ist nur {} lang." | "The title is only {} long.",
+            clock(length)
+        ));
     }
     let done = track.seek(to).result_async();
     match tokio::time::timeout(Duration::from_secs(10), done).await {
-        Ok(Ok(_)) => format!("⏩ Weiter bei {} von {}.", clock(to), clock(length)),
-        _ => "Diese Stelle ist gerade nicht erreichbar.".into(),
+        Ok(Ok(_)) => Ok(say!(
+            "⏩ Weiter bei {} von {}." | "⏩ Continuing at {} of {}.",
+            clock(to),
+            clock(length)
+        )),
+        _ => Err(tr("Diese Stelle ist gerade nicht erreichbar.").into()),
     }
 }
 
@@ -829,7 +912,7 @@ fn title(url: &Url) -> String {
         .and_then(|mut s| s.next_back())
         .filter(|s| !s.is_empty())
         .or_else(|| url.host_str())
-        .unwrap_or("Titel");
+        .unwrap_or(tr("Titel"));
     format!("`{}`", shorten(&name.replace('`', ""), 60))
 }
 
@@ -888,7 +971,7 @@ impl Resolve for PublicDns {
                 .filter(|a| is_public(a.ip()))
                 .collect();
             if addrs.is_empty() {
-                return Err("Adresse nicht erlaubt".into());
+                return Err(tr("Adresse nicht erlaubt").into());
             }
             Ok(Box::new(addrs.into_iter()) as Addrs)
         })

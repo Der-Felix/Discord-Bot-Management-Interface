@@ -1,11 +1,12 @@
 //! Eigene Sprachkanäle auf Zeit, Vorlesen von Nachrichten und Aufnahmen.
 
+use crate::discord::{speak, speak_in, spoken, tr};
 use std::{collections::BTreeMap, path::PathBuf, process::Stdio, sync::Arc, time::Duration};
 
 use serde::{Deserialize, Serialize};
 use serenity::all::{
     ChannelId, ChannelType, CommandInteraction, CommandOptionType, Context, CreateChannel,
-    CreateCommand, CreateCommandOption, EditChannel, GuildId, Message, PermissionOverwrite,
+    CreateCommand, CreateCommandOption, EditChannel, GuildId, Http, Message, PermissionOverwrite,
     PermissionOverwriteType, Permissions, RoleId, UserId, VoiceState,
 };
 use songbird::tracks::Track;
@@ -19,7 +20,9 @@ use super::{
     },
     manage::group,
     music::{connect, listeners},
-    option, recording, reply, shorten, slash, str_arg, sub_args, subcommand,
+    option, recording, reply,
+    settings::Places,
+    shorten, slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::{lock, Bot};
 
@@ -27,7 +30,7 @@ const MAX_SPEECH: usize = 300;
 /// So viele Nachrichten warten höchstens aufs Vorlesen.
 const MAX_WAITING: usize = 5;
 const MAX_ROOMS: usize = 50;
-const LANGUAGES: [(&str, &str); 6] = [
+pub(super) const LANGUAGES: [(&str, &str); 6] = [
     ("Deutsch", "de-DE"),
     ("Englisch", "en-US"),
     ("Französisch", "fr-FR"),
@@ -48,6 +51,73 @@ pub struct Rooms {
 }
 
 pub type Data = Guilds<Rooms>;
+
+#[derive(Serialize, Deserialize)]
+pub struct Form {
+    rooms: bool,
+    /// Gilt, wenn der Kanal zum Öffnen beim Speichern neu entsteht.
+    category: Option<ChannelId>,
+    read: Option<ChannelId>,
+    language: String,
+}
+
+pub fn form(store: &Store, guild: GuildId) -> Form {
+    let r = store.rooms.get(guild);
+    Form {
+        rooms: r.hub.is_some(),
+        category: None,
+        read: r.read,
+        language: match r.language.is_empty() {
+            true => LANGUAGES[0].1.into(),
+            false => r.language,
+        },
+    }
+}
+
+pub async fn apply(
+    store: &Store,
+    http: &Http,
+    guild: GuildId,
+    form: Form,
+    places: &Places,
+) -> Result<(), String> {
+    places.category(form.category)?;
+    places.channel(form.read)?;
+    if !LANGUAGES.iter().any(|(_, key)| *key == form.language) {
+        return Err(tr("Diese Sprache gibt es nicht.").into());
+    }
+    let old = store.rooms.get(guild).hub;
+    let hub = match (form.rooms, old) {
+        (true, Some(old)) if places.voice(Some(old)).is_ok() => Some(old),
+        (true, _) => Some(speak(store, Some(guild), open_hub(http, guild, form.category)).await?),
+        (false, old) => {
+            if let Some(old) = old.filter(|old| places.voice(Some(*old)).is_ok()) {
+                old.delete(http).await.map_err(|e| describe(&e))?;
+            }
+            None
+        }
+    };
+    store.rooms.with(guild, |r| {
+        r.hub = hub;
+        r.read = form.read;
+        r.language = form.language;
+    });
+    Ok(())
+}
+
+/// Legt den Kanal an, der eigene Räume öffnet.
+async fn open_hub(
+    http: &Http,
+    guild: GuildId,
+    category: Option<ChannelId>,
+) -> Result<ChannelId, String> {
+    let mut new = CreateChannel::new(tr("➕ Raum öffnen")).kind(ChannelType::Voice);
+    if let Some(category) = category {
+        new = new.category(category);
+    }
+    let made = guild.create_channel(http, new).await;
+    made.map(|c| c.id).map_err(|e| describe(&e))
+}
 
 /// Reihenfolge beim Vorlesen, je Server.
 #[derive(Default)]
@@ -157,31 +227,31 @@ pub async fn command(
         }
         (_, "say") => {
             let Some(channel) = here(ctx, guild, cmd.user.id) else {
-                return reply(ctx, cmd, "Du musst in einem Sprachkanal sein.", true).await;
+                return reply(ctx, cmd, tr("Du musst in einem Sprachkanal sein."), true).await;
             };
             cmd.defer_ephemeral(ctx).await?;
-            let text = match speak(ctx, bot, guild, channel, str_arg(&options, "text")).await {
-                Ok(()) => "🔊 Vorgelesen.".into(),
+            let text = match read_aloud(ctx, bot, guild, channel, str_arg(&options, "text")).await {
+                Ok(()) => tr("🔊 Vorgelesen.").into(),
                 Err(e) => e,
             };
             finish(ctx, cmd, text).await
         }
         _ if !allowed(cmd, Permissions::MANAGE_GUILD) => {
-            reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await
+            reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await
         }
         (_, "channel") => {
             let target = channel_arg(&options, "kanal").map(|c| c.id);
             bot.store().rooms.with(guild, |r| r.read = target);
             let text = match target {
-                Some(c) => format!("Ich lese vor, was in <#{c}> steht, sobald die schreibende Person in einem Sprachkanal ist."),
-                None => "Vorlesen ist abgeschaltet.".into(),
+                Some(c) => say!("Ich lese vor, was in <#{c}> steht, sobald die schreibende Person in einem Sprachkanal ist." | "I read aloud what is written in <#{c}> while the writer is in a voice channel."),
+                None => tr("Vorlesen ist abgeschaltet.").into(),
             };
             reply(ctx, cmd, text, true).await
         }
         _ => {
             let language = str_arg(&options, "sprache").to_owned();
             bot.store().rooms.with(guild, |r| r.language = language);
-            let text = "Gespeichert. Fehlt die Stimme auf dem Rechner des Bots, spricht die Standardstimme.";
+            let text = tr("Gespeichert. Fehlt die Stimme auf dem Rechner des Bots, spricht die Standardstimme.");
             reply(ctx, cmd, text, true).await
         }
     }
@@ -201,7 +271,7 @@ async fn room(
     let (sub, options) = sub_args(cmd.data.options());
     if matches!(sub, "setup" | "off") {
         if !allowed(cmd, Permissions::MANAGE_CHANNELS) {
-            return reply(ctx, cmd, "Dafür brauchst du „Kanäle verwalten“.", true).await;
+            return reply(ctx, cmd, tr("Dafür brauchst du „Kanäle verwalten“."), true).await;
         }
         cmd.defer_ephemeral(ctx).await?;
         if sub == "off" {
@@ -210,13 +280,13 @@ async fn room(
             if let Some(old) = old {
                 let _ = old.delete(ctx).await;
             }
-            return finish(ctx, cmd, "Räume sind abgeschaltet.").await;
+            return finish(ctx, cmd, tr("Räume sind abgeschaltet.")).await;
         }
         if store.rooms.get(guild).hub.is_some() {
             return finish(
                 ctx,
                 cmd,
-                "Es gibt schon einen Kanal dafür. Mit `/manage room off` entfernst du ihn.",
+                tr("Es gibt schon einen Kanal dafür. Mit `/manage room off` entfernst du ihn."),
             )
             .await;
         }
@@ -224,16 +294,12 @@ async fn room(
             let c = g.channels.get(&cmd.channel_id)?;
             c.parent_id
         });
-        let mut new = CreateChannel::new("➕ Raum öffnen").kind(ChannelType::Voice);
-        if let Some(category) = category {
-            new = new.category(category);
-        }
-        let text = match guild.create_channel(ctx, new).await {
-            Ok(c) => {
-                store.rooms.with(guild, |r| r.hub = Some(c.id));
-                format!("Fertig: Wer <#{}> betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist.", c.id)
+        let text = match open_hub(&ctx.http, guild, category).await {
+            Ok(id) => {
+                store.rooms.with(guild, |r| r.hub = Some(id));
+                say!("Fertig: Wer <#{id}> betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist." | "Done: anyone who enters <#{id}> gets a room of their own. It disappears when it is empty.")
             }
-            Err(e) => describe(&e),
+            Err(text) => text,
         };
         return finish(ctx, cmd, text).await;
     }
@@ -241,7 +307,7 @@ async fn room(
     let owner = channel.and_then(|c| store.rooms.get(guild).rooms.get(&c).copied());
     let manages = owner == Some(cmd.user.id) || allowed(cmd, Permissions::MANAGE_CHANNELS);
     let Some(channel) = channel.filter(|_| owner.is_some() && manages) else {
-        return reply(ctx, cmd, "Das geht nur in deinem eigenen Raum.", true).await;
+        return reply(ctx, cmd, tr("Das geht nur in deinem eigenen Raum."), true).await;
     };
     cmd.defer_ephemeral(ctx).await?;
     let everyone = PermissionOverwriteType::Role(RoleId::new(guild.get()));
@@ -288,10 +354,10 @@ async fn room(
         (_, Some(user)) if here(ctx, guild, user) == Some(channel) => {
             guild.disconnect_member(ctx, user).await.map(drop)
         }
-        _ => return finish(ctx, cmd, "Dieses Mitglied ist nicht in deinem Raum.").await,
+        _ => return finish(ctx, cmd, tr("Dieses Mitglied ist nicht in deinem Raum.")).await,
     };
     let text = match done {
-        Ok(()) => "Erledigt.".into(),
+        Ok(()) => tr("Erledigt.").into(),
         Err(e) => describe(&e),
     };
     finish(ctx, cmd, text).await
@@ -315,7 +381,7 @@ pub async fn on_voice(ctx: &Context, bot: &Bot, old: Option<&VoiceState>, new: &
     }
     let owner = new.user_id;
     let name = new.member.as_ref().map(|m| m.display_name().to_owned());
-    let name = plain(&name.unwrap_or_else(|| "Neuer Raum".into()), 60);
+    let name = plain(&name.unwrap_or_else(|| tr("Neuer Raum").into()), 60);
     let category = ctx
         .cache
         .guild(guild)
@@ -388,18 +454,19 @@ pub async fn on_message(ctx: &Context, bot: &Arc<Bot>, guild: GuildId, m: &Messa
     let text = m.content_safe(&ctx.cache);
     let (ctx, bot) = (ctx.clone(), bot.clone());
     // Das Vorlesen dauert, andere Module sollen nicht warten.
-    tokio::spawn(async move {
-        if let Err(e) = speak(&ctx, &bot, guild, channel, &text).await {
+    let task = async move {
+        if let Err(e) = read_aloud(&ctx, &bot, guild, channel, &text).await {
             tracing::debug!(bot = %bot.id, "Vorlesen: {e}");
         }
-    });
+    };
+    tokio::spawn(speak_in(spoken(), task));
 }
 
 /// Text so, wie man ihn spricht: ohne Links, Emoji-Kennungen und Formatierung.
 fn speakable(text: &str) -> String {
     let words = text.split_whitespace().map(|word| {
         if word.contains("://") {
-            return "Link".to_owned();
+            return tr("Link").to_owned();
         }
         // `<:name:123>` und `<a:name:123>`
         let emoji = word.strip_prefix('<').and_then(|w| w.strip_suffix('>'));
@@ -441,7 +508,7 @@ fn mac_voice(language: &str) -> &'static str {
 }
 
 async fn synthesize(text: &str, language: &str) -> Result<Spoken, String> {
-    let error = "Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.";
+    let error = tr("Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.");
     let file =
         Spoken(std::env::temp_dir().join(format!("discord-bmi-{}.wav", uuid::Uuid::new_v4())));
     let mut cmd = if cfg!(windows) {
@@ -489,7 +556,7 @@ fn duration(wav: &[u8]) -> Option<Duration> {
         .then(|| Duration::from_secs_f64((wav.len() - 44.min(wav.len())) as f64 / f64::from(rate)))
 }
 
-async fn speak(
+async fn read_aloud(
     ctx: &Context,
     bot: &Bot,
     guild: GuildId,
@@ -498,11 +565,11 @@ async fn speak(
 ) -> Result<(), String> {
     let text = speakable(text);
     if !text.chars().any(char::is_alphanumeric) {
-        return Err("Darin gibt es nichts vorzulesen.".into());
+        return Err(tr("Darin gibt es nichts vorzulesen.").into());
     }
     let store = bot.store();
     let turn = store.speakers.turn(guild);
-    let turn = turn.ok_or("Es warten schon zu viele Texte.")?;
+    let turn = turn.ok_or(tr("Es warten schon zu viele Texte."))?;
     let _turn = turn.lock().await;
     let language = match store.rooms.get(guild).language {
         l if l.is_empty() => "de-DE".to_owned(),
@@ -510,7 +577,7 @@ async fn speak(
     };
     let file = synthesize(&text, &language).await?;
     let data = fs::read(&file.0).await.map_err(|e| e.to_string())?;
-    let length = duration(&data).ok_or("Die Sprachausgabe war leer.")?;
+    let length = duration(&data).ok_or(tr("Die Sprachausgabe war leer."))?;
     let call = connect(ctx, bot, guild, channel, false).await?;
     call.lock().await.play(Track::new(data.into()));
     tokio::time::sleep(length + Duration::from_millis(300)).await;

@@ -1,5 +1,6 @@
 //! Gewinnspiele mit Teilnahme-Button.
 
+use crate::discord::{speak, tr};
 use std::{
     collections::{HashMap, HashSet},
     sync::{Arc, Mutex},
@@ -65,13 +66,19 @@ impl Needs {
     fn describe(&self) -> String {
         let mut all = vec![];
         if let Some(role) = self.role {
-            all.push(format!("Rolle <@&{role}>"));
+            all.push(say!("Rolle <@&{role}>" | "Role <@&{role}>"));
         }
         if self.level > 0 {
-            all.push(format!("mindestens Level {}", self.level));
+            all.push(say!(
+                "mindestens Level {}" | "at least level {}",
+                self.level
+            ));
         }
         if self.days > 0 {
-            all.push(format!("Konto älter als {} Tage", self.days));
+            all.push(say!(
+                "Konto älter als {} Tage" | "account older than {} days",
+                self.days
+            ));
         }
         all.join(", ")
     }
@@ -81,7 +88,13 @@ impl Needs {
         let ok = self.role.is_none_or(|r| roles.contains(&r))
             && level >= self.level
             && created + self.days * 86_400 <= now;
-        (!ok).then(|| format!("Dafür fehlt dir etwas. Nötig: {}.", self.describe()))
+        (!ok).then(|| {
+            say!(
+                "Dafür fehlt dir etwas. Nötig: {}."
+                    | "You're missing something for this. Required: {}.",
+                self.describe()
+            )
+        })
     }
 }
 
@@ -249,7 +262,7 @@ pub async fn command(
                 .filter(|g| g.guild == guild && g.drawn.is_none())
                 .count();
             if active >= MAX_ACTIVE {
-                return finish(ctx, cmd, "Es laufen bereits zu viele Gewinnspiele.").await;
+                return finish(ctx, cmd, tr("Es laufen bereits zu viele Gewinnspiele.")).await;
             }
             let minutes = int_arg(&args, "minuten").unwrap_or(1).clamp(1, 40_320) as u64;
             let g = Giveaway {
@@ -271,7 +284,7 @@ pub async fn command(
                 },
             };
             let button = CreateButton::new(BUTTON)
-                .label("Teilnehmen")
+                .label(tr("Teilnehmen"))
                 .emoji('🎉')
                 .style(ButtonStyle::Primary);
             let message = CreateMessage::new()
@@ -280,9 +293,16 @@ pub async fn command(
             let text = match cmd.channel_id.send_message(ctx, message).await {
                 Ok(m) => {
                     store.insert(m.id, g);
-                    format!("Gewinnspiel gestartet. Nachrichten-ID: `{}`", m.id)
+                    say!(
+                        "Gewinnspiel gestartet. Nachrichten-ID: `{}`"
+                            | "Giveaway started. Message ID: `{}`",
+                        m.id
+                    )
                 }
-                Err(e) => format!("Ich kann hier nicht schreiben. {}", describe(&e)),
+                Err(e) => say!(
+                    "Ich kann hier nicht schreiben. {}" | "I can't write here. {}",
+                    describe(&e)
+                ),
             };
             finish(ctx, cmd, text).await
         }
@@ -295,9 +315,9 @@ pub async fn command(
                     .is_some()
             });
             let text = if ended {
-                "Das Gewinnspiel wird jetzt ausgelost."
+                tr("Das Gewinnspiel wird jetzt ausgelost.")
             } else {
-                "Kein laufendes Gewinnspiel mit dieser ID gefunden."
+                tr("Kein laufendes Gewinnspiel mit dieser ID gefunden.")
             };
             reply(ctx, cmd, text, true).await
         }
@@ -312,15 +332,15 @@ pub async fn command(
                 Some((g.prize.clone(), new))
             });
             let Some((prize, new)) = drawn else {
-                let text = "Kein beendetes Gewinnspiel mit dieser ID gefunden.";
+                let text = tr("Kein beendetes Gewinnspiel mit dieser ID gefunden.");
                 return reply(ctx, cmd, text, true).await;
             };
             if new.is_empty() {
-                return reply(ctx, cmd, "Es gibt keine weiteren Teilnehmenden.", true).await;
+                return reply(ctx, cmd, tr("Es gibt keine weiteren Teilnehmenden."), true).await;
             }
             let message = CreateInteractionResponseMessage::new()
-                .content(format!(
-                    "🎉 Neu ausgelost: {} – **{prize}**",
+                .content(say!(
+                    "🎉 Neu ausgelost: {} – **{prize}**" | "🎉 Drawn again: {} – **{prize}**",
                     mentions(&new)
                 ))
                 .allowed_mentions(CreateAllowedMentions::new().users(new));
@@ -333,15 +353,16 @@ pub async fn command(
                 .filter(|(_, g)| g.guild == guild && g.drawn.is_none())
                 .map(|(id, g)| {
                     let prize = shorten(&g.prize, 30);
-                    format!(
-                        "`{id}` {prize} – <t:{}:R>, {} dabei",
+                    say!(
+                        "`{id}` {prize} – <t:{}:R>, {} dabei"
+                            | "`{id}` {prize} – <t:{}:R>, {} taking part",
                         g.ends_at,
                         g.entrants.len()
                     )
                 })
                 .collect();
             if lines.is_empty() {
-                lines.push("Keine laufenden Gewinnspiele.".into());
+                lines.push(tr("Keine laufenden Gewinnspiele.").into());
             }
             reply(ctx, cmd, shorten(&lines.join("\n"), 2000), true).await
         }
@@ -380,10 +401,13 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
         .flatten()
     {
         // Der Button bleibt sichtbar, auch wenn das Modul abgeschaltet wird.
-        _ if !active => "Dieses Modul ist nicht aktiv.".into(),
-        Some((true, n)) => format!("🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen."),
-        Some((false, _)) => "Du nimmst nicht mehr teil.".into(),
-        None => "Dieses Gewinnspiel ist beendet.".into(),
+        _ if !active => tr("Dieses Modul ist nicht aktiv.").into(),
+        Some((true, n)) => say!(
+            "🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen."
+                | "🎉 You're in! ({n} taking part) Click again to leave."
+        ),
+        Some((false, _)) => tr("Du nimmst nicht mehr teil.").into(),
+        None => tr("Dieses Gewinnspiel ist beendet.").into(),
     };
     let message = CreateInteractionResponseMessage::new()
         .content(text)
@@ -395,12 +419,13 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
 /// Lost faellige Gewinnspiele aus, solange der Bot laeuft. Was waehrend eines
 /// Stopps ablief, wird beim naechsten Start nachgeholt.
 pub async fn ticker(http: Arc<Http>, session: Session) {
-    let store = session.bot.store();
-    let store = &store.giveaways;
+    let all = session.bot.store();
+    let store = &all.giveaways;
     loop {
         tokio::time::sleep(Duration::from_secs(3)).await;
         for (id, g) in store.take_due(now()) {
-            match announce(&http, id, &g).await {
+            let told = speak(&all, Some(g.guild), announce(&http, id, &g)).await;
+            match told {
                 Ok(()) => {
                     if let Some(g) = lock(&store.0).get_mut(&id) {
                         g.announced = true;
@@ -415,10 +440,14 @@ pub async fn ticker(http: Arc<Http>, session: Session) {
 async fn announce(http: &Http, id: MessageId, g: &Giveaway) -> serenity::Result<()> {
     let winners = g.drawn.clone().unwrap_or_default();
     let text = if winners.is_empty() {
-        format!("Das Gewinnspiel **{}** endet ohne Teilnehmende.", g.prize)
+        say!(
+            "Das Gewinnspiel **{}** endet ohne Teilnehmende."
+                | "The giveaway **{}** ends without participants.",
+            g.prize
+        )
     } else {
-        format!(
-            "🎉 Glückwunsch {}! Gewonnen: **{}**",
+        say!(
+            "🎉 Glückwunsch {}! Gewonnen: **{}**" | "🎉 Congratulations {}! You won: **{}**",
             mentions(&winners),
             g.prize
         )
@@ -435,20 +464,23 @@ async fn announce(http: &Http, id: MessageId, g: &Giveaway) -> serenity::Result<
 
 fn embed(g: &Giveaway) -> CreateEmbed {
     let state = match &g.drawn {
-        None => format!("Endet <t:{}:R>\nGewinner: {}", g.ends_at, g.winners),
-        Some(w) if w.is_empty() => "Beendet – keine Teilnehmenden".into(),
-        Some(w) => format!("Beendet – gewonnen: {}", mentions(w)),
+        None => say!(
+            "Endet <t:{}:R>\nGewinner: {}" | "Ends <t:{}:R>\nWinners: {}",
+            g.ends_at,
+            g.winners
+        ),
+        Some(w) if w.is_empty() => tr("Beendet – keine Teilnehmenden").into(),
+        Some(w) => say!("Beendet – gewonnen: {}" | "Ended – won by: {}", mentions(w)),
     };
     let needs = match g.needs.describe() {
         t if t.is_empty() => t,
-        t => format!("\nVoraussetzung: {t}"),
+        t => say!("\nVoraussetzung: {t}" | "\nRequirement: {t}"),
     };
-    let bonus = g
-        .needs
-        .bonus
-        .map_or(String::new(), |r| format!("\nDoppelte Chance mit <@&{r}>"));
+    let bonus = g.needs.bonus.map_or(String::new(), |r| {
+        say!("\nDoppelte Chance mit <@&{r}>" | "\nDouble chance with <@&{r}>")
+    });
     CreateEmbed::new()
-        .title("🎉 Gewinnspiel")
+        .title(tr("🎉 Gewinnspiel"))
         .description(format!("**{}**\n\n{state}{needs}{bonus}", g.prize))
 }
 

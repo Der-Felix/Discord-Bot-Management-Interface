@@ -48,6 +48,8 @@ pub const ARGUMENT: &str = "arbeiter";
 pub const MAX_WORKERS: usize = 32;
 /// Traegt den Schluessel jeder Anfrage an einen Arbeiter.
 pub const HEADER: &str = "x-bmi-worker";
+/// Nummer des Gastes bei Discord, fuer den der Arbeiter handelt.
+pub const GUEST: &str = "x-bmi-guest";
 /// So lange gilt eine Liste, bevor der Arbeiter wieder gefragt wird.
 const FRESH: Duration = Duration::from_millis(500);
 const READY: Duration = Duration::from_secs(60);
@@ -406,6 +408,18 @@ impl Fleet {
         kind: Option<HeaderValue>,
         body: Bytes,
     ) -> Result<Answer, ManagerError> {
+        self.ask_for(n, method, path, kind, None, body).await
+    }
+
+    async fn ask_for(
+        &self,
+        n: usize,
+        method: Method,
+        path: &str,
+        kind: Option<HeaderValue>,
+        guest: Option<u64>,
+        body: Bytes,
+    ) -> Result<Answer, ManagerError> {
         let unavailable = || ManagerError::Unavailable(RESTARTING.into());
         let link = lock(&self.workers[n].link).clone();
         let url = link.ok_or_else(unavailable)?.0 + path;
@@ -417,6 +431,9 @@ impl Fleet {
         let mut req = self.http.request(method, url).header(HEADER, &self.secret);
         if let Some(kind) = kind {
             req = req.header(header::CONTENT_TYPE, kind);
+        }
+        if let Some(guest) = guest {
+            req = req.header(GUEST, guest);
         }
         // Der Fehlertext enthielte die Adresse, der Grund ist fast immer ein Neustart.
         let res = req.body(body).send().await.map_err(|_| unavailable())?;
@@ -500,6 +517,7 @@ impl Fleet {
         method: Method,
         path: &str,
         kind: Option<HeaderValue>,
+        guest: Option<u64>,
         body: Bytes,
     ) -> Result<Answer, ManagerError> {
         let n = self.place(id)?;
@@ -512,7 +530,7 @@ impl Fleet {
             }
         }
         let changes = method != Method::GET;
-        let answer = self.ask(n, method, path, kind, body).await;
+        let answer = self.ask_for(n, method, path, kind, guest, body).await;
         if changes {
             self.forget(n).await;
         }

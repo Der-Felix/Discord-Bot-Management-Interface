@@ -53,7 +53,7 @@
         <section class="hero" id="start">
           <h1>Alle deine <span class="nowrap">Discord-Bots</span> an einem Ort</h1>
           <p class="lead">
-            Dieses Programm startet deine Bots, spielt Musik, moderiert, verlost und zählt Level. Du schaltest die 25 Module im
+            Dieses Programm startet deine Bots, spielt Musik, moderiert, verlost und zählt Level. Du schaltest die 27 Module im
             Browser ein und stellst sie dort ein. Es läuft auf deinem eigenen Server oder PC, als ein einziges Programm.
           </p>
           <div class="actions">
@@ -62,8 +62,8 @@
           </div>
           <figure>
             <button type="button" class="shot" aria-label="Bild vergrößern: Übersicht">
-              <img class="dunkel" src="img/uebersicht.webp" width="2000" height="1264" alt="Übersicht eines Bots mit sechs Modulbereichen, Einrichtung und verbundenen Servern" />
-              <img class="hell" src="img/uebersicht-hell.webp" width="2000" height="1264" alt="Dieselbe Übersicht im hellen Modus" />
+              <img class="dunkel" src="img/uebersicht.webp" width="2000" height="1265" alt="Übersicht eines Bots mit sechs Modulbereichen, Einrichtung und verbundenen Servern" />
+              <img class="hell" src="img/uebersicht-hell.webp" width="2000" height="1265" alt="Dieselbe Übersicht im hellen Modus" />
             </button>
             <figcaption>Die Übersicht eines Bots. Alle Bilder zeigen Beispiel-Bots, ein Klick vergrößert sie.</figcaption>
           </figure>
@@ -160,9 +160,12 @@ cargo build --locked --release
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog einer Gruppe mit Vorlagen und Rechten je Bot"><img src="img/gruppen.webp" width="1100" height="1720" alt="Dialog einer Gruppe mit Vorlagen und Rechten je Bot" loading="lazy" /></button><figcaption><strong>Gruppen.</strong> Mit Vorlagen für Zuschauer, Betreuer, Bot-Bauer und Benutzerverwaltung.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog mit den Freigaben eines Bots"><img src="img/freigeben.webp" width="1240" height="1520" alt="Dialog mit den Freigaben eines Bots" loading="lazy" /></button><figcaption><strong>Freigeben.</strong> Ansehen, Verwalten oder Besitzer, für jeden Bot einzeln.</figcaption></figure>
           </div>
+          <h3 id="mit-discord">Mit Discord anmelden</h3>
+          <p>Wer auf Discord „Server verwalten“ darf, kann die Bots auf seinem Server selbst einstellen, ohne Konto im Dashboard. Mehr als seinen eigenen Server sieht er nicht. Du richtest das einmal unter „Verwaltung → Discord“ ein und gibst danach unter „Freigeben“ die Bots frei, für die es gelten soll.</p>
+          <figure><button type="button" class="shot" aria-label="Bild vergrößern: Verwaltung mit der Einrichtung der Anmeldung mit Discord"><img src="img/discord-anmeldung.webp" width="2000" height="1176" alt="Verwaltung mit der Einrichtung der Anmeldung mit Discord" loading="lazy" /></button><figcaption><strong>Einrichtung.</strong> Drei Schritte im Developer Portal, dann prüft das Dashboard die Angaben bei Discord.</figcaption></figure>
           <h3>Passkeys und zweiter Faktor</h3>
           <p>Mit einem Passkey meldest du dich per Fingerabdruck, Gesicht oder PIN an, ganz ohne Passwort. Du legst ihn über das Personen-Symbol unter „Anmeldung“ an. Das geht über deine eigene Domain und auf dem Gerät selbst unter <code>http://localhost:9090</code>. Statt eines Passkeys kannst du eine Authenticator-App nutzen. Für den Notfall bekommst du zehn Ersatzcodes.</p>
-          <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Dein Konto mit Passkeys und Authenticator-App"><img src="img/konto.webp" width="1240" height="1720" alt="Dialog Dein Konto mit Passkeys und Authenticator-App" loading="lazy" /></button><figcaption><strong>Dein Konto.</strong> Passkeys, Authenticator-App, angemeldete Geräte und deine Mailadresse.</figcaption></figure>
+          <figure class="narrow"><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Dein Konto mit Passkeys und Authenticator-App"><img src="img/konto.webp" width="1240" height="1720" alt="Dialog Dein Konto mit Passkeys und Authenticator-App" loading="lazy" /></button><figcaption><strong>Dein Konto.</strong> Passkeys, Authenticator-App, angemeldete Geräte und deine Mailadresse.</figcaption></figure>
           <h3>Direkt im Internet mit eigener Domain</h3>
           <p>Mit einer Domain öffnest du das Dashboard ohne Tunnel, auch am Handy. Lege zuerst dein Konto über den SSH-Tunnel an. Leite dann die Domain auf deinen Server und gib in der Firewall nur die Ports 80 und 443 frei. Den Rest erledigt das Installationsskript, auch HTTPS:</p>
           <div class="code"><pre>sudo ./discord-bmi/install.sh --domain bots.example.org</pre></div>
@@ -209,6 +212,9 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Level mit Meldekanal, Tempo und Rollen als Belohnung"><img src="img/level.webp" width="1240" height="1800" alt="Formular Level mit Meldekanal, Tempo und Rollen als Belohnung" loading="lazy" /></button><figcaption><strong>Level.</strong> Rollen als Belohnung und Kanäle ohne Punkte.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Tickets mit Team-Rolle, Kategorie und Verlauf"><img src="img/tickets.webp" width="1240" height="1800" alt="Formular Tickets mit Team-Rolle, Kategorie und Verlauf" loading="lazy" /></button><figcaption><strong>Tickets.</strong> Private Kanäle für Hilfe vom Team.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Meldungen mit abonnierten Kanälen"><img src="img/meldungen.webp" width="1240" height="1800" alt="Formular Meldungen mit abonnierten Kanälen" loading="lazy" /></button><figcaption><strong>Meldungen.</strong> YouTube, Twitch, Reddit und RSS.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Bewerbungen mit eigenen Fragen und Kanal fürs Team"><img src="img/bewerbungen.webp" width="1240" height="1800" alt="Formular Bewerbungen mit eigenen Fragen und Kanal fürs Team" loading="lazy" /></button><figcaption><strong>Bewerbungen.</strong> Eigene Fragen, das Team entscheidet per Schaltfläche.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Modmail mit Kanal, Team-Rolle und Begrüßung"><img src="img/modmail.webp" width="1240" height="1800" alt="Formular Modmail mit Kanal, Team-Rolle und Begrüßung" loading="lazy" /></button><figcaption><strong>Modmail.</strong> Private Nachrichten an den Bot landen beim Team.</figcaption></figure>
+            <figure><button type="button" class="shot" aria-label="Bild vergrößern: Formular Eigene Befehle mit Befehlen, Antworten und festen Nachrichten"><img src="img/eigene.webp" width="1240" height="1800" alt="Formular Eigene Befehle mit Befehlen, Antworten und festen Nachrichten" loading="lazy" /></button><figcaption><strong>Eigene Befehle.</strong> Auch Antworten, geplante und feste Nachrichten.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Soundboard mit vier Sounds und Upload"><img src="img/sounds.webp" width="1240" height="1800" alt="Dialog Soundboard mit vier Sounds und Upload" loading="lazy" /></button><figcaption><strong>Soundboard.</strong> Jeder Sound bekommt seinen eigenen Befehl.</figcaption></figure>
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Aufgeklappte Bereiche mit einzelnen Modulen"><img src="img/bereich.webp" width="1300" height="1887" alt="Aufgeklappte Bereiche mit einzelnen Modulen" loading="lazy" /></button><figcaption><strong>Bereiche.</strong> Aufgeklappt siehst du jedes Modul und seinen Status.</figcaption></figure>
           </div>
@@ -225,7 +231,7 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
 
         <section id="module">
           <h2>Module und Befehle</h2>
-          <p class="lead">25 Module in sechs Bereichen. Befehle fürs Team sehen nur Mitglieder mit den passenden Rechten.</p>
+          <p class="lead">27 Module in sechs Bereichen. Befehle fürs Team sehen nur Mitglieder mit den passenden Rechten.</p>
           <div class="areas">
             <details open>
               <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13M9 9l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/></svg><span><strong>Musik &amp; Sprache</strong><small>Musik hören, Sounds abspielen, eigene Sprachkanäle</small></span><span class="count">2 Module</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
@@ -257,9 +263,11 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h12v15H8z M8 6H4v15h12v-3 M14 7l2.5 3.5L14 14l-2.5-3.5z"/></svg><strong>Sammelkarten</strong><p>Karten ziehen, sammeln und tauschen.</p><code>/cards pull · album · show · trade · sell · top</code></div>
             </details>
             <details>
-              <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg><span><strong>Server-Werkzeuge</strong><small>Tickets, eigene Befehle, Statistik, Backup</small></span><span class="count">5 Module</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+              <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg><span><strong>Server-Werkzeuge</strong><small>Tickets, Bewerbungen, eigene Befehle, Statistik</small></span><span class="count">7 Module</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z M14 6v3m0 2v2m0 2v3"/></svg><strong>Tickets</strong><p>Biete Support in privaten Kanälen an.</p><code>/manage ticket setup · /ticket close · claim · add · remove</code></div>
-              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg><strong>Eigene Befehle</strong><p>Baue Befehle, Antworten und Embeds.</p><code>/command · /autoreply · /embed · /schedule</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v12h-9l-5 4v-4H3z M7 9l5 3.5L17 9"/></svg><strong>Modmail</strong><p>Beantworte im Team, was Mitglieder dem Bot privat schreiben.</p><code>/modmail reply · close · block · unblock</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z M9 8h6M9 12h6 M9 16l2 2 4-4"/></svg><strong>Bewerbungen</strong><p>Stelle Fragen und entscheide per Schaltfläche.</p><code>/apply</code></div>
+              <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg><strong>Eigene Befehle</strong><p>Baue Befehle, Antworten, Embeds und feste Nachrichten.</p><code>/command · /autoreply · /embed · /schedule · /sticky on · off</code></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 17l5-6 4 3 6-9M16 5h4v4"/></svg><strong>Statistik</strong><p>Sieh Einladungen, Aktivität und Zählkanäle.</p><code>/invites · /activity · /counter</code></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-5-5 5 5 5-5 M3 16v5h18v-5"/></svg><strong>Backup</strong><p>Sichere Rollen und Kanäle und stelle sie wieder her.</p><code>/backup create · list · restore · export · import · delete</code></div>
               <div class="mod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg><strong>Basics</strong><p>Prüfe die Latenz und zeige Infos zu Servern und Mitgliedern.</p><code>/ping · /roll · /serverinfo · /userinfo</code></div>
@@ -313,6 +321,7 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
           </div>
           <ul class="plain">
             <li><strong>/setup</strong> prüft Rechte und Rollen und richtet die wichtigsten Module ein. Dafür brauchst du „Server verwalten“.</li>
+            <li><strong>Deutsch oder Englisch.</strong> Die Sprache wählst du für jeden Server, über <code>/setup</code> oder im Dashboard bei „Basics“.</li>
             <li><strong>/manage</strong> bündelt die Einstellungen fürs Team, zum Beispiel <code>/manage shop add</code>.</li>
             <li><strong>/help</strong> zeigt alle Befehle eines Bereichs.</li>
           </ul>
@@ -332,6 +341,9 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
               <tr><td><code>/stay</code></td><td>Der Bot bleibt im Sprachkanal und kommt nach einem Neustart zurück</td></tr>
             </tbody>
           </table></div>
+          <h3>Musik im Browser steuern</h3>
+          <p class="lead">„Musik steuern“ im Dashboard zeigt, was läuft und was als Nächstes kommt. Du suchst neue Titel, springst an eine Stelle und stellst den Klang ein, ohne Discord zu öffnen.</p>
+          <figure class="narrow"><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Musik steuern mit laufendem Titel, Warteschlange und Klang"><img src="img/musik.webp" width="1240" height="1800" alt="Dialog Musik steuern mit laufendem Titel, Warteschlange und Klang" loading="lazy" /></button><figcaption><strong>Musik steuern.</strong> Der laufende Titel, die Warteschlange und der Klang.</figcaption></figure>
           <p class="note">Spotify schützt seine Titel, deshalb lassen sie sich nicht laden. Du kannst einem Spotify-Link aber mit <code>/upload</code> eine eigene Datei zuordnen. Du bist dafür verantwortlich, dass du die Inhalte nutzen darfst. Mehr zu Bibliothek, Cookies und eigenen Optionen steht in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface#musikbibliothek">README</a>.</p>
         </section>
 
@@ -368,6 +380,7 @@ KEY=bmi_…</pre></div>
           <p class="lead">Bots, Module und Einstellungen bleiben auf deinem Rechner. Nach einem Neustart verbinden sich laufende Bots von selbst wieder.</p>
           <ul class="plain">
             <li><strong>Jeder sieht nur seine Bots.</strong> Der Server prüft das Recht bei jeder Anfrage. Wer keinen Zugriff hat, erfährt nicht einmal, dass es den Bot gibt.</li>
+            <li><strong>Serververwalter sehen nur ihren Server.</strong> Die Anmeldung mit Discord ist von Haus aus aus. Bei jeder Änderung prüft das Programm bei Discord, ob das Recht noch besteht.</li>
             <li><strong>Dein Passwort kennst nur du.</strong> Gespeichert ist nur eine Prüfsumme, aus der es sich nicht zurückrechnen lässt.</li>
             <li><strong>Neue Passwörter werden mit Datenlecks verglichen.</strong> Dafür gehen die ersten fünf Zeichen einer Prüfsumme an <code>api.pwnedpasswords.com</code>, nie das Passwort. Ein Admin kann das abschalten.</li>
             <li><strong>Mit den Vorgaben des BSI abgeglichen.</strong> Was erfüllt ist und was nicht, steht in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface/blob/main/SECURITY.md">Sicherheitsübersicht</a>. Ein Zertifikat ist das nicht.</li>

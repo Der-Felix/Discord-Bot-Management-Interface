@@ -1,6 +1,7 @@
 //! Eigene Befehle, automatische Antworten, Embed-Baukasten und geplante Nachrichten.
 
-use std::collections::BTreeMap;
+use crate::discord::tr;
+use std::collections::{BTreeMap, HashSet};
 
 use rand::seq::IndexedRandom;
 use serde::{Deserialize, Serialize};
@@ -17,7 +18,9 @@ use super::{
         self, allowed, bool_arg, channel, channel_arg, inputs, moment, now, number, seconds, text,
         whisper_modal, Guilds, BLUE,
     },
-    option, reply, reserved, shorten, slash, str_arg, sub_args, subcommand,
+    option, reply, reserved,
+    settings::{length, Places},
+    shorten, slash, sticky, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::Bot;
 
@@ -55,6 +58,180 @@ pub struct Custom {
 
 pub type Data = Guilds<Custom>;
 
+#[derive(Serialize, Deserialize)]
+struct CommandLine {
+    name: String,
+    text: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct ReplyLine {
+    word: String,
+    text: String,
+    exact: bool,
+}
+
+#[derive(Serialize, Deserialize)]
+struct PlannedLine {
+    /// Fehlt bei einer neuen Nachricht.
+    id: Option<u32>,
+    channel: ChannelId,
+    text: String,
+    at: u64,
+    every: Option<u64>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct StickyLine {
+    channel: ChannelId,
+    text: String,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct Form {
+    commands: Vec<CommandLine>,
+    replies: Vec<ReplyLine>,
+    planned: Vec<PlannedLine>,
+    sticky: Vec<StickyLine>,
+}
+
+pub fn form(store: &Store, guild: GuildId) -> Form {
+    let own = store.custom.get(guild);
+    let commands = own.commands.into_iter();
+    let replies = own.replies.into_iter();
+    let planned = own.planned.into_iter().map(|p| PlannedLine {
+        id: Some(p.id),
+        channel: p.channel,
+        text: p.text,
+        at: p.at,
+        every: p.every,
+    });
+    Form {
+        commands: commands
+            .map(|(name, text)| CommandLine { name, text })
+            .collect(),
+        replies: replies
+            .map(|(word, Answer { text, exact })| ReplyLine { word, text, exact })
+            .collect(),
+        planned: planned.collect(),
+        sticky: sticky::texts(&store.sticky.get(guild))
+            .map(|(channel, text)| StickyLine { channel, text })
+            .collect(),
+    }
+}
+
+pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Result<(), String> {
+    let filled = |text: &str| match text.trim().is_empty() {
+        true => Err(tr("Es fehlt noch ein Text.").into()),
+        false => length(text, 2000),
+    };
+    if form.commands.len() > MAX_COMMANDS {
+        return Err(format!(
+            "Höchstens {MAX_COMMANDS} eigene Befehle je Server."
+        ));
+    }
+    let mut commands = BTreeMap::new();
+    for CommandLine { name, text } in form.commands {
+        let name = name.trim().trim_start_matches('/').to_lowercase();
+        check_name(&name)?;
+        if places.sounds.contains(&name) {
+            return Err(format!("`/{name}` ist schon ein Sound."));
+        }
+        filled(&text)?;
+        if commands.insert(name.clone(), text).is_some() {
+            return Err(format!("`/{name}` steht zweimal in der Liste."));
+        }
+    }
+    if form.replies.len() > MAX_REPLIES {
+        return Err(format!("Höchstens {MAX_REPLIES} Antworten je Server."));
+    }
+    let mut replies = BTreeMap::new();
+    for ReplyLine { word, text, exact } in form.replies {
+        let word = word.trim().to_lowercase();
+        if word.is_empty() {
+            return Err("Der Auslöser fehlt.".into());
+        }
+        length(&word, 100)?;
+        filled(&text)?;
+        if replies
+            .insert(word.clone(), Answer { text, exact })
+            .is_some()
+        {
+            return Err(format!("„{word}“ steht zweimal in der Liste."));
+        }
+    }
+    if form.planned.len() > MAX_PLANNED {
+        return Err(format!("Höchstens {MAX_PLANNED} geplante Nachrichten."));
+    }
+    let now = now();
+    for line in &form.planned {
+        places.channel(Some(line.channel))?;
+        filled(&line.text)?;
+        if line.every.is_some_and(|every| every < MIN_INTERVAL) {
+            return Err("Der Abstand muss mindestens zehn Minuten sein.".into());
+        }
+        // Was sich wiederholt, war vielleicht gerade eben erst dran.
+        if line.at <= now && line.every.is_none() || !in_reach(line.at, now) {
+            return Err("Die Zeit einer geplanten Nachricht liegt nicht in der Zukunft.".into());
+        }
+    }
+    if form.sticky.len() > sticky::MAX {
+        return Err(format!(
+            "Höchstens {} feste Nachrichten je Server.",
+            sticky::MAX
+        ));
+    }
+    let mut lasting = BTreeMap::new();
+    for StickyLine { channel, text } in form.sticky {
+        places.channel(Some(channel))?;
+        filled(&text)?;
+        if lasting.insert(channel, text).is_some() {
+            return Err("Jeder Kanal hat nur eine feste Nachricht.".into());
+        }
+    }
+    store
+        .sticky
+        .with(guild, |all| sticky::replace(all, lasting));
+    store.custom.with(guild, |c| {
+        let mut known: HashSet<u32> = c.planned.iter().map(|p| p.id).collect();
+        let planned = form.planned.into_iter().map(|line| {
+            let id = line.id.filter(|id| known.remove(id));
+            let id = id.unwrap_or_else(|| {
+                c.next += 1;
+                c.next
+            });
+            let mut plan = Planned {
+                id,
+                channel: line.channel,
+                text: line.text,
+                at: line.at,
+                every: line.every,
+            };
+            plan.skip_missed(now);
+            plan
+        });
+        let planned = planned.collect();
+        c.planned = planned;
+        c.commands = commands;
+        c.replies = replies;
+    });
+    Ok(())
+}
+
+/// Weiter als fünf Jahre plant niemand, dahinter steckt ein Tippfehler.
+fn in_reach(at: u64, now: u64) -> bool {
+    at < now + 5 * 366 * 86_400
+}
+
+impl Planned {
+    /// Bei einer Wiederholung der nächste Termin nach `now`.
+    fn skip_missed(&mut self, now: u64) {
+        if let Some(every) = self.every.filter(|_| self.at <= now) {
+            self.at += (now - self.at) / every * every + every;
+        }
+    }
+}
+
 impl Custom {
     fn answer(&self, message: &str) -> Option<&str> {
         let message = message.trim().to_lowercase();
@@ -75,11 +252,8 @@ impl Custom {
                 return true;
             }
             out.push((p.channel, p.text.clone()));
-            let Some(every) = p.every else {
-                return false;
-            };
-            p.at += (now - p.at) / every * every + every;
-            true
+            p.skip_missed(now);
+            p.every.is_some()
         });
         out
     }
@@ -171,6 +345,19 @@ pub fn definitions() -> Vec<CreateCommand> {
     ]
 }
 
+fn check_name(name: &str) -> Result<(), String> {
+    if !valid(name) {
+        return Err(tr("Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten.").into());
+    }
+    if reserved(name) {
+        return Err(say!(
+            "`/{name}` ist schon ein Befehl des Bots."
+                | "`/{name}` is already a command of the bot."
+        ));
+    }
+    Ok(())
+}
+
 fn valid(name: &str) -> bool {
     let fits =
         |c: char| c.is_alphanumeric() && c.is_lowercase() || c.is_ascii_digit() || "-_".contains(c);
@@ -199,12 +386,16 @@ fn fill(template: &str, user: UserId, server: &str, input: &str) -> String {
     let mut out = String::new();
     let mut rest = template;
     // Zufallsblöcke zuerst, damit Eingaben keine eigenen einschleusen.
-    while let Some(start) = rest.find("{zufall:") {
+    while let Some((start, block)) = ["{zufall:", "{random:"]
+        .iter()
+        .filter_map(|b| Some((rest.find(b)?, *b)))
+        .min()
+    {
         let Some(end) = rest[start..].find('}') else {
             break;
         };
         out.push_str(&rest[..start]);
-        let all: Vec<_> = rest[start + 8..start + end].split('|').collect();
+        let all: Vec<_> = rest[start + block.len()..start + end].split('|').collect();
         out.push_str(all.choose(&mut rand::rng()).unwrap_or(&""));
         rest = &rest[start + end + 1..];
     }
@@ -269,7 +460,7 @@ pub async fn command(
     guild: GuildId,
 ) -> serenity::Result<()> {
     if !allowed(cmd, Permissions::MANAGE_GUILD) {
-        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+        return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
     }
     if cmd.data.name == "embed" {
         return builder(ctx, cmd).await;
@@ -299,7 +490,7 @@ async fn own_commands(
     let all = store.custom.get(guild).commands;
     match sub {
         "list" => Ok(match all.is_empty() {
-            true => "Noch keine eigenen Befehle. Lege einen mit `/command add` an.".into(),
+            true => tr("Noch keine eigenen Befehle. Lege einen mit `/command add` an.").into(),
             false => {
                 let lines = all
                     .iter()
@@ -313,33 +504,29 @@ async fn own_commands(
                 .with(guild, |c| c.commands.remove(&name))
                 .is_none()
             {
-                return Err("Diesen Befehl gibt es nicht.".into());
+                return Err(tr("Diesen Befehl gibt es nicht.").into());
             }
             for old in guild.get_commands(ctx).await.map_err(fail)? {
                 if old.name == name {
                     guild.delete_command(ctx, old.id).await.map_err(fail)?;
                 }
             }
-            Ok(format!("🗑️ `/{name}` gelöscht."))
+            Ok(say!("🗑️ `/{name}` gelöscht." | "🗑️ `/{name}` deleted."))
         }
         _ => {
-            if !valid(&name) {
-                return Err(
-                    "Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten.".into(),
-                );
-            }
-            if reserved(&name) {
-                return Err(format!("`/{name}` ist schon ein Befehl des Bots."));
-            }
+            check_name(&name)?;
             let known = all.contains_key(&name);
             if !known {
                 let taken = guild.get_commands(ctx).await.map_err(fail)?;
                 if taken.iter().any(|c| c.name == name) {
-                    return Err(format!("`/{name}` ist schon ein Sound."));
+                    return Err(say!(
+                        "`/{name}` ist schon ein Sound." | "`/{name}` is already a sound."
+                    ));
                 }
                 if all.len() >= MAX_COMMANDS {
-                    return Err(format!(
+                    return Err(say!(
                         "Höchstens {MAX_COMMANDS} eigene Befehle je Server."
+                            | "At most {MAX_COMMANDS} custom commands per server."
                     ));
                 }
                 guild.create_command(ctx, own(&name)).await.map_err(fail)?;
@@ -348,7 +535,7 @@ async fn own_commands(
             store
                 .custom
                 .with(guild, |c| c.commands.insert(name.clone(), answer));
-            Ok(format!("✅ `/{name}` ist bereit."))
+            Ok(say!("✅ `/{name}` ist bereit." | "✅ `/{name}` is ready."))
         }
     }
 }
@@ -357,9 +544,12 @@ fn replies(bot: &Bot, cmd: &CommandInteraction, guild: GuildId) -> String {
     let (sub, options) = sub_args(cmd.data.options());
     let trigger = str_arg(&options, "ausloeser").trim().to_lowercase();
     bot.store().custom.with(guild, |c| match sub {
-        "add" if trigger.is_empty() => "Der Auslöser fehlt.".into(),
+        "add" if trigger.is_empty() => tr("Der Auslöser fehlt.").into(),
         "add" if c.replies.len() >= MAX_REPLIES => {
-            format!("Höchstens {MAX_REPLIES} Antworten je Server.")
+            say!(
+                "Höchstens {MAX_REPLIES} Antworten je Server."
+                    | "At most {MAX_REPLIES} replies per server."
+            )
         }
         "add" => {
             let answer = Answer {
@@ -367,13 +557,13 @@ fn replies(bot: &Bot, cmd: &CommandInteraction, guild: GuildId) -> String {
                 exact: bool_arg(&options, "genau").unwrap_or(false),
             };
             c.replies.insert(trigger.clone(), answer);
-            format!("✅ Ich antworte jetzt auf „{trigger}“.")
+            say!("✅ Ich antworte jetzt auf „{trigger}“." | "✅ I now reply to \"{trigger}\".")
         }
         "remove" => match c.replies.remove(&trigger) {
-            Some(_) => "Antwort gelöscht.".into(),
-            None => "Diesen Auslöser gibt es nicht.".into(),
+            Some(_) => tr("Antwort gelöscht.").into(),
+            None => tr("Diesen Auslöser gibt es nicht.").into(),
         },
-        _ if c.replies.is_empty() => "Noch keine automatischen Antworten.".into(),
+        _ if c.replies.is_empty() => tr("Noch keine automatischen Antworten.").into(),
         _ => {
             let lines = c.replies.iter();
             let lines = lines.map(|(t, a)| format!("„{t}“ → {}", kit::plain(&a.text, 60)));
@@ -387,26 +577,26 @@ fn schedule(bot: &Bot, cmd: &CommandInteraction, guild: GuildId) -> Result<Strin
     let store = bot.store();
     match sub {
         "add" => {
-            let channel = channel_arg(&options, "kanal").ok_or("Der Kanal ist ungültig.")?;
+            let channel = channel_arg(&options, "kanal").ok_or(tr("Der Kanal ist ungültig."))?;
             let every = match str_arg(&options, "alle").trim() {
                 "" => None,
-                t => Some(
-                    seconds(t)
-                        .filter(|s| *s >= MIN_INTERVAL)
-                        .ok_or("Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.")?,
-                ),
+                t => Some(seconds(t).filter(|s| *s >= MIN_INTERVAL).ok_or(tr(
+                    "Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.",
+                ))?),
             };
             let now = now();
             let at = match (str_arg(&options, "wann").trim(), every) {
                 ("", Some(every)) => now + every,
-                ("", None) => return Err("Gib `wann` oder `alle` an.".into()),
-                (t, _) => {
-                    when(t, now).ok_or("Schreib die Zeit als `24.12.2026 18:00` oder `in 2h`.")?
-                }
+                ("", None) => return Err(tr("Gib `wann` oder `alle` an.").into()),
+                (t, _) => when(t, now)
+                    .ok_or(tr("Schreib die Zeit als `24.12.2026 18:00` oder `in 2h`."))?,
             };
             let id = store.custom.with(guild, |c| {
                 if c.planned.len() >= MAX_PLANNED {
-                    return Err(format!("Höchstens {MAX_PLANNED} geplante Nachrichten."));
+                    return Err(say!(
+                        "Höchstens {MAX_PLANNED} geplante Nachrichten."
+                            | "At most {MAX_PLANNED} scheduled messages."
+                    ));
                 }
                 c.next += 1;
                 c.planned.push(Planned {
@@ -418,8 +608,9 @@ fn schedule(bot: &Bot, cmd: &CommandInteraction, guild: GuildId) -> Result<Strin
                 });
                 Ok(c.next)
             })?;
-            Ok(format!(
-                "🗓️ Nr. {id} kommt <t:{at}:f> in <#{}>.",
+            Ok(say!(
+                "🗓️ Nr. {id} kommt <t:{at}:f> in <#{}>."
+                    | "🗓️ No. {id} will be sent <t:{at}:f> in <#{}>.",
                 channel.id
             ))
         }
@@ -429,8 +620,8 @@ fn schedule(bot: &Bot, cmd: &CommandInteraction, guild: GuildId) -> Result<Strin
                 let before = c.planned.len();
                 c.planned.retain(|p| p.id != id);
                 match c.planned.len() < before {
-                    true => Ok("Gelöscht.".into()),
-                    false => Err("Diese Nummer gibt es nicht.".into()),
+                    true => Ok(tr("Gelöscht.").into()),
+                    false => Err(tr("Diese Nummer gibt es nicht.").into()),
                 }
             })
         }
@@ -447,7 +638,7 @@ fn schedule(bot: &Bot, cmd: &CommandInteraction, guild: GuildId) -> Result<Strin
                 )
             });
             Ok(match lines.collect::<Vec<_>>().join("\n") {
-                t if t.is_empty() => "Nichts geplant.".into(),
+                t if t.is_empty() => tr("Nichts geplant.").into(),
                 t => t,
             })
         }
@@ -460,7 +651,7 @@ pub fn when(text: &str, now: u64) -> Option<u64> {
     let relative = seconds(text.strip_prefix("in ").unwrap_or(text)).map(|s| now.saturating_add(s));
     relative
         .or_else(|| moment(text, now))
-        .filter(|t| *t > now && *t < now + 5 * 366 * 86_400)
+        .filter(|t| *t > now && in_reach(*t, now))
 }
 
 pub async fn tick(ctx: &Context, bot: &Bot) {
@@ -488,14 +679,17 @@ async fn builder(ctx: &Context, cmd: &CommandInteraction) -> serenity::Result<()
         CreateActionRow::InputText(input)
     };
     let short = InputTextStyle::Short;
-    let modal = CreateModal::new(format!("embed:{channel}:{message}"), "Nachricht gestalten")
-        .components(vec![
-            field("title", "Überschrift", short, 256),
-            field("body", "Text", InputTextStyle::Paragraph, 4000),
-            field("colour", "Farbe, z. B. #5865f2", short, 7),
-            field("image", "Bildadresse (https)", short, 500),
-            field("footer", "Fußzeile", short, 200),
-        ]);
+    let modal = CreateModal::new(
+        format!("embed:{channel}:{message}"),
+        tr("Nachricht gestalten"),
+    )
+    .components(vec![
+        field("title", tr("Überschrift"), short, 256),
+        field("body", tr("Text"), InputTextStyle::Paragraph, 4000),
+        field("colour", tr("Farbe, z. B. #5865f2"), short, 7),
+        field("image", tr("Bildadresse (https)"), short, 500),
+        field("footer", tr("Fußzeile"), short, 200),
+    ]);
     cmd.create_response(ctx, CreateInteractionResponse::Modal(modal))
         .await
 }
@@ -507,7 +701,7 @@ fn colour(text: &str) -> Option<u32> {
 
 pub async fn on_modal(ctx: &Context, m: &ModalInteraction) -> serenity::Result<()> {
     if !kit::may(m.member.as_ref(), Permissions::MANAGE_GUILD) {
-        return whisper_modal(ctx, m, "Dafür brauchst du „Server verwalten“.").await;
+        return whisper_modal(ctx, m, tr("Dafür brauchst du „Server verwalten“.")).await;
     }
     let mut ids = m
         .data
@@ -521,7 +715,7 @@ pub async fn on_modal(ctx: &Context, m: &ModalInteraction) -> serenity::Result<(
     let v = inputs(m);
     let get = |i: usize| v.get(i).map_or("", |s| s.trim());
     if get(0).is_empty() && get(1).is_empty() {
-        return whisper_modal(ctx, m, "Überschrift oder Text fehlt.").await;
+        return whisper_modal(ctx, m, tr("Überschrift oder Text fehlt.")).await;
     }
     let mut embed = CreateEmbed::new().colour(colour(get(2)).unwrap_or(BLUE));
     if !get(0).is_empty() {
@@ -540,7 +734,7 @@ pub async fn on_modal(ctx: &Context, m: &ModalInteraction) -> serenity::Result<(
     // Der Kanal muss zu diesem Server gehören, die Kennung kommt vom Client zurück.
     let here = channel.to_channel(ctx).await.ok().and_then(|c| c.guild());
     if here.map(|c| c.guild_id) != m.guild_id {
-        return whisper_modal(ctx, m, "Dieser Kanal gehört nicht zu diesem Server.").await;
+        return whisper_modal(ctx, m, tr("Dieser Kanal gehört nicht zu diesem Server.")).await;
     }
     let done = match message {
         0 => channel
@@ -555,7 +749,7 @@ pub async fn on_modal(ctx: &Context, m: &ModalInteraction) -> serenity::Result<(
                 .map(drop)
         }
     };
-    let text = done.map_or_else(|e| describe(&e), |()| "✅ Gesendet.".into());
+    let text = done.map_or_else(|e| describe(&e), |()| tr("✅ Gesendet.").into());
     whisper_modal(ctx, m, text).await
 }
 

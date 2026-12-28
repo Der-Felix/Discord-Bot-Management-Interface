@@ -4,6 +4,7 @@
 //! aus freigegebenen HTTPS-Ordnern. Der Betreiber trägt die Ordner in `sources.json` im Musikordner ein, als JSON-Liste
 //! von HTTPS-Adressen. Die Datei wird bei jeder Wiedergabe und Suche neu gelesen.
 
+use crate::discord::tr;
 mod ytdlp;
 
 pub(super) use ytdlp::{Entry, Live};
@@ -209,15 +210,18 @@ fn track(path: PathBuf, entry: Entry) -> Found {
 
 /// Lädt einen einzelnen Link für das Soundboard nach `dir`.
 pub(super) async fn media(link: &str, dir: &Path) -> Result<PathBuf, String> {
-    let url = parse_url(link).ok_or("Ungültiger Link.")?;
+    let url = parse_url(link).ok_or(tr("Ungültiger Link."))?;
     let link = match library::identify(&url) {
         Ok(Some(library::Item::Youtube(id))) => format!("{}{id}", search::WATCH),
-        Ok(Some(_)) => return Err("Spotify-Titel sind geschützt. Nutze eine Datei.".into()),
+        Ok(Some(_)) => return Err(tr("Spotify-Titel sind geschützt. Nutze eine Datei.").into()),
         Ok(None) => url.into(),
         Err(e) => return Err(e.into()),
     };
-    let tool = ytdlp::Tool::find(&library::root(), is_public).ok_or(ytdlp::MISSING)?;
-    let media = tool.fetch(&Entry::new(link), dir).await?.ok_or(NOTHING)?;
+    let tool = ytdlp::Tool::find(&library::root(), is_public).ok_or(tr(ytdlp::MISSING))?;
+    let media = tool
+        .fetch(&Entry::new(link), dir)
+        .await?
+        .ok_or(tr(NOTHING))?;
     Ok(media.path)
 }
 
@@ -244,7 +248,7 @@ pub(super) async fn youtube_search(query: &str, count: usize) -> Option<Vec<Entr
 }
 
 pub(super) async fn live_title(link: &str) -> Result<Option<String>, String> {
-    let tool = ytdlp::Tool::find(&library::root(), is_public).ok_or(ytdlp::MISSING)?;
+    let tool = ytdlp::Tool::find(&library::root(), is_public).ok_or(tr(ytdlp::MISSING))?;
     match tool.list(&Entry::new(link)).await {
         Ok(ytdlp::Listing::Single { title, live: true }) => Ok(Some(title)),
         Ok(_) => Ok(None),
@@ -255,7 +259,7 @@ pub(super) async fn live_title(link: &str) -> Result<Option<String>, String> {
 
 /// Nächster abspielbarer Titel. Listen werden dabei an ihrer Stelle entfaltet.
 pub(super) async fn next(client: &Client, pending: &mut VecDeque<Entry>) -> Result<Titled, String> {
-    let mut error = NOTHING.to_owned();
+    let mut error = tr(NOTHING).to_owned();
     let mut failures = 0;
     while let Some(entry) = pending.pop_front() {
         match open(client, &entry).await {
@@ -303,7 +307,7 @@ async fn open(client: &Client, entry: &Entry) -> Result<Found, String> {
             }
         }
     }
-    let tool = tool.ok_or(ytdlp::MISSING)?;
+    let tool = tool.ok_or(tr(ytdlp::MISSING))?;
     let source = url
         .as_ref()
         .and_then(|url| sources.iter().find(|s| within(s, url)));
@@ -332,7 +336,7 @@ async fn open(client: &Client, entry: &Entry) -> Result<Found, String> {
             }
         }
     }
-    let title = live.ok_or(NOTHING)?.replace(['`', '\n', '\r'], " ");
+    let title = live.ok_or(tr(NOTHING))?.replace(['`', '\n', '\r'], " ");
     let title = format!("🔴 `{}`", shorten(&title, 60));
     let audio = Audio::Live(tool.live(entry.link.clone()));
     Ok(Found::Track(Titled::new(audio, title, entry)))
@@ -371,7 +375,7 @@ pub(super) struct WorkDir(PathBuf);
 impl WorkDir {
     pub async fn create(parent: &Path) -> Result<Self, String> {
         let work = Self(parent.join(format!("{}.import", uuid::Uuid::new_v4())));
-        fs::create_dir(&work.0).await.map_err(|_| UNWRITABLE)?;
+        fs::create_dir(&work.0).await.map_err(|_| tr(UNWRITABLE))?;
         Ok(work)
     }
 
@@ -388,9 +392,9 @@ impl Drop for WorkDir {
 
 async fn cache_dir(root: &Path) -> Result<PathBuf, String> {
     let dir = root.join(DIR);
-    fs::create_dir_all(&dir).await.map_err(|_| UNWRITABLE)?;
+    fs::create_dir_all(&dir).await.map_err(|_| tr(UNWRITABLE))?;
     if dir.is_symlink() {
-        return Err(UNWRITABLE.into());
+        return Err(tr(UNWRITABLE).into());
     }
     Ok(dir)
 }
@@ -428,9 +432,9 @@ async fn import(
     }
     if !prune(&dir, MAX_CACHE, MAX_FILES, KEEP)
         .await
-        .map_err(|_| UNWRITABLE)?
+        .map_err(|_| tr(UNWRITABLE))?
     {
-        return Err("Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.".into());
+        return Err(tr("Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.").into());
     }
     let work = WorkDir::create(&dir).await?;
     let Some(media) = tool.fetch(entry, work.path()).await? else {
@@ -472,14 +476,15 @@ async fn obtain(
         return Ok(None);
     };
     if !plain(url) {
-        return Err("Dieser Link ist in der Musikbibliothek nicht erlaubt.".into());
+        return Err(tr("Dieser Link ist in der Musikbibliothek nicht erlaubt.").into());
     }
     let name = filename(url);
     let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase());
     if !ext.is_some_and(|e| library::EXTENSIONS.contains(&e.as_str())) {
-        return Err(
-            "Bitte verlinke eine einzelne Audio- oder Videodatei, z. B. MP3, FLAC oder MP4.".into(),
-        );
+        return Err(tr(
+            "Bitte verlinke eine einzelne Audio- oder Videodatei, z. B. MP3, FLAC oder MP4.",
+        )
+        .into());
     }
 
     let dir = cache_dir(root).await?;
@@ -491,16 +496,18 @@ async fn obtain(
         .await
         .ok()
         .and_then(Result::ok)
-        .ok_or("Es wird gerade ein anderer Titel geladen. Versuche es gleich noch einmal.")?;
+        .ok_or(tr(
+            "Es wird gerade ein anderer Titel geladen. Versuche es gleich noch einmal.",
+        ))?;
     // Während des Wartens kann derselbe Titel fertig geworden sein.
     if cached(&target).await {
         return Ok(Some(target));
     }
     if !prune(&dir, MAX_CACHE, MAX_FILES, KEEP)
         .await
-        .map_err(|_| UNWRITABLE)?
+        .map_err(|_| tr(UNWRITABLE))?
     {
-        return Err("Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.".into());
+        return Err(tr("Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.").into());
     }
 
     let allowed = sources.to_vec();
@@ -523,7 +530,7 @@ async fn obtain(
             }
         }))
         .build()
-        .map_err(|_| "Musik ist nicht verfügbar.")?;
+        .map_err(|_| tr("Musik ist nicht verfügbar."))?;
     let part = dir.join(format!("{}.import", uuid::Uuid::new_v4()));
     let mut result = download(&client, url, &part, MAX_DOWNLOAD).await;
     if result.is_ok() {
@@ -586,48 +593,50 @@ async fn prune(dir: &Path, bytes: u64, files: usize, keep: Duration) -> std::io:
 
 async fn download(client: &Client, url: &Url, out: &Path, max: u64) -> Result<(), String> {
     let too_big = || {
-        format!(
-            "Die Datei ist zu groß (höchstens {} MiB).",
+        say!(
+            "Die Datei ist zu groß (höchstens {} MiB)." | "The file is too big (at most {} MiB).",
             max / 1024 / 1024
         )
     };
     let failed = |e: reqwest::Error| {
         if e.is_timeout() {
-            "Der Download hat zu lange gedauert."
+            tr("Der Download hat zu lange gedauert.")
         } else {
-            "Die Datei ist in der Musikbibliothek nicht erreichbar."
+            tr("Die Datei ist in der Musikbibliothek nicht erreichbar.")
         }
     };
     let mut response = client.get(url.clone()).send().await.map_err(failed)?;
     let status = response.status();
     if status != StatusCode::OK {
         return Err(match status {
-            s if s.is_redirection() => "Der Link führt aus der Musikbibliothek heraus.",
+            s if s.is_redirection() => tr("Der Link führt aus der Musikbibliothek heraus."),
             StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => {
-                "Die Musikbibliothek verweigert den Zugriff auf diese Datei."
+                tr("Die Musikbibliothek verweigert den Zugriff auf diese Datei.")
             }
             StatusCode::NOT_FOUND | StatusCode::GONE => {
-                "Diese Datei gibt es in der Musikbibliothek nicht."
+                tr("Diese Datei gibt es in der Musikbibliothek nicht.")
             }
-            _ => "Die Musikbibliothek liefert die Datei gerade nicht aus.",
+            _ => tr("Die Musikbibliothek liefert die Datei gerade nicht aus."),
         }
         .into());
     }
     if response.content_length().is_some_and(|n| n > max) {
         return Err(too_big());
     }
-    let mut file = fs::File::create_new(out).await.map_err(|_| UNWRITABLE)?;
+    let mut file = fs::File::create_new(out)
+        .await
+        .map_err(|_| tr(UNWRITABLE))?;
     let mut size = 0;
     while let Some(chunk) = response.chunk().await.map_err(failed)? {
         size += chunk.len() as u64;
         if size > max {
             return Err(too_big());
         }
-        file.write_all(&chunk).await.map_err(|_| UNWRITABLE)?;
+        file.write_all(&chunk).await.map_err(|_| tr(UNWRITABLE))?;
     }
-    file.flush().await.map_err(|_| UNWRITABLE)?;
+    file.flush().await.map_err(|_| tr(UNWRITABLE))?;
     if size == 0 {
-        return Err("Die Datei in der Musikbibliothek ist leer.".into());
+        return Err(tr("Die Datei in der Musikbibliothek ist leer.").into());
     }
     Ok(())
 }

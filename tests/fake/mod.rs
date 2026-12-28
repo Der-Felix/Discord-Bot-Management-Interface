@@ -1,11 +1,18 @@
 //! Nachgemachtes Discord: gerade so viel REST und Gateway, dass ein Bot online geht.
 
-use std::sync::{
-    atomic::{AtomicBool, AtomicU32, Ordering},
-    Arc, Mutex,
+use std::{
+    collections::HashMap,
+    sync::{
+        atomic::{AtomicBool, AtomicU32, Ordering},
+        Arc, Mutex,
+    },
 };
 
-use axum::{http::Method, response::IntoResponse, Json, Router};
+use axum::{
+    http::{Method, StatusCode},
+    response::IntoResponse,
+    Json, Router,
+};
 use futures::{SinkExt, StreamExt};
 use serde_json::{json, Value};
 use tokio::{net::TcpListener, sync::broadcast};
@@ -28,6 +35,8 @@ pub struct Discord {
     pub closed: AtomicBool,
     /// Neue Verbindungen enden spaeter hart (RST), wie bei einem Ausfall des Netzes.
     pub hard: AtomicBool,
+    /// Eigene Antworten, etwa für Mitglieder und Rollen.
+    pub answers: Mutex<HashMap<String, (u16, Value)>>,
 }
 
 pub fn guild_id(n: u64) -> u64 {
@@ -48,6 +57,7 @@ pub async fn start(shards: u32, guilds: u64, members: u64) -> Arc<Discord> {
         cut: broadcast::channel(16).0,
         closed: AtomicBool::new(false),
         hard: AtomicBool::new(false),
+        answers: Mutex::default(),
     });
 
     let own = discord.clone();
@@ -57,6 +67,10 @@ pub async fn start(shards: u32, guilds: u64, members: u64) -> Arc<Discord> {
         async move {
             let path = uri.path().rsplit_once("/v10").map_or("", |(_, end)| end);
             own.calls.lock().unwrap().push(format!("{method} {path}"));
+            let set = own.answers.lock().unwrap().get(path).cloned();
+            if let Some((status, body)) = set {
+                return (StatusCode::from_u16(status).unwrap(), Json(body)).into_response();
+            }
             let shards = own.shards.load(Ordering::Relaxed);
             let limit =
                 json!({"total": 1000, "remaining": 1000, "reset_after": 0, "max_concurrency": 1});
@@ -157,14 +171,14 @@ fn ready(discord: &Discord, shard: u64, shards: u64) -> Vec<Value> {
     std::iter::once(ready).chain(guilds).collect()
 }
 
-fn guild(id: u64, members: u64) -> Value {
+pub fn guild(id: u64, members: u64) -> Value {
     let channels: Vec<_> = (1..=20)
         .map(|n| {
             json!({"id": (id + n).to_string(), "type": 0, "name": format!("kanal-{n}"), "position": n,
                 "permission_overwrites": [], "nsfw": false})
         })
         .collect();
-    let role = json!({"id": id.to_string(), "name": "@everyone", "color": 0, "hoist": false,
+    let role = json!({"id": id.to_string(), "name": "@everyone", "color": 0, "colors": {"primary_color": 0}, "hoist": false,
         "managed": false, "mentionable": false, "permissions": "1024", "position": 0, "flags": 0});
     json!({"id": id.to_string(), "name": format!("Server {}", id >> 22), "icon": null,
         "owner_id": "5", "afk_timeout": 300, "verification_level": 0,

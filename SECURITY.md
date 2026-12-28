@@ -12,7 +12,8 @@ Das Dashboard ist dafür gebaut, über eine eigene Domain erreichbar zu sein. Di
 2. Nimm `install.sh --domain …` oder das Compose-Profil `https`. Beide stellen Caddy mit der Verschlüsselung aus der TR-02102-2 davor. Port 9090 und 9091 bleiben in der Firewall geschlossen.
 3. Richte für dich einen Passkey oder die Authenticator-App ein. Über die Domain kommen Konten mit besonderen Rechten ohne zweiten Faktor nicht weiter.
 4. Hinterlege einen Mailserver und deine Adresse, damit du von neuen Geräten und Rateversuchen erfährst.
-5. Halte Server und Programm aktuell und kopiere `backups` samt Schlüsseldatei regelmäßig auf ein anderes Gerät.
+5. Schaltest du die Anmeldung mit Discord ein, lass „Nur Discord-Konten mit Zwei-Faktor-Anmeldung“ an und gib nur die Bots frei, bei denen du das willst.
+6. Halte Server und Programm aktuell und kopiere `backups` samt Schlüsseldatei regelmäßig auf ein anderes Gerät.
 
 Kein Programm ist unangreifbar. Wer Root-Rechte auf dem Server oder den Rechner eines Admins übernimmt, kommt an die Bots.
 
@@ -34,6 +35,7 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices (IT-Grundsch
 | APP.3.1.A22 Penetrationstest | Automatische Tests stellen die bekannten Angriffe nach. Einen Test durch Menschen von außen gab es noch nicht. |
 | ORP.4.A1 bis A3 Konten und Rechte | Gruppen mit Rechten je Bot, befristete Konten und Einladungen, Sperren statt Löschen, Verlauf der Änderungen. Unbenutzte Konten werden nach 90 Tagen gesperrt, außer Admins. |
 | ORP.4.A4 Funktionstrennung | Benutzer verwalten, Verlauf lesen und Bots verwalten sind getrennte Rechte. Wer Benutzer verwaltet, vergibt nie mehr, als er selbst hat. |
+| ORP.4.A5 Minimale Rechte für Gäste | Wer sich mit Discord anmeldet, bekommt kein Konto. Eine feste Liste nennt die wenigen Wege, die ihm offenstehen, und nur für Server, die er verwaltet. Ob er das Recht noch hat, fragt der Server bei Discord nach, höchstens 30 Sekunden alt. Eine Rolle vergibt er nur, wenn er es in Discord auch dürfte. |
 | ORP.4.A8 und A22 Passwörter | Mindestens zwölf Zeichen, keine leicht zu erratenden, Abgleich mit bekannten Datenlecks. Ein regelmäßiger Wechsel wird nicht verlangt. |
 | ORP.4.A10 und A21 Zweiter Faktor | Passkeys oder Authenticator-App. Über die Domain Pflicht für Admins, Benutzerverwalter und alle, die den Verlauf sehen, auf Wunsch für alle. |
 | ORP.4.A11 Zurücksetzen | Link per Mail (30 Minuten) oder vom Admin (24 Stunden), einmal gültig. Der zweite Faktor bleibt nötig. |
@@ -46,6 +48,7 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices (IT-Grundsch
 - **RSA-2048 bei Passkeys:** Windows Hello erzeugt auf manchen Geräten nur RSA-Schlüssel mit 2048 Bit. Die TR-02102-1 empfiehlt 3000. Das Dashboard nimmt sie an, sonst ginge dort kein Passkey. Wo möglich, bietet es zuerst elliptische Kurven an.
 - **SHA-1 bei der Authenticator-App:** Das Verfahren (RFC 6238) verwendet HMAC-SHA-1, weil viele Apps nichts anderes können. Passkeys sind die bessere Wahl.
 - **Verbindungen des Programms nach außen:** Zu Discord, Mailserver und Musikquellen handelt die Bibliothek rustls die Verschlüsselung aus. Sie bietet auch X25519 und ChaCha20 an, die in der TR-02102-2 nicht stehen.
+- **Anmeldung mit Discord:** Sie ist so sicher wie das Discord-Konto dahinter. Übernimmt jemand ein solches Konto, kann er die Bots auf dessen Servern einstellen, aber nichts darüber hinaus. Von Haus aus ist sie abgeschaltet.
 - **Zeitstempel und Verlauf:** Der Verlauf liegt in derselben Datenbank. Wer die Datei ändern darf, kann ihn ändern.
 - **Regeln für deinen Betrieb:** Zuständigkeiten, Notfallplan, Updates des Servers und Schulung kann ein Programm nicht erfüllen.
 
@@ -55,6 +58,7 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices (IT-Grundsch
 |---|---|---|
 | `api.pwnedpasswords.com` | die ersten fünf Zeichen der SHA-1-Prüfsumme eines neuen Passworts, nie das Passwort selbst | Verwaltung → Sicherheit |
 | dein Mailserver | Einladungen, Links, Warnungen | Verwaltung → E-Mail |
+| Discord, bei der Anmeldung mit Discord | Client-ID, Client-Secret und der Einmalcode des Gastes. Zurück kommen Nummer, Name und Serverliste. Gespeichert werden Nummer, Name und die passenden Server, höchstens zwölf Stunden gültig | Verwaltung → Discord |
 | Discord, Musikquellen, Übersetzung, KI-Chat | siehe [README](README.md#dienste-im-internet) | Modul ausschalten |
 
 ## Download prüfen

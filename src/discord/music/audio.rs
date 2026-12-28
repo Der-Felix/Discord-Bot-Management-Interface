@@ -3,6 +3,7 @@
 //! Ohne Effekte reicht songbird Opus-Pakete unverändert an Discord weiter. Erst mit
 //! Effekt oder geänderter Lautstärke wird dekodiert, gefiltert und neu kodiert.
 use super::{search, sources::Live};
+use crate::discord::tr;
 use reqwest::{Client, Url};
 use serde::{Deserialize, Serialize};
 use serenity::async_trait;
@@ -153,12 +154,22 @@ impl Effects {
 
     pub fn describe(&self) -> String {
         let s = self.save();
-        let mut text = format!("🔊 {} % · Bass {}", s.percent, LEVELS[s.bass].0);
+        let mut text = say!(
+            "🔊 {} % · Bass {}" | "🔊 {} % · Bass {}",
+            s.percent,
+            tr(LEVELS[s.bass].0)
+        );
         if s.treble > 0 {
-            text.push_str(&format!(" · Höhen {}", LEVELS[s.treble].0));
+            text.push_str(&say!(
+                " · Höhen {}" | " · Treble {}",
+                tr(LEVELS[s.treble].0)
+            ));
         }
         if s.effect > 0 {
-            text.push_str(&format!(" · Effekt {}", EFFECTS[s.effect].0));
+            text.push_str(&say!(
+                " · Effekt {}" | " · Effect {}",
+                tr(EFFECTS[s.effect].0)
+            ));
         }
         text
     }
@@ -527,7 +538,7 @@ impl Audio {
 }
 
 async fn file(path: PathBuf, effects: &Arc<Effects>) -> Result<Playable, String> {
-    let error = "Diese Datei ist nicht abspielbar.";
+    let error = tr("Diese Datei ist nicht abspielbar.");
     let input = Input::from(File::new(path))
         .make_playable_async(get_codec_registry(), get_probe())
         .await

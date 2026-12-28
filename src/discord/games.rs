@@ -1,5 +1,6 @@
 //! Kleine Spiele per Schaltfläche, Quiz, Zählkanal und Memes.
 
+use crate::discord::{is_english, tr};
 use std::{
     collections::{HashMap, HashSet},
     sync::Mutex,
@@ -21,7 +22,9 @@ use super::{
         self, allowed, button, channel, channel_arg, choices, embed, number, plain, ranking,
         response, rows, text, user, user_arg, Guilds, Response,
     },
-    net, reply, slash, str_arg, sub_args, subcommand,
+    net, reply,
+    settings::Places,
+    slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::{lock, Bot};
 
@@ -58,6 +61,22 @@ pub struct Games {
 }
 
 pub type Data = Guilds<Games>;
+
+#[derive(Serialize, Deserialize)]
+pub struct Form {
+    channel: Option<ChannelId>,
+}
+
+pub fn form(store: &Store, guild: GuildId) -> Form {
+    let channel = store.games.with(guild, |g| g.count_channel);
+    Form { channel }
+}
+
+pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Result<(), String> {
+    places.channel(form.channel)?;
+    store.games.with(guild, |g| g.count_in(form.channel));
+    Ok(())
+}
 
 enum Game {
     /// Reihum setzen: Spieler 1 und 2, dran ist `turn` (1 oder 2).
@@ -168,17 +187,13 @@ pub async fn command(
         "meme" => return meme(ctx, cmd).await,
         "counting" => {
             if !allowed(cmd, Permissions::MANAGE_GUILD) {
-                return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+                return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
             }
             let target = channel_arg(&cmd.data.options(), "kanal").map(|c| c.id);
-            bot.store().games.with(guild, |g| {
-                g.count_channel = target;
-                g.count = 0;
-                g.counted_by = None;
-            });
+            bot.store().games.with(guild, |g| g.count_in(target));
             let text = match target {
-                Some(c) => format!("In <#{c}> wird jetzt gezählt. Beginnt mit 1. Niemand darf zweimal hintereinander."),
-                None => "Der Zählkanal ist abgeschaltet.".into(),
+                Some(c) => say!("In <#{c}> wird jetzt gezählt. Beginnt mit 1. Niemand darf zweimal hintereinander." | "Counting starts now in <#{c}>. Begin with 1. Nobody may count twice in a row."),
+                None => tr("Der Zählkanal ist abgeschaltet.").into(),
             };
             return reply(ctx, cmd, text, true).await;
         }
@@ -209,16 +224,22 @@ pub async fn command(
             return reply(ctx, cmd, text, false).await;
         }
         "8ball" => {
-            let answer = ANSWERS[rand::rng().random_range(0..ANSWERS.len())];
+            let answer = tr(ANSWERS[rand::rng().random_range(0..ANSWERS.len())]);
             let question = plain(str_arg(&options, "frage"), 200);
             return reply(ctx, cmd, format!("> {question}\n🎱 {answer}"), false).await;
         }
         "quiztop" => {
             let all = bot.store().games.get(guild).quiz.into_iter().collect();
-            return kit::show(ctx, cmd, embed("🧠 Quiz", ranking(all, "richtig")), false).await;
+            return kit::show(
+                ctx,
+                cmd,
+                embed(tr("🧠 Quiz"), ranking(all, tr("richtig"))),
+                false,
+            )
+            .await;
         }
         "tictactoe" | "connect4" | "rps" if other.is_some_and(|u| u.bot || u.id == own) => {
-            return reply(ctx, cmd, "Wähle ein anderes Mitglied.", true).await;
+            return reply(ctx, cmd, tr("Wähle ein anderes Mitglied."), true).await;
         }
         "rps" => Game::Hands {
             players: [own, other.map_or(ctx.cache.current_user().id, |u| u.id)],
@@ -254,18 +275,26 @@ pub async fn command(
     let store = bot.store();
     let id = store.rounds.add(game);
     let message = lock(&store.rounds.0).1.get(&id).map(|(_, g)| g.show(id));
-    let message = message.unwrap_or_else(|| response("Bitte noch einmal.", true));
+    let message = message.unwrap_or_else(|| response(tr("Bitte noch einmal."), true));
     let message = CreateInteractionResponse::Message(message);
     cmd.create_response(ctx, message).await
 }
 
 fn word() -> &'static str {
-    let all: Vec<_> = include_str!("words.txt").lines().collect();
+    let all = match is_english() {
+        true => include_str!("words_en.txt"),
+        false => include_str!("words.txt"),
+    };
+    let all: Vec<_> = all.lines().collect();
     all[rand::rng().random_range(0..all.len())]
 }
 
 fn question() -> Game {
-    let all: Vec<_> = include_str!("quiz.txt").lines().collect();
+    let all = match is_english() {
+        true => include_str!("quiz_en.txt"),
+        false => include_str!("quiz.txt"),
+    };
+    let all: Vec<_> = all.lines().collect();
     let mut rng = rand::rng();
     let mut parts = all[rng.random_range(0..all.len())].split('|');
     let question = parts.next().unwrap_or_default();
@@ -360,15 +389,27 @@ impl Game {
                 let head = match winner(cells, width, need) {
                     0 => {
                         let i = usize::from(*turn) - 1;
-                        format!("{} <@{}> ist dran.", marks[i], players[i])
+                        say!(
+                            "{} <@{}> ist dran." | "{} It's <@{}>'s turn.",
+                            marks[i],
+                            players[i]
+                        )
                     }
-                    3 => "Unentschieden!".into(),
+                    3 => tr("Unentschieden!").into(),
                     w => {
                         let i = usize::from(w) - 1;
-                        format!("🏆 {} <@{}> gewinnt!", marks[i], players[i])
+                        say!(
+                            "🏆 {} <@{}> gewinnt!" | "🏆 {} <@{}> wins!",
+                            marks[i],
+                            players[i]
+                        )
                     }
                 };
-                let title = format!("<@{}> gegen <@{}>\n{head}", players[0], players[1]);
+                let title = say!(
+                    "<@{}> gegen <@{}>\n{head}" | "<@{}> against <@{}>\n{head}",
+                    players[0],
+                    players[1]
+                );
                 if *four {
                     let lines = cells.chunks(COLUMNS).map(|l| {
                         l.iter()
@@ -414,32 +455,39 @@ impl Game {
                     .collect::<Vec<_>>()
                     .join(" ");
                 let end = match () {
-                    _ if won => "\n🏆 Erraten!",
-                    _ if over => "\n💀 Keine Versuche mehr.",
+                    _ if won => tr("\n🏆 Erraten!"),
+                    _ if over => tr("\n💀 Keine Versuche mehr."),
                     _ => "",
                 };
-                let body = format!(
-                    "```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}",
+                let body = say!(
+                    "```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}"
+                        | "```\n{}\n```\nAttempts: {}\nGuessed: {used}{end}",
                     shown.collect::<Vec<_>>().join(" "),
                     "❤️".repeat(left),
                 );
-                let guess = button(key("ask"), "Raten", ButtonStyle::Primary).disabled(over);
+                let guess = button(key("ask"), tr("Raten"), ButtonStyle::Primary).disabled(over);
                 response("", false)
-                    .embed(embed("🔤 Wort raten", body))
+                    .embed(embed(tr("🔤 Wort raten"), body))
                     .components(rows(vec![guess]))
             }
             Self::Number {
                 max, tries, hint, ..
             } => {
                 let state = match () {
-                    _ if over => format!("🏆 Richtig, es war **{hint}**! Versuche: {tries}"),
-                    _ if hint.is_empty() => "Noch kein Versuch.".into(),
-                    _ => format!("{hint}\nVersuche: {tries}"),
+                    _ if over => say!(
+                        "🏆 Richtig, es war **{hint}**! Versuche: {tries}"
+                            | "🏆 Correct, it was **{hint}**! Attempts: {tries}"
+                    ),
+                    _ if hint.is_empty() => tr("Noch kein Versuch.").into(),
+                    _ => say!("{hint}\nVersuche: {tries}" | "{hint}\nAttempts: {tries}"),
                 };
-                let body = format!("Ich denke an eine Zahl von 1 bis {max}.\n{state}");
-                let guess = button(key("ask"), "Raten", ButtonStyle::Primary).disabled(over);
+                let body = say!(
+                    "Ich denke an eine Zahl von 1 bis {max}.\n{state}"
+                        | "I'm thinking of a number from 1 to {max}.\n{state}"
+                );
+                let guess = button(key("ask"), tr("Raten"), ButtonStyle::Primary).disabled(over);
                 response("", false)
-                    .embed(embed("🔢 Zahl raten", body))
+                    .embed(embed(tr("🔢 Zahl raten"), body))
                     .components(rows(vec![guess]))
             }
             Self::Quiz {
@@ -448,24 +496,38 @@ impl Game {
                 let buttons = answers.iter().enumerate();
                 let buttons =
                     buttons.map(|(i, a)| button(key(&i.to_string()), *a, ButtonStyle::Secondary));
-                let body = format!("**{question}**\nJede Person hat einen Versuch.");
+                let body = say!(
+                    "**{question}**\nJede Person hat einen Versuch."
+                        | "**{question}**\nEveryone has one attempt."
+                );
                 response("", false)
-                    .embed(embed("🧠 Quiz", body))
+                    .embed(embed(tr("🧠 Quiz"), body))
                     .components(rows(buttons.collect()))
             }
             Self::Hands { players, picked } => {
-                let title = format!("<@{}> gegen <@{}>", players[0], players[1]);
+                let title = say!(
+                    "<@{}> gegen <@{}>" | "<@{}> against <@{}>",
+                    players[0],
+                    players[1]
+                );
                 let state = match (picked[0], picked[1]) {
                     (Some(a), Some(b)) => {
                         let result = match beats(a, b) {
-                            None => "Unentschieden!".into(),
+                            None => tr("Unentschieden!").into(),
                             Some(first) => {
-                                format!("🏆 <@{}> gewinnt!", players[usize::from(!first)])
+                                say!(
+                                    "🏆 <@{}> gewinnt!" | "🏆 <@{}> wins!",
+                                    players[usize::from(!first)]
+                                )
                             }
                         };
-                        format!("{} gegen {}\n{result}", HANDS[a].0, HANDS[b].0)
+                        say!(
+                            "{} gegen {}\n{result}" | "{} against {}\n{result}",
+                            HANDS[a].0,
+                            HANDS[b].0
+                        )
                     }
-                    _ => "Wählt geheim aus.".into(),
+                    _ => tr("Wählt geheim aus.").into(),
                 };
                 let buttons = HANDS.iter().map(|(label, value)| {
                     button(key(value), *label, ButtonStyle::Primary).disabled(over)
@@ -492,7 +554,7 @@ fn play(bot: &Bot, guild: GuildId, user: UserId, id: u64, value: usize) -> Move 
     let store = bot.store();
     let mut all = lock(&store.rounds.0);
     let Some((_, game)) = all.1.get_mut(&id) else {
-        return Move::Tell(GONE.into());
+        return Move::Tell(tr(GONE).into());
     };
     let mut won = None;
     match game {
@@ -504,10 +566,10 @@ fn play(bot: &Bot, guild: GuildId, user: UserId, id: u64, value: usize) -> Move 
         } => {
             let own = usize::from(*turn) - 1;
             if !players.contains(&user) {
-                return Move::Tell("Du spielst hier nicht mit.".into());
+                return Move::Tell(tr("Du spielst hier nicht mit.").into());
             }
             if players[own] != user {
-                return Move::Tell("Du bist noch nicht dran.".into());
+                return Move::Tell(tr("Du bist noch nicht dran.").into());
             }
             let cell = if *four {
                 drop_into(cells, value)
@@ -515,7 +577,7 @@ fn play(bot: &Bot, guild: GuildId, user: UserId, id: u64, value: usize) -> Move 
                 Some(value).filter(|i| cells.get(*i) == Some(&0))
             };
             let Some(cell) = cell else {
-                return Move::Tell("Da ist kein Platz.".into());
+                return Move::Tell(tr("Da ist kein Platz.").into());
             };
             cells[cell] = *turn;
             let (width, need) = if *four { (COLUMNS, 4) } else { (3, 3) };
@@ -531,10 +593,10 @@ fn play(bot: &Bot, guild: GuildId, user: UserId, id: u64, value: usize) -> Move 
             tried,
         } => {
             if !tried.insert(user) {
-                return Move::Tell("Du hattest schon deinen Versuch.".into());
+                return Move::Tell(tr("Du hattest schon deinen Versuch.").into());
             }
             if value != *right {
-                return Move::Tell("❌ Leider falsch.".into());
+                return Move::Tell(tr("❌ Leider falsch.").into());
             }
             let body = format!("**{question}**\n✅ {}", answers[*right]);
             all.1.remove(&id);
@@ -543,26 +605,28 @@ fn play(bot: &Bot, guild: GuildId, user: UserId, id: u64, value: usize) -> Move 
                 .games
                 .with(guild, |g| *g.quiz.entry(user).or_default() += 1);
             let coins = reward(bot, guild, user, 25);
-            let body = format!("{body}\n<@{user}> wusste es!{coins}");
-            let message = response("", false).embed(embed("🧠 Quiz", body));
+            let body =
+                say!("{body}\n<@{user}> wusste es!{coins}" | "{body}\n<@{user}> knew it!{coins}");
+            let message = response("", false).embed(embed(tr("🧠 Quiz"), body));
             return Move::Show(Box::new(message.components(vec![])));
         }
         Game::Hands { players, picked } => {
             let Some(own) = players.iter().position(|p| *p == user) else {
-                return Move::Tell("Du spielst hier nicht mit.".into());
+                return Move::Tell(tr("Du spielst hier nicht mit.").into());
             };
             if picked[own].is_some() || value > 2 {
-                return Move::Tell("Du hast schon gewählt.".into());
+                return Move::Tell(tr("Du hast schon gewählt.").into());
             }
             picked[own] = Some(value);
             if picked[1 - own].is_none() {
-                return Move::Tell(format!(
-                    "Du nimmst {}. Jetzt fehlt noch die andere Person.",
+                return Move::Tell(say!(
+                    "Du nimmst {}. Jetzt fehlt noch die andere Person."
+                        | "You take {}. Now the other person is missing.",
                     HANDS[value].0
                 ));
             }
         }
-        _ => return Move::Tell(GONE.into()),
+        _ => return Move::Tell(tr(GONE).into()),
     }
     let message = game.show(id);
     if game.over() {
@@ -588,15 +652,15 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
             .get(&id)
             .map(|(_, g)| matches!(g, Game::Hangman { .. }));
         let Some(letters) = letters else {
-            return kit::whisper(ctx, c, GONE).await;
+            return kit::whisper(ctx, c, tr(GONE)).await;
         };
         let label = if letters {
-            "Buchstabe oder ganzes Wort"
+            tr("Buchstabe oder ganzes Wort")
         } else {
-            "Zahl"
+            tr("Zahl")
         };
         let input = CreateInputText::new(InputTextStyle::Short, label, "guess").max_length(30);
-        let modal = CreateModal::new(format!("game:{id}"), "Dein Tipp")
+        let modal = CreateModal::new(format!("game:{id}"), tr("Dein Tipp"))
             .components(vec![CreateActionRow::InputText(input)]);
         return c
             .create_response(ctx, CreateInteractionResponse::Modal(modal))
@@ -618,14 +682,16 @@ fn guess(bot: &Bot, guild: GuildId, user: UserId, id: u64, text: &str) -> Move {
     let store = bot.store();
     let mut all = lock(&store.rounds.0);
     let Some((_, game)) = all.1.get_mut(&id) else {
-        return Move::Tell(GONE.into());
+        return Move::Tell(tr(GONE).into());
     };
     match game {
         Game::Hangman { word, guessed } => {
             let typed: Vec<char> = text.trim().to_uppercase().chars().collect();
             match typed.as_slice() {
-                [c] if !c.is_alphabetic() => return Move::Tell("Nur Buchstaben.".into()),
-                [c] if guessed.contains(c) => return Move::Tell("Das wurde schon geraten.".into()),
+                [c] if !c.is_alphabetic() => return Move::Tell(tr("Nur Buchstaben.").into()),
+                [c] if guessed.contains(c) => {
+                    return Move::Tell(tr("Das wurde schon geraten.").into())
+                }
                 [c] => guessed.push(*c),
                 all if all == word.as_slice() => guessed.extend(all),
                 // Ein falsches Wort kostet einen Versuch, `·` steht dafür.
@@ -644,16 +710,18 @@ fn guess(bot: &Bot, guild: GuildId, user: UserId, id: u64, text: &str) -> Move {
                 .ok()
                 .filter(|n| (1..=*max).contains(n))
             else {
-                return Move::Tell(format!("Schreib eine Zahl von 1 bis {max}."));
+                return Move::Tell(say!(
+                    "Schreib eine Zahl von 1 bis {max}." | "Write a number from 1 to {max}."
+                ));
             };
             *tries += 1;
             *hint = match n.cmp(secret) {
-                std::cmp::Ordering::Less => format!("{n} ist zu klein."),
-                std::cmp::Ordering::Greater => format!("{n} ist zu groß."),
+                std::cmp::Ordering::Less => say!("{n} ist zu klein." | "{n} is too small."),
+                std::cmp::Ordering::Greater => say!("{n} ist zu groß." | "{n} is too big."),
                 std::cmp::Ordering::Equal => n.to_string(),
             };
         }
-        _ => return Move::Tell(GONE.into()),
+        _ => return Move::Tell(tr(GONE).into()),
     }
     let message = game.show(id);
     let won = match game {
@@ -699,12 +767,21 @@ enum Counted {
 }
 
 impl Games {
+    /// Ein neuer Kanal beginnt bei 1, derselbe zählt weiter.
+    fn count_in(&mut self, channel: Option<ChannelId>) {
+        if self.count_channel != channel {
+            self.count_channel = channel;
+            self.count = 0;
+            self.counted_by = None;
+        }
+    }
+
     fn count(&mut self, user: UserId, text: &str) -> Option<Counted> {
         let number = text.split_whitespace().next()?.parse::<u64>().ok()?;
         let reached = self.count;
         let error = match () {
-            _ if number != reached + 1 => "Das war die falsche Zahl.",
-            _ if self.counted_by == Some(user) => "Niemand darf zweimal hintereinander.",
+            _ if number != reached + 1 => tr("Das war die falsche Zahl."),
+            _ if self.counted_by == Some(user) => tr("Niemand darf zweimal hintereinander."),
             _ => {
                 self.count = number;
                 self.counted_by = Some(user);
@@ -734,8 +811,9 @@ pub async fn on_message(ctx: &Context, bot: &Bot, guild: GuildId, m: &Message) {
         }
         Some(Counted::Wrong(reached, why)) => {
             let _ = m.react(ctx, '❌').await;
-            let text = format!(
-                "💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**.",
+            let text = say!(
+                "💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**."
+                    | "💥 <@{}> ended it at **{reached}**. {why} It continues with **1**.",
                 m.author.id
             );
             let _ = m.channel_id.send_message(ctx, kit::message(text)).await;
@@ -761,7 +839,7 @@ async fn meme(ctx: &Context, cmd: &CommandInteraction) -> serenity::Result<()> {
         .unwrap_or_default();
     let fine = |m: &&serde_json::Value| m["nsfw"] == false && m["spoiler"] == false;
     let Some(m) = all.iter().find(fine) else {
-        return finish(ctx, cmd, "Gerade gibt es keine passenden Memes.").await;
+        return finish(ctx, cmd, tr("Gerade gibt es keine passenden Memes.")).await;
     };
     let text = |key: &str| m[key].as_str().unwrap_or_default().to_owned();
     let source = format!("r/{} · u/{}", text("subreddit"), text("author"));
@@ -881,7 +959,8 @@ mod tests {
 
     #[test]
     fn questions_and_words_are_well_formed() {
-        for line in include_str!("quiz.txt").lines() {
+        let quiz = [include_str!("quiz.txt"), include_str!("quiz_en.txt")];
+        for line in quiz.iter().flat_map(|all| all.lines()) {
             let parts: Vec<_> = line.split('|').collect();
             assert_eq!(parts.len(), 5, "{line}");
             let answers: HashSet<_> = parts[1..].iter().collect();
@@ -890,7 +969,8 @@ mod tests {
                 "{line}"
             );
         }
-        for word in include_str!("words.txt").lines() {
+        let words = [include_str!("words.txt"), include_str!("words_en.txt")];
+        for word in words.iter().flat_map(|all| all.lines()) {
             assert!(
                 word.chars().all(|c| c.is_alphabetic() && c.is_uppercase()),
                 "{word}"

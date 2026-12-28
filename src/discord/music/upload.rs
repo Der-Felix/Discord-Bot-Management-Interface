@@ -1,4 +1,5 @@
 use super::{audio::Audio, library, search, shorten, Request};
+use crate::discord::tr;
 use serenity::all::*;
 use std::{
     collections::HashMap,
@@ -25,7 +26,7 @@ pub(super) fn buttons(item: &library::Item) -> Vec<CreateActionRow> {
         item.key()
     ))
     .style(ButtonStyle::Primary)
-    .label("Datei zuordnen")])]
+    .label(tr("Datei zuordnen"))])]
 }
 
 fn valid_key(key: &str) -> bool {
@@ -73,10 +74,10 @@ pub(in crate::discord) async fn prompt(
         .map(|c| format!("</upload:{}>", c.id))
         .unwrap_or_else(|| "`/upload`".into());
     let action=match binding{
-        Some(id)=>format!("Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu."),
-        None=>format!("Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen."),
+        Some(id)=>say!("Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu." | "Reserved for five minutes · `{id}`\nUse {cmd} here and choose only **file**. I'll assign your upload to this link."),
+        None=>say!("Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen." | "Use {cmd} and choose your own audio or video file under **file**. You can also assign a YouTube or Spotify link with **link**."),
     };
-    c.edit_response(ctx,EditInteractionResponse::new().content(format!("{action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele."))).await.map(drop)
+    c.edit_response(ctx,EditInteractionResponse::new().content(say!("{action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele." | "{action}\nUp to 25 MiB. The file stays available for this server. Join a voice channel first so I can play it right away."))).await.map(drop)
 }
 
 fn prefix(key: &str) -> String {
@@ -111,7 +112,7 @@ pub(super) fn safe_title(filename: &str) -> String {
         .take(48)
         .collect();
     if name.trim().is_empty() {
-        "Audio".into()
+        tr("Audio").into()
     } else {
         name.trim().into()
     }
@@ -129,9 +130,9 @@ fn cdn(raw: &str) -> bool {
 }
 
 pub(super) async fn download(a: &Attachment) -> Result<Vec<u8>, String> {
-    let error = "Discord-Datei nicht verfügbar. Bitte erneut hochladen.";
+    let error = tr("Discord-Datei nicht verfügbar. Bitte erneut hochladen.");
     if !cdn(&a.url) || a.size == 0 || u64::from(a.size) > MAX {
-        return Err("Bitte eine Discord-Datei bis 25 MiB auswählen.".into());
+        return Err(tr("Bitte eine Discord-Datei bis 25 MiB auswählen.").into());
     }
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -164,7 +165,7 @@ pub(super) async fn download(a: &Attachment) -> Result<Vec<u8>, String> {
 async fn save(a: &Attachment, scope: &str, binding: Option<&str>) -> Result<PathBuf, String> {
     let _permit = UPLOAD
         .try_acquire()
-        .map_err(|_| "Ein Upload läuft. Versuche es gleich erneut.")?;
+        .map_err(|_| tr("Ein Upload läuft. Versuche es gleich erneut."))?;
     let ext = a
         .filename
         .rsplit_once('.')
@@ -172,12 +173,12 @@ async fn save(a: &Attachment, scope: &str, binding: Option<&str>) -> Result<Path
         .unwrap_or_default();
     if !library::EXTENSIONS.contains(&ext.as_str()) {
         return Err(
-            "Bitte Audio oder Video hochladen, z. B. MP3, WAV, FLAC, MP4 oder WebM.".into(),
+            tr("Bitte Audio oder Video hochladen, z. B. MP3, WAV, FLAC, MP4 oder WebM.").into(),
         );
     }
     let root = library::root();
     let dir = root.join(scope);
-    let error = "Der Musikordner ist nicht beschreibbar.";
+    let error = tr("Der Musikordner ist nicht beschreibbar.");
     fs::create_dir_all(&dir).await.map_err(|_| error)?;
     if dir.is_symlink() {
         return Err(error.into());
@@ -188,14 +189,14 @@ async fn save(a: &Attachment, scope: &str, binding: Option<&str>) -> Result<Path
         bytes += entry.metadata().await.map_err(|_| error)?.len();
     }
     if bytes > 768 * 1024 * 1024 {
-        return Err("Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.".into());
+        return Err(tr("Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.").into());
     }
     if let Some(id) = binding {
         if !valid_key(id) {
-            return Err("Ungültige Zuordnung.".into());
+            return Err(tr("Ungültige Zuordnung.").into());
         }
         if linked(&root, scope, id).await.is_some() {
-            return Err("Dieser Link ist schon belegt. Nutze /play.".into());
+            return Err(tr("Dieser Link ist schon belegt. Nutze /play.").into());
         }
     }
     let id = uuid::Uuid::new_v4().to_string();
@@ -224,7 +225,7 @@ pub(super) async fn handle(
         ResolvedValue::Attachment(a) => Some(a),
         _ => None,
     }) else {
-        return req.say(ctx, "Bitte eine Datei auswählen.").await;
+        return req.say(ctx, tr("Bitte eine Datei auswählen.")).await;
     };
     let raw = super::str_arg(&opts, "link");
     let owner = (
@@ -247,7 +248,7 @@ pub(super) async fn handle(
             return req
                 .say(
                     ctx,
-                    "Bitte einen einzelnen YouTube- oder Spotify-Link angeben.",
+                    tr("Bitte einen einzelnen YouTube- oder Spotify-Link angeben."),
                 )
                 .await;
         };
@@ -267,8 +268,9 @@ pub(super) async fn handle(
     }
     req.say(
         ctx,
-        format!(
+        say!(
             "{title} gespeichert. Suche in /menu nach `{name}`, sobald du im Sprachkanal bist."
+                | "{title} saved. Search for `{name}` in /menu once you're in a voice channel."
         ),
     )
     .await

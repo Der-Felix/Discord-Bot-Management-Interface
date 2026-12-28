@@ -83,6 +83,7 @@ Hast du schon einen eigenen Proxy, setzt du nur `DISCORD_BMI_URL=https://bots.ex
 Jeder hat ein eigenes Konto und sieht nur seine eigenen Bots und die, die ihm jemand freigibt. Admins sehen und verwalten alles. Offen registrieren kann sich niemand.
 
 - **Einladen:** Unter **Verwaltung → Einladungen** legst du fest, wie lange der Link gilt (1 Stunde bis 30 Tage), für wie viele Personen und welche Gruppen sie bekommen. Du gibst ihn weiter oder lässt ihn per Mail schicken. Name und Passwort wählt jede Person selbst.
+- **Mit Discord anmelden:** Wer auf Discord einen Server verwaltet, stellt die Bots dort ohne eigenes Konto ein, siehe [unten](#anmeldung-mit-discord).
 - **Auf Zeit:** Ein Konto kann nach einer Zahl von Tagen von selbst ablaufen. Sperren kannst du jedes Konto jederzeit, seine Bots laufen weiter.
 - **Gruppen:** Eine Gruppe gibt ihren Mitgliedern Zugriff auf bestimmte oder alle Bots, eine Zahl eigener Bots, die Benutzerverwaltung oder den Verlauf. Vorlagen gibt es für Zuschauer, Betreuer, Bot-Bauer und Benutzerverwaltung.
 - **Benutzer verwalten ohne Admin:** Wer das über eine Gruppe darf, vergibt nur Gruppen, in denen er selbst ist, und keine Rechte, die er nicht hat.
@@ -96,6 +97,19 @@ Jeder hat ein eigenes Konto und sieht nur seine eigenen Bots und die, die ihm je
 | Besitzer | dazu Token, API-Schlüssel, Freigaben und Löschen |
 
 Löschst du ein Konto, laufen seine Bots weiter und gehören dann nur noch den Admins. Die Liste der Musikquellen gilt für alle Bots, deshalb ändern sie nur Admins. Ohne [eigene Domain](#eigene-domain-mit-https) öffnen sich Links nur auf dem Gerät, auf dem das Programm läuft, oder über einen SSH-Tunnel.
+
+### Anmeldung mit Discord
+
+Wer auf Discord „Server verwalten“ darf, kann sich mit seinem Discord-Konto anmelden und die Bots auf seinem eigenen Server einstellen. Andere Server, Bots, Tokens, Konten und den Verlauf sieht er nicht. Das Dashboard muss er dafür erreichen können, sinnvoll ist es also mit [eigener Domain](#eigene-domain-mit-https).
+
+1. Öffne unter **Verwaltung → Discord** die Einrichtung. Dort steht die Adresse, die du brauchst.
+2. Trag sie im [Developer Portal](https://discord.com/developers/applications) bei einer deiner Anwendungen unter **OAuth2 → Redirects** ein und speichere.
+3. Kopiere von derselben Seite Client-ID und Client-Secret ins Dashboard. Es prüft beides bei Discord und speichert das Secret verschlüsselt.
+4. Setze bei jedem Bot, für den das gelten soll, unter **Freigeben** den Haken für Serververwalter.
+
+Voreingestellt kommen nur Discord-Konten mit Zwei-Faktor-Anmeldung herein. Bei jeder Änderung fragt der Bot Discord, ob das Recht noch besteht, und merkt sich die Antwort höchstens 30 Sekunden. Rollen vergibt ein Serververwalter über das Dashboard nur, wenn er es in Discord auch dürfte. Nach zwölf Stunden meldet er sich neu an.
+
+Auf seinem Server stellt er alles ein, was dort auch die Befehle für „Server verwalten“ erlauben. Dazu gehören beim KI-Chat das Modell und die Zahl der Fragen, die über deinen API-Schlüssel laufen.
 
 ### Mails verschicken
 
@@ -245,11 +259,23 @@ Ob der Bot öffentlich ist und welche Intents er nutzt, lässt Discord nur im De
 
 ## Module auf einem Server einstellen
 
-Die Übersicht ordnet alle Module in sechs Bereiche: Musik & Sprache, Moderation & Schutz, Community, Spiele, Server-Werkzeuge, Internet & KI. Klappe einen Bereich auf und wähle ein Modul mit **Einstellen**. Für Willkommen, Protokoll, Tickets, Level und Meldungen wählst du Kanäle und Rollen dort aus Listen, statt Befehle einzugeben. Die Einstellungen gelten nur für den gewählten Server und sofort, ohne Neustart. Sie gehen auch, während der Bot gestoppt ist. Rollen über der höchsten Rolle des Bots kann er nicht vergeben, sie sind in der Liste gesperrt.
+Die Übersicht ordnet alle Module in sechs Bereiche: Musik & Sprache, Moderation & Schutz, Community, Spiele, Server-Werkzeuge, Internet & KI. Klappe einen Bereich auf und wähle ein Modul mit **Einstellen**. Kanäle und Rollen wählst du dort aus Listen, statt Befehle einzugeben. Ein Formular hat jedes Modul, bei dem es etwas dauerhaft einzustellen gibt. Die Einstellungen gelten nur für den gewählten Server und sofort, ohne Neustart. Sie gehen auch, während der Bot gestoppt ist. Rollen über der höchsten Rolle des Bots kann er nicht vergeben, sie sind in der Liste gesperrt.
 
 **In Discord hilft `/setup`.** Wer „Server verwalten“ darf, sieht damit, welche Rechte dem Bot fehlen, welche Rollen er nicht vergeben kann und was noch nicht eingerichtet ist. Danach führt der Befehl durch Begrüßung, Protokoll, Tickets und Level. Eine Auswahl gilt sofort. **Rechte ergänzen** öffnet Discord und lädt den Bot mit den fehlenden Rechten erneut ein.
 
 Die Befehle wie `/welcome` und `/level` ändern dieselben Einstellungen und bleiben verfügbar.
+
+### Sprache
+
+Der Bot antwortet auf jedem Server auf Deutsch oder Englisch. Du stellst das im Dashboard bei **Basics → Einstellen** um oder in Discord mit der Schaltfläche unter `/setup`. Die Beschreibungen der Befehle zeigt Discord jedem Mitglied in seiner eigenen Sprache. Texte, die du selbst geschrieben hast, bleiben, wie sie sind. Das Dashboard gibt es nur auf Deutsch.
+
+### Bewerbungen
+
+Unter **Bewerbungen → Einstellen** legst du bis zu zehn Formulare mit je fünf Fragen an. Mitglieder bewerben sich mit `/apply` oder über eine Schaltfläche, die du in einen Kanal sendest. Dein Team nimmt in seinem Kanal an oder lehnt ab. Das Mitglied bekommt eine Nachricht und bei einer Zusage die gewählte Rolle. Nach einer Absage kann es sich nach sieben Tagen erneut bewerben.
+
+### Modmail
+
+Schreibt jemand dem Bot eine Direktnachricht, entsteht im gewählten Kanal ein Thread. Was dein Team hineinschreibt, geht an das Mitglied. Nachrichten, die mit `//` beginnen, bleiben im Team. Ist das Mitglied auf mehreren Servern mit diesem Bot, fragt er zuerst, welchen es meint. `/modmail close` beendet das Gespräch, `/modmail block` sperrt jemanden.
 
 ## Fertige Pakete
 
@@ -273,7 +299,9 @@ Befehle für das Team blendet Discord bei allen aus, denen das passende Recht fe
 | Protokoll | `/logs channel` hält Nachrichten, Beitritte, Rollen und Banns in einem Kanal fest. |
 | Schutz | `/antiraid` stoppt massenhafte Beitritte und neue Konten, `/verify` verlangt eine Bestätigung. |
 | Tickets | `/manage ticket setup` sendet die Schaltfläche für Support-Tickets. `claim`, `add`, `remove` und `close` verwalten sie. |
-| Eigene Befehle | `/command`, `/autoreply`, `/embed` und `/schedule`. |
+| Modmail | `/modmail reply`, `close`, `block` und `unblock` für das Team. Mitglieder schreiben dem Bot einfach privat. |
+| Bewerbungen | `/apply` öffnet ein Formular mit deinen Fragen. |
+| Eigene Befehle | `/command`, `/autoreply`, `/embed` und `/schedule`. `/sticky on` hält einen Text immer unten im Kanal. |
 | Backup | `/backup` sichert Rollen, Kanäle und Rechte und legt Fehlendes wieder an, auch auf einem anderen Server. |
 | Level | `/rank`, `/leaderboard`, `/level` mit XP fürs Schreiben und Sprechen und Rollen als Belohnung. |
 | Community | `/starboard`, `/birthday`, `/suggestion`, `/remind`, `/afk`. |
@@ -292,7 +320,7 @@ Befehle für das Team blendet Discord bei allen aus, denen das passende Recht fe
 Manche Funktionen brauchen eine Freigabe unter **Bot → Privileged Gateway Intents**. Fehlt sie, bleibt der Bot online und zeigt im Dashboard einen Hinweis. Starte ihn nach dem Einschalten neu.
 
 - **Server Members Intent:** Willkommen, Schutz, Protokoll und Statistik.
-- **Message Content Intent:** automatische Antworten, Protokoll gelöschter Texte, Zählkanal, das Vorlesen eines Kanals und der KI-Chat in einem festen Kanal.
+- **Message Content Intent:** automatische Antworten, Modmail, Protokoll gelöschter Texte, Zählkanal, das Vorlesen eines Kanals und der KI-Chat in einem festen Kanal.
 
 ### Dienste im Internet
 
@@ -329,6 +357,10 @@ Sobald Musik läuft, zeigt der Bot im Textkanal „Jetzt läuft“ mit Fortschri
 - `/autoplay` spielt ähnliche Titel weiter, wenn die Warteschlange leer ist. `/lyrics` zeigt den Songtext.
 - Mit `/stay` bleibt der Bot dauerhaft in deinem Sprachkanal und kommt nach einem Neustart zurück.
 - Hört sonst eine Minute lang niemand zu, verlässt der Bot den Kanal und leert die Warteschlange.
+
+#### Musik im Browser
+
+**Musik steuern** im Dashboard zeigt den laufenden Titel und die Warteschlange. Du pausierst, überspringst, springst an eine Stelle, stellst Klang und Wiederholung ein und nimmst Titel heraus. Neue Titel suchst du dort ebenfalls, ist der Bot noch in keinem Kanal, wählst du einen aus. Das geht nur, während der Bot läuft.
 
 #### Klang
 

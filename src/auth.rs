@@ -3,6 +3,7 @@
 
 mod accounts;
 mod groups;
+mod guests;
 mod mails;
 pub mod passkey;
 pub mod password;
@@ -30,6 +31,7 @@ use tokio::sync::Semaphore;
 use accounts::name_of;
 pub use accounts::{Account, Entry, Invite, Level, NewInvite, NewRights, Rights, MAX_OWN_BOTS};
 pub use groups::{Group, NewGroup};
+pub use guests::{Application, Guest, NewApplication, Visitor, AWAY, GUEST};
 pub use mails::{Contact, Mailer, NewMailer, Notice};
 use password::{argon, Lookup, COST, NOBODY};
 pub use password::{MAX_PASSWORD, MIN_PASSWORD};
@@ -70,6 +72,8 @@ fn checks() -> usize {
 const MAX_WAIT: Duration = Duration::from_secs(5);
 /// Neu in Fassung 6. Gilt fuer neue Datenbanken genauso.
 pub const SCHEMA_6: &str = include_str!("auth/schema.sql");
+/// Neu in Fassung 7: Gaeste mit einem Discord-Konto.
+pub const SCHEMA_7: &str = include_str!("auth/schema_7.sql");
 
 /// Ohne `hash` ist das alte Passwort geloescht und das neue noch nicht gesetzt.
 /// `rights.bot` verweist absichtlich nicht auf `bots`: Dort steht ein neuer Bot erst
@@ -137,6 +141,8 @@ pub enum Denied {
     Forbidden(&'static str),
     /// Sekunden bis zum naechsten Versuch.
     Wait(u64),
+    /// Ein fremder Dienst antwortet nicht.
+    Unavailable(&'static str),
     Failed,
 }
 
@@ -185,6 +191,8 @@ pub struct Auth {
     outside: AtomicBool,
     lookup: Option<Lookup>,
     passkeys: passkey::Challenges,
+    /// Der Weg zu Discord fuer Gaeste.
+    door: guests::Door,
     /// Verschickt Briefe, im Test der nachgemachte Weg.
     send: mail::Send,
     /// Wie viele Briefe in der letzten Stunde an eine Adresse gingen.
@@ -215,7 +223,8 @@ impl Auth {
             db.execute_batch("PRAGMA foreign_keys = ON")?;
             db.execute_batch(SCHEMA)?;
             db.execute_batch(second::SCHEMA)?;
-            db.execute_batch(SCHEMA_6).map(|()| db)
+            db.execute_batch(SCHEMA_6)?;
+            db.execute_batch(SCHEMA_7).map(|()| db)
         });
         Self::new(db.expect("SQLite im Arbeitsspeicher"))
     }
@@ -235,6 +244,7 @@ impl Auth {
             outside: AtomicBool::new(false),
             lookup: None,
             passkeys: Default::default(),
+            door: guests::Door::new(guests::DISCORD),
             send: mail::smtp(),
             posted: Mutex::default(),
             failed: Mutex::default(),

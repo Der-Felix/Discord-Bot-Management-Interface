@@ -50,6 +50,8 @@ Object.assign(icons, {
   logs: "M5 2h10l4 4v16H5z M15 2v4h4 M9 11h6M9 15h6M9 19h3",
   protection: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2",
   tickets: "M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z M14 6v3m0 2v2m0 2v3",
+  modmail: "M3 5h18v12h-9l-5 4v-4H3z M7 9l5 3.5L17 9",
+  applications: "M5 3h14v18H5z M9 8h6M9 12h6 M9 16l2 2 4-4",
   custom: "M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16",
   backup: "M12 3v11m-5-5 5 5 5-5 M3 16v5h18v-5",
   levels: "M7 3h10v6a5 5 0 0 1-10 0z M7 5H3q0 5 4 5M17 5h4q0 5-4 5 M12 14v4M8 21h8M9 18h6v3H9z",
@@ -77,7 +79,9 @@ const presets = {
   logs: ["Protokoll", "Halte gelöschte Nachrichten, Beitritte und Banns fest."],
   protection: ["Schutz", "Stoppe Raids und prüfe neue Mitglieder."],
   tickets: ["Tickets", "Biete Support in privaten Kanälen an."],
-  custom: ["Eigene Befehle", "Baue Befehle, Antworten und Embeds."],
+  modmail: ["Modmail", "Beantworte im Team, was Mitglieder dem Bot privat schreiben."],
+  applications: ["Bewerbungen", "Stelle Fragen und entscheide per Schaltfläche."],
+  custom: ["Eigene Befehle", "Baue Befehle, Antworten, Embeds und feste Nachrichten."],
   backup: ["Backup", "Sichere Rollen und Kanäle und stelle sie wieder her."],
   levels: ["Level", "Belohne aktive Mitglieder mit XP, Rang und Rollen."],
   community: ["Community", "Starboard, Geburtstage, Vorschläge und Erinnerungen."],
@@ -105,7 +109,9 @@ const commands = {
   logs: "/logs channel · events · show · off",
   protection: "/antiraid on · age · show · off · /verify setup · off",
   tickets: "/manage ticket setup · /ticket close · claim · add · remove",
-  custom: "/command · /autoreply · /embed · /schedule",
+  modmail: "/modmail reply · close · block · unblock",
+  applications: "/apply",
+  custom: "/command · /autoreply · /embed · /schedule · /sticky on · off",
   backup: "/backup create · list · restore · export · import · delete",
   levels: "/rank · /leaderboard · /level",
   community: "/starboard · /birthday · /suggestion · /remind · /afk · /manage birthday · suggestion",
@@ -140,9 +146,9 @@ const areas = [
   [
     "tools",
     "Server-Werkzeuge",
-    "tickets custom stats backup ping",
+    "tickets modmail applications custom stats backup ping",
     "box",
-    "Tickets, eigene Befehle, Statistik, Backup",
+    "Tickets, Bewerbungen, eigene Befehle, Statistik",
   ],
   ["web", "Internet & KI", "feeds translate ai", "feeds", "Meldungen, Übersetzer, KI-Chat"],
 ].map(([key, name, modules, symbol, text]) => ({ key, name, symbol, text, modules: modules.split(" ") }));
@@ -172,7 +178,10 @@ Object.assign(icons, {
 });
 const findPack = (key) => packs.find((pack) => pack.key === key);
 // Module mit Formular in der Oberfläche.
-const adjustable = ["welcome", "logs", "tickets", "levels", "feeds"];
+const adjustable =
+  "ping welcome logs tickets levels feeds automod protection moderation custom community economy games voice stats ai music reaction applications modmail".split(
+    " ",
+  );
 // Discord-Rechte als Bitnummern: Kanäle sehen, schreiben, einbetten, anhängen, Verlauf lesen, Emojis, Threads.
 const baseRights = [10, 11, 14, 15, 16, 18, 38];
 const rights = {
@@ -185,6 +194,8 @@ const rights = {
   logs: [7],
   protection: [1, 2, 4, 28, 40],
   tickets: [4, 28],
+  modmail: [6, 34, 35],
+  applications: [28],
   backup: [4, 28],
   levels: [28],
   community: [6],
@@ -312,7 +323,7 @@ function renderWorkspace() {
   }
   if (!bot && !canCreate()) {
     target.innerHTML = `<div class="firstBot">${icon("bot", 40)}<h1>Noch nichts freigegeben</h1>
-      <p>Sobald dir jemand Zugriff auf einen Bot gibt, erscheint er hier.</p></div>`;
+      <p>${me?.guest ? "Auf deinen Servern ist gerade kein Bot, den du einstellen kannst. Kam ein Server neu dazu, melde dich ab und wieder an." : "Sobald dir jemand Zugriff auf einen Bot gibt, erscheint er hier."}</p></div>`;
     return;
   }
   if (!bot) {
@@ -380,7 +391,7 @@ function renderWorkspace() {
     for (const key of area.modules) {
       const row = document.createElement("button"),
         on = bot.modules.includes(key),
-        form = edits && on && adjustable.includes(key);
+        form = mayAdjust(bot) && on && adjustable.includes(key);
       row.className = "moduleRow";
       row.innerHTML = `${icon(key, 18)}<strong>${presets[key][0]}</strong><span class="rowAction">${form ? "Einstellen" : on || !edits ? "Anleitung" : "Einrichten"}</span><span class="moduleState ${on ? "enabled" : ""}">${on ? "Aktiv" : "Aus"}</span>${icon("chevron", 14)}`;
       row.onclick = () => (form ? openSettings(bot, key) : lesson(bot, key));
@@ -420,10 +431,22 @@ function renderWorkspace() {
       entry.className = "status " + (online && server.available ? "online" : "stopped");
       entry.textContent = server.name || server.id;
       entry.title = online && server.available ? "Verbunden" : "Zuletzt bekannt";
+      entry.disabled = !!me.guest;
       entry.onclick = () => {
         showMap("", server.id);
       };
-      q(".serverRows").append(entry);
+      const row = document.createElement("div");
+      row.className = "serverRow";
+      row.append(entry);
+      q(".serverRows").append(row);
+      if (!online || !server.available || !bot.modules.includes("music") || !mayAdjust(bot)) continue;
+      const music = document.createElement("button");
+      music.className = "icon";
+      music.innerHTML = icon("music", 17);
+      music.title = "Musik steuern";
+      music.setAttribute("aria-label", "Musik auf " + (server.name || server.id) + " steuern");
+      music.onclick = () => openPlayer(bot, server.id);
+      row.append(music);
     }
   }
   if (pending.has(bot.id)) target.querySelectorAll("button").forEach((el) => (el.disabled = true));
@@ -467,6 +490,10 @@ function may(bot, level) {
   const order = Object.keys(levels);
   return order.indexOf(bot.level) >= order.indexOf(level);
 }
+// Wer mit Discord angemeldet ist, stellt den Bot nur auf seinen eigenen Servern ein.
+function mayAdjust(bot) {
+  return bot.level === "guest" || may(bot, "edit");
+}
 // Verwaltung sieht, wer Konten verwaltet oder den Verlauf lesen darf.
 function canManage() {
   return !!(me?.users || me?.history);
@@ -477,7 +504,7 @@ function ticket() {
   return kind && { kind, token };
 }
 function navigate() {
-  const views = ["#bots", "#log", "#map", "#modules", ...(canManage() ? ["#users"] : [])];
+  const views = me?.guest ? ["#bots"] : ["#bots", "#log", "#map", "#modules", ...(canManage() ? ["#users"] : [])];
   const view = views.includes(location.hash) ? location.hash : "#home";
   // Auf dem Handy stecken manche Bereiche hinter „Mehr“.
   $("#more").classList.toggle("selected", ["#log", "#users"].includes(view));
@@ -926,6 +953,7 @@ const tutorials = {
     "Aktiviere Basics und speichere die Auswahl.",
     "Starte den Bot und lade ihn auf deinen Server ein.",
     "Gib /ping in einem Textkanal ein. Der Bot antwortet mit Pong und der Latenz.",
+    "Soll der Bot auf einem Server Englisch sprechen? Wähle die Sprache unter „Einstellen“ oder mit /setup.",
   ],
   music: [
     "Erlaube dem Bot, Sprachkanäle zu betreten und zu sprechen.",
@@ -990,9 +1018,19 @@ const tutorials = {
     "Rufe /manage ticket setup auf und wähle den Kanal, in dem Mitglieder Tickets öffnen sollen, und die Rolle deines Teams.",
     "Dein Team übernimmt mit /ticket claim und beendet mit /ticket close. Der Verlauf wird gespeichert.",
   ],
+  modmail: [
+    "Wähle unter „Einstellen“ einen Kanal, den nur dein Team sieht, und die Rolle deines Teams.",
+    "Schreibt jemand dem Bot eine Direktnachricht, entsteht dort ein Thread. Was dein Team hineinschreibt, geht an das Mitglied. Beginnt eine Nachricht mit //, bleibt sie im Team.",
+    "Dafür muss im Developer Portal der „Message Content Intent“ eingeschaltet sein. /modmail reply geht auch ohne. /modmail close beendet das Gespräch.",
+  ],
+  applications: [
+    "Lege unter „Einstellen“ ein Formular mit bis zu fünf Fragen an und wähle den Kanal, in dem dein Team entscheidet.",
+    "Mitglieder bewerben sich mit /apply oder über die Schaltfläche, die du in einen Kanal sendest.",
+    "Dein Team nimmt an oder lehnt ab. Das Mitglied bekommt eine Nachricht und bei einer Zusage die gewählte Rolle.",
+  ],
   custom: [
     "/command add legt einen eigenen Slash-Befehl mit Antwort an. Je Server sind 100 möglich, zusammen mit den Sounds.",
-    "/embed gestaltet eine Nachricht, /schedule add sendet sie später oder regelmäßig.",
+    "/embed gestaltet eine Nachricht, /schedule add sendet sie später oder regelmäßig. /sticky on hält einen Text immer unten im Kanal.",
     "/autoreply antwortet auf Wörter. Dafür muss im Developer Portal der „Message Content Intent“ eingeschaltet sein.",
   ],
   backup: [
@@ -1071,7 +1109,7 @@ function lesson(bot, key) {
   $("#lesson code").textContent = commands[key];
   const edits = may(bot, "edit");
   $("#lessonEdit").hidden = !edits;
-  $("#openSettings").hidden = !edits || !adjustable.includes(key) || !bot.modules.includes(key);
+  $("#openSettings").hidden = !mayAdjust(bot) || !adjustable.includes(key) || !bot.modules.includes(key);
   $("#openSettings").onclick = () => {
     dialog.close();
     openSettings(bots.find((b) => b.id === bot.id) || bot, key);
@@ -1079,6 +1117,11 @@ function lesson(bot, key) {
   $("#openKey").hidden = key !== "ai" || !may(bot, "owner");
   $("#openKey").textContent = bot.has_ai_key ? "API-Schlüssel ändern" : "API-Schlüssel eintragen";
   $("#openKey").onclick = () => editKey(bot);
+  $("#openPlayer").hidden = !mayAdjust(bot) || key !== "music" || bot.status !== "online" || !bot.modules.includes("music");
+  $("#openPlayer").onclick = () => {
+    dialog.close();
+    openPlayer(bots.find((b) => b.id === bot.id) || bot);
+  };
   $("#openSounds").hidden = !edits || key !== "music";
   // Musikquellen gelten für alle Bots.
   $("#openSources").hidden = !me.admin || key !== "music";
@@ -1099,6 +1142,7 @@ const settingsDialog = $("#settings"),
 let settingsBot,
   settingsModule,
   places,
+  choices,
   settingsRun = 0;
 function field(text, control, hint) {
   const label = document.createElement("label");
@@ -1110,14 +1154,14 @@ function field(text, control, hint) {
   }
   return label;
 }
-// kind: channel, category, role oder assign (Rolle, die der Bot selbst vergibt)
+// kind: channel, voice, category, role oder assign (Rolle, die der Bot selbst vergibt)
 function pick(name, kind, value, none) {
   const select = document.createElement("select");
   select.name = name;
   const roles = kind === "role" || kind === "assign";
   const all = roles
     ? places.roles
-    : places.channels.filter((c) => c.category === (kind === "category"));
+    : places.channels.filter((c) => c.kind === (kind === "channel" ? "text" : kind));
   select.append(new Option(none, ""));
   for (const entry of all) {
     const blocked = kind === "assign" && !entry.assignable;
@@ -1137,6 +1181,40 @@ function textBox(name, value, max, rows = 2) {
   Object.assign(box, { name, value, maxLength: max, rows });
   return box;
 }
+function lineBox(name, value, max, placeholder = "") {
+  const box = document.createElement("input");
+  Object.assign(box, { type: "text", name, value, maxLength: max, placeholder, autocomplete: "off" });
+  return box;
+}
+// Auswahl aus festen Werten: [[Name, Wert], …]
+function choose(name, all, value) {
+  const select = document.createElement("select");
+  select.name = name;
+  select.append(...all.map(([text, key]) => new Option(text, key)));
+  select.value = value;
+  return select;
+}
+// Abschnitt mit Schalter. Ausgeschaltet zählen seine Felder nicht mit.
+function section(name, value, text, on, controls) {
+  const group = document.createElement("fieldset"),
+    inner = document.createElement("fieldset"),
+    toggle = tick(name, text, on, value);
+  group.className = "section";
+  inner.append(...controls);
+  const show = () => (inner.hidden = inner.disabled = !toggle.firstChild.checked);
+  toggle.firstChild.onchange = show;
+  show();
+  group.append(toggle, inner);
+  return group;
+}
+// Zeitpunkt in Sekunden als Eingabe in der Zeitzone des Browsers.
+function timeBox(name, seconds) {
+  const box = document.createElement("input");
+  Object.assign(box, { type: "datetime-local", name, required: true });
+  const local = (at) => new Date((at - new Date(at * 1000).getTimezoneOffset() * 60) * 1000).toISOString().slice(0, 16);
+  if (seconds) box.value = local(seconds);
+  return box;
+}
 function numberBox(name, value, min, max) {
   const box = document.createElement("input");
   Object.assign(box, { type: "number", name, min, max, value, required: true });
@@ -1151,7 +1229,7 @@ function tick(name, text, checked, value = "on") {
   return label;
 }
 // Liste mit beliebig vielen Zeilen, zum Beispiel Belohnungen.
-function lines(title, items, make, add) {
+function lines(title, items, make, add, kind = "line") {
   const group = document.createElement("fieldset"),
     legend = document.createElement("legend"),
     more = document.createElement("button");
@@ -1163,7 +1241,7 @@ function lines(title, items, make, add) {
   const line = (item) => {
     const row = document.createElement("div"),
       remove = document.createElement("button");
-    row.className = "line";
+    row.className = kind;
     remove.type = "button";
     remove.className = "icon";
     remove.innerHTML = icon("trash", 16);
@@ -1185,7 +1263,460 @@ function named(control, name) {
   return control;
 }
 const id = (data, name) => data.get(name) || null;
+const repeats = [
+  ["Einmal", ""],
+  ["Jede Stunde", "3600"],
+  ["Alle 6 Stunden", "21600"],
+  ["Alle 12 Stunden", "43200"],
+  ["Jeden Tag", "86400"],
+  ["Jede Woche", "604800"],
+  ["Alle zwei Wochen", "1209600"],
+];
+const filters = [
+  ["words", "Wörter blockieren", "Wörter, mit Komma getrennt", "* steht für beliebige Zeichen, z. B. *kauf jetzt*"],
+  ["invites", "Einladungen zu anderen Servern blockieren"],
+  ["links", "Links blockieren", "Trotzdem erlaubte Seiten, mit Komma getrennt", "Zum Beispiel youtube.com, twitch.tv"],
+  ["mentions", "Zu viele Erwähnungen blockieren"],
+  ["spam", "Spam blockieren, den Discord erkennt"],
+  ["insults", "Beleidigungen nach Discords Wortlisten blockieren"],
+];
 const settingForms = {
+  ping: {
+    intro: "In dieser Sprache antwortet der Bot auf dem Server. Texte, die du selbst geschrieben hast, bleiben, wie sie sind.",
+    build: (v) => [
+      field(
+        "Sprache",
+        choose("language", [["Deutsch", "german"], ["English", "english"]], v.language),
+        "Die Befehle in der Liste zeigt Discord jedem in der Sprache an, die er in Discord eingestellt hat.",
+      ),
+    ],
+    read: (f) => ({ language: f.get("language") }),
+  },
+  automod: {
+    intro: "Discord blockiert die Nachrichten selbst. Wer „Server verwalten“ hat, ist ausgenommen.",
+    build: (v) =>
+      filters.map(([kind, title, list, hint]) => {
+        const filter = v[kind] || {};
+        const all = [];
+        if (list) all.push(field(list, textBox(kind + ".list", filter.list || "", 60000, 3), hint));
+        if (kind === "mentions")
+          all.push(field("Höchstens erlaubt", numberBox(kind + ".limit", filter.limit || 5, 1, 50)));
+        // Bei diesen beiden erlaubt Discord keinen Timeout.
+        if (kind !== "spam" && kind !== "insults")
+          all.push(
+            field("Dazu so viele Minuten stummschalten", numberBox(kind + ".timeout", filter.timeout || 0, 0, 40320)),
+          );
+        all.push(field("Melden in", pick(kind + ".channel", "channel", filter.channel, "Nicht melden")));
+        return section("filter", kind, title, kind in v, all);
+      }),
+    read: (f) =>
+      Object.fromEntries(
+        f.getAll("filter").map((kind) => [
+          kind,
+          {
+            list: f.get(kind + ".list") || "",
+            limit: Number(f.get(kind + ".limit")),
+            timeout: Number(f.get(kind + ".timeout")),
+            channel: id(f, kind + ".channel"),
+          },
+        ]),
+      ),
+  },
+  protection: {
+    intro: "Bremst Angriffe mit vielen Konten und lässt neue Mitglieder zeigen, dass sie Menschen sind.",
+    build: (v) => [
+      section("raid", "on", "Alle bestrafen, wenn zu viele auf einmal beitreten", v.raid, [
+        field("Beitritte", numberBox("joins", v.joins, 3, 100)),
+        field("In so vielen Sekunden", numberBox("seconds", v.seconds, 5, 600)),
+        field("Strafe", choose("punishment", choices.punishments, v.punishment)),
+      ]),
+      field(
+        "Mindestalter eines Kontos in Tagen",
+        numberBox("age", v.age, 0, 365),
+        "Jüngere Konten werden gekickt. 0 schaltet das ab.",
+      ),
+      field(
+        "Rolle nach der Bestätigung",
+        pick("role", "assign", v.role, "Keine Bestätigung"),
+        "Blende die übrigen Kanäle für @everyone aus und gib sie für diese Rolle frei.",
+      ),
+      field(
+        "Schaltfläche senden in",
+        pick("panel", "channel", v.panel, "Jetzt keine senden"),
+        "Beim Speichern sendet der Bot dort eine Nachricht mit der Schaltfläche „Bestätigen“.",
+      ),
+    ],
+    read: (f) => ({
+      raid: f.has("raid"),
+      joins: Number(f.get("joins") || 8),
+      seconds: Number(f.get("seconds") || 30),
+      punishment: f.get("punishment") || "timeout",
+      age: Number(f.get("age")),
+      role: id(f, "role"),
+      panel: id(f, "panel"),
+    }),
+  },
+  moderation: {
+    intro: "Verwarnungen vergibt dein Team mit /warn add. Hier legst du fest, was nach mehreren passiert.",
+    build: (v) => [
+      section("on", "on", "Nach mehreren Verwarnungen automatisch bestrafen", v.after > 0, [
+        field("Ab so vielen Verwarnungen", numberBox("after", v.after || 3, 1, 20)),
+        field("Strafe", choose("punishment", choices.punishments, v.punishment)),
+      ]),
+    ],
+    read: (f) => ({ after: Number(f.get("after") || 0), punishment: f.get("punishment") || "timeout" }),
+  },
+  custom: {
+    intro:
+      "In den Texten ersetzt der Bot {user}, {server} und {text}. {zufall:a|b|c} wählt eines davon. In geplanten Nachrichten gilt das nicht.",
+    build: (v) => [
+      lines(
+        "Eigene Befehle",
+        v.commands,
+        (item) => [
+          named(lineBox("command", item?.name ?? "", 33, "Name, z. B. regeln"), "Name des Befehls"),
+          named(textBox("commandText", item?.text ?? "", 2000), "Antwort"),
+        ],
+        "Befehl hinzufügen",
+        "card",
+      ),
+      lines(
+        "Automatische Antworten",
+        v.replies,
+        (item) => [
+          named(lineBox("word", item?.word ?? "", 100, "Wort oder Satz"), "Auslöser"),
+          named(
+            choose(
+              "exact",
+              [
+                ["Kommt in der Nachricht vor", ""],
+                ["Ist die ganze Nachricht", "on"],
+              ],
+              item?.exact ? "on" : "",
+            ),
+            "Wann geantwortet wird",
+          ),
+          named(textBox("replyText", item?.text ?? "", 2000), "Antwort"),
+        ],
+        "Antwort hinzufügen",
+        "card",
+      ),
+      lines(
+        "Geplante Nachrichten",
+        v.planned,
+        (item) => {
+          const every = String(item?.every ?? "");
+          const known = repeats.some(([, value]) => value === every);
+          const number = lineBox("planned", item?.id ?? "", 12);
+          number.type = "hidden";
+          return [
+            number,
+            named(pick("plannedChannel", "channel", item?.channel, "Kanal wählen"), "Kanal"),
+            named(timeBox("plannedAt", item?.at), "Zeitpunkt"),
+            named(
+              choose("every", known ? repeats : [...repeats, [`Alle ${item.every / 60} Minuten`, every]], every),
+              "Wiederholung",
+            ),
+            named(textBox("plannedText", item?.text ?? "", 2000), "Text"),
+          ];
+        },
+        "Nachricht planen",
+        "card",
+      ),
+      lines(
+        "Feste Nachrichten",
+        v.sticky,
+        (item) => [
+          named(pick("stickyChannel", "channel", item?.channel, "Kanal wählen"), "Kanal"),
+          named(textBox("stickyText", item?.text ?? "", 2000), "Text, der immer unten steht"),
+        ],
+        "Feste Nachricht hinzufügen",
+        "card",
+      ),
+    ],
+    read(f) {
+      const all = (name) => f.getAll(name);
+      const texts = all("commandText"),
+        exact = all("exact"),
+        answers = all("replyText");
+      const channels = all("plannedChannel"),
+        times = all("plannedAt"),
+        every = all("every"),
+        planned = all("plannedText"),
+        stickyTexts = all("stickyText");
+      return {
+        commands: all("command").map((name, i) => ({ name, text: texts[i] })),
+        replies: all("word").map((word, i) => ({ word, text: answers[i], exact: exact[i] === "on" })),
+        planned: all("planned").map((number, i) => {
+          if (!channels[i]) throw new Error("Wähle für jede geplante Nachricht einen Kanal.");
+          return {
+            id: number ? Number(number) : null,
+            channel: channels[i],
+            text: planned[i],
+            at: Math.floor(new Date(times[i]).getTime() / 1000),
+            every: every[i] ? Number(every[i]) : null,
+          };
+        }),
+        sticky: all("stickyChannel").map((channel, i) => {
+          if (!channel) throw new Error("Wähle für jede feste Nachricht einen Kanal.");
+          return { channel, text: stickyTexts[i] };
+        }),
+      };
+    },
+  },
+  modmail: {
+    intro:
+      "Mitglieder schreiben dem Bot eine Direktnachricht. Dein Team antwortet in einem Thread, jedes Gespräch hat seinen eigenen.",
+    build: (v) => [
+      field(
+        "Threads anlegen in",
+        pick("channel", "channel", v.channel, "Modmail abgeschaltet"),
+        "Nimm einen Kanal, den nur dein Team sieht.",
+      ),
+      field(
+        "Rolle deines Teams",
+        pick("team", "role", v.team, "Alle, die im Kanal schreiben dürfen"),
+        "Die Rolle wird bei jedem neuen Gespräch erwähnt.",
+      ),
+      field(
+        "Antwort auf die erste Nachricht",
+        textBox("greeting", v.greeting, 1000),
+        "Leer: „Deine Nachricht ist beim Team. Die Antwort kommt hier an.“",
+      ),
+    ],
+    read: (f) => ({ channel: id(f, "channel"), team: id(f, "team"), greeting: f.get("greeting") }),
+  },
+  applications: {
+    intro: "Mitglieder beantworten deine Fragen, dein Team nimmt an oder lehnt ab. Offene Bewerbungen bleiben beim Speichern erhalten.",
+    build: (v) => [
+      lines(
+        "Formulare",
+        v.sheets,
+        (item) => {
+          const number = lineBox("sheet", item?.id ?? "", 12),
+            name = lineBox("name", item?.name ?? "", 40, "Name, z. B. Moderator"),
+            questions = textBox("questions", (item?.questions || []).join("\n"), 600, 5);
+          number.type = "hidden";
+          name.required = questions.required = true;
+          questions.placeholder = "Eine Frage je Zeile, höchstens fünf";
+          return [
+            number,
+            named(name, "Name"),
+            named(questions, "Fragen, eine je Zeile"),
+            field("Hier entscheidet dein Team", pick("decide", "channel", item?.channel, "Kanal wählen")),
+            field("Wer entscheidet", pick("team", "role", item?.team, "Nur die Serververwaltung")),
+            field("Rolle bei einer Zusage", pick("reward", "assign", item?.role, "Keine Rolle")),
+            named(
+              choose(
+                "open",
+                [
+                  ["Nimmt Bewerbungen an", "on"],
+                  ["Geschlossen", ""],
+                ],
+                item && !item.open ? "" : "on",
+              ),
+              "Zustand",
+            ),
+          ];
+        },
+        "Formular hinzufügen",
+        "card",
+      ),
+      field(
+        "Schaltflächen senden in",
+        pick("panel", "channel", v.panel, "Jetzt keine senden"),
+        "Beim Speichern sendet der Bot dort eine Nachricht mit einer Schaltfläche je Formular. /apply zeigt sie immer.",
+      ),
+      field("Text über den Schaltflächen", textBox("text", v.text, 1000)),
+    ],
+    read(f) {
+      const all = (name) => f.getAll(name);
+      const names = all("name"),
+        questions = all("questions"),
+        channels = all("decide"),
+        teams = all("team"),
+        roles = all("reward"),
+        open = all("open");
+      return {
+        sheets: all("sheet").map((number, i) => ({
+          id: number ? Number(number) : null,
+          name: names[i],
+          questions: questions[i]
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean),
+          channel: channels[i] || null,
+          team: teams[i] || null,
+          role: roles[i] || null,
+          open: open[i] === "on",
+        })),
+        panel: id(f, "panel"),
+        text: f.get("text"),
+      };
+    },
+  },
+  community: {
+    intro: "Geburtstage, Vorschläge und Erinnerungen tragen deine Mitglieder selbst ein.",
+    build: (v) => [
+      field("Beliebte Nachrichten sammeln in", pick("star_channel", "channel", v.star_channel, "Kein Starboard")),
+      field("Dafür nötige ⭐", numberBox("star_count", v.star_count, 1, 100)),
+      field("Zum Geburtstag gratulieren in", pick("birthday_channel", "channel", v.birthday_channel, "Nicht gratulieren")),
+      field("Rolle am Geburtstag", pick("birthday_role", "assign", v.birthday_role, "Keine Rolle")),
+      field("Vorschläge sammeln in", pick("idea_channel", "channel", v.idea_channel, "Keine Vorschläge")),
+    ],
+    read: (f) => ({
+      star_channel: id(f, "star_channel"),
+      star_count: Number(f.get("star_count")),
+      birthday_channel: id(f, "birthday_channel"),
+      birthday_role: id(f, "birthday_role"),
+      idea_channel: id(f, "idea_channel"),
+    }),
+  },
+  economy: {
+    intro: "Das Guthaben deiner Mitglieder bleibt beim Speichern erhalten.",
+    build: (v) => [
+      field("Währung", lineBox("unit", v.unit, 20, "🪙"), "Name oder Emoji"),
+      lines(
+        "Angebote im Shop",
+        v.offers,
+        (item) => [
+          named(lineBox("offer", item?.name ?? "", 50, "Name"), "Name"),
+          named(numberBox("price", item?.price ?? "", 1, 1000000000000), "Preis"),
+          named(pick("offerRole", "assign", item?.role, "Ohne Rolle"), "Rolle nach dem Kauf"),
+        ],
+        "Angebot hinzufügen",
+        "card",
+      ),
+    ],
+    read(f) {
+      const prices = f.getAll("price"),
+        roles = f.getAll("offerRole");
+      return {
+        unit: f.get("unit"),
+        offers: f
+          .getAll("offer")
+          .map((name, i) => ({ name, price: Number(prices[i]), role: roles[i] || null })),
+      };
+    },
+  },
+  games: {
+    intro: "Im Zählkanal zählen alle gemeinsam ab 1 nach oben. Niemand darf zweimal hintereinander.",
+    build: (v) => [
+      field(
+        "Zählkanal",
+        pick("channel", "channel", v.channel, "Kein Zählkanal"),
+        "Ein anderer Kanal beginnt wieder bei 1.",
+      ),
+    ],
+    read: (f) => ({ channel: id(f, "channel") }),
+  },
+  voice: {
+    intro: "Wer den Sprachkanal „➕ Raum öffnen“ betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist.",
+    build: (v) => [
+      tick("rooms", "Eigene Räume anbieten", v.rooms),
+      field(
+        "Kategorie",
+        pick("category", "category", v.category, "Ohne Kategorie"),
+        "Gilt, wenn der Kanal beim Speichern neu entsteht. Verschieben kannst du ihn in Discord.",
+      ),
+      field(
+        "Nachrichten vorlesen aus",
+        pick("read", "channel", v.read, "Nichts vorlesen"),
+        "Vorgelesen wird, wenn die schreibende Person in einem Sprachkanal ist.",
+      ),
+      field(
+        "Sprache der Stimme",
+        choose("language", choices.languages, v.language),
+        "Die Stimme muss dort installiert sein, wo der Bot läuft.",
+      ),
+    ],
+    read: (f) => ({
+      rooms: f.has("rooms"),
+      category: id(f, "category"),
+      read: id(f, "read"),
+      language: f.get("language"),
+    }),
+  },
+  stats: {
+    intro: "Zählkanäle zeigen eine Zahl im Namen. Der Bot aktualisiert sie alle zehn Minuten.",
+    build(v) {
+      const group = document.createElement("fieldset"),
+        legend = document.createElement("legend");
+      legend.textContent = "Zählkanäle";
+      group.append(
+        legend,
+        ...choices.counters.map(([text, kind]) => tick("counter", text, v.counters.includes(kind), kind)),
+      );
+      return [group];
+    },
+    read: (f) => ({ counters: f.getAll("counter") }),
+  },
+  ai: {
+    intro: "Der Bot antwortet auf /ai ask und wenn ihn jemand erwähnt. Bessere Modelle kosten mehr.",
+    build: (v) => [
+      field("Auf jede Nachricht antworten in", pick("channel", "channel", v.channel, "Keinem Kanal")),
+      field("Charakter", textBox("persona", v.persona, 1000, 3), "Zum Beispiel: Du bist ein Pirat."),
+      field("Modell", choose("model", choices.models, v.model)),
+      field("Fragen je Mitglied und Tag", numberBox("limit", v.limit, 1, 1000)),
+    ],
+    read: (f) => ({
+      channel: id(f, "channel"),
+      persona: f.get("persona"),
+      model: f.get("model"),
+      limit: Number(f.get("limit")),
+    }),
+  },
+  music: {
+    intro: "Titel hinzufügen dürfen immer alle. Playlists und Sounds bleiben beim Speichern erhalten.",
+    build: (v) => [
+      field(
+        "Wer die Musik steuern darf",
+        pick("dj", "role", v.dj, "Alle im Sprachkanal"),
+        "Mit einer Rolle steuern nur sie und die Serververwaltung. Andere stimmen über /skip ab.",
+      ),
+      tick("autoplay", "Weiterspielen, wenn die Warteschlange leer ist", v.autoplay),
+      field("Dauerhaft bleiben in", pick("home", "voice", v.home, "Keinem Sprachkanal")),
+      field(
+        "Dort spielen, wenn sonst nichts läuft",
+        lineBox("link", v.link, 1000, "https://…"),
+        "Zum Beispiel ein Webradio. Leer lassen für Stille.",
+      ),
+    ],
+    read: (f) => ({
+      dj: id(f, "dj"),
+      autoplay: f.has("autoplay"),
+      home: id(f, "home"),
+      link: f.get("link"),
+    }),
+  },
+  reaction: {
+    intro: "Sendet eine Nachricht, in der sich Mitglieder ihre Rollen selbst anklicken.",
+    submit: "Senden",
+    build: (v) => {
+      const channel = pick("channel", "channel", v.channel, "Kanal wählen"),
+        title = lineBox("title", v.title, 200, "Zum Beispiel: Wähle deine Spiele");
+      channel.required = title.required = true;
+      return [
+        field("Senden in", channel),
+        field("Überschrift", title),
+        lines(
+          "Rollen, höchstens zehn",
+          v.roles.length ? v.roles : [null],
+          (item) => [named(pick("role", "assign", item, "Rolle wählen"), "Rolle")],
+          "Rolle hinzufügen",
+        ),
+        tick("menu", "Auswahlmenü statt Schaltflächen", v.menu),
+        tick("single", "Nur eine Rolle zur selben Zeit", v.single),
+      ];
+    },
+    read: (f) => ({
+      channel: id(f, "channel"),
+      title: f.get("title"),
+      roles: f.getAll("role").filter(Boolean),
+      menu: f.has("menu"),
+      single: f.has("single"),
+    }),
+  },
   welcome: {
     intro: "In den Texten ersetzt der Bot {user}, {server} und {anzahl}.",
     build: (v) => [
@@ -1363,8 +1894,14 @@ async function runSettings(path, method = "GET", data) {
     const base = "/api/bots/" + settingsBot + "/servers/" + settingsServer.value;
     const result = await request(path, method, data, base, 90000);
     if (run !== settingsRun) return false;
-    if (method === "GET") places = result.places;
-    showSettings(method === "GET" ? result.settings : result);
+    if (method === "GET") {
+      ({ places, choices } = result);
+      // Die Regeln von AutoMod stehen bei Discord.
+      if (settingsModule === "automod")
+        result.settings.automod = await request("/filters", "GET", undefined, base, 90000);
+      if (run !== settingsRun) return false;
+      showSettings(result.settings);
+    } else if (settingsModule === "feeds") showSettings(result);
     return true;
   } catch (error) {
     if (run === settingsRun) settingsError.textContent = error.message;
@@ -1409,12 +1946,17 @@ settingsDialog.onclose = () => {
 };
 settingsForm.onsubmit = async (event) => {
   event.preventDefault();
-  const module = settingsModule,
+  const module = settingsModule;
+  let data;
+  try {
     data = settingForms[module].read(new FormData(settingsForm));
+  } catch (error) {
+    return (settingsError.textContent = error.message);
+  }
   const feed = module === "feeds";
   if (!(await runSettings(feed ? "/feeds" : "/settings/" + module, feed ? "POST" : "PUT", data))) return;
   if (!feed) settingsDialog.close();
-  message(presets[module][0] + (feed ? " · Abo angelegt." : " · Gespeichert."));
+  message(presets[module][0] + (feed ? " · Abo angelegt." : module === "reaction" ? " · Gesendet." : " · Gespeichert."));
 };
 // Profil & Status. Den Status merkt sich dieser Server, das Profil liegt bei Discord.
 const persona = $("#persona"),
@@ -1838,6 +2380,185 @@ soundsForm.onsubmit = async (event) => {
   }
   button.textContent = "Hochladen";
 };
+// Musik steuern. Solange der Dialog offen ist, fragt er alle drei Sekunden nach.
+const playerDialog = $("#player"),
+  playerForm = $("#playerForm"),
+  playerServer = $("#playerServer"),
+  playerFields = $("#playerFields"),
+  playerError = $("#playerForm .err");
+let playerBot,
+  playerRun = 0,
+  playerBusy = false,
+  playerTimer;
+const clock = (all) => {
+  const rest = String(all % 60).padStart(2, "0"),
+    minutes = Math.floor(all / 60);
+  if (minutes < 60) return minutes + ":" + rest;
+  return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0") + ":" + rest;
+};
+// Titel kommen mit den Zeichen, die sie in Discord als Code zeigen.
+const bare = (title) => title.replaceAll("`", "");
+// Was jemand gerade bedient, überschreibt die nächste Antwort nicht.
+function set(control, value) {
+  if (control !== document.activeElement) control.value = value;
+}
+function fill(select, all, value) {
+  if (select === document.activeElement) return;
+  const key = JSON.stringify(all);
+  if (select.dataset.all !== key) {
+    select.replaceChildren(...all.map(([text, id]) => new Option(text, id)));
+    select.dataset.all = key;
+  }
+  if (value !== undefined) select.value = value;
+}
+function showPlayer(state) {
+  const { now, channel } = state;
+  const place = state.channels.find((c) => c.id === channel);
+  playerFields.hidden = false;
+  $("#playerTrack").textContent = now ? bare(now.title) : state.waiting ? "Der nächste Titel wird geladen …" : "Es läuft gerade nichts.";
+  $("#playerPlace").textContent = place
+    ? "In " + place.name + " · " + (place.listeners === 1 ? "eine Person hört zu" : place.listeners + " Personen hören zu")
+    : "Der Bot ist in keinem Sprachkanal.";
+  const seek = $("#playerSeek");
+  seek.hidden = $("#playerTime").hidden = !now?.length;
+  if (now?.length) {
+    seek.max = now.length;
+    set(seek, now.seconds);
+    $("#playerTime").firstChild.textContent = clock(now.seconds);
+    $("#playerTime").lastChild.textContent = clock(now.length);
+  }
+  const toggle = playerForm.querySelector("#playerButtons .primary");
+  toggle.dataset.order = now?.paused ? "resume" : "pause";
+  toggle.textContent = now?.paused ? "Weiter" : "Pause";
+  playerForm.querySelectorAll("[data-order]").forEach((el) => {
+    const stop = el.dataset.order === "stop" && (channel || state.waiting);
+    el.disabled = !now && !stop;
+  });
+  // Ist der Bot schon da, spielt er dort weiter.
+  const add = $("#playerChannel");
+  add.hidden = !!channel;
+  const best = state.channels.reduce((a, b) => (b.listeners > (a?.listeners ?? -1) ? b : a), null);
+  const chosen = state.channels.some((c) => c.id === add.value) ? add.value : best?.id;
+  fill(
+    add,
+    state.channels.map((c) => [c.listeners ? c.name + " (" + c.listeners + ")" : c.name, c.id]),
+    chosen,
+  );
+  $("#playerVolume").max = state.max_volume;
+  set($("#playerVolume"), state.volume);
+  $("#playerPercent").textContent = state.volume + " %";
+  for (const el of playerForm.querySelectorAll("[data-sound]")) {
+    const all = el.dataset.sound === "effect" ? state.effects : state.levels;
+    fill(
+      el,
+      all.map((name) => [name, name]),
+      state[el.dataset.sound],
+    );
+  }
+  fill(
+    $("#playerLoop"),
+    [
+      ["aus", "aus"],
+      ["Titel", "titel"],
+      ["Warteschlange", "warteschlange"],
+    ],
+    state.repeat,
+  );
+  $("#playerAuto").checked = state.autoplay;
+  $("#playerCount").textContent = state.waiting ? "(" + state.waiting + ")" : "";
+  const queue = $("#playerQueue"),
+    key = JSON.stringify(state.queue);
+  // Nur bei Änderungen neu aufbauen, sonst ginge der Tastaturfokus verloren.
+  if (queue.dataset.all !== key) {
+    queue.dataset.all = key;
+    queue.replaceChildren(
+      ...state.queue.map(({ number, title }) => {
+        const li = document.createElement("li"),
+          name = document.createElement("span"),
+          button = document.createElement("button");
+        name.textContent = bare(title);
+        button.type = "button";
+        button.className = "icon";
+        button.innerHTML = icon("trash", 16);
+        button.setAttribute("aria-label", bare(title) + " entfernen");
+        button.onclick = () => steer({ action: "remove", number, title });
+        li.append(name, button);
+        return li;
+      }),
+    );
+    if (state.waiting > state.queue.length) {
+      const li = document.createElement("li");
+      li.textContent = "… und " + (state.waiting - state.queue.length) + " weitere";
+      queue.append(li);
+    }
+  }
+  playerError.textContent = state.notice ? bare(state.notice) : "";
+}
+// Ohne Auftrag nur der aktuelle Stand.
+async function steer(order) {
+  if (playerBusy && !order) return;
+  clearTimeout(playerTimer);
+  const run = ++playerRun,
+    path = "/" + playerBot + "/servers/" + playerServer.value + "/music";
+  playerBusy = !!order;
+  playerForm.classList.toggle("busy", playerBusy);
+  let done = true;
+  try {
+    const state = await request(path, order ? "POST" : "GET", order, undefined, 60000);
+    if (run === playerRun) showPlayer(state);
+  } catch (error) {
+    done = false;
+    if (run === playerRun) playerError.textContent = error.message;
+  }
+  if (run === playerRun) {
+    playerBusy = false;
+    playerForm.classList.remove("busy");
+    if (playerDialog.open) playerTimer = setTimeout(steer, done ? 3000 : 8000);
+  }
+  return done;
+}
+function openPlayer(bot, server) {
+  playerBot = bot.id;
+  playerBusy = false;
+  playerFields.hidden = true;
+  playerError.textContent = "";
+  $("#playerQuery").value = "";
+  playerServer.replaceChildren(...bot.servers.map((s) => new Option(s.name || s.id, s.id)));
+  if (server) playerServer.value = server;
+  playerServer.parentElement.hidden = !bot.servers.length;
+  playerDialog.showModal();
+  if (bot.servers.length) steer();
+  else playerError.textContent = "Lade den Bot zuerst auf einen Server ein.";
+}
+playerServer.onchange = () => {
+  playerBusy = false;
+  playerFields.hidden = true;
+  playerError.textContent = "";
+  steer();
+};
+playerDialog.onclose = () => {
+  if (playerDialog.open) return;
+  clearTimeout(playerTimer);
+  playerRun++;
+};
+playerForm.onsubmit = async (event) => {
+  event.preventDefault();
+  const query = $("#playerQuery").value.trim();
+  if (!query) return $("#playerQuery").focus();
+  if (await steer({ action: "play", query, channel: $("#playerChannel").value || null })) $("#playerQuery").value = "";
+};
+playerForm.querySelectorAll("[data-order]").forEach((el) => (el.onclick = () => steer({ action: el.dataset.order })));
+playerForm.querySelectorAll("[data-sound]").forEach((el) => {
+  el.onchange = () => steer({ action: "sound", name: el.dataset.sound, value: el.value });
+});
+$("#playerLoop").onchange = (event) => steer({ action: "loop", value: event.target.value });
+$("#playerAuto").onchange = (event) => steer({ action: "autoplay", on: event.target.checked });
+$("#playerSeek").onchange = (event) => {
+  event.target.blur();
+  steer({ action: "seek", seconds: Number(event.target.value) });
+};
+$("#playerVolume").oninput = (event) => ($("#playerPercent").textContent = event.target.value + " %");
+$("#playerVolume").onchange = (event) => steer({ action: "sound", name: "volume", value: event.target.value });
 const sourcesDialog = $("#sources");
 const sourceList = $("#sourceList");
 const sourcesError = $("#sourcesForm .err");
@@ -2180,9 +2901,30 @@ async function runShare(method, data) {
     return false;
   }
 }
+async function showGuests(bot, method, data) {
+  const box = shareForm.elements.guests,
+    text = $("#shareGuests span");
+  box.disabled = true;
+  try {
+    const { open, possible } = await request("/" + bot + "/guests", method, data);
+    if (bot !== shareBot) return;
+    box.checked = open;
+    box.disabled = !possible && !open;
+    text.textContent = possible
+      ? "Wer auf Discord einen Server mit diesem Bot verwaltet, darf ihn dort selbst einstellen. Dafür reicht das Discord-Konto."
+      : "Die Anmeldung mit Discord ist noch nicht eingerichtet. Ein Admin macht das unter „Verwaltung“ → „Discord“.";
+  } catch (e) {
+    shareForm.querySelector(".err").textContent = e.message;
+    box.checked = !box.checked;
+    box.disabled = false;
+  }
+}
+shareForm.elements.guests.onchange = (event) => showGuests(shareBot, "PUT", { open: event.target.checked });
 async function openShare(bot) {
   shareBot = bot.id;
   shareForm.reset();
+  $("#shareGuests span").textContent = "Wird geladen …";
+  showGuests(bot.id);
   $("#shareTitle").textContent = bot.name + " freigeben";
   $("#shareList").textContent = "Wird geladen …";
   levelSelect(shareForm.elements.level, "view");

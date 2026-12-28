@@ -1,5 +1,6 @@
 //! Timeouts und Aufraeumen von Nachrichten.
 
+use crate::discord::tr;
 use serenity::all::{
     CommandInteraction, CommandOptionType, Context, CreateCommand, EditMember, GetMessages,
     GuildId, Member, Message, MessageId, MessageType, Permissions, ResolvedOption, ResolvedValue,
@@ -78,10 +79,13 @@ pub async fn command(
     // Rollen freigeben; das Discord-Recht gilt hier trotzdem.
     let user_has = cmd.member.as_ref().and_then(|m| m.permissions);
     if !user_has.is_some_and(|p| grants(p, user_needs)) {
-        return reply(ctx, cmd, "Dafür fehlt dir das nötige Recht.", true).await;
+        return reply(ctx, cmd, tr("Dafür fehlt dir das nötige Recht."), true).await;
     }
     if cmd.app_permissions.is_some_and(|p| !grants(p, bot_needs)) {
-        let text = format!("Mir fehlen Rechte. Nötig sind: {bot_needs}.");
+        let text = say!(
+            "Mir fehlen Rechte. Nötig sind: {bot_needs}."
+                | "I'm missing permissions. I need: {bot_needs}."
+        );
         return reply(ctx, cmd, text, true).await;
     }
     cmd.defer_ephemeral(ctx).await?;
@@ -117,8 +121,8 @@ fn user_arg<'a>(options: &[ResolvedOption<'a>]) -> Option<&'a User> {
 }
 
 pub(super) fn audit(cmd: &CommandInteraction, reason: &str) -> String {
-    let who = format!(
-        "/{} durch {} ({})",
+    let who = say!(
+        "/{} durch {} ({})" | "/{} by {} ({})",
         cmd.data.name,
         cmd.user.tag(),
         cmd.user.id
@@ -136,7 +140,7 @@ async fn timeout(
     options: &[ResolvedOption<'_>],
     mute: bool,
 ) -> Result<String, String> {
-    let user = user_arg(options).ok_or("Das Mitglied ist ungültig.")?;
+    let user = user_arg(options).ok_or(tr("Das Mitglied ist ungültig."))?;
     let member = check_target(ctx, cmd, guild, user.id).await?;
     let audit = audit(cmd, str_arg(options, "grund"));
     // Uhr von Discord statt der eigenen: Bei 28 Tagen zaehlt jede Sekunde.
@@ -145,21 +149,33 @@ async fn timeout(
     let edit = EditMember::new().audit_log_reason(&audit);
     let (edit, text) = if mute {
         let until = timeout_end(now, int_arg(options, "minuten").unwrap_or(1));
-        let time = Timestamp::from_unix_timestamp(until).map_err(|_| "Die Dauer ist ungültig.")?;
+        let time =
+            Timestamp::from_unix_timestamp(until).map_err(|_| tr("Die Dauer ist ungültig."))?;
         (
             edit.disable_communication_until_datetime(time),
-            format!("🔇 <@{}> ist bis <t:{until}:f> stummgeschaltet.", user.id),
+            say!(
+                "🔇 <@{}> ist bis <t:{until}:f> stummgeschaltet."
+                    | "🔇 <@{}> is muted until <t:{until}:f>.",
+                user.id
+            ),
         )
     } else {
         let active = member
             .communication_disabled_until
             .is_some_and(|t| t.unix_timestamp() > now);
         if !active {
-            return Err(format!("<@{}> hat keinen Timeout.", user.id));
+            return Err(say!(
+                "<@{}> hat keinen Timeout." | "<@{}> has no timeout.",
+                user.id
+            ));
         }
         (
             edit.enable_communication(),
-            format!("🔊 Der Timeout von <@{}> ist aufgehoben.", user.id),
+            say!(
+                "🔊 Der Timeout von <@{}> ist aufgehoben."
+                    | "🔊 The timeout of <@{}> has been lifted.",
+                user.id
+            ),
         )
     };
     guild
@@ -182,9 +198,9 @@ pub(super) async fn check_target(
 ) -> Result<Member, String> {
     let bot_id = ctx.cache.current_user().id;
     if target == cmd.user.id || target == bot_id {
-        return Err("Das geht weder bei dir selbst noch bei mir.".into());
+        return Err(tr("Das geht weder bei dir selbst noch bei mir.").into());
     }
-    let caller = cmd.member.as_ref().ok_or("Mitgliedsdaten fehlen.")?;
+    let caller = cmd.member.as_ref().ok_or(tr("Mitgliedsdaten fehlen."))?;
     let info = guild
         .to_partial_guild(&ctx.http)
         .await
@@ -192,7 +208,7 @@ pub(super) async fn check_target(
     let member = match ctx.http.get_member(guild, target).await {
         Ok(m) => m,
         Err(serenity::Error::Http(e)) if e.status_code().is_some_and(|s| s.as_u16() == 404) => {
-            return Err("Diese Person ist nicht auf dem Server.".into());
+            return Err(tr("Diese Person ist nicht auf dem Server.").into());
         }
         Err(e) => return Err(describe(&e)),
     };
@@ -202,12 +218,12 @@ pub(super) async fn check_target(
         .filter_map(|r| info.roles.get(r))
         .any(|r| r.permissions.administrator());
     if info.owner_id == target || is_admin {
-        return Err("Das geht nicht bei Inhabern und Administratoren.".into());
+        return Err(tr("Das geht nicht bei Inhabern und Administratoren.").into());
     }
     let position = top_position(&info, &member.roles);
     let caller_top = top_position(&info, &caller.roles);
     if !outranks(info.owner_id == cmd.user.id, caller_top, position) {
-        return Err("Deine höchste Rolle muss über der des Mitglieds stehen.".into());
+        return Err(tr("Deine höchste Rolle muss über der des Mitglieds stehen.").into());
     }
     let me = ctx
         .http
@@ -216,7 +232,7 @@ pub(super) async fn check_target(
         .map_err(|e| describe(&e))?;
     let bot_top = top_position(&info, &me.roles);
     if !outranks(info.owner_id == bot_id, bot_top, position) {
-        return Err("Meine höchste Rolle muss über der des Mitglieds stehen.".into());
+        return Err(tr("Meine höchste Rolle muss über der des Mitglieds stehen.").into());
     }
     Ok(member)
 }
@@ -247,9 +263,14 @@ async fn clear(
     let ids = select(messages.iter().map(Candidate::from), author, oldest, count);
 
     let audit = audit(cmd, "");
-    let hint = "Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.";
+    let hint = tr("Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.");
     let done = match ids.as_slice() {
-        [] => return Err(format!("Keine löschbaren Nachrichten gefunden. {hint}")),
+        [] => {
+            return Err(say!(
+                "Keine löschbaren Nachrichten gefunden. {hint}"
+                    | "No messages to delete found. {hint}"
+            ))
+        }
         // Die Sammelloeschung verlangt mindestens zwei Nachrichten.
         [id] => ctx.http.delete_message(channel, *id, Some(&audit)).await,
         ids => {
@@ -259,11 +280,14 @@ async fn clear(
     };
     done.map_err(|e| describe(&e))?;
     let mut text = match ids.len() {
-        1 => "🧹 1 Nachricht gelöscht.".to_owned(),
-        n => format!("🧹 {n} Nachrichten gelöscht."),
+        1 => tr("🧹 1 Nachricht gelöscht.").to_owned(),
+        n => say!("🧹 {n} Nachrichten gelöscht." | "🧹 {n} messages deleted."),
     };
     if ids.len() < count {
-        text = format!("{text} Mehr passende gab es nicht. {hint}");
+        text = say!(
+            "{text} Mehr passende gab es nicht. {hint}"
+                | "{text} There were no more matching ones. {hint}"
+        );
     }
     Ok(text)
 }

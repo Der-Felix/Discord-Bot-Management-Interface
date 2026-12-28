@@ -1,6 +1,17 @@
 //! Anbindung an Discord ueber serenity.
 
+/// `format!` in der Sprache des Servers: `say!("Hallo {name}" | "Hello {name}")`.
+macro_rules! say {
+    ($german:literal | $english:literal $($rest:tt)*) => {
+        match $crate::discord::is_english() {
+            true => format!($english $($rest)*),
+            false => format!($german $($rest)*),
+        }
+    };
+}
+
 mod ai;
+mod applications;
 mod automod;
 mod backup;
 mod basic;
@@ -11,30 +22,37 @@ mod community;
 mod custom;
 pub(crate) use custom::registered as custom_commands;
 mod economy;
+mod english;
 mod events;
 pub(crate) mod feeds;
 mod games;
 mod giveaway;
 pub(crate) mod kit;
+mod language;
+pub(crate) use language::{is_english, localized, or_default, speak, speak_in, spoken, tr, within};
 mod levels;
 mod logs;
 mod manage;
 mod menu;
 mod moderation;
+mod modmail;
 mod music;
 mod net;
-pub(crate) use music::{parse_source, sounds};
+pub(crate) use music::{parse_source, remote, sounds};
+pub(crate) use rank::Rank;
 mod panels;
 mod poll;
 pub mod presence;
 pub(crate) mod profile;
 mod protection;
+mod rank;
 mod reaction;
 mod recording;
 mod rooms;
 pub(crate) mod settings;
 mod setup;
 mod stats;
+mod sticky;
 mod tickets;
 mod translate;
 mod welcome;
@@ -53,15 +71,15 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use serenity::{
     all::{
-        ApplicationFlags, AuditLogEntry, ChannelId, ClientBuilder, Command, CommandInteraction,
+        ApplicationFlags, AuditLogEntry, ChannelId, ClientBuilder, CommandInteraction,
         CommandOptionType, ComponentInteraction, ConnectionStage, Context, CreateAllowedMentions,
         CreateCommand, CreateCommandOption, CreateInteractionResponse,
         CreateInteractionResponseMessage, EditInteractionResponse, EventHandler, GatewayError,
         GatewayIntents, Guild, GuildChannel, GuildId, HttpBuilder, HttpError, Interaction,
         InviteCreateEvent, InviteDeleteEvent, Member, Message, MessageId, MessageUpdateEvent,
-        ModalInteraction, PartialGuild, Reaction, Ready, ResolvedOption, ResolvedValue,
-        ResumedEvent, RoleId, ShardId, ShardManager, ShardStageUpdateEvent, UnavailableGuild, User,
-        VoiceState,
+        ModalInteraction, PartialGuild, PartialGuildChannel, Reaction, Ready, ResolvedOption,
+        ResolvedValue, ResumedEvent, RoleId, ShardId, ShardManager, ShardStageUpdateEvent,
+        UnavailableGuild, User, VoiceState,
     },
     async_trait,
 };
@@ -94,6 +112,10 @@ pub struct Store {
     cards: cards::Data,
     feeds: feeds::Data,
     ai: ai::Data,
+    applications: applications::Data,
+    modmail: modmail::Data,
+    sticky: sticky::Data,
+    language: language::Data,
     /// Steht schon vollstaendig in der Datenbank, es fehlen hoechstens Aenderungen.
     saved: AtomicBool,
     // Fluechtiges, das nicht gespeichert wird.
@@ -106,6 +128,7 @@ pub struct Store {
     rounds: games::Rounds,
     trades: cards::Trades,
     chats: ai::Chats,
+    desk: modmail::Desk,
 }
 
 /// Derselbe Zustand zum Laden. Fehlende Teile eines aelteren Stands sind leer.
@@ -133,6 +156,10 @@ pub struct StoreData {
     cards: Vec<(GuildId, cards::Cards)>,
     feeds: Vec<(GuildId, feeds::Feeds)>,
     ai: Vec<(GuildId, ai::Ai)>,
+    applications: Vec<(GuildId, applications::Applications)>,
+    modmail: Vec<(GuildId, modmail::Modmail)>,
+    sticky: Vec<(GuildId, sticky::Stickies)>,
+    language: Vec<(GuildId, language::Language)>,
 }
 
 /// Ein Modul auf einem Server als JSON. Gewinnspiele und Reaktionsrollen haben keinen
@@ -218,7 +245,7 @@ impl Store {
             )*};
         }
         guilds!(logs protection cases tickets custom panels backups levels community stats
-            events rooms economy games cards feeds ai);
+            events rooms economy games cards feeds ai applications modmail sticky language);
         Ok(())
     }
 
@@ -245,6 +272,10 @@ impl Store {
             cards: kit::Guilds::load(data.cards),
             feeds: kit::Guilds::load(data.feeds),
             ai: kit::Guilds::load(data.ai),
+            applications: kit::Guilds::load(data.applications),
+            modmail: kit::Guilds::load(data.modmail),
+            sticky: kit::Guilds::load(data.sticky),
+            language: kit::Guilds::load(data.language),
             ..Self::default()
         }
     }
@@ -257,14 +288,24 @@ pub struct DiscordConnector {
 }
 
 impl Connector for DiscordConnector {
+    fn http(&self, token: &crate::secret::Secret) -> serenity::all::Http {
+        let http = HttpBuilder::new(token.expose());
+        match &self.api {
+            Some(api) => http.proxy(api).ratelimiter_disabled(true).build(),
+            None => http.build(),
+        }
+    }
+
     fn run(&self, session: Session) -> BoxFuture<'static, Exit> {
-        let api = self.api.clone();
+        let own = Self {
+            api: self.api.clone(),
+        };
         async move {
             let runtime = match BotRuntime::new() {
                 Ok(r) => r,
                 Err(_) => return Exit::Fatal("Zu wenig Systemressourcen für den Bot.".into()),
             };
-            match runtime.0.as_ref().map(|r| r.spawn(connect(session, api))) {
+            match runtime.0.as_ref().map(|r| r.spawn(connect(session, own))) {
                 Some(task) => task
                     .await
                     .unwrap_or_else(|_| Exit::Fatal("Interner Fehler im Bot.".into())),
@@ -303,13 +344,13 @@ impl Drop for BotRuntime {
 /// Fehlertext ohne URLs und Rohdaten; Interaktions-URLs enthalten Tokens.
 fn describe(e: &serenity::Error) -> String {
     match e {
-        serenity::Error::Http(HttpError::UnsuccessfulRequest(r)) => format!(
-            "Discord antwortet mit {} (Code {}): {}",
+        serenity::Error::Http(HttpError::UnsuccessfulRequest(r)) => say!(
+            "Discord antwortet mit {} (Code {}): {}" | "Discord answers with {} (code {}): {}",
             r.status_code.as_u16(),
             r.error.code,
             r.error.message
         ),
-        serenity::Error::Http(_) => "Discord ist nicht erreichbar.".into(),
+        serenity::Error::Http(_) => tr("Discord ist nicht erreichbar.").into(),
         serenity::Error::Gateway(g) => format!("Gateway-Fehler: {g}"),
         _ => "Verbindung zu Discord unterbrochen.".into(),
     }
@@ -336,7 +377,7 @@ fn classify(e: &serenity::Error) -> Exit {
 /// Module, die ohne den „Server Members Intent“ nichts von neuen Mitgliedern erfahren.
 const NEED_MEMBERS: [&str; 4] = ["welcome", "protection", "logs", "stats"];
 /// Module, die Nachrichteninhalte lesen muessen.
-const NEED_CONTENT: [&str; 5] = ["custom", "logs", "voice", "games", "ai"];
+const NEED_CONTENT: [&str; 6] = ["custom", "logs", "voice", "games", "ai", "modmail"];
 
 fn any(bot: &Bot, modules: &[&str]) -> bool {
     modules.iter().any(|m| bot.has(m))
@@ -378,7 +419,8 @@ impl Granted {
 fn intents(bot: &Bot, granted: Granted) -> GatewayIntents {
     use GatewayIntents as I;
     let mut i = I::GUILDS;
-    let wanted: [(&[&str], I); 6] = [
+    let wanted: [(&[&str], I); 7] = [
+        (&["modmail"], I::DIRECT_MESSAGES),
         (
             &["music", "logs", "levels", "stats", "voice"],
             I::GUILD_VOICE_STATES,
@@ -394,6 +436,7 @@ fn intents(bot: &Bot, granted: Granted) -> GatewayIntents {
                 "voice",
                 "games",
                 "ai",
+                "modmail",
             ],
             I::GUILD_MESSAGES,
         ),
@@ -419,7 +462,7 @@ fn intents(bot: &Bot, granted: Granted) -> GatewayIntents {
     i
 }
 
-async fn connect(session: Session, api: Option<String>) -> Exit {
+async fn connect(session: Session, own: DiscordConnector) -> Exit {
     let stopped = || Exit::Retry("Gestoppt.".into());
     let bot = session.bot.clone();
 
@@ -427,13 +470,7 @@ async fn connect(session: Session, api: Option<String>) -> Exit {
     let Some(token) = bot.token() else {
         return Exit::Fatal("Für diesen Bot ist kein Token hinterlegt.".into());
     };
-    let new_http = || {
-        let http = HttpBuilder::new(token.expose());
-        match &api {
-            Some(api) => http.proxy(api).ratelimiter_disabled(true).build(),
-            None => http.build(),
-        }
-    };
+    let new_http = || own.http(&token);
     let http = new_http();
     let me = tokio::select! {
         _ = session.cancelled() => return stopped(),
@@ -527,6 +564,7 @@ async fn connect(session: Session, api: Option<String>) -> Exit {
             }
         }
     };
+    bot.store().music.set_live(None);
     match result {
         None => stopped(),
         Some(Ok(())) => Exit::Retry("Verbindung zu Discord unterbrochen.".into()),
@@ -618,7 +656,14 @@ impl EventHandler for Handler {
         if ctx.shard_id.0 != 0 {
             return;
         }
-        if let Err(e) = Command::set_global_commands(&ctx, commands(&self.session.bot)).await {
+        if self.session.bot.has("music") {
+            self.session.bot.store().music.set_live(Some(ctx.clone()));
+        }
+        if let Err(e) = ctx
+            .http
+            .create_global_commands(&localized(&commands(&self.session.bot)))
+            .await
+        {
             let message = format!("Slash-Befehle nicht registriert: {}", describe(&e));
             tracing::warn!(bot = %self.session.bot.id, "{message}");
             self.session.update(|l| l.error = Some(message));
@@ -669,20 +714,24 @@ impl EventHandler for Handler {
     }
 
     async fn guild_member_addition(&self, ctx: Context, member: Member) {
-        let bot = &self.session.bot;
-        if bot.has("stats") {
-            stats::on_join(&ctx, bot, &member).await;
-        }
-        if bot.has("logs") {
-            logs::joined(&ctx, bot, &member).await;
-        }
-        // Wer beim Beitritt gekickt wird, braucht keine Begruessung.
-        if bot.has("protection") && !protection::on_join(&ctx, bot, &member).await {
-            return;
-        }
-        if bot.has("welcome") {
-            welcome::on_join(&ctx, bot, &member).await;
-        }
+        let guild = Some(member.guild_id);
+        let task = async {
+            let bot = &self.session.bot;
+            if bot.has("stats") {
+                stats::on_join(&ctx, bot, &member).await;
+            }
+            if bot.has("logs") {
+                logs::joined(&ctx, bot, &member).await;
+            }
+            // Wer beim Beitritt gekickt wird, braucht keine Begruessung.
+            if bot.has("protection") && !protection::on_join(&ctx, bot, &member).await {
+                return;
+            }
+            if bot.has("welcome") {
+                welcome::on_join(&ctx, bot, &member).await;
+            }
+        };
+        speak(&self.session.bot.store(), guild, task).await;
     }
 
     async fn guild_member_removal(
@@ -692,47 +741,61 @@ impl EventHandler for Handler {
         user: User,
         _: Option<Member>,
     ) {
-        let bot = &self.session.bot;
-        if bot.has("stats") {
-            stats::on_leave(bot, guild, user.id);
-        }
-        if bot.has("logs") {
-            logs::left(&ctx, bot, guild, &user).await;
-        }
-        if bot.has("welcome") {
-            welcome::on_leave(&ctx, bot, guild, &user).await;
-        }
+        let task = async {
+            let bot = &self.session.bot;
+            if bot.has("stats") {
+                stats::on_leave(bot, guild, user.id);
+            }
+            if bot.has("logs") {
+                logs::left(&ctx, bot, guild, &user).await;
+            }
+            if bot.has("welcome") {
+                welcome::on_leave(&ctx, bot, guild, &user).await;
+            }
+        };
+        speak(&self.session.bot.store(), Some(guild), task).await;
     }
 
     async fn message(&self, ctx: Context, m: Message) {
-        let bot = &self.session.bot;
-        let Some(guild) = m
-            .guild_id
-            .filter(|_| !m.author.bot && m.webhook_id.is_none())
-        else {
-            return;
+        let guild = m.guild_id;
+        let task = async {
+            let bot = &self.session.bot;
+            if m.author.bot || m.webhook_id.is_some() {
+                return;
+            }
+            let Some(guild) = m.guild_id else {
+                if bot.has("modmail") {
+                    modmail::on_direct(&ctx, bot, &m).await;
+                }
+                return;
+            };
+            if bot.has("stats") {
+                stats::on_message(bot, guild);
+            }
+            if bot.has("levels") {
+                levels::on_message(&ctx, bot, guild, &m).await;
+            }
+            if bot.has("community") {
+                community::on_message(&ctx, bot, guild, &m).await;
+            }
+            if bot.has("custom") {
+                sticky::on_message(bot, guild, m.channel_id);
+                custom::on_message(&ctx, bot, guild, &m).await;
+            }
+            if bot.has("modmail") {
+                modmail::on_message(&ctx, bot, guild, &m).await;
+            }
+            if bot.has("voice") {
+                rooms::on_message(&ctx, bot, guild, &m).await;
+            }
+            if bot.has("games") {
+                games::on_message(&ctx, bot, guild, &m).await;
+            }
+            if bot.has("ai") {
+                ai::on_message(&ctx, bot, guild, &m).await;
+            }
         };
-        if bot.has("stats") {
-            stats::on_message(bot, guild);
-        }
-        if bot.has("levels") {
-            levels::on_message(&ctx, bot, guild, &m).await;
-        }
-        if bot.has("community") {
-            community::on_message(&ctx, bot, guild, &m).await;
-        }
-        if bot.has("custom") {
-            custom::on_message(&ctx, bot, guild, &m).await;
-        }
-        if bot.has("voice") {
-            rooms::on_message(&ctx, bot, guild, &m).await;
-        }
-        if bot.has("games") {
-            games::on_message(&ctx, bot, guild, &m).await;
-        }
-        if bot.has("ai") {
-            ai::on_message(&ctx, bot, guild, &m).await;
-        }
+        speak(&self.session.bot.store(), guild, task).await;
     }
 
     async fn message_delete(
@@ -742,9 +805,12 @@ impl EventHandler for Handler {
         id: MessageId,
         guild: Option<GuildId>,
     ) {
-        if let Some(guild) = guild.filter(|_| self.session.bot.has("logs")) {
-            logs::deleted(&ctx, &self.session.bot, guild, channel, &[id]).await;
-        }
+        let task = async {
+            if let Some(guild) = guild.filter(|_| self.session.bot.has("logs")) {
+                logs::deleted(&ctx, &self.session.bot, guild, channel, &[id]).await;
+            }
+        };
+        speak(&self.session.bot.store(), guild, task).await;
     }
 
     async fn message_delete_bulk(
@@ -754,9 +820,12 @@ impl EventHandler for Handler {
         ids: Vec<MessageId>,
         guild: Option<GuildId>,
     ) {
-        if let Some(guild) = guild.filter(|_| self.session.bot.has("logs")) {
-            logs::deleted(&ctx, &self.session.bot, guild, channel, &ids).await;
-        }
+        let task = async {
+            if let Some(guild) = guild.filter(|_| self.session.bot.has("logs")) {
+                logs::deleted(&ctx, &self.session.bot, guild, channel, &ids).await;
+            }
+        };
+        speak(&self.session.bot.store(), guild, task).await;
     }
 
     async fn message_update(
@@ -766,15 +835,22 @@ impl EventHandler for Handler {
         new: Option<Message>,
         _: MessageUpdateEvent,
     ) {
-        if let Some(new) = new.filter(|_| self.session.bot.has("logs")) {
-            logs::edited(&ctx, &self.session.bot, old, &new).await;
-        }
+        let guild = new.as_ref().and_then(|m| m.guild_id);
+        let task = async {
+            if let Some(new) = new.filter(|_| self.session.bot.has("logs")) {
+                logs::edited(&ctx, &self.session.bot, old, &new).await;
+            }
+        };
+        speak(&self.session.bot.store(), guild, task).await;
     }
 
     async fn guild_audit_log_entry_create(&self, ctx: Context, e: AuditLogEntry, guild: GuildId) {
-        if self.session.bot.has("logs") {
-            logs::audit(&ctx, &self.session.bot, guild, &e).await;
-        }
+        let task = async {
+            if self.session.bot.has("logs") {
+                logs::audit(&ctx, &self.session.bot, guild, &e).await;
+            }
+        };
+        speak(&self.session.bot.store(), Some(guild), task).await;
     }
 
     async fn channel_delete(&self, _: Context, channel: GuildChannel, _: Option<Vec<Message>>) {
@@ -782,6 +858,11 @@ impl EventHandler for Handler {
         tickets::on_channel_delete(bot, channel.guild_id, channel.id);
         stats::on_channel_delete(bot, channel.guild_id, channel.id);
         rooms::on_channel_delete(bot, channel.guild_id, channel.id);
+        sticky::on_channel_delete(bot, channel.guild_id, channel.id);
+    }
+
+    async fn thread_delete(&self, _: Context, t: PartialGuildChannel, _: Option<GuildChannel>) {
+        modmail::on_channel_delete(&self.session.bot, t.guild_id, t.id);
     }
 
     async fn invite_create(&self, ctx: Context, data: InviteCreateEvent) {
@@ -797,17 +878,21 @@ impl EventHandler for Handler {
     }
 
     async fn voice_state_update(&self, ctx: Context, old: Option<VoiceState>, new: VoiceState) {
-        let bot = &self.session.bot;
-        if bot.has("logs") {
-            logs::voice(&ctx, bot, old.as_ref(), &new).await;
-        }
-        if bot.has("voice") {
-            recording::on_voice(&ctx, bot, old.as_ref(), &new).await;
-            rooms::on_voice(&ctx, bot, old.as_ref(), &new).await;
-        }
-        if bot.has("music") {
-            music::on_voice(&ctx, bot, old.as_ref(), &new).await;
-        }
+        let guild = new.guild_id;
+        let task = async {
+            let bot = &self.session.bot;
+            if bot.has("logs") {
+                logs::voice(&ctx, bot, old.as_ref(), &new).await;
+            }
+            if bot.has("voice") {
+                recording::on_voice(&ctx, bot, old.as_ref(), &new).await;
+                rooms::on_voice(&ctx, bot, old.as_ref(), &new).await;
+            }
+            if bot.has("music") {
+                music::on_voice(&ctx, bot, old.as_ref(), &new).await;
+            }
+        };
+        speak(&self.session.bot.store(), guild, task).await;
     }
 
     async fn guild_update(&self, _: Context, _: Option<Guild>, guild: PartialGuild) {
@@ -825,12 +910,16 @@ impl EventHandler for Handler {
     }
 
     async fn reaction_add(&self, ctx: Context, r: Reaction) {
-        if self.session.bot.has("reaction") {
-            reaction::on_reaction(&ctx, &self.session.bot, &r, true).await;
-        }
-        if self.session.bot.has("community") {
-            community::on_reaction(&ctx, &self.session.bot, &r).await;
-        }
+        let guild = r.guild_id;
+        let task = async {
+            if self.session.bot.has("reaction") {
+                reaction::on_reaction(&ctx, &self.session.bot, &r, true).await;
+            }
+            if self.session.bot.has("community") {
+                community::on_reaction(&ctx, &self.session.bot, &r).await;
+            }
+        };
+        speak(&self.session.bot.store(), guild, task).await;
     }
 
     async fn reaction_remove(&self, ctx: Context, r: Reaction) {
@@ -840,29 +929,42 @@ impl EventHandler for Handler {
     }
 
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
-        let bot = &self.session.bot;
-        let result = match &interaction {
-            Interaction::Component(c) if c.data.custom_id.starts_with("menu:") => {
-                menu::button_pressed(&ctx, bot, c).await
+        let guild = guild_of(&interaction);
+        let task = async {
+            let bot = &self.session.bot;
+            let result = match &interaction {
+                Interaction::Component(c) if c.data.custom_id.starts_with("menu:") => {
+                    menu::button_pressed(&ctx, bot, c).await
+                }
+                Interaction::Modal(m) if m.data.custom_id == "menu:query" => {
+                    menu::modal(&ctx, bot, m).await
+                }
+                Interaction::Command(cmd) => {
+                    let inner = manage::unwrap(cmd);
+                    dispatch(&ctx, bot, inner.as_ref().unwrap_or(cmd)).await
+                }
+                Interaction::Autocomplete(cmd) if bot.has("music") => {
+                    let inner = manage::unwrap(cmd);
+                    music::autocomplete(&ctx, bot, inner.as_ref().unwrap_or(cmd)).await
+                }
+                Interaction::Component(c) => component(&ctx, bot, c).await,
+                Interaction::Modal(m) => modal(&ctx, bot, m).await,
+                _ => Ok(()),
+            };
+            if let Err(e) = result {
+                tracing::warn!(bot = %bot.id, "Interaktion fehlgeschlagen: {}", describe(&e));
             }
-            Interaction::Modal(m) if m.data.custom_id == "menu:query" => {
-                menu::modal(&ctx, bot, m).await
-            }
-            Interaction::Command(cmd) => {
-                let inner = manage::unwrap(cmd);
-                dispatch(&ctx, bot, inner.as_ref().unwrap_or(cmd)).await
-            }
-            Interaction::Autocomplete(cmd) if bot.has("music") => {
-                let inner = manage::unwrap(cmd);
-                music::autocomplete(&ctx, bot, inner.as_ref().unwrap_or(cmd)).await
-            }
-            Interaction::Component(c) => component(&ctx, bot, c).await,
-            Interaction::Modal(m) => modal(&ctx, bot, m).await,
-            _ => Ok(()),
         };
-        if let Err(e) = result {
-            tracing::warn!(bot = %bot.id, "Interaktion fehlgeschlagen: {}", describe(&e));
-        }
+        speak(&self.session.bot.store(), guild, task).await;
+    }
+}
+
+fn guild_of(interaction: &Interaction) -> Option<GuildId> {
+    match interaction {
+        Interaction::Command(c) | Interaction::Autocomplete(c) => c.guild_id,
+        Interaction::Component(c) => c.guild_id,
+        Interaction::Modal(m) => m.guild_id,
+        _ => None,
     }
 }
 
@@ -877,6 +979,8 @@ async fn component(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> sereni
         },
         "verify" if bot.has("protection") => protection::on_button(ctx, bot, c).await,
         "ticket" if bot.has("tickets") => tickets::on_button(ctx, bot, c).await,
+        "apply" if bot.has("applications") => applications::on_button(ctx, bot, c).await,
+        "modmail" if bot.has("modmail") => modmail::on_button(ctx, bot, c).await,
         "roles" if bot.has("reaction") => panels::on_button(ctx, bot, c).await,
         "backup" if bot.has("backup") => backup::on_button(ctx, bot, c).await,
         "idea" if bot.has("community") => community::on_button(ctx, bot, c).await,
@@ -885,16 +989,17 @@ async fn component(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> sereni
         "blackjack" if bot.has("economy") => economy::on_button(ctx, bot, c).await,
         "game" if bot.has("games") => games::on_button(ctx, bot, c).await,
         "cards" if bot.has("cards") => cards::on_button(ctx, bot, c).await,
-        _ => kit::whisper(ctx, c, "Dieses Modul ist nicht aktiv.").await,
+        _ => kit::whisper(ctx, c, tr("Dieses Modul ist nicht aktiv.")).await,
     }
 }
 
 async fn modal(ctx: &Context, bot: &Bot, m: &ModalInteraction) -> serenity::Result<()> {
     match m.data.custom_id.split(':').next().unwrap_or_default() {
         "ticket" if bot.has("tickets") => tickets::on_modal(ctx, bot, m).await,
+        "apply" if bot.has("applications") => applications::on_modal(ctx, bot, m).await,
         "embed" if bot.has("custom") => custom::on_modal(ctx, m).await,
         "game" if bot.has("games") => games::on_modal(ctx, bot, m).await,
-        _ => kit::whisper_modal(ctx, m, "Dieses Modul ist nicht aktiv.").await,
+        _ => kit::whisper_modal(ctx, m, tr("Dieses Modul ist nicht aktiv.")).await,
     }
 }
 
@@ -908,6 +1013,7 @@ async fn clock(ctx: Context, bot: Arc<Bot>) {
         every.tick().await;
         if bot.has("custom") {
             custom::tick(&ctx, &bot).await;
+            sticky::tick(&ctx, &bot).await;
         }
         if bot.has("community") {
             community::tick(&ctx, &bot).await;
@@ -954,7 +1060,9 @@ fn module_of(command: &str) -> Option<&'static str> {
         "logs" => "logs",
         "antiraid" | "verify" => "protection",
         "ticket" => "tickets",
-        "command" | "autoreply" | "embed" | "schedule" => "custom",
+        "command" | "autoreply" | "embed" | "schedule" | "sticky" => "custom",
+        "apply" => "applications",
+        "modmail" => "modmail",
         "backup" => "backup",
         "rank" | "leaderboard" | "level" => "levels",
         "starboard" | "birthday" | "suggestion" | "remind" | "afk" => "community",
@@ -985,13 +1093,13 @@ async fn dispatch(ctx: &Context, bot: &Bot, cmd: &CommandInteraction) -> serenit
     let module = module_of(&cmd.data.name);
     // Discord kann noch Befehle eines frueheren Laufs anzeigen.
     if module.is_some_and(|m| !bot.has(m)) {
-        return reply(ctx, cmd, "Dieses Modul ist nicht aktiv.", true).await;
+        return reply(ctx, cmd, tr("Dieses Modul ist nicht aktiv."), true).await;
     }
     let Some(guild) = cmd.guild_id else {
         return reply(
             ctx,
             cmd,
-            "Dieser Befehl funktioniert nur auf einem Server.",
+            tr("Dieser Befehl funktioniert nur auf einem Server."),
             true,
         )
         .await;
@@ -1006,7 +1114,7 @@ async fn dispatch(ctx: &Context, bot: &Bot, cmd: &CommandInteraction) -> serenit
         if bot.has("music") {
             return music::own_command(ctx, bot, cmd, guild).await;
         }
-        return reply(ctx, cmd, "Dieses Modul ist nicht aktiv.", true).await;
+        return reply(ctx, cmd, tr("Dieses Modul ist nicht aktiv."), true).await;
     }
     if cmd.data.name == "menu" {
         return menu::open(ctx, bot, cmd).await;
@@ -1031,6 +1139,9 @@ async fn dispatch(ctx: &Context, bot: &Bot, cmd: &CommandInteraction) -> serenit
         Some("logs") => logs::command(ctx, bot, cmd, guild).await,
         Some("protection") => protection::command(ctx, bot, cmd, guild).await,
         Some("tickets") => tickets::command(ctx, bot, cmd, guild).await,
+        Some("applications") => applications::command(ctx, bot, cmd, guild).await,
+        Some("modmail") => modmail::command(ctx, bot, cmd, guild).await,
+        Some("custom") if cmd.data.name == "sticky" => sticky::command(ctx, bot, cmd, guild).await,
         Some("custom") => custom::command(ctx, bot, cmd, guild).await,
         Some("backup") => backup::command(ctx, bot, cmd, guild).await,
         Some("levels") => levels::command(ctx, bot, cmd, guild).await,
@@ -1074,7 +1185,10 @@ fn commands(bot: &Bot) -> Vec<CreateCommand> {
         all.push(welcome::definition());
     }
     type Definitions = fn() -> Vec<CreateCommand>;
-    let more: [(&str, Definitions); 17] = [
+    let more: [(&str, Definitions); 20] = [
+        ("applications", || vec![applications::definition()]),
+        ("modmail", || vec![modmail::definition()]),
+        ("custom", || vec![sticky::definition()]),
         ("automod", || vec![automod::definition()]),
         ("logs", || vec![logs::definition()]),
         ("protection", protection::definitions),
@@ -1249,7 +1363,7 @@ mod tests {
                 public.push(c["name"].as_str().unwrap().to_owned());
             }
         }
-        assert!(public.len() <= 47, "{} {public:?}", public.len());
+        assert!(public.len() <= 48, "{} {public:?}", public.len());
         for hidden in ["manage", "setup", "event", "ban", "stay", "level"] {
             assert!(!public.iter().any(|n| n == hidden), "{hidden}");
         }

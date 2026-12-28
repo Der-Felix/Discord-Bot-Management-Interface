@@ -1,6 +1,7 @@
 //! `/menu` als Zentrale und `/help`, beide nach denselben Bereichen geordnet.
 
 use super::{basic, cards, economy, kit, levels, music, no_mentions};
+use crate::discord::tr;
 use crate::manager::Bot;
 use serenity::all::*;
 
@@ -54,8 +55,16 @@ pub const AREAS: [Area; 6] = [
         key: "tools",
         name: "Server-Werkzeuge",
         emoji: "🧰",
-        text: "Hilfe vom Team, eigene Befehle, Statistik und Backup.",
-        modules: &["tickets", "custom", "stats", "backup", "ping"],
+        text: "Hilfe vom Team, Bewerbungen, eigene Befehle und Statistik.",
+        modules: &[
+            "tickets",
+            "modmail",
+            "applications",
+            "custom",
+            "stats",
+            "backup",
+            "ping",
+        ],
     },
     Area {
         key: "web",
@@ -107,7 +116,7 @@ fn button_row(items: &[(&str, &str, ButtonStyle)]) -> CreateActionRow {
 fn area_rows(bot: &Bot, kind: &str, current: &str, team: bool) -> Vec<CreateActionRow> {
     let buttons: Vec<_> = active(bot, team)
         .map(|a| {
-            let label = format!("{} {}", a.emoji, a.name);
+            let label = format!("{} {}", a.emoji, tr(a.name));
             button(&format!("{kind}:{}", a.key), &label, ButtonStyle::Secondary)
                 .disabled(a.key == current)
         })
@@ -125,11 +134,11 @@ fn page(title: &str, body: String, rows: Vec<CreateActionRow>) -> kit::Response 
 
 fn overview(bot: &Bot, intro: &str, team: bool) -> String {
     let lines: Vec<_> = active(bot, team)
-        .map(|a| format!("{} **{}**\n{}", a.emoji, a.name, a.text))
+        .map(|a| format!("{} **{}**\n{}", a.emoji, tr(a.name), tr(a.text)))
         .collect();
     match lines.is_empty() {
-        true if team => "Auf diesem Bot ist noch kein Modul aktiv.".into(),
-        true => "Hier gibt es noch keine Befehle für dich.".into(),
+        true if team => tr("Auf diesem Bot ist noch kein Modul aktiv.").into(),
+        true => tr("Hier gibt es noch keine Befehle für dich.").into(),
         false => format!("{intro}\n\n{}", lines.join("\n")),
     }
 }
@@ -137,10 +146,10 @@ fn overview(bot: &Bot, intro: &str, team: bool) -> String {
 fn home(bot: &Bot, team: bool) -> kit::Response {
     let body = overview(
         bot,
-        "Was möchtest du machen? Nur du siehst dieses Menü.",
+        tr("Was möchtest du machen? Nur du siehst dieses Menü."),
         team,
     );
-    page("Hauptmenü", body, area_rows(bot, "area", "", team))
+    page(tr("Hauptmenü"), body, area_rows(bot, "area", "", team))
 }
 
 /// Was man in einem Bereich direkt anklicken kann, höchstens vier Reihen.
@@ -149,38 +158,39 @@ fn actions(bot: &Bot, area: &Area) -> Vec<CreateActionRow> {
     if area.key == "audio" && bot.has("music") {
         return vec![
             button_row(&[
-                ("play", "Titel suchen oder Link öffnen", Primary),
-                ("upload", "Datei hinzufügen", Secondary),
-                ("queue", "Warteschlange", Secondary),
+                ("play", tr("Titel suchen oder Link öffnen"), Primary),
+                ("upload", tr("Datei hinzufügen"), Secondary),
+                ("queue", tr("Warteschlange"), Secondary),
             ]),
             button_row(&[
-                ("pause", "Pause", Secondary),
-                ("resume", "Weiter", Success),
-                ("skip", "Überspringen", Secondary),
-                ("stop", "Stopp", Danger),
+                ("pause", tr("Pause"), Secondary),
+                ("resume", tr("Weiter"), Success),
+                ("skip", tr("Überspringen"), Secondary),
+                ("stop", tr("Stopp"), Danger),
             ]),
             button_row(&[
-                ("quieter", "Leiser", Secondary),
-                ("louder", "Lauter", Secondary),
-                ("tone", "Klang", Secondary),
-                ("sounds", "Soundboard", Primary),
+                ("quieter", tr("Leiser"), Secondary),
+                ("louder", tr("Lauter"), Secondary),
+                ("tone", tr("Klang"), Secondary),
+                ("sounds", tr("Soundboard"), Primary),
             ]),
             button_row(&[
-                ("nowplaying", "Jetzt läuft", Secondary),
-                ("loop", "Wiederholen", Secondary),
-                ("shuffle", "Mischen", Secondary),
+                ("nowplaying", tr("Jetzt läuft"), Secondary),
+                ("loop", tr("Wiederholen"), Secondary),
+                ("shuffle", tr("Mischen"), Secondary),
             ]),
         ];
     }
     let all = [
-        ("rules", "rules", "Serverregeln", Primary),
-        ("levels", "rank", "Mein Level", Primary),
-        ("levels", "top", "Rangliste", Secondary),
-        ("economy", "daily", "Tagesgeld abholen", Primary),
-        ("economy", "coins", "Mein Guthaben", Secondary),
-        ("cards", "card", "Karte ziehen", Secondary),
-        ("tickets", "ticket", "Ticket öffnen", Primary),
-        ("ping", "server", "Serverinfo", Secondary),
+        ("rules", "rules", tr("Serverregeln"), Primary),
+        ("levels", "rank", tr("Mein Level"), Primary),
+        ("levels", "top", tr("Rangliste"), Secondary),
+        ("economy", "daily", tr("Tagesgeld abholen"), Primary),
+        ("economy", "coins", tr("Mein Guthaben"), Secondary),
+        ("cards", "card", tr("Karte ziehen"), Secondary),
+        ("tickets", "ticket", tr("Ticket öffnen"), Primary),
+        ("applications", "apply", tr("Bewerben"), Primary),
+        ("ping", "server", tr("Serverinfo"), Secondary),
     ];
     let buttons: Vec<_> = all
         .into_iter()
@@ -188,6 +198,7 @@ fn actions(bot: &Bot, area: &Area) -> Vec<CreateActionRow> {
         .map(|(_, key, label, style)| match key {
             // Dieselbe Schaltfläche wie unter der Nachricht von /manage ticket setup.
             "ticket" => kit::button("ticket:open", label, style),
+            "apply" => kit::button("apply:list", label, style),
             _ => button(key, label, style),
         })
         .collect();
@@ -205,33 +216,41 @@ fn area_page(bot: &Bot, area: &Area, team: bool) -> kit::Response {
     }
     let befehle = format!("help:{}", area.key);
     rows.push(button_row(&[
-        ("home", "← Menü", ButtonStyle::Secondary),
+        ("home", tr("← Menü"), ButtonStyle::Secondary),
         (
             &befehle,
-            "Alle Befehle dieses Bereichs",
+            tr("Alle Befehle dieses Bereichs"),
             ButtonStyle::Secondary,
         ),
     ]));
-    let title = format!("{} {}", area.emoji, area.name);
-    page(&title, area.text.into(), rows)
+    let title = format!("{} {}", area.emoji, tr(area.name));
+    page(&title, tr(area.text).into(), rows)
 }
 
 fn help_page(bot: &Bot, area: &Area, team: bool) -> kit::Response {
     let mut rows = area_rows(bot, "help", area.key, team);
-    rows.push(button_row(&[("home", "← Menü", ButtonStyle::Secondary)]));
-    let title = format!("❔ {}", area.name);
+    rows.push(button_row(&[(
+        "home",
+        tr("← Menü"),
+        ButtonStyle::Secondary,
+    )]));
+    let title = format!("❔ {}", tr(area.name));
     page(&title, basic::help(bot, area.modules, team), rows)
 }
 
 fn help_home(bot: &Bot, team: bool) -> kit::Response {
     let body = overview(
         bot,
-        "Wähle einen Bereich, dann siehst du seine Befehle.",
+        tr("Wähle einen Bereich, dann siehst du seine Befehle."),
         team,
     );
     let mut rows = area_rows(bot, "help", "", team);
-    rows.push(button_row(&[("home", "← Menü", ButtonStyle::Secondary)]));
-    page("❔ Befehle", body, rows)
+    rows.push(button_row(&[(
+        "home",
+        tr("← Menü"),
+        ButtonStyle::Secondary,
+    )]));
+    page(tr("❔ Befehle"), body, rows)
 }
 
 pub async fn open(ctx: &Context, bot: &Bot, cmd: &CommandInteraction) -> serenity::Result<()> {
@@ -321,27 +340,34 @@ pub async fn button_pressed(
                 .cache
                 .guild(guild)
                 .map(|g| {
-                    format!(
-                        "**{}**\n{} Mitglieder · {} Kanäle",
+                    say!(
+                        "**{}**\n{} Mitglieder · {} Kanäle" | "**{}**\n{} members · {} channels",
                         g.name,
                         g.member_count,
                         g.channels.len()
                     )
                 })
-                .unwrap_or_else(|| format!("Server-ID {guild}"));
+                .unwrap_or_else(|| say!("Server-ID {guild}" | "Server ID {guild}"));
             message = message.content(summary);
         }
         "rules" if bot.has("rules") => {
             let config = bot.config();
             let text = if config.rules.is_empty() {
-                "Noch keine Regeln hinterlegt."
+                tr("Noch keine Regeln hinterlegt.")
             } else {
                 &config.rules
             };
-            message = message.embed(CreateEmbed::new().title("Serverregeln").description(text));
+            message = message.embed(
+                CreateEmbed::new()
+                    .title(tr("Serverregeln"))
+                    .description(text),
+            );
         }
         "rank" if bot.has("levels") => {
-            message = message.embed(kit::embed("⭐ Dein Level", levels::own(bot, guild, user)));
+            message = message.embed(kit::embed(
+                tr("⭐ Dein Level"),
+                levels::own(bot, guild, user),
+            ));
         }
         "top" if bot.has("levels") => message = message.embed(levels::top(bot, guild)),
         "daily" if bot.has("economy") => {
@@ -359,11 +385,11 @@ pub async fn button_pressed(
             return music::upload::prompt(ctx, c, guild, key).await;
         }
         "play" if bot.has("music") => {
-            let field = CreateInputText::new(InputTextStyle::Short, "Titel oder Link", "query")
-                .placeholder("Name oder Link (Video, Playlist, Livestream …)")
+            let field = CreateInputText::new(InputTextStyle::Short, tr("Titel oder Link"), "query")
+                .placeholder(tr("Name oder Link (Video, Playlist, Livestream …)"))
                 .min_length(1)
                 .max_length(1000);
-            let modal = CreateModal::new("menu:query", "Musik suchen")
+            let modal = CreateModal::new("menu:query", tr("Musik suchen"))
                 .components(vec![CreateActionRow::InputText(field)]);
             return c
                 .create_response(ctx, CreateInteractionResponse::Modal(modal))
@@ -387,7 +413,7 @@ pub async fn button_pressed(
             };
             return req.run(ctx, name, value, true).await;
         }
-        _ => message = message.content("Diese Funktion ist deaktiviert. Öffne /menu erneut."),
+        _ => message = message.content(tr("Diese Funktion ist deaktiviert. Öffne /menu erneut.")),
     }
     c.create_response(ctx, CreateInteractionResponse::Message(message))
         .await
@@ -415,7 +441,7 @@ pub async fn modal(ctx: &Context, bot: &Bot, m: &ModalInteraction) -> serenity::
         CreateInteractionResponse::Message(
             CreateInteractionResponseMessage::new()
                 .ephemeral(true)
-                .content("Musik nicht verfügbar. Öffne /menu erneut."),
+                .content(tr("Musik nicht verfügbar. Öffne /menu erneut.")),
         ),
     )
     .await
@@ -460,6 +486,23 @@ mod tests {
             let list = area.modules.join(" ");
             let line = format!("\"{}\", \"{}\", \"{list}\"", area.key, area.name);
             assert!(script.contains(&line), "{line}");
+        }
+    }
+
+    #[test]
+    fn every_form_is_offered_in_the_dashboard() {
+        let script = include_str!("../../web/app.js");
+        let start = script.find("const adjustable =").unwrap();
+        let list = script[start..].split('"').nth(1).unwrap();
+        let offered: HashSet<_> = list.split(' ').collect();
+        let mut expected: HashSet<_> = crate::discord::settings::FORMS.into_iter().collect();
+        expected.insert("feeds");
+        assert_eq!(offered, expected);
+        for module in offered {
+            assert!(
+                script.contains(&format!("\n  {module}: {{\n    intro:")),
+                "{module}"
+            );
         }
     }
 
@@ -522,6 +565,7 @@ mod tests {
             ("games", "menu:daily", "economy"),
             ("games", "menu:card", "cards"),
             ("tools", "ticket:open", "tickets"),
+            ("tools", "apply:list", "applications"),
             ("tools", "menu:server", "ping"),
         ] {
             let show = |modules: &[&str]| {

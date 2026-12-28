@@ -1,5 +1,6 @@
 //! Spielgeld: Verdienen, Überweisen, Shop und Glücksspiele. Es hat keinen echten Wert.
 
+use crate::discord::tr;
 use std::{
     collections::{BTreeMap, HashMap},
     sync::Mutex,
@@ -21,7 +22,9 @@ use super::{
     },
     manage::group,
     reaction::check_role,
-    reply, slash, str_arg, sub_args, subcommand,
+    reply,
+    settings::{length, Places},
+    slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::{lock, Bot};
 
@@ -70,6 +73,47 @@ pub struct Economy {
 }
 
 pub type Data = Guilds<Economy>;
+
+#[derive(Serialize, Deserialize)]
+pub struct Form {
+    unit: String,
+    offers: Vec<Offer>,
+}
+
+pub fn form(store: &Store, guild: GuildId) -> Form {
+    store.economy.with(guild, |e| Form {
+        unit: e.unit.clone(),
+        offers: e.offers.clone(),
+    })
+}
+
+pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Result<(), String> {
+    length(form.unit.trim(), 20)?;
+    if form.offers.len() > MAX_OFFERS {
+        return Err(format!("Höchstens {MAX_OFFERS} Angebote im Shop."));
+    }
+    let mut offers: Vec<Offer> = vec![];
+    for offer in form.offers {
+        let name = plain(&offer.name, 50);
+        if name.is_empty() {
+            return Err("Jedes Angebot braucht einen Namen.".into());
+        }
+        let same = |o: &Offer| o.name.to_lowercase() == name.to_lowercase();
+        if offers.iter().any(same) {
+            return Err(format!("„{name}“ gibt es im Shop doppelt."));
+        }
+        if !(1..=MAX_COINS).contains(&offer.price) {
+            return Err(format!("„{name}“ braucht einen Preis ab 1."));
+        }
+        places.assignable(offer.role)?;
+        offers.push(Offer { name, ..offer });
+    }
+    store.economy.with(guild, |e| {
+        e.unit = plain(&form.unit, 20);
+        e.offers = offers;
+    });
+    Ok(())
+}
 
 impl Economy {
     fn unit(&self) -> &str {
@@ -139,11 +183,15 @@ pub fn reward(bot: &Bot, guild: GuildId, user: UserId, coins: u64) -> String {
 pub fn daily(bot: &Bot, guild: GuildId, user: UserId) -> String {
     let store = bot.store();
     store.economy.with(guild, |e| match e.daily(user, now()) {
-        Ok((coins, days)) => format!(
-            "🎁 Du bekommst **{coins}** {}. Serie: {days} Tage.",
+        Ok((coins, days)) => say!(
+            "🎁 Du bekommst **{coins}** {}. Serie: {days} Tage."
+                | "🎁 You get **{coins}** {}. Streak: {days} days.",
             e.unit()
         ),
-        Err(next) => format!("Die nächste Belohnung gibt es <t:{next}:R>."),
+        Err(next) => say!(
+            "Die nächste Belohnung gibt es <t:{next}:R>."
+                | "Your next reward is ready <t:{next}:R>."
+        ),
     })
 }
 
@@ -153,16 +201,16 @@ pub fn balance(bot: &Bot, guild: GuildId, who: UserId) -> CreateEmbed {
     let items = purse.items.iter().map(|(n, c)| format!("{c}× {n}"));
     let items = items.collect::<Vec<_>>().join(", ");
     let items = if items.is_empty() {
-        "nichts".into()
+        tr("nichts").into()
     } else {
         items
     };
-    let body = format!(
-        "<@{who}> hat **{}** {}\nBesitz: {items}",
+    let body = say!(
+        "<@{who}> hat **{}** {}\nBesitz: {items}" | "<@{who}> has **{}** {}\nOwns: {items}",
         purse.coins,
         e.unit()
     );
-    embed("💰 Guthaben", body)
+    embed(tr("💰 Guthaben"), body)
 }
 
 pub fn definitions() -> Vec<CreateCommand> {
@@ -258,7 +306,7 @@ async fn money(
     let (sub, options) = sub_args(cmd.data.options());
     let own = cmd.user.id;
     if matches!(sub, "set" | "unit") && !allowed(cmd, Permissions::MANAGE_GUILD) {
-        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+        return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
     }
     let target = user_arg(&options, "mitglied");
     let amount = int_arg(&options, "betrag").unwrap_or(0).max(0) as u64;
@@ -266,7 +314,7 @@ async fn money(
         "top" => {
             let e = store.get(guild);
             let all = e.users.iter().map(|(u, p)| (*u, p.coins)).collect();
-            let list = embed("💰 Die Reichsten", ranking(all, e.unit()));
+            let list = embed(tr("💰 Die Reichsten"), ranking(all, e.unit()));
             return kit::show(ctx, cmd, list, false).await;
         }
         "balance" => {
@@ -279,35 +327,53 @@ async fn money(
                 let mut rng = rand::rng();
                 (
                     rng.random_range(20..=80),
-                    JOBS[rng.random_range(0..JOBS.len())],
+                    tr(JOBS[rng.random_range(0..JOBS.len())]),
                 )
             };
             store.with(guild, |e| match e.work(own, coins, now()) {
-                Ok(()) => format!("💼 {job} und **{coins}** {} verdient.", e.unit()),
-                Err(next) => format!("Du bist müde. Arbeiten geht wieder <t:{next}:R>."),
+                Ok(()) => say!(
+                    "💼 {job} und **{coins}** {} verdient." | "💼 {job} and earned **{coins}** {}.",
+                    e.unit()
+                ),
+                Err(next) => say!(
+                    "Du bist müde. Arbeiten geht wieder <t:{next}:R>."
+                        | "You are tired. You can work again <t:{next}:R>."
+                ),
             })
         }
         "pay" => match target {
-            Some(u) if u.bot || u.id == own => "Wähle ein anderes Mitglied.".into(),
+            Some(u) if u.bot || u.id == own => tr("Wähle ein anderes Mitglied.").into(),
             Some(u) => store.with(guild, |e| {
                 if !e.spend(own, amount) {
-                    return "So viel hast du nicht.".into();
+                    return tr("So viel hast du nicht.").into();
                 }
                 e.earn(u.id, amount);
-                format!("💸 <@{own}> schenkt <@{}> **{amount}** {}.", u.id, e.unit())
+                say!(
+                    "💸 <@{own}> schenkt <@{}> **{amount}** {}."
+                        | "💸 <@{own}> gives <@{}> **{amount}** {}.",
+                    u.id,
+                    e.unit()
+                )
             }),
-            None => "Das Mitglied ist ungültig.".into(),
+            None => tr("Das Mitglied ist ungültig.").into(),
         },
         "set" => match target {
             Some(u) => store.with(guild, |e| {
                 e.users.entry(u.id).or_default().coins = amount.min(MAX_COINS);
-                format!("<@{}> hat jetzt **{amount}** {}.", u.id, e.unit())
+                say!(
+                    "<@{}> hat jetzt **{amount}** {}." | "<@{}> now has **{amount}** {}.",
+                    u.id,
+                    e.unit()
+                )
             }),
-            None => "Das Mitglied ist ungültig.".into(),
+            None => tr("Das Mitglied ist ungültig.").into(),
         },
         _ => store.with(guild, |e| {
             e.unit = plain(str_arg(&options, "name"), 20);
-            format!("Die Währung heißt jetzt {}.", e.unit())
+            say!(
+                "Die Währung heißt jetzt {}." | "The currency is now called {}.",
+                e.unit()
+            )
         }),
     };
     reply(ctx, cmd, text, false).await
@@ -331,16 +397,21 @@ async fn shop(
             format!("**{}**{role} · {} {}", o.name, o.price, e.unit())
         });
         let body = match lines.collect::<Vec<_>>().join("\n") {
-            t if t.is_empty() => "Noch leer. Mit `/manage shop add` kommt etwas dazu.".into(),
+            t if t.is_empty() => tr("Noch leer. Mit `/manage shop add` kommt etwas dazu.").into(),
             t => t,
         };
-        return kit::show(ctx, cmd, embed("🛒 Shop", body), false).await;
+        return kit::show(ctx, cmd, embed(tr("🛒 Shop"), body), false).await;
     }
     if sub == "buy" {
         cmd.defer(ctx).await?;
         let offer = store.get(guild).offers.into_iter().find(same);
         let Some(offer) = offer else {
-            return finish(ctx, cmd, "Das gibt es hier nicht. Schau in `/shop list`.").await;
+            return finish(
+                ctx,
+                cmd,
+                tr("Das gibt es hier nicht. Schau in `/shop list`."),
+            )
+            .await;
         };
         let has = cmd
             .member
@@ -348,21 +419,24 @@ async fn shop(
             .map(|m| m.roles.as_slice())
             .unwrap_or_default();
         if offer.role.is_some_and(|r| has.contains(&r)) {
-            return finish(ctx, cmd, "Diese Rolle hast du schon.").await;
+            return finish(ctx, cmd, tr("Diese Rolle hast du schon.")).await;
         }
         let user = cmd.user.id;
         if !store.with(guild, |e| e.spend(user, offer.price)) {
-            return finish(ctx, cmd, "Dafür reicht dein Guthaben nicht.").await;
+            return finish(ctx, cmd, tr("Dafür reicht dein Guthaben nicht.")).await;
         }
         if let Some(role) = offer.role {
-            let reason = Some("Im Shop gekauft");
+            let reason = Some(tr("Im Shop gekauft"));
             if let Err(e) = ctx.http.add_member_role(guild, user, role, reason).await {
                 // Ohne Ware kein Geld.
                 store.with(guild, |e| e.earn(user, offer.price));
                 return finish(
                     ctx,
                     cmd,
-                    format!("{} Du hast nichts bezahlt.", describe(&e)),
+                    say!(
+                        "{} Du hast nichts bezahlt." | "{} You were not charged.",
+                        describe(&e)
+                    ),
                 )
                 .await;
             }
@@ -372,10 +446,18 @@ async fn shop(
                 *items.entry(offer.name.clone()).or_default() += 1;
             });
         }
-        return finish(ctx, cmd, format!("🛍️ Du hast **{}** gekauft.", offer.name)).await;
+        return finish(
+            ctx,
+            cmd,
+            say!(
+                "🛍️ Du hast **{}** gekauft." | "🛍️ You bought **{}**.",
+                offer.name
+            ),
+        )
+        .await;
     }
     if !allowed(cmd, Permissions::MANAGE_GUILD) {
-        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+        return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
     }
     cmd.defer_ephemeral(ctx).await?;
     let role = role_arg(&options, "rolle");
@@ -390,20 +472,20 @@ async fn shop(
         if sub == "remove" {
             let gone = e.offers.len() < before;
             return if gone {
-                "Entfernt."
+                tr("Entfernt.")
             } else {
-                "Das gibt es nicht."
+                tr("Das gibt es nicht.")
             };
         }
         if name.is_empty() || e.offers.len() >= MAX_OFFERS {
-            return "Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).";
+            return tr("Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).");
         }
         e.offers.push(Offer {
             name: name.clone(),
             price: int_arg(&options, "preis").unwrap_or(1).max(1) as u64,
             role: role.map(|r| r.id),
         });
-        "Gespeichert."
+        tr("Gespeichert.")
     });
     finish(ctx, cmd, text).await
 }
@@ -427,10 +509,10 @@ const RED_FIELDS: [u32; 18] = [
 /// Vielfaches des Einsatzes, `None` bei einem Feld, das es nicht gibt.
 fn roulette(field: &str, ball: u32) -> Option<u64> {
     let win = match field.trim().to_lowercase().as_str() {
-        "rot" => RED_FIELDS.contains(&ball),
-        "schwarz" => ball > 0 && !RED_FIELDS.contains(&ball),
-        "gerade" => ball > 0 && ball.is_multiple_of(2),
-        "ungerade" => ball % 2 == 1,
+        "rot" | "red" => RED_FIELDS.contains(&ball),
+        "schwarz" | "black" => ball > 0 && !RED_FIELDS.contains(&ball),
+        "gerade" | "even" => ball > 0 && ball.is_multiple_of(2),
+        "ungerade" | "odd" => ball % 2 == 1,
         number => {
             let number = number.parse::<u32>().ok().filter(|n| *n <= 36)?;
             return Some(if number == ball { 36 } else { 0 });
@@ -492,19 +574,19 @@ fn payout(own: &[u8], bank: &[u8], bet: u64) -> u64 {
 }
 
 fn table(hand: &Hand, user: UserId) -> kit::Response {
-    let body = format!(
-        "Einsatz: {}\nDu: {}\nBank: {} `?`",
+    let body = say!(
+        "Einsatz: {}\nDu: {}\nBank: {} `?`" | "Bet: {}\nYou: {}\nDealer: {} `?`",
         hand.bet,
         cards(&hand.own),
         cards(&hand.bank[..1])
     );
     let id = |what: &str| format!("blackjack:{what}:{user}");
     let buttons = vec![
-        button(id("hit"), "Karte", ButtonStyle::Primary),
-        button(id("stand"), "Halten", ButtonStyle::Secondary),
+        button(id("hit"), tr("Karte"), ButtonStyle::Primary),
+        button(id("stand"), tr("Halten"), ButtonStyle::Secondary),
     ];
     kit::response("", false)
-        .embed(embed("🃏 Blackjack", body))
+        .embed(embed(tr("🃏 Blackjack"), body))
         .components(rows(buttons))
 }
 
@@ -519,17 +601,18 @@ fn settle(bot: &Bot, guild: GuildId, user: UserId, mut hand: Hand) -> kit::Respo
         format!("{} {}", e.coins(user), e.unit())
     });
     let (result, colour) = match won {
-        0 => (format!("Verloren (−{})", hand.bet), RED),
-        w if w == hand.bet => ("Unentschieden, Einsatz zurück".into(), kit::BLUE),
-        w => (format!("Gewonnen (+{})", w - hand.bet), GREEN),
+        0 => (say!("Verloren (−{})" | "Lost (−{})", hand.bet), RED),
+        w if w == hand.bet => (tr("Unentschieden, Einsatz zurück").into(), kit::BLUE),
+        w => (say!("Gewonnen (+{})" | "Won (+{})", w - hand.bet), GREEN),
     };
-    let body = format!(
-        "Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}",
+    let body = say!(
+        "Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}"
+            | "You: {}\nDealer: {}\n\n**{result}** · Balance: {coins}",
         cards(&hand.own),
         cards(&hand.bank)
     );
     kit::response("", false)
-        .embed(embed("🃏 Blackjack", body).colour(colour))
+        .embed(embed(tr("🃏 Blackjack"), body).colour(colour))
         .components(vec![])
 }
 
@@ -546,7 +629,8 @@ async fn casino(
     let bet = bet.min(MAX_BET);
     let field = str_arg(&options, "feld");
     if sub == "roulette" && roulette(field, 0).is_none() {
-        let text = "Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.";
+        let text =
+            tr("Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.");
         return reply(ctx, cmd, text, true).await;
     }
     if sub == "blackjack" && lock(&store.tables.0).contains_key(&(guild, user)) {
@@ -560,7 +644,7 @@ async fn casino(
         }
     }
     if !store.economy.with(guild, |e| e.spend(user, bet)) {
-        let text = "So viel hast du nicht. `/money daily` und `/money work` helfen.";
+        let text = tr("So viel hast du nicht. `/money daily` und `/money work` helfen.");
         return reply(ctx, cmd, text, true).await;
     }
     if sub == "blackjack" {
@@ -602,19 +686,19 @@ async fn casino(
             _ => {
                 let side = if rng.random_bool(0.5) { "kopf" } else { "zahl" };
                 let won = str_arg(&options, "seite") == side;
-                (format!("🪙 {side}"), if won { 2 } else { 0 })
+                (format!("🪙 {}", tr(side)), if won { 2 } else { 0 })
             }
         }
     };
     let text = store.economy.with(guild, |e| {
         e.earn(user, bet * factor);
         let result = match factor {
-            0 => format!("Verloren (−{bet})"),
-            1 => "Einsatz zurück".into(),
-            f => format!("Gewonnen (+{})", bet * (f - 1)),
+            0 => say!("Verloren (−{bet})" | "Lost (−{bet})"),
+            1 => tr("Einsatz zurück").into(),
+            f => say!("Gewonnen (+{})" | "Won (+{})", bet * (f - 1)),
         };
-        format!(
-            "{shown}\n**{result}** · Guthaben: {} {}",
+        say!(
+            "{shown}\n**{result}** · Guthaben: {} {}" | "{shown}\n**{result}** · Balance: {} {}",
             e.coins(user),
             e.unit()
         )
@@ -636,13 +720,13 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
         return kit::whisper(
             ctx,
             c,
-            "Das ist nicht dein Spiel. Starte mit `/casino blackjack`.",
+            tr("Das ist nicht dein Spiel. Starte mit `/casino blackjack`."),
         )
         .await;
     }
     let hand = lock(&bot.store().tables.0).remove(&(guild, user));
     let Some(mut hand) = hand else {
-        return kit::whisper(ctx, c, "Diese Runde ist schon vorbei.").await;
+        return kit::whisper(ctx, c, tr("Diese Runde ist schon vorbei.")).await;
     };
     if what == "hit" {
         hand.own.push(draw());

@@ -6,6 +6,7 @@ use super::{
     sources::{self, Entry, Titled},
     upload, AHEAD,
 };
+use crate::discord::{speak_in, tr};
 use crate::{
     discord::{no_mentions, shorten},
     manager::{lock, Bot},
@@ -50,10 +51,11 @@ const STOPPED: Duration = Duration::from_secs(3600);
 const REMEMBER: usize = 50;
 const INTRO_PAUSE: Duration = Duration::from_secs(30);
 
-type SharedCall = Arc<AsyncMutex<Call>>;
+pub(super) type SharedCall = Arc<AsyncMutex<Call>>;
 
+/// Dazu die Verbindung zu Discord, solange der Bot läuft. Das Dashboard steuert darüber.
 #[derive(Default)]
-pub struct Players(Mutex<HashMap<GuildId, Arc<Player>>>);
+pub struct Players(Mutex<HashMap<GuildId, Arc<Player>>>, Mutex<Option<Context>>);
 
 impl Players {
     pub fn save(&self) -> Vec<(GuildId, Saved)> {
@@ -65,7 +67,15 @@ impl Players {
         let all = data
             .into_iter()
             .map(|(g, s)| (g, Arc::new(Player::load(s))));
-        Self(Mutex::new(all.collect()))
+        Self(Mutex::new(all.collect()), Mutex::default())
+    }
+
+    pub fn set_live(&self, ctx: Option<Context>) {
+        *lock(&self.1) = ctx;
+    }
+
+    pub(super) fn live(&self) -> Option<Context> {
+        lock(&self.1).clone()
     }
 
     pub fn get(&self, guild: GuildId) -> Arc<Player> {
@@ -152,11 +162,15 @@ impl Repeat {
         }
     }
 
+    pub fn name(self) -> &'static str {
+        Self::NAMES[self as usize]
+    }
+
     pub fn describe(self) -> &'static str {
         match self {
-            Self::Off => "➡️ Wiederholung aus",
-            Self::Track => "🔂 Titel wird wiederholt",
-            Self::Queue => "🔁 Warteschlange wird wiederholt",
+            Self::Off => tr("➡️ Wiederholung aus"),
+            Self::Track => tr("🔂 Titel wird wiederholt"),
+            Self::Queue => tr("🔁 Warteschlange wird wiederholt"),
         }
     }
 }
@@ -182,6 +196,8 @@ struct Run {
     played: VecDeque<Entry>,
     /// Wann zuletzt von selbst nachgelegt wurde.
     refilled: Option<Instant>,
+    /// Warum der letzte Titel nicht lief, fürs Dashboard.
+    notice: Option<String>,
 }
 
 #[derive(Default)]
@@ -268,6 +284,30 @@ impl Player {
         self.refresh();
     }
 
+    /// Ein Wunsch aus dem Dashboard.
+    pub(super) fn wish(&self, entry: Entry) {
+        let mut run = lock(&self.run);
+        run.pending.push_back(entry);
+        (run.refilled, run.notice) = (None, None);
+        self.refresh();
+    }
+
+    pub(super) fn repeat(&self) -> Repeat {
+        lock(&self.run).repeat
+    }
+
+    pub(super) fn notice(&self) -> Option<String> {
+        lock(&self.run).notice.clone()
+    }
+
+    pub(super) fn autoplay(&self) -> bool {
+        lock(&self.settings).autoplay
+    }
+
+    pub(super) fn set_autoplay(&self, on: bool) {
+        lock(&self.settings).autoplay = on;
+    }
+
     pub(super) fn pending(&self) -> Vec<Entry> {
         lock(&self.run).pending.iter().cloned().collect()
     }
@@ -309,16 +349,33 @@ impl Player {
     }
 
     /// Entfernt den Titel mit dieser Nummer aus `/queue` und liefert seinen Namen.
-    pub async fn remove(&self, call: &SharedCall, number: usize) -> Option<String> {
+    /// Steht dort inzwischen ein anderer als `expected`, bleibt er.
+    pub async fn remove(
+        &self,
+        call: &SharedCall,
+        number: usize,
+        expected: Option<&str>,
+    ) -> Option<String> {
+        let meant = |title: &str| expected.is_none_or(|e| e == title);
         let call = call.lock().await;
         let loaded = call.queue().len();
         let title = if (1..loaded).contains(&number) {
-            let track = call.queue().dequeue(number)?;
+            let track = call.queue().current_queue().into_iter().nth(number)?;
+            if !meant(&track.data::<Item>().title) {
+                return None;
+            }
+            call.queue().dequeue(number)?;
             discard(&track);
             track.data::<Item>().title.clone()
         } else {
             let index = number.checked_sub(loaded.max(1))?;
-            label(&lock(&self.run).pending.remove(index)?)
+            let mut run = lock(&self.run);
+            let title = label(run.pending.get(index)?);
+            if !meant(&title) {
+                return None;
+            }
+            run.pending.remove(index);
+            title
         };
         self.refresh();
         Some(title)
@@ -382,11 +439,14 @@ impl Player {
         match settings.playlists.get(name) {
             Some(old) if old.owner != owner && !manager => {
                 return Err(
-                    "Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.".into(),
+                    tr("Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.").into(),
                 )
             }
             None if settings.playlists.len() >= MAX_PLAYLISTS => {
-                return Err(format!("Höchstens {MAX_PLAYLISTS} Playlists je Server."))
+                return Err(say!(
+                    "Höchstens {MAX_PLAYLISTS} Playlists je Server."
+                        | "At most {MAX_PLAYLISTS} playlists per server."
+                ))
             }
             _ => {}
         }
@@ -442,19 +502,21 @@ pub async fn connect(
 ) -> Result<SharedCall, &'static str> {
     let voice = songbird::get(ctx)
         .await
-        .ok_or("Musik ist nicht verfügbar.")?;
+        .ok_or(tr("Musik ist nicht verfügbar."))?;
     let current = match voice.get(guild) {
         Some(call) => call.lock().await.current_channel(),
         None => None,
     };
     if current.is_some_and(|c| c.0.get() != channel.get()) {
-        return Err("Ich spiele bereits in einem anderen Sprachkanal.");
+        return Err(tr("Ich spiele bereits in einem anderen Sprachkanal."));
     }
     let player = bot.store().music.get(guild);
     let join = voice.join(guild, channel);
     let Ok(Ok(call)) = tokio::time::timeout(Duration::from_secs(20), join).await else {
         player.leave(&voice, guild).await;
-        return Err("Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.");
+        return Err(tr(
+            "Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.",
+        ));
     };
     if current.is_some() {
         if !guest {
@@ -480,8 +542,9 @@ pub async fn connect(
         player,
         session,
     };
-    tokio::spawn(link.clone().feed());
-    tokio::spawn(link.watch());
+    let language = bot.store().language.get(guild);
+    tokio::spawn(speak_in(language, link.clone().feed()));
+    tokio::spawn(speak_in(language, link.watch()));
     Ok(call)
 }
 
@@ -566,11 +629,15 @@ impl EventHandler for Finished {
         self.player.refresh();
         if self.event == TrackEvent::Error {
             item.dropped.store(true, Relaxed);
-            let channel = lock(&self.player.run).channel?;
-            let text = format!(
-                "⚠️ {} konnte nicht abgespielt werden (Link nicht erreichbar oder Format nicht unterstützt).",
+            let text = say!(
+                "⚠️ {} konnte nicht abgespielt werden (Link nicht erreichbar oder Format nicht unterstützt)." | "⚠️ {} could not be played (link unreachable or format not supported).",
                 item.title
             );
+            let channel = {
+                let mut run = lock(&self.player.run);
+                run.notice = Some(text.clone());
+                run.channel?
+            };
             let message = CreateMessage::new()
                 .content(text)
                 .allowed_mentions(no_mentions());
@@ -699,23 +766,32 @@ impl Link {
             let ready = match found {
                 Ok(track) => {
                     let ready = track.audio.clone().prepare(&self.player.effects).await;
-                    ready.ok().map(|ready| (track, ready))
+                    ready.map(|ready| (track, ready))
                 }
-                Err(_) => None,
+                Err(e) => Err(e.text),
             };
-            let Some((track, ready)) = ready else {
-                failures += 1;
-                if failures >= MAX_FAILURES {
-                    failures = 0;
-                    lock(&self.player.run).pending.clear();
+            let (track, ready) = match ready {
+                Ok(ready) => ready,
+                Err(text) => {
+                    failures += 1;
+                    lock(&self.player.run).notice = Some(text);
+                    if failures >= MAX_FAILURES {
+                        failures = 0;
+                        lock(&self.player.run).pending.clear();
+                    }
+                    continue;
                 }
-                continue;
             };
             failures = 0;
             let mut call = self.call.lock().await;
             if !self.is_current() {
                 return;
             }
+            // Ein Wunsch wartet nicht auf das Ende des Radios, es hört nie auf.
+            let home = self.player.home().and_then(|h| h.link);
+            let radio = call.queue().current().filter(|t| {
+                self.player.is_filler(&t.data::<Item>()) && home.as_ref() != Some(&track.entry.link)
+            });
             add(
                 &self.ctx,
                 &self.call,
@@ -725,6 +801,9 @@ impl Link {
                 ready,
                 None,
             );
+            if let Some(radio) = radio {
+                let _ = radio.stop();
+            }
         }
     }
 
@@ -799,7 +878,9 @@ impl Link {
             "{} · {}{}{}",
             self.player.effects.describe(),
             repeat.describe(),
-            next.map_or(String::new(), |t| format!("\nAls Nächstes: {t}")),
+            next.map_or(String::new(), |t| say!(
+                "\nAls Nächstes: {t}" | "\nUp next: {t}"
+            )),
             if more > 0 {
                 format!(" (+{more})")
             } else {
@@ -807,7 +888,7 @@ impl Link {
             },
         );
         let head = match item.user {
-            Some(user) => format!("{} · von <@{user}>", item.title),
+            Some(user) => say!("{} · von <@{user}>" | "{} · by <@{user}>", item.title),
             None => item.title.clone(),
         };
         // Alles außer der laufenden Zeit. Ändert sich das, wird sofort aktualisiert.
@@ -819,7 +900,11 @@ impl Link {
         let text = format!(
             "{} **{}**\n{head}\n{}\n{fixed}",
             if paused { "⏸️" } else { "▶️" },
-            if paused { "Pausiert" } else { "Jetzt läuft" },
+            if paused {
+                tr("Pausiert")
+            } else {
+                tr("Jetzt läuft")
+            },
             bar(item.position(), item.length),
         );
         panel.key = key;
@@ -909,8 +994,8 @@ impl Panel {
 fn buttons(paused: bool) -> Vec<CreateActionRow> {
     use ButtonStyle::*;
     let toggle = match paused {
-        true => ("resume", "Weiter", Success),
-        false => ("pause", "Pause", Secondary),
+        true => ("resume", tr("Weiter"), Success),
+        false => ("pause", tr("Pause"), Secondary),
     };
     let row = |items: &[(&str, &str, ButtonStyle)]| {
         let buttons = items.iter().map(|(key, label, style)| {
@@ -923,16 +1008,16 @@ fn buttons(paused: bool) -> Vec<CreateActionRow> {
     vec![
         row(&[
             toggle,
-            ("skip", "Überspringen", Secondary),
-            ("loop", "Wiederholen", Secondary),
-            ("shuffle", "Mischen", Secondary),
-            ("stop", "Stopp", Danger),
+            ("skip", tr("Überspringen"), Secondary),
+            ("loop", tr("Wiederholen"), Secondary),
+            ("shuffle", tr("Mischen"), Secondary),
+            ("stop", tr("Stopp"), Danger),
         ]),
         row(&[
-            ("quieter", "Leiser", Secondary),
-            ("louder", "Lauter", Secondary),
-            ("tone", "Klang", Secondary),
-            ("sounds", "Soundboard", Primary),
+            ("quieter", tr("Leiser"), Secondary),
+            ("louder", tr("Lauter"), Secondary),
+            ("tone", tr("Klang"), Secondary),
+            ("sounds", tr("Soundboard"), Primary),
         ]),
     ]
 }
@@ -948,7 +1033,7 @@ pub(super) fn clock(time: Duration) -> String {
 fn bar(position: Duration, length: Option<Duration>) -> String {
     const WIDTH: usize = 18;
     let Some(length) = length.filter(|l| !l.is_zero()) else {
-        return "🔴 Live".into();
+        return tr("🔴 Live").into();
     };
     let part = (position.as_secs_f64() / length.as_secs_f64()).min(1.0);
     let at = (part * (WIDTH - 1) as f64).round() as usize;
@@ -1127,10 +1212,11 @@ mod tests {
         let call = queue(&["a", "b", "c"]).await;
         player.queue_later(["d", "e"].map(Entry::new));
         // Den laufenden Titel beendet `/skip`, nicht `/remove`.
-        assert_eq!(player.remove(&call, 0).await, None);
-        assert_eq!(player.remove(&call, 5).await, None);
-        assert_eq!(player.remove(&call, 3).await.as_deref(), Some("`d`"));
-        assert_eq!(player.remove(&call, 1).await.as_deref(), Some("b"));
+        assert_eq!(player.remove(&call, 0, None).await, None);
+        assert_eq!(player.remove(&call, 5, None).await, None);
+        assert_eq!(player.remove(&call, 3, None).await.as_deref(), Some("`d`"));
+        assert_eq!(player.remove(&call, 1, Some("x")).await, None);
+        assert_eq!(player.remove(&call, 1, None).await.as_deref(), Some("b"));
         assert_eq!(titles(&call).await, ["a", "c"]);
         assert_eq!(player.pending(), [Entry::new("e")]);
     }

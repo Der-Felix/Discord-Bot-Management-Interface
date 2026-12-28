@@ -8,6 +8,7 @@ use super::{
     audio::{decode, Pipe},
     search, shorten,
 };
+use crate::discord::tr;
 use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -152,10 +153,10 @@ fn reason(stderr: &str) -> String {
         .rev()
         .find_map(|l| l.trim().strip_prefix("ERROR: "))
     else {
-        return FAILED.into();
+        return tr(FAILED).into();
     };
     let line = line.split("; please report").next().unwrap_or(line);
-    format!("{FAILED} `{}`", shorten(&line.replace('`', "'"), 300))
+    format!("{} `{}`", tr(FAILED), shorten(&line.replace('`', "'"), 300))
 }
 
 /// Programmordner von FFmpeg, falls es neben dem Programm liegt. Sonst gilt der PATH.
@@ -308,14 +309,14 @@ impl Tool {
     }
 
     async fn run(&self, build: impl FnOnce(&mut Command)) -> Result<std::process::Output, String> {
-        let (listener, addr) = listen().await.map_err(|_| FAILED)?;
+        let (listener, addr) = listen().await.map_err(|_| tr(FAILED))?;
         let mut cmd = self.command(addr);
         build(&mut cmd);
         tokio::select! {
-            _ = proxy(listener, self.allow) => Err(FAILED.into()),
+            _ = proxy(listener, self.allow) => Err(tr(FAILED).into()),
             output = cmd.output() => output.map_err(|e| match e.kind() {
-                std::io::ErrorKind::NotFound => MISSING.into(),
-                _ => FAILED.into(),
+                std::io::ErrorKind::NotFound => tr(MISSING).into(),
+                _ => tr(FAILED).into(),
             }),
         }
     }
@@ -328,7 +329,7 @@ impl Tool {
         });
         let output = tokio::time::timeout(LIST_TIME, run)
             .await
-            .map_err(|_| "yt-dlp braucht zu lange, um diesen Link zu lesen.")??;
+            .map_err(|_| tr("yt-dlp braucht zu lange, um diesen Link zu lesen."))??;
         // Fehlt nur ein Teil der Einträge, meldet yt-dlp einen Fehler und liefert den Rest.
         String::from_utf8_lossy(&output.stdout)
             .lines()
@@ -344,7 +345,7 @@ impl Tool {
         loop {
             // Eigener Ordner je Versuch, damit keine Reste weiterverwendet werden.
             let dir = dir.join(attempt.to_string());
-            fs::create_dir(&dir).await.map_err(|_| FAILED)?;
+            fs::create_dir(&dir).await.map_err(|_| tr(FAILED))?;
             match self.fetch_once(entry, &dir).await {
                 Err(e) if attempt < ATTEMPTS && temporary(&e) => {
                     tracing::info!("yt-dlp: Versuch {attempt} abgelehnt, neuer Versuch");

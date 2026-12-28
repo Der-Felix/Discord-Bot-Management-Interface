@@ -1,0 +1,55 @@
+Which planet is closest to the Sun?|Mercury|Venus|Mars|Earth
+How many states does Germany have?|16|15|14|18
+Which gas do plants take in for photosynthesis?|Carbon dioxide|Oxygen|Nitrogen|Helium
+How many strings does a standard guitar have?|6|4|5|8
+What is the capital of Australia?|Canberra|Sydney|Melbourne|Perth
+What is the longest river in Europe?|Volga|Danube|Rhine|Dnieper
+How many hearts does an octopus have?|3|1|2|8
+Which element has the symbol Fe?|Iron|Fluorine|Lead|Silver
+How many squares does a chessboard have?|64|49|81|100
+In which year did the Berlin Wall fall?|1989|1990|1987|1991
+Which animal is the largest on Earth?|Blue whale|Elephant|Whale shark|Sperm whale
+How many minutes are there in a day?|1440|1240|1640|3600
+Which colour do blue and yellow make?|Green|Orange|Purple|Brown
+Who painted the Mona Lisa?|Leonardo da Vinci|Michelangelo|Raphael|Botticelli
+About how many bones does an adult human have?|206|156|306|256
+Which continent is the smallest?|Australia|Europe|Antarctica|South America
+What does a barometer measure?|Air pressure|Temperature|Humidity|Wind speed
+What is the capital of Canada?|Ottawa|Toronto|Montreal|Vancouver
+How many players of a football team are on the pitch?|11|10|12|9
+Which metal is liquid at room temperature?|Mercury|Tin|Aluminium|Zinc
+Who wrote "Romeo and Juliet"?|Shakespeare|Dickens|Goethe|Milton
+How many teeth does a full adult set have?|32|28|30|36
+Which ocean is the largest?|Pacific|Atlantic|Indian Ocean|Arctic Ocean
+How many bits are in a byte?|8|4|16|10
+Which country has the most inhabitants?|India|USA|Indonesia|Brazil
+What is the square root of 144?|12|14|11|16
+Which organ produces insulin?|Pancreas|Liver|Kidney|Spleen
+What is the highest mountain in the Alps?|Mont Blanc|Zugspitze|Matterhorn|Grossglockner
+In which city is the Brandenburg Gate?|Berlin|Potsdam|Munich|Hamburg
+Which unit measures electrical resistance?|Ohm|Volt|Ampere|Watt
+How many legs does a spider have?|8|6|10|12
+Which bird can fly backwards?|Hummingbird|Swallow|Falcon|Sparrow
+Who composed the 9th Symphony with the "Ode to Joy"?|Beethoven|Mozart|Bach|Brahms
+About how long does light take from the Sun to Earth?|8 minutes|8 seconds|8 hours|80 minutes
+Which country invented paper?|China|Egypt|Greece|India
+What do you call a triangle with three equal sides?|equilateral|isosceles|right-angled|obtuse
+Which planet has the most striking rings?|Saturn|Jupiter|Uranus|Neptune
+What is the capital of Switzerland?|Bern|Zurich|Geneva|Basel
+How many days does a leap year have?|366|365|364|367
+Which fruit is wine made from?|Grapes|Apples|Plums|Cherries
+Which programming language shares its name with a snake?|Python|Java|Ruby|Rust
+What is the currency of Japan?|Yen|Won|Yuan|Baht
+Which mammal can truly fly?|Bat|Flying squirrel|Sugar glider|Lemur
+How many rings does the Olympic symbol have?|5|4|6|7
+Which vitamin does skin make in sunlight?|Vitamin D|Vitamin C|Vitamin A|Vitamin K
+Where is the Sahara?|Africa|Asia|Australia|South America
+What is the deepest point of the oceans?|Mariana Trench|Tonga Trench|Java Trench|Puerto Rico Trench
+How many seconds are there in an hour?|3600|600|6000|1800
+Which animal can sleep standing up?|Horse|Dog|Cat|Hare
+What is H2O?|Water|Hydrogen|Salt|Oxygen
+Who was the first person on the Moon?|Neil Armstrong|Buzz Aldrin|Yuri Gagarin|Michael Collins
+Which city is called the "Eternal City"?|Rome|Athens|Paris|Jerusalem
+How many edges does a cube have?|12|6|8|10
+Which substance makes leaves green?|Chlorophyll|Carotene|Melanin|Keratin
+In which country is the Great Wall?|China|Japan|Mongolia|Korea

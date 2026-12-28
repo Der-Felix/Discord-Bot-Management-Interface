@@ -22,7 +22,7 @@ use crate::{
     uptime,
 };
 
-const VERSION: i64 = 6;
+const VERSION: i64 = 7;
 /// So viele taegliche Sicherungen bleiben erhalten.
 const BACKUPS: usize = 14;
 
@@ -231,6 +231,7 @@ impl Db {
             0 => create(&mut conn, file)?,
             // Neu in 2: die Anmeldung. Neu in 3: mehrere Konten. Neu in 4: Verfuegbarkeit.
             // Neu in 5: der zweite Faktor. Neu in 6: Gruppen, Passkeys und Post.
+            // Neu in 7: die Anmeldung mit Discord.
             1..VERSION => {
                 let tx = conn.transaction()?;
                 match version {
@@ -244,8 +245,11 @@ impl Db {
                 if version < 5 {
                     tx.execute_batch(auth::second::SCHEMA)?;
                 }
-                tx.execute_batch(auth::SCHEMA_6)?;
-                tx.execute_batch(uptime::SCHEMA_6)?;
+                if version < 6 {
+                    tx.execute_batch(auth::SCHEMA_6)?;
+                    tx.execute_batch(uptime::SCHEMA_6)?;
+                }
+                tx.execute_batch(auth::SCHEMA_7)?;
                 tx.pragma_update(None, "user_version", VERSION)?;
                 tx.commit()?;
             }
@@ -480,6 +484,7 @@ fn create(conn: &mut Connection, file: &Path) -> Result<()> {
     tx.execute_batch(uptime::SCHEMA)?;
     tx.execute_batch(auth::SCHEMA_6)?;
     tx.execute_batch(uptime::SCHEMA_6)?;
+    tx.execute_batch(auth::SCHEMA_7)?;
     write(&tx, &Known::new(), &bots)?;
     tx.pragma_update(None, "user_version", VERSION)?;
     tx.commit()?;
@@ -982,6 +987,21 @@ mod tests {
                      FROM uptime";
         let sum: i64 = db.conn.query_row(query, [], |r| r.get(0)).unwrap();
         assert_eq!(sum, 5, "ein alter Ausfall ergibt keinen Brief");
+
+        // 0.7.0 kannte keine Gäste. Dabei bleiben auch die Geräte angemeldet.
+        db.conn
+            .execute_batch(
+                "INSERT INTO sessions (id, account, created) VALUES ('y', '1', 5);
+                 DROP TABLE guests; DROP TABLE open_bots; DROP TABLE discord;
+                 PRAGMA user_version = 6",
+            )
+            .unwrap();
+        drop(db);
+        let (db, loaded) = Db::open(&dir.db()).unwrap();
+        assert_eq!((loaded.len(), account(&db).3), (1, 1));
+        let query = "SELECT (SELECT count(*) FROM guests) + (SELECT count(*) FROM open_bots)";
+        let sum: i64 = db.conn.query_row(query, [], |r| r.get(0)).unwrap();
+        assert_eq!(sum, 0);
 
         assert!(auth::reset(&dir.db(), Some("anna")).is_err());
         let (name, token) = auth::reset(&dir.db(), None).unwrap();

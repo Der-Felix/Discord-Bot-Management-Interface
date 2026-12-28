@@ -68,7 +68,7 @@ fn guide_lists_every_module_and_only_existing_files() {
     let page = include_str!("../docs/index.html");
     let commands = quoted("const commands = {");
     let presets = quoted("const presets = {");
-    assert_eq!((commands.len(), presets.len()), (25, 50));
+    assert_eq!((commands.len(), presets.len()), (27, 54));
     for text in commands.into_iter().chain(presets) {
         assert!(page.contains(&format!(">{text}<")), "fehlt: {text}");
     }

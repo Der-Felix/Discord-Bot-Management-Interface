@@ -924,3 +924,6 @@ footer {
 section > figure {
   margin-block: 26px;
 }
+.narrow {
+  max-width: 460px;
+}

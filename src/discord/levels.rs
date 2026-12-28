@@ -1,5 +1,6 @@
 //! Erfahrungspunkte fürs Schreiben und Sprechen, Ränge und Rollen als Belohnung.
 
+use crate::discord::{or_default, speak, tr};
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
     sync::Mutex,
@@ -134,11 +135,7 @@ pub fn form(store: &Store, guild: GuildId) -> Form {
     store.levels.with(guild, |l| Form {
         channel: l.channel,
         silent: l.silent,
-        text: if l.text.trim().is_empty() {
-            DEFAULT.into()
-        } else {
-            l.text.clone()
-        },
+        text: or_default(&l.text, DEFAULT).to_owned(),
         rate: if l.rate == 0 { 100 } else { l.rate },
         ignored: l.ignored.clone(),
         rewards: l
@@ -186,7 +183,7 @@ pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Resu
 pub fn top(bot: &Bot, guild: GuildId) -> CreateEmbed {
     let all = bot.store().levels.get(guild).users;
     let list = all.iter().map(|(u, s)| (*u, s.xp)).collect();
-    embed("🏆 Rangliste", ranking(list, "XP"))
+    embed(tr("🏆 Rangliste"), ranking(list, "XP"))
 }
 
 /// Der eigene Stand als Text für das Menü.
@@ -194,8 +191,9 @@ pub fn own(bot: &Bot, guild: GuildId, user: UserId) -> String {
     let all = bot.store().levels.get(guild);
     let score = all.users.get(&user).cloned().unwrap_or_default();
     let (level, progress) = level(score.xp);
-    format!(
-        "**Level {level}** · Platz {}\n{progress} / {} XP · {} Nachrichten · {} Minuten Sprache",
+    say!(
+        "**Level {level}** · Platz {}\n{progress} / {} XP · {} Nachrichten · {} Minuten Sprache"
+            | "**Level {level}** · Rank {}\n{progress} / {} XP · {} messages · {} minutes of voice",
         all.place(user),
         step(level),
         score.messages,
@@ -217,19 +215,20 @@ pub fn definitions() -> Vec<CreateCommand> {
                     .add_sub_option(role("Leer lassen zum Entfernen").required(false)),
             )
             .add_option(
-                subcommand("message", &format!("Meldung beim Aufstieg {manage}"))
-                    .add_sub_option(channel("Leer: dort, wo geschrieben wurde").required(false))
-                    .add_sub_option(
-                        text("text", "Platzhalter: {user}, {level}", 500).required(false),
+                subcommand(
+                    "message",
+                    &say!("Meldung beim Aufstieg {manage}" | "Message on level-up {manage}"),
+                )
+                .add_sub_option(channel("Leer: dort, wo geschrieben wurde").required(false))
+                .add_sub_option(text("text", "Platzhalter: {user}, {level}", 500).required(false))
+                .add_sub_option(
+                    option(
+                        serenity::all::CommandOptionType::Boolean,
+                        "aus",
+                        "Keine Meldungen",
                     )
-                    .add_sub_option(
-                        option(
-                            serenity::all::CommandOptionType::Boolean,
-                            "aus",
-                            "Keine Meldungen",
-                        )
-                        .required(false),
-                    ),
+                    .required(false),
+                ),
             )
             .add_option(
                 subcommand(
@@ -286,14 +285,15 @@ async fn rank(
     let place = all.place(who.id);
     cmd.defer(ctx).await?;
     let name = who.global_name.as_deref().unwrap_or(&who.name);
-    let details = format!(
-        "{} Nachrichten  ·  {} Minuten Sprache",
-        score.messages, score.voice
+    let details = say!(
+        "{} Nachrichten  ·  {} Minuten Sprache" | "{} messages  ·  {} minutes of voice",
+        score.messages,
+        score.voice
     );
     let picture = card::render(&card::Card {
         avatar: Some(who.face()),
         title: name.to_owned(),
-        right: format!("Level {level}   #{place}"),
+        right: say!("Level {level}   #{place}" | "Level {level}   #{place}"),
         lines: vec![format!("{progress} / {next} XP"), details.clone()],
         bar: Some(progress as f32 / next as f32),
     })
@@ -306,8 +306,8 @@ async fn rank(
         }
         // Ohne FFmpeg oder Schriftart geht es als Text.
         None => {
-            let text = format!(
-                "**{name}** · Level {level} · Platz {place}\n{progress} / {next} XP · {details}"
+            let text = say!(
+                "**{name}** · Level {level} · Platz {place}\n{progress} / {next} XP · {details}" | "**{name}** · Level {level} · Rank {place}\n{progress} / {next} XP · {details}"
             );
             finish(ctx, cmd, text).await
         }
@@ -321,7 +321,7 @@ async fn settings(
     guild: GuildId,
 ) -> serenity::Result<()> {
     if !allowed(cmd, Permissions::MANAGE_GUILD) {
-        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+        return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
     }
     cmd.defer_ephemeral(ctx).await?;
     let store = bot.store();
@@ -337,11 +337,14 @@ async fn settings(
         let text = store.levels.with(guild, |l| match role {
             Some(role) => {
                 l.rewards.insert(wanted, role.id);
-                format!("Ab Level {wanted} gibt es <@&{}>.", role.id)
+                say!(
+                    "Ab Level {wanted} gibt es <@&{}>." | "From level {wanted} on you get <@&{}>.",
+                    role.id
+                )
             }
             None => {
                 l.rewards.remove(&wanted);
-                format!("Keine Rolle mehr für Level {wanted}.")
+                say!("Keine Rolle mehr für Level {wanted}." | "No more role for level {wanted}.")
             }
         });
         return finish(ctx, cmd, text).await;
@@ -351,41 +354,54 @@ async fn settings(
             l.channel = channel_arg(&options, "kanal").map(|c| c.id);
             l.text = str_arg(&options, "text").into();
             l.silent = bool_arg(&options, "aus").unwrap_or(false);
-            "Gespeichert.".to_owned()
+            tr("Gespeichert.").to_owned()
         }
         "ignore" => match channel_arg(&options, "kanal").map(|c| c.id) {
-            Some(c) if l.ignored.remove(&c) => format!("In <#{c}> gibt es wieder XP."),
+            Some(c) if l.ignored.remove(&c) => {
+                say!("In <#{c}> gibt es wieder XP." | "XP is back on in <#{c}>.")
+            }
             Some(c) => {
                 l.ignored.insert(c);
-                format!("In <#{c}> gibt es kein XP mehr.")
+                say!("In <#{c}> gibt es kein XP mehr." | "There is no more XP in <#{c}>.")
             }
-            None => "Der Kanal ist ungültig.".into(),
+            None => tr("Der Kanal ist ungültig.").into(),
         },
         "rate" => {
             l.rate = int_arg(&options, "prozent").unwrap_or(100) as u64;
-            format!("Es gibt jetzt {} % der üblichen Punkte.", l.rate)
+            say!(
+                "Es gibt jetzt {} % der üblichen Punkte."
+                    | "Members now get {} % of the usual points.",
+                l.rate
+            )
         }
         "set" => match user_arg(&options, "mitglied") {
             Some(u) => {
                 l.users.entry(u.id).or_default().xp = total(wanted);
-                format!("<@{}> ist jetzt Level {wanted}.", u.id)
+                say!(
+                    "<@{}> ist jetzt Level {wanted}." | "<@{}> is now level {wanted}.",
+                    u.id
+                )
             }
-            None => "Das Mitglied ist ungültig.".into(),
+            None => tr("Das Mitglied ist ungültig.").into(),
         },
         _ => {
-            let rewards = l.rewards.iter().map(|(n, r)| format!("Level {n}: <@&{r}>"));
+            let rewards = l
+                .rewards
+                .iter()
+                .map(|(n, r)| say!("Level {n}: <@&{r}>" | "Level {n}: <@&{r}>"));
             let rewards = rewards.collect::<Vec<_>>().join("\n");
             let ignored = l.ignored.iter().map(|c| format!("<#{c}>"));
             let ignored = ignored.collect::<Vec<_>>().join(" ");
-            format!(
-                "**Belohnungen**\n{}\n**Ohne XP:** {}\n**Tempo:** {} %",
+            say!(
+                "**Belohnungen**\n{}\n**Ohne XP:** {}\n**Tempo:** {} %"
+                    | "**Rewards**\n{}\n**Without XP:** {}\n**Speed:** {} %",
                 if rewards.is_empty() {
-                    "keine"
+                    tr("keine")
                 } else {
                     &rewards
                 },
                 if ignored.is_empty() {
-                    "keine"
+                    tr("keine")
                 } else {
                     &ignored
                 },
@@ -428,7 +444,8 @@ pub async fn on_minute(ctx: &Context, bot: &Bot) {
             up.collect()
         });
         for (user, level) in up {
-            rise(ctx, bot, guild, user, level, None).await;
+            let told = rise(ctx, bot, guild, user, level, None);
+            speak(&store, Some(guild), told).await;
         }
     }
 }
@@ -475,17 +492,13 @@ async fn rise(
     });
     let (rewards, channel, silent, text) = l;
     for role in rewards.range(..=level).map(|(_, r)| *r) {
-        let reason = Some("Levelbelohnung");
+        let reason = Some(tr("Levelbelohnung"));
         if let Err(e) = ctx.http.add_member_role(guild, user, role, reason).await {
             tracing::warn!(bot = %bot.id, "Levelbelohnung: {}", describe(&e));
         }
     }
     if let Some(channel) = channel.filter(|_| !silent) {
-        let text = if text.trim().is_empty() {
-            DEFAULT
-        } else {
-            &text
-        };
+        let text = or_default(&text, DEFAULT);
         let text = text
             .replace("{user}", &format!("<@{user}>"))
             .replace("{level}", &level.to_string());

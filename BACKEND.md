@@ -36,7 +36,7 @@ cargo clippy --all-targets
 
 ## API
 
-Jede Anfrage prüft Sitzung und Recht. `401` heißt nicht angemeldet, `403` angemeldet, aber ohne das nötige Recht. Einen Bot ohne jede Freigabe meldet der Server als `404`. `428` heißt: Das Gerät muss sich erst über `/api/confirm` ausweisen, weil die letzte Bestätigung älter als zehn Minuten ist. Das gilt für alles unter `users`, `groups`, `invites`, `limits`, `mailer`, `watchers`, `passkeys`, `contact` und `name` sowie für Token, API-Schlüssel, Webhook, Freigaben und Löschen eines Bots. `429` heißt zu viele Anfragen, `400` auch eine Adresse mit `..` oder `\`. `GET` unter `/api/bots/{id}` braucht „Ansehen“, alles andere „Verwalten“. `token`, `ai-key`, `rights`, `uptime/public`, `uptime/webhook` und das Löschen brauchen „Besitzer“.
+Jede Anfrage prüft Sitzung und Recht. `401` heißt nicht angemeldet, `403` angemeldet, aber ohne das nötige Recht. Einen Bot ohne jede Freigabe meldet der Server als `404`. `428` heißt: Das Gerät muss sich erst über `/api/confirm` ausweisen, weil die letzte Bestätigung älter als zehn Minuten ist. Das gilt für alles unter `users`, `groups`, `invites`, `limits`, `mailer`, `watchers`, `passkeys`, `contact`, `name` und `discord` (ohne `start` und `enter`) sowie für Token, API-Schlüssel, Webhook, Freigaben und Löschen eines Bots. `429` heißt zu viele Anfragen, `400` auch eine Adresse mit `..` oder `\`. `GET` unter `/api/bots/{id}` braucht „Ansehen“, alles andere „Verwalten“. `token`, `ai-key`, `rights`, `guests`, `uptime/public`, `uptime/webhook` und das Löschen brauchen „Besitzer“. Gäste, also Leute mit Discord-Anmeldung, erreichen nur `GET /api/bots`, `POST /api/logout` und unter `/servers/{server}` die Wege `settings`, `filters`, `feeds` und `music`.
 
 `GET /api/music/sources` liefert die globalen HTTPS-Ordner als JSON-Array. `PUT /api/music/sources` ersetzt die Liste mit bis zu 32 Ordnern. Mit `yt-dlp` ist die Liste für Downloads nicht nötig (siehe README). Der Server validiert die Einträge und ersetzt die Konfigurationsdatei im Musikordner atomar.
 
@@ -44,7 +44,7 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 
 | Anfrage | Erfolg | Fehler |
 |---|---|---|
-| `GET /api/session` | `200`, angemeldet `{signed_in, name, admin, bots, users, history, must, passkeys}`, sonst `{signed_in, accounts, local, passkeys, mail}`. `must`: Zuerst fehlt noch ein zweiter Faktor | |
+| `GET /api/session` | `200`, angemeldet `{signed_in, name, admin, bots, users, history, must, passkeys}`, sonst `{signed_in, accounts, local, passkeys, mail, discord}`. Bei Gästen steht zusätzlich `guest: true`. `must`: Zuerst fehlt noch ein zweiter Faktor | |
 | `POST /api/setup` mit `{name, password}` | `204`, erstes Konto, setzt das Cookie | `400` Eingabe oder schon ein Konto vorhanden, `403` über die eigene Domain |
 | `POST /api/login` mit `{name, password, code?}` | `204`, setzt das Cookie. `202` mit `{second: true}`: Passwort richtig, der Code fehlt noch | `401` falsch, `429` zu viele Versuche |
 | `POST /api/join` mit `{token, name?, password}` | `204`, löst einen Link ein und setzt das Cookie. Ohne `name` bekommt ein vorhandenes Konto ein neues Passwort. Hat es einen zweiten Faktor, gibt es kein Cookie | `400` Eingabe, Name vergeben oder Link ungültig |
@@ -58,6 +58,9 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `DELETE /api/users/{konto}/second` (Admin) | `204`, entfernt den zweiten Faktor | `400` eigenes Konto, `404` |
 | `POST /api/confirm` mit `{password, code?}`, `POST /api/confirm/passkey` | `204`, weist das Gerät für zehn Minuten aus | `400`, `429` |
 | `POST /api/passkey/start`, `POST /api/passkey/enter` | Aufgabe für den Browser, dann `204` mit Cookie | `400` abgelehnt |
+| `POST /api/discord/start` | `200`, Adresse der Anmeldung bei Discord, setzt ein Cookie für zehn Minuten | `404` nicht eingerichtet, `429` |
+| `POST /api/discord/enter` mit `{code, state}` | `204`, meldet einen Gast an | `400` abgelaufen oder fremder Vorgang, `403` kein passender Server oder ohne Zwei-Faktor-Anmeldung, `502` Discord antwortet nicht |
+| `GET`, `PUT`, `DELETE /api/discord` (Admin), `PUT` mit `{client, secret?, second}` | Anwendung für die Anmeldung mit Discord. `GET` nennt auch die Adresse für „Redirects“, nie das Secret | `400` von Discord abgelehnt, `502` |
 | `GET /api/passkeys`, `GET /api/passkeys/new`, `POST /api/passkeys`, `DELETE /api/passkeys/{id}` | eigene Passkeys | `400`, `404` |
 | `GET /api/seats`, `DELETE /api/seats/{id}` | angemeldete Geräte des Kontos | `404` |
 | `GET`, `PUT`, `DELETE /api/contact`, `POST /api/contact/confirm`, `PUT /api/contact/alerts` | eigene Mailadresse und Warnungen | `400` |
@@ -81,7 +84,8 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `POST /api/bots/{id}/uptime/incidents/{nummer}/end`, `DELETE` ohne `/end` | `200`, wie `GET` | `404` |
 | `GET /api/bots/{id}/rights` | `200`, `[{name, level}]` | `404` |
 | `PUT /api/bots/{id}/rights` mit `{name, level}`, `null` beendet die Freigabe | `200`, wie `GET` | `400` Name unbekannt oder Besitz ohne Admin geändert, `404` |
-| `GET /api/bots` | `200`, Array der sichtbaren Bots, je mit `level` (`view`, `edit`, `owner`). `304` ohne Inhalt, wenn `If-None-Match` das letzte `ETag` nennt | |
+| `GET`, `PUT /api/bots/{id}/guests` (Besitzer), `PUT` mit `{open}` | `200`, `{open, possible}`, Freigabe für Serververwalter | `404` |
+| `GET /api/bots` | `200`, Array der sichtbaren Bots, je mit `level` (`view`, `edit`, `owner`, bei Gästen `guest`). `304` ohne Inhalt, wenn `If-None-Match` das letzte `ETag` nennt | |
 | `POST /api/bots` mit `{name, token?, modules?, rules?}` | `201`, Bot (gestoppt) | `400` Eingabe oder kein eigener Bot mehr erlaubt, `409` Token schon vergeben oder 1000 Bots je Prozess erreicht, `413` über 64 KiB, `415` kein JSON-Content-Type, `422` falsche Feldtypen |
 | `PUT /api/bots/{id}` mit `{name, modules, rules}` | `200`, Bot | `400`, `404`, `413`, `415` wie oben, `422` falsche, fehlende oder unbekannte Felder (auch `token`) |
 | `PUT /api/bots/{id}/token` mit `{token}` | `200`, Bot (gestoppt) | `400` Format, `404`, `409` Bot läuft noch oder Token schon vergeben, `413`, `415`, `422` wie oben |
@@ -95,7 +99,10 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `POST /api/bots/{id}/stop` | `200`, Bot | `404` |
 | `DELETE /api/bots/{id}` | `204`, leer | `404` |
 | `GET /api/bots/{id}/servers/{server}/settings` | `200`, `{places, settings}` | `404` Bot oder Server unbekannt, `409` kein Token, `502` Discord lehnt ab oder antwortet nicht |
-| `PUT /api/bots/{id}/servers/{server}/settings/{module}` für `welcome`, `logs`, `tickets`, `levels` | `200`, alle Einstellungen | `400` Kanal, Rolle oder Text ungültig, `404`, `409`, `502` |
+| `PUT /api/bots/{id}/servers/{server}/settings/{module}` für alle Module aus `FORMS` in `src/discord/settings.rs` | `200`, alle Einstellungen | `400` Kanal, Rolle oder Text ungültig, `404`, `409`, `502` |
+| `GET /api/bots/{id}/servers/{server}/filters` | `200`, aktive AutoMod-Filter, direkt von Discord | `404`, `409`, `502` |
+| `GET /api/bots/{id}/servers/{server}/music` | `200`, laufender Titel, Warteschlange, Klang und Sprachkanäle | `404`, `409` nicht verbunden |
+| `POST /api/bots/{id}/servers/{server}/music` mit `{action, …}`: `pause`, `resume`, `skip`, `stop`, `shuffle`, `autoplay`, `loop`, `seek`, `remove`, `sound`, `play` | `200`, wie `GET` | `400`, `404`, `409`, `422` |
 | `POST /api/bots/{id}/servers/{server}/feeds` mit `{kind, source, channel, role}` | `200`, alle Einstellungen | `400` Quelle, Kanal oder Rolle ungültig, `404`, `409`, `422`, `502` |
 | `DELETE /api/bots/{id}/servers/{server}/feeds/{nummer}` | `200`, alle Einstellungen | `404` |
 | `GET /api/bots/{id}/servers/{server}/sounds` | `200`, Array der Soundnamen | `404` Bot oder Server unbekannt |
@@ -125,7 +132,7 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
   - Name und Regeln wirken sofort ohne Neuverbindung. Die Reihenfolge der Module spielt keine Rolle.
   - Gestoppte Bots und Bots im Status `error` werden nicht gestartet.
   - Gleichzeitige Anfragen an denselben Bot laufen nacheinander; bei mehreren `PUT` gilt das zuletzt ausgeführte vollständig.
-- Grenzen: Name 1–64 Zeichen, Regeln bis 4000 Zeichen. Module: `ping`, `music`, `giveaway`, `reaction`, `rules`, `moderation`, `poll`, `welcome`, `automod`, `logs`, `protection`, `tickets`, `custom`, `backup`, `levels`, `community`, `stats`, `events`, `voice`, `economy`, `games`, `cards`, `feeds`, `translate`, `ai`, beliebig kombinierbar.
+- Grenzen: Name 1–64 Zeichen, Regeln bis 4000 Zeichen. Module: `ping`, `music`, `giveaway`, `reaction`, `rules`, `moderation`, `poll`, `welcome`, `automod`, `logs`, `protection`, `tickets`, `custom`, `backup`, `levels`, `community`, `stats`, `events`, `voice`, `economy`, `games`, `cards`, `feeds`, `translate`, `ai`, `applications`, `modmail`, beliebig kombinierbar.
 
 | Status | Bedeutung |
 |---|---|
@@ -137,7 +144,7 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 
 ## Discord einrichten
 
-1. Im [Developer Portal](https://discord.com/developers/applications) eine Anwendung anlegen und unter „Bot“ das Token kopieren. Unter „Bot“ bei Bedarf die privilegierten Intents einschalten: „Server Members Intent“ für `welcome`, `protection`, `logs`, `stats` und „Message Content Intent“ für `custom`, `logs`, `voice`, `games`, `ai`. Ohne Freigabe verbindet sich der Bot trotzdem und meldet das in `error`.
+1. Im [Developer Portal](https://discord.com/developers/applications) eine Anwendung anlegen und unter „Bot“ das Token kopieren. Unter „Bot“ bei Bedarf die privilegierten Intents einschalten: „Server Members Intent“ für `welcome`, `protection`, `logs`, `stats` und „Message Content Intent“ für `custom`, `modmail`, `logs`, `voice`, `games`, `ai`. Ohne Freigabe verbindet sich der Bot trotzdem und meldet das in `error`.
 2. Bot mit den Scopes `bot` und `applications.commands` einladen.
 3. Rechte je nach Modul: Kanäle ansehen, Nachrichten senden, Links einbetten (alle), Reaktionen hinzufügen, Nachrichtenverlauf lesen und Rollen verwalten (`reaction`), Verbinden und Sprechen (`music`), Mitglieder im Timeout verwalten, Nachrichten verwalten und Nachrichtenverlauf lesen (`moderation`), Umfragen erstellen (`poll`), Rollen verwalten (`welcome`, für die automatische Rolle). Die neueren Module stehen im Dashboard unter „Verwalten → Benötigte Discord-Rechte“; der Einladungslink der Bot-Map fragt genau die Rechte der aktiven Module an. Kommen später Module dazu, fehlende Rechte in der Bot-Rolle ergänzen.
 
@@ -161,7 +168,9 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 | `logs` | `/logs channel\|events\|show\|off` |
 | `protection` | `/antiraid on\|age\|show\|off`, `/verify setup\|off` |
 | `tickets` | `/ticket close\|claim\|add\|remove`, `/manage ticket setup` |
-| `custom` | `/command`, `/autoreply`, `/schedule` (je `add\|remove\|list`), `/embed` |
+| `modmail` | `/modmail reply\|close\|block\|unblock` |
+| `applications` | `/apply` |
+| `custom` | `/command`, `/autoreply`, `/schedule` (je `add\|remove\|list`), `/embed`, `/sticky on\|off` |
 | `backup` | `/backup create\|list\|restore\|export\|import\|delete` |
 | `levels` | `/rank`, `/leaderboard`, `/level reward\|ignore\|rate\|set\|show` |
 | `community` | `/starboard on\|off`, `/birthday set\|remove\|list`, `/suggestion new`, `/remind me\|list\|delete`, `/afk`, `/manage birthday channel`, `/manage suggestion channel` |
@@ -175,6 +184,7 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 | `translate` | `/translate text [sprache]` und der Kontextmenü-Eintrag „Übersetzen“ |
 | `ai` | `/ai ask\|forget`, `/manage ai channel\|persona\|model\|limit` |
 
+- **Sprache:** Deutsch steht im Quelltext, Englisch in `src/discord/english.rs` oder direkt daneben (`say!`). Tests prüfen, dass jeder Text und jeder Befehl übersetzt ist.
 - **Gewinnspiele:** Teilnahme per Button. Läuft eines ab, während der Bot gestoppt ist, wird es beim nächsten Start ausgelost. Dasselbe gilt, wenn das Modul zwischendurch abgeschaltet war.
 - **Reaktionsrollen:** `add` im Kanal der Nachricht ausführen. Die Rolle muss unter der höchsten Rolle des Bots und des Aufrufenden stehen.
 - **Timeout:** 1 Minute bis 28 Tage. Die höchste Rolle des Aufrufenden und des Bots muss über der des Mitglieds stehen; Inhaber und Administratoren sind ausgenommen. Wer es war und der Grund stehen im Audit-Log.
@@ -191,6 +201,7 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 - Tokens stehen weder in Antworten noch im Log. Der Log-Filter ist fest, `RUST_LOG` wirkt nicht.
 - **Anmeldung:** Alles außer der Anmeldeseite braucht eine Sitzung, sonst kommt `401`. Passwörter (12 bis 200 Zeichen) liegen nur als Argon2id-Hash (64 MiB, 3 Durchgänge) in der Datenbank, von den Sitzungen nur die SHA-256-Prüfsumme. Das Cookie ist `HttpOnly` und `SameSite=Strict`, gilt sieben Tage, ohne Benutzung zwölf Stunden, und ist über die Domain zusätzlich `Secure` mit dem Präfix `__Host-`. Ein zweites Cookie (`bmi_device`) erkennt den Browser 180 Tage lang wieder. Es meldet nicht an, sondern verhindert nur, dass Fremde ihn mit falschen Versuchen aussperren. Je Konto gibt es höchstens 50 Sitzungen, die älteste weicht.
 - **Rechte:** `require` in `src/web/login.rs` prüft sie zentral anhand der Route. Eine neue Route außerhalb von `/api/bots/{id}` ist nur für Admins offen, bis sie in `OWN`, `USERS` oder `PUBLIC` steht. `DELICATE` nennt alles, was eine frische Bestätigung verlangt. Änderungen an Rechten und Konten gelten ab der nächsten Anfrage. Mindestens ein Admin bleibt immer.
+- **Gäste:** Die Anmeldung mit Discord nutzt OAuth2 mit PKCE (S256). `state` hängt an einem `HttpOnly`-Cookie, das Zugangstoken nimmt der Server sofort nach dem Lesen zurück und speichert es nie. Ein Gast ist im Code kein Konto (`Guest` statt `Who`). `ROUTES` in `src/web/guests.rs` nennt, was er erreicht. `src/discord/rank.rs` fragt vor jeder Anfrage außer der Botliste bei Discord, ob er den Server verwaltet (höchstens 30 Sekunden alt), und begrenzt, welche Rollen er wählen kann. Ein Gast löst höchstens 30 solche Anfragen je Minute aus, alle Gäste eines Bots zusammen 300, damit Discord die Bots nicht sperrt. Änderungen stehen mit seinem Namen im Verlauf.
 - **Links:** Einladungen gelten 1 Stunde bis 30 Tage, Links für ein neues Passwort einen Tag vom Admin oder 30 Minuten per Mail. Beim Einlösen prüft der Server, ob der Ersteller all das noch vergeben darf. Der Schlüssel steht hinter dem `#`, damit er in keinem Protokoll landet. Gespeichert ist nur seine SHA-256-Prüfsumme.
 - **Verlauf:** Die letzten 10.000 Änderungen an Bots und 50.000 an Konten bleiben, höchstens ein Jahr und ohne Inhalte. Die Adresse steht 90 Tage dabei. Befehle aus Discord stehen nicht darin.
 - **Ausprobieren:** Je Adresse (bei IPv6 je /64-Netz) sind fünf Fehlversuche möglich, dann ist 15 Minuten Pause. Aus einem ganzen /48-Netz sind es fünfzig. Je Name wächst die Pause nach fünf Fehlversuchen von 30 Sekunden bis zu einer Stunde, außer für bekannte Geräte und das Gerät selbst. Sind zu viele Adressen gemerkt, fällt die mit den wenigsten Versuchen heraus. Es zählt der letzte Eintrag in `X-Forwarded-For`. Eine richtige Anmeldung löscht frühere Fehlversuche nicht, sonst könnte jemand mit eigenem Konto die Bremse umgehen. Ein unbekannter Name dauert so lange wie ein falsches Passwort. Je nach Prozessor werden zwei bis acht Passwörter gleichzeitig geprüft. Ein Neustart setzt die Zähler zurück.
@@ -239,6 +250,8 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | `src/auth/mails.rs`, `src/mail.rs` | Mailserver, Adressen und Versand |
 | `src/auth/watchers.rs`, `src/web/monitoring.rs` | Schlüssel und Ausgabe für Checkmk |
 | `src/web/own.rs` | Passkeys, Geräte und Adresse des eigenen Kontos |
+| `src/auth/guests.rs`, `src/web/guests.rs` | Anmeldung mit Discord und was Gäste erreichen |
+| `src/discord/rank.rs` | Rechte eines Mitglieds, live von Discord |
 | `src/web/limit.rs` | Grenze für Anfragen je Adresse |
 | `src/qr.rs` | QR-Code für die Einrichtung |
 | `src/fleet.rs` | Bots auf mehrere Prozesse verteilen |
@@ -248,8 +261,11 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | `src/discord/presence.rs` | Status und Aktivitäten |
 | `src/discord/profile.rs` | Name, Bilder und Beschreibung bei Discord |
 | `src/discord/settings.rs` | Kanäle, Rollen und Formulare für die Weboberfläche |
+| `src/discord/language.rs`, `src/discord/english.rs` | Sprache je Server und englische Texte |
+| `src/discord/music/remote.rs` | Musik aus dem Dashboard steuern |
 | `src/discord/` | Verbindung und je ein Modul pro Funktion |
 | `tests/api.rs` | HTTP- und Lebenszyklus-Tests mit simulierter Discord-Verbindung |
+| `tests/guests.rs` | Anmeldung mit Discord und Grenzen für Gäste gegen ein nachgemachtes Discord |
 | `tests/mail.rs` | Mailversand gegen einen nachgemachten Server mit echten und falschen Zertifikaten |
 | `vendor/` | tungstenite und tokio-tungstenite 0.21 mit aktuellem rustls. Eine beendete Verbindung meldet bei jedem Lesen einen Fehler, sonst hängt serenity nach einem Netzausfall |
 | `tests/gateway.rs`, `tests/fake/` | Mehrere Verbindungen und Prozesse gegen ein nachgemachtes Discord |

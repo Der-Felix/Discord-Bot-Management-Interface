@@ -1,6 +1,7 @@
 //! KI-Chat mit Claude. Der API-Schlüssel gehört dem Betreiber und kommt aus der
 //! lokalen Weboberfläche, nie aus Discord.
 
+use crate::discord::{speak_in, spoken, tr};
 use std::{
     collections::{HashMap, VecDeque},
     sync::Mutex,
@@ -18,14 +19,16 @@ use super::{
     finish, int_arg,
     kit::{self, allowed, channel, channel_arg, choices, now, number, plain, text, Guilds},
     manage::group,
-    net, no_mentions, reply, slash, str_arg, sub_args, subcommand,
+    net, no_mentions, reply,
+    settings::{length, Places},
+    slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::{lock, Bot};
 
 const URL: &str = "https://api.anthropic.com/v1/messages";
 const VERSION: &str = "2026-10-21";
 const FALLBACK: &str = "server-side-fallback-2026-07-01";
-const MODELS: [(&str, &str); 3] = [
+pub(super) const MODELS: [(&str, &str); 3] = [
     ("Claude Opus 5.6 (am besten)", "claude-opus-5-6"),
     ("Claude Sonnet 5.6 (günstiger)", "claude-sonnet-5-6"),
     ("Claude Haiku 5.5 (am günstigsten)", "claude-haiku-5-5"),
@@ -54,6 +57,36 @@ pub struct Ai {
 }
 
 pub type Data = Guilds<Ai>;
+
+/// Einstellungen für das Formular, mit den Werten, die ohne eigene gelten.
+pub fn form(store: &Store, guild: GuildId) -> Ai {
+    let mut ai = store.ai.get(guild);
+    if !MODELS.iter().any(|(_, model)| *model == ai.model) {
+        ai.model = MODELS[0].1.into();
+    }
+    if ai.limit == 0 {
+        ai.limit = LIMIT;
+    }
+    ai
+}
+
+pub fn apply(store: &Store, guild: GuildId, form: Ai, places: &Places) -> Result<(), String> {
+    places.channel(form.channel)?;
+    length(form.persona.trim(), 1000)?;
+    if !MODELS.iter().any(|(_, model)| *model == form.model) {
+        return Err("Dieses Modell gibt es nicht.".into());
+    }
+    if !(1..=1000).contains(&form.limit) {
+        return Err("Erlaubt sind 1 bis 1000 Fragen am Tag.".into());
+    }
+    store.ai.with(guild, |ai| {
+        *ai = Ai {
+            persona: form.persona.trim().into(),
+            ..form
+        }
+    });
+    Ok(())
+}
 
 type Turn = (&'static str, String);
 
@@ -158,31 +191,38 @@ pub async fn command(
         }
         "forget" => {
             lock(&store.chats.history).remove(&cmd.channel_id);
-            reply(ctx, cmd, "🧹 Vergessen, wir fangen neu an.", false).await
+            reply(ctx, cmd, tr("🧹 Vergessen, wir fangen neu an."), false).await
         }
         _ if !allowed(cmd, Permissions::MANAGE_GUILD) => {
-            reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await
+            reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await
         }
         _ => {
             let text = store.ai.with(guild, |a| match sub {
                 "channel" => {
                     a.channel = channel_arg(&options, "kanal").map(|c| c.id);
                     match a.channel {
-                        Some(c) => format!("In <#{c}> antworte ich auf jede Nachricht."),
-                        None => "Ich antworte nur noch auf `/ai ask` und Erwähnungen.".into(),
+                        Some(c) => say!(
+                            "In <#{c}> antworte ich auf jede Nachricht."
+                                | "I reply to every message in <#{c}>."
+                        ),
+                        None => tr("Ich antworte nur noch auf `/ai ask` und Erwähnungen.").into(),
                     }
                 }
                 "persona" => {
                     a.persona = str_arg(&options, "text").trim().into();
-                    "Gespeichert.".into()
+                    tr("Gespeichert.").into()
                 }
                 "limit" => {
                     a.limit = int_arg(&options, "anzahl").unwrap_or(0).max(0) as u32;
-                    format!("Jedes Mitglied darf {} Fragen am Tag stellen.", a.limit)
+                    say!(
+                        "Jedes Mitglied darf {} Fragen am Tag stellen."
+                            | "Each member may ask {} questions per day.",
+                        a.limit
+                    )
                 }
                 _ => {
                     a.model = str_arg(&options, "modell").into();
-                    "Gespeichert.".into()
+                    tr("Gespeichert.").into()
                 }
             });
             reply(ctx, cmd, text, true).await
@@ -213,7 +253,7 @@ pub async fn on_message(ctx: &Context, bot: &std::sync::Arc<Bot>, guild: GuildId
         .unwrap_or(&m.author.name)
         .clone();
     let (ctx, bot, m) = (ctx.clone(), bot.clone(), m.clone());
-    tokio::spawn(async move {
+    let answer = async move {
         let typing = m.channel_id.start_typing(&ctx.http);
         let answer = chat(&bot, guild, m.channel_id, m.author.id, &name, &question).await;
         typing.stop();
@@ -225,7 +265,8 @@ pub async fn on_message(ctx: &Context, bot: &std::sync::Arc<Bot>, guild: GuildId
             }
             let _ = m.channel_id.send_message(&ctx, message).await;
         }
-    });
+    };
+    tokio::spawn(speak_in(spoken(), answer));
 }
 
 /// Gibt den Kanal am Ende wieder frei, auch bei einem Abbruch.
@@ -245,19 +286,20 @@ async fn chat(
     name: &str,
     question: &str,
 ) -> Result<String, String> {
-    let key = bot.ai_key().ok_or(
+    let key = bot.ai_key().ok_or(tr(
         "Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn im Dashboard ein.",
-    )?;
+    ))?;
     let store = bot.store();
     let ai = store.ai.get(guild);
     if lock(&store.chats.busy).insert(channel, ()).is_some() {
-        return Err("Einen Moment, ich antworte gerade noch.".into());
+        return Err(tr("Einen Moment, ich antworte gerade noch.").into());
     }
     let _busy = Busy(&store.chats, channel);
     let limit = if ai.limit == 0 { LIMIT } else { ai.limit };
     if !store.chats.take((guild, user), limit, now() / 86_400) {
-        return Err(format!(
+        return Err(say!(
             "Du hast heute schon {limit} Fragen gestellt. Morgen geht es weiter."
+                | "You have already asked {limit} questions today. Try again tomorrow."
         ));
     }
     let short: String = question.chars().take(MAX_INPUT).collect();
@@ -320,19 +362,19 @@ fn read(status: u16, answer: &Value) -> Result<String, String> {
     let kind = answer["error"]["type"].as_str().unwrap_or_default();
     match status {
         200 => {}
-        401 | 403 => return Err("Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.".into()),
-        402 => return Err("Das Guthaben des API-Kontos ist aufgebraucht.".into()),
-        429 => return Err("Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.".into()),
-        500.. => return Err("Claude ist gerade überlastet. Versuch es gleich noch einmal.".into()),
+        401 | 403 => return Err(tr("Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.").into()),
+        402 => return Err(tr("Das Guthaben des API-Kontos ist aufgebraucht.").into()),
+        429 => return Err(tr("Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.").into()),
+        500.. => return Err(tr("Claude ist gerade überlastet. Versuch es gleich noch einmal.").into()),
         _ => {
             // Die Meldung enthält keinen Schlüssel, aber sie ist nur etwas fürs Protokoll.
             let text = answer["error"]["message"].as_str().unwrap_or_default();
             tracing::warn!("KI-Chat: Fehler {status} {kind}: {text}");
-            return Err("Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.".into());
+            return Err(tr("Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.").into());
         }
     }
     if answer["stop_reason"] == "refusal" {
-        return Err("Dazu kann ich nichts sagen.".into());
+        return Err(tr("Dazu kann ich nichts sagen.").into());
     }
     let blocks = answer["content"]
         .as_array()
@@ -341,7 +383,7 @@ fn read(status: u16, answer: &Value) -> Result<String, String> {
     let text = blocks.iter().filter(|b| b["type"] == "text");
     let text: String = text.filter_map(|b| b["text"].as_str()).collect();
     match text.trim() {
-        "" => Err("Mir fällt gerade keine Antwort ein. Frag noch einmal anders.".into()),
+        "" => Err(tr("Mir fällt gerade keine Antwort ein. Frag noch einmal anders.").into()),
         t if answer["stop_reason"] == "max_tokens" => Ok(format!("{t} …")),
         t => Ok(t.to_owned()),
     }

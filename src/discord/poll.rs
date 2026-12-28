@@ -1,6 +1,7 @@
 //! Umfragen als native Discord-Umfragen. Stimmen und Ablauf verwaltet Discord, sie
 //! ueberstehen daher auch Stopp, Modulwechsel und Neustart.
 
+use crate::discord::tr;
 use std::time::Duration;
 
 use serenity::all::{
@@ -29,7 +30,7 @@ pub fn definition() -> CreateCommand {
             .max_length(MAX_QUESTION),
         );
     for i in 1..=MAX_ANSWERS {
-        let (name, description) = (format!("antwort{i}"), format!("Antwort {i}"));
+        let (name, description) = (format!("antwort{i}"), say!("Antwort {i}" | "Answer {i}"));
         command = command.add_option(
             option(CommandOptionType::String, &name, &description)
                 .required(i <= 2)
@@ -60,7 +61,13 @@ pub fn definition() -> CreateCommand {
 pub async fn command(ctx: &Context, cmd: &CommandInteraction) -> serenity::Result<()> {
     let permissions = cmd.member.as_ref().and_then(|m| m.permissions);
     if !permissions.is_some_and(|p| p.administrator() || p.send_polls()) {
-        return reply(ctx, cmd, "Du darfst hier keine Umfragen erstellen.", true).await;
+        return reply(
+            ctx,
+            cmd,
+            tr("Du darfst hier keine Umfragen erstellen."),
+            true,
+        )
+        .await;
     }
     let message = match build(&cmd.data.options()) {
         Ok(m) => m,
@@ -70,7 +77,10 @@ pub async fn command(ctx: &Context, cmd: &CommandInteraction) -> serenity::Resul
     match cmd.create_response(ctx, response).await {
         Ok(()) => Ok(()),
         Err(e) => {
-            let text = format!("Umfrage nicht erstellt. {}", describe(&e));
+            let text = say!(
+                "Umfrage nicht erstellt. {}" | "Poll not created. {}",
+                describe(&e)
+            );
             reply(ctx, cmd, text, true).await
         }
     }
@@ -79,7 +89,7 @@ pub async fn command(ctx: &Context, cmd: &CommandInteraction) -> serenity::Resul
 fn build(options: &[ResolvedOption<'_>]) -> Result<CreateInteractionResponseMessage, &'static str> {
     let question = str_arg(options, "frage").trim();
     if question.is_empty() {
-        return Err("Bitte eine Frage angeben.");
+        return Err(tr("Bitte eine Frage angeben."));
     }
     let mut answers: Vec<&str> = Vec::new();
     for i in 1..=MAX_ANSWERS {
@@ -89,12 +99,12 @@ fn build(options: &[ResolvedOption<'_>]) -> Result<CreateInteractionResponseMess
         }
         let key = answer.to_lowercase();
         if answers.iter().any(|a| a.to_lowercase() == key) {
-            return Err("Jede Antwort darf nur einmal vorkommen.");
+            return Err(tr("Jede Antwort darf nur einmal vorkommen."));
         }
         answers.push(answer);
     }
     if answers.len() < 2 {
-        return Err("Bitte mindestens zwei Antworten angeben.");
+        return Err(tr("Bitte mindestens zwei Antworten angeben."));
     }
     let answers = answers.iter().map(|a| CreatePollAnswer::new().text(*a));
     let hours = int_arg(options, "stunden")

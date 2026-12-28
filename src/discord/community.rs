@@ -1,5 +1,6 @@
 //! Starboard, Geburtstage, Vorschläge, Erinnerungen und Abwesenheit.
 
+use crate::discord::{tr, within};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
@@ -19,7 +20,9 @@ use super::{
     },
     manage::group,
     reaction::check_role,
-    reply, shorten, slash, str_arg, sub_args, subcommand,
+    reply,
+    settings::Places,
+    shorten, slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::Bot;
 
@@ -84,6 +87,46 @@ pub struct Community {
 }
 
 pub type Data = Guilds<Community>;
+
+#[derive(Serialize, Deserialize)]
+pub struct Form {
+    star_channel: Option<ChannelId>,
+    star_count: u64,
+    birthday_channel: Option<ChannelId>,
+    birthday_role: Option<RoleId>,
+    idea_channel: Option<ChannelId>,
+}
+
+pub fn form(store: &Store, guild: GuildId) -> Form {
+    store.community.with(guild, |c| Form {
+        star_channel: c.star_channel,
+        star_count: match c.star_count {
+            0 => 3,
+            count => count,
+        },
+        birthday_channel: c.birthday_channel,
+        birthday_role: c.birthday_role,
+        idea_channel: c.idea_channel,
+    })
+}
+
+pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Result<(), String> {
+    for channel in [form.star_channel, form.birthday_channel, form.idea_channel] {
+        places.channel(channel)?;
+    }
+    places.assignable(form.birthday_role)?;
+    if !(1..=100).contains(&form.star_count) {
+        return Err(tr("Erlaubt sind 1 bis 100 Sterne.").into());
+    }
+    store.community.with(guild, |c| {
+        c.star_channel = form.star_channel;
+        c.star_count = form.star_count;
+        c.birthday_channel = form.birthday_channel;
+        c.birthday_role = form.birthday_role;
+        c.idea_channel = form.idea_channel;
+    });
+    Ok(())
+}
 
 pub fn definitions() -> Vec<CreateCommand> {
     vec![
@@ -166,12 +209,18 @@ pub async fn command(
             t => t,
         };
         store.with(guild, |c| c.away.insert(user, (reason.clone(), now())));
-        return reply(ctx, cmd, format!("💤 <@{user}> ist weg: {reason}"), false).await;
+        return reply(
+            ctx,
+            cmd,
+            say!("💤 <@{user}> ist weg: {reason}" | "💤 <@{user}> is away: {reason}"),
+            false,
+        )
+        .await;
     }
     let (sub, options) = sub_args(cmd.data.options());
     let manages = matches!(sub, "on" | "off" | "channel");
     if manages && !allowed(cmd, Permissions::MANAGE_GUILD) {
-        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+        return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
     }
     let target = channel_arg(&options, "kanal").map(|c| c.id);
     match (cmd.data.name.as_str(), sub) {
@@ -180,7 +229,7 @@ pub async fn command(
                 c.star_channel = target;
                 c.star_count = int_arg(&options, "sterne").unwrap_or(3) as u64;
             });
-            reply(ctx, cmd, "Gespeichert.", true).await
+            reply(ctx, cmd, tr("Gespeichert."), true).await
         }
         ("birthday", "channel") => {
             cmd.defer_ephemeral(ctx).await?;
@@ -194,51 +243,57 @@ pub async fn command(
                 c.birthday_channel = target;
                 c.birthday_role = role.map(|r| r.id);
             });
-            finish(ctx, cmd, "Gespeichert. Glückwünsche kommen um 9 Uhr.").await
+            finish(ctx, cmd, tr("Gespeichert. Glückwünsche kommen um 9 Uhr.")).await
         }
         ("birthday", "set") => {
             let get = |name| int_arg(&options, name).unwrap_or(0) as u32;
             let (day, month) = (get("tag"), get("monat"));
             // 2024 ist ein Schaltjahr, der 29. Februar soll gehen.
             if days(day, month, 2024).is_none() {
-                return reply(ctx, cmd, "Diesen Tag gibt es nicht.", true).await;
+                return reply(ctx, cmd, tr("Diesen Tag gibt es nicht."), true).await;
             }
             store.with(guild, |c| c.birthdays.insert(user, (day, month)));
-            let text = format!("🎂 Gemerkt: {day}. {}", MONTHS[month as usize - 1]);
+            let text = say!(
+                "🎂 Gemerkt: {day}. {}" | "🎂 Noted: {day} {}.",
+                tr(MONTHS[month as usize - 1])
+            );
             reply(ctx, cmd, text, true).await
         }
         ("birthday", "remove") => {
             store.with(guild, |c| c.birthdays.remove(&user));
-            reply(ctx, cmd, "Dein Geburtstag ist gelöscht.", true).await
+            reply(ctx, cmd, tr("Dein Geburtstag ist gelöscht."), true).await
         }
         ("birthday", _) => {
             let mut all: Vec<_> = store.get(guild).birthdays.into_iter().collect();
             let today = date(local(now()) / 86_400);
             all.sort_by_key(|(u, (d, m))| ((*m, *d) < (today.1, today.0), *m, *d, *u));
-            let lines = all
-                .iter()
-                .take(15)
-                .map(|(u, (d, m))| format!("{d}. {} · <@{u}>", MONTHS[(*m as usize - 1).min(11)]));
+            let lines = all.iter().take(15).map(|(u, (d, m))| {
+                let month = tr(MONTHS[(*m as usize - 1).min(11)]);
+                say!("{d}. {month} · <@{u}>" | "{d} {month} · <@{u}>")
+            });
             let body = match lines.collect::<Vec<_>>().join("\n") {
-                t if t.is_empty() => "Noch niemand. Trag dich mit `/birthday set` ein.".into(),
+                t if t.is_empty() => tr("Noch niemand. Trag dich mit `/birthday set` ein.").into(),
                 t => t,
             };
-            kit::show(ctx, cmd, embed("🎂 Geburtstage", body), false).await
+            kit::show(ctx, cmd, embed(tr("🎂 Geburtstage"), body), false).await
         }
         ("suggestion", "channel") => {
             store.with(guild, |c| c.idea_channel = target);
-            reply(ctx, cmd, "Gespeichert.", true).await
+            reply(ctx, cmd, tr("Gespeichert."), true).await
         }
         ("suggestion", _) => suggest(ctx, bot, cmd, guild, str_arg(&options, "text")).await,
         (_, "me") => {
             let now = now();
             let Some(at) = when(str_arg(&options, "wann"), now) else {
-                let text = "Schreib die Zeit als `30m`, `2h`, `3d` oder `24.12. 18:00`.";
+                let text = tr("Schreib die Zeit als `30m`, `2h`, `3d` oder `24.12. 18:00`.");
                 return reply(ctx, cmd, text, true).await;
             };
             let text = store.with(guild, |c| {
                 if c.reminders.iter().filter(|r| r.user == user).count() >= MAX_REMINDERS {
-                    return format!("Höchstens {MAX_REMINDERS} Erinnerungen.");
+                    return say!(
+                        "Höchstens {MAX_REMINDERS} Erinnerungen."
+                            | "At most {MAX_REMINDERS} reminders."
+                    );
                 }
                 c.next += 1;
                 c.reminders.push(Reminder {
@@ -248,7 +303,7 @@ pub async fn command(
                     text: str_arg(&options, "text").into(),
                     at,
                 });
-                format!("⏰ Ich erinnere dich <t:{at}:R>.")
+                say!("⏰ Ich erinnere dich <t:{at}:R>." | "⏰ I'll remind you <t:{at}:R>.")
             });
             reply(ctx, cmd, text, true).await
         }
@@ -260,9 +315,9 @@ pub async fn command(
                 c.reminders.len() < before
             });
             let text = if gone {
-                "Gelöscht."
+                tr("Gelöscht.")
             } else {
-                "Diese Nummer gibt es nicht."
+                tr("Diese Nummer gibt es nicht.")
             };
             reply(ctx, cmd, text, true).await
         }
@@ -273,7 +328,7 @@ pub async fn command(
                 .iter()
                 .map(|r| format!("{}. <t:{}:f>: {}", r.id, r.at, plain(&r.text, 60)));
             let text = match lines.collect::<Vec<_>>().join("\n") {
-                t if t.is_empty() => "Keine Erinnerungen.".into(),
+                t if t.is_empty() => tr("Keine Erinnerungen.").into(),
                 t => shorten(&t, 2000),
             };
             reply(ctx, cmd, text, true).await
@@ -284,16 +339,16 @@ pub async fn command(
 impl Idea {
     fn embed(&self) -> CreateEmbed {
         let (state, colour) = match self.decided {
-            Some(true) => ("✅ Angenommen", GREEN),
-            Some(false) => ("❌ Abgelehnt", RED),
-            None => ("Offen", kit::BLUE),
+            Some(true) => (tr("✅ Angenommen"), GREEN),
+            Some(false) => (tr("❌ Abgelehnt"), RED),
+            None => (tr("Offen"), kit::BLUE),
         };
         let votes = format!("👍 {} · 👎 {}", self.yes.len(), self.no.len());
-        embed("💡 Vorschlag", &self.text)
+        embed(tr("💡 Vorschlag"), &self.text)
             .colour(colour)
-            .field("Von", format!("<@{}>", self.user), true)
-            .field("Stimmen", votes, true)
-            .field("Stand", state, true)
+            .field(tr("Von"), format!("<@{}>", self.user), true)
+            .field(tr("Stimmen"), votes, true)
+            .field(tr("Stand"), state, true)
     }
 
     fn buttons(&self) -> Vec<CreateActionRow> {
@@ -303,8 +358,8 @@ impl Idea {
         rows(vec![
             button("idea:yes", "👍", ButtonStyle::Secondary),
             button("idea:no", "👎", ButtonStyle::Secondary),
-            button("idea:accept", "Annehmen", ButtonStyle::Success),
-            button("idea:decline", "Ablehnen", ButtonStyle::Danger),
+            button("idea:accept", tr("Annehmen"), ButtonStyle::Success),
+            button("idea:decline", tr("Ablehnen"), ButtonStyle::Danger),
         ])
     }
 
@@ -330,7 +385,7 @@ async fn suggest(
 ) -> serenity::Result<()> {
     let store = bot.store();
     let Some(channel) = store.community.get(guild).idea_channel else {
-        let text = "Es gibt noch keinen Kanal für Vorschläge (`/manage suggestion channel`).";
+        let text = tr("Es gibt noch keinen Kanal für Vorschläge (`/manage suggestion channel`).");
         return reply(ctx, cmd, text, true).await;
     };
     let idea = Idea {
@@ -352,7 +407,10 @@ async fn suggest(
                     c.ideas.pop_first();
                 }
             });
-            format!("Danke! Dein Vorschlag steht in <#{channel}>.")
+            say!(
+                "Danke! Dein Vorschlag steht in <#{channel}>."
+                    | "Thanks! Your suggestion is in <#{channel}>."
+            )
         }
         Err(e) => describe(&e),
     };
@@ -366,7 +424,7 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
     let action = c.data.custom_id.strip_prefix("idea:").unwrap_or_default();
     let decides = matches!(action, "accept" | "decline");
     if decides && !may(c.member.as_ref(), Permissions::MANAGE_GUILD) {
-        return kit::whisper(ctx, c, "Das entscheidet das Team.").await;
+        return kit::whisper(ctx, c, tr("Das entscheidet das Team.")).await;
     }
     let idea = bot.store().community.with(guild, |d| {
         let idea = d.ideas.get_mut(&c.message.id)?;
@@ -384,7 +442,7 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
                 .components(idea.buttons());
             kit::replace(ctx, c, message).await
         }
-        None => kit::whisper(ctx, c, "Dieser Vorschlag ist zu alt.").await,
+        None => kit::whisper(ctx, c, tr("Dieser Vorschlag ist zu alt.")).await,
     }
 }
 
@@ -471,13 +529,20 @@ pub async fn on_message(ctx: &Context, bot: &Bot, guild: GuildId, m: &Message) {
         let back = c.away.remove(&m.author.id).is_some();
         let all = m.mentions.iter().filter_map(|u| {
             let (reason, at) = c.away.get(&u.id)?;
-            Some(format!("💤 <@{}> ist seit <t:{at}:R> weg: {reason}", u.id))
+            Some(say!(
+                "💤 <@{}> ist seit <t:{at}:R> weg: {reason}"
+                    | "💤 <@{}> has been away since <t:{at}:R>: {reason}",
+                u.id
+            ))
         });
         (back, all.take(3).collect::<Vec<_>>())
     });
     let mut lines = away;
     if back {
-        lines.push(format!("👋 Willkommen zurück, <@{}>!", m.author.id));
+        lines.push(say!(
+            "👋 Willkommen zurück, <@{}>!" | "👋 Welcome back, <@{}>!",
+            m.author.id
+        ));
     }
     if !lines.is_empty() {
         let message = kit::message(lines.join("\n")).reference_message(m);
@@ -542,10 +607,10 @@ pub async fn tick(ctx: &Context, bot: &Bot) {
         }
         if let Some(channel) = channel.filter(|_| !users.is_empty()) {
             let names = users.iter().map(|u| format!("<@{u}>"));
-            let text = format!(
-                "🎂 Alles Gute zum Geburtstag, {}!",
-                names.collect::<Vec<_>>().join(", ")
-            );
+            let names = names.collect::<Vec<_>>().join(", ");
+            let text = within(&store, guild, || {
+                say!("🎂 Alles Gute zum Geburtstag, {names}!" | "🎂 Happy birthday, {names}!")
+            });
             let message = CreateMessage::new()
                 .content(shorten(&text, 2000))
                 .allowed_mentions(CreateAllowedMentions::new().users(users));

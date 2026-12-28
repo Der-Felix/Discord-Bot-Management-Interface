@@ -1,5 +1,6 @@
 //! `/setup`: führt durch die Einrichtung und nennt fehlende Rechte.
 
+use crate::discord::{is_english, speak, tr};
 use serde_json::{json, Value};
 use serenity::all::{
     ButtonStyle, ChannelId, ChannelType, CommandInteraction, ComponentInteraction,
@@ -29,7 +30,7 @@ const STEPS: [(&str, &str); 4] = [
 const BASE: &[u32] = &[10, 11, 14, 15, 16, 18, 38];
 
 /// Zusätzliche Rechte je Modul als Bitnummern, wie `rights` in `web/app.js`.
-const RIGHTS: [(&str, &[u32]); 16] = [
+const RIGHTS: [(&str, &[u32]); 18] = [
     ("music", &[20, 21]),
     ("reaction", &[6, 28]),
     ("moderation", &[1, 2, 4, 13, 27, 28, 40]),
@@ -39,6 +40,8 @@ const RIGHTS: [(&str, &[u32]); 16] = [
     ("logs", &[7]),
     ("protection", &[1, 2, 4, 28, 40]),
     ("tickets", &[4, 28]),
+    ("modmail", &[6, 34, 35]),
+    ("applications", &[28]),
     ("backup", &[4, 28]),
     ("levels", &[28]),
     ("community", &[6]),
@@ -49,7 +52,7 @@ const RIGHTS: [(&str, &[u32]); 16] = [
 ];
 
 /// Bezeichnungen der Rechte, in der Reihenfolge der Anzeige.
-const NAMES: [(u32, &str); 21] = [
+const NAMES: [(u32, &str); 23] = [
     (10, "Kanäle ansehen"),
     (11, "Nachrichten senden"),
     (14, "Links einbetten"),
@@ -57,6 +60,8 @@ const NAMES: [(u32, &str); 21] = [
     (16, "Nachrichtenverlauf anzeigen"),
     (18, "Externe Emojis verwenden"),
     (38, "Nachrichten in Threads senden"),
+    (35, "Öffentliche Threads erstellen"),
+    (34, "Threads verwalten"),
     (28, "Rollen verwalten"),
     (4, "Kanäle verwalten"),
     (5, "Server verwalten"),
@@ -96,7 +101,7 @@ fn missing(need: &[u32], have: Permissions) -> Vec<&'static str> {
     }
     let gone = |bit: &u32| need.contains(bit) && have.bits() & (1 << bit) == 0;
     let names = NAMES.iter().filter(|(bit, _)| gone(bit));
-    names.map(|(_, name)| *name).collect()
+    names.map(|(_, name)| tr(name)).collect()
 }
 
 /// Was der Bot auf dem Server darf und sieht.
@@ -210,7 +215,8 @@ impl Page {
 }
 
 fn steps(bot: &Bot) -> Vec<(&'static str, &'static str)> {
-    STEPS.into_iter().filter(|(m, _)| bot.has(m)).collect()
+    let own = STEPS.into_iter().filter(|(m, _)| bot.has(m));
+    own.map(|(m, name)| (m, tr(name))).collect()
 }
 
 /// Eine Zeile je Modul: eingerichtet oder nicht.
@@ -226,34 +232,38 @@ fn state(bot: &Bot, settings: &Value) -> Vec<String> {
         let parts = [channel("welcome", "channel"), role("welcome", "role")];
         let parts: Vec<_> = parts.into_iter().flatten().collect();
         let done = (!parts.is_empty()).then(|| parts.join(" · "));
-        all.push(line("Begrüßung", done, "noch kein Kanal gewählt"));
+        all.push(line(tr("Begrüßung"), done, tr("noch kein Kanal gewählt")));
     }
     if bot.has("logs") {
         let done = channel("logs", "channel");
-        all.push(line("Protokoll", done, "noch kein Kanal gewählt"));
+        all.push(line(tr("Protokoll"), done, tr("noch kein Kanal gewählt")));
     }
     if bot.has("tickets") {
-        let done = role("tickets", "team").map(|r| format!("Team {r}"));
-        all.push(line("Tickets", done, "noch kein Team gewählt"));
+        let done = role("tickets", "team").map(|r| say!("Team {r}" | "team {r}"));
+        all.push(line(tr("Tickets"), done, tr("noch kein Team gewählt")));
     }
     if bot.has("levels") {
         let place = match settings["levels"]["silent"].as_bool() {
-            Some(true) => "läuft ohne Meldungen".into(),
+            Some(true) => tr("läuft ohne Meldungen").into(),
             _ => channel("levels", "channel").map_or_else(
-                || "läuft, gemeldet wird, wo geschrieben wurde".into(),
-                |c| format!("läuft, Meldungen in {c}"),
+                || tr("läuft, gemeldet wird, wo geschrieben wurde").into(),
+                |c| say!("läuft, Meldungen in {c}" | "running, messages in {c}"),
             ),
         };
-        all.push(line("Level", Some(place), ""));
+        all.push(line(tr("Level"), Some(place), ""));
     }
     if bot.has("rules") {
-        let done = (!bot.config().rules.is_empty()).then(|| "hinterlegt".into());
-        all.push(line("Regeln", done, "Text im Dashboard eintragen"));
+        let done = (!bot.config().rules.is_empty()).then(|| tr("hinterlegt").into());
+        all.push(line(tr("Regeln"), done, tr("Text im Dashboard eintragen")));
     }
     if bot.has("feeds") {
         let count = settings["feeds"].as_array().map_or(0, Vec::len);
-        let done = (count > 0).then(|| format!("{count} Abos"));
-        all.push(line("Meldungen", done, "Quelle mit `/feed add` abonnieren"));
+        let done = (count > 0).then(|| say!("{count} Abos" | "{count} subscriptions"));
+        all.push(line(
+            tr("Meldungen"),
+            done,
+            tr("Quelle mit `/feed add` abonnieren"),
+        ));
     }
     all
 }
@@ -262,27 +272,33 @@ fn state(bot: &Bot, settings: &Value) -> Vec<String> {
 fn problems(bot: &Bot, look: &Look) -> Vec<String> {
     let mut all = vec![];
     if !look.missing.is_empty() {
-        all.push(format!("⚠️ Mir fehlt: {}.", look.missing.join(", ")));
+        all.push(say!(
+            "⚠️ Mir fehlt: {}." | "⚠️ I'm missing: {}.",
+            look.missing.join(", ")
+        ));
     }
     for (channel, gaps) in &look.closed {
-        all.push(format!(
-            "⚠️ In <#{channel}> fehlt mir: {}.",
+        all.push(say!(
+            "⚠️ In <#{channel}> fehlt mir: {}." | "⚠️ In <#{channel}> I'm missing: {}.",
             gaps.join(", ")
         ));
     }
     if !look.gone.is_empty() {
-        all.push("⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.".into());
+        all.push(tr("⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.").into());
     }
     let gives_roles = RIGHTS.iter().any(|(m, b)| b.contains(&28) && bot.has(m));
     if gives_roles && !look.high.is_empty() {
         let names = look.high.iter().take(8).map(|r| format!("<@&{r}>"));
         let mut names = names.collect::<Vec<_>>().join(" ");
         if look.high.len() > 8 {
-            names.push_str(&format!(" und {} weitere", look.high.len() - 8));
+            names.push_str(&say!(
+                " und {} weitere" | " and {} more",
+                look.high.len() - 8
+            ));
         }
-        all.push(format!(
+        all.push(say!(
             "ℹ️ Diese Rollen kann ich nicht vergeben: {names}. Zieh dafür meine Rolle in den \
-             Servereinstellungen unter „Rollen“ darüber."
+             Servereinstellungen unter „Rollen“ darüber." | "ℹ️ I can't give these roles: {names}. Drag my role above them in the server settings under \"Roles\"."
         ));
     }
     all.extend(look.warning.as_ref().map(|w| format!("⚠️ {w}")));
@@ -292,13 +308,16 @@ fn problems(bot: &Bot, look: &Look) -> Vec<String> {
 fn home(bot: &Bot, settings: &Value, look: &Look) -> Page {
     let mut problems = problems(bot, look);
     if look.missing.is_empty() && look.closed.is_empty() {
-        problems.insert(0, "✅ Ich habe alle Rechte, die ich brauche.".into());
+        problems.insert(0, tr("✅ Ich habe alle Rechte, die ich brauche.").into());
     }
     let state = match state(bot, settings) {
-        all if all.is_empty() => "Kein aktives Modul braucht eine Einrichtung.".into(),
+        all if all.is_empty() => tr("Kein aktives Modul braucht eine Einrichtung.").into(),
         all => all.join("\n"),
     };
-    let body = format!("**Rechte**\n{}\n\n**Module**\n{state}", problems.join("\n"));
+    let body = say!(
+        "**Rechte**\n{}\n\n**Module**\n{state}" | "**Permissions**\n{}\n\n**Modules**\n{state}",
+        problems.join("\n")
+    );
     let mut rows = vec![];
     let open: Vec<_> = steps(bot)
         .iter()
@@ -307,13 +326,23 @@ fn home(bot: &Bot, settings: &Value, look: &Look) -> Page {
     if !open.is_empty() {
         rows.push(CreateActionRow::Buttons(open));
     }
-    let mut last = vec![button("setup:home", "Neu prüfen", ButtonStyle::Secondary)];
+    let mut last = vec![button(
+        "setup:home",
+        tr("Neu prüfen"),
+        ButtonStyle::Secondary,
+    )];
     if let Some(url) = look.invite.as_ref().filter(|_| !look.missing.is_empty()) {
-        last.push(CreateButton::new_link(url).label("Rechte ergänzen"));
+        last.push(CreateButton::new_link(url).label(tr("Rechte ergänzen")));
     }
+    // Beschriftet mit der Sprache, zu der die Schaltfläche wechselt.
+    let other = match is_english() {
+        true => "🌐 Deutsch",
+        false => "🌐 English",
+    };
+    last.push(button("setup:language", other, ButtonStyle::Secondary));
     rows.push(CreateActionRow::Buttons(last));
     Page {
-        embed: kit::embed("⚙️ Einrichtung", body),
+        embed: kit::embed(tr("⚙️ Einrichtung"), body),
         rows,
     }
 }
@@ -350,45 +379,49 @@ fn step(bot: &Bot, settings: &Value, look: &Look, module: &str, notice: Option<&
     let pick = |field, label| pick(settings, look, module, field, label);
     let (text, mut rows) = match module {
         "welcome" => (
-            "Wo soll ich neue Mitglieder begrüßen, und welche Rolle bekommen sie? Text, Bild und \
-             Abschied stellst du im Dashboard oder mit `/welcome` ein.",
+            tr("Wo soll ich neue Mitglieder begrüßen, und welche Rolle bekommen sie? Text, Bild und \
+             Abschied stellst du im Dashboard oder mit `/welcome` ein."),
             vec![
-                pick("channel", "Kanal für die Begrüßung"),
-                pick("role", "Rolle für neue Mitglieder"),
+                pick("channel", tr("Kanal für die Begrüßung")),
+                pick("role", tr("Rolle für neue Mitglieder")),
             ],
         ),
         "logs" => (
-            "Wohin soll ich schreiben, was auf dem Server passiert? Nimm einen Kanal, den nur \
-             dein Team sieht.",
-            vec![pick("channel", "Protokollkanal")],
+            tr("Wohin soll ich schreiben, was auf dem Server passiert? Nimm einen Kanal, den nur \
+             dein Team sieht."),
+            vec![pick("channel", tr("Protokollkanal"))],
         ),
         "tickets" => (
-            "Wähle zuerst dein Team. Danach wählst du einen Kanal für die Schaltfläche, ich sende \
-             sie sofort dorthin.",
+            tr("Wähle zuerst dein Team. Danach wählst du einen Kanal für die Schaltfläche, ich sende \
+             sie sofort dorthin."),
             vec![
-                pick("team", "Rolle deines Teams"),
-                pick("category", "Kategorie für neue Tickets (optional)"),
-                pick("log", "Verlauf geschlossener Tickets (optional)"),
-                pick("panel", "Schaltfläche jetzt senden in …"),
+                pick("team", tr("Rolle deines Teams")),
+                pick("category", tr("Kategorie für neue Tickets (optional)")),
+                pick("log", tr("Verlauf geschlossener Tickets (optional)")),
+                pick("panel", tr("Schaltfläche jetzt senden in …")),
             ],
         ),
         _ => (
-            "Mitglieder sammeln schon Punkte. Hier legst du fest, wo ich Aufstiege melde. Ohne \
+            tr("Mitglieder sammeln schon Punkte. Hier legst du fest, wo ich Aufstiege melde. Ohne \
              Kanal melde ich sie dort, wo geschrieben wurde. Rollen als Belohnung gibt es mit \
-             `/level reward`.",
-            vec![pick("channel", "Kanal für Aufstiege")],
+             `/level reward`."),
+            vec![pick("channel", tr("Kanal für Aufstiege"))],
         ),
     };
-    let mut nav = vec![button("setup:home", "← Übersicht", ButtonStyle::Secondary)];
+    let mut nav = vec![button(
+        "setup:home",
+        tr("← Übersicht"),
+        ButtonStyle::Secondary,
+    )];
     if module == "levels" {
         let label = match settings["levels"]["silent"].as_bool() {
-            Some(true) => "Meldungen einschalten",
-            _ => "Meldungen ausschalten",
+            Some(true) => tr("Meldungen einschalten"),
+            _ => tr("Meldungen ausschalten"),
         };
         nav.push(button("setup:silent", label, ButtonStyle::Secondary));
     }
     if let Some((next, name)) = steps.get(at + 1) {
-        let label = format!("Weiter: {name}");
+        let label = say!("Weiter: {name}" | "Next: {name}");
         nav.push(button(
             format!("setup:step:{next}"),
             label,
@@ -403,15 +436,20 @@ fn step(bot: &Bot, settings: &Value, look: &Look, module: &str, notice: Option<&
         fields.any(|(m, f)| id_of(settings, m, f) == Some(id.get()))
     };
     for (channel, gaps) in look.closed.iter().filter(|(id, _)| here(id)) {
-        body.push_str(&format!(
-            "\n⚠️ In <#{channel}> fehlt mir: {}.",
+        body.push_str(&say!(
+            "\n⚠️ In <#{channel}> fehlt mir: {}." | "\n⚠️ In <#{channel}> I'm missing: {}.",
             gaps.join(", ")
         ));
     }
     if let Some(notice) = notice {
         body.push_str(&format!("\n\n{notice}"));
     }
-    let title = format!("⚙️ {} ({} von {})", steps[at].1, at + 1, steps.len());
+    let title = say!(
+        "⚙️ {} ({} von {})" | "⚙️ {} ({} of {})",
+        steps[at].1,
+        at + 1,
+        steps.len()
+    );
     Page {
         embed: kit::embed(title, body),
         rows,
@@ -432,7 +470,7 @@ pub async fn command(
     guild: GuildId,
 ) -> serenity::Result<()> {
     if !allowed(cmd, Permissions::MANAGE_GUILD) {
-        return reply(ctx, cmd, DENIED, true).await;
+        return reply(ctx, cmd, tr(DENIED), true).await;
     }
     cmd.defer_ephemeral(ctx).await?;
     let settings = settings::view(&bot.store(), guild);
@@ -456,7 +494,7 @@ async fn change(
     let mut data = settings::view(&store, guild)[module].take();
     places.forget_deleted(&mut data);
     data[field] = value;
-    let form = Form::parse(module, data).ok_or("Diese Auswahl ist ungültig.")?;
+    let form = Form::parse(module, data).ok_or(tr("Diese Auswahl ist ungültig."))?;
     form.apply(&store, &ctx.http, guild, &places).await
 }
 
@@ -471,7 +509,7 @@ async fn may_give(
         .cache
         .guild(guild)
         .and_then(|g| g.roles.get(&role).cloned())
-        .ok_or("Diese Rolle gibt es nicht mehr.")?;
+        .ok_or(tr("Diese Rolle gibt es nicht mehr."))?;
     check_member(ctx, member, guild, &role).await
 }
 
@@ -484,16 +522,20 @@ pub async fn on_component(
         return Ok(());
     };
     if !may(c.member.as_ref(), Permissions::MANAGE_GUILD) {
-        return kit::whisper(ctx, c, DENIED).await;
+        return kit::whisper(ctx, c, tr(DENIED)).await;
     }
     c.defer(ctx).await?;
     let parts: Vec<_> = c.data.custom_id.split(':').skip(1).collect();
     let (module, done) = match parts[..] {
         ["step", module] => (module, None),
+        ["language"] => {
+            bot.store().language.with(guild, |own| *own = own.other());
+            ("", None)
+        }
         ["silent"] => {
             let now = settings::view(&bot.store(), guild)["levels"]["silent"] == json!(true);
             let result = change(ctx, bot, guild, "levels", "silent", json!(!now)).await;
-            ("levels", Some(result.map(|()| "✅ Gespeichert.")))
+            ("levels", Some(result.map(|()| tr("✅ Gespeichert."))))
         }
         ["set", module, field] if bot.has(module) => {
             let (id, role) = match &c.data.kind {
@@ -513,17 +555,21 @@ pub async fn on_component(
                 Err(text) => Err(text),
             };
             let text = match field {
-                "panel" => "✅ Die Schaltfläche ist gesendet.",
-                _ => "✅ Gespeichert.",
+                "panel" => tr("✅ Die Schaltfläche ist gesendet."),
+                _ => tr("✅ Gespeichert."),
             };
             (module, Some(result.map(|()| text)))
         }
         _ => ("", None),
     };
     let notice = done.map(|r| r.map_or_else(|e| format!("❌ {e}"), str::to_owned));
-    let settings = settings::view(&bot.store(), guild);
-    let look = look(ctx, bot, guild, &settings).await;
-    let page = step(bot, &settings, &look, module, notice.as_deref());
+    // Nach einem Wechsel gilt die neue Sprache schon für diese Antwort.
+    let page = async {
+        let settings = settings::view(&bot.store(), guild);
+        let look = look(ctx, bot, guild, &settings).await;
+        step(bot, &settings, &look, module, notice.as_deref())
+    };
+    let page = speak(&bot.store(), Some(guild), page).await;
     c.edit_response(ctx, page.edit()).await.map(drop)
 }
 
@@ -607,11 +653,11 @@ mod tests {
         assert!(body.contains("und 12 weitere"));
         assert!(body.contains("In <#7> fehlt mir: Links einbetten"));
         assert!(!body.contains("alle Rechte"));
-        assert_eq!(ids.len(), STEPS.len() + 1);
+        assert_eq!(ids.len(), STEPS.len() + 2);
 
         let (body, ids) = check(home(&Bot::for_test(&[]), &settings(), &Look::default()));
         assert!(body.contains("alle Rechte"));
-        assert_eq!(ids, ["setup:home"]);
+        assert_eq!(ids, ["setup:home", "setup:language"]);
     }
 
     #[test]

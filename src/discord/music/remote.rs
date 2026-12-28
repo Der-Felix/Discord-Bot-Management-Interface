@@ -1,0 +1,368 @@
+//! Steuerung der Musik aus dem Dashboard.
+
+use crate::discord::tr;
+use std::time::Duration;
+
+use serde::{Deserialize, Serialize};
+use serenity::all::{ChannelId, ChannelType, Context, GuildId};
+use songbird::tracks::PlayMode;
+
+use super::{
+    audio::{EFFECTS, LEVELS, MAX_VOLUME},
+    parse_url,
+    player::{connect, label, listeners, Item, SharedCall},
+    seek,
+    sources::{self, Entry},
+    MAX_QUEUE, NOTHING_PLAYS,
+};
+use crate::manager::Bot;
+
+const OFFLINE: &str = "Der Bot ist gerade nicht mit Discord verbunden.";
+/// So viele Titel dürfen höchstens warten, bevor das Dashboard keine mehr annimmt.
+const MAX_WAITING: usize = 500;
+/// So viele Titel der Warteschlange zeigt das Dashboard.
+const SHOWN: usize = 100;
+
+#[derive(Deserialize)]
+#[serde(tag = "action", rename_all = "lowercase", deny_unknown_fields)]
+pub enum Order {
+    Pause,
+    Resume,
+    Skip,
+    Stop,
+    Shuffle,
+    Autoplay {
+        on: bool,
+    },
+    Loop {
+        value: String,
+    },
+    Seek {
+        seconds: u32,
+    },
+    Remove {
+        number: usize,
+        /// Dieser Titel ist gemeint. Inzwischen kann die Liste weitergerückt sein.
+        title: String,
+    },
+    Sound {
+        name: String,
+        value: String,
+    },
+    Play {
+        query: String,
+        channel: Option<ChannelId>,
+    },
+}
+
+#[derive(Serialize)]
+struct Place {
+    id: ChannelId,
+    name: String,
+    listeners: usize,
+}
+
+#[derive(Serialize)]
+struct Now {
+    title: String,
+    seconds: u64,
+    /// Fehlt bei einem Livestream.
+    length: Option<u64>,
+    paused: bool,
+}
+
+#[derive(Serialize)]
+struct Waiting {
+    number: usize,
+    title: String,
+}
+
+/// Was das Dashboard zeigt.
+#[derive(Serialize)]
+pub struct State {
+    channels: Vec<Place>,
+    channel: Option<ChannelId>,
+    now: Option<Now>,
+    queue: Vec<Waiting>,
+    /// Wartende Titel, auch die nicht gezeigten.
+    waiting: usize,
+    volume: u32,
+    max_volume: u32,
+    bass: &'static str,
+    treble: &'static str,
+    effect: &'static str,
+    levels: Vec<&'static str>,
+    effects: Vec<&'static str>,
+    repeat: &'static str,
+    autoplay: bool,
+    /// Warum der letzte Titel nicht lief.
+    notice: Option<String>,
+}
+
+fn live(bot: &Bot) -> Result<Context, String> {
+    bot.store().music.live().ok_or_else(|| OFFLINE.into())
+}
+
+/// Die Verbindung, wenn der Bot gerade in einem Kanal ist.
+async fn call(ctx: &Context, guild: GuildId) -> Option<(SharedCall, ChannelId)> {
+    let call = songbird::get(ctx).await?.get(guild)?;
+    let channel = call.lock().await.current_channel()?;
+    Some((call, ChannelId::new(channel.0.get())))
+}
+
+fn channels(ctx: &Context, guild: GuildId) -> Vec<Place> {
+    let Some(found) = ctx.cache.guild(guild) else {
+        return vec![];
+    };
+    let voice = found.channels.values();
+    let mut voice: Vec<_> = voice
+        .filter(|c| c.kind == ChannelType::Voice)
+        .map(|c| (c.position, c.id, c.name.clone()))
+        .collect();
+    // Vor dem nächsten Zugriff auf den Cache freigeben.
+    drop(found);
+    voice.sort();
+    let place = |(_, id, name)| Place {
+        id,
+        name,
+        listeners: listeners(&ctx.cache, guild, id).len(),
+    };
+    voice.into_iter().map(place).collect()
+}
+
+pub async fn state(bot: &Bot, guild: GuildId) -> Result<State, String> {
+    let ctx = live(bot)?;
+    let player = bot.store().music.get(guild);
+    let connected = call(&ctx, guild).await;
+    let tracks = match &connected {
+        Some((call, _)) => call.lock().await.queue().current_queue(),
+        None => vec![],
+    };
+    let mut now = None;
+    if let Some(track) = tracks.first() {
+        let info = tokio::time::timeout(Duration::from_secs(1), track.get_info()).await;
+        let item = track.data::<Item>();
+        now = Some(Now {
+            title: item.title.clone(),
+            seconds: item.position().as_secs(),
+            length: item.length.map(|l| l.as_secs()),
+            paused: matches!(info, Ok(Ok(s)) if s.playing == PlayMode::Pause),
+        });
+    }
+    let pending = player.pending();
+    let loaded = tracks
+        .iter()
+        .skip(1)
+        .map(|t| t.data::<Item>().title.clone());
+    // Ohne laufenden Titel beginnt die Zählung trotzdem bei 1, wie in `/queue`.
+    let all = loaded.chain(pending.iter().map(label));
+    let queue = all
+        .zip(1..)
+        .map(|(title, number)| Waiting { number, title });
+    let [bass, treble, effect] = player.effects.names();
+    Ok(State {
+        channels: channels(&ctx, guild),
+        channel: connected.map(|(_, channel)| channel),
+        now,
+        waiting: tracks.len().saturating_sub(1) + pending.len(),
+        queue: queue.take(SHOWN).collect(),
+        volume: player.effects.percent(),
+        max_volume: MAX_VOLUME,
+        bass,
+        treble,
+        effect,
+        levels: LEVELS.iter().map(|(name, _)| *name).collect(),
+        effects: EFFECTS.iter().map(|(name, _)| *name).collect(),
+        repeat: player.repeat().name(),
+        autoplay: player.autoplay(),
+        notice: player.notice(),
+    })
+}
+
+/// Führt einen Auftrag aus. `Err`: der Grund für das Dashboard.
+pub async fn act(bot: &Bot, guild: GuildId, order: Order) -> Result<(), String> {
+    let ctx = live(bot)?;
+    let player = bot.store().music.get(guild);
+    let connected = call(&ctx, guild).await;
+    match order {
+        Order::Play { query, channel } => {
+            let channel = connected.map(|(_, channel)| channel).or(channel);
+            return play(&ctx, bot, guild, &query, channel).await;
+        }
+        Order::Autoplay { on } => {
+            player.set_autoplay(on);
+            return Ok(());
+        }
+        Order::Sound { name, value } => {
+            if !is_sound(&name, &value) {
+                return Err("Diesen Klang gibt es nicht.".into());
+            }
+            player.effects.adjust(&name, &value);
+            if let Some((call, _)) = connected {
+                for track in call.lock().await.queue().current_queue() {
+                    let _ = track.set_volume(player.effects.gain());
+                }
+            }
+            player.refresh();
+            return Ok(());
+        }
+        _ => {}
+    }
+    let (call, _) = connected.ok_or(NOTHING_PLAYS)?;
+    match order {
+        Order::Stop => {
+            if player.home().is_some() {
+                player.clear(&call).await;
+            } else if let Some(voice) = songbird::get(&ctx).await {
+                player.leave(&voice, guild).await;
+            }
+            return Ok(());
+        }
+        Order::Loop { value } => {
+            player.set_repeat(&call, &value).await;
+            return Ok(());
+        }
+        Order::Shuffle => {
+            player.shuffle(&call).await;
+            return Ok(());
+        }
+        Order::Remove { number, title } => {
+            let gone = player.remove(&call, number, Some(&title)).await;
+            let text = "Die Warteschlange hat sich gerade geändert. Versuche es noch einmal.";
+            return gone.map(drop).ok_or_else(|| text.into());
+        }
+        _ => {}
+    }
+    let queue = call.lock().await.queue().clone();
+    let current = queue.current().ok_or(NOTHING_PLAYS)?;
+    let done = match order {
+        Order::Pause => queue.pause().is_ok(),
+        Order::Resume => queue.resume().is_ok(),
+        Order::Seek { seconds } => {
+            let item = current.data::<Item>();
+            return seek(&current, &item, &seconds.to_string()).await.map(drop);
+        }
+        _ => current.stop().is_ok(),
+    };
+    player.refresh();
+    match done {
+        true => Ok(()),
+        false => Err(tr("Der Titel ist bereits zu Ende.").into()),
+    }
+}
+
+fn is_sound(name: &str, value: &str) -> bool {
+    match name {
+        "volume" => value.parse().is_ok_and(|n: u32| n <= MAX_VOLUME),
+        "bass" | "treble" => LEVELS.iter().any(|(n, _)| *n == value),
+        "effect" => EFFECTS.iter().any(|(n, _)| *n == value),
+        _ => false,
+    }
+}
+
+/// Link oder Suchtext. Laden und einreihen übernimmt der Player.
+async fn find(query: &str) -> Result<Entry, String> {
+    let query = query.trim();
+    if query.is_empty() || query.chars().count() > 1000 {
+        return Err("Gib einen Link oder einen Titel ein.".into());
+    }
+    if query.contains("://") {
+        let url = parse_url(query).ok_or(tr("Ungültiger Audiolink."))?;
+        return Ok(Entry::new(url.to_string()));
+    }
+    let found = sources::youtube_search(query, 1).await;
+    let found = found.ok_or("Die Suche braucht yt-dlp auf dem Server. Links gehen auch ohne.")?;
+    let first = found.into_iter().next();
+    first.ok_or_else(|| "Dazu wurde nichts gefunden.".into())
+}
+
+async fn play(
+    ctx: &Context,
+    bot: &Bot,
+    guild: GuildId,
+    query: &str,
+    channel: Option<ChannelId>,
+) -> Result<(), String> {
+    let channel = channel.ok_or("Wähle zuerst einen Sprachkanal.")?;
+    if !channels(ctx, guild).iter().any(|c| c.id == channel) {
+        return Err("Diesen Sprachkanal gibt es nicht.".into());
+    }
+    let player = bot.store().music.get(guild);
+    if player.pending().len() + MAX_QUEUE >= MAX_WAITING {
+        return Err("Die Warteschlange ist voll.".into());
+    }
+    let entry = find(query).await?;
+    connect(ctx, bot, guild, channel, false).await?;
+    player.wish(entry);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn orders_are_strict() {
+        let read = |v| serde_json::from_value::<Order>(v);
+        for good in [
+            json!({"action": "pause"}),
+            json!({"action": "seek", "seconds": 90}),
+            json!({"action": "remove", "number": 1, "title": "x"}),
+            json!({"action": "play", "query": "x"}),
+            json!({"action": "sound", "name": "bass", "value": "stark"}),
+        ] {
+            assert!(read(good.clone()).is_ok(), "{good}");
+        }
+        for bad in [
+            json!({}),
+            json!({"action": "leave"}),
+            json!({"action": "seek", "seconds": -1}),
+            json!({"action": "play", "query": "x", "args": "--exec"}),
+        ] {
+            assert!(read(bad.clone()).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn only_known_sounds() {
+        assert!(is_sound("volume", "0") && is_sound("volume", &MAX_VOLUME.to_string()));
+        assert!(is_sound("bass", LEVELS[1].0) && is_sound("effect", EFFECTS[1].0));
+        for (name, value) in [
+            ("volume", "9999"),
+            ("volume", "-1"),
+            ("volume", "laut"),
+            ("bass", ""),
+            ("effect", "x"),
+            ("speed", "1"),
+        ] {
+            assert!(!is_sound(name, value), "{name} {value}");
+        }
+    }
+
+    #[tokio::test]
+    async fn only_public_links_reach_the_player() {
+        for bad in [
+            "",
+            "  ",
+            "file:///etc/passwd",
+            "local://0123456789abcdef",
+            "http://127.0.0.1/x.mp3",
+            "http://169.254.169.254/",
+            "--exec://x",
+        ] {
+            assert!(find(bad).await.is_err(), "{bad}");
+        }
+        let entry = find(" https://example.com/a.mp3 ").await.unwrap();
+        assert_eq!(entry.link, "https://example.com/a.mp3");
+    }
+
+    #[tokio::test]
+    async fn a_stopped_bot_cannot_be_steered() {
+        let bot = Bot::for_test(&["music"]);
+        let guild = GuildId::new(5);
+        assert_eq!(state(&bot, guild).await.err().unwrap(), OFFLINE);
+        assert_eq!(act(&bot, guild, Order::Skip).await.unwrap_err(), OFFLINE);
+    }
+}

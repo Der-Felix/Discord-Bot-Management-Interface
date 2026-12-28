@@ -1,5 +1,6 @@
 //! Schutz vor Raids und Prüfung neuer Mitglieder.
 
+use crate::discord::{tr, within};
 use std::{
     collections::{HashMap, VecDeque},
     sync::Mutex,
@@ -9,8 +10,9 @@ use std::{
 use rand::{seq::SliceRandom, Rng};
 use serde::{Deserialize, Serialize};
 use serenity::all::{
-    ButtonStyle, CommandInteraction, ComponentInteraction, Context, CreateCommand,
-    CreateInteractionResponse, EditMember, GuildId, Member, Permissions, RoleId, Timestamp, UserId,
+    ButtonStyle, ChannelId, CommandInteraction, ComponentInteraction, Context, CreateCommand,
+    CreateInteractionResponse, CreateMessage, EditMember, GuildId, Http, Member, Permissions,
+    RoleId, Timestamp, UserId,
 };
 
 use super::{
@@ -21,7 +23,9 @@ use super::{
     },
     logs,
     reaction::check_role,
-    reply, slash, str_arg, sub_args, subcommand,
+    reply,
+    settings::Places,
+    slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::{lock, Bot};
 
@@ -39,7 +43,7 @@ const ANIMALS: [(&str, &str); 10] = [
     ("🦁", "den Löwen"),
     ("🐌", "die Schnecke"),
 ];
-const PUNISHMENTS: [(&str, &str); 3] = [
+pub(super) const PUNISHMENTS: [(&str, &str); 3] = [
     ("Eine Stunde stummschalten", "timeout"),
     ("Kicken", "kick"),
     ("Bannen", "ban"),
@@ -56,6 +60,84 @@ pub struct Protection {
 }
 
 pub type Data = Guilds<Protection>;
+
+#[derive(Serialize, Deserialize)]
+pub struct Form {
+    raid: bool,
+    joins: u32,
+    seconds: u32,
+    punishment: String,
+    age: u32,
+    role: Option<RoleId>,
+    /// Hierhin kommt beim Speichern eine neue Schaltfläche zum Bestätigen.
+    panel: Option<ChannelId>,
+}
+
+pub fn form(store: &Store, guild: GuildId) -> Form {
+    let p = store.protection.get(guild);
+    let (joins, seconds) = p.raid.unwrap_or((8, 30));
+    Form {
+        raid: p.raid.is_some(),
+        joins,
+        seconds,
+        punishment: match p.punishment.is_empty() {
+            true => "timeout".into(),
+            false => p.punishment,
+        },
+        age: p.min_age_days,
+        role: p.verified,
+        panel: None,
+    }
+}
+
+pub async fn apply(
+    store: &Store,
+    http: &Http,
+    guild: GuildId,
+    form: Form,
+    places: &Places,
+) -> Result<(), String> {
+    if !(3..=100).contains(&form.joins) || !(5..=600).contains(&form.seconds) {
+        return Err(tr("Erlaubt sind 3 bis 100 Beitritte in 5 bis 600 Sekunden.").into());
+    }
+    if !PUNISHMENTS.iter().any(|(_, kind)| *kind == form.punishment) {
+        return Err(tr("Diese Strafe gibt es nicht.").into());
+    }
+    if form.age > 365 {
+        return Err(tr("Das Mindestalter darf höchstens 365 Tage sein.").into());
+    }
+    places.assignable(form.role)?;
+    places.channel(form.panel)?;
+    if let Some(channel) = form.panel {
+        if form.role.is_none() {
+            return Err(tr("Wähle zuerst die Rolle nach der Bestätigung.").into());
+        }
+        let message = within(store, guild, panel);
+        let sent = channel.send_message(http, message).await;
+        sent.map_err(|e| describe(&e))?;
+    }
+    store.protection.with(guild, |p| {
+        p.raid = form.raid.then_some((form.joins, form.seconds));
+        p.punishment = form.punishment;
+        p.min_age_days = form.age;
+        p.verified = form.role;
+    });
+    Ok(())
+}
+
+/// Nachricht mit der Schaltfläche zum Bestätigen.
+fn panel() -> CreateMessage {
+    kit::message("")
+        .embed(embed(
+            tr("Bist du ein Mensch?"),
+            tr("Klicke auf die Schaltfläche und löse die kurze Aufgabe. Danach siehst du den ganzen Server."),
+        ))
+        .components(rows(vec![button(
+            "verify:start",
+            tr("Bestätigen"),
+            ButtonStyle::Success,
+        )]))
+}
 
 /// Flüchtiger Stand, der einen Neustart nicht überleben muss.
 #[derive(Default)]
@@ -135,36 +217,31 @@ pub async fn command(
     guild: GuildId,
 ) -> serenity::Result<()> {
     if !allowed(cmd, Permissions::MANAGE_GUILD) {
-        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+        return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
     }
     let store = bot.store();
     let (sub, options) = sub_args(cmd.data.options());
     if cmd.data.name == "verify" {
         if sub == "off" {
             store.protection.with(guild, |p| p.verified = None);
-            return reply(ctx, cmd, "Bestätigung abgeschaltet.", true).await;
+            return reply(ctx, cmd, tr("Bestätigung abgeschaltet."), true).await;
         }
         let (Some(channel), Some(role)) =
             (channel_arg(&options, "kanal"), role_arg(&options, "rolle"))
         else {
-            return reply(ctx, cmd, "Kanal oder Rolle ist ungültig.", true).await;
+            return reply(ctx, cmd, tr("Kanal oder Rolle ist ungültig."), true).await;
         };
         cmd.defer_ephemeral(ctx).await?;
         if let Err(text) = check_role(ctx, cmd, guild, role).await {
             return finish(ctx, cmd, text).await;
         }
-        let panel = kit::message("")
-            .embed(embed(
-                "Bist du ein Mensch?",
-                "Klicke auf die Schaltfläche und löse die kurze Aufgabe. Danach siehst du den ganzen Server.",
-            ))
-            .components(rows(vec![button("verify:start", "Bestätigen", ButtonStyle::Success)]));
-        if let Err(e) = channel.id.send_message(ctx, panel).await {
+        if let Err(e) = channel.id.send_message(ctx, panel()).await {
             return finish(ctx, cmd, describe(&e)).await;
         }
         store.protection.with(guild, |p| p.verified = Some(role.id));
-        let text = format!(
-            "Fertig. Blende die übrigen Kanäle für `@everyone` aus und gib sie für <@&{}> frei.",
+        let text = say!(
+            "Fertig. Blende die übrigen Kanäle für `@everyone` aus und gib sie für <@&{}> frei."
+                | "Done. Hide the other channels from `@everyone` and allow them for <@&{}>.",
             role.id
         );
         return finish(ctx, cmd, text).await;
@@ -174,26 +251,33 @@ pub async fn command(
             let get = |name, default| int_arg(&options, name).unwrap_or(default) as u32;
             p.raid = Some((get("beitritte", 8), get("sekunden", 30)));
             p.punishment = str_arg(&options, "strafe").into();
-            "🛡️ Raid-Schutz ist aktiv.".to_owned()
+            tr("🛡️ Raid-Schutz ist aktiv.").to_owned()
         }
         "age" => {
             p.min_age_days = int_arg(&options, "tage").unwrap_or(0) as u32;
             match p.min_age_days {
-                0 => "Kein Mindestalter mehr.".into(),
-                n => format!("Konten unter {n} Tagen werden gekickt."),
+                0 => tr("Kein Mindestalter mehr.").into(),
+                n => say!(
+                    "Konten unter {n} Tagen werden gekickt."
+                        | "Accounts younger than {n} days get kicked."
+                ),
             }
         }
         "off" => {
             p.raid = None;
             p.min_age_days = 0;
-            "Raid-Schutz abgeschaltet.".into()
+            tr("Raid-Schutz abgeschaltet.").into()
         }
         _ => {
-            let raid = p.raid.map_or("aus".into(), |(n, s)| {
-                format!("ab {n} Beitritten in {s} Sekunden → {}", p.punishment)
+            let raid = p.raid.map_or(tr("aus").into(), |(n, s)| {
+                say!(
+                    "ab {n} Beitritten in {s} Sekunden → {}" | "from {n} joins in {s} seconds → {}",
+                    p.punishment
+                )
             });
-            format!(
-                "**Raid-Schutz:** {raid}\n**Mindestalter:** {} Tage",
+            say!(
+                "**Raid-Schutz:** {raid}\n**Mindestalter:** {} Tage"
+                    | "**Raid protection:** {raid}\n**Minimum age:** {} days",
                 p.min_age_days
             )
         }
@@ -211,7 +295,7 @@ pub async fn on_join(ctx: &Context, bot: &Bot, member: &Member) -> bool {
     let p = store.protection.get(guild);
     let created = member.user.created_at().unix_timestamp().max(0) as u64;
     if now().saturating_sub(created) < u64::from(p.min_age_days) * 86_400 {
-        let reason = "Konto zu neu (automatisch)";
+        let reason = tr("Konto zu neu (automatisch)");
         let kicked = guild.kick_with_reason(ctx, member.user.id, reason).await;
         return kicked.is_err();
     }
@@ -224,11 +308,14 @@ pub async fn on_join(ctx: &Context, bot: &Bot, member: &Member) -> bool {
         limit,
     );
     if new {
-        let body = format!(
-            "{} Beitritte in {} Sekunden. Neue Mitglieder bekommen zehn Minuten lang: {}.",
-            limit.0, limit.1, p.punishment
+        let body = say!(
+            "{} Beitritte in {} Sekunden. Neue Mitglieder bekommen zehn Minuten lang: {}."
+                | "{} joins in {} seconds. For ten minutes new members get: {}.",
+            limit.0,
+            limit.1,
+            p.punishment
         );
-        let entry = embed("🚨 Raid erkannt", body).colour(RED);
+        let entry = embed(tr("🚨 Raid erkannt"), body).colour(RED);
         logs::write(ctx, bot, guild, "moderation", entry).await;
     }
     for user in &targets {
@@ -237,7 +324,7 @@ pub async fn on_join(ctx: &Context, bot: &Bot, member: &Member) -> bool {
             guild,
             *user,
             &p.punishment,
-            "Raid-Schutz (automatisch)",
+            tr("Raid-Schutz (automatisch)"),
         )
         .await
         {
@@ -274,7 +361,7 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
     };
     let store = bot.store();
     let Some(role) = store.protection.get(guild).verified else {
-        return kit::whisper(ctx, c, "Die Bestätigung ist abgeschaltet.").await;
+        return kit::whisper(ctx, c, tr("Die Bestätigung ist abgeschaltet.")).await;
     };
     let key = (guild, c.user.id);
     let choice = c.data.custom_id.strip_prefix("verify:pick:");
@@ -284,7 +371,7 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
             .and_then(|(_, failed)| *failed)
             .is_some_and(|t| t.elapsed() < Duration::from_secs(20));
         if wait {
-            return kit::whisper(ctx, c, "Warte 20 Sekunden bis zum nächsten Versuch.").await;
+            return kit::whisper(ctx, c, tr("Warte 20 Sekunden bis zum nächsten Versuch.")).await;
         }
         let (wanted, order) = {
             let mut rng = rand::rng();
@@ -306,8 +393,14 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
                 ButtonStyle::Secondary,
             )
         });
-        let message = response(format!("Klicke auf **{}**.", ANIMALS[wanted].1), true)
-            .components(rows(buttons.collect()));
+        let message = response(
+            say!(
+                "Klicke auf **{}**." | "Click **{}**.",
+                tr(ANIMALS[wanted].1)
+            ),
+            true,
+        )
+        .components(rows(buttons.collect()));
         return c
             .create_response(ctx, CreateInteractionResponse::Message(message))
             .await;
@@ -324,15 +417,15 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
         right
     };
     let text = if !right {
-        "Das war falsch. Versuche es in 20 Sekunden noch einmal.".into()
+        tr("Das war falsch. Versuche es in 20 Sekunden noch einmal.").into()
     } else {
-        let reason = Some("Bestätigt");
+        let reason = Some(tr("Bestätigt"));
         match ctx
             .http
             .add_member_role(guild, c.user.id, role, reason)
             .await
         {
-            Ok(()) => "✅ Willkommen! Du hast jetzt Zugriff.".into(),
+            Ok(()) => tr("✅ Willkommen! Du hast jetzt Zugriff.").into(),
             Err(e) => describe(&e),
         }
     };

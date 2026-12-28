@@ -1,14 +1,16 @@
 //! Einladungen, Zählkanäle und Aktivität.
 
+use crate::discord::{tr, within};
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, BTreeSet, HashMap},
     sync::Mutex,
 };
 
 use serde::{Deserialize, Serialize};
 use serenity::all::{
     ChannelId, ChannelType, CommandInteraction, Context, CreateChannel, CreateCommand, EditChannel,
-    GuildId, Member, PermissionOverwrite, PermissionOverwriteType, Permissions, RoleId, UserId,
+    GuildId, Http, Member, PermissionOverwrite, PermissionOverwriteType, Permissions, RoleId,
+    UserId,
 };
 
 use super::{
@@ -16,12 +18,14 @@ use super::{
     kit::{
         self, allowed, berlin, choices, date, embed, now, ranking, text, user, user_arg, Guilds,
     },
-    levels, logs, reply, slash, str_arg, sub_args, subcommand,
+    levels, logs, reply,
+    settings::Places,
+    slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::{lock, Bot};
 
 const DAYS: usize = 30;
-const COUNTERS: [(&str, &str); 6] = [
+pub(super) const COUNTERS: [(&str, &str); 6] = [
     ("Mitglieder", "members"),
     ("Kanäle", "channels"),
     ("Rollen", "roles"),
@@ -51,6 +55,56 @@ pub struct Stats {
 }
 
 pub type Data = Guilds<Stats>;
+
+#[derive(Serialize, Deserialize)]
+pub struct Form {
+    counters: BTreeSet<String>,
+}
+
+pub fn form(store: &Store, guild: GuildId) -> Form {
+    let counters = store.stats.with(guild, |s| s.counters.clone());
+    Form {
+        counters: counters.into_values().collect(),
+    }
+}
+
+/// Legt fehlende Zählkanäle an und löscht abgewählte.
+pub async fn apply(
+    store: &Store,
+    http: &Http,
+    guild: GuildId,
+    form: Form,
+    places: &Places,
+) -> Result<(), String> {
+    let known = |kind: &String| COUNTERS.iter().any(|(_, k)| k == kind);
+    if !form.counters.iter().all(known) {
+        return Err(tr("Diese Zahl gibt es nicht.").into());
+    }
+    let mut missing = form.counters.clone();
+    for (channel, kind) in store.stats.get(guild).counters {
+        let exists = places.voice(Some(channel)).is_ok();
+        if exists && form.counters.contains(&kind) {
+            missing.remove(&kind);
+            continue;
+        }
+        if exists {
+            channel.delete(http).await.map_err(|e| describe(&e))?;
+        }
+        store.stats.with(guild, |s| s.counters.remove(&channel));
+    }
+    for kind in missing {
+        let label = COUNTERS.iter().find(|(_, k)| *k == kind);
+        // Die Zahl kennt nur der laufende Bot, er trägt sie in den nächsten Minuten ein.
+        let name = format!(
+            "{}: …",
+            within(store, guild, || label.map_or("", |(label, _)| tr(label)))
+        );
+        let me = places.me().ok_or("Der Bot ist nicht bekannt.")?;
+        let made = add(store, http, guild, me, &kind, name).await;
+        made.map_err(|e| describe(&e))?;
+    }
+    Ok(())
+}
 
 type Uses = HashMap<String, (u64, UserId)>;
 
@@ -121,24 +175,24 @@ pub async fn command(
                 Some(u) => {
                     let (all, left) = s.invited.get(&u.id).copied().unwrap_or_default();
                     let kept = all.saturating_sub(left);
-                    format!("<@{}> hat **{kept}** Mitglieder gebracht ({all} kamen, {left} gingen wieder).", u.id)
+                    say!("<@{}> hat **{kept}** Mitglieder gebracht ({all} kamen, {left} gingen wieder)." | "<@{}> brought **{kept}** members ({all} came, {left} left again).", u.id)
                 }
                 None => {
                     let all = s.invited.iter();
                     ranking(
                         all.map(|(u, (a, l))| (*u, a.saturating_sub(*l))).collect(),
-                        "Einladungen",
+                        tr("Einladungen"),
                     )
                 }
             };
-            kit::show(ctx, cmd, embed("📨 Einladungen", body), false).await
+            kit::show(ctx, cmd, embed(tr("📨 Einladungen"), body), false).await
         }
         "activity" => {
             let days = store.stats.with(guild, |s| {
                 s.today();
                 s.days.clone()
             });
-            kit::show(ctx, cmd, embed("📈 Aktivität", report(&days)), false).await
+            kit::show(ctx, cmd, embed(tr("📈 Aktivität"), report(&days)), false).await
         }
         _ => counter(ctx, bot, cmd, guild).await,
     }
@@ -156,8 +210,9 @@ fn report(days: &BTreeMap<i64, Day>) -> String {
             day.messages
         )
     });
-    format!(
-        "**{}** Nachrichten · **{}** Stunden Sprache · **+{}** / **−{}** Mitglieder\n```\n{}\n```",
+    say!(
+        "**{}** Nachrichten · **{}** Stunden Sprache · **+{}** / **−{}** Mitglieder\n```\n{}\n```"
+            | "**{}** messages · **{}** hours of voice · **+{}** / **−{}** members\n```\n{}\n```",
         sum(|d| d.messages),
         sum(|d| d.voice) / 60,
         sum(|d| d.joined),
@@ -169,13 +224,16 @@ fn report(days: &BTreeMap<i64, Day>) -> String {
 fn label(ctx: &Context, guild: GuildId, kind: &str) -> Option<String> {
     let g = ctx.cache.guild(guild)?;
     Some(match kind {
-        "members" => format!("👥 Mitglieder: {}", g.member_count),
-        "channels" => format!("💬 Kanäle: {}", g.channels.len()),
-        "roles" => format!("🎭 Rollen: {}", g.roles.len()),
-        "boosts" => format!("🚀 Boosts: {}", g.premium_subscription_count.unwrap_or(0)),
+        "members" => say!("👥 Mitglieder: {}" | "👥 Members: {}", g.member_count),
+        "channels" => say!("💬 Kanäle: {}" | "💬 Channels: {}", g.channels.len()),
+        "roles" => say!("🎭 Rollen: {}" | "🎭 Roles: {}", g.roles.len()),
+        "boosts" => say!(
+            "🚀 Boosts: {}" | "🚀 Boosts: {}",
+            g.premium_subscription_count.unwrap_or(0)
+        ),
         "voice" => {
             let here = g.voice_states.values().filter(|v| v.channel_id.is_some());
-            format!("🔊 Im Sprachkanal: {}", here.count())
+            say!("🔊 Im Sprachkanal: {}" | "🔊 In voice: {}", here.count())
         }
         _ => {
             let now = now();
@@ -192,7 +250,7 @@ async fn counter(
     guild: GuildId,
 ) -> serenity::Result<()> {
     if !allowed(cmd, Permissions::MANAGE_GUILD) {
-        return reply(ctx, cmd, "Dafür brauchst du „Server verwalten“.", true).await;
+        return reply(ctx, cmd, tr("Dafür brauchst du „Server verwalten“."), true).await;
     }
     cmd.defer_ephemeral(ctx).await?;
     let store = bot.store();
@@ -202,10 +260,34 @@ async fn counter(
         for channel in all.keys() {
             let _ = channel.delete(ctx).await;
         }
-        return finish(ctx, cmd, format!("{} Zählkanäle gelöscht.", all.len())).await;
+        return finish(
+            ctx,
+            cmd,
+            say!(
+                "{} Zählkanäle gelöscht." | "{} counter channels deleted.",
+                all.len()
+            ),
+        )
+        .await;
     }
     let kind = str_arg(&options, "art");
     let name = label(ctx, guild, kind).unwrap_or_else(|| "…".into());
+    let me = ctx.cache.current_user().id;
+    let text = match add(&store, &ctx.http, guild, me, kind, name).await {
+        Ok(()) => tr("Zählkanal angelegt. Er wird alle zehn Minuten aktualisiert.").into(),
+        Err(e) => describe(&e),
+    };
+    finish(ctx, cmd, text).await
+}
+
+async fn add(
+    store: &Store,
+    http: &Http,
+    guild: GuildId,
+    me: UserId,
+    kind: &str,
+    name: String,
+) -> serenity::Result<()> {
     // Sichtbar für alle, aber niemand kann beitreten.
     let access = PermissionOverwrite {
         allow: Permissions::VIEW_CHANNEL,
@@ -215,22 +297,17 @@ async fn counter(
     let own = PermissionOverwrite {
         allow: Permissions::CONNECT | Permissions::MANAGE_CHANNELS | Permissions::VIEW_CHANNEL,
         deny: Permissions::empty(),
-        kind: PermissionOverwriteType::Member(ctx.cache.current_user().id),
+        kind: PermissionOverwriteType::Member(me),
     };
     let new = CreateChannel::new(name)
         .kind(ChannelType::Voice)
         .position(0)
         .permissions([access, own]);
-    let text = match guild.create_channel(ctx, new).await {
-        Ok(c) => {
-            store
-                .stats
-                .with(guild, |s| s.counters.insert(c.id, kind.into()));
-            "Zählkanal angelegt. Er wird alle zehn Minuten aktualisiert.".into()
-        }
-        Err(e) => describe(&e),
-    };
-    finish(ctx, cmd, text).await
+    let channel = guild.create_channel(http, new).await?.id;
+    store
+        .stats
+        .with(guild, |s| s.counters.insert(channel, kind.into()));
+    Ok(())
 }
 
 /// Discord erlaubt nur zwei Umbenennungen in zehn Minuten.
@@ -238,7 +315,7 @@ pub async fn on_ten_minutes(ctx: &Context, bot: &Bot) {
     let store = bot.store();
     for guild in store.stats.ids() {
         for (channel, kind) in store.stats.get(guild).counters {
-            let Some(name) = label(ctx, guild, &kind) else {
+            let Some(name) = within(&store, guild, || label(ctx, guild, &kind)) else {
                 continue;
             };
             let old = ctx
@@ -298,8 +375,12 @@ pub async fn on_join(ctx: &Context, bot: &Bot, member: &Member) {
     });
     store.stats.with(guild, |s| s.joined(member.user.id, by));
     if let Some(by) = by {
-        let body = format!("<@{}> kam über eine Einladung von <@{by}>.", member.user.id);
-        logs::write(ctx, bot, guild, "members", embed("📨 Einladung", body)).await;
+        let body = say!(
+            "<@{}> kam über eine Einladung von <@{by}>."
+                | "<@{}> came through an invite from <@{by}>.",
+            member.user.id
+        );
+        logs::write(ctx, bot, guild, "members", embed(tr("📨 Einladung"), body)).await;
     }
 }
 

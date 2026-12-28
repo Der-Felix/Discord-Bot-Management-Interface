@@ -1,5 +1,6 @@
 //! Aufnahme eines Sprachkanals. Aufgenommen wird nur, wer selbst zugestimmt hat.
 
+use crate::discord::{speak, tr};
 use std::{
     collections::{HashMap, HashSet},
     fs::File,
@@ -114,8 +115,8 @@ impl Recording {
     fn notice(&self) -> String {
         let agreed = lock(&self.agreed);
         let names = agreed.iter().map(|u| format!("<@{u}>"));
-        format!(
-            "🔴 **Aufnahme in <#{}> läuft** seit <t:{}:R>.\nAufgenommen wird nur, wer hier zustimmt. Wer die Zustimmung zurücknimmt, ist ab dann nicht mehr zu hören.\nZugestimmt: {}",
+        say!(
+            "🔴 **Aufnahme in <#{}> läuft** seit <t:{}:R>.\nAufgenommen wird nur, wer hier zustimmt. Wer die Zustimmung zurücknimmt, ist ab dann nicht mehr zu hören.\nZugestimmt: {}" | "🔴 **Recording in <#{}>** since <t:{}:R>.\nOnly people who agree here are recorded. Anyone who withdraws their consent is no longer heard from then on.\nAgreed: {}",
             self.voice,
             kit::now().saturating_sub(self.started.elapsed().as_secs()),
             names.collect::<Vec<_>>().join(", ")
@@ -151,8 +152,8 @@ impl EventHandler for Ear {
 
 fn buttons() -> Vec<serenity::all::CreateActionRow> {
     rows(vec![
-        button("record:yes", "Ich stimme zu", ButtonStyle::Success),
-        button("record:no", "Nicht aufnehmen", ButtonStyle::Secondary),
+        button("record:yes", tr("Ich stimme zu"), ButtonStyle::Success),
+        button("record:no", tr("Nicht aufnehmen"), ButtonStyle::Secondary),
     ])
 }
 
@@ -166,33 +167,33 @@ pub async fn start(
         return reply(
             ctx,
             cmd,
-            "Dafür brauchst du „Mitglieder verschieben“.",
+            tr("Dafür brauchst du „Mitglieder verschieben“."),
             true,
         )
         .await;
     }
     let Some(channel) = rooms::here(ctx, guild, cmd.user.id) else {
-        return reply(ctx, cmd, "Du musst in einem Sprachkanal sein.", true).await;
+        return reply(ctx, cmd, tr("Du musst in einem Sprachkanal sein."), true).await;
     };
     cmd.defer(ctx).await?;
     let store = bot.store();
     if store.recordings.get(guild).is_some() {
-        return finish(ctx, cmd, "Es läuft schon eine Aufnahme.").await;
+        return finish(ctx, cmd, tr("Es läuft schon eine Aufnahme.")).await;
     }
     let Some(voice) = songbird::get(ctx).await else {
-        return finish(ctx, cmd, "Sprache ist nicht verfügbar.").await;
+        return finish(ctx, cmd, tr("Sprache ist nicht verfügbar.")).await;
     };
     let player = store.music.get(guild);
     if let Some(call) = voice.get(guild) {
         if !call.lock().await.queue().is_empty() {
-            return finish(ctx, cmd, "Beende zuerst die Musik mit `/stop`.").await;
+            return finish(ctx, cmd, tr("Beende zuerst die Musik mit `/stop`.")).await;
         }
         // Wer spricht, erfährt der Bot nur bei einer neuen Verbindung zuverlässig.
         player.leave(&voice, guild).await;
     }
     let recording = match Recording::create(channel, cmd.channel_id, cmd.user.id) {
         Ok(r) => Arc::new(r),
-        Err(_) => return finish(ctx, cmd, "Die Aufnahme lässt sich nicht speichern.").await,
+        Err(_) => return finish(ctx, cmd, tr("Die Aufnahme lässt sich nicht speichern.")).await,
     };
     {
         let call = voice.get_or_insert(guild);
@@ -221,12 +222,12 @@ pub async fn start(
         Err(_) => {
             player.leave(&voice, guild).await;
             let text =
-                "Ich darf hier nicht schreiben. Ohne sichtbaren Hinweis nehme ich nicht auf.";
+                tr("Ich darf hier nicht schreiben. Ohne sichtbaren Hinweis nehme ich nicht auf.");
             return finish(ctx, cmd, text).await;
         }
     }
     lock(&store.recordings.0).insert(guild, recording);
-    let text = "🔴 Aufnahme gestartet. `/record stop` beendet sie, spätestens nach 45 Minuten endet sie von selbst.";
+    let text = tr("🔴 Aufnahme gestartet. `/record stop` beendet sie, spätestens nach 45 Minuten endet sie von selbst.");
     finish(ctx, cmd, text).await
 }
 
@@ -234,7 +235,7 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
     let recording = c.guild_id.and_then(|g| bot.store().recordings.get(g));
     let own = |r: &Arc<Recording>| *lock(&r.message) == Some(c.message.id);
     let Some(recording) = recording.filter(own) else {
-        return kit::whisper(ctx, c, "Diese Aufnahme ist schon beendet.").await;
+        return kit::whisper(ctx, c, tr("Diese Aufnahme ist schon beendet.")).await;
     };
     {
         let mut agreed = lock(&recording.agreed);
@@ -258,7 +259,7 @@ pub async fn on_voice(ctx: &Context, bot: &Bot, old: Option<&VoiceState>, new: &
         return;
     }
     let user = new.user_id;
-    let text = format!("🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst.", r.voice);
+    let text = say!("🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst." | "🔴 <@{user}>, a recording is running in <#{}>. You are only recorded if you agree above.", r.voice);
     let mentions = serenity::all::CreateAllowedMentions::new().users([user]);
     let message = kit::message(text).allowed_mentions(mentions);
     let _ = r.text.send_message(ctx, message).await;
@@ -273,21 +274,21 @@ pub async fn stop(
 ) -> serenity::Result<()> {
     let store = bot.store();
     let Some(r) = store.recordings.get(guild) else {
-        return reply(ctx, cmd, "Es läuft keine Aufnahme.", true).await;
+        return reply(ctx, cmd, tr("Es läuft keine Aufnahme."), true).await;
     };
     let present = rooms::here(ctx, guild, cmd.user.id) == Some(r.voice);
     if !present && !allowed(cmd, Permissions::MOVE_MEMBERS) {
         return reply(
             ctx,
             cmd,
-            "Das dürfen nur Personen im aufgenommenen Kanal.",
+            tr("Das dürfen nur Personen im aufgenommenen Kanal."),
             true,
         )
         .await;
     }
     cmd.defer_ephemeral(ctx).await?;
     end(ctx, bot, guild, discard).await;
-    finish(ctx, cmd, "⏹️ Aufnahme beendet.").await
+    finish(ctx, cmd, tr("⏹️ Aufnahme beendet.")).await
 }
 
 /// Beendet zu lange und verwaiste Aufnahmen.
@@ -304,7 +305,7 @@ pub async fn tick(ctx: &Context, bot: &Bot) {
         };
         if !connected || r.started.elapsed() >= MAX_LENGTH {
             drop(r);
-            end(ctx, bot, guild, false).await;
+            speak(&bot.store(), Some(guild), end(ctx, bot, guild, false)).await;
         }
     }
 }
@@ -318,28 +319,31 @@ async fn end(ctx: &Context, bot: &Bot, guild: GuildId, discard: bool) {
         store.music.get(guild).leave(&voice, guild).await;
     }
     if let Some(id) = lock(&r.message).take() {
-        let text = format!("⏹️ Aufnahme in <#{}> beendet.", r.voice);
+        let text = say!(
+            "⏹️ Aufnahme in <#{}> beendet." | "⏹️ Recording in <#{}> ended.",
+            r.voice
+        );
         let edit = EditMessage::new().content(text).components(vec![]);
         let (ctx, channel) = (ctx.clone(), r.text);
         tokio::spawn(async move { channel.edit_message(&ctx, id, edit).await.map(drop) });
     }
     let text = match () {
-        _ if discard => "🗑️ Die Aufnahme wurde verworfen.",
+        _ if discard => tr("🗑️ Die Aufnahme wurde verworfen."),
         _ if !r.heard.load(Ordering::Relaxed) => {
-            "Die Aufnahme war leer: Niemand, der zugestimmt hat, war zu hören."
+            tr("Die Aufnahme war leer: Niemand, der zugestimmt hat, war zu hören.")
         }
         _ => match encode(&r).await {
             Some(data) => {
                 let file = CreateAttachment::bytes(data, "aufnahme.ogg");
                 let message = CreateMessage::new()
-                    .content("🎙️ Eure Aufnahme:")
+                    .content(tr("🎙️ Eure Aufnahme:"))
                     .add_file(file);
                 match r.text.send_message(ctx, message).await {
                     Ok(_) => return,
-                    Err(_) => "Die Aufnahme ließ sich nicht senden. Ich brauche hier das Recht „Dateien anhängen“.",
+                    Err(_) => tr("Die Aufnahme ließ sich nicht senden. Ich brauche hier das Recht „Dateien anhängen“."),
                 }
             }
-            None => "Die Aufnahme ließ sich nicht umwandeln.",
+            None => tr("Die Aufnahme ließ sich nicht umwandeln."),
         },
     };
     let _ = r.text.send_message(ctx, kit::message(text)).await;

@@ -1,5 +1,6 @@
 //! Begruessung und automatische Rolle fuer neue Mitglieder.
 
+use crate::discord::{or_default, tr};
 use std::{collections::HashMap, sync::Mutex};
 
 use serde::{Deserialize, Serialize};
@@ -43,12 +44,8 @@ impl Welcomes {
     /// Einstellungen für das Formular, leere Texte als Vorschlag gefüllt.
     pub fn form(&self, guild: GuildId) -> Welcome {
         let mut w = self.get(guild);
-        if w.text.is_empty() {
-            w.text = DEFAULT.into();
-        }
-        if w.bye.is_empty() {
-            w.bye = BYE.into();
-        }
+        w.text = or_default(&w.text, DEFAULT).to_owned();
+        w.bye = or_default(&w.bye, BYE).to_owned();
         w
     }
 
@@ -177,6 +174,7 @@ fn render(text: &str, user: UserId, server: &str, count: u64) -> String {
     let text = text
         .replace("{user}", &format!("<@{user}>"))
         .replace("{anzahl}", &count.to_string())
+        .replace("{count}", &count.to_string())
         .replace("{server}", server);
     shorten(&text, 2000)
 }
@@ -210,7 +208,7 @@ pub async fn command(
                 w.channel = channel;
                 w.text = if text.is_empty() { DEFAULT } else { text }.to_owned();
             });
-            let text = "Gespeichert. Mit `/welcome test` siehst du die Begrüßung vorab.";
+            let text = tr("Gespeichert. Mit `/welcome test` siehst du die Begrüßung vorab.");
             reply(ctx, cmd, text, true).await
         }
         "role" => {
@@ -226,8 +224,11 @@ pub async fn command(
             }
             store.change(guild, |w| w.role = role.map(|r| r.id));
             let text = match role {
-                Some(role) => format!("Neue Mitglieder bekommen jetzt <@&{}>.", role.id),
-                None => "Neue Mitglieder bekommen keine Rolle mehr.".into(),
+                Some(role) => say!(
+                    "Neue Mitglieder bekommen jetzt <@&{}>." | "New members now get <@&{}>.",
+                    role.id
+                ),
+                None => tr("Neue Mitglieder bekommen keine Rolle mehr.").into(),
             };
             finish(ctx, cmd, text).await
         }
@@ -235,43 +236,46 @@ pub async fn command(
             let on = super::kit::bool_arg(&args, "an").unwrap_or(true);
             store.change(guild, |w| w.picture = on);
             let text = if on {
-                "Die Begrüßung bekommt ein Bild."
+                tr("Die Begrüßung bekommt ein Bild.")
             } else {
-                "Kein Bild mehr."
+                tr("Kein Bild mehr.")
             };
             reply(ctx, cmd, text, true).await
         }
         "private" => {
             store.change(guild, |w| w.private = str_arg(&args, "text").trim().into());
-            reply(ctx, cmd, "Gespeichert.", true).await
+            reply(ctx, cmd, tr("Gespeichert."), true).await
         }
         "goodbye" => {
             store.change(guild, |w| {
                 w.bye_channel = super::kit::channel_arg(&args, "kanal").map(|c| c.id);
                 w.bye = str_arg(&args, "text").trim().into();
             });
-            reply(ctx, cmd, "Gespeichert.", true).await
+            reply(ctx, cmd, tr("Gespeichert."), true).await
         }
         "test" => {
             let w = store.get(guild);
             let text = match w.channel {
-                Some(_) => preview(ctx, guild, cmd.user.id, &w.text),
-                None => "Lege zuerst mit `/welcome message` einen Kanal fest.".into(),
+                Some(_) => preview(ctx, guild, cmd.user.id, or_default(&w.text, DEFAULT)),
+                None => tr("Lege zuerst mit `/welcome message` einen Kanal fest.").into(),
             };
             reply(ctx, cmd, text, true).await
         }
         "off" => {
             store.change(guild, |w| *w = Welcome::default());
-            reply(ctx, cmd, "Begrüßung und Rolle sind abgeschaltet.", true).await
+            reply(ctx, cmd, tr("Begrüßung und Rolle sind abgeschaltet."), true).await
         }
         _ => {
             let w = store.get(guild);
             let channel = match w.channel {
-                Some(c) => format!("<#{c}>\n{}", w.text),
-                None => "aus".into(),
+                Some(c) => format!("<#{c}>\n{}", or_default(&w.text, DEFAULT)),
+                None => tr("aus").into(),
             };
-            let role = w.role.map_or("aus".into(), |r| format!("<@&{r}>"));
-            let text = format!("**Rolle:** {role}\n**Begrüßung:** {channel}");
+            let role = w.role.map_or(tr("aus").into(), |r| format!("<@&{r}>"));
+            let text = say!(
+                "**Rolle:** {role}\n**Begrüßung:** {channel}"
+                    | "**Role:** {role}\n**Greeting:** {channel}"
+            );
             reply(ctx, cmd, shorten(&text, 2000), true).await
         }
     }
@@ -285,7 +289,7 @@ pub async fn on_join(ctx: &Context, bot: &Bot, member: &Member) {
     let user = member.user.id;
     let w = bot.store().welcome.get(guild);
     if let Some(role) = w.role {
-        let reason = Some("Automatische Rolle");
+        let reason = Some(tr("Automatische Rolle"));
         if let Err(e) = ctx.http.add_member_role(guild, user, role, reason).await {
             tracing::warn!(bot = %bot.id, "Automatische Rolle: {}", describe(&e));
         }
@@ -297,7 +301,7 @@ pub async fn on_join(ctx: &Context, bot: &Bot, member: &Member) {
     }
     if let Some(channel) = w.channel {
         let mut message = CreateMessage::new()
-            .content(preview(ctx, guild, user, &w.text))
+            .content(preview(ctx, guild, user, or_default(&w.text, DEFAULT)))
             .allowed_mentions(CreateAllowedMentions::new().users([user]));
         if w.picture {
             let name = member
@@ -309,7 +313,7 @@ pub async fn on_join(ctx: &Context, bot: &Bot, member: &Member) {
                 avatar: Some(member.user.face()),
                 title: name.clone(),
                 right: String::new(),
-                lines: vec!["Willkommen auf dem Server!".into()],
+                lines: vec![tr("Willkommen auf dem Server!").into()],
                 bar: None,
             };
             if let Some(png) = render_card(&card).await {
@@ -327,7 +331,7 @@ pub async fn on_leave(ctx: &Context, bot: &Bot, guild: GuildId, user: &User) {
     let Some(channel) = w.bye_channel.filter(|_| !user.bot) else {
         return;
     };
-    let text = if w.bye.is_empty() { BYE } else { &w.bye };
+    let text = or_default(&w.bye, BYE);
     // Discord zeigt Erwähnungen von Fremden nur als Zahl an, deshalb der Name.
     let name = user.global_name.as_deref().unwrap_or(&user.name);
     let text = text.replace("{user}", &format!("**{name}**"));

@@ -1,5 +1,6 @@
 //! `/volume`: Lautstärke, Bass, Höhen und Effekte auf einer Seite mit Schaltflächen.
 
+use crate::discord::tr;
 use serenity::all::{
     Builder, ButtonStyle, CommandInteraction, ComponentInteraction, Context, CreateActionRow,
     CreateButton, EditInteractionResponse, GuildId,
@@ -23,10 +24,11 @@ const RESET: [(&str, &str); 4] = [
 ];
 
 fn page(sound: &Effects, notice: Option<&str>) -> EditInteractionResponse {
-    let [bass, treble, effect] = sound.names();
-    let mut body = format!(
+    let own = sound.names();
+    let [bass, treble, effect] = own.map(tr);
+    let mut body = say!(
         "**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\n\
-         Gilt sofort für alle im Kanal und bleibt gespeichert.",
+         Gilt sofort für alle im Kanal und bleibt gespeichert." | "**Volume:** {} %\n**Bass:** {bass}\n**Treble:** {treble}\n**Effect:** {effect}\n\nApplies right away to everyone in the channel and is saved.",
         sound.percent()
     );
     if let Some(notice) = notice {
@@ -35,7 +37,7 @@ fn page(sound: &Effects, notice: Option<&str>) -> EditInteractionResponse {
     let button =
         |id: &str, label: &str| kit::button(format!("tone:{id}"), label, ButtonStyle::Secondary);
     // Die gewählte Stufe ist farbig.
-    let choices = |key: &str, title: &str, names: Vec<&str>, current: &str| {
+    let choices = |key: &str, title: &str, names: Vec<&'static str>, current: &str| {
         let all = names.into_iter().map(|name| -> CreateButton {
             let style = match name == current {
                 true => ButtonStyle::Primary,
@@ -43,7 +45,7 @@ fn page(sound: &Effects, notice: Option<&str>) -> EditInteractionResponse {
             };
             kit::button(
                 format!("tone:{key}:{name}"),
-                format!("{title} {name}"),
+                format!("{title} {}", tr(name)),
                 style,
             )
         });
@@ -52,16 +54,16 @@ fn page(sound: &Effects, notice: Option<&str>) -> EditInteractionResponse {
     let levels = || LEVELS.iter().map(|(name, _)| *name).collect();
     let effects = EFFECTS.iter().map(|(name, _)| *name).collect();
     EditInteractionResponse::new()
-        .embed(kit::embed("🎚️ Klang", body))
+        .embed(kit::embed(tr("🎚️ Klang"), body))
         .components(vec![
             CreateActionRow::Buttons(vec![
-                button("quieter", "Leiser"),
-                button("louder", "Lauter"),
-                button("reset", "Zurücksetzen"),
+                button("quieter", tr("Leiser")),
+                button("louder", tr("Lauter")),
+                button("reset", tr("Zurücksetzen")),
             ]),
-            choices("bass", "Bass", levels(), bass),
-            choices("treble", "Höhen", levels(), treble),
-            choices("effect", "Effekt", effects, effect),
+            choices("bass", tr("Bass"), levels(), own[0]),
+            choices("treble", tr("Höhen"), levels(), own[1]),
+            choices("effect", tr("Effekt"), effects, own[2]),
         ])
 }
 
@@ -90,19 +92,19 @@ impl Request<'_> {
     ) -> Result<(), &'static str> {
         let voice = songbird::get(ctx)
             .await
-            .ok_or("Musik ist nicht verfügbar.")?;
+            .ok_or(tr("Musik ist nicht verfügbar."))?;
         let channel = self
             .user_channel(ctx)
-            .ok_or("Du musst in einem Sprachkanal sein.")?;
+            .ok_or(tr("Du musst in einem Sprachkanal sein."))?;
         let call = voice.get(self.guild);
         if let Some(call) = &call {
             let own = call.lock().await.current_channel();
             if own.is_some_and(|c| c.0.get() != channel.get()) {
-                return Err("Ich spiele gerade in einem anderen Sprachkanal.");
+                return Err(tr("Ich spiele gerade in einem anderen Sprachkanal."));
             }
         }
         if !self.is_dj(&listeners(&ctx.cache, self.guild, channel)) {
-            return Err(NOT_DJ);
+            return Err(tr(NOT_DJ));
         }
         let player = self.player();
         for (name, value) in changes {

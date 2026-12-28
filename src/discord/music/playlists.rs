@@ -3,6 +3,7 @@ use super::{
     player::{label, Item},
     Request,
 };
+use crate::discord::tr;
 use crate::{
     discord::{option, shorten, slash, str_arg, sub_args, subcommand},
     manager::lock,
@@ -50,17 +51,24 @@ pub(super) async fn command(
         let mut lines: Vec<String> = lock(&player.settings)
             .playlists
             .iter()
-            .map(|(name, p)| format!("`{name}` – {} Titel, von <@{}>", p.tracks.len(), p.owner))
+            .map(|(name, p)| {
+                say!(
+                    "`{name}` – {} Titel, von <@{}>" | "`{name}` – {} titles, by <@{}>",
+                    p.tracks.len(),
+                    p.owner
+                )
+            })
             .collect();
         if lines.is_empty() {
             lines.push(
-                "Noch keine Playlists. Speichere die Warteschlange mit `/playlist save`.".into(),
+                tr("Noch keine Playlists. Speichere die Warteschlange mit `/playlist save`.")
+                    .into(),
             );
         }
         return req.say(ctx, shorten(&lines.join("\n"), 2000)).await;
     }
     if name.is_empty() {
-        return req.say(ctx, "Gib einen Namen an.").await;
+        return req.say(ctx, tr("Gib einen Namen an.")).await;
     }
     if sub == "save" {
         let mut tracks = vec![];
@@ -70,34 +78,44 @@ pub(super) async fn command(
         }
         tracks.extend(player.pending());
         if tracks.is_empty() {
-            let text = "Die Warteschlange ist leer. Starte zuerst etwas mit `/play`.";
+            let text = tr("Die Warteschlange ist leer. Starte zuerst etwas mit `/play`.");
             return req.say(ctx, text).await;
         }
         let text = match player.save_playlist(&name, req.user, manager, tracks) {
-            Ok(n) => format!("💾 `{name}` mit {n} Titeln gespeichert."),
+            Ok(n) => say!(
+                "💾 `{name}` mit {n} Titeln gespeichert." | "💾 Saved `{name}` with {n} titles."
+            ),
             Err(e) => e,
         };
         return req.say(ctx, text).await;
     }
     let Some(list) = lock(&player.settings).playlists.get(&name).cloned() else {
-        return req.say(ctx, "Diese Playlist gibt es nicht.").await;
+        return req.say(ctx, tr("Diese Playlist gibt es nicht.")).await;
     };
     match sub {
         "delete" => {
             if list.owner != req.user && !manager {
-                let text =
-                    "Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.";
+                let text = tr(
+                    "Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.",
+                );
                 return req.say(ctx, text).await;
             }
             lock(&player.settings).playlists.remove(&name);
-            req.say(ctx, format!("🗑️ `{name}` gelöscht.")).await
+            req.say(ctx, say!("🗑️ `{name}` gelöscht." | "🗑️ `{name}` deleted."))
+                .await
         }
         "show" => {
-            let mut lines = vec![format!("**{name}** · {} Titel", list.tracks.len())];
+            let mut lines = vec![say!(
+                "**{name}** · {} Titel" | "**{name}** · {} titles",
+                list.tracks.len()
+            )];
             let shown = list.tracks.iter().take(25).enumerate();
             lines.extend(shown.map(|(i, e)| format!("{}. {}", i + 1, label(e))));
             if list.tracks.len() > 25 {
-                lines.push(format!("… und {} weitere", list.tracks.len() - 25));
+                lines.push(say!(
+                    "… und {} weitere" | "… and {} more",
+                    list.tracks.len() - 25
+                ));
             }
             req.say(ctx, shorten(&lines.join("\n"), 2000)).await
         }
@@ -110,8 +128,14 @@ pub(super) async fn command(
             player.announce_in(req.channel_id, idle);
             let count = list.tracks.len();
             player.queue_later(list.tracks);
-            req.say(ctx, format!("▶️ `{name}` mit {count} Titeln folgt."))
-                .await
+            req.say(
+                ctx,
+                say!(
+                    "▶️ `{name}` mit {count} Titeln folgt."
+                        | "▶️ `{name}` with {count} titles is up next."
+                ),
+            )
+            .await
         }
     }
 }

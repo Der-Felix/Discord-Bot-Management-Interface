@@ -3,31 +3,43 @@ use std::time::Duration;
 
 use super::{
     parse,
-    sounds::{place, Place},
-    ApiError, ApiResult, Arc, Json, JsonRejection, Manager, Path, State, StatusCode,
+    sounds::{place, sync, Place},
+    ApiError, ApiResult, Arc, Extension, Json, JsonRejection, Manager, Path, State, StatusCode,
 };
 use crate::discord::{
-    feeds,
-    settings::{view, Form, Places, FORMS},
+    feeds, remote,
+    settings::{choices, rules, view, Form, Places, FORMS},
+    sounds::names_for,
+    Rank,
 };
 use serde_json::{json, Value};
 use serenity::all::Http;
+
+/// Viele eigene Befehle und Antworten ergeben ein langes Formular.
+pub(super) const MAX: usize = 2 * 1024 * 1024;
 
 fn bad(text: impl Into<String>) -> ApiError {
     ApiError::new(StatusCode::BAD_REQUEST, text)
 }
 
+fn gateway(text: String) -> ApiError {
+    ApiError::new(StatusCode::BAD_GATEWAY, text)
+}
+
 /// Fragt Discord direkt, damit auch ein gestoppter Bot eingestellt werden kann.
-async fn places((bot, user, guild, _): &Place) -> ApiResult<(Http, Places)> {
+async fn places(
+    m: &Manager,
+    (bot, user, guild, _): &Place,
+    guest: Option<Extension<Rank>>,
+) -> ApiResult<(Http, Places)> {
     let Some(token) = bot.token() else {
         return Err(ApiError::new(
             StatusCode::CONFLICT,
             "Für diesen Bot ist kein Token hinterlegt.",
         ));
     };
-    let gateway = |text: String| ApiError::new(StatusCode::BAD_GATEWAY, text);
-    let http = Http::new(token.expose());
-    let found = Places::fetch(&http, *user, *guild);
+    let http = m.http(&token);
+    let found = Places::fetch_for(&http, *user, *guild, guest.map(|Extension(rank)| rank));
     match tokio::time::timeout(Duration::from_secs(15), found).await {
         Ok(Ok(places)) => Ok((http, places)),
         Ok(Err(text)) => Err(gateway(text)),
@@ -49,16 +61,74 @@ pub(super) async fn finish<T: Send + 'static>(
 
 pub(super) async fn show(
     State(m): State<Arc<Manager>>,
+    guest: Option<Extension<Rank>>,
     Path((id, server)): Path<(String, String)>,
 ) -> ApiResult<Json<Value>> {
     let place = place(&m, &id, &server)?;
-    let (_, places) = places(&place).await?;
+    let (_, places) = places(&m, &place, guest).await?;
     let settings = view(&place.0.store(), place.2);
-    Ok(Json(json!({ "places": places, "settings": settings })))
+    Ok(Json(
+        json!({ "places": places, "settings": settings, "choices": choices() }),
+    ))
+}
+
+/// Die Filter von AutoMod. Sie stehen bei Discord und werden nur geholt, wenn sie
+/// jemand sehen will.
+pub(super) async fn filters(
+    State(m): State<Arc<Manager>>,
+    Path((id, server)): Path<(String, String)>,
+) -> ApiResult<Json<Value>> {
+    let place = place(&m, &id, &server)?;
+    let (http, _) = places(&m, &place, None).await?;
+    Ok(Json(rules(&http, place.2).await.map_err(gateway)?))
+}
+
+fn musical((bot, ..): &Place) -> ApiResult<()> {
+    match bot.has("music") {
+        true => Ok(()),
+        false => Err(ApiError::new(
+            StatusCode::CONFLICT,
+            "Bei diesem Bot ist Musik nicht eingeschaltet.",
+        )),
+    }
+}
+
+fn conflict(text: String) -> ApiError {
+    ApiError::new(StatusCode::CONFLICT, text)
+}
+
+/// Was gerade läuft und was wartet.
+pub(super) async fn music(
+    State(m): State<Arc<Manager>>,
+    Path((id, server)): Path<(String, String)>,
+) -> ApiResult<Json<remote::State>> {
+    let place = place(&m, &id, &server)?;
+    musical(&place)?;
+    let state = remote::state(&place.0, place.2).await;
+    Ok(Json(state.map_err(conflict)?))
+}
+
+/// Steuert die Wiedergabe und antwortet mit dem neuen Stand.
+pub(super) async fn steer(
+    State(m): State<Arc<Manager>>,
+    Path((id, server)): Path<(String, String)>,
+    body: Result<Json<remote::Order>, JsonRejection>,
+) -> ApiResult<Json<remote::State>> {
+    let place = place(&m, &id, &server)?;
+    let order = parse(body)?;
+    musical(&place)?;
+    finish(async move {
+        let done = remote::act(&place.0, place.2, order).await;
+        done.map_err(conflict)?;
+        let state = remote::state(&place.0, place.2).await;
+        Ok(Json(state.map_err(conflict)?))
+    })
+    .await
 }
 
 pub(super) async fn save(
     State(m): State<Arc<Manager>>,
+    guest: Option<Extension<Rank>>,
     Path((id, server, module)): Path<(String, String, String)>,
     body: Result<Json<Value>, JsonRejection>,
 ) -> ApiResult<Json<Value>> {
@@ -71,11 +141,15 @@ pub(super) async fn save(
     }
     let form = Form::parse(&module, parse(body)?).ok_or_else(|| bad("Ungültige Einstellungen."))?;
     finish(async move {
-        let (http, places) = places(&place).await?;
+        let (http, mut places) = places(&m, &place, guest).await?;
         let (store, guild) = (place.0.store(), place.2);
+        places.sounds = names_for(place.1, guild).await;
         form.apply(&store, &http, guild, &places)
             .await
             .map_err(bad)?;
+        if module == "custom" {
+            sync(place).await;
+        }
         Ok(Json(view(&store, guild)))
     })
     .await
@@ -83,6 +157,7 @@ pub(super) async fn save(
 
 pub(super) async fn subscribe(
     State(m): State<Arc<Manager>>,
+    guest: Option<Extension<Rank>>,
     Path((id, server)): Path<(String, String)>,
     body: Result<Json<feeds::Form>, JsonRejection>,
 ) -> ApiResult<Json<Value>> {
@@ -90,7 +165,7 @@ pub(super) async fn subscribe(
     let form = parse(body)?;
     form.check().map_err(bad)?;
     finish(async move {
-        let (_, places) = places(&place).await?;
+        let (_, places) = places(&m, &place, guest).await?;
         let (store, guild) = (place.0.store(), place.2);
         feeds::add(&store, guild, form, &places)
             .await

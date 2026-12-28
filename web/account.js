@@ -122,6 +122,13 @@ function unlock(session) {
   if (link) history.replaceState(null, "", "#home");
   for (const item of document.querySelectorAll(".manage-link")) item.hidden = !canManage();
   document.body.classList.toggle("noCreate", !canCreate());
+  document.body.classList.toggle("guest", !!me.guest);
+  if (me.guest) {
+    const button = $("#account");
+    button.innerHTML = icon("arrow", 18) + "Abmelden";
+    button.setAttribute("aria-label", "Abmelden");
+    button.title = "Angemeldet als " + me.name + " über Discord";
+  }
   $("#gate").hidden = true;
   gate.reset();
   document.body.classList.remove("locked");
@@ -170,6 +177,7 @@ function askCode(on) {
   $("#gateCode").hidden = $("#gateBack").hidden = !on;
   $("#gateName").hidden = password.closest("label").hidden = $("#gateHelp").hidden = on;
   $("#gateKey").hidden = on || !canPasskey(me);
+  $("#gateGuest").hidden = on || !me?.discord;
   code.required = on;
   code.value = "";
   $("#gateText").textContent = on
@@ -207,6 +215,7 @@ function showGate(kind, token, note) {
   button.hidden = away;
   button.textContent = caption;
   key.hidden = fresh || !canPasskey(me);
+  $("#gateGuest").hidden = kind !== "login" || !me?.discord;
   key.lastChild.textContent = must ? "Passkey anlegen" : "Mit Passkey anmelden";
   key.onclick = async () => {
     error.textContent = "";
@@ -271,15 +280,40 @@ $("#gateForgot button").onclick = async (event) => {
     button.disabled = false;
   }
 };
+$("#gateGuest button").onclick = async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    location.href = (await api("/discord/start", "POST")).url;
+  } catch (e) {
+    gate.querySelector(".err").textContent = e.message;
+    button.disabled = false;
+  }
+};
+// Discord schickt den Browser mit einem Code zurück. Er gilt einmal und steht danach nicht mehr in der Adresse.
+async function returnFromDiscord() {
+  const query = new URLSearchParams(location.search),
+    [code, state] = [query.get("code"), query.get("state")];
+  if (!state) return;
+  history.replaceState(null, "", "/#home");
+  if (!code) return "Du hast die Anmeldung bei Discord abgebrochen.";
+  try {
+    await api("/discord/enter", "POST", { code, state }, 60000);
+  } catch (e) {
+    return e.message;
+  }
+}
+let returned;
 async function enter() {
   try {
+    returned ??= (await returnFromDiscord()) || "";
     const state = await api("/session");
     const link = ticket();
     me = state;
     if (link && link.kind !== "mail") showGate(link.kind, link.token);
     else if (state.signed_in) open(state);
     else if (link) showGate("login", null, "Melde dich an, um deine E-Mail-Adresse zu bestätigen.");
-    else showGate(state.accounts ? "login" : state.local ? "first" : "away");
+    else showGate(state.accounts ? "login" : state.local ? "first" : "away", null, returned);
   } catch (e) {
     $("#gate").hidden = false;
     $("#gateText").textContent = e.message + " Neuer Versuch in wenigen Sekunden.";
@@ -406,6 +440,7 @@ const chooseAccount = tabsOf(login, (name) => {
   accountParts[name]();
 });
 $("#account").onclick = () => {
+  if (me.guest) return leave("/logout");
   chooseAccount("self");
   login.showModal();
   login.scrollTop = 0;
@@ -715,6 +750,7 @@ const adminParts = {
   invites: { allowed: () => me.users, load: loadUsers },
   rules: { allowed: () => me.admin, load: loadUsers },
   mailer: { allowed: () => me.admin, load: loadMailer },
+  discord: { allowed: () => me.admin, load: loadDiscord },
   watchers: { allowed: () => me.admin, load: loadWatchers },
   entries: { allowed: () => me.history, load: loadHistory },
 };
@@ -1243,6 +1279,48 @@ $("#mailerOff").onclick = () =>
     "Danach verschickt das Dashboard keine Einladungen, Links und Warnungen mehr. Die Adressen der Konten bleiben.",
     "Entfernen",
     () => act(() => api("/mailer", "DELETE"), "Mailserver entfernt."),
+  );
+// Anmeldung mit Discord für alle, die einen Server verwalten
+const discordForm = $("#discordForm");
+async function loadDiscord() {
+  const { application, redirect } = await api("/discord");
+  const { client, secret, second } = discordForm.elements;
+  discordForm.reset();
+  $("#discordHome").textContent = redirect;
+  $("#discordState").textContent = application
+    ? "Eingeschaltet. Auf der Anmeldeseite steht „Mit Discord anmelden“."
+    : "Noch nicht eingerichtet.";
+  $("#discordOff").hidden = !application;
+  secret.placeholder = application ? "Unverändert" : "";
+  secret.required = !application;
+  if (!application) return;
+  client.value = application.client;
+  second.checked = application.second;
+}
+discordForm.onsubmit = async (event) => {
+  event.preventDefault();
+  const { client, secret, second } = discordForm.elements,
+    button = discordForm.querySelector("[type=submit]");
+  const data = { client: client.value.trim(), second: second.checked };
+  if (secret.value) data.secret = secret.value;
+  button.disabled = true;
+  adminError.textContent = "";
+  try {
+    await api("/discord", "PUT", data, 60000);
+    message("Gespeichert. Gib jetzt unter „Freigeben“ die Bots dafür frei.");
+    await loadDiscord();
+  } catch (e) {
+    adminError.textContent = e.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+$("#discordOff").onclick = () =>
+  ask(
+    "Anmeldung mit Discord ausschalten?",
+    "Alle, die mit ihrem Discord-Konto angemeldet sind, werden sofort abgemeldet. Die Einstellungen ihrer Server bleiben.",
+    "Ausschalten",
+    () => act(() => api("/discord", "DELETE"), "Anmeldung mit Discord ausgeschaltet."),
   );
 async function loadWatchers() {
   const all = await api("/watchers");

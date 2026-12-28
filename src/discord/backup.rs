@@ -1,5 +1,6 @@
 //! Sichert Rollen und Kanäle eines Servers und stellt Fehlendes wieder her.
 
+use crate::discord::tr;
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
@@ -152,21 +153,21 @@ pub async fn command(
     guild: GuildId,
 ) -> serenity::Result<()> {
     if !allowed(cmd, Permissions::ADMINISTRATOR) {
-        return reply(ctx, cmd, "Das dürfen nur Administratoren.", true).await;
+        return reply(ctx, cmd, tr("Das dürfen nur Administratoren."), true).await;
     }
     cmd.defer_ephemeral(ctx).await?;
     let store = bot.store();
     let (sub, options) = sub_args(cmd.data.options());
     let index = int_arg(&options, "nummer").unwrap_or(1).max(1) as usize - 1;
     let chosen = || store.backups.get(guild).get(index).cloned();
-    let missing = "Diese Sicherung gibt es nicht.";
+    let missing = tr("Diese Sicherung gibt es nicht.");
     let edit = match sub {
         "create" => {
             let text = match copy(ctx, guild).await {
                 Ok(b) => {
                     let (r, c) = (b.roles.len(), b.channels.len());
                     let n = store.backups.with(guild, |all| push(all, b));
-                    format!("💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten.")
+                    say!("💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten." | "💾 Backup {n}: {r} roles and {c} channels. Messages are not included.")
                 }
                 Err(e) => describe(&e),
             };
@@ -185,11 +186,12 @@ pub async fn command(
             let text = match parsed.filter(|b| b.roles.len() <= 250 && b.channels.len() <= 500) {
                 Some(b) => {
                     let n = store.backups.with(guild, |all| push(all, b));
-                    format!(
+                    say!(
                         "Übernommen als Sicherung {n}. Mit `/backup restore` legst du alles an."
+                            | "Imported as backup {n}. Use `/backup restore` to create everything."
                     )
                 }
-                None => "Diese Datei ist keine gültige Sicherung.".into(),
+                None => tr("Diese Datei ist keine gültige Sicherung.").into(),
             };
             return finish(ctx, cmd, text).await;
         }
@@ -197,7 +199,7 @@ pub async fn command(
             let gone = store.backups.with(guild, |all| {
                 (index < all.len()).then(|| all.remove(index)).is_some()
             });
-            return finish(ctx, cmd, if gone { "Gelöscht." } else { missing }).await;
+            return finish(ctx, cmd, if gone { tr("Gelöscht.") } else { missing }).await;
         }
         "export" => match chosen() {
             Some(b) => {
@@ -209,13 +211,13 @@ pub async fn command(
         },
         "restore" => match chosen() {
             Some(b) => {
-                let text = format!(
-                    "Sicherung von „{}“ vom <t:{}:f>: Ich lege alle Rollen und Kanäle an, deren Namen hier fehlen. Vorhandenes bleibt unverändert, gelöscht wird nichts.",
+                let text = say!(
+                    "Sicherung von „{}“ vom <t:{}:f>: Ich lege alle Rollen und Kanäle an, deren Namen hier fehlen. Vorhandenes bleibt unverändert, gelöscht wird nichts." | "Backup of \"{}\" from <t:{}:f>: I'll create every role and channel whose name is missing here. Existing ones stay as they are, nothing is deleted.",
                     b.name, b.at
                 );
                 let yes = button(
                     format!("backup:{index}:{}", b.at),
-                    "Wiederherstellen",
+                    tr("Wiederherstellen"),
                     ButtonStyle::Danger,
                 );
                 EditInteractionResponse::new()
@@ -227,8 +229,9 @@ pub async fn command(
         _ => {
             let all = store.backups.get(guild);
             let lines = all.iter().enumerate().map(|(i, b)| {
-                format!(
-                    "{}. „{}“ <t:{}:f> · {} Rollen, {} Kanäle",
+                say!(
+                    "{}. „{}“ <t:{}:f> · {} Rollen, {} Kanäle"
+                        | "{}. \"{}\" <t:{}:f> · {} roles, {} channels",
                     i + 1,
                     b.name,
                     b.at,
@@ -237,7 +240,7 @@ pub async fn command(
                 )
             });
             let text = match lines.collect::<Vec<_>>().join("\n") {
-                t if t.is_empty() => "Noch keine Sicherung.".into(),
+                t if t.is_empty() => tr("Noch keine Sicherung.").into(),
                 t => t,
             };
             return finish(ctx, cmd, text).await;
@@ -251,7 +254,7 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
         return Ok(());
     };
     if !kit::may(c.member.as_ref(), Permissions::ADMINISTRATOR) {
-        return kit::whisper(ctx, c, "Das dürfen nur Administratoren.").await;
+        return kit::whisper(ctx, c, tr("Das dürfen nur Administratoren.")).await;
     }
     let mut parts = c.data.custom_id.split(':').skip(1);
     let index = parts.next().and_then(|p| p.parse::<usize>().ok());
@@ -259,15 +262,20 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
     let all = bot.store().backups.get(guild);
     let found = index.and_then(|i| all.get(i)).filter(|b| Some(b.at) == at);
     let Some(backup) = found else {
-        return kit::whisper(ctx, c, "Diese Sicherung gibt es nicht mehr.").await;
+        return kit::whisper(ctx, c, tr("Diese Sicherung gibt es nicht mehr.")).await;
     };
-    let wait = kit::response("⏳ Wird wiederhergestellt …", true).components(vec![]);
+    let wait = kit::response(tr("⏳ Wird wiederhergestellt …"), true).components(vec![]);
     kit::replace(ctx, c, wait).await?;
     let text = match restore(ctx, guild, backup).await {
         Ok((roles, channels, failed)) => {
-            let mut text = format!("✅ {roles} Rollen und {channels} Kanäle angelegt.");
+            let mut text = say!(
+                "✅ {roles} Rollen und {channels} Kanäle angelegt."
+                    | "✅ Created {roles} roles and {channels} channels."
+            );
             if let Some(e) = failed {
-                text.push_str(&format!(" Einiges ging nicht: {e}"));
+                text.push_str(&say!(
+                    " Einiges ging nicht: {e}" | " Some things failed: {e}"
+                ));
             }
             text
         }

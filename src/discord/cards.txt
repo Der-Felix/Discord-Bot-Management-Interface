@@ -1,48 +1,48 @@
-0|🐌|Schleimhans|Kommt immer an. Irgendwann.
-0|🥔|Knollo|Hat Augen, sieht aber nichts.
-0|🧦|Sockine|Ihr Partner verschwand in der Waschmaschine.
-0|🐜|Emsi|Trägt das Zehnfache ihres Gewichts, beschwert sich nie.
-0|🍞|Krustian|Außen hart, innen weich.
-0|🐸|Quakbert|Singt nachts, wenn alle schlafen wollen.
-0|🧽|Schrubbi|Nimmt alles auf, vor allem Gerüchte.
-0|🐓|Weckhart|Kennt kein Wochenende.
-0|🌰|Nüssli|Vergraben und vergessen.
-0|🐛|Raupert|Träumt vom Fliegen.
-0|🪨|Steinfried|Bewegt sich seit 4000 Jahren nicht.
-0|🍄|Pilzbert|Taucht nach jedem Regen auf.
-0|🐀|Knabberta|Findet jedes Kabel.
-0|🧊|Kühlian|Bleibt cool, bis die Sonne kommt.
-0|🐟|Blubbs|Vergisst alles, auch diesen Text.
-0|🪵|Holzwart|Knarzt, wenn man ihn etwas fragt.
-0|🍋|Sauriana|Verzieht immer das Gesicht.
-0|🕯️|Dochthild|Arbeitet nur abends.
-1|🦔|Stachlo|Umarmungen nur auf eigene Gefahr.
-1|🦆|Entomar|Findet jeden Fehler, wenn man ihn anschaut.
-1|🌵|Kaktulla|Braucht nichts und niemanden.
-1|🦝|Maskolin|Der Müll von heute ist sein Abendessen.
-1|🐙|Oktavia|Schreibt acht Nachrichten gleichzeitig.
-1|⛄|Frostwin|Hat jeden Winter eine neue Nase.
-1|🦉|Nachtrud|Online ab 23 Uhr.
-1|🐝|Summanda|Tanzt den Weg zum Honig.
-1|🧲|Magnolf|Zieht Ärger an.
-1|🦀|Seitwin|Geht nie geradeaus.
-1|🎈|Luftikus|Hebt bei jeder Gelegenheit ab.
-1|🦥|Trägbert|Antwortet innerhalb von drei Werktagen.
-2|🦊|Fuchsia Flink|War schon hier, bevor du geklickt hast.
-2|🌩️|Donnerlies|Kommt immer erst nach dem Blitz.
-2|🐺|Heulfried|Übt für das große Mondkonzert.
-2|🤖|Rostolan|Zählt elektrische Schafe.
-2|🦚|Prunkwart|Braucht drei Spiegel.
-2|🧙|Murmelbart|Hat das Passwort zum Turm vergessen.
-2|🦈|Zahnhilde|Lächelt freundlicher, als man denkt.
-2|🍀|Glücksgard|Findet jedes Kleeblatt, nur keinen Parkplatz.
-2|🗿|Schweigolin|Kennt alle Geheimnisse und sagt keins.
-3|🐉|Glutwina|Grillt Marshmallows für das ganze Dorf.
-3|🦄|Einhornbert|Es gibt ihn wirklich, frag Einhornbert.
-3|👻|Durchsicht-Dieter|Hält sich für unauffällig.
-3|🌋|Magmalene|Ist schnell auf hundertachtzig. Tausend.
-3|🧜|Tiefseelinde|Sammelt versunkene Handys.
-3|🦖|Rexhilde|Kommt an nichts im obersten Regal.
-4|🌌|Sternenschlund|Verschluckt Galaxien, spuckt Glitzer.
-4|👑|Königin Kaskadia|Ihr gehört jeder Wasserfall.
-4|⏳|Der Zeitweber|Hat diese Karte schon morgen gezogen.
+0|🐌|Schleimhans|Kommt immer an. Irgendwann.|Always arrives. Eventually.
+0|🥔|Knollo|Hat Augen, sieht aber nichts.|Has eyes but sees nothing.
+0|🧦|Sockine|Ihr Partner verschwand in der Waschmaschine.|Her partner vanished in the washing machine.
+0|🐜|Emsi|Trägt das Zehnfache ihres Gewichts, beschwert sich nie.|Carries ten times her weight and never complains.
+0|🍞|Krustian|Außen hart, innen weich.|Hard outside, soft inside.
+0|🐸|Quakbert|Singt nachts, wenn alle schlafen wollen.|Sings at night when everyone wants to sleep.
+0|🧽|Schrubbi|Nimmt alles auf, vor allem Gerüchte.|Soaks up everything, gossip above all.
+0|🐓|Weckhart|Kennt kein Wochenende.|Has never heard of weekends.
+0|🌰|Nüssli|Vergraben und vergessen.|Buried and forgotten.
+0|🐛|Raupert|Träumt vom Fliegen.|Dreams of flying.
+0|🪨|Steinfried|Bewegt sich seit 4000 Jahren nicht.|Hasn't moved in 4000 years.
+0|🍄|Pilzbert|Taucht nach jedem Regen auf.|Pops up after every rain.
+0|🐀|Knabberta|Findet jedes Kabel.|Finds every cable.
+0|🧊|Kühlian|Bleibt cool, bis die Sonne kommt.|Stays cool until the sun comes out.
+0|🐟|Blubbs|Vergisst alles, auch diesen Text.|Forgets everything, including this text.
+0|🪵|Holzwart|Knarzt, wenn man ihn etwas fragt.|Creaks when you ask him something.
+0|🍋|Sauriana|Verzieht immer das Gesicht.|Always pulls a face.
+0|🕯️|Dochthild|Arbeitet nur abends.|Only works evenings.
+1|🦔|Stachlo|Umarmungen nur auf eigene Gefahr.|Hug at your own risk.
+1|🦆|Entomar|Findet jeden Fehler, wenn man ihn anschaut.|Finds every bug when you look at him.
+1|🌵|Kaktulla|Braucht nichts und niemanden.|Needs nothing and nobody.
+1|🦝|Maskolin|Der Müll von heute ist sein Abendessen.|Today's rubbish is his dinner.
+1|🐙|Oktavia|Schreibt acht Nachrichten gleichzeitig.|Writes eight messages at once.
+1|⛄|Frostwin|Hat jeden Winter eine neue Nase.|Gets a new nose every winter.
+1|🦉|Nachtrud|Online ab 23 Uhr.|Online from 11 p.m.
+1|🐝|Summanda|Tanzt den Weg zum Honig.|Dances the way to the honey.
+1|🧲|Magnolf|Zieht Ärger an.|Attracts trouble.
+1|🦀|Seitwin|Geht nie geradeaus.|Never walks straight ahead.
+1|🎈|Luftikus|Hebt bei jeder Gelegenheit ab.|Takes off at every opportunity.
+1|🦥|Trägbert|Antwortet innerhalb von drei Werktagen.|Replies within three working days.
+2|🦊|Fuchsia Flink|War schon hier, bevor du geklickt hast.|Was here before you clicked.
+2|🌩️|Donnerlies|Kommt immer erst nach dem Blitz.|Only ever comes after the lightning.
+2|🐺|Heulfried|Übt für das große Mondkonzert.|Rehearses for the big moon concert.
+2|🤖|Rostolan|Zählt elektrische Schafe.|Counts electric sheep.
+2|🦚|Prunkwart|Braucht drei Spiegel.|Needs three mirrors.
+2|🧙|Murmelbart|Hat das Passwort zum Turm vergessen.|Forgot the password to the tower.
+2|🦈|Zahnhilde|Lächelt freundlicher, als man denkt.|Smiles more kindly than you'd think.
+2|🍀|Glücksgard|Findet jedes Kleeblatt, nur keinen Parkplatz.|Finds every four-leaf clover but no parking space.
+2|🗿|Schweigolin|Kennt alle Geheimnisse und sagt keins.|Knows every secret and tells none.
+3|🐉|Glutwina|Grillt Marshmallows für das ganze Dorf.|Grills marshmallows for the whole village.
+3|🦄|Einhornbert|Es gibt ihn wirklich, frag Einhornbert.|He really exists, just ask Einhornbert.
+3|👻|Durchsicht-Dieter|Hält sich für unauffällig.|Thinks nobody notices him.
+3|🌋|Magmalene|Ist schnell auf hundertachtzig. Tausend.|Boils over quickly. At 1800 degrees.
+3|🧜|Tiefseelinde|Sammelt versunkene Handys.|Collects sunken phones.
+3|🦖|Rexhilde|Kommt an nichts im obersten Regal.|Can't reach anything on the top shelf.
+4|🌌|Sternenschlund|Verschluckt Galaxien, spuckt Glitzer.|Swallows galaxies, spits out glitter.
+4|👑|Königin Kaskadia|Ihr gehört jeder Wasserfall.|Every waterfall belongs to her.
+4|⏳|Der Zeitweber|Hat diese Karte schon morgen gezogen.|Already drew this card tomorrow.

@@ -56,7 +56,9 @@ async fn big_bots_use_as_many_connections_as_discord_wants() {
         b.status == Status::Online
     })
     .await;
-    let all = |b: &BotView| b.guilds == Some(10) && b.servers.iter().all(|s| s.available);
+    let all = |b: &BotView| {
+        b.guilds == Some(10) && b.servers.len() == 10 && b.servers.iter().all(|s| s.available)
+    };
     wait(&manager, "alle Server", all).await;
     assert_eq!(bot.error, None);
     assert_eq!(
@@ -178,7 +180,7 @@ async fn bots_in_several_processes_look_like_one_program() {
     let run = |fleet: Arc<Fleet>, id: String, what: &'static str| async move {
         let path = format!("/api/bots/{id}/{what}");
         let post = axum::http::Method::POST;
-        let answer = fleet.pass_on(&id, post, &path, None, Default::default());
+        let answer = fleet.pass_on(&id, post, &path, None, None, Default::default());
         assert!(answer.await.unwrap().status.is_success());
     };
 
@@ -252,7 +254,7 @@ async fn bots_in_several_processes_look_like_one_program() {
             "{up}"
         );
         let delete = axum::http::Method::DELETE;
-        let answer = fleet.pass_on(&ids[3], delete, &path, None, Default::default());
+        let answer = fleet.pass_on(&ids[3], delete, &path, None, None, Default::default());
         // Auch ohne die Pruefung davor geht hoechstens der eigene Weg durch.
         assert!(!answer.await.is_ok_and(|a| a.status.is_success()), "{up}");
     }

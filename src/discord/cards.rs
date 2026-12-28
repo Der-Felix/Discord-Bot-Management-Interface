@@ -1,5 +1,6 @@
 //! Sammelspiel mit eigenen Figuren: ziehen, sammeln, tauschen.
 
+use crate::discord::{is_english, tr};
 use std::{
     collections::{BTreeMap, HashMap},
     sync::{Mutex, OnceLock},
@@ -72,6 +73,7 @@ struct Card {
     icon: &'static str,
     name: &'static str,
     text: &'static str,
+    english: &'static str,
 }
 
 /// Die Position ist die gespeicherte Kennung: neue Karten nur hinten anfügen.
@@ -86,6 +88,7 @@ fn deck() -> &'static [Card] {
                 icon: p.next()?,
                 name: p.next()?,
                 text: p.next()?,
+                english: p.next()?,
             })
         });
         cards.collect()
@@ -99,9 +102,13 @@ impl Card {
 
     fn embed(&self) -> CreateEmbed {
         let r = &RARITIES[self.rarity];
-        embed(self.label(), self.text)
+        let text = match is_english() {
+            true => self.english,
+            false => self.text,
+        };
+        embed(self.label(), text)
             .colour(r.colour)
-            .field("Seltenheit", r.name, true)
+            .field(tr("Seltenheit"), tr(r.name), true)
     }
 }
 
@@ -244,15 +251,19 @@ pub fn draw(bot: &Bot, guild: GuildId, user: UserId) -> Result<kit::Response, St
         *count += 1;
         Ok((left, *count))
     });
-    let (left, count) =
-        result.map_err(|next: u64| format!("Der nächste Zug ist <t:{next}:R> bereit."))?;
+    let (left, count) = result.map_err(|next: u64| {
+        say!("Der nächste Zug ist <t:{next}:R> bereit." | "Your next draw is ready <t:{next}:R>.")
+    })?;
     let state = if count == 1 {
-        "✨ Neu!".into()
+        tr("✨ Neu!").into()
     } else {
-        format!("Davon hast du jetzt {count}.")
+        say!("Davon hast du jetzt {count}." | "You now have {count} of these.")
     };
-    let e = deck()[card].embed().field("Sammlung", state, true);
-    let text = format!("<@{user}> zieht eine Karte. Noch {left} Züge.");
+    let e = deck()[card].embed().field(tr("Sammlung"), state, true);
+    let text = say!(
+        "<@{user}> zieht eine Karte. Noch {left} Züge."
+            | "<@{user}> draws a card. {left} draws left."
+    );
     Ok(response(text, false).embed(e))
 }
 
@@ -281,8 +292,8 @@ pub async fn command(
                 .albums
                 .remove(&who)
                 .unwrap_or_default();
-            let mut body = format!(
-                "<@{who}> hat **{}** von {} Karten.",
+            let mut body = say!(
+                "<@{who}> hat **{}** von {} Karten." | "<@{who}> has **{}** of {} cards.",
                 album.cards.len(),
                 deck().len()
             );
@@ -300,29 +311,31 @@ pub async fn command(
                     body.push_str(&format!("\n\n**{}**\n{}", r.name, own.join(", ")));
                 }
             }
-            kit::show(ctx, cmd, embed("🎴 Sammlung", body), false).await
+            kit::show(ctx, cmd, embed(tr("🎴 Sammlung"), body), false).await
         }
         "show" => match find(str_arg(&options, "karte")) {
             Some(i) => {
                 let all = store.cards.get(guild).albums;
                 let count = all.values().filter(|a| a.cards.contains_key(&i)).count();
-                let e = deck()[i].embed().field("Besitzen", count.to_string(), true);
+                let e = deck()[i]
+                    .embed()
+                    .field(tr("Besitzen"), count.to_string(), true);
                 kit::show(ctx, cmd, e, false).await
             }
-            None => reply(ctx, cmd, "Diese Karte gibt es nicht.", true).await,
+            None => reply(ctx, cmd, tr("Diese Karte gibt es nicht."), true).await,
         },
         "trade" => {
             let give = find(str_arg(&options, "gibst"));
             let want = find(str_arg(&options, "bekommst"));
             let other = user_arg(&options, "mitglied").filter(|u| !u.bot && u.id != own);
             let (Some(give), Some(want), Some(other)) = (give, want, other) else {
-                let text = "Prüfe die Kartennamen und wähle ein anderes Mitglied.";
+                let text = tr("Prüfe die Kartennamen und wähle ein anderes Mitglied.");
                 return reply(ctx, cmd, text, true).await;
             };
             let all = store.cards.get(guild).albums;
             let has = |u: UserId, c| all.get(&u).is_some_and(|a| a.cards.contains_key(&c));
             if !has(own, give) || !has(other.id, want) {
-                return reply(ctx, cmd, "Eine der Karten fehlt in der Sammlung.", true).await;
+                return reply(ctx, cmd, tr("Eine der Karten fehlt in der Sammlung."), true).await;
             }
             let id = {
                 let mut all = lock(&store.trades.0);
@@ -339,15 +352,24 @@ pub async fn command(
                 all.1.insert(id, trade);
                 id
             };
-            let text = format!(
-                "🔄 <@{}>, <@{own}> bietet dir **{}** für dein(e) **{}**.",
+            let text = say!(
+                "🔄 <@{}>, <@{own}> bietet dir **{}** für dein(e) **{}**."
+                    | "🔄 <@{}>, <@{own}> offers you **{}** for your **{}**.",
                 other.id,
                 deck()[give].label(),
                 deck()[want].label()
             );
             let buttons = vec![
-                button(format!("cards:yes:{id}"), "Tauschen", ButtonStyle::Success),
-                button(format!("cards:no:{id}"), "Ablehnen", ButtonStyle::Danger),
+                button(
+                    format!("cards:yes:{id}"),
+                    tr("Tauschen"),
+                    ButtonStyle::Success,
+                ),
+                button(
+                    format!("cards:no:{id}"),
+                    tr("Ablehnen"),
+                    ButtonStyle::Danger,
+                ),
             ];
             let message = response(text, false)
                 .allowed_mentions(CreateAllowedMentions::new().users([other.id]))
@@ -360,7 +382,7 @@ pub async fn command(
                 return reply(
                     ctx,
                     cmd,
-                    "Dafür muss das Modul „Spielgeld“ aktiv sein.",
+                    tr("Dafür muss das Modul „Spielgeld“ aktiv sein."),
                     true,
                 )
                 .await;
@@ -378,9 +400,9 @@ pub async fn command(
                 (count, coins)
             });
             let text = match count {
-                0 => "Du hast keine doppelten Karten.".into(),
-                n => format!(
-                    "{n} doppelte Karten verkauft.{}",
+                0 => tr("Du hast keine doppelten Karten.").into(),
+                n => say!(
+                    "{n} doppelte Karten verkauft.{}" | "Sold {n} duplicate cards.{}",
                     reward(bot, guild, own, coins)
                 ),
             };
@@ -395,7 +417,7 @@ pub async fn command(
             kit::show(
                 ctx,
                 cmd,
-                embed("🎴 Größte Sammlungen", ranking(all, "Karten")),
+                embed(tr("🎴 Größte Sammlungen"), ranking(all, tr("Karten"))),
                 false,
             )
             .await
@@ -416,25 +438,26 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
         .unwrap_or(0);
     let trade = lock(&store.trades.0).1.get(&id).cloned();
     let Some(t) = trade.filter(|t| t.at.elapsed() < OFFER_TIME) else {
-        return kit::whisper(ctx, c, "Dieses Angebot ist abgelaufen.").await;
+        return kit::whisper(ctx, c, tr("Dieses Angebot ist abgelaufen.")).await;
     };
     // Anbieten und zurückziehen darf, wer fragt, annehmen nur die andere Person.
     if c.user.id != t.to && (yes || c.user.id != t.from) {
-        return kit::whisper(ctx, c, "Dieses Angebot ist nicht für dich.").await;
+        return kit::whisper(ctx, c, tr("Dieses Angebot ist nicht für dich.")).await;
     }
     if lock(&store.trades.0).1.remove(&id).is_none() {
-        return kit::whisper(ctx, c, "Dieses Angebot ist abgelaufen.").await;
+        return kit::whisper(ctx, c, tr("Dieses Angebot ist abgelaufen.")).await;
     }
     let text = match () {
-        _ if !yes => "Der Tausch wurde abgelehnt.".to_owned(),
-        _ if store.cards.with(guild, |c| c.trade(&t)) => format!(
-            "✅ Getauscht: <@{}> bekommt **{}**, <@{}> bekommt **{}**.",
+        _ if !yes => tr("Der Tausch wurde abgelehnt.").to_owned(),
+        _ if store.cards.with(guild, |c| c.trade(&t)) => say!(
+            "✅ Getauscht: <@{}> bekommt **{}**, <@{}> bekommt **{}**."
+                | "✅ Traded: <@{}> gets **{}**, <@{}> gets **{}**.",
             t.to,
             deck()[t.give].label(),
             t.from,
             deck()[t.want].label()
         ),
-        _ => "Eine der Karten ist nicht mehr da.".into(),
+        _ => tr("Eine der Karten ist nicht mehr da.").into(),
     };
     kit::replace(ctx, c, response(text, false).components(vec![])).await
 }

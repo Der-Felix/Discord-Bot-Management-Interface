@@ -31,6 +31,10 @@
         <p class="err" role="alert"></p>
         <button type="submit" class="primary">Anmelden</button>
         <button type="button" class="outline" id="gateKey" data-icon="key" hidden>Mit Passkey anmelden</button>
+        <div id="gateGuest" hidden>
+          <button type="button" class="outline" data-icon="server">Mit Discord anmelden</button>
+          <small>Für alle, die einen Server verwalten und den Bot dort einstellen wollen. Du brauchst kein Konto.</small>
+        </div>
         <button type="button" class="text" id="gateBack" hidden>Abbrechen</button>
         <details id="gateHelp">
           <summary>Passwort vergessen?</summary>
@@ -183,6 +187,7 @@
             <button type="button" role="tab" data-tab="invites">Einladungen</button>
             <button type="button" role="tab" data-tab="rules">Sicherheit</button>
             <button type="button" role="tab" data-tab="mailer">E-Mail</button>
+            <button type="button" role="tab" data-tab="discord">Discord</button>
             <button type="button" role="tab" data-tab="watchers">Überwachung</button>
             <button type="button" role="tab" data-tab="entries">Verlauf</button>
           </div>
@@ -248,6 +253,27 @@
             <div class="actions">
               <button type="button" class="outline" id="mailerOff" hidden>Entfernen</button
               ><button type="submit" class="primary">Testen und speichern</button>
+            </div>
+          </form>
+          <form data-part="discord" id="discordForm" hidden>
+            <p>
+              Wer auf Discord das Recht „Server verwalten“ hat, kann sich mit seinem Discord-Konto anmelden und die Bots
+              auf seinem Server einstellen. Mehr sieht er nicht. Es geht nur bei Bots, die du unter „Freigeben“ dafür
+              öffnest.
+            </p>
+            <p id="discordState"></p>
+            <ol>
+              <li>Öffne im Discord Developer Portal eine deiner Anwendungen und dort „OAuth2“.</li>
+              <li>Trag unter „Redirects“ diese Adresse ein und speichere: <code id="discordHome"></code></li>
+              <li>Kopiere von derselben Seite die Client-ID und das Client-Secret hierher.</li>
+            </ol>
+            <label>Client-ID<input type="text" name="client" required maxlength="20" inputmode="numeric" pattern="[0-9]+" autocomplete="off" spellcheck="false" /></label>
+            <label>Client-Secret<input type="password" name="secret" maxlength="200" autocomplete="new-password" /></label>
+            <small>Es wird verschlüsselt gespeichert und nie wieder angezeigt.</small>
+            <label class="check"><input type="checkbox" name="second" checked />Nur Discord-Konten mit Zwei-Faktor-Anmeldung zulassen (empfohlen)</label>
+            <div class="actions">
+              <button type="button" class="outline" id="discordOff" hidden>Ausschalten</button
+              ><button type="submit" class="primary">Prüfen und speichern</button>
             </div>
           </form>
           <div data-part="watchers" hidden>
@@ -339,7 +365,8 @@
       <code></code>
       <button type="button" class="outline" id="openSettings" hidden>Auf dem Server einstellen</button>
       <button type="button" class="outline" id="openKey" hidden>API-Schlüssel eintragen</button>
-      <button type="button" class="outline" id="openSounds" hidden>Soundboard verwalten</button>
+      <button type="button" class="outline" id="openPlayer" hidden>Musik steuern</button>
+          <button type="button" class="outline" id="openSounds" hidden>Soundboard verwalten</button>
       <button type="button" class="outline" id="openSources" hidden>Musikquellen verwalten</button>
       <div class="actions">
         <button class="outline close">Schließen</button
@@ -438,6 +465,46 @@
         </div>
       </form>
     </dialog>
+    <dialog id="player" aria-labelledby="playerTitle">
+      <form method="dialog" id="playerForm">
+        <div class="heading">
+          <h2 id="playerTitle">Musik steuern</h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <label>Server<select id="playerServer"></select></label>
+        <div id="playerFields">
+          <div id="playerNow">
+            <strong id="playerTrack"></strong>
+            <small id="playerPlace"></small>
+            <input type="range" id="playerSeek" min="0" value="0" aria-label="Stelle im Titel" />
+            <div id="playerTime"><span></span><span></span></div>
+          </div>
+          <div id="playerButtons" role="group" aria-label="Wiedergabe">
+            <button type="button" class="primary" data-order="pause"></button>
+            <button type="button" class="outline" data-order="skip">Überspringen</button>
+            <button type="button" class="outline" data-order="shuffle">Mischen</button>
+            <button type="button" class="outline" data-order="stop">Stopp</button>
+          </div>
+          <div id="playerAdd">
+            <input id="playerQuery" maxlength="1000" autocomplete="off" placeholder="Link oder Titel" aria-label="Link oder Titel" />
+            <select id="playerChannel" aria-label="Sprachkanal"></select>
+            <button type="submit" class="primary">Hinzufügen</button>
+          </div>
+          <label>Lautstärke <output id="playerPercent"></output><input type="range" id="playerVolume" min="0" step="5" /></label>
+          <div id="playerSound">
+            <label>Bass<select data-sound="bass"></select></label>
+            <label>Höhen<select data-sound="treble"></select></label>
+            <label>Effekt<select data-sound="effect"></select></label>
+            <label>Wiederholen<select id="playerLoop"></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="playerAuto" />Weiterspielen, wenn die Warteschlange leer ist</label>
+          <h3>Warteschlange <span id="playerCount"></span></h3>
+          <ol id="playerQueue"></ol>
+        </div>
+        <p class="err" role="alert"></p>
+        <div class="actions"><button type="button" class="outline close">Schließen</button></div>
+      </form>
+    </dialog>
     <dialog id="sources" aria-labelledby="sourcesTitle">
       <form method="dialog" id="sourcesForm">
         <div class="heading">
@@ -529,6 +596,11 @@
             Members Intent“.
           </p>
           <p data-permission="tickets">Tickets · Kanäle und Rollen verwalten.</p>
+          <p data-permission="modmail">
+            Modmail · Threads erstellen und verwalten, Reaktionen hinzufügen. Dazu der „Message Content
+            Intent“.
+          </p>
+          <p data-permission="applications">Bewerbungen · Rollen verwalten für die Rolle bei einer Zusage.</p>
           <p data-permission="custom">
             Eigene Befehle · Für automatische Antworten der „Message Content
             Intent“.
@@ -785,6 +857,7 @@
         </div>
         <p>Admins haben immer vollen Zugriff und stehen hier nur, wenn ihnen der Bot gehört.</p>
         <div id="shareList"></div>
+        <label class="check" id="shareGuests"><input type="checkbox" name="guests" /><span></span></label>
         <h3>Jemandem Zugriff geben</h3>
         <div class="line">
           <input name="name" required maxlength="32" autocomplete="off" spellcheck="false" list="names" placeholder="Name des Kontos" aria-label="Name des Kontos" />

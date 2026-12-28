@@ -1,5 +1,6 @@
 //! Gemeinsames Werkzeug der Module: Daten je Server, Optionen, Rechte, Zeiten.
 
+use crate::discord::tr;
 use std::{
     collections::{HashMap, HashSet},
     sync::Mutex,
@@ -338,7 +339,7 @@ pub fn ranking(mut all: Vec<(UserId, u64)>, unit: &str) -> String {
         format!("{place} <@{user}> · {n} {unit}")
     });
     match lines.collect::<Vec<_>>().join("\n") {
-        t if t.is_empty() => "Noch keine Einträge.".into(),
+        t if t.is_empty() => tr("Noch keine Einträge.").into(),
         t => t,
     }
 }

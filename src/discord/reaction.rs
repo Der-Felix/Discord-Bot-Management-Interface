@@ -1,5 +1,6 @@
 //! Rollenvergabe ueber Reaktionen.
 
+use crate::discord::tr;
 use std::{collections::HashMap, sync::Mutex};
 
 use serenity::all::{
@@ -93,7 +94,7 @@ pub async fn command(
             .map(|((_, m, _), (role, emoji))| format!("`{m}` {emoji} → <@&{role}>"))
             .collect();
         if lines.is_empty() {
-            lines.push("Keine Reaktionsrollen eingerichtet.".into());
+            lines.push(tr("Keine Reaktionsrollen eingerichtet.").into());
         }
         return reply(ctx, cmd, shorten(&lines.join("\n"), 2000), true).await;
     }
@@ -102,14 +103,20 @@ pub async fn command(
     let emoji = ReactionType::try_from(str_arg(&args, "emoji").trim()).ok();
     let (Some(message), Some(emoji)) = (message.filter(|m| *m != 0).map(MessageId::new), emoji)
     else {
-        return reply(ctx, cmd, "Nachrichten-ID oder Emoji ist ungültig.", true).await;
+        return reply(
+            ctx,
+            cmd,
+            tr("Nachrichten-ID oder Emoji ist ungültig."),
+            true,
+        )
+        .await;
     };
     let key = (guild, message, emoji_key(&emoji));
 
     if sub == "remove" {
         let text = match lock(store).remove(&key) {
-            Some(_) => "Verknüpfung entfernt. Bereits vergebene Rollen bleiben.",
-            None => "Diese Verknüpfung gibt es nicht.",
+            Some(_) => tr("Verknüpfung entfernt. Bereits vergebene Rollen bleiben."),
+            None => tr("Diese Verknüpfung gibt es nicht."),
         };
         return reply(ctx, cmd, text, true).await;
     }
@@ -118,14 +125,19 @@ pub async fn command(
         ResolvedValue::Role(r) => Some(r),
         _ => None,
     }) else {
-        return reply(ctx, cmd, "Die Rolle ist ungültig.", true).await;
+        return reply(ctx, cmd, tr("Die Rolle ist ungültig."), true).await;
     };
     cmd.defer_ephemeral(ctx).await?;
     if let Err(text) = check_role(ctx, cmd, guild, role).await {
         return finish(ctx, cmd, text).await;
     }
     if lock(store).len() >= MAX_ENTRIES {
-        return finish(ctx, cmd, "Es sind zu viele Reaktionsrollen eingerichtet.").await;
+        return finish(
+            ctx,
+            cmd,
+            tr("Es sind zu viele Reaktionsrollen eingerichtet."),
+        )
+        .await;
     }
     // Prueft zugleich Nachricht, Emoji und Rechte.
     if let Err(e) = ctx
@@ -133,14 +145,23 @@ pub async fn command(
         .create_reaction(cmd.channel_id, message, &emoji)
         .await
     {
-        let text = format!(
-            "Ich kann auf diese Nachricht nicht reagieren. {}",
+        let text = say!(
+            "Ich kann auf diese Nachricht nicht reagieren. {}"
+                | "I can't react to this message. {}",
             describe(&e)
         );
         return finish(ctx, cmd, text).await;
     }
     lock(store).insert(key, (role.id, emoji.to_string()));
-    finish(ctx, cmd, format!("{emoji} vergibt jetzt <@&{}>.", role.id)).await
+    finish(
+        ctx,
+        cmd,
+        say!(
+            "{emoji} vergibt jetzt <@&{}>." | "{emoji} now gives <@&{}>.",
+            role.id
+        ),
+    )
+    .await
 }
 
 /// Niemand darf ueber den Bot Rollen verteilen, die er selbst nicht vergeben duerfte.
@@ -160,10 +181,10 @@ pub(super) async fn check_member(
     role: &Role,
 ) -> Result<(), String> {
     if role.managed || role.id.get() == guild.get() {
-        return Err("Diese Rolle kann nicht vergeben werden.".into());
+        return Err(tr("Diese Rolle kann nicht vergeben werden.").into());
     }
     let Some(member) = member else {
-        return Err("Mitgliedsdaten fehlen.".into());
+        return Err(tr("Mitgliedsdaten fehlen.").into());
     };
     let info = guild
         .to_partial_guild(&ctx.http)
@@ -174,7 +195,7 @@ pub(super) async fn check_member(
         .is_some_and(|p| p.administrator() || p.manage_roles());
     let is_owner = info.owner_id == member.user.id;
     if !is_owner && (!may || top_position(&info, &member.roles) <= role.position) {
-        return Err("Du darfst diese Rolle nicht vergeben.".into());
+        return Err(tr("Du darfst diese Rolle nicht vergeben.").into());
     }
     let bot_id = ctx.cache.current_user().id;
     let me = ctx
@@ -183,7 +204,7 @@ pub(super) async fn check_member(
         .await
         .map_err(|e| describe(&e))?;
     if top_position(&info, &me.roles) <= role.position {
-        return Err("Meine höchste Rolle muss über dieser Rolle stehen.".into());
+        return Err(tr("Meine höchste Rolle muss über dieser Rolle stehen.").into());
     }
     Ok(())
 }
@@ -200,7 +221,7 @@ pub async fn on_reaction(ctx: &Context, bot: &Bot, r: &Reaction, added: bool) {
     let Some(role) = lock(&bot.store().roles.0).get(&key).map(|(role, _)| *role) else {
         return;
     };
-    let reason = Some("Reaktionsrolle");
+    let reason = Some(tr("Reaktionsrolle"));
     let result = if added {
         ctx.http.add_member_role(guild, user, role, reason).await
     } else {

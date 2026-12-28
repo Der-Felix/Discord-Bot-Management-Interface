@@ -1,5 +1,6 @@
 //! Kicken, Bannen, Verwarnen und Sperren von Kanälen.
 
+use crate::discord::tr;
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
@@ -15,8 +16,8 @@ use super::{
     logs,
     moderation::{audit, check_target},
     option,
-    protection::punish,
-    reply, shorten, slash, str_arg, sub_args, subcommand,
+    protection::{punish, PUNISHMENTS},
+    reply, shorten, slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::Bot;
 
@@ -44,6 +45,31 @@ pub struct Cases {
 }
 
 pub type Data = Guilds<Cases>;
+
+#[derive(Serialize, Deserialize)]
+pub struct Form {
+    /// Strafe ab so vielen Verwarnungen, 0 = keine.
+    after: usize,
+    punishment: String,
+}
+
+pub fn form(store: &Store, guild: GuildId) -> Form {
+    let rule = store.cases.with(guild, |c| c.automatic.clone());
+    let (after, punishment) = rule.unwrap_or((0, "timeout".into()));
+    Form { after, punishment }
+}
+
+pub fn apply(store: &Store, guild: GuildId, form: Form) -> Result<(), String> {
+    if form.after > 20 {
+        return Err(tr("Erlaubt sind höchstens 20 Verwarnungen.").into());
+    }
+    if !PUNISHMENTS.iter().any(|(_, kind)| *kind == form.punishment) {
+        return Err(tr("Diese Strafe gibt es nicht.").into());
+    }
+    let rule = (form.after > 0).then_some((form.after, form.punishment));
+    store.cases.with(guild, |c| c.automatic = rule);
+    Ok(())
+}
 
 impl Cases {
     /// Neue Anzahl und die fällige Strafe.
@@ -152,7 +178,7 @@ pub async fn command(
     guild: GuildId,
 ) -> serenity::Result<()> {
     if !allowed(cmd, need(&cmd.data.name)) {
-        return reply(ctx, cmd, "Dafür fehlt dir das nötige Recht.", true).await;
+        return reply(ctx, cmd, tr("Dafür fehlt dir das nötige Recht."), true).await;
     }
     cmd.defer_ephemeral(ctx).await?;
     let result = run(ctx, bot, cmd, guild).await;
@@ -170,7 +196,7 @@ async fn run(
     let fail = |e: serenity::Error| describe(&e);
     match cmd.data.name.as_str() {
         "kick" | "ban" | "nick" => {
-            let user = user_arg(&options, "mitglied").ok_or("Das Mitglied ist ungültig.")?;
+            let user = user_arg(&options, "mitglied").ok_or(tr("Das Mitglied ist ungültig."))?;
             // Bannen geht auch, wenn die Person den Server schon verlassen hat.
             let gone = cmd.data.name == "ban" && guild.member(ctx, user.id).await.is_err();
             if !gone {
@@ -182,7 +208,10 @@ async fn run(
                         .kick_with_reason(ctx, user.id, &why)
                         .await
                         .map_err(fail)?;
-                    Ok(format!("👢 {} wurde gekickt.", user.tag()))
+                    Ok(say!(
+                        "👢 {} wurde gekickt." | "👢 {} was kicked.",
+                        user.tag()
+                    ))
                 }
                 "ban" => {
                     let days = int_arg(&options, "loeschen").unwrap_or(0).clamp(0, 7) as u8;
@@ -190,14 +219,17 @@ async fn run(
                         .ban_with_reason(ctx, user.id, days, &why)
                         .await
                         .map_err(fail)?;
-                    Ok(format!("🔨 {} wurde gebannt.", user.tag()))
+                    Ok(say!(
+                        "🔨 {} wurde gebannt." | "🔨 {} was banned.",
+                        user.tag()
+                    ))
                 }
                 _ => {
                     let edit = serenity::all::EditMember::new()
                         .nickname(str_arg(&options, "name").trim())
                         .audit_log_reason(&why);
                     guild.edit_member(ctx, user.id, edit).await.map_err(fail)?;
-                    Ok("Spitzname geändert.".into())
+                    Ok(tr("Spitzname geändert.").into())
                 }
             }
         }
@@ -205,12 +237,14 @@ async fn run(
             let id = str_arg(&options, "id").trim().parse::<u64>().ok();
             let id = id
                 .filter(|i| *i != 0)
-                .ok_or("Die Nutzer-ID ist ungültig.")?;
+                .ok_or(tr("Die Nutzer-ID ist ungültig."))?;
             ctx.http
                 .remove_ban(guild, UserId::new(id), Some(&why))
                 .await
                 .map_err(fail)?;
-            Ok(format!("🕊️ <@{id}> ist nicht mehr gebannt."))
+            Ok(say!(
+                "🕊️ <@{id}> ist nicht mehr gebannt." | "🕊️ <@{id}> is no longer banned."
+            ))
         }
         "warn" => warn(ctx, bot, cmd, guild).await,
         "slowmode" => {
@@ -220,8 +254,10 @@ async fn run(
                 .audit_log_reason(&why);
             cmd.channel_id.edit(ctx, edit).await.map_err(fail)?;
             Ok(match seconds {
-                0 => "Der Kanal ist nicht mehr gebremst.".into(),
-                s => format!("🐢 Eine Nachricht alle {s} Sekunden."),
+                0 => tr("Der Kanal ist nicht mehr gebremst.").into(),
+                s => say!(
+                    "🐢 Eine Nachricht alle {s} Sekunden." | "🐢 One message every {s} seconds."
+                ),
             })
         }
         name => lock(ctx, cmd, guild, name == "lock").await.map_err(fail),
@@ -251,8 +287,8 @@ async fn lock(
     };
     cmd.channel_id.create_permission(ctx, overwrite).await?;
     Ok(match lock {
-        true => "🔒 Kanal gesperrt.",
-        false => "🔓 Kanal wieder frei.",
+        true => tr("🔒 Kanal gesperrt."),
+        false => tr("🔓 Kanal wieder frei."),
     }
     .into())
 }
@@ -270,9 +306,9 @@ async fn warn(
         let kind = str_arg(&options, "strafe");
         let rule = (kind != "off").then(|| (count, kind.to_owned()));
         store.cases.with(guild, |c| c.automatic = rule);
-        return Ok("Gespeichert.".into());
+        return Ok(tr("Gespeichert.").into());
     }
-    let user = user_arg(&options, "mitglied").ok_or("Das Mitglied ist ungültig.")?;
+    let user = user_arg(&options, "mitglied").ok_or(tr("Das Mitglied ist ungültig."))?;
     match sub {
         "add" => add(ctx, bot, cmd, guild, user.id, &options).await,
         "remove" => {
@@ -287,8 +323,8 @@ async fn warn(
                     .is_some(),
             });
             Ok(match removed {
-                true => "Verwarnung gelöscht.",
-                false => "Diese Verwarnung gibt es nicht.",
+                true => tr("Verwarnung gelöscht."),
+                false => tr("Diese Verwarnung gibt es nicht."),
             }
             .into())
         }
@@ -300,10 +336,27 @@ async fn warn(
                 .unwrap_or_default()
                 .into_iter()
                 .enumerate()
-                .map(|(i, w)| format!("{}. <t:{}:d> von <@{}>: {}", i + 1, w.at, w.by, w.reason));
+                .map(|(i, w)| {
+                    say!(
+                        "{}. <t:{}:d> von <@{}>: {}" | "{}. <t:{}:d> by <@{}>: {}",
+                        i + 1,
+                        w.at,
+                        w.by,
+                        w.reason
+                    )
+                });
             Ok(match lines.collect::<Vec<_>>().join("\n") {
-                t if t.is_empty() => format!("<@{}> hat keine Verwarnungen.", user.id),
-                t => shorten(&format!("**Verwarnungen von <@{}>**\n{t}", user.id), 2000),
+                t if t.is_empty() => say!(
+                    "<@{}> hat keine Verwarnungen." | "<@{}> has no warnings.",
+                    user.id
+                ),
+                t => shorten(
+                    &say!(
+                        "**Verwarnungen von <@{}>**\n{t}" | "**Warnings of <@{}>**\n{t}",
+                        user.id
+                    ),
+                    2000,
+                ),
             })
         }
     }
@@ -325,11 +378,12 @@ async fn add(
         reason: reason.clone(),
     };
     let (count, due) = bot.store().cases.with(guild, |c| c.warn(user, warning));
-    let body = format!(
-        "<@{user}> durch <@{}>\n**Grund:** {reason}\nVerwarnung Nr. {count}",
+    let body = say!(
+        "<@{user}> durch <@{}>\n**Grund:** {reason}\nVerwarnung Nr. {count}"
+            | "<@{user}> by <@{}>\n**Reason:** {reason}\nWarning no. {count}",
         cmd.user.id
     );
-    let entry = embed("⚠️ Verwarnt", body).colour(YELLOW);
+    let entry = embed(tr("⚠️ Verwarnt"), body).colour(YELLOW);
     logs::write(ctx, bot, guild, "moderation", entry).await;
 
     let server = ctx
@@ -337,18 +391,26 @@ async fn add(
         .guild(guild)
         .map(|g| g.name.clone())
         .unwrap_or_default();
-    let note = kit::message(format!("⚠️ Du wurdest auf **{server}** verwarnt: {reason}"));
+    let note = kit::message(say!(
+        "⚠️ Du wurdest auf **{server}** verwarnt: {reason}"
+            | "⚠️ You were warned on **{server}**: {reason}"
+    ));
     // Viele erlauben keine Direktnachrichten, das ist kein Fehler.
     let told = user.direct_message(ctx, note).await.is_ok();
-    let mut text = format!("⚠️ <@{user}> hat jetzt {count} Verwarnungen.");
+    let mut text = say!(
+        "⚠️ <@{user}> hat jetzt {count} Verwarnungen." | "⚠️ <@{user}> now has {count} warnings."
+    );
     if !told {
-        text.push_str(" Die Direktnachricht kam nicht an.");
+        text.push_str(tr(" Die Direktnachricht kam nicht an."));
     }
     if let Some(kind) = due {
-        let why = format!("{count} Verwarnungen (automatisch)");
+        let why = say!("{count} Verwarnungen (automatisch)" | "{count} warnings (automatic)");
         match punish(ctx, guild, user, &kind, &why).await {
-            Ok(()) => text.push_str(" Die automatische Strafe wurde ausgeführt."),
-            Err(e) => text.push_str(&format!(" Automatische Strafe: {}", describe(&e))),
+            Ok(()) => text.push_str(tr(" Die automatische Strafe wurde ausgeführt.")),
+            Err(e) => text.push_str(&say!(
+                " Automatische Strafe: {}" | " Automatic penalty: {}",
+                describe(&e)
+            )),
         }
     }
     Ok(text)

@@ -1,4 +1,5 @@
 use super::{audio::Audio, library, shorten, sources, Request};
+use crate::discord::tr;
 use reqwest::Url;
 use serenity::all::{Context, CreateActionRow, CreateButton};
 use std::{
@@ -90,7 +91,7 @@ pub(super) async fn resolve(id: &str, scope: &str) -> Result<sources::Titled, St
     let path = scan(&library::root(), "", Some(id), scope)
         .await
         .pop()
-        .ok_or("Datei nicht mehr vorhanden. Bitte erneut suchen.")?;
+        .ok_or(tr("Datei nicht mehr vorhanden. Bitte erneut suchen."))?;
     if path.parent().is_some_and(|p| p.ends_with(sources::DIR)) {
         sources::touch(&path);
     }
@@ -113,8 +114,8 @@ pub(super) async fn audio(path: PathBuf) -> Result<PathBuf, String> {
     }
     let _permit = CONVERT
         .try_acquire()
-        .map_err(|_| "FFmpeg ist beschäftigt. Versuche es gleich noch einmal.")?;
-    let error = "Die lokale Datei konnte nicht konvertiert werden.";
+        .map_err(|_| tr("FFmpeg ist beschäftigt. Versuche es gleich noch einmal."))?;
+    let error = tr("Die lokale Datei konnte nicht konvertiert werden.");
     let dir = path.parent().ok_or(error)?.join(".converted");
     fs::create_dir_all(&dir).await.map_err(|_| error)?;
     if dir.is_symlink() {
@@ -203,7 +204,7 @@ const OPUS: &[&str] = &[
 ];
 
 async fn convert(path: &Path, out: &Path, codec: &[&str], limited: bool) -> Result<(), String> {
-    let error = "FFmpeg konnte keine abspielbare Tonspur erzeugen.";
+    let error = tr("FFmpeg konnte keine abspielbare Tonspur erzeugen.");
     let dir = out.parent().ok_or(error)?;
     let tmp = dir.join(format!("{}.part", uuid::Uuid::new_v4()));
     let mut cmd = ffmpeg_command("file");
@@ -227,8 +228,8 @@ async fn convert(path: &Path, out: &Path, codec: &[&str], limited: bool) -> Resu
     }
     let _ = fs::remove_file(tmp).await;
     Err(match status {
-        Ok(Err(_)) => "FFmpeg fehlt. Bitte beim Bot-Host installieren.",
-        Err(_) => "Konvertierung dauerte länger als zwei Minuten.",
+        Ok(Err(_)) => tr("FFmpeg fehlt. Bitte beim Bot-Host installieren."),
+        Err(_) => tr("Konvertierung dauerte länger als zwei Minuten."),
         _ => error,
     }
     .into())
@@ -286,7 +287,7 @@ async fn videos(query: &str) -> Option<Vec<CreateButton>> {
 pub(super) async fn show(ctx: &Context, req: &Request<'_>, query: &str) -> serenity::Result<()> {
     if query.is_empty() || query.chars().count() > 100 {
         return req
-            .say(ctx, "Gib einen Suchtext mit 1 bis 100 Zeichen ein.")
+            .say(ctx, tr("Gib einen Suchtext mit 1 bis 100 Zeichen ein."))
             .await;
     }
     let root = library::root();
@@ -300,9 +301,9 @@ pub(super) async fn show(ctx: &Context, req: &Request<'_>, query: &str) -> seren
     let videos = if playable { None } else { videos(query).await };
     let mut rows = vec![];
     let mut text = if hits.is_empty() {
-        "Keine lokale Datei gefunden.".to_owned()
+        tr("Keine lokale Datei gefunden.").to_owned()
     } else {
-        "**Bibliothek** · Zum Abspielen eine Nummer wählen".to_owned()
+        tr("**Bibliothek** · Zum Abspielen eine Nummer wählen").to_owned()
     };
     let mut buttons = vec![];
     for (i, p) in hits.iter().enumerate() {
@@ -320,7 +321,7 @@ pub(super) async fn show(ctx: &Context, req: &Request<'_>, query: &str) -> seren
             continue;
         }
         if buttons.is_empty() {
-            text.push_str("\n\n**YouTube**");
+            text.push_str(tr("\n\n**YouTube**"));
         }
         let n = hits.len() + buttons.len() + 1;
         let title = entry.title.replace(['`', '\n', '\r'], " ");
@@ -338,9 +339,11 @@ pub(super) async fn show(ctx: &Context, req: &Request<'_>, query: &str) -> seren
     rows.push(CreateActionRow::Buttons(vec![CreateButton::new_link(
         youtube_url(query).to_string(),
     )
-    .label("Auf YouTube suchen")]));
+    .label(tr("Auf YouTube suchen"))]));
     if !playable {
-        text.push_str("\n\nYouTube-Links öffnen sich außerhalb des Sprachkanals.");
+        text.push_str(tr(
+            "\n\nYouTube-Links öffnen sich außerhalb des Sprachkanals.",
+        ));
     }
     req.finish(ctx, text, rows).await
 }

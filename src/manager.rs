@@ -22,7 +22,7 @@ use crate::{
     state::{self, Db, SavedBot},
 };
 
-pub const MODULES: [&str; 25] = [
+pub const MODULES: [&str; 27] = [
     "ping",
     "music",
     "giveaway",
@@ -35,6 +35,8 @@ pub const MODULES: [&str; 25] = [
     "logs",
     "protection",
     "tickets",
+    "applications",
+    "modmail",
     "custom",
     "backup",
     "levels",
@@ -552,6 +554,11 @@ pub enum Exit {
 /// Baut die Verbindung auf und laeuft, bis sie endet oder abgebrochen wird.
 pub trait Connector: Send + Sync + 'static {
     fn run(&self, session: Session) -> BoxFuture<'static, Exit>;
+
+    /// Fragen an Discord ohne stehende Verbindung.
+    fn http(&self, token: &Secret) -> serenity::all::Http {
+        serenity::all::Http::new(token.expose())
+    }
 }
 
 /// Die Bots, die ein Arbeiter betreibt, siehe `fleet.rs`.
@@ -571,6 +578,10 @@ pub struct Manager {
 impl Manager {
     pub fn new(connector: Arc<dyn Connector>) -> Arc<Self> {
         Self::with_retry(connector, Duration::from_secs(5))
+    }
+
+    pub(crate) fn http(&self, token: &Secret) -> serenity::all::Http {
+        self.connector.http(token)
     }
 
     pub fn with_retry(connector: Arc<dyn Connector>, first_retry: Duration) -> Arc<Self> {

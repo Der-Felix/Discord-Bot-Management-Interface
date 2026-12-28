@@ -1,5 +1,6 @@
 //! HTTP-API und eingebettete Oberflaeche. Lauscht nur auf localhost.
 
+mod guests;
 mod limit;
 mod login;
 mod monitoring;
@@ -37,7 +38,7 @@ pub use login::{domain, Access};
 pub use uptime::status_page;
 
 use crate::{
-    auth::{Level, Who},
+    auth::{Guest, Level, Who},
     discord::DiscordConnector,
     fleet::{self, Bots, Fleet, Seen},
     manager::{BotView, CreateBot, Manager, ManagerError, SetAiKey, SetToken, UpdateBot},
@@ -80,7 +81,12 @@ type ApiResult<T> = Result<T, ApiError>;
 pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>) -> Router {
     let bots = bots.into();
     let own = match &bots {
-        Bots::One(manager) => bot_routes().with_state(manager.clone()),
+        Bots::One(manager) => bot_routes()
+            .layer(middleware::from_fn_with_state(
+                manager.clone(),
+                guests::check_rank,
+            ))
+            .with_state(manager.clone()),
         // Dieselben Wege, aber jede Anfrage beantwortet der Arbeiter des Bots.
         Bots::Many(fleet) => bot_routes()
             .layer(middleware::from_fn_with_state(fleet.clone(), pass_on))
@@ -152,8 +158,13 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
         )
         .merge(
             users::routes(access.clone())
-                .layer(Extension(bots))
+                .layer(Extension(bots.clone()))
                 .layer(DefaultBodyLimit::max(64 * 1024)),
+        )
+        .merge(
+            guests::routes(access.clone())
+                .layer(Extension(bots))
+                .layer(DefaultBodyLimit::max(4 * 1024)),
         )
         .merge(login::routes(access.clone()).layer(DefaultBodyLimit::max(4 * 1024)))
         .merge(own::routes(access.clone()).layer(DefaultBodyLimit::max(8 * 1024)))
@@ -191,7 +202,11 @@ fn bot_routes() -> Router<Arc<Manager>> {
         )
         .route(
             "/api/bots/{id}/servers/{server}/settings/{module}",
-            put(settings::save),
+            put(settings::save).layer(DefaultBodyLimit::max(settings::MAX)),
+        )
+        .route(
+            "/api/bots/{id}/servers/{server}/filters",
+            get(settings::filters),
         )
         .route(
             "/api/bots/{id}/servers/{server}/feeds",
@@ -200,6 +215,10 @@ fn bot_routes() -> Router<Arc<Manager>> {
         .route(
             "/api/bots/{id}/servers/{server}/feeds/{number}",
             delete(settings::unsubscribe),
+        )
+        .route(
+            "/api/bots/{id}/servers/{server}/music",
+            get(settings::music).post(settings::steer),
         )
         .route("/api/bots/{id}/servers/{server}/sounds", get(sounds::list))
         .route(
@@ -233,6 +252,8 @@ async fn large() -> ApiResult<tokio::sync::SemaphorePermit<'static>> {
     place.ok().and_then(Result::ok).ok_or_else(busy)
 }
 
+const LONG: &str = "Das ist zu viel Text auf einmal.";
+
 async fn pass_on(State(fleet): State<Arc<Fleet>>, req: Request, _: Next) -> ApiResult<Response> {
     let (parts, body) = req.into_parts();
     let path = parts.uri.path();
@@ -241,8 +262,9 @@ async fn pass_on(State(fleet): State<Arc<Fleet>>, req: Request, _: Next) -> ApiR
     // Die genauen Grenzen einzelner Wege prueft der Arbeiter.
     let (most, text) = match parts.method {
         Method::PUT if is_file => (sounds::MAX, "Die Datei darf höchstens 25 MiB groß sein."),
+        Method::PUT if path.contains("/settings/") => (settings::MAX, LONG),
         Method::GET | Method::HEAD => (0, "Diese Anfrage darf keinen Inhalt haben."),
-        _ => (64 * 1024, "Das ist zu viel Text auf einmal."),
+        _ => (64 * 1024, LONG),
     };
     let _place = match most {
         sounds::MAX => Some(large().await?),
@@ -251,7 +273,9 @@ async fn pass_on(State(fleet): State<Arc<Fleet>>, req: Request, _: Next) -> ApiR
     let body = to_bytes(body, most).await;
     let body = body.map_err(|_| ApiError::new(StatusCode::PAYLOAD_TOO_LARGE, text))?;
     let kind = parts.headers.get(header::CONTENT_TYPE).cloned();
-    let answer = fleet.pass_on(id, parts.method, path, kind, body).await?;
+    let guest = parts.extensions.get().map(|guests::Acting(user)| *user);
+    let answer = fleet.pass_on(id, parts.method, path, kind, guest, body);
+    let answer = answer.await?;
     let mut res = (answer.status, answer.body).into_response();
     match answer.kind {
         Some(kind) => res.headers_mut().insert(header::CONTENT_TYPE, kind),
@@ -289,11 +313,19 @@ pub(crate) fn worker(manager: Arc<Manager>, secret: String) -> Router {
             false => unsaved(),
         }
     };
-    let check = move |req: Request, next: Next| async move {
+    let check = move |mut req: Request, next: Next| async move {
         let given = req.headers().get(fleet::HEADER).map(|v| v.as_bytes());
         // Pruefsummen, damit die Dauer des Vergleichs nichts verraet.
         match given.is_some_and(|given| Sha256::digest(given)[..] == secret) {
-            true => next.run(req).await,
+            true => {
+                if let Some(user) = req.headers().get(fleet::GUEST) {
+                    // Unlesbar ist 0, und die gibt es bei Discord nicht.
+                    let user = user.to_str().ok().and_then(|user| user.parse().ok());
+                    let acting = guests::Acting(user.unwrap_or(0));
+                    req.extensions_mut().insert(acting);
+                }
+                next.run(req).await
+            }
             false => StatusCode::FORBIDDEN.into_response(),
         }
     };
@@ -303,7 +335,10 @@ pub(crate) fn worker(manager: Arc<Manager>, secret: String) -> Router {
         .route("/used", post(used))
         .route("/bots", post(new))
         .route("/api/bots/{id}", delete(remove))
-        .merge(bot_routes())
+        .merge(bot_routes().layer(middleware::from_fn_with_state(
+            manager.clone(),
+            guests::check_rank,
+        )))
         .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn_with_state(manager.clone(), save))
         .layer(middleware::from_fn(check))
@@ -354,31 +389,56 @@ async fn asset(content_type: &'static str, body: &'static [u8]) -> impl IntoResp
 struct Listed {
     #[serde(flatten)]
     bot: BotView,
-    level: Level,
+    level: Shown,
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum Shown {
+    Account(Level),
+    /// Stellt nur die eigenen Server ein.
+    Guest(&'static str),
 }
 
 async fn list(
     State(m): State<Bots>,
     Extension(a): Extension<Arc<Access>>,
-    Extension(who): Extension<Who>,
+    who: Option<Extension<Who>>,
+    guest: Option<Extension<Guest>>,
     headers: HeaderMap,
 ) -> ApiResult<Response> {
-    let rights = match who.admin {
-        true => Default::default(),
-        false => a.auth.rights(who.id).await?,
+    let bots: Vec<_> = match (who, guest) {
+        (Some(Extension(who)), _) => {
+            let rights = match who.admin {
+                true => Default::default(),
+                false => a.auth.rights(who.id).await?,
+            };
+            let level = |bot: &BotView| match who.admin {
+                true => Some(Level::Owner),
+                false => rights.of(&bot.id),
+            };
+            let bots = m.list().await.into_iter();
+            let bots = bots.filter_map(|bot| {
+                Some(Listed {
+                    level: Shown::Account(level(&bot)?),
+                    bot,
+                })
+            });
+            bots.collect()
+        }
+        (None, Some(Extension(guest))) => {
+            let open = a.auth.open_bots().await?;
+            let bots = m.list().await.into_iter();
+            let bots = bots.filter(|bot| open.contains(&bot.id));
+            let bots = bots.map(|bot| Listed {
+                bot: guests::view(bot, &guest),
+                level: Shown::Guest("guest"),
+            });
+            bots.filter(|own| !own.bot.servers.is_empty()).collect()
+        }
+        (None, None) => vec![],
     };
-    let level = |bot: &BotView| match who.admin {
-        true => Some(Level::Owner),
-        false => rights.of(&bot.id),
-    };
-    let bots = m.list().await.into_iter();
-    let bots = bots.filter_map(|bot| {
-        Some(Listed {
-            level: level(&bot)?,
-            bot,
-        })
-    });
-    let body = serde_json::to_vec(&bots.collect::<Vec<_>>()).unwrap_or_default();
+    let body = serde_json::to_vec(&bots).unwrap_or_default();
     // Jedes offene Dashboard fragt alle paar Sekunden. Meist hat sich nichts geaendert.
     let mut hash = DefaultHasher::new();
     body.hash(&mut hash);
@@ -407,7 +467,7 @@ async fn create(
             return Err(e.into());
         }
         a.auth.log(&who, &bot.name, "Bot erstellt").await;
-        let level = Level::Owner;
+        let level = Shown::Account(Level::Owner);
         Ok((StatusCode::CREATED, Json(Listed { bot, level })))
     })
     .await
@@ -509,6 +569,8 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
         (_, Some("/settings/{module}")) => "Einstellungen geändert",
         (_, Some("/feeds")) => "Abo angelegt",
         (_, Some("/feeds/{number}")) => "Abo entfernt",
+        // Pause und Lautstärke füllten sonst den ganzen Verlauf.
+        (_, Some("/music")) => return None,
         (_, Some("/sounds/{name}")) if removed => "Sound gelöscht",
         (_, Some("/sounds/{name}")) => "Sound hochgeladen",
         (_, Some("/uptime/public")) => "Statusseite geändert",
@@ -527,7 +589,11 @@ async fn persist(State((m, a)): State<(Bots, Arc<Access>)>, req: Request, next: 
     if matches!(*req.method(), Method::GET | Method::HEAD) {
         return next.run(req).await;
     }
-    let who = req.extensions().get::<Who>().cloned();
+    let who = req.extensions().get::<Who>();
+    let guest = req.extensions().get::<Guest>();
+    let who = who
+        .map(|who| (who.name.clone(), who.source.clone()))
+        .or_else(|| guest.map(|guest| (guest.label(), guest.source.clone())));
     let route = req.extensions().get::<MatchedPath>();
     let what = route.and_then(|route| action(req.method(), route.as_str()));
     // Vorher, denn nach dem Löschen ist der Name weg.
@@ -540,8 +606,8 @@ async fn persist(State((m, a)): State<(Bots, Arc<Access>)>, req: Request, next: 
     if !res.status().is_success() {
         return res;
     }
-    if let (Some(who), Some(what)) = (who, what) {
-        a.auth.log(&who, &bot, what).await;
+    if let (Some((who, source)), Some(what)) = (who, what) {
+        a.auth.record(&who, &bot, what, &source).await;
     }
     match m.save().await {
         true => res,
