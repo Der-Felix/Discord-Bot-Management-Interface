@@ -84,6 +84,52 @@ async fn big_bots_use_as_many_connections_as_discord_wants() {
     assert_eq!(manager.list()[0].status, Status::Stopped);
 }
 
+/// Bricht das Netz weg, darf eine Verbindung weder haengen noch einen Prozessorkern
+/// festhalten. Mit nur einem Arbeiter stuende sonst das ganze Programm.
+#[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+async fn a_dead_network_blocks_nothing() {
+    let responsive = |what: &'static str| async move {
+        let free = tokio::time::timeout(Duration::from_secs(5), tokio::spawn(async {}));
+        free.await
+            .unwrap_or_else(|_| panic!("{what}: Der Arbeiter haengt fest"))
+            .unwrap();
+    };
+    let discord = fake::start(1, 3, 5).await;
+    discord.hard.store(true, Ordering::Relaxed);
+    let api = Some(discord.url.clone());
+    let manager = Manager::new(Arc::new(DiscordConnector { api }));
+    let id = manager.create(new_bot(1)).unwrap().id;
+    manager.start(&id).await.unwrap();
+    wait(&manager, "Verbindung", |b| b.status == Status::Online).await;
+
+    discord.closed.store(true, Ordering::Relaxed);
+    discord.cut.send(0).unwrap();
+    wait(&manager, "Ausfall", |b| b.status == Status::Reconnecting).await;
+    tokio::time::sleep(Duration::from_secs(3)).await;
+    responsive("Ausfall").await;
+    discord.closed.store(false, Ordering::Relaxed);
+    let began = std::time::Instant::now();
+    wait(&manager, "Rückkehr", |b| b.status == Status::Online).await;
+    assert!(
+        began.elapsed() < Duration::from_secs(25),
+        "{:?}",
+        began.elapsed()
+    );
+
+    // Auch wer genau im Ausfall stoppt, hinterlaesst nichts, was weiterlaeuft.
+    discord.closed.store(true, Ordering::Relaxed);
+    discord.cut.send(0).unwrap();
+    wait(&manager, "zweiter Ausfall", |b| {
+        b.status == Status::Reconnecting
+    })
+    .await;
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    let stop = tokio::time::timeout(Duration::from_secs(20), manager.stop(&id));
+    stop.await.expect("Stoppen haengt").unwrap();
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    responsive("Stopp").await;
+}
+
 struct Folder(std::path::PathBuf);
 
 impl Drop for Folder {

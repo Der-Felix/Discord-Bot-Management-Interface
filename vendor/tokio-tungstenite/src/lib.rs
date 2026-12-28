@@ -288,11 +288,12 @@ where
     fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
         trace!("{}:{} Stream.poll_next", file!(), line!());
 
-        // The connection has been closed or a critical error has occurred.
-        // We have already returned the error to the user, the `Stream` is unusable,
-        // so we assume that the stream has been "fused".
+        // Abweichung vom Original, das hier `None` liefert: serenity 0.12 haelt `None` fuer
+        // "gerade nichts da" und fragt ohne Pause weiter. Nach einem Netzausfall belegte das
+        // bis zu 41 Sekunden lang einen Arbeiter, beim Stoppen eines Bots sogar fuer immer.
+        // Ein Fehler bei jedem weiteren Lesen beendet beide Schleifen.
         if self.ended {
-            return Poll::Ready(None);
+            return Poll::Ready(Some(Err(WsError::AlreadyClosed)));
         }
 
         match futures_util::ready!(self.with_context(Some((ContextWaker::Read, cx)), |s| {
@@ -302,11 +303,7 @@ where
             Ok(v) => Poll::Ready(Some(Ok(v))),
             Err(e) => {
                 self.ended = true;
-                if matches!(e, WsError::AlreadyClosed | WsError::ConnectionClosed) {
-                    Poll::Ready(None)
-                } else {
-                    Poll::Ready(Some(Err(e)))
-                }
+                Poll::Ready(Some(Err(e)))
             }
         }
     }

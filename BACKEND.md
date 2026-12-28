@@ -251,5 +251,5 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | `src/discord/` | Verbindung und je ein Modul pro Funktion |
 | `tests/api.rs` | HTTP- und Lebenszyklus-Tests mit simulierter Discord-Verbindung |
 | `tests/mail.rs` | Mailversand gegen einen nachgemachten Server mit echten und falschen Zertifikaten |
-| `vendor/` | tungstenite und tokio-tungstenite 0.21 mit aktuellem rustls |
+| `vendor/` | tungstenite und tokio-tungstenite 0.21 mit aktuellem rustls. Eine beendete Verbindung meldet bei jedem Lesen einen Fehler, sonst hängt serenity nach einem Netzausfall |
 | `tests/gateway.rs`, `tests/fake/` | Mehrere Verbindungen und Prozesse gegen ein nachgemachtes Discord |

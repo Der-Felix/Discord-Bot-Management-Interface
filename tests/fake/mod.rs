@@ -26,6 +26,8 @@ pub struct Discord {
     pub cut: broadcast::Sender<u64>,
     /// Nimmt keine neuen Verbindungen an.
     pub closed: AtomicBool,
+    /// Neue Verbindungen enden spaeter hart (RST), wie bei einem Ausfall des Netzes.
+    pub hard: AtomicBool,
 }
 
 pub fn guild_id(n: u64) -> u64 {
@@ -45,6 +47,7 @@ pub async fn start(shards: u32, guilds: u64, members: u64) -> Arc<Discord> {
         identified: Mutex::default(),
         cut: broadcast::channel(16).0,
         closed: AtomicBool::new(false),
+        hard: AtomicBool::new(false),
     });
 
     let own = discord.clone();
@@ -74,6 +77,9 @@ pub async fn start(shards: u32, guilds: u64, members: u64) -> Arc<Discord> {
     tokio::spawn(async move {
         while let Ok((stream, _)) = gateway.accept().await {
             if !own.closed.load(Ordering::Relaxed) {
+                if own.hard.load(Ordering::Relaxed) {
+                    stream.set_zero_linger().unwrap();
+                }
                 tokio::spawn(talk(own.clone(), stream));
             }
         }
