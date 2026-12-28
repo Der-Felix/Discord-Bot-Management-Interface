@@ -218,17 +218,20 @@ pub fn draft(operator: &Operator, facts: Facts) -> Result<Texts, String> {
           Buchst. f DSGVO).\n\n\
           Nach der Anmeldung setzt das Dashboard ein Cookie, ohne das die Anmeldung nicht \
           funktioniert. Außerdem merkt sich dein Browser, ob du das helle oder dunkle Design \
-          gewählt hast. Beides ist technisch nötig (§ 25 Abs. 2 TDDDG). Andere Cookies gibt es \
-          nicht.\n\n\
+          gewählt hast und wie stark sich die Seite beim Laden aufbaut. Das ist technisch nötig \
+          oder von dir so eingestellt (§ 25 Abs. 2 TDDDG). Andere Cookies gibt es nicht.\n\n\
           Profilbilder lädt dein Browser im Dashboard direkt von Discord. Discord erfährt dabei \
-          deine IP-Adresse.\n\n";
+          deine IP-Adresse. Bettest du auf deinem Dashboard fremde Seiten ein, erfahren auch \
+          deren Betreiber sie und können eigene Cookies setzen.\n\n";
     p += "# Konten im Dashboard\n\n\
           Gespeichert werden dein Name, eine Prüfsumme deines Passworts, deine Rechte, freiwillig \
-          deine E-Mail-Adresse, deine Passkeys und deine angemeldeten Geräte mit IP-Adresse. Ein \
+          deine E-Mail-Adresse, deine Passkeys, deine angemeldeten Geräte mit IP-Adresse und wie \
+          du dein Dashboard eingerichtet hast. Die Adressen deiner Geräte siehst nur du. Ein \
           Verlauf hält fest, wer wann was geändert hat. Rechtsgrundlage sind die Nutzung des \
           Kontos (Art. 6 Abs. 1 Buchst. b DSGVO) und das berechtigte Interesse, Missbrauch \
           aufzuklären (Buchst. f).\n\n\
-          - Anmeldungen enden spätestens nach 7 Tagen.\n\
+          - Anmeldungen enden spätestens nach 7 Tagen, mit ihnen verschwindet die IP-Adresse \
+          des Geräts.\n\
           - Bekannte Geräte werden nach 180 Tagen vergessen.\n\
           - Der Verlauf bleibt 365 Tage, IP-Adressen darin 90 Tage. Namen gelöschter Konten \
           verschwinden daraus nach 90 Tagen.\n\
@@ -257,8 +260,7 @@ pub fn draft(operator: &Operator, facts: Facts) -> Result<Texts, String> {
           Nachrichten auf Discord speichert Discord selbst. Manche Server lassen den Bot \
           gelöschte oder geänderte Nachrichten, Protokolle von Tickets und andere Ereignisse in \
           einen Kanal für ihr Team schreiben.\n\n\
-          Für die Fehlersuche merkt sich das Programm bis zu 7 Tage im Arbeitsspeicher, welche \
-          Befehle auf einem Server liefen und was dabei schiefging. Wer sie genutzt hat und was \
+          Für die Fehlersuche merkt sich das Programm bis zu 7 Tage, welche Befehle auf einem Server liefen und was dabei schiefging. Wer sie genutzt hat und was \
           darin stand, wird dabei nicht festgehalten.\n\n";
     if facts.voice {
         p += "Sprachaufnahmen entstehen nur, wenn alle Aufgenommenen vorher zugestimmt haben. Die Datei \

@@ -7,7 +7,7 @@ use bot_manager::{
     journal,
     manager::Manager,
     offsite::{self, Offsite},
-    state,
+    state, system,
     uptime::{self, Monitor},
     web,
 };
@@ -74,6 +74,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !state::wait_until_free(&state::path()).await? {
         return Err("Prozesse vom letzten Lauf sind noch nicht beendet.".into());
     }
+    system::start(state::path());
     let bots = open(workers).await;
     let bots = bots.map_err(|e| format!("{:?} ist nicht lesbar: {e}", state::path()))?;
     let address = |name| std::env::var(name).ok().filter(|url| !url.is_empty());

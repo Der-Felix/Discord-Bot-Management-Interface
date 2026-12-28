@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use axum::{
-    extract::{rejection::JsonRejection, Path, State},
+    extract::{rejection::JsonRejection, DefaultBodyLimit, Path, State},
     http::{HeaderMap, StatusCode},
     response::Response,
     routing::{delete, get, post, put},
@@ -12,11 +12,12 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use super::{login::wrong_password, parse, Access, ApiResult};
+use super::{login::wrong_password, parse, Access, ApiError, ApiResult};
 use crate::auth::{
     passkey::{NewPasskey, Passkey, Proof},
-    Contact, Notice, Seat, Who,
+    tastes, Contact, Notice, Seat, Who,
 };
+use crate::system;
 
 type Input<T> = Result<Json<T>, JsonRejection>;
 type Shared = State<Arc<Access>>;
@@ -70,6 +71,12 @@ pub fn routes(access: Arc<Access>) -> Router {
         .route("/api/passkeys", get(passkeys).post(add_passkey))
         .route("/api/passkeys/new", get(begin_passkey))
         .route("/api/passkeys/{key}", delete(remove_passkey))
+        .route("/api/tastes", get(tastes))
+        .route(
+            "/api/tastes/{key}",
+            put(set_taste).layer(DefaultBodyLimit::max(tastes::MAX)),
+        )
+        .route("/api/system", get(system))
         .route("/api/seats", get(seats))
         .route("/api/seats/{seat}", delete(end_seat))
         .route(
@@ -193,6 +200,31 @@ async fn remove_passkey(
         .await;
     a.auth.notify(&who.id, Notice::Passkey(name, false)).await;
     Ok(StatusCode::NO_CONTENT)
+}
+
+async fn tastes(State(a): Shared, Extension(who): Me) -> ApiResult<Json<Value>> {
+    Ok(Json(a.auth.tastes(who.id).await?.into()))
+}
+
+async fn set_taste(
+    State(a): Shared,
+    Extension(who): Me,
+    Path(key): Path<String>,
+    body: Input<Value>,
+) -> ApiResult<Json<Value>> {
+    Ok(Json(a.auth.set_taste(who.id, &key, parse(body)?).await?))
+}
+
+/// Wie ausgelastet der Server ist. Ob das alle angeht, entscheidet ein Admin.
+async fn system(State(a): Shared, Extension(who): Me) -> ApiResult<Json<system::Load>> {
+    if !who.admin && !a.auth.limits().await?.load {
+        let text = "Die Auslastung des Servers sehen nur Admins.";
+        return Err(ApiError::new(StatusCode::FORBIDDEN, text));
+    }
+    let text = "Die Auslastung wird gerade nicht gemessen.";
+    let load = system::load();
+    let load = load.ok_or_else(|| ApiError::new(StatusCode::SERVICE_UNAVAILABLE, text))?;
+    Ok(Json(load))
 }
 
 async fn seats(State(a): Shared, Extension(who): Me) -> ApiResult<Json<Vec<Seat>>> {

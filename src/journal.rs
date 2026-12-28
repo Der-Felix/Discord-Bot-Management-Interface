@@ -1,22 +1,43 @@
 //! Protokoll je Bot fuer das Dashboard, dazu eines fuer das Programm selbst.
 //!
-//! Es liegt nur im Arbeitsspeicher, ist begrenzt und nennt weder Mitglieder noch die
-//! Inhalte von Nachrichten. Hierher kommt, was die Module selbst melden (`note`,
-//! `refused`), und jede Zeile, die mit `bot = …` in der Konsole landet (`Collector`).
+//! Es ist begrenzt und nennt weder Mitglieder noch die Inhalte von Nachrichten. Hierher
+//! kommt, was die Module selbst melden (`note`, `refused`), und jede Zeile, die mit
+//! `bot = …` in der Konsole landet (`Collector`). Alle paar Sekunden landet der Stand in
+//! der Datenbank, damit nach einem Neustart noch zu sehen ist, was davor war.
 
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::{HashMap, HashSet, VecDeque},
     fmt::Debug,
     future::Future,
     sync::{Arc, LazyLock, Mutex, Weak},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
+use rusqlite::{params, Connection, Transaction};
 use serde::Serialize;
 use serenity::all::{GuildId, HttpError};
 use tracing::field::{Field, Visit};
 
-use crate::{discord::describe_german, manager::lock};
+use crate::{
+    discord::describe_german,
+    manager::{lock, MODULES},
+};
+
+/// Neu in Fassung 9. `bot` ist leer bei Meldungen des Programms selbst.
+pub const SCHEMA: &str = "
+CREATE TABLE journal (
+    bot TEXT NOT NULL,
+    id INTEGER NOT NULL,
+    at INTEGER NOT NULL,
+    level INTEGER NOT NULL,
+    area TEXT NOT NULL,
+    text TEXT NOT NULL,
+    server TEXT,
+    times INTEGER NOT NULL,
+    took INTEGER,
+    PRIMARY KEY (bot, id)
+) STRICT, WITHOUT ROWID;
+";
 
 /// Warnungen und Fehler zaehlen getrennt, sonst verdraengt sie der Alltag.
 const MAX_CALM: usize = 300;
@@ -72,6 +93,30 @@ struct Pages {
     /// Bis dahin zeichnet das Protokoll auch Kleinigkeiten auf, in Sekunden seit 1970.
     detailed: u64,
     tally: Tally,
+    changes: Changes,
+}
+
+/// Was seit dem letzten Speichern dazukam und was wegfiel, nach Nummern. Kleinigkeiten
+/// gehoeren nicht dazu, sie bleiben im Arbeitsspeicher.
+#[derive(Default)]
+struct Changes {
+    new: HashSet<u64>,
+    gone: HashSet<u64>,
+}
+
+impl Changes {
+    fn add(&mut self, entry: &Entry) {
+        if entry.level > Level::Debug {
+            self.new.insert(entry.id);
+        }
+    }
+
+    fn remove(&mut self, entry: &Entry) {
+        // Was noch nie gespeichert war, muss auch nicht wieder weg.
+        if entry.level > Level::Debug && !self.new.remove(&entry.id) {
+            self.gone.insert(entry.id);
+        }
+    }
 }
 
 #[derive(Default)]
@@ -87,8 +132,8 @@ impl Pages {
     fn prune(&mut self, now: u64) {
         let old = |e: &Entry| e.at + KEEP * 1000 < now;
         for pages in [&mut self.calm, &mut self.loud] {
-            while pages.front().is_some_and(old) {
-                pages.pop_front();
+            while let Some(entry) = pages.pop_front_if(|e| old(e)) {
+                self.changes.remove(&entry);
             }
         }
     }
@@ -113,11 +158,15 @@ impl Pages {
         if let Some(found) = pages.range(recent..).position(same) {
             if let Some(old) = pages.remove(recent + found) {
                 entry.times = old.times.saturating_add(1);
+                self.changes.remove(&old);
             }
         }
         if pages.len() >= max {
-            pages.pop_front();
+            if let Some(old) = pages.pop_front() {
+                self.changes.remove(&old);
+            }
         }
+        self.changes.add(&entry);
         pages.push_back(entry);
     }
 }
@@ -166,10 +215,132 @@ impl Journal {
         all
     }
 
+    /// Die neuesten Warnungen und Fehler, hoechstens `most`.
+    pub fn trouble(&self, most: usize) -> Vec<Entry> {
+        let mut pages = lock(&self.0);
+        pages.prune(millis());
+        pages.loud.iter().rev().take(most).cloned().collect()
+    }
+
     pub fn clear(&self) {
         let mut pages = lock(&self.0);
-        pages.calm.clear();
-        pages.loud.clear();
+        let Pages {
+            calm,
+            loud,
+            changes,
+            ..
+        } = &mut *pages;
+        for entry in calm.drain(..).chain(loud.drain(..)) {
+            changes.remove(&entry);
+        }
+    }
+
+    /// Uebernimmt, was vor dem letzten Neustart aufgezeichnet wurde.
+    pub fn load(&self, bot: &str, db: &Connection) -> rusqlite::Result<()> {
+        let mut query = db.prepare_cached(
+            "SELECT id, at, level, area, text, server, times, took FROM journal
+             WHERE bot = ?1 ORDER BY id",
+        )?;
+        let rows = query.query_map([bot], |r| {
+            Ok(Entry {
+                id: r.get::<_, i64>(0)? as u64,
+                at: r.get::<_, i64>(1)? as u64,
+                level: Level::from_number(r.get(2)?),
+                area: known_area(&r.get::<_, String>(3)?),
+                text: r.get(4)?,
+                server: r.get(5)?,
+                times: r.get(6)?,
+                took: r.get::<_, Option<i64>>(7)?.map(|took| took as u64),
+            })
+        })?;
+        let old: Vec<Entry> = rows.collect::<rusqlite::Result<_>>()?;
+        let mut pages = lock(&self.0);
+        // Was seit dem Start schon dazukam, bleibt das Neueste.
+        let start = old.last().map_or(0, |last| last.id);
+        pages.next += start;
+        let Pages {
+            calm,
+            loud,
+            changes,
+            ..
+        } = &mut *pages;
+        changes.new = changes.new.drain().map(|id| id + start).collect();
+        for entry in calm.iter_mut().chain(loud.iter_mut()) {
+            entry.id += start;
+        }
+        for entry in old.into_iter().rev() {
+            match entry.level >= Level::Warn {
+                true => loud.push_front(entry),
+                false => calm.push_front(entry),
+            }
+        }
+        pages.prune(millis());
+        Ok(())
+    }
+
+    /// Schreibt alles, was sich geaendert hat. Danach gilt es als gespeichert, auch wenn der
+    /// Aufrufer die Aenderung noch verwirft: dann hilft `save_again`.
+    pub fn save(&self, bot: &str, tx: &Transaction) -> rusqlite::Result<bool> {
+        let (new, gone) = {
+            let mut pages = lock(&self.0);
+            let Changes { new, gone } = std::mem::take(&mut pages.changes);
+            let all = pages.calm.iter().chain(&pages.loud);
+            let new: Vec<_> = all.filter(|e| new.contains(&e.id)).cloned().collect();
+            (new, gone)
+        };
+        for id in &gone {
+            let query = "DELETE FROM journal WHERE bot = ?1 AND id = ?2";
+            tx.prepare_cached(query)?.execute((bot, *id as i64))?;
+        }
+        for e in &new {
+            tx.prepare_cached(
+                "INSERT INTO journal VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                 ON CONFLICT DO NOTHING",
+            )?
+            .execute(params![
+                bot,
+                e.id as i64,
+                e.at as i64,
+                e.level as i64,
+                e.area,
+                e.text,
+                e.server,
+                e.times,
+                e.took.map(|took| took as i64),
+            ])?;
+        }
+        Ok(!new.is_empty() || !gone.is_empty())
+    }
+
+    pub fn has_changes(&self) -> bool {
+        let changes = &lock(&self.0).changes;
+        !changes.new.is_empty() || !changes.gone.is_empty()
+    }
+
+    /// Das Speichern ging schief. Beim naechsten Mal ersetzt der ganze Stand den alten.
+    pub fn save_again(&self, bot: &str, db: &Connection) {
+        let mut pages = lock(&self.0);
+        let Pages {
+            calm,
+            loud,
+            changes,
+            ..
+        } = &mut *pages;
+        for entry in calm.iter().chain(loud.iter()) {
+            changes.add(entry);
+        }
+        // Ohne lesbare Datenbank bleibt Altes liegen, bis es dort ohnehin ablaeuft.
+        let ids = db
+            .prepare("SELECT id FROM journal WHERE bot = ?1")
+            .and_then(|mut query| {
+                let all = query.query_map([bot], |r| r.get::<_, i64>(0))?;
+                all.collect::<rusqlite::Result<Vec<_>>>()
+            });
+        for id in ids.unwrap_or_default() {
+            if !changes.new.contains(&(id as u64)) {
+                changes.gone.insert(id as u64);
+            }
+        }
     }
 
     pub fn tally(&self) -> Tally {
@@ -358,12 +529,52 @@ fn area_of(target: &str) -> &'static str {
     }
 }
 
+impl Level {
+    fn from_number(n: i64) -> Self {
+        match n {
+            0 => Self::Debug,
+            1 => Self::Info,
+            2 => Self::Warn,
+            _ => Self::Error,
+        }
+    }
+}
+
+/// Der Name aus der Datenbank als fester Text. Was es nicht mehr gibt, steht ohne Modul da.
+fn known_area(name: &str) -> &'static str {
+    let more = ["custom", "privacy", "backup"];
+    let all = MODULES.iter().chain(&more);
+    all.copied().find(|area| *area == name).unwrap_or_default()
+}
+
+/// Schreibt mehrere Protokolle in einem Schritt.
+pub fn save_all(db: &mut Connection, books: &[(String, Arc<Journal>)]) -> rusqlite::Result<()> {
+    let changed: Vec<_> = books.iter().filter(|(_, b)| b.has_changes()).collect();
+    if changed.is_empty() {
+        return Ok(());
+    }
+    let mut write = || {
+        let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        for (bot, book) in &changed {
+            book.save(bot, &tx)?;
+        }
+        tx.commit()
+    };
+    let done = write();
+    if done.is_err() {
+        for (bot, book) in &changed {
+            book.save_again(bot, db);
+        }
+    }
+    done
+}
+
 type Books = HashMap<String, Weak<Journal>>;
 static BOOKS: LazyLock<Mutex<Books>> = LazyLock::new(Mutex::default);
-static PROGRAM: LazyLock<Journal> = LazyLock::new(Journal::default);
+static PROGRAM: LazyLock<Arc<Journal>> = LazyLock::new(Arc::default);
 
 /// Meldungen ohne Bot: Datenbank, Sicherung, Anmeldung, Post.
-pub fn program() -> &'static Journal {
+pub fn program() -> &'static Arc<Journal> {
     &PROGRAM
 }
 

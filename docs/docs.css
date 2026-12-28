@@ -927,3 +927,6 @@ section > figure {
 .narrow {
   max-width: 460px;
 }
+.wide + p {
+  margin-top: 22px;
+}

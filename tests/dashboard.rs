@@ -24,6 +24,7 @@ async fn dashboard_is_self_contained() {
         ("/app.js", "text/javascript", "/api/bots"),
         ("/account.js", "text/javascript", "/confirm/passkey"),
         ("/bot.js", "text/javascript", "renderBot"),
+        ("/board.js", "text/javascript", "/tastes/boards"),
         ("/theme.js", "text/javascript", "bmi.theme"),
         ("/icon.svg", "image/svg+xml", "<svg"),
         ("/favicon.ico", "image/x-icon", "\0\0\x01\0"),

@@ -16,13 +16,16 @@ use rusqlite::{params, Connection, ErrorCode, OpenFlags, Transaction, Transactio
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
+use std::sync::Arc;
+
 use crate::{
     auth,
     discord::{kit, presence::Presence, Changes, Part, Store, StoreData},
-    uptime,
+    journal::{self, Journal},
+    uptime::{self, feeds},
 };
 
-const VERSION: i64 = 8;
+const VERSION: i64 = 9;
 /// So viele taegliche Sicherungen bleiben erhalten.
 const BACKUPS: usize = 14;
 
@@ -233,6 +236,7 @@ impl Db {
             // Neu in 2: die Anmeldung. Neu in 3: mehrere Konten. Neu in 4: Verfuegbarkeit.
             // Neu in 5: der zweite Faktor. Neu in 6: Gruppen, Passkeys und Post.
             // Neu in 7: die Anmeldung mit Discord. Neu in 8: Datenschutz.
+            // Neu in 9: eigene Einstellungen je Konto, eigene Feeds und bleibende Protokolle.
             1..VERSION => {
                 let tx = conn.transaction()?;
                 match version {
@@ -253,7 +257,12 @@ impl Db {
                 if version < 7 {
                     tx.execute_batch(auth::SCHEMA_7)?;
                 }
-                tx.execute_batch(auth::SCHEMA_8)?;
+                if version < 8 {
+                    tx.execute_batch(auth::SCHEMA_8)?;
+                }
+                tx.execute_batch(auth::SCHEMA_9)?;
+                tx.execute_batch(feeds::SCHEMA)?;
+                tx.execute_batch(journal::SCHEMA)?;
                 tx.pragma_update(None, "user_version", VERSION)?;
                 tx.commit()?;
             }
@@ -264,6 +273,11 @@ impl Db {
                 ))
             }
         }
+        // Protokolle von Bots, die es nicht mehr gibt.
+        conn.execute(
+            "DELETE FROM journal WHERE bot <> '' AND bot NOT IN (SELECT id FROM bots)",
+            [],
+        )?;
         let bots = saved(&conn)?;
         Self::with(file, conn, bots)
     }
@@ -348,6 +362,17 @@ impl Db {
                 .collect();
         }
         Ok(changed)
+    }
+
+    /// Was ein Protokoll vor dem letzten Neustart enthielt.
+    pub fn load_journal(&self, bot: &str, journal: &Journal) {
+        if let Err(e) = journal.load(bot, &self.conn) {
+            tracing::warn!("Ein Protokoll ist nicht lesbar: {e}");
+        }
+    }
+
+    pub fn save_journals(&mut self, books: &[(String, Arc<Journal>)]) -> Result<()> {
+        Ok(journal::save_all(&mut self.conn, books)?)
     }
 
     /// Legt einmal am Tag eine geprüfte Kopie an und entfernt die aeltesten.
@@ -511,6 +536,9 @@ fn create(conn: &mut Connection, file: &Path) -> Result<()> {
     tx.execute_batch(uptime::SCHEMA_6)?;
     tx.execute_batch(auth::SCHEMA_7)?;
     tx.execute_batch(auth::SCHEMA_8)?;
+    tx.execute_batch(auth::SCHEMA_9)?;
+    tx.execute_batch(feeds::SCHEMA)?;
+    tx.execute_batch(journal::SCHEMA)?;
     write(&tx, &Known::new(), &bots)?;
     tx.pragma_update(None, "user_version", VERSION)?;
     tx.commit()?;
@@ -554,6 +582,7 @@ fn write(tx: &Transaction, known: &Known, bots: &[(SavedBot, Changes)]) -> Resul
     for gone in known.keys().filter(|id| !all.contains(id)) {
         changed = true;
         tx.execute("DELETE FROM bots WHERE id = ?1", [gone])?;
+        tx.execute("DELETE FROM journal WHERE bot = ?1", [gone])?;
     }
     for (bot, _) in bots {
         if known.get(&bot.id) != Some(bot) {
@@ -950,7 +979,7 @@ mod tests {
         // Stellt den Aufbau einer frueheren Fassung her, nur die Bots bleiben.
         let back = |db: Db, version: i64, tables: &[&str]| {
             let query = "SELECT name FROM sqlite_schema WHERE type = 'table'
-                         AND name NOT IN ('bots', 'data')";
+                         AND name NOT IN ('bots', 'data', 'sqlite_sequence')";
             let mut names = db.conn.prepare(query).unwrap();
             let names = names.query_map([], |r| r.get(0)).unwrap();
             let names: Vec<String> = names.collect::<rusqlite::Result<_>>().unwrap();
@@ -1014,13 +1043,19 @@ mod tests {
         let sum: i64 = db.conn.query_row(query, [], |r| r.get(0)).unwrap();
         assert_eq!(sum, 5, "ein alter Ausfall ergibt keinen Brief");
 
+        // Nimmt zurück, was Fassung 9 an vorhandenen Tabellen geändert hat.
+        let nine = "ALTER TABLE policy DROP COLUMN length; ALTER TABLE policy DROP COLUMN load;
+                    ALTER TABLE accounts DROP COLUMN short;
+                    ALTER TABLE sessions DROP COLUMN address;
+                    ALTER TABLE sessions DROP COLUMN latest;
+                    DROP TABLE tastes; DROP TABLE posts; DROP TABLE feeds; DROP TABLE journal;";
         // 0.7.0 kannte keine Gäste. Dabei bleiben auch die Geräte angemeldet.
         db.conn
-            .execute_batch(
-                "INSERT INTO sessions (id, account, created) VALUES ('y', '1', 5);
+            .execute_batch(&format!(
+                "{nine} INSERT INTO sessions (id, account, created) VALUES ('y', '1', 5);
                  DROP TABLE guests; DROP TABLE open_bots; DROP TABLE discord;
                  DROP TABLE settings; DROP TABLE former; PRAGMA user_version = 6",
-            )
+            ))
             .unwrap();
         drop(db);
         let (db, loaded) = Db::open(&dir.db()).unwrap();
@@ -1030,18 +1065,77 @@ mod tests {
         assert_eq!(sum, 0);
 
         // 0.8.0 kannte weder Rechtstexte noch einen zweiten Ort für Sicherungen.
-        let old = "DROP TABLE settings; DROP TABLE former; PRAGMA user_version = 7";
-        db.conn.execute_batch(old).unwrap();
+        let old = format!("{nine} DROP TABLE settings; DROP TABLE former; PRAGMA user_version = 7");
+        db.conn.execute_batch(&old).unwrap();
         drop(db);
         let (db, _) = Db::open(&dir.db()).unwrap();
         assert_eq!(account(&db).3, 1);
         db.conn.execute_batch("SELECT * FROM settings").unwrap();
+
+        // 0.10.0 vergaß Protokolle beim Neustart und kannte keine eigenen Einstellungen.
+        let old = format!("{nine} PRAGMA user_version = 8");
+        db.conn.execute_batch(&old).unwrap();
+        drop(db);
+        let (db, loaded) = Db::open(&dir.db()).unwrap();
+        assert_eq!((loaded.len(), account(&db).3), (1, 1));
+        let query = "SELECT length * 10 + load FROM policy";
+        let rules: i64 = db.conn.query_row(query, [], |r| r.get(0)).unwrap();
+        assert_eq!(rules, 120);
 
         assert!(auth::reset(&dir.db(), Some("anna")).is_err());
         let (name, token) = auth::reset(&dir.db(), None).unwrap();
         assert_eq!((name.as_str(), token.len()), ("admin", 64));
         assert_eq!(account(&db), ("admin".to_owned(), true, None, 0));
         assert!(auth::reset(&dir.0.join("fehlt.db"), None).is_err());
+    }
+
+    #[test]
+    fn journals_survive_a_restart() {
+        let dir = Folder::new();
+        let (mut db, _) = Db::open(&dir.db()).unwrap();
+        let all = Changes {
+            all: true,
+            parts: vec![],
+        };
+        db.save(&[(bot("a"), all)]).unwrap();
+        let rows = |db: &Db| -> i64 {
+            let query = "SELECT count(*) FROM journal";
+            db.conn.query_row(query, [], |r| r.get(0)).unwrap()
+        };
+        let book: Arc<Journal> = Arc::default();
+        let books = [
+            ("a".to_owned(), book.clone()),
+            ("weg".to_owned(), Arc::default()),
+        ];
+        books[1].1.add(journal::Level::Info, "", None, "vergessen");
+        for text in ["eins", "zwei", "zwei"] {
+            book.add(journal::Level::Warn, "music", None, text);
+        }
+        db.save_journals(&books).unwrap();
+        assert!(!book.has_changes());
+        assert_eq!(rows(&db), 3);
+        // Nach einem Fehler steht wieder alles an, doppelt wird nichts.
+        book.add(journal::Level::Info, "", None, "drei");
+        db.conn.execute_batch("PRAGMA query_only = 1").unwrap();
+        assert!(db.save_journals(&books).is_err());
+        db.conn.execute_batch("PRAGMA query_only = 0").unwrap();
+        db.save_journals(&books).unwrap();
+        assert_eq!(rows(&db), 4);
+        drop(db);
+
+        let (mut db, _) = Db::open(&dir.db()).unwrap();
+        assert_eq!(rows(&db), 3, "den anderen Bot gibt es nicht");
+        let later: Arc<Journal> = Arc::default();
+        later.add(journal::Level::Info, "", None, "vier");
+        db.load_journal("a", &later);
+        let texts: Vec<_> = later.entries().into_iter().map(|e| e.text).collect();
+        assert_eq!(texts, ["vier", "drei", "zwei", "eins"]);
+        let two = &later.entries()[2];
+        assert_eq!((two.times, two.area), (2, "music"));
+        later.clear();
+        let books = [("a".to_owned(), later)];
+        db.save_journals(&books).unwrap();
+        assert_eq!(rows(&db), 0);
     }
 
     #[test]

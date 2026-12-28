@@ -33,12 +33,12 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices und ORP.4 Id
 | APP.3.1.A11 Hintergrundsysteme | Zum Mailserver nur mit TLS und geprüftem Zertifikat. Musik, Abos und Webhooks erreichen keine internen Adressen. |
 | APP.3.1.A12 Sichere Konfiguration | Fehlermeldungen nennen keine Interna, Schreibzugriffe von fremden Seiten lehnt der Server ab, mehrdeutige Adressen ebenso. |
 | APP.3.1.A14 Vertrauliche Daten | Passwörter mit Argon2id (64 MiB, 3 Durchgänge), Sitzungen und Links nur als SHA-256 von 256 Zufallsbits. Tokens, Schlüssel der Authenticator-App und Mailpasswort sind verschlüsselt gespeichert. |
-| APP.3.1.A21 HTTP-Konfiguration | Content-Security-Policy ohne fremde Skripte, HSTS, `nosniff`, kein Einbetten, kein Referrer, Cookies mit `__Host-`, `HttpOnly`, `Secure` und `SameSite=Strict`. |
+| APP.3.1.A21 HTTP-Konfiguration | Content-Security-Policy ohne fremde Skripte, HSTS, `nosniff`, kein Referrer. Das Dashboard lässt sich nirgends einbetten, die Statusseite nur im Dashboard selbst. Seiten, die jemand auf seinem Dashboard einbettet, laufen in einem abgeschotteten Rahmen (`sandbox`) und nur über HTTPS. Dazu Cookies mit `__Host-`, `HttpOnly`, `Secure` und `SameSite=Strict`. |
 | APP.3.1.A22 Penetrationstest | Automatische Tests stellen die bekannten Angriffe nach. Einen Test durch Menschen von außen gab es noch nicht. |
 | ORP.4.A1 bis A3 Konten und Rechte | Gruppen mit Rechten je Bot, befristete Konten und Einladungen, Sperren statt Löschen, Verlauf der Änderungen. Unbenutzte Konten werden nach 90 Tagen gesperrt, außer Admins. |
 | ORP.4.A4 Funktionstrennung | Benutzer verwalten, Verlauf lesen und Bots verwalten sind getrennte Rechte. Wer Benutzer verwaltet, vergibt nie mehr, als er selbst hat. |
 | ORP.4.A5 Minimale Rechte für Gäste | Wer sich mit Discord anmeldet, bekommt kein Konto. Eine feste Liste nennt die wenigen Wege, die ihm offenstehen, und nur für Server, die er verwaltet. Ob er das Recht noch hat, fragt der Server bei Discord nach, höchstens 30 Sekunden alt. Eine Rolle vergibt er nur, wenn er es in Discord auch dürfte. |
-| ORP.4.A8 und A22 Passwörter | Mindestens zwölf Zeichen, keine leicht zu erratenden, Abgleich mit bekannten Datenlecks. Ein regelmäßiger Wechsel wird nicht verlangt. |
+| ORP.4.A8 und A22 Passwörter | Mindestens zwölf Zeichen, als Regel für alle bis zu 64. Wer ein kürzeres hat, kommt nach der Anmeldung erst weiter, wenn er ein neues festgelegt hat. Dazu keine leicht zu erratenden, Abgleich mit bekannten Datenlecks. Ein regelmäßiger Wechsel wird nicht verlangt. |
 | ORP.4.A10 und A21 Zweiter Faktor | Passkeys oder Authenticator-App. Über die Domain Pflicht für Admins, Benutzerverwalter und alle, die den Verlauf sehen, auf Wunsch für alle. |
 | ORP.4.A11 Zurücksetzen | Link per Mail (30 Minuten) oder vom Admin (24 Stunden), einmal gültig. Der zweite Faktor bleibt nötig. |
 | ORP.4.A23 Passwortverarbeitung | Übertragung nur mit HTTPS oder auf dem Gerät selbst. Passwörter stehen in keinem Protokoll. |
@@ -66,8 +66,10 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices und ORP.4 Id
 | Daten der Mitglieder auf einem Server, etwa Level, Geburtstag, Spielgeld | bis das Mitglied sie mit `/privacy` löscht, sonst 30 Tage nach dem Austritt oder nachdem der Bot entfernt wurde (einstellbar, 1 bis 365) |
 | Verwarnungen | ein Jahr (einstellbar, bis fünf Jahre), nach dem Austritt wie oben |
 | Fragen an den KI-Chat | höchstens einen Tag im Arbeitsspeicher |
-| Protokoll eines Bots: genutzte Befehle und Fehler, ohne Namen, Nutzer-IDs und Nachrichten | höchstens 7 Tage im Arbeitsspeicher, weg nach einem Neustart |
-| Konten im Dashboard | bis zum Löschen, das jeder selbst kann |
+| Protokoll eines Bots: genutzte Befehle und Fehler, ohne Namen, Nutzer-IDs und Nachrichten | höchstens 7 Tage, auch über einen Neustart |
+| Konten im Dashboard mit eigenen Dashboards, Notizen und Darstellung | bis zum Löschen, das jeder selbst kann |
+| Angemeldete Geräte mit IP-Adresse, sichtbar nur für das Konto selbst | bis zum Abmelden, spätestens sieben Tage |
+| Eigene Feeds | bis ein Admin sie löscht. Sie sind öffentlich |
 | Verlauf | ein Jahr, Adressen und Namen gelöschter Konten 90 Tage |
 | Verlauf im Systemprotokoll | so lange, wie der Server es aufhebt, siehe unten |
 | Sicherungen | 14 Tage auf dem Server, bis 31 Tage am zweiten Ort. So lange stecken gelöschte Daten noch darin |
@@ -82,6 +84,7 @@ Das Systemprotokoll verwaltet der Server. Damit Namen und Adressen auch dort nac
 | dein Mailserver | Einladungen, Links, Warnungen | Verwaltung → E-Mail |
 | dein zweiter Ort für Sicherungen | jeden Tag eine verschlüsselte Kopie der Datenbank | Verwaltung → Sicherung |
 | Discord, bei der Anmeldung mit Discord | Client-ID, Client-Secret und der Einmalcode des Gastes. Zurück kommen Nummer, Name und Serverliste. Gespeichert werden Nummer, Name und die passenden Server, höchstens zwölf Stunden gültig | Verwaltung → Discord |
+| Seiten, die jemand auf seinem Dashboard einbettet | der Browser dieser Person ruft sie direkt auf, ihr Betreiber sieht also deren IP-Adresse | Kachel löschen |
 | Discord, Musikquellen, Übersetzung, KI-Chat | siehe [README](README.md#dienste-im-internet) | Modul ausschalten |
 
 ## Download prüfen

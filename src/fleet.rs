@@ -9,7 +9,7 @@
 //! nicht mehr, und der Arbeiter trennt seine Bots, speichert und endet.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     io::{self, BufRead, Read, Write},
     net::Ipv4Addr,
     path::PathBuf,
@@ -35,6 +35,7 @@ use tokio::{
 use crate::{
     auth,
     discord::DiscordConnector,
+    journal,
     manager::{
         self, lock, Bot, BotView, CreateBot, Manager, ManagerError, SetToken, Status, Watch,
     },
@@ -95,6 +96,22 @@ impl Bots {
         }
     }
 
+    /// Die neuesten Warnungen und Fehler aller Bots oder nur dieser.
+    pub async fn trouble(&self, own: Option<HashSet<String>>) -> Vec<Value> {
+        match self {
+            Self::One(m) => m.trouble(own.as_ref()),
+            Self::Many(f) => {
+                let body = json!(own);
+                let ask = |n| f.ask_json(n, "/trouble", &body);
+                let all = join_all((0..f.workers.len()).map(ask)).await;
+                // Startet ein Arbeiter gerade neu, fehlen nur seine Eintraege.
+                let all = all.into_iter().flatten().filter(|a| a.status.is_success());
+                let all = all.filter_map(|a| serde_json::from_slice::<Vec<Value>>(&a.body).ok());
+                manager::newest(all.flatten().collect())
+            }
+        }
+    }
+
     pub async fn name(&self, id: &str) -> Result<String, ManagerError> {
         match self {
             Self::One(m) => Ok(m.get(id)?.config().name.clone()),
@@ -134,6 +151,7 @@ impl Bots {
             Self::One(m) => {
                 m.stop_all().await;
                 m.save().await;
+                m.save_journals(true).await;
             }
             Self::Many(f) => f.close().await,
         }
@@ -229,6 +247,7 @@ impl Fleet {
         secret::prepare();
         let path = file.clone();
         let (db, saved) = manager::blocking(move || Db::open(&path)).await??;
+        db.load_journal("", journal::program());
         let count = count.clamp(1, MAX_WORKERS);
         let mut workers: Vec<_> = (0..count).map(|_| Worker::default()).collect();
         let mut places = vec![];
@@ -274,6 +293,14 @@ impl Fleet {
         }
         join_all(ready).await;
         tokio::spawn(manager::keep_backups(fleet.db.clone()));
+        let db = fleet.db.clone();
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(Duration::from_secs(10)).await;
+                let program = (String::new(), journal::program().clone());
+                manager::write_journals(db.clone(), vec![program]).await;
+            }
+        });
         Ok(fleet)
     }
 
@@ -603,12 +630,7 @@ pub async fn work() -> Result<(), Box<dyn std::error::Error>> {
     };
     manager.restore_part(start.file, part).await?;
     let autosave = manager.clone();
-    tokio::spawn(async move {
-        loop {
-            tokio::time::sleep(manager::SAVE_EVERY).await;
-            autosave.save().await;
-        }
-    });
+    tokio::spawn(async move { autosave.keep_saving(false).await });
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
     let port = listener.local_addr()?.port();
     println!("{port}");
@@ -620,5 +642,6 @@ pub async fn work() -> Result<(), Box<dyn std::error::Error>> {
     }
     manager.stop_all().await;
     manager.save().await;
+    manager.save_journals(false).await;
     Ok(())
 }

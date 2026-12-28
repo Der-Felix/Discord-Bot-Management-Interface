@@ -12,6 +12,8 @@ Alle Bilder zeigen Beispiel-Bots.
 
 ![Bot-Map mit Modulbereichen, Bot und verbundenen Servern](docs/img/map.webp)
 
+![Eigenes Dashboard mit Auslastung, Bots, Auffälligkeiten, Notiz, Feed und Links](docs/img/dashboard.webp)
+
 | Fertige Pakete | Willkommen | Level |
 |---|---|---|
 | ![Dialog mit den vier Paketen](docs/img/pakete.webp) | ![Formular für die Begrüßung](docs/img/willkommen.webp) | ![Formular für Level und Belohnungen](docs/img/level.webp) |
@@ -91,7 +93,7 @@ Jeder hat ein eigenes Konto und sieht nur seine eigenen Bots und die, die ihm je
 - **Gruppen:** Eine Gruppe gibt ihren Mitgliedern Zugriff auf bestimmte oder alle Bots, eine Zahl eigener Bots, die Benutzerverwaltung oder den Verlauf. Vorlagen gibt es für Zuschauer, Betreuer, Bot-Bauer und Benutzerverwaltung.
 - **Benutzer verwalten ohne Admin:** Wer das über eine Gruppe darf, vergibt nur Gruppen, in denen er selbst ist, und keine Rechte, die er nicht hat.
 - **Freigeben:** Über **Freigeben** beim Bot gibst du einem einzelnen Konto Zugriff.
-- **Regeln für alle:** Unter **Verwaltung → Sicherheit** verlangst du den zweiten Faktor von allen und legst fest, wann sich unbenutzte Geräte abmelden und unbenutzte Konten gesperrt werden.
+- **Regeln für alle:** Unter **Verwaltung → Sicherheit** verlangst du den zweiten Faktor von allen, bestimmst die Mindestlänge der Passwörter und legst fest, wann sich unbenutzte Geräte abmelden und unbenutzte Konten gesperrt werden.
 
 | Recht am Bot | Erlaubt |
 |---|---|
@@ -199,6 +201,9 @@ Das Programm misst alle 15 Sekunden, ob deine Bots online sind. Beim Bot öffnes
 - **Meldungen:** Störungen und Wartungen trägst du selbst ein und beendest sie wieder.
 - **Warnung in Discord:** Mit einem Webhook schreibt das Programm in einen Kanal, wenn ein Bot länger als zwei Minuten weg ist, und danach eine Entwarnung. Fällt der ganze Rechner aus, kann es sich erst melden, wenn er wieder läuft. Dafür brauchst du einen Dienst von außen, der die Statusseite regelmäßig aufruft.
 
+- **Eigene Feeds:** Unter **Verwaltung → Feeds** baust du RSS-Feeds und schreibst Beiträge dafür. Auf Wunsch kommen Störungen, Wartungen und Ausfälle der öffentlichen Bots von selbst hinein. Jeder kann sie ohne Konto abonnieren, sie liegen neben der Statusseite unter `/feed/name.xml`.
+- **Von außen ansehen:** Unter **Personen-Symbol → Von außen** siehst du die Statusseite, die Seiten der Bots, die Feeds und die Rechtstexte so, wie Besucher sie sehen, für Computer und Handy.
+
 Damit andere die Seite sehen, gibst du ihr eine zweite Domain, siehe [Eigene Domain mit HTTPS](#eigene-domain-mit-https). Mit einem eigenen Proxy leitest du sie auf `127.0.0.1:9091` und setzt `DISCORD_BMI_STATUS_URL=https://status.example.org` in `/etc/discord-bmi.env`. Das Dashboard selbst brauchst du dafür nicht öffentlich zu machen.
 
 ### Anmeldung und Passwort
@@ -209,11 +214,11 @@ Am einfachsten und sichersten meldest du dich mit einem **Passkey** an, also mit
 
 Mit dem ersten zweiten Faktor bekommst du zehn Ersatzcodes, jeder gilt einmal. Bewahre sie getrennt vom Handy auf.
 
-- Ein Passwort braucht mindestens zwölf Zeichen. Das Dashboard lehnt leicht zu erratende ab und solche, die in bekannten Datenlecks stehen. Dafür fragt es bei `api.pwnedpasswords.com` nach und sendet nur die ersten fünf Zeichen einer Prüfsumme. Ein Admin kann das abschalten.
+- Ein Passwort braucht mindestens zwölf Zeichen. Unter **Verwaltung → Sicherheit** verlangst du bis zu 64. Wer ein kürzeres hat, legt nach der nächsten Anmeldung zuerst ein neues fest. Das Dashboard lehnt leicht zu erratende ab und solche, die in bekannten Datenlecks stehen. Dafür fragt es bei `api.pwnedpasswords.com` nach und sendet nur die ersten fünf Zeichen einer Prüfsumme. Ein Admin kann das abschalten.
 - Nach 12 Stunden ohne Benutzung und spätestens nach sieben Tagen meldest du dich neu an.
 - Bevor du Konten, Rechte, Tokens oder Passkeys änderst, fragt das Dashboard noch einmal nach Passkey oder Passwort, wenn die letzte Anmeldung länger als zehn Minuten her ist.
 - Nach fünf falschen Versuchen muss die Adresse 15 Minuten warten. Bereits angemeldete Geräte arbeiten weiter.
-- Unter **Personen-Symbol → Geräte** siehst du alle angemeldeten Geräte und meldest einzelne oder alle ab.
+- Unter **Personen-Symbol → Geräte** siehst du alle angemeldeten Geräte mit ihrer IP-Adresse und meldest einzelne oder alle ab. Die Adressen siehst nur du, mit dem Abmelden sind sie gelöscht.
 
 Hast du dein Passwort vergessen, schickt dir die Anmeldeseite einen Link, wenn ein Mailserver eingerichtet und deine Adresse bestätigt ist. Sonst erstellt ihn ein Admin unter **Verwaltung → Konten**. Dabei verliert das Konto auch seine Passkeys. Bist du selbst der einzige Admin, rufst du auf dem Rechner, auf dem das Programm läuft, diesen Befehl auf. Er zeigt dir so einen Link und schaltet den zweiten Faktor dieses Kontos ab. Bei mehreren Konten hängst du den Namen an. Bots und Einstellungen bleiben erhalten.
 
@@ -273,7 +278,13 @@ Bricht der Build bei `libopus_sys` ab, weil CMake zu neu ist, setze vorher die U
 
 ## Die Bot-Map lesen
 
-Die Map zeigt für jeden Bot die sechs Bereiche und die Discord-Server. Durchgezogene blaue Linien markieren Bereiche mit aktivierten Modulen und erreichbare Server. Ein Klick auf einen Bereich öffnet seine Module. Getrennte Bots zeigen ihre zuletzt bekannten Server. Ein Klick auf einen Server filtert die Liste nach allen ihm zugeordneten Bots. Wähle **Alle Server**, um den Filter zurückzusetzen.
+Die Map zeigt für jeden Bot die sechs Bereiche und die Discord-Server. Durchgezogene blaue Linien markieren Bereiche mit aktivierten Modulen und erreichbare Server. Getrennte Bots zeigen ihre zuletzt bekannten Server.
+
+- **Verschieben:** Zieh die Symbole dorthin, wo du sie haben willst. Die Plätze merkt sich dein Konto.
+- **Auswählen:** Ein Klick wählt ein Symbol aus. Mit Strg oder einem aufgezogenen Rahmen wählst du mehrere und verschiebst sie zusammen, auch mit den Pfeiltasten.
+- **Öffnen:** Die Leiste zur Auswahl führt zu den Modulen des Bereichs oder zeigt alle Bots eines Servers. Ein Doppelklick geht genauso.
+
+Am Handy bleiben die Symbole an ihrem Platz, ein Tipp öffnet sie. Wähle **Alle Server**, um den Filter zurückzusetzen.
 
 Zum Ändern des Tokens musst du einen laufenden Bot stoppen. Wechselst du damit zu einem anderen Discord-Bot, löscht das Programm die bisherigen Serverdaten, Playlists, Musikeinstellungen, Begrüßungen, Reaktionsrollen-Zuordnungen und Gewinnspiele. Name, Module und Regeln bleiben erhalten.
 
@@ -291,13 +302,27 @@ Die Konfiguration gilt auf allen Discord-Servern der Instanz. Wenn du die Modula
 - Ist die Datenbank beschädigt, legt das Programm sie als `discord-bmi.db.defekt-…` beiseite und nimmt selbst die neueste brauchbare Sicherung.
 - Die Seite „Aktivität“ zeigt die in diesem Tab beobachteten Statusänderungen. Admins sehen darunter auch Meldungen des Programms, etwa zu Sicherungen und E-Mail.
 
+## Dein eigenes Dashboard
+
+Unter **Dashboard** baut sich jedes Konto seine Ansicht selbst zusammen. **Anpassen** schaltet das Bearbeiten ein: Kacheln am Griff ziehen, an der Ecke größer machen, einstellen oder löschen. Mit der Tastatur geht beides über die Pfeiltasten. Du kannst mehrere Dashboards anlegen.
+
+- **Server:** Prozessor, Arbeitsspeicher, Festplatte und was das Programm selbst braucht, mit Verlauf der letzten 30 Minuten. Das sehen zuerst nur Admins. Für alle anderen gibst du es unter **Verwaltung → Sicherheit** frei.
+- **Bots:** Liste, einzelner Bot mit Start und Stopp, Verfügbarkeit, Protokoll und Auffälligkeiten aller Bots.
+- **Eigenes:** Uhr, Notiz, Links, ein Feed oder eine eingebettete Webseite.
+
+Zum Einbetten fügst du eine `https://`-Adresse, einen YouTube-Link oder einen fertigen `<iframe>`-Code ein. Die fremde Seite läuft abgeschottet und kommt nicht an das Dashboard, ihr Betreiber sieht aber deine IP-Adresse. Viele Seiten verbieten das Einbetten, dann bleibt die Kachel leer.
+
+Unter **Personen-Symbol → Darstellung** stellst du ein, wie kräftig und wie lange sich die Seite beim Laden aufbaut, und ob du nach dem Anmelden auf der Übersicht oder auf deinem Dashboard landest. Alles gilt nur für dein Konto, auf allen Geräten.
+
 ## Fehler finden
 
 Jeder Bot hat unter **Protokoll** seine eigene Aufzeichnung: welche Befehle liefen und wie lange, was Discord abgelehnt hat und was dagegen hilft. Du kannst sie nach Wichtigkeit, Modul und Server filtern, durchsuchen, kopieren und herunterladen. Eine Zahl am Reiter zeigt neue Warnungen und Fehler.
 
 - **Bot prüfen** fragt Discord nach Token, Verbindung, Intents, angemeldeten Befehlen und den Rechten auf bis zu 20 Servern. Dazu prüft es die Musikwerkzeuge und deine eigenen Befehle und Abläufe. Neben jedem Fund steht, was hilft.
 - **Ausführlich aufzeichnen** hält 30 Minuten lang auch fest, welche Abläufe liefen oder Pause machten und welche Anfrage Discord abgelehnt hat.
-- Die Einträge liegen nur im Arbeitsspeicher, höchstens 7 Tage, und sind nach einem Neustart weg. Namen, Nutzer-IDs und Nachrichten von Mitgliedern stehen nicht darin. Sehen kann sie, wer den Bot verwalten darf.
+- **Zeitstrahl:** Die Balken zeigen, wann wie viel passiert ist. Ein Klick darauf zeigt nur diese Zeit, ein Klick auf einen Eintrag alles, was dazu bekannt ist.
+- **Alle Bots zusammen:** Unter **Aktivität** stehen die Warnungen und Fehler aller Bots, die du verwalten darfst.
+- Die Einträge bleiben höchstens 7 Tage und überstehen einen Neustart. Namen, Nutzer-IDs und Nachrichten von Mitgliedern stehen nicht darin. Sehen kann sie, wer den Bot verwalten darf.
 - Für die Ausgabe des Programms selbst setzt du `DISCORD_BMI_LOG` auf `debug`, `info` (Standard) oder `warn`.
 
 ## Profil und Status ändern

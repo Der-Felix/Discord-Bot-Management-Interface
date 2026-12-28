@@ -238,3 +238,8 @@ a {
 .legal ul {
   padding-left: 20px;
 }
+#feeds {
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}

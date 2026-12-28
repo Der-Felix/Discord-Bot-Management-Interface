@@ -105,8 +105,12 @@ impl Auth {
                 "gruppen": all("SELECT name FROM groups JOIN members ON grp = id
                                 WHERE account = ?1")?,
                 "rechte": all("SELECT bot, level AS stufe FROM rights WHERE account = ?1")?,
-                "angemeldete_geraete": all("SELECT device AS geraet, source AS adresse,
+                "angemeldete_geraete": all("SELECT device AS geraet,
+                    iif(address = '', source, address) AS adresse_beim_anmelden,
+                    iif(latest = '', source, latest) AS letzte_adresse,
                     created AS angemeldet, seen AS zuletzt_da FROM sessions WHERE account = ?1")?,
+                "eigene_einstellungen": all("SELECT key AS name, value AS inhalt
+                    FROM tastes WHERE account = ?1")?,
                 "bekannte_geraete": all("SELECT source AS adresse, seen AS zuletzt_da
                     FROM devices WHERE account = ?1")?,
                 "passkeys": all("SELECT name, place AS adresse, created AS angelegt,

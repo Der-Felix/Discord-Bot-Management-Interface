@@ -21,6 +21,8 @@ const icons = {
   key: "M14 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M12.5 11.5 21 20 M17 16l-2.5 2.5M20 19l-1.5 1.5",
   shield: "M12 2q4 3 9 3v6q0 7-9 11-9-4-9-11V5q5 0 9-3z M8 12l3 3 5-6",
   home: "M3 11 12 3l9 8 M5 9.5V21h14V9.5 M10 21v-6h4v6",
+  gauge: "M4.5 19a10 10 0 1 1 15 0 M12 14l4.5-5 M12 14h.01",
+  move: "M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01",
   more: "M4 6h16M4 12h16M4 18h16",
   sun: "M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
   phone: "M7 2h10v20H7z M11 18h2",
@@ -395,11 +397,19 @@ function ticket() {
   const [, kind, token] = location.hash.match(/^#(invite|reset|mail)=([0-9a-f]{64})$/) || [];
   return kind && { kind, token };
 }
+// Speichert eine Einstellung des eigenen Kontos.
+async function saveTaste(key, value) {
+  const saved = await request("/tastes/" + key, "PUT", value, "/api");
+  me.tastes = { ...me.tastes, [key]: saved };
+  return saved;
+}
 function navigate() {
-  const views = me?.guest ? ["#bots"] : ["#bots", "#log", "#map", "#modules", ...(canManage() ? ["#users"] : [])];
+  const views = me?.guest
+    ? ["#bots"]
+    : ["#board", "#bots", "#log", "#map", "#modules", ...(canManage() ? ["#users"] : [])];
   const view = views.includes(location.hash) ? location.hash : "#home";
   // Auf dem Handy stecken manche Bereiche hinter „Mehr“.
-  $("#more").classList.toggle("selected", ["#log", "#users"].includes(view));
+  $("#more").classList.toggle("selected", ["#log", "#users", "#modules"].includes(view));
   document.querySelectorAll("nav a").forEach((a) => {
     const active = a.hash === view;
     a.classList.toggle("selected", active);
@@ -410,9 +420,17 @@ function navigate() {
   $("#instances").hidden = view !== "#bots";
   $("#library").hidden = view !== "#modules";
   $("#pageName").textContent =
-    { "#bots": "Alle Bots", "#log": "Aktivität", "#modules": "Module", "#map": "Bot-Map", "#users": "Verwaltung" }[view] ||
-    "Übersicht";
+    {
+      "#board": "Dashboard",
+      "#bots": "Alle Bots",
+      "#log": "Aktivität",
+      "#modules": "Module",
+      "#map": "Bot-Map",
+      "#users": "Verwaltung",
+    }[view] || "Übersicht";
   renderWorkspace();
+  $("#boardPage").hidden = view !== "#board";
+  showBoards(view === "#board");
   $("#people").hidden = view !== "#users";
   if (view === "#users") openAdmin();
   $("#maps").hidden = view !== "#map";
@@ -2510,8 +2528,230 @@ function fillFilter(el, all, items, selected) {
   el.replaceChildren(new Option(all, ""), ...items.map(([id, name]) => new Option(name, id)));
   el.value = selected;
 }
+// Auswahl und Anordnung der Bot-Map. Verschoben wird nur, was das eigene Konto sieht.
+const picks = new Map(),
+  upright = matchMedia("(max-width: 700px)");
+let mapBusy = false,
+  mapSaving;
+const picksOf = (id) => picks.get(id) || picks.set(id, new Set()).get(id);
+const placesOf = (id) => ((me.tastes ||= {}).map ||= {})[id] || {};
+function setPlace(id, key, x, y) {
+  const all = { ...placesOf(id), [key]: [Math.round(x), Math.round(y)] };
+  if (!all[key][0] && !all[key][1]) delete all[key];
+  me.tastes.map[id] = all;
+}
+function savePlaces() {
+  clearTimeout(mapSaving);
+  mapSaving = setTimeout(async () => {
+    // Was zu gelöschten Bots gehört, muss niemand aufheben.
+    const known = Object.entries(me.tastes.map).filter(([id, all]) => bots.some((bot) => bot.id === id) && Object.keys(all).length);
+    try {
+      await saveTaste("map", Object.fromEntries(known));
+    } catch (e) {
+      message(e.message);
+    }
+  }, 600);
+}
+const mapNodes = (graph) => Array.from(graph.querySelectorAll("[data-node]"));
+// Setzt jedes Symbol an seinen Platz. Auf schmaleren Schirmen bleibt es trotzdem im Bild.
+function arrange(graph) {
+  const nodes = mapNodes(graph),
+    places = placesOf(graph.dataset.bot);
+  for (const node of nodes) node.style.translate = "";
+  if (upright.matches) return;
+  const room = graph.getBoundingClientRect(),
+    moved = nodes.filter((node) => places[node.dataset.node]).map((node) => [node, node.getBoundingClientRect()]);
+  for (const [node, box] of moved) {
+    const [x, y] = places[node.dataset.node],
+      fit = (value, low, high) => Math.min(Math.max(value, low), high);
+    node.at = [
+      fit(x, room.left - box.left + 6, room.right - box.right - 6),
+      fit(y, room.top - box.top + 6, room.bottom - box.bottom - 6),
+    ];
+    node.style.translate = node.at[0] + "px " + node.at[1] + "px";
+  }
+}
+function showPicks(panel, bot) {
+  const chosen = picksOf(bot.id),
+    graph = panel.querySelector(".network"),
+    bar = panel.querySelector(".picks"),
+    nodes = mapNodes(graph);
+  for (const key of chosen) if (!nodes.some((node) => node.dataset.node === key)) chosen.delete(key);
+  graph.classList.toggle("hasPick", !!chosen.size);
+  for (const node of nodes) {
+    const on = chosen.has(node.dataset.node);
+    node.classList.toggle("picked", on);
+    node.setAttribute("aria-pressed", on);
+  }
+  const text = document.createElement("strong"),
+    [first] = nodes.filter((node) => chosen.has(node.dataset.node)),
+    act = (caption, action, kind = "outline") => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = kind;
+      button.textContent = caption;
+      button.onclick = action;
+      return button;
+    };
+  bar.hidden = !chosen.size;
+  text.textContent = chosen.size === 1 ? first.querySelector("strong").textContent : chosen.size + " ausgewählt";
+  const parts = [text];
+  if (chosen.size === 1 && first.open) parts.push(act(...first.open));
+  if ([...chosen].some((key) => placesOf(bot.id)[key]))
+    parts.push(
+      act("Zurück an den alten Platz", () => {
+        for (const key of chosen) setPlace(bot.id, key, 0, 0);
+        savePlaces();
+        renderMaps();
+      }),
+    );
+  parts.push(
+    act("Auswahl aufheben", () => {
+      chosen.clear();
+      showPicks(panel, bot);
+    }, "text"),
+  );
+  bar.replaceChildren(...parts);
+  panel.querySelector(".tidy").hidden = !Object.keys(placesOf(bot.id)).length || upright.matches;
+  drawConnections();
+}
+// Verschiebt die Auswahl oder ein einzelnes Symbol, solange der Zeiger gedrückt ist.
+function moveNodes(event, panel, bot) {
+  if (event.button || upright.matches || event.target.closest(".unlinked")) return;
+  const graph = panel.querySelector(".network"),
+    node = event.target.closest("[data-node]"),
+    chosen = picksOf(bot.id),
+    { clientX: x, clientY: y, pointerId } = event,
+    more = event.ctrlKey || event.shiftKey || event.metaKey,
+    room = graph.getBoundingClientRect(),
+    before = more ? new Set(chosen) : new Set();
+  let started = false,
+    moving = [],
+    frame;
+  // Mit dem Finger rollt die Seite weiter, wenn er nicht auf einem Symbol liegt.
+  if (!node && event.pointerType === "touch") return;
+  const move = (now) => {
+    if (now.pointerId !== pointerId) return;
+    let dx = now.clientX - x,
+      dy = now.clientY - y;
+    if (!started && Math.hypot(dx, dy) < 5) return;
+    if (!started) {
+      started = mapBusy = true;
+      graph.setPointerCapture(pointerId);
+      if (node) {
+        const key = node.dataset.node,
+          keys = chosen.has(key) ? chosen : new Set([key]);
+        moving = mapNodes(graph)
+          .filter((other) => keys.has(other.dataset.node))
+          .map((other) => ({ other, at: placesOf(bot.id)[other.dataset.node] ? other.at : [0, 0], box: other.getBoundingClientRect() }));
+        for (const { other } of moving) other.classList.add("moving");
+      } else {
+        frame = document.createElement("i");
+        frame.className = "marquee";
+        graph.append(frame);
+      }
+    }
+    if (node) {
+      // Die ganze Gruppe hält am Rand an, damit sie ihre Form behält.
+      const limit = (value, low, high) => Math.min(Math.max(value, low), high);
+      dx = limit(dx, Math.max(...moving.map((m) => room.left + 6 - m.box.left)), Math.min(...moving.map((m) => room.right - 6 - m.box.right)));
+      dy = limit(dy, Math.max(...moving.map((m) => room.top + 6 - m.box.top)), Math.min(...moving.map((m) => room.bottom - 6 - m.box.bottom)));
+      for (const m of moving) {
+        m.now = [m.at[0] + dx, m.at[1] + dy];
+        m.other.style.translate = m.now[0] + "px " + m.now[1] + "px";
+      }
+      drawConnections(graph);
+      return;
+    }
+    const [left, right] = [x, now.clientX].sort((a, b) => a - b),
+      [top, bottom] = [y, now.clientY].sort((a, b) => a - b);
+    Object.assign(frame.style, {
+      left: left - room.left + "px",
+      top: top - room.top + "px",
+      width: right - left + "px",
+      height: bottom - top + "px",
+    });
+    chosen.clear();
+    before.forEach((key) => chosen.add(key));
+    for (const other of mapNodes(graph)) {
+      const box = other.getBoundingClientRect();
+      if (box.left < right && box.right > left && box.top < bottom && box.bottom > top) chosen.add(other.dataset.node);
+      other.classList.toggle("picked", chosen.has(other.dataset.node));
+    }
+  };
+  const end = (last) => {
+    if (last.pointerId !== pointerId) return;
+    for (const name of ["pointermove", "pointerup", "pointercancel"]) removeEventListener(name, name === "pointermove" ? move : end);
+    mapBusy = false;
+    frame?.remove();
+    if (!started) {
+      if (last.type !== "pointerup") return;
+      const key = node?.dataset.node,
+        had = chosen.has(key),
+        single = chosen.size === 1;
+      if (!more) chosen.clear();
+      if (key && !(had && (more || single))) chosen.add(key);
+      else if (key) chosen.delete(key);
+      return showPicks(panel, bot);
+    }
+    for (const { other, now } of moving) {
+      other.classList.remove("moving");
+      if (now) {
+        other.at = now;
+        setPlace(bot.id, other.dataset.node, ...now);
+      }
+    }
+    if (moving.length) savePlaces();
+    renderMaps();
+  };
+  addEventListener("pointermove", move);
+  addEventListener("pointerup", end);
+  addEventListener("pointercancel", end);
+}
+function pressNode(event, panel, bot) {
+  const node = event.target.closest("[data-node]"),
+    chosen = picksOf(bot.id);
+  if (!node) return;
+  const key = node.dataset.node;
+  if (["Enter", " "].includes(event.key)) {
+    event.preventDefault();
+    const had = chosen.has(key);
+    // Zweimal Eingabe öffnet, was ausgewählt ist.
+    if (had && event.key === "Enter" && node.open) return node.open[1]();
+    if (!event.ctrlKey) chosen.clear();
+    had ? chosen.delete(key) : chosen.add(key);
+    return showPicks(panel, bot);
+  }
+  if (event.key === "Escape") {
+    chosen.clear();
+    return showPicks(panel, bot);
+  }
+  const step = event.shiftKey ? 2 : 12,
+    [dx, dy] = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key] || [];
+  if (dx === undefined || upright.matches) return;
+  event.preventDefault();
+  if (!chosen.has(key)) {
+    chosen.clear();
+    chosen.add(key);
+  }
+  for (const other of mapNodes(panel)) {
+    if (!chosen.has(other.dataset.node)) continue;
+    const [x, y] = placesOf(bot.id)[other.dataset.node] ? other.at : [0, 0];
+    setPlace(bot.id, other.dataset.node, x + dx, y + dy);
+  }
+  arrange(panel.querySelector(".network"));
+  // Am Rand gilt, wo das Symbol wirklich steht.
+  for (const other of mapNodes(panel))
+    if (chosen.has(other.dataset.node) && placesOf(bot.id)[other.dataset.node]) setPlace(bot.id, other.dataset.node, ...other.at);
+  savePlaces();
+  showPicks(panel, bot);
+}
 function renderMaps() {
-  const target = $("#graphs");
+  // Wer gerade etwas verschiebt, verliert es nicht durch frische Daten.
+  if (mapBusy) return;
+  const target = $("#graphs"),
+    held = target.contains(document.activeElement) && document.activeElement.closest("[data-node]"),
+    kept = held && [held.closest(".network").dataset.bot, held.dataset.node];
   if (!connected) {
     target.textContent =
       connected === false ? "Keine Verbindung zum Server." : "Bot-Map wird geladen …";
@@ -2534,6 +2774,7 @@ function renderMaps() {
       (!selectedServer || bot.servers.some((s) => s.id === selectedServer)),
   );
   target.replaceChildren(...portion("maps", visible, 10, botGraph, renderMaps));
+  if (kept) target.querySelector(`[data-bot="${CSS.escape(kept[0])}"] [data-node="${CSS.escape(kept[1])}"]`)?.focus({ preventScroll: true });
   if (!visible.length) {
     if (!canCreate()) {
       target.innerHTML = `<div class="empty mapEmpty">${icon("network", 44)}<strong>Noch nichts freigegeben</strong><p>Sobald dir jemand Zugriff auf einen Bot gibt, erscheint er hier.</p></div>`;
@@ -2560,13 +2801,14 @@ function botGraph(bot) {
     <button class="primary power">${icon(running ? "stop" : "play")}${running ? "Stoppen" : "Starten"}</button></div></div>
     <p class="err"></p>
     <section class="setup"><div class="progress"></div><div class="next"><p></p><button class="text"></button></div></section>
-    <div class="network">
+    <div class="network" data-bot="${bot.id}">
       <svg class="edges" width="100%" height="100%" aria-hidden="true"></svg>
       <div class="branch modules"><h4>Module · ${enabled}/${moduleKeys.length}</h4></div>
-      <div class="hub">${icon("bot", 44)}<strong></strong><small></small></div>
+      <div class="hub" data-node="hub" role="button" tabindex="0">${icon("bot", 44)}<strong></strong><small></small></div>
       <div class="branch servers"><h4>${online ? "Discord-Server" : "Zuletzt bekannt"} · ${bot.servers.length}</h4></div>
     </div>
-    <footer>Wähle einen Bereich, um seine Module einzustellen. Die Auswahl gilt für alle Server des Bots.</footer>`;
+    <div class="picks" role="status" hidden></div>
+    <footer><span>Öffne einen Bereich, um seine Module einzustellen. Sie gelten für alle Server des Bots.</span><button type="button" class="text tidy" hidden>Anordnung zurücksetzen</button></footer>`;
   const q = (s) => panel.querySelector(s);
   q("h3").textContent = bot.name;
   q(".err").textContent = bot.error || "";
@@ -2576,7 +2818,15 @@ function botGraph(bot) {
     owns = may(bot, "owner");
   q(".configure").hidden = q(".power").hidden = q(".setup").hidden = !edits;
   q(".token").hidden = !owns;
-  if (!edits) q("footer").textContent = "Du kannst diesen Bot ansehen, aber nicht ändern.";
+  if (!edits) q("footer span").textContent = "Du kannst diesen Bot ansehen, aber nicht ändern.";
+  q(".hub").open = ["Bot öffnen", () => selectBot(bot.id)];
+  q(".tidy").onclick = () => {
+    me.tastes.map[bot.id] = {};
+    savePlaces();
+    renderMaps();
+  };
+  q(".network").onpointerdown = (event) => moveNodes(event, panel, bot);
+  q(".network").onkeydown = (event) => pressNode(event, panel, bot);
   q(".configure").onclick = () => openWizard(null, bot);
   q(".token").disabled = running;
   if (running) q(".token").title = "Zum Ändern zuerst stoppen";
@@ -2593,7 +2843,7 @@ function botGraph(bot) {
     loadingServers
       ? "Discord übermittelt noch Serverdaten. Die Map wird automatisch aktualisiert."
       : "Lade den Bot ein und prüfe seine Rechte unter „Verwalten“. Nach der Bestätigung erscheint der Server hier.",
-    "Verbunden! Gib in Discord /setup ein, dann prüft der Bot seine Rechte und führt dich durch die Einrichtung. Oder klicke einen Bereich an, um seine Module einzustellen.",
+    "Verbunden! Gib in Discord /setup ein, dann prüft der Bot seine Rechte und führt dich durch die Einrichtung. Oder öffne einen Bereich, um seine Module einzustellen.",
   ];
   const actions = [
     () => editToken(bot),
@@ -2636,23 +2886,31 @@ function botGraph(bot) {
     btn.innerHTML = art(area.symbol) + "<strong></strong><small></small>";
     btn.querySelector("strong").textContent = area.name;
     btn.querySelector("small").textContent = active + "/" + area.modules.length;
-    btn.onclick = () => showArea(bot, area.key);
+    btn.type = "button";
+    btn.dataset.node = "area:" + area.key;
+    btn.open = ["Module einstellen", () => showArea(bot, area.key)];
+    btn.ondblclick = btn.open[1];
     q(".modules").append(btn);
   }
   const group = q(".servers");
   for (const server of bot.servers) {
     const node = document.createElement("button");
     const live = online && server.available;
-    node.className = "node" + (live ? " active" : "") + (selectedServer === server.id ? " picked" : "");
+    node.type = "button";
+    node.className = "node" + (live ? " active" : "");
     node.innerHTML = icon("box", 20) + "<span><strong></strong><small></small></span>";
     node.querySelector("strong").textContent = server.name || server.id;
     node.querySelector("small").textContent = live ? "Verbunden" : online ? "Nicht verfügbar" : "Getrennt";
-    node.title = "Alle Bots auf diesem Server anzeigen · " + server.id;
-    node.onclick = () => {
-      selectedServer = selectedServer === server.id ? "" : server.id;
-      selectedBot = "";
-      renderMaps();
-    };
+    node.title = "Server " + server.id;
+    node.dataset.node = "server:" + server.id;
+    node.open = [
+      selectedServer === server.id ? "Alle Server zeigen" : "Alle Bots auf diesem Server",
+      () => {
+        selectedServer = selectedServer === server.id ? "" : server.id;
+        selectedBot = "";
+        renderMaps();
+      },
+    ];
     group.append(node);
   }
   if (!bot.servers.length) {
@@ -2666,18 +2924,26 @@ function botGraph(bot) {
     group.append(empty);
   }
   if (pending.has(bot.id)) panel.querySelectorAll("button").forEach((el) => (el.disabled = true));
+  // Erst wenn die Karte im Fenster steht, hat sie eine Größe.
+  requestAnimationFrame(() => {
+    if (!panel.isConnected) return;
+    arrange(panel.querySelector(".network"));
+    showPicks(panel, bot);
+  });
   return panel;
 }
-function drawConnections() {
-  for (const graph of document.querySelectorAll(".network")) {
+function drawConnections(one) {
+  for (const graph of one instanceof Element ? [one] : document.querySelectorAll(".network")) {
     const svg = graph.querySelector(".edges"),
       bounds = graph.getBoundingClientRect();
     const hub = graph.querySelector(".hub").getBoundingClientRect();
-    const vertical = matchMedia("(max-width: 700px)").matches;
     const paths = [];
     for (const node of graph.querySelectorAll(".node")) {
       const r = node.getBoundingClientRect(),
-        left = !!node.closest(".modules");
+        // Steht ein Symbol über oder unter dem Bot, geht die Linie senkrecht hinein.
+        beside = !upright.matches && (r.right < hub.left - 8 || r.left > hub.right + 8),
+        vertical = !beside,
+        left = beside ? r.right < hub.left : r.top + r.height / 2 < hub.top + hub.height / 2;
       let x = (left ? r.right : r.left) - bounds.left,
         y = r.top + r.height / 2 - bounds.top;
       let u = (left ? hub.left : hub.right) - bounds.left,
@@ -2693,6 +2959,7 @@ function drawConnections() {
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       path.setAttribute("d", d);
       if (node.classList.contains("active")) path.classList.add("live");
+      if (node.classList.contains("picked")) path.classList.add("chosen");
       paths.push(path);
     }
     svg.replaceChildren(...paths);
@@ -2700,25 +2967,50 @@ function drawConnections() {
 }
 const observeGraphs = new MutationObserver(() => requestAnimationFrame(drawConnections));
 observeGraphs.observe($("#graphs"), { childList: true });
-window.addEventListener("resize", drawConnections);
-document.fonts?.ready.then(drawConnections);
+const settle = () => {
+  document.querySelectorAll(".network").forEach(arrange);
+  drawConnections();
+};
+window.addEventListener("resize", settle);
+document.fonts?.ready.then(settle);
 
 // Die Seite baut sich beim Laden sichtbar auf: Hilfslinien, Rahmen, Platzhalter für Texte und Symbole,
 // dann füllt sich Block für Block. Gemessen wird die echte Seite, deshalb passt es zu jeder Ansicht.
-async function buildPage() {
-  const layer = $("#blueprint");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const usualLook = { strength: 100, length: 25, start: "home" };
+const lookOf = () => ({ ...usualLook, ...me?.tastes?.look });
+// Stärke 1 und Dauer 1 sind der übliche Effekt.
+function setEffect({ strength, length }) {
+  const style = document.documentElement.style;
+  style.setProperty("--effect", strength / 100);
+  style.setProperty("--pace", length / 25);
+  try {
+    // Für den Moment, in dem noch niemand weiß, wer da kommt.
+    localStorage.setItem("bmi.effect", strength / 100);
+  } catch {
+    // Ohne Speicher beginnt die Seite mit dem üblichen Raster.
+  }
+}
+async function buildPage(done) {
+  const look = lookOf(),
+    layer = $("#blueprint");
+  setEffect(look);
   const finish = () => {
-    layer.remove();
+    layer.replaceChildren();
+    layer.classList.remove("drawn");
+    layer.getAnimations().forEach((animation) => animation.cancel());
     document.body.classList.remove("boot");
+    if (typeof done === "function") done();
   };
-  if (!layer.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+  if (calm.matches || !look.strength) return finish();
+  document.body.classList.add("boot");
   // Ohne die Bots wäre die Seite noch leer. Länger als eine Sekunde wartet niemand.
   const start = performance.now();
   while (connected === undefined && performance.now() - start < 1000) await new Promise((r) => setTimeout(r, 30));
   await new Promise((r) => setTimeout(r, 90));
   let length = 0;
   try {
-    length = drawPage(layer);
+    length = drawPage(layer, look.length / 25, look.strength / 100);
   } catch {
     // Der Aufbau ist nur Schmuck und darf die Seite nie verdecken.
   }
@@ -2797,7 +3089,7 @@ function measurePage() {
   return { width, height, page, frames, parts };
 }
 // Gibt zurück, wie viele Millisekunden der Aufbau dauert.
-function drawPage(layer) {
+function drawPage(layer, pace, strength) {
   const { width, height, page, frames, parts } = measurePage();
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   const draw = (name, attributes, kind = "") => {
@@ -2808,7 +3100,7 @@ function drawPage(layer) {
     return shape;
   };
   const play = (shape, frames, delay, duration, easing = "ease-out", fill = "both") =>
-    shape.animate(frames, { delay, duration, easing, fill });
+    shape.animate(frames, { delay: delay * pace, duration: duration * pace, easing, fill });
   const fade = [{ opacity: 1 }, { opacity: 0 }],
     trace = [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }];
   const shown = (frame) => 1250 + frame.turn * 650,
@@ -2840,7 +3132,8 @@ function drawPage(layer) {
     const box = draw("rect", { ...area(frame, -0.5), rx: frame.radius, pathLength: 1 }, "frame");
     play(box, trace, 180 + Math.min(frame.depth, 3) * 110 + frame.turn * 380, 560, "cubic-bezier(.4,0,.2,1)");
     // Beim Füllen leuchtet der Block kurz auf.
-    play(box, [{ fillOpacity: 0 }, { fillOpacity: 0.16, offset: 0.35 }, { fillOpacity: 0 }], shown(frame) - 120, 620);
+    const glow = Math.min(0.5, 0.16 * strength);
+    play(box, [{ fillOpacity: 0 }, { fillOpacity: glow, offset: 0.35 }, { fillOpacity: 0 }], shown(frame) - 120, 620);
     play(box, fade, shown(frame) + 260, 420);
   }
   for (const part of parts) {
@@ -2860,7 +3153,7 @@ function drawPage(layer) {
   }
   layer.append(svg);
   layer.classList.add("drawn");
-  return 2520;
+  return 2520 * pace;
 }
 // Freigaben eines Bots
 const shareForm = $("#shareForm");

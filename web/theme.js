@@ -16,6 +16,9 @@
   }
   try {
     apply(localStorage.getItem(key));
+    // How strong the wireframe looks, a copy of what the account has saved.
+    const effect = parseFloat(localStorage.getItem("bmi.effect"));
+    if (effect >= 0 && effect <= 2) root.style.setProperty("--effect", effect);
   } catch {
     apply("dark");
   }

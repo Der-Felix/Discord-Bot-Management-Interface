@@ -1,16 +1,18 @@
 //! Protokoll eines Bots und „Bot prüfen“.
-use std::time::Duration;
+use std::{collections::HashSet, time::Duration};
 
 use super::{
-    parse, settings::finish, ApiError, ApiResult, Arc, Json, JsonRejection, Manager, Path, State,
-    StatusCode,
+    parse, settings::finish, Access, ApiError, ApiResult, Arc, Bots, Extension, Json,
+    JsonRejection, Manager, Path, State, StatusCode,
 };
 use crate::{
+    auth::{Level, Who},
     discord::checkup::{self, Finding},
     journal::{self, Entry, MAX_MINUTES},
     manager::Bot,
 };
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use tokio::sync::Semaphore;
 
 /// Jede Prüfung stellt Discord viele Fragen.
@@ -91,6 +93,32 @@ pub(super) async fn check(
         Ok(Json(found.map_err(slow)?))
     })
     .await
+}
+
+/// Warnungen und Fehler aller Bots, deren Protokoll dieses Konto lesen darf.
+pub(super) async fn trouble(
+    State(m): State<Bots>,
+    Extension(a): Extension<Arc<Access>>,
+    Extension(who): Extension<Who>,
+) -> ApiResult<Json<Vec<Value>>> {
+    let own = match who.admin {
+        true => None,
+        false => {
+            let rights = a.auth.rights(who.id).await?;
+            let bots = m.list().await.into_iter().map(|bot| bot.id);
+            let own = bots.filter(|id| rights.of(id) >= Some(Level::Edit));
+            Some(own.collect())
+        }
+    };
+    Ok(Json(m.trouble(own).await))
+}
+
+/// Dasselbe fuer den Hauptprozess, der die Rechte schon geprueft hat.
+pub(super) async fn trouble_of(
+    State(m): State<Arc<Manager>>,
+    Json(own): Json<Option<HashSet<String>>>,
+) -> Json<Vec<Value>> {
+    Json(m.trouble(own.as_ref()))
 }
 
 /// Meldungen des Programms ohne Bot. `login::require` lässt hier nur Admins durch.

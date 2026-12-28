@@ -9,6 +9,7 @@ pub mod offsite;
 mod qr;
 pub mod secret;
 pub mod state;
+pub mod system;
 pub mod uptime;
 pub mod web;
 

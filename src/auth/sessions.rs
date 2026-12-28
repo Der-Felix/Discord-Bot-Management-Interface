@@ -4,13 +4,17 @@
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
-use super::{accounts::name_of, id, invalid, oldest, Auth, Denied, Result, Who, PROVEN, TRIES};
+use super::{
+    accounts::name_of, id, invalid, oldest, Auth, Denied, Result, Who, MIN_PASSWORD, PROVEN, TRIES,
+};
 use crate::{discord::kit::now, manager::lock};
 
 /// So oft wird festgehalten, dass eine Sitzung noch benutzt wird.
 const TOUCH: i64 = 60;
 /// So lange gilt ein Geraet als bekannt.
 pub const KNOWN: i64 = 180 * 86_400;
+/// Mehr verlangt niemand sinnvoll. Dann waere ein Passkey die bessere Regel.
+const MAX_LENGTH: usize = 64;
 const HOUR: i64 = 3600;
 const DAY: i64 = 86_400;
 
@@ -19,7 +23,10 @@ const DAY: i64 = 86_400;
 pub struct Seat {
     pub id: String,
     pub device: String,
-    pub source: String,
+    /// Von wo es sich angemeldet hat.
+    pub address: String,
+    /// Von wo es zuletzt kam.
+    pub latest: String,
     pub created: i64,
     pub seen: i64,
     /// Das Geraet, das gerade fragt.
@@ -38,6 +45,10 @@ pub struct Limits {
     pub inactive: i64,
     /// Neue Passwoerter mit bekannten Datenlecks vergleichen.
     pub leaked: bool,
+    /// So viele Zeichen braucht ein Passwort mindestens.
+    pub length: usize,
+    /// Alle Konten sehen, wie ausgelastet der Server ist, nicht nur Admins.
+    pub load: bool,
 }
 
 /// Das Konto zu einer gueltigen Sitzung.
@@ -48,7 +59,7 @@ pub(super) fn find(db: &Connection, session: String, outside: bool) -> Result<Op
                 a.admin OR coalesce(g.users, 0), a.admin OR coalesce(g.history, 0),
                 p.second, s.seen, s.proven,
                 EXISTS (SELECT 1 FROM second WHERE account = a.id AND active = 1)
-                OR EXISTS (SELECT 1 FROM passkeys WHERE account = a.id)
+                OR EXISTS (SELECT 1 FROM passkeys WHERE account = a.id), a.short, s.latest
          FROM sessions s JOIN accounts a ON a.id = s.account JOIN policy p
          LEFT JOIN (SELECT m.account, max(bots) AS bots, max(users) AS users,
                     max(history) AS history FROM members m JOIN groups ON id = m.grp
@@ -69,9 +80,11 @@ pub(super) fn find(db: &Connection, session: String, outside: bool) -> Result<Op
             users,
             history,
             must: !has && (second || outside && special),
+            short: r.get(10)?,
             session: session.clone(),
             proven: r.get(8)?,
             source: String::new(),
+            latest: r.get(11)?,
         };
         Ok((who, r.get::<_, i64>(7)?))
     });
@@ -163,16 +176,18 @@ impl Auth {
         &self,
         token: String,
         agent: &str,
-        source: &str,
+        (source, address): (&str, &str),
         mark: &str,
     ) -> Option<String> {
         let (device, source) = (device(agent), source.to_owned());
+        let address = address.to_owned();
         let mark = (!mark.is_empty()).then(|| id(mark));
         let done = self.change(move |tx| {
             let session = id(&token);
-            let query = "UPDATE sessions SET device = ?2, source = ?3 WHERE id = ?1
-                         RETURNING account";
-            let account = tx.query_row(query, (&session, &device, &source), |r| r.get(0));
+            let query = "UPDATE sessions SET device = ?2, source = ?3, address = ?4, latest = ?4
+                         WHERE id = ?1 RETURNING account";
+            let values = (&session, &device, &source, &address);
+            let account = tx.query_row(query, values, |r| r.get(0));
             let account: String = account.optional()?.ok_or(Denied::Missing)?;
             let own = id(&format!("{device}\n{source}"));
             let query = "SELECT count(*), coalesce(sum(id = ?2 OR id IS ?3), 0)
@@ -193,11 +208,22 @@ impl Auth {
         done.await.ok().flatten()
     }
 
+    /// Haelt fest, dass ein Geraet jetzt von einer anderen Adresse kommt.
+    pub async fn moved(&self, session: String, address: String) -> Result<()> {
+        self.db(move |db| {
+            let query = "UPDATE sessions SET latest = ?2 WHERE id = ?1";
+            db.execute(query, [session, address])?;
+            Ok(())
+        })
+        .await
+    }
+
     pub async fn seats(&self, who: &Who) -> Result<Vec<Seat>> {
         let (account, session) = (who.id.clone(), who.session.clone());
         self.db(move |db| {
             let mut query = db.prepare_cached(
-                "SELECT id, device, source, created, seen FROM sessions
+                "SELECT id, device, iif(address = '', source, address), created, seen,
+                        iif(latest = '', source, latest) FROM sessions
                  WHERE account = ?1 ORDER BY id = ?2 DESC, seen DESC",
             )?;
             let all = query.query_map([&account, &session], |r| {
@@ -206,9 +232,10 @@ impl Auth {
                     own: id == session,
                     id,
                     device: r.get(1)?,
-                    source: r.get(2)?,
+                    address: r.get(2)?,
                     created: r.get(3)?,
                     seen: r.get(4)?,
+                    latest: r.get(5)?,
                 })
             })?;
             Ok(all.collect::<rusqlite::Result<_>>()?)
@@ -244,13 +271,15 @@ impl Auth {
 
     pub async fn limits(&self) -> Result<Limits> {
         self.db(|db| {
-            let query = "SELECT second, idle, inactive, leaked FROM policy";
+            let query = "SELECT second, idle, inactive, leaked, length, load FROM policy";
             Ok(db.query_row(query, [], |r| {
                 Ok(Limits {
                     second: r.get(0)?,
                     idle: r.get::<_, i64>(1)? / HOUR,
                     inactive: r.get::<_, i64>(2)? / DAY,
                     leaked: r.get(3)?,
+                    length: r.get::<_, u32>(4)? as usize,
+                    load: r.get(5)?,
                 })
             })?)
         })
@@ -264,13 +293,29 @@ impl Auth {
         if new.inactive != 0 && !(7..=730).contains(&new.inactive) {
             return invalid("Konten lassen sich nach 7 bis 730 Tagen sperren, oder mit 0 nie.");
         }
+        if !(MIN_PASSWORD..=MAX_LENGTH).contains(&new.length) {
+            return invalid(format!(
+                "Die Mindestlänge für Passwörter geht von {MIN_PASSWORD} bis {MAX_LENGTH} Zeichen."
+            ));
+        }
         self.change(move |tx| {
             if new.second && !super::second::has(tx, &account)? {
                 return invalid("Richte zuerst für dein eigenes Konto einen zweiten Faktor ein.");
             }
+            // Reicht jetzt weniger, prueft es die naechste Anmeldung neu.
+            let query = "UPDATE accounts SET short = 0 WHERE (SELECT length FROM policy) > ?1";
+            tx.execute(query, [new.length as i64])?;
             tx.execute(
-                "UPDATE policy SET second = ?1, idle = ?2, inactive = ?3, leaked = ?4",
-                (new.second, new.idle * HOUR, new.inactive * DAY, new.leaked),
+                "UPDATE policy SET second = ?1, idle = ?2, inactive = ?3, leaked = ?4,
+                 length = ?5, load = ?6",
+                (
+                    new.second,
+                    new.idle * HOUR,
+                    new.inactive * DAY,
+                    new.leaked,
+                    new.length as i64,
+                    new.load,
+                ),
             )?;
             name_of(tx, &account).map(drop)
         })
@@ -318,20 +363,22 @@ mod tests {
         let auth = Auth::in_memory();
         let token = auth.set_up("Chef".into(), PASSWORD.into()).await.unwrap();
         assert_eq!(
-            auth.describe(token.clone(), "Firefox/1 Linux", "a", "x")
+            auth.describe(token.clone(), "Firefox/1 Linux", ("a", "a"), "x")
                 .await,
             None
         );
         let enter = || auth.sign_in("a", "Chef".into(), PASSWORD.into(), None);
         let second = enter().await.unwrap();
         let seen = auth
-            .describe(second.clone(), "Firefox/2 Linux", "a", "x")
+            .describe(second.clone(), "Firefox/2 Linux", ("a", "a"), "x")
             .await;
         assert_eq!(seen, None, "dasselbe Gerät");
         let third = enter().await.unwrap();
-        let seen = auth.describe(third.clone(), "Firefox/2 Linux", "b", "x");
+        let seen = auth.describe(third.clone(), "Firefox/2 Linux", ("b", "b"), "x");
         assert_eq!(seen.await, None, "derselbe Browser in einem anderen Netz");
-        let seen = auth.describe(third, "Firefox/2 Linux", "c", "y").await;
+        let seen = auth
+            .describe(third, "Firefox/2 Linux", ("c", "c"), "y")
+            .await;
         assert_eq!(seen.as_deref(), Some("Firefox auf Linux"));
 
         let who = auth.who(second.clone(), None).await.unwrap().unwrap().0;

@@ -10,6 +10,7 @@ pub mod password;
 mod personal;
 pub mod second;
 mod sessions;
+pub mod tastes;
 mod watchers;
 
 use std::{
@@ -77,6 +78,8 @@ pub const SCHEMA_6: &str = include_str!("auth/schema.sql");
 pub const SCHEMA_7: &str = include_str!("auth/schema_7.sql");
 /// Neu in Fassung 8: Datenschutz und Sicherungen an einem zweiten Ort.
 pub const SCHEMA_8: &str = include_str!("auth/schema_8.sql");
+/// Neu in Fassung 9: Regeln fuer Passwoerter und eigene Einstellungen je Konto.
+pub const SCHEMA_9: &str = include_str!("auth/schema_9.sql");
 
 /// Ohne `hash` ist das alte Passwort geloescht und das neue noch nicht gesetzt.
 /// `rights.bot` verweist absichtlich nicht auf `bots`: Dort steht ein neuer Bot erst
@@ -176,12 +179,16 @@ pub struct Who {
     pub history: bool,
     /// Muss zuerst einen zweiten Faktor einrichten.
     pub must: bool,
+    /// Muss zuerst ein laengeres Passwort festlegen.
+    pub short: bool,
     /// Pruefsumme der Sitzung.
     pub session: String,
     /// Wann sich das Geraet zuletzt ausgewiesen hat.
     pub proven: i64,
     /// Von wo die Anfrage kommt. Das weiss nur `web`.
     pub source: String,
+    /// Von welcher Adresse die letzte kam.
+    pub latest: String,
 }
 
 pub struct Auth {
@@ -228,7 +235,8 @@ impl Auth {
             db.execute_batch(second::SCHEMA)?;
             db.execute_batch(SCHEMA_6)?;
             db.execute_batch(SCHEMA_7)?;
-            db.execute_batch(SCHEMA_8).map(|()| db)
+            db.execute_batch(SCHEMA_8)?;
+            db.execute_batch(SCHEMA_9).map(|()| db)
         });
         Self::new(db.expect("SQLite im Arbeitsspeicher"))
     }
@@ -391,6 +399,7 @@ impl Auth {
         }
         checked?;
         lock(&self.names).remove(&key);
+        self.note_length(account.clone(), &password).await?;
         if old {
             self.strengthen(account.clone(), password).await?;
         }
@@ -644,6 +653,12 @@ pub fn reset(
     Ok((name.clone(), token))
 }
 
+/// Die genaue Adresse, damit jemand seine eigenen Geraete wiedererkennt.
+pub fn address(raw: &str) -> Option<String> {
+    let ip = raw.trim().parse::<IpAddr>().ok()?;
+    Some(ip.to_canonical().to_string())
+}
+
 /// Woher ein Versuch kommt. Bei IPv6 hat ein Anschluss ein ganzes /64-Netz.
 pub fn source(address: &str) -> String {
     match address.trim().parse::<IpAddr>().map(|ip| ip.to_canonical()) {
@@ -691,8 +706,9 @@ fn add_account(db: &Connection, name: &str, hash: &str, admin: bool, bots: u32) 
 
 /// Beendet auch alle Sitzungen des Kontos und offene Links fuer ein neues Passwort.
 fn set_password(db: &Connection, account: &str, hash: Option<&str>) -> Result<()> {
+    // Ein neues Passwort haelt die Regeln schon ein.
     let done = db.execute(
-        "UPDATE accounts SET hash = ?2 WHERE id = ?1",
+        "UPDATE accounts SET hash = ?2, short = 0 WHERE id = ?1",
         (account, hash),
     )?;
     if done == 0 {
@@ -971,7 +987,7 @@ mod tests {
     async fn known_browsers_are_not_locked_out_and_overload_costs_no_try() {
         let auth = with_admin().await;
         let token = enter(&auth, "zuhause", "Chef", PASSWORD).await.unwrap();
-        auth.describe(token, "Firefox/1 Linux", "zuhause", "marke")
+        auth.describe(token, "Firefox/1 Linux", ("zuhause", "zuhause"), "marke")
             .await;
         for n in 0..FREE {
             enter(&auth, &n.to_string(), "Chef", "geraten 123")

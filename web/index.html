@@ -13,6 +13,7 @@
     <script src="/app.js" defer></script>
     <!-- account.js startet die Seite und kommt deshalb zuletzt. -->
     <script src="/bot.js" defer></script>
+    <script src="/board.js" defer></script>
     <script src="/account.js" defer></script>
   </head>
   <body class="boot locked">
@@ -27,6 +28,7 @@
         <h1 id="gateTitle">Anmelden</h1>
         <p id="gateText"></p>
         <label id="gateName">Name<input type="text" name="name" required maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" /></label>
+        <label id="gateOld" hidden>Bisheriges Passwort<input type="password" name="old" maxlength="200" autocomplete="current-password" /></label>
         <label>Passwort<input type="password" name="password" required maxlength="200" /></label>
         <label id="gateRepeat">Passwort wiederholen<input type="password" name="repeat" maxlength="200" autocomplete="new-password" /></label>
         <label id="gateCode" hidden>Code aus deiner App<input type="text" name="code" maxlength="40" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" /></label>
@@ -68,9 +70,10 @@
 
       <nav aria-label="Arbeitsbereich">
         <a href="#home" class="small" data-icon="home">Übersicht</a>
+        <a href="#board" class="ownBoard" data-icon="gauge">Dashboard</a>
         <a href="#bots" data-icon="box">Alle Bots<span id="total"></span></a>
         <a href="#map" data-icon="network">Bot-Map</a>
-        <a href="#modules" data-icon="grid">Module</a>
+        <a href="#modules" class="wide" data-icon="grid">Module</a>
         <a href="#log" class="wide" data-icon="pulse">Aktivität</a>
         <a href="#users" class="wide manage-link" data-icon="shield" hidden>Verwaltung</a>
         <button type="button" class="small" id="more" data-icon="more" aria-haspopup="dialog">Mehr</button>
@@ -124,6 +127,7 @@
       </div>
       <div class="wrap">
         <section id="home"></section>
+        <section id="boardPage" hidden></section>
         <section id="library" hidden>
           <div class="heading">
             <h2>Module</h2>
@@ -170,6 +174,7 @@
               </select></label
             >
           </div>
+          <p class="mapHint">Zieh Symbole an ihren Platz. Ein Klick wählt eines aus, mit Strg oder einem Rahmen gehen mehrere. Pfeiltasten verschieben die Auswahl.</p>
           <div id="graphs"></div>
         </section>
         <section id="activity" hidden>
@@ -179,6 +184,11 @@
           </div>
           <p>Statusänderungen in diesem Tab seit dem letzten Laden.</p>
           <div id="events"></div>
+          <section id="allTrouble">
+            <h3>Auffälliges bei deinen Bots</h3>
+            <p>Warnungen und Fehler der letzten 7 Tage von allen Bots, die du verwaltest. Ein Klick auf den Namen öffnet das Protokoll.</p>
+            <div class="logList"></div>
+          </section>
           <section id="programLog" hidden>
             <h3>Meldungen des Programms</h3>
             <p>Was keinen einzelnen Bot betrifft, zum Beispiel Sicherungen, E-Mail und Speicher.</p>
@@ -197,6 +207,7 @@
             <button type="button" role="tab" data-tab="mailer">E-Mail</button>
             <button type="button" role="tab" data-tab="discord">Discord</button>
             <button type="button" role="tab" data-tab="offsite">Sicherung</button>
+            <button type="button" role="tab" data-tab="feeds">Feeds</button>
             <button type="button" role="tab" data-tab="legal">Rechtliches</button>
             <button type="button" role="tab" data-tab="watchers">Überwachung</button>
             <button type="button" role="tab" data-tab="entries">Verlauf</button>
@@ -234,11 +245,22 @@
             <small>Wer das noch nicht hat, richtet es beim nächsten Anmelden ein. Admins, die über das Internet kommen, brauchen es immer.</small>
             <label class="check"><input type="checkbox" name="leaked" />Passwörter ablehnen, die in Datenlecks aufgetaucht sind</label>
             <small>Fragt beim Festlegen den Dienst „Have I Been Pwned“. Er bekommt nur die ersten 5 Zeichen einer Prüfsumme, nie das Passwort.</small>
+            <label>Passwörter brauchen mindestens so viele Zeichen<input type="number" name="least" min="12" max="64" required /></label>
+            <small>12 bis 64. Wer ein kürzeres hat, legt nach der nächsten Anmeldung ein neues fest. Gespeichert ist nur eine Prüfsumme, deshalb zeigt sich die Länge erst beim Anmelden.</small>
             <label>Geräte abmelden, wenn sie so lange nicht benutzt wurden (Stunden)<input type="number" name="idle" min="1" max="168" required /></label>
             <label>Konten sperren, die sich so lange nicht angemeldet haben (Tage)<input type="number" name="inactive" min="0" max="730" required /></label>
             <small>Mindestens 7 Tage, 0 schaltet es aus. Admins werden so nie gesperrt.</small>
+            <label class="check"><input type="checkbox" name="load" />Alle Konten dürfen sehen, wie ausgelastet der Server ist</label>
+            <small>Prozessor, Arbeitsspeicher und Festplatte auf dem eigenen Dashboard. Sonst sehen das nur Admins.</small>
             <div class="actions"><button type="submit" class="primary">Speichern</button></div>
           </form>
+          <div data-part="feeds" hidden>
+            <div class="partHead">
+              <p id="feedNote"></p>
+              <button type="button" class="primary" id="newFeed" data-icon="plus">Neuer Feed</button>
+            </div>
+            <div id="feedList"></div>
+          </div>
           <form data-part="mailer" id="mailerForm" hidden>
             <p>
               Trag den Mailserver ein, über den das Dashboard schreiben soll. Er verschickt Einladungen, Links für neue
@@ -703,6 +725,8 @@
         <button type="button" role="tab" data-tab="safety">Anmeldung</button>
         <button type="button" role="tab" data-tab="seats">Geräte</button>
         <button type="button" role="tab" data-tab="contact">E-Mail</button>
+        <button type="button" role="tab" data-tab="look">Darstellung</button>
+        <button type="button" role="tab" data-tab="outside">Von außen</button>
       </div>
       <div data-part="self" hidden>
         <div class="nameLine">
@@ -738,15 +762,34 @@
           <input type="text" name="user" autocomplete="username" hidden />
           <label>Bisheriges Passwort<input type="password" name="old" required maxlength="200" autocomplete="current-password" /></label>
           <label>Neues Passwort<input type="password" name="password" required minlength="12" maxlength="200" autocomplete="new-password" /></label>
-          <small>Mindestens 12 Zeichen. Mehrere Wörter hintereinander sind gut zu merken und schwer zu erraten.</small>
+          <small id="passwordHint"></small>
           <label>Neues Passwort wiederholen<input type="password" name="repeat" required maxlength="200" autocomplete="new-password" /></label>
           <div class="actions"><button type="submit" class="primary">Passwort ändern</button></div>
         </form>
       </div>
       <div data-part="seats" hidden>
-        <p>Hier bist du gerade angemeldet. Kennst du ein Gerät nicht, melde es ab und ändere dein Passwort.</p>
+        <p>Hier bist du gerade angemeldet. Kennst du ein Gerät oder eine Adresse nicht, melde es ab und ändere dein Passwort. Die Adressen siehst nur du, mit dem Abmelden sind sie gelöscht.</p>
         <div id="seatList"></div>
         <div class="signOut"><button type="button" class="outline" id="signOutAll">Auf allen Geräten abmelden</button></div>
+      </div>
+      <form data-part="look" id="lookForm" hidden>
+        <p>Beim Laden baut sich die Seite aus Linien auf. Wie kräftig und wie lange, bestimmst du. Es gilt nur für dein Konto, auf allen Geräten.</p>
+        <p id="lookCalm" hidden>Dein Gerät möchte weniger Bewegung, deshalb bleibt der Effekt hier aus.</p>
+        <label>Stärke <output id="lookStrength"></output><input type="range" name="strength" min="0" max="200" step="10" /></label>
+        <label>Dauer <output id="lookLength"></output><input type="range" name="pace" min="5" max="100" step="5" /></label>
+        <div class="signOut">
+          <button type="button" class="outline" id="lookShow" data-icon="play">Ansehen</button>
+          <button type="button" class="outline" id="lookUsual">Zurücksetzen</button>
+        </div>
+        <label>Nach dem Anmelden öffnen<select name="start">
+          <option value="home">Übersicht mit deinen Bots</option>
+          <option value="board">Dein Dashboard</option>
+        </select></label>
+      </form>
+      <div data-part="outside" hidden>
+        <p id="outsideNote"></p>
+        <div id="outsideList"></div>
+        <p>Die Anmeldeseite siehst du in einem privaten Fenster deines Browsers. Einbetten lässt sie sich zum Schutz vor Betrug nirgends.</p>
       </div>
       <form data-part="contact" id="contactForm" hidden>
         <p id="contactState"></p>
@@ -758,6 +801,69 @@
         <div class="signOut"><button type="button" class="outline" id="contactOff">Adresse entfernen</button></div>
       </form>
       <p class="err" role="alert"></p>
+    </dialog>
+    <dialog id="tile" aria-labelledby="tileTitle">
+      <form method="dialog" id="tileForm">
+        <div class="heading">
+          <h2 id="tileTitle"></h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <div id="tileParts"></div>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline close">Abbrechen</button
+          ><button type="submit" class="primary">Übernehmen</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="outside" aria-labelledby="outsideTitle">
+      <div class="heading">
+        <h2 id="outsideTitle"></h2>
+        <div id="outsideSize" role="group" aria-label="Größe">
+          <button type="button" class="outline" data-size="wide" aria-pressed="true">Computer</button>
+          <button type="button" class="outline" data-size="phone" aria-pressed="false">Handy</button>
+        </div>
+        <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+      </div>
+      <p id="outsideAddress"></p>
+      <div id="outsideView"></div>
+    </dialog>
+    <dialog id="feed" aria-labelledby="feedTitle">
+      <form method="dialog" id="feedForm">
+        <div class="heading">
+          <h2 id="feedTitle"></h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <label>Titel<input type="text" name="title" required maxlength="80" autocomplete="off" /></label>
+        <label>Name in der Adresse<input type="text" name="slug" required maxlength="40" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Kleine Buchstaben, Ziffern und einzelne Bindestriche dazwischen" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+        <small><code id="feedAddress"></code></small>
+        <label>Beschreibung (freiwillig)<input type="text" name="about" maxlength="300" autocomplete="off" /></label>
+        <label>Webseite dazu (freiwillig)<input type="url" name="link" maxlength="500" placeholder="https://example.org" autocomplete="off" /></label>
+        <label class="check"><input type="checkbox" name="shown" />Auf der Statusseite verlinken</label>
+        <label class="check"><input type="checkbox" name="incidents" />Störungen, Wartungen und Ausfälle von selbst aufnehmen</label>
+        <small>Nur von Bots, die auf der Statusseite stehen.</small>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline close">Abbrechen</button
+          ><button type="submit" class="primary">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="post" aria-labelledby="postTitle">
+      <form method="dialog" id="postForm">
+        <div class="heading">
+          <h2 id="postTitle"></h2>
+          <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+        </div>
+        <label>Überschrift<input type="text" name="title" required maxlength="120" autocomplete="off" /></label>
+        <label>Text<textarea name="text" rows="7" maxlength="4000"></textarea></label>
+        <label>Link (freiwillig)<input type="url" name="link" maxlength="500" placeholder="https://example.org" autocomplete="off" /></label>
+        <p class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline close">Abbrechen</button
+          ><button type="submit" class="primary">Veröffentlichen</button>
+        </div>
+      </form>
     </dialog>
     <dialog id="proof" aria-labelledby="proofTitle">
       <form method="dialog" id="proofForm">
@@ -782,6 +888,7 @@
         <h2 id="menuTitle">Mehr</h2>
         <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
       </div>
+      <a href="#modules" data-icon="grid">Module</a>
       <a href="#log" data-icon="pulse">Aktivität</a>
       <a href="#users" class="manage-link" data-icon="shield" hidden>Verwaltung</a>
       <button type="button" id="menuTheme" data-icon="sun">Hell oder dunkel</button>

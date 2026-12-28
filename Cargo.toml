@@ -1,6 +1,6 @@
 [package]
 name = "bot-manager"
-version = "0.10.0"
+version = "0.11.0"
 edition = "2021"
 description = "Lokale Weboberflaeche zum Verwalten mehrerer Discord-Bots"
 
@@ -38,7 +38,18 @@ lettre = { version = "0.11.27", default-features = false, features = ["builder",
 
 # Verschluesselt gespeicherte Tokens mit dem Windows-Konto.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_ProcessStatus",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+] }
+
+# Nur, um Prozessor, Speicher und Festplatte auszulesen.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

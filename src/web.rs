@@ -1,5 +1,6 @@
 //! HTTP-API und eingebettete Oberflaeche. Lauscht nur auf localhost.
 
+mod feeds;
 mod guests;
 mod journal;
 mod legal;
@@ -50,7 +51,10 @@ use crate::{
 pub const PORT: u16 = 9090;
 /// Hier liegt die oeffentliche Statusseite.
 pub const STATUS_PORT: u16 = 9091;
+/// `frame-src`: Eingebettetes auf eigenen Dashboards und der Blick auf die Statusseite. Fremde
+/// Seiten laufen dort abgeschottet und kommen nicht an das Dashboard.
 const CSP: &str = "default-src 'self'; img-src 'self' data: https://cdn.discordapp.com; \
+                   frame-src https: http://127.0.0.1:9091 http://localhost:9091; \
                    object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 pub struct ApiError(StatusCode, String);
@@ -136,6 +140,15 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
             }),
         )
         .route(
+            "/board.js",
+            get(|| {
+                asset(
+                    "text/javascript; charset=utf-8",
+                    include_bytes!("../web/board.js"),
+                )
+            }),
+        )
+        .route(
             "/theme.js",
             get(|| {
                 asset(
@@ -147,9 +160,11 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
         .merge(shared_files())
         .merge(legal::pages(access.clone()))
         .merge(uptime::routes())
+        .merge(feeds::routes())
         .route("/api/bots", get(list).post(create))
         .route("/api/music/sources", get(sources::list).put(sources::save))
         .route("/api/log", get(journal::program))
+        .route("/api/trouble", get(journal::trouble))
         .route("/api/bots/{id}", delete(remove))
         .merge(own)
         .fallback(|| async { ApiError::new(StatusCode::NOT_FOUND, "Nicht gefunden.") })
@@ -364,6 +379,10 @@ pub(crate) fn worker(manager: Arc<Manager>, secret: String) -> Router {
         .route("/alive", get(|| async {}))
         .route("/state", get(state))
         .route("/used", post(used))
+        .route(
+            "/trouble",
+            post(journal::trouble_of).layer(DefaultBodyLimit::max(4 << 20)),
+        )
         .route("/bots", post(new))
         .route("/api/bots/{id}", delete(remove))
         .merge(bot_routes().layer(middleware::from_fn_with_state(

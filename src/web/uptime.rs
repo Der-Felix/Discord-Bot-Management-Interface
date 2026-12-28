@@ -16,12 +16,13 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use super::{asset, legal, parse, Access, ApiError, ApiResult, Bots, STATUS_PORT};
+use super::{asset, legal, parse, Access, ApiError, ApiResult, Bots};
 use crate::legal::links;
 use crate::uptime::{Error, Monitor, NewIncident};
 
+/// Einbetten darf die Seite nur das eigene Dashboard, das sie so von aussen zeigt.
 const CSP: &str = "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; \
-                   frame-ancestors 'none'";
+                   frame-ancestors ";
 
 type Input<T> = Result<Json<T>, JsonRejection>;
 type Shared = Extension<Arc<Monitor>>;
@@ -64,10 +65,7 @@ pub fn routes() -> Router<Bots> {
 
 async fn details(Extension(m): Shared, Path(bot): Path<String>) -> ApiResult<Json<Value>> {
     let details = m.details(&bot).await?;
-    let start = match m.url() {
-        Some(own) => own.to_owned(),
-        None => format!("http://127.0.0.1:{STATUS_PORT}"),
-    };
+    let start = m.home();
     Ok(Json(json!({
         "details": details,
         "link": format!("{start}/{bot}"),
@@ -139,28 +137,41 @@ pub fn status_page(monitor: Arc<Monitor>, access: Arc<Access>) -> Router {
     Router::new()
         .route("/", get(page.clone()))
         .route("/{id}", get(page))
-        .merge(legal::pages(access))
+        .merge(legal::pages(access.clone()))
         .route("/status.json", get(current))
+        .route("/feed/{file}", get(feed))
         .route("/status.js", get(move || asset(script, js)))
         .route("/theme.js", get(move || asset(script, theme)))
         .merge(super::shared_files())
         .fallback(|| async { ApiError::new(StatusCode::NOT_FOUND, "Nicht gefunden.") })
         .layer(DefaultBodyLimit::max(0))
-        .layer(middleware::from_fn(harden))
+        .layer(middleware::from_fn_with_state(csp(&access), harden))
         .with_state(monitor)
+}
+
+fn csp(access: &Access) -> HeaderValue {
+    // Die Adressen sind schon beim Start geprueft.
+    HeaderValue::try_from(format!("{CSP}{}", access.origins().join(" ")))
+        .unwrap_or(HeaderValue::from_static("default-src 'none'"))
+}
+
+async fn feed(State(m): State<Arc<Monitor>>, Path(file): Path<String>) -> ApiResult<Response> {
+    let found = file.strip_suffix(".xml").and_then(|slug| m.feed(slug));
+    let missing = || ApiError::new(StatusCode::NOT_FOUND, "Diesen Feed gibt es nicht.");
+    let kind = [(header::CONTENT_TYPE, "application/rss+xml; charset=utf-8")];
+    Ok((kind, found.ok_or_else(missing)?).into_response())
 }
 
 async fn current(State(m): State<Arc<Monitor>>) -> impl IntoResponse {
     ([(header::CONTENT_TYPE, "application/json")], m.page())
 }
 
-async fn harden(req: Request, next: Next) -> Response {
+async fn harden(State(csp): State<HeaderValue>, req: Request, next: Next) -> Response {
     let mut res = next.run(req).await;
     let h = res.headers_mut();
+    h.insert(header::CONTENT_SECURITY_POLICY, csp);
     for (name, value) in [
-        (header::CONTENT_SECURITY_POLICY, CSP),
         (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
-        (header::X_FRAME_OPTIONS, "DENY"),
         (header::REFERRER_POLICY, "no-referrer"),
         // Kurz genug, dass eine Stoerung sofort zu sehen ist.
         (header::CACHE_CONTROL, "public, max-age=10"),

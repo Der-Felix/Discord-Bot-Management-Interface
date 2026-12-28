@@ -44,7 +44,7 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 
 | Anfrage | Erfolg | Fehler |
 |---|---|---|
-| `GET /api/session` | `200`, angemeldet `{signed_in, name, admin, bots, users, history, must, passkeys}`, sonst `{signed_in, accounts, local, passkeys, mail, discord}`. Bei Gästen steht zusätzlich `guest: true`. `must`: Zuerst fehlt noch ein zweiter Faktor | |
+| `GET /api/session` | `200`, angemeldet `{signed_in, name, admin, bots, users, history, must, short, length, load, tastes, passkeys}`, sonst `{signed_in, accounts, local, passkeys, mail, discord}`. Bei Gästen steht zusätzlich `guest: true`. `must`: Zuerst fehlt noch ein zweiter Faktor. `short`: Das Passwort ist kürzer als die Regel (`length`) und muss zuerst ersetzt werden. `load`: darf die Auslastung sehen. `tastes`: eigene Einstellungen | |
 | `POST /api/setup` mit `{name, password}` | `204`, erstes Konto, setzt das Cookie | `400` Eingabe oder schon ein Konto vorhanden, `403` über die eigene Domain |
 | `POST /api/login` mit `{name, password, code?}` | `204`, setzt das Cookie. `202` mit `{second: true}`: Passwort richtig, der Code fehlt noch | `401` falsch, `429` zu viele Versuche |
 | `POST /api/join` mit `{token, name?, password}` | `204`, löst einen Link ein und setzt das Cookie. Ohne `name` bekommt ein vorhandenes Konto ein neues Passwort. Hat es einen zweiten Faktor, gibt es kein Cookie | `400` Eingabe, Name vergeben oder Link ungültig |
@@ -62,10 +62,15 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `POST /api/discord/enter` mit `{code, state}` | `204`, meldet einen Gast an | `400` abgelaufen oder fremder Vorgang, `403` kein passender Server oder ohne Zwei-Faktor-Anmeldung, `502` Discord antwortet nicht |
 | `GET`, `PUT`, `DELETE /api/discord` (Admin), `PUT` mit `{client, secret?, second}` | Anwendung für die Anmeldung mit Discord. `GET` nennt auch die Adresse für „Redirects“, nie das Secret | `400` von Discord abgelehnt, `502` |
 | `GET /api/passkeys`, `GET /api/passkeys/new`, `POST /api/passkeys`, `DELETE /api/passkeys/{id}` | eigene Passkeys | `400`, `404` |
-| `GET /api/seats`, `DELETE /api/seats/{id}` | angemeldete Geräte des Kontos | `404` |
+| `GET /api/seats`, `DELETE /api/seats/{id}` | angemeldete Geräte des Kontos mit IP-Adresse | `404` |
+| `PUT /api/tastes/{look, boards, map}` | `204`, eigene Einstellungen: Effekt und Startseite, Dashboards, Plätze auf der Bot-Map. Zusammen höchstens 128 KiB | `400`, `404` |
+| `GET /api/system` | `200`, Auslastung von Prozessor, Arbeitsspeicher und Festplatte, dazu der Verlauf von 30 Minuten. Für Admins, für andere nur mit der Regel `load` | `403` |
+| `GET /api/trouble` | `200`, die neuesten 100 Warnungen und Fehler der Bots, die das Konto verwalten darf, je mit `bot` | |
+| `GET /api/outside`, `GET /api/outside/feeds/{id}` | was ohne Anmeldung zu sehen ist: Adresse der Statusseite, öffentliche Bots, Feeds und Rechtstexte; die Beiträge eines Feeds | `404` |
+| `GET /api/feeds`, `POST /api/feeds`, `PUT` und `DELETE /api/feeds/{id}`, dazu `/posts` und `/posts/{id}` (Admin) | eigene RSS-Feeds und ihre Beiträge. Öffentlich stehen sie auf dem Port der Statusseite unter `/feed/{slug}.xml` | `400`, `403`, `404` |
 | `GET`, `PUT`, `DELETE /api/contact`, `POST /api/contact/confirm`, `PUT /api/contact/alerts` | eigene Mailadresse und Warnungen | `400` |
 | `POST /api/forgot` mit `{name}` | `202`, immer gleich, auch ohne passendes Konto | `429` |
-| `PUT /api/limits` (Admin) mit `{second, idle, inactive, leaked}` | `204`, Regeln für alle: zweiter Faktor, Stunden ohne Benutzung, Tage ohne Anmeldung, Abgleich mit Datenlecks | `400` |
+| `PUT /api/limits` (Admin) mit `{second, idle, inactive, leaked, length, load}` | `204`, Regeln für alle: zweiter Faktor, Stunden ohne Benutzung, Tage ohne Anmeldung, Abgleich mit Datenlecks, Mindestlänge der Passwörter (12 bis 64), Auslastung für alle | `400` |
 | `GET`, `POST /api/groups`, `PUT`, `DELETE /api/groups/{id}` | Gruppen `{name, note, bots, users, history, rights}`; ändern nur Admins | `400`, `404` |
 | `GET`, `PUT`, `DELETE /api/mailer` (Admin) | Mailserver; `PUT` verschickt erst eine Testmail an `to` | `400` |
 | `GET`, `POST /api/watchers`, `DELETE /api/watchers/{id}` (Admin) | Schlüssel für die Überwachung | `400`, `404` |
@@ -230,7 +235,9 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 - **Host:** Erlaubt sind `127.0.0.1:9090`, `localhost:9090` und die Domain aus `DISCORD_BMI_URL` (nur `https://`). Lokale Anfragen mit Proxy-Headern werden abgelehnt. Ein Proxy, der den Host auf `127.0.0.1:9090` ändert und keine solchen Header setzt, sieht für den Server aus wie dein eigener Rechner und darf nicht verwendet werden.
 - Schreibende Anfragen mit fremdem `Origin` oder `Sec-Fetch-Site` werden mit `403` abgelehnt; ohne diese Header (z. B. `curl`) sind sie erlaubt.
 - `passwort-zuruecksetzen [Name]` als Argument löscht Passwort und Sitzungen eines Kontos und zeigt einen Link für ein neues, auch während der Server läuft. Wer die Datenbank schreiben darf, kann das ohnehin.
-- Die CSP erlaubt nur Skripte, Schriften und Verbindungen vom eigenen Server; Bilder zusätzlich von `cdn.discordapp.com` für Profilbilder und Banner; Inline-Styles sind erlaubt, Inline-Skripte nicht.
+- Die CSP erlaubt nur Skripte, Schriften und Verbindungen vom eigenen Server; Bilder zusätzlich von `cdn.discordapp.com` für Profilbilder und Banner; Inline-Styles sind erlaubt, Inline-Skripte nicht. Rahmen dürfen `https://`-Seiten zeigen und die Statusseite. Jeder Rahmen hat `sandbox`, ohne das Recht, das Dashboard selbst umzuleiten. Die eigene Adresse lehnt das Dashboard ab, und einbetten lässt es sich ohnehin nirgends.
+- **Feeds:** Text und Links der Beiträge maskiert der Server für XML und HTML, Links nur mit `http` und `https`. Die Ausgabe trägt `nosniff` und eine CSP ohne Skripte.
+- **Auslastung:** `src/system.rs` misst alle paar Sekunden im Hintergrund und liest dabei nur Werte des Betriebssystems, ohne andere Programme zu starten. Namen von Prozessen, Rechnern oder Pfaden stehen nicht in der Antwort.
 - `/play` und `/feed` rufen keine internen Adressen ab (localhost, private Netze), auch nicht über DNS oder Weiterleitungen.
 - **Zweiter Faktor:** Codes nach RFC 6238 (SHA-1, 30 Sekunden, sechs Ziffern, ein Schritt Abweichung). Jeder Code und jeder Ersatzcode gilt einmal. Der Schlüssel ist wie die Tokens verschlüsselt, von den Ersatzcodes liegt nur die SHA-256-Prüfsumme in der Datenbank. Falsche Codes bremst der Server je Adresse und je Konto. Beim Einschalten enden alle anderen Sitzungen des Kontos.
 - **Passkeys:** WebAuthn mit Prüfung des Nutzers, ES256, EdDSA oder RS256 ab 2048 Bit. Jede Aufgabe gilt fünf Minuten, einmal und nur für ihren Zweck.
@@ -258,6 +265,10 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | `src/web/login.rs` | Anmeldung, Prüfung der Rechte, Cookies, erlaubte Hosts |
 | `src/uptime.rs` | Messung der Verfügbarkeit, Meldungen und Warnungen |
 | `src/web/uptime.rs` | Statusseite und ihre Einstellungen |
+| `src/uptime/feeds.rs`, `src/web/feeds.rs` | Eigene RSS-Feeds und der Blick von außen |
+| `src/system.rs` | Auslastung des Rechners |
+| `src/auth/tastes.rs` | Einstellungen je Konto: Effekt, Dashboards, Bot-Map |
+| `src/journal.rs`, `src/web/journal.rs` | Protokoll je Bot, gespeichert in der Datenbank |
 | `src/web/users.rs` | Benutzerverwaltung und Freigaben |
 | `src/auth.rs` | Konten, Sitzungen und Bremse gegen Ausprobieren |
 | `src/auth/accounts.rs` | Einladungen, Rechte je Bot und Verlauf |

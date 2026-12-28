@@ -269,6 +269,9 @@ async fn the_log_tells_what_happened_to_a_bot() {
     let error = entries.iter().find(|e| e["level"] == "error").unwrap();
     assert!(error["text"].as_str().unwrap().contains("Token"), "{error}");
     assert!(!v.to_string().contains(&token(1)));
+    let (_, all) = call(&app, Method::GET, "/api/trouble", None).await;
+    let all = all.as_array().unwrap();
+    assert!(!all.is_empty() && all.iter().all(|e| e["bot"] == id.as_str()));
     let (_, quiet) = call(&app, Method::GET, &format!("/api/bots/{other}/log"), None).await;
     let loud = |e: &Value| e["level"] == "error" || e["level"] == "warn";
     assert!(!quiet["entries"].as_array().unwrap().iter().any(loud));
@@ -1235,7 +1238,7 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
     let (status, v) = call(&app, Method::GET, "/api/session", None).await;
     let legal = json!({"imprint": false, "privacy": false});
     let expected = json!({"signed_in": false, "accounts": false, "discord": false, "local": true,
-        "passkeys": false, "mail": false, "legal": legal});
+        "length": 12, "passkeys": false, "mail": false, "legal": legal});
     assert_eq!((status, v), (StatusCode::OK, expected));
     for path in ["/", "/app.js", "/app.css", "/theme.js", "/favicon.ico"] {
         let (status, _) = call_raw(&app, path).await;
@@ -1272,6 +1275,14 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
         (Method::POST, "/api/passkeys".into()),
         (Method::GET, "/api/passkeys/new".into()),
         (Method::GET, "/api/seats".into()),
+        (Method::GET, "/api/tastes".into()),
+        (Method::PUT, "/api/tastes/look".into()),
+        (Method::GET, "/api/system".into()),
+        (Method::GET, "/api/trouble".into()),
+        (Method::GET, "/api/outside".into()),
+        (Method::GET, "/api/outside/feeds/x".into()),
+        (Method::GET, "/api/feeds".into()),
+        (Method::POST, "/api/feeds".into()),
         (Method::PUT, "/api/contact".into()),
         (Method::POST, "/api/confirm".into()),
         (Method::POST, "/api/confirm/passkey".into()),
@@ -1716,6 +1727,36 @@ async fn every_bot_route_checks_the_level() {
 }
 
 #[tokio::test]
+async fn problems_are_listed_only_for_bots_one_may_manage() {
+    let t = team(1).await;
+    let new = Some(json!({"name": "fatal", "token": token(1)}));
+    let (_, v) = ask(&t.app, &t.anna, Method::POST, "/api/bots", new).await;
+    let bot = format!("/api/bots/{}", v["id"].as_str().unwrap());
+    ask(&t.app, &t.anna, Method::POST, &format!("{bot}/start"), None).await;
+    let count = |who: String| {
+        let app = t.app.clone();
+        async move {
+            let (status, v) = ask(&app, &who, Method::GET, "/api/trouble", None).await;
+            assert_eq!(status, StatusCode::OK);
+            v.as_array().unwrap().len()
+        }
+    };
+    for _ in 0..200 {
+        if count(t.anna.clone()).await > 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(count(t.anna.clone()).await > 0 && count(t.admin.clone()).await > 0);
+    assert_eq!(count(t.bert.clone()).await, 0);
+    for (level, visible) in [("view", false), ("edit", true)] {
+        let body = Some(json!({"name": "Bert", "level": level}));
+        ask(&t.app, &t.anna, Method::PUT, &format!("{bot}/rights"), body).await;
+        assert_eq!(count(t.bert.clone()).await > 0, visible, "{level}");
+    }
+}
+
+#[tokio::test]
 async fn only_admins_manage_accounts() {
     let t = team(0).await;
     let rights = json!({"admin": true, "bots": 0});
@@ -1746,12 +1787,22 @@ async fn only_admins_manage_accounts() {
         (
             Method::PUT,
             "/api/limits".into(),
-            Some(json!({"second": true, "idle": 12, "inactive": 90, "leaked": true})),
+            Some(
+                json!({"second": true, "idle": 12, "inactive": 90, "leaked": true, "length": 12, "load": false}),
+            ),
         ),
         (Method::GET, "/api/groups".into(), None),
         (Method::POST, "/api/groups".into(), Some(json!({}))),
         (Method::PUT, "/api/groups/x".into(), Some(json!({}))),
         (Method::DELETE, "/api/groups/x".into(), None),
+        (Method::GET, "/api/system".into(), None),
+        (Method::GET, "/api/feeds".into(), None),
+        (Method::POST, "/api/feeds".into(), Some(json!({}))),
+        (Method::PUT, "/api/feeds/x".into(), Some(json!({}))),
+        (Method::DELETE, "/api/feeds/x".into(), None),
+        (Method::POST, "/api/feeds/x/posts".into(), Some(json!({}))),
+        (Method::PUT, "/api/feeds/x/posts/y".into(), Some(json!({}))),
+        (Method::DELETE, "/api/feeds/x/posts/y".into(), None),
         (Method::GET, "/api/mailer".into(), None),
         (Method::PUT, "/api/mailer".into(), Some(json!({}))),
         (Method::DELETE, "/api/mailer".into(), None),
@@ -1771,7 +1822,8 @@ async fn only_admins_manage_accounts() {
     }
     let (status, v) = ask(&t.app, &t.anna, Method::GET, "/api/session", None).await;
     let expected = json!({"signed_in": true, "name": "Anna", "admin": false, "bots": 0, "must": false,
-            "users": false, "history": false, "passkeys": false,
+            "users": false, "history": false, "passkeys": false, "short": false, "length": 12,
+            "load": false, "tastes": {},
             "legal": {"imprint": false, "privacy": false}});
     assert_eq!((status, v), (StatusCode::OK, expected));
 
@@ -1839,6 +1891,197 @@ async fn everyone_can_take_their_data_along_and_leave() {
     assert_eq!(status, StatusCode::UNAUTHORIZED);
     let (_, v) = ask(&t.app, &t.admin, Method::GET, "/api/history", None).await;
     assert_eq!(v[0]["what"], "Eigenes Konto gelöscht");
+}
+
+#[tokio::test]
+async fn a_longer_minimum_applies_at_the_next_sign_in() {
+    let t = team(0).await;
+    let rules = |length: usize, load: bool| {
+        let new = json!({"second": false, "idle": 12, "inactive": 90, "leaked": false,
+            "length": length, "load": load});
+        ask(&t.app, &t.admin, Method::PUT, "/api/limits", Some(new))
+    };
+    for length in [0, 11, 65] {
+        assert_eq!(rules(length, false).await.0, StatusCode::BAD_REQUEST);
+    }
+    assert_eq!(rules(30, true).await.0, StatusCode::NO_CONTENT);
+    // Die Auslastung dürfen jetzt alle sehen, gemessen wird im Test nicht.
+    let (status, _) = ask(&t.app, &t.anna, Method::GET, "/api/system", None).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+
+    let enter = |password: &str| {
+        let body = json!({"name": "Anna", "password": password});
+        from(&t.app, "", Method::POST, "/api/login", Some(body))
+    };
+    let (status, anna) = enter(PASSWORD).await;
+    let anna = anna.unwrap();
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (_, v) = ask(&t.app, &anna, Method::GET, "/api/session", None).await;
+    assert_eq!((&v["short"], &v["length"]), (&json!(true), &json!(30)));
+    let (status, _) = ask(&t.app, &anna, Method::GET, "/api/bots", None).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let long = "ein wirklich sehr langes neues Passwort";
+    let new = |new: &str| Some(json!({"old": PASSWORD, "new": new}));
+    let short = new("ein anderes Passwort");
+    let (status, v) = ask(&t.app, &anna, Method::PUT, "/api/password", short).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(v["error"].as_str().unwrap().contains("30 bis"), "{v}");
+    let (_, anna) = from(&t.app, &anna, Method::PUT, "/api/password", new(long)).await;
+    let (status, _) = ask(&t.app, &anna.unwrap(), Method::GET, "/api/bots", None).await;
+    assert_eq!(status, StatusCode::OK);
+
+    // Lockert ein Admin die Regel, muss niemand mehr etwas ändern.
+    let body = json!({"name": "Bert", "password": PASSWORD});
+    let (_, bert) = from(&t.app, "", Method::POST, "/api/login", Some(body)).await;
+    let bert = bert.unwrap();
+    let (status, _) = ask(&t.app, &bert, Method::GET, "/api/bots", None).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert_eq!(rules(12, false).await.0, StatusCode::NO_CONTENT);
+    let (status, _) = ask(&t.app, &bert, Method::GET, "/api/bots", None).await;
+    assert_eq!(status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn tastes_stay_with_their_account_and_devices_show_their_address() {
+    let t = team(0).await;
+    let look = json!({"strength": 0, "length": 30, "start": "board"});
+    let path = "/api/tastes/look";
+    let (status, v) = ask(&t.app, &t.anna, Method::PUT, path, Some(look.clone())).await;
+    assert_eq!((status, &v), (StatusCode::OK, &look));
+    let (_, v) = ask(&t.app, &t.anna, Method::GET, "/api/session", None).await;
+    assert_eq!(v["tastes"]["look"], look);
+    let (_, v) = ask(&t.app, &t.bert, Method::GET, "/api/tastes", None).await;
+    assert_eq!(v, json!({}));
+    let path = "/api/tastes/boards";
+    let bad = json!([{"name": "x", "items": [{"title": "", "w": 1, "h": 1,
+        "thing": {"kind": "frame", "url": "javascript:alert(1)"}}]}]);
+    let (status, _) = ask(&t.app, &t.anna, Method::PUT, path, Some(bad)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (_, v) = ask(&t.app, &t.anna, Method::GET, "/api/seats", None).await;
+    assert_eq!(v[0]["latest"], "127.0.0.1");
+}
+
+#[tokio::test]
+async fn addresses_from_outside_are_exact_for_the_owner_only() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let app = router(manager, Some("https://bots.example.org"));
+    let setup = request(Method::POST, "/api/setup", Some(login()));
+    cookie(app.clone().oneshot(setup).await.unwrap());
+    let outside = |method, path: &str, cookie: &str, ip: &str, body| {
+        let mut req = request(method, path, body);
+        let h = req.headers_mut();
+        h.insert(header::HOST, "bots.example.org".parse().unwrap());
+        h.insert(header::ORIGIN, "https://bots.example.org".parse().unwrap());
+        h.insert(header::COOKIE, cookie.parse().unwrap());
+        let chain = format!("6.6.6.6, {ip}");
+        h.insert("x-forwarded-for", chain.parse().unwrap());
+        req
+    };
+    let enter = outside(
+        Method::POST,
+        "/api/login",
+        "",
+        "2001:db8::17",
+        Some(login()),
+    );
+    let own = cookie(app.clone().oneshot(enter).await.unwrap()).0;
+    // Ohne zweiten Faktor ist hier Schluss, die neue Adresse zählt trotzdem nicht mit.
+    let seats = outside(Method::GET, "/api/seats", &own, "198.51.100.9", None);
+    assert_eq!(send(&app, seats).await.0, StatusCode::FORBIDDEN);
+    let me = outside(Method::GET, "/api/me", &own, "198.51.100.9", None);
+    let (status, text) = send(&app, me).await;
+    assert_eq!(status, StatusCode::OK);
+    let v: Value = serde_json::from_str(&text).unwrap();
+    let seat = v["angemeldete_geraete"].as_array().unwrap();
+    let seat = seat
+        .iter()
+        .find(|s| s["adresse_beim_anmelden"] == "2001:db8::17");
+    assert_eq!(seat.unwrap()["letzte_adresse"], "198.51.100.9");
+    // Der Verlauf, den auch andere sehen, kennt nur das Netz.
+    assert!(!v["verlauf"].to_string().contains("2001:db8::17"));
+}
+
+#[tokio::test]
+async fn own_feeds_are_public_and_everything_else_stays_inside() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
+    let access = web::Access::new(Auth::in_memory(), None).unwrap();
+    let app = web::router(manager, access.clone(), monitor.clone());
+    let page = web::status_page(monitor.clone(), access);
+    let req = request(Method::POST, "/api/setup", Some(login()));
+    let admin = cookie(app.clone().oneshot(req).await.unwrap()).0;
+    let run = |method, path: String, body| {
+        let (app, admin) = (app.clone(), admin.clone());
+        async move { ask(&app, &admin, method, &path, body).await }
+    };
+    let feed = |slug: &str, shown: bool| {
+        Some(
+            json!({"slug": slug, "title": "Neues & mehr", "about": "", "link": "",
+            "shown": shown, "incidents": true}),
+        )
+    };
+    let (status, v) = run(Method::POST, "/api/feeds".into(), feed("neues", true)).await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    assert_eq!(v["start"], "http://127.0.0.1:9091/feed/");
+    let id = v["feeds"][0]["id"].as_str().unwrap().to_owned();
+    let again = run(Method::POST, "/api/feeds".into(), feed("neues", true)).await;
+    assert_eq!(again.0, StatusCode::BAD_REQUEST);
+    run(Method::POST, "/api/feeds".into(), feed("still", false)).await;
+    let post = |title: &str| Some(json!({"title": title, "text": "<b>x</b>", "link": ""}));
+    let path = format!("/api/feeds/{id}/posts");
+    let (status, v) = run(Method::POST, path.clone(), post("Erster")).await;
+    assert_eq!(status, StatusCode::OK);
+    let (own, bad) = (v["feeds"][0]["posts"][0]["id"].as_str().unwrap(), post(""));
+    assert_eq!(
+        run(Method::POST, path.clone(), bad).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    let foreign = run(Method::POST, "/api/feeds/x/posts".into(), post("y")).await;
+    assert_eq!(foreign.0, StatusCode::NOT_FOUND);
+    run(Method::PUT, format!("{path}/{own}"), post("Geändert")).await;
+
+    let req = Request::get("/feed/neues.xml").body(Body::empty()).unwrap();
+    let res = page.clone().oneshot(req).await.unwrap();
+    let kind = res.headers()[header::CONTENT_TYPE].to_str().unwrap();
+    assert!(kind.starts_with("application/rss+xml"));
+    let csp = res.headers()[header::CONTENT_SECURITY_POLICY]
+        .to_str()
+        .unwrap();
+    assert!(csp.ends_with("frame-ancestors http://127.0.0.1:9090 http://localhost:9090"));
+    let (status, text) = visit(&page, Method::GET, "/feed/neues.xml").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(text.contains("Neues &amp; mehr") && text.contains("Geändert"));
+    assert!(!text.contains("<b>"));
+    // Wer die Adresse kennt, kommt auch an den anderen, aber die Seite nennt ihn nicht.
+    let (status, _) = visit(&page, Method::GET, "/feed/still.xml").await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, text) = visit(&page, Method::GET, "/status.json").await;
+    let v: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(
+        v["feeds"],
+        json!([{"title": "Neues & mehr", "path": "/feed/neues.xml"}])
+    );
+    let (_, v) = run(Method::GET, "/api/outside".into(), None).await;
+    assert_eq!(v["feeds"].as_array().unwrap().len(), 1);
+    let (_, v) = run(Method::GET, format!("/api/outside/feeds/{id}"), None).await;
+    assert_eq!(v["posts"][0]["title"], "Geändert");
+    for path in ["/feed/x.xml", "/feed/neues", "/feed/..%2fneues.xml"] {
+        let (status, _) = visit(&page, Method::GET, path).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
+    }
+    run(Method::DELETE, format!("/api/feeds/{id}"), None).await;
+    let (status, _) = visit(&page, Method::GET, "/feed/neues.xml").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    // Mit eigener Domain darf nur sie die Statusseite einbetten.
+    let access = web::Access::new(Auth::in_memory(), Some("https://bots.example.org")).unwrap();
+    let page = web::status_page(monitor, access);
+    let req = Request::get("/").body(Body::empty()).unwrap();
+    let res = page.oneshot(req).await.unwrap();
+    let csp = res.headers()[header::CONTENT_SECURITY_POLICY]
+        .to_str()
+        .unwrap();
+    assert!(csp.contains("frame-ancestors https://bots.example.org http://127"));
 }
 
 #[tokio::test]
@@ -2014,7 +2257,11 @@ async fn second_factor_protects_the_sign_in() {
     assert_eq!(v, json!({"active": true, "spares": 9, "required": false}));
 
     // Verlangt es ein Admin, kommt niemand ohne weiter.
-    let all = |on: bool| Some(json!({"second": on, "idle": 12, "inactive": 90, "leaked": false}));
+    let all = |on: bool| {
+        Some(
+            json!({"second": on, "idle": 12, "inactive": 90, "leaked": false, "length": 12, "load": false}),
+        )
+    };
     let policy = |on| ask(&t.app, &t.admin, Method::PUT, "/api/limits", all(on));
     assert_eq!(policy(true).await.0, StatusCode::BAD_REQUEST);
     let (_, own_setup) = ask(&t.app, &t.admin, post.clone(), "/api/second", own.clone()).await;

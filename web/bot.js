@@ -326,7 +326,7 @@ function drawRecent(list, bot) {
   const entries = (recent.get(bot.id) || []).filter((e) => e.level !== "debug").slice(0, 6);
   list.replaceChildren(...entries.map((entry) => logRow(entry, bot, true)));
   if (!entries.length)
-    list.append(make("p", "hint", recent.has(bot.id) ? "Seit dem letzten Start des Programms ist nichts passiert." : "Wird geladen …"));
+    list.append(make("p", "hint", recent.has(bot.id) ? "In den letzten 7 Tagen ist nichts passiert." : "Wird geladen …"));
 }
 function serverName(bot, id) {
   return bot.servers.find((s) => s.id === id)?.name || "Server " + id;
@@ -375,16 +375,95 @@ async function copyText(text) {
     message("Der Browser erlaubt das Kopieren nicht. Nutze „Herunterladen“.");
   }
 }
-// Zeilen je Tag, das Neueste oben.
-function logList(target, entries, bot, empty) {
+// Zeilen je Tag, das Neueste oben. `open` merkt sich aufgeklappte Einträge.
+function logList(target, entries, bot, empty, open) {
   const rows = [];
   let day = "";
   for (const entry of entries) {
     const at = new Date(entry.at).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
     if (at !== day) rows.push(make("h4", "", (day = at)));
-    rows.push(logRow(entry, bot));
+    rows.push(open ? openRow(entry, bot, open) : logRow(entry, bot));
   }
   target.replaceChildren(...(rows.length ? rows : [make("p", "hint", empty)]));
+}
+// Ein Klick auf die Zeile zeigt alles, was zu dem Eintrag bekannt ist.
+function openRow(entry, bot, { ids, only }) {
+  const box = document.createElement("details"),
+    line = make("summary", "", logRow(entry, bot));
+  box.className = "logEntry";
+  box.append(line);
+  const fill = () => {
+    if (!box.open || box.children.length > 1) return;
+    const facts = [
+      ["Zeitpunkt", new Date(entry.at).toLocaleString("de-DE", { dateStyle: "full", timeStyle: "medium" })],
+      ["Modul", areaNames(entry.area)],
+      entry.server && ["Server", serverName(bot, entry.server) + " (" + entry.server + ")"],
+      entry.times > 1 && ["Wiederholt", entry.times + "-mal, zuletzt zu dieser Zeit"],
+      entry.took != null && ["Dauer", entry.took + " ms"],
+    ].filter(Boolean);
+    const list = make("dl", "", ...facts.map(([name, value]) => make("div", "", make("dt", "", name), make("dd", "", value)))),
+      tools = make("div", "logTools", button("rules", "Kopieren", () => copyText(logLine(entry, bot))));
+    if (entry.area) tools.append(button("search", "Nur " + areaNames(entry.area), () => only(entry)));
+    box.append(make("div", "logMore", list, tools));
+  };
+  box.open = ids.has(entry.id);
+  fill();
+  box.ontoggle = () => {
+    if (box.open) ids.add(entry.id);
+    else ids.delete(entry.id);
+    fill();
+  };
+  return box;
+}
+// Wie viel wann passiert ist. Ein Klick auf einen Balken zeigt nur diese Zeit.
+function logChart(pick) {
+  const plot = make("div", "bars"),
+    from = make("span"),
+    legend = make("div", "legend");
+  for (const [kind, name] of [["error", "Fehler"], ["warn", "Warnungen"], ["calm", "Übrige"]]) legend.append(make("span", kind, name));
+  const root = make("div", "logChart", legend, plot, make("div", "times", from, make("span", "", "jetzt")));
+  root.show = (entries, start, end, slot) => {
+    const count = Math.max(1, Math.round((end - start) / slot)),
+      slots = Array.from({ length: count }, () => ({ error: 0, warn: 0, calm: 0 }));
+    for (const entry of entries) {
+      const at = Math.floor((entry.at - start) / slot);
+      if (slots[at]) slots[at][["error", "warn"].includes(entry.level) ? entry.level : "calm"] += 1;
+    }
+    const most = Math.max(1, ...slots.map((s) => s.error + s.warn + s.calm)),
+      format = slot < 3600000 * 2 ? { hour: "2-digit", minute: "2-digit" } : { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" };
+    from.textContent = new Date(start).toLocaleString("de-DE", format);
+    const focused = Array.from(plot.children).indexOf(document.activeElement);
+    plot.replaceChildren(
+      ...slots.map((found, at) => {
+        const total = found.error + found.warn + found.calm,
+          since = start + at * slot,
+          time = [since, since + slot].map((t) => new Date(t).toLocaleString("de-DE", format)).join(" bis "),
+          text = [
+            found.error && found.error + " Fehler",
+            found.warn && found.warn + (found.warn === 1 ? " Warnung" : " Warnungen"),
+            found.calm && found.calm + " übrige",
+          ].filter(Boolean).join(", ") || "Nichts",
+          bar = button("", "", () => pick([since, since + slot]), "slot");
+        bar.setAttribute("aria-label", time + ": " + text);
+        bar.disabled = !total;
+        for (const kind of ["calm", "warn", "error"]) {
+          if (!found[kind]) continue;
+          const part = make("i", kind);
+          part.style.height = (found[kind] / most) * 100 + "%";
+          bar.prepend(part);
+        }
+        const tip = () => {
+          const box = bar.getBoundingClientRect();
+          showTip(box.left + box.width / 2, box.top, text, time);
+        };
+        bar.onpointerenter = bar.onfocus = tip;
+        bar.onpointerleave = bar.onblur = hideTip;
+        return bar;
+      }),
+    );
+    if (focused >= 0) plot.children[focused]?.focus({ preventScroll: true });
+  };
+  return root;
 }
 function logPage(body, bot) {
   const path = "/" + bot.id + "/log";
@@ -426,7 +505,22 @@ function logPage(body, bot) {
     find = make("label", "search"),
     list = make("div", "logList"),
     record = button("pulse", "", toggle),
-    state = make("p", "hint");
+    state = make("p", "hint"),
+    span = choose("", [["Letzte 7 Tage", 168], ["Letzte 24 Stunden", 24], ["Letzte Stunde", 1]], 168),
+    reset = button("x", "", () => ((slot = null), draw()), "text"),
+    opened = {
+      ids: new Set(),
+      only: (entry) => {
+        area.value = entry.area;
+        draw();
+      },
+    };
+  let slot = null;
+  const chart = logChart((range) => {
+    slot = slot && slot[0] === range[0] ? null : range;
+    draw();
+  });
+  named(span, "Zeitraum");
   Object.assign(search, { type: "search", placeholder: "Suchen …" });
   search.setAttribute("aria-label", "Protokoll durchsuchen");
   find.innerHTML = icon("search", 18);
@@ -434,10 +528,17 @@ function logPage(body, bot) {
   named(level, "Wichtigkeit");
   named(area, "Modul");
   named(server, "Server");
-  const shown = () => {
-    const wanted = search.value.trim().toLowerCase();
+  // Volle Stunden, damit die Balken nicht bei jedem Neuzeichnen wandern.
+  const width = () => ({ 168: 4 * 3600000, 24: 3600000, 1: 300000 })[span.value],
+    end = () => Math.ceil(Date.now() / width()) * width(),
+    begin = () => end() - span.value * 3600000;
+  const shown = (all) => {
+    const wanted = search.value.trim().toLowerCase(),
+      [from, to] = (!all && slot) || [begin(), Infinity];
     return entries.filter(
       (e) =>
+        e.at >= from &&
+        e.at < to &&
         logOrder.indexOf(e.level) >= logOrder.indexOf(level.value) &&
         (!area.value || (e.area || "-") === area.value) &&
         (!server.value || e.server === server.value) &&
@@ -457,13 +558,22 @@ function logPage(body, bot) {
     options(area, entries.map((e) => e.area || "-"), "Alle Module", (key) => areaNames(key));
     options(server, entries.map((e) => e.server).filter(Boolean), "Alle Server", (key) => serverName(now(), key));
     server.hidden = server.options.length < 2;
-    logList(list, shown(), now(), entries.length ? "Dazu gibt es keine Einträge." : "Noch nichts aufgezeichnet.");
+    const all = shown(true);
+    chart.hidden = !entries.length;
+    chart.show(all, begin(), end(), width());
+    reset.hidden = !slot;
+    if (slot) {
+      const time = (at) => new Date(at).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+      reset.lastChild.textContent = time(slot[0]) + " bis " + time(slot[1]);
+      reset.setAttribute("aria-label", "Auswahl aufheben: " + reset.lastChild.textContent);
+    }
+    logList(list, shown(), now(), entries.length ? "Dazu gibt es keine Einträge." : "Noch nichts aufgezeichnet.", opened);
     const on = detailed && detailed * 1000 > Date.now();
     record.lastChild.textContent = on ? "Aufzeichnung beenden" : "Ausführlich aufzeichnen";
     record.classList.toggle("active", !!on);
     state.textContent = on
       ? "Bis " + new Date(detailed * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr steht hier auch, welche Abläufe liefen, wie lange etwas dauerte und was Discord genau geantwortet hat."
-      : "Bleibt bis zu 7 Tage im Arbeitsspeicher und verschwindet beim Neustart des Programms. Nachrichten und Namen von Mitgliedern stehen nicht darin.";
+      : "Bleibt bis zu 7 Tage, auch über einen Neustart hinweg. Nachrichten und Namen von Mitgliedern stehen nicht darin.";
   };
   const take = (view) => {
     ({ entries, detailed } = view);
@@ -494,12 +604,18 @@ function logPage(body, bot) {
     timer = setTimeout(load, 4000);
   }
   level.onchange = area.onchange = server.onchange = search.oninput = draw;
+  span.onchange = () => {
+    slot = null;
+    draw();
+  };
   const text = () => shown().map((e) => logLine(e, now())).join("\n") + "\n";
   const box = panel(
     "Protokoll",
     record,
-    make("div", "logBar", find, level, area, server),
+    make("div", "logBar", find, span, level, area, server),
     state,
+    chart,
+    reset,
     list,
     make(
       "div",
@@ -547,6 +663,11 @@ async function restart(bot) {
 
 // Meldungen des Programms selbst, nur für Admins auf der Seite „Aktivität“.
 async function loadProgram() {
+  const all = $("#allTrouble .logList");
+  request("/trouble", "GET", undefined, "/api").then(
+    (entries) => drawTrouble(all, entries, 100),
+    (e) => all.replaceChildren(make("p", "err", e.message)),
+  );
   const box = $("#programLog");
   box.hidden = !me?.admin;
   if (box.hidden) return;

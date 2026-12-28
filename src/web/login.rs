@@ -27,13 +27,14 @@ use crate::{
 
 const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
 /// Ohne Anmeldung erreichbar. Alles andere ist gesperrt, auch was es nicht gibt.
-const PUBLIC: [&str; 24] = [
+const PUBLIC: [&str; 25] = [
     "/",
     "/app.css",
     "/status.css",
     "/app.js",
     "/account.js",
     "/bot.js",
+    "/board.js",
     "/theme.js",
     "/icon.svg",
     "/favicon.ico",
@@ -55,8 +56,17 @@ const PUBLIC: [&str; 24] = [
     "/api/monitoring/checkmk",
 ];
 /// Eigene Angelegenheiten, die jedes Konto selbst regelt.
-const OWN: [&str; 19] = [
+const OWN: [&str; 25] = [
     "/api/bots",
+    // Nur von Bots, deren Protokoll dieses Konto lesen darf.
+    "/api/trouble",
+    "/api/tastes",
+    "/api/tastes/{key}",
+    // Nur, was Besucher ohnehin sehen.
+    "/api/outside",
+    "/api/outside/feeds/{feed}",
+    // Wer das sehen darf, prueft der Weg selbst.
+    "/api/system",
     "/api/me",
     "/api/name",
     "/api/password",
@@ -110,6 +120,15 @@ const FIRST: [&str; 8] = [
     "/api/confirm/passkey",
     "/api/passkeys",
     "/api/passkeys/new",
+];
+
+/// Erreichbar, solange ein Konto erst ein laengeres Passwort festlegen muss.
+const LONGER: [&str; 5] = [
+    "/api/password",
+    "/api/me",
+    "/api/tastes",
+    "/api/logout",
+    "/api/logout-all",
 ];
 
 /// So viele Anfragen aller Gaeste eines Bots in der Minute fragen bei Discord nach.
@@ -274,13 +293,33 @@ impl Access {
     }
 
     /// Der Proxy haengt die Adresse des Besuchers hinten an, alles davor kann erfunden sein.
-    pub fn source(&self, headers: &HeaderMap) -> String {
-        if !self.is_outside(headers) {
-            return auth::HERE.into();
-        }
+    fn visitor<'a>(&self, headers: &'a HeaderMap) -> &'a str {
         let last = headers.get_all("x-forwarded-for").iter().next_back();
         let last = last.and_then(|v| v.to_str().ok()?.rsplit(',').next());
-        auth::source(last.unwrap_or(""))
+        last.unwrap_or("")
+    }
+
+    pub fn source(&self, headers: &HeaderMap) -> String {
+        match self.is_outside(headers) {
+            true => auth::source(self.visitor(headers)),
+            false => auth::HERE.into(),
+        }
+    }
+
+    /// Die genaue Adresse. Nur fuer die Liste der eigenen Geraete, nie fuer den Verlauf.
+    /// Lokal gibt es nur eine, der Server hoert auf keine andere.
+    fn address(&self, headers: &HeaderMap) -> String {
+        match self.is_outside(headers) {
+            true => auth::address(self.visitor(headers)).unwrap_or_default(),
+            false => "127.0.0.1".into(),
+        }
+    }
+
+    /// Adressen, unter denen das Dashboard erreichbar ist.
+    pub fn origins(&self) -> Vec<String> {
+        let own = self.domain.iter().map(|own| format!("https://{own}"));
+        let local = HOSTS.iter().map(|host| format!("http://{host}"));
+        own.chain(local).collect()
     }
 
     fn cookie_name(&self, headers: &HeaderMap) -> &'static str {
@@ -382,7 +421,8 @@ impl Access {
         let source = self.source(headers);
         let new = || auth::random().unwrap_or_default();
         let mark = self.mark(headers).unwrap_or_else(new);
-        let new = self.auth.describe(token.to_owned(), agent, &source, &mark);
+        let place = (&*source, &*self.address(headers));
+        let new = self.auth.describe(token.to_owned(), agent, place, &mark);
         let new = new.await;
         if let Some(device) = new {
             if let Ok(Some((who, _))) = self.auth.who(token.to_owned(), None).await {
@@ -492,6 +532,12 @@ pub async fn require(State(a): State<Arc<Access>>, mut req: Request, next: Next)
     match admit(&a, &mut req).await {
         Ok(mut who) => {
             who.source = a.source(req.headers());
+            let address = a.address(req.headers());
+            if !address.is_empty() && who.latest != address {
+                // Nur zum Anzeigen, die Anfrage selbst haengt nicht daran.
+                let _ = a.auth.moved(who.session.clone(), address.clone()).await;
+                who.latest = address;
+            }
             req.extensions_mut().insert(who);
             next.run(req).await
         }
@@ -531,6 +577,10 @@ async fn admit(a: &Access, req: &mut Request) -> ApiResult<Who> {
     };
     if who.must && !route.is_some_and(|r| FIRST.contains(&r)) {
         let text = "Richte zuerst einen Passkey oder die Zwei-Faktor-Anmeldung ein.";
+        return Err(ApiError::new(StatusCode::FORBIDDEN, text));
+    }
+    if who.short && !who.must && !route.is_some_and(|r| LONGER.contains(&r)) {
+        let text = "Lege zuerst ein längeres Passwort fest. So verlangen es die Regeln hier.";
         return Err(ApiError::new(StatusCode::FORBIDDEN, text));
     }
     match route {
@@ -696,6 +746,7 @@ async fn session(
         _ => None,
     };
     let texts = a.texts().await?;
+    let rules = a.auth.limits().await?;
     let legal = json!({
         "imprint": !texts.imprint.is_empty(),
         "privacy": !texts.privacy.is_empty(),
@@ -723,6 +774,10 @@ async fn session(
             "users": who.users,
             "history": who.history,
             "must": who.must,
+            "short": who.short,
+            "length": rules.length,
+            "load": who.admin || rules.load,
+            "tastes": a.auth.tastes(who.id).await?,
             "passkeys": a.site(&headers).is_ok(),
             "legal": legal,
         }),
@@ -730,6 +785,7 @@ async fn session(
             "signed_in": false,
             "accounts": a.auth.has_accounts().await?,
             "local": !a.is_outside(&headers),
+            "length": rules.length,
             "passkeys": a.site(&headers).is_ok(),
             "mail": a.auth.mailer().await?.is_some(),
             "discord": a.auth.discord().await?.is_some(),

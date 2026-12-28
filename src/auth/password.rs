@@ -138,26 +138,25 @@ fn weak(password: &str, name: &str) -> Option<&'static str> {
     None
 }
 
-pub(super) fn check_length(password: &str) -> Result<()> {
+pub(super) fn check_length(password: &str, least: usize) -> Result<()> {
     let length = password.chars().count();
-    if (MIN_PASSWORD..=MAX_PASSWORD).contains(&length) {
+    if (least.max(MIN_PASSWORD)..=MAX_PASSWORD).contains(&length) {
         return Ok(());
     }
     invalid(format!(
-        "Das Passwort braucht {MIN_PASSWORD} bis {MAX_PASSWORD} Zeichen."
+        "Das Passwort braucht {least} bis {MAX_PASSWORD} Zeichen."
     ))
 }
 
 impl Auth {
     /// Prueft ein neues Passwort. Antwortet der Dienst nicht, gelten nur die eigenen Regeln.
     pub(super) async fn check_new(&self, password: &str, name: &str) -> Result<()> {
-        check_length(password)?;
+        let rules = self.limits().await?;
+        check_length(password, rules.length)?;
         if let Some(why) = weak(password, name) {
             return invalid(why);
         }
-        let on = "SELECT leaked FROM policy";
-        let on = self.db(move |db| Ok(db.query_row(on, [], |r| r.get(0))?));
-        let (Some(lookup), true) = (&self.lookup, on.await?) else {
+        let (Some(lookup), true) = (&self.lookup, rules.leaked) else {
             return Ok(());
         };
         let hash = super::hex(&Sha1::digest(password.as_bytes())).to_uppercase();
@@ -173,6 +172,21 @@ impl Auth {
                 Ok(())
             }
         }
+    }
+
+    /// Gespeichert ist nur eine Pruefsumme. Ob ein altes Passwort der Regel genuegt, zeigt
+    /// sich deshalb erst, wenn es jemand eingibt.
+    pub(super) async fn note_length(&self, account: String, password: &str) -> Result<()> {
+        let length = password.chars().count() as i64;
+        self.db(move |db| {
+            db.execute(
+                "UPDATE accounts SET short = ?2 < (SELECT length FROM policy)
+                 WHERE id = ?1 AND short <> (?2 < (SELECT length FROM policy))",
+                (account, length),
+            )?;
+            Ok(())
+        })
+        .await
     }
 }
 

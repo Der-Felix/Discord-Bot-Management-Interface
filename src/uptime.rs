@@ -4,6 +4,8 @@
 //! Gemessen wird nur, solange ein Bot laufen soll. Wer ihn absichtlich stoppt, erzeugt
 //! keinen Ausfall. Stand das Programm selbst still, zaehlt die Zeit als Ausfall.
 
+pub mod feeds;
+
 use std::{
     collections::HashMap,
     path::Path,
@@ -26,7 +28,7 @@ use crate::{
     manager::{lock, Status, Watch},
     secret::Secret,
     state,
-    web::Access,
+    web::{Access, STATUS_PORT},
 };
 
 /// So oft wird gemessen.
@@ -270,6 +272,8 @@ pub struct Monitor {
     refused: Mutex<HashMap<String, Refused>>,
     /// Fertige Antwort fuer Besucher. Damit erreicht keine Anfrage von aussen die Datenbank.
     page: Mutex<Bytes>,
+    /// Dasselbe fuer die eigenen Feeds.
+    feeds: Mutex<feeds::Ready>,
     /// Adresse der Seite, z. B. `https://status.example.org`.
     url: Option<String>,
     /// Schickt die Briefe. Ohne Konten gibt es keine.
@@ -305,6 +309,7 @@ impl Monitor {
         let db = Connection::open_in_memory().and_then(|db| {
             db.execute_batch(SCHEMA)?;
             db.execute_batch(SCHEMA_6)?;
+            db.execute_batch(feeds::SCHEMA)?;
             Ok(db)
         });
         Self::new(
@@ -321,7 +326,8 @@ impl Monitor {
             db: Arc::new(Mutex::new(db)),
             post,
             refused: Mutex::default(),
-            page: Mutex::new(Bytes::from_static(b"{\"at\":0,\"bots\":[]}")),
+            page: Mutex::new(Bytes::from_static(b"{\"at\":0,\"bots\":[],\"feeds\":[]}")),
+            feeds: Mutex::default(),
             url,
             auth: OnceLock::new(),
         })
@@ -358,6 +364,28 @@ impl Monitor {
 
     pub fn url(&self) -> Option<&str> {
         self.url.as_deref()
+    }
+
+    /// Adresse der Statusseite. Ohne eigene Domain gilt sie nur auf dem Geraet selbst.
+    pub fn home(&self) -> String {
+        match self.url() {
+            Some(own) => own.to_owned(),
+            None => format!("http://127.0.0.1:{STATUS_PORT}"),
+        }
+    }
+
+    /// Bots, die auf der Statusseite stehen.
+    pub async fn shown(&self) -> Result<Vec<(String, String)>> {
+        let bots = self.bots.watch().await;
+        let ids: Vec<String> = self
+            .change(|tx| {
+                let mut query = tx.prepare_cached("SELECT bot FROM status WHERE shown = 1")?;
+                let all = query.query_map([], |r| r.get(0))?;
+                Ok(all.collect::<rusqlite::Result<_>>()?)
+            })
+            .await?;
+        let bots = bots.into_iter().filter(|bot| ids.contains(&bot.id));
+        Ok(bots.map(|bot| (bot.id, bot.name)).collect())
     }
 
     /// Die fertige Antwort fuer Besucher.
@@ -408,7 +436,9 @@ impl Monitor {
     }
 
     async fn show_all(&self, bots: Arc<Vec<Watch>>, now: u64) {
+        let home = self.home();
         let page = self.change(move |tx| {
+            let feeds = feeds::ready(tx, &bots, &home)?;
             let mut all = vec![];
             for bot in bots.iter() {
                 let shown = "SELECT shown FROM status WHERE bot = ?1";
@@ -421,10 +451,12 @@ impl Monitor {
                     });
                 }
             }
-            Ok(json!({ "at": now, "bots": all }).to_string())
+            let page = json!({ "at": now, "bots": all, "feeds": feeds.listed });
+            Ok((page.to_string(), feeds))
         });
-        if let Ok(page) = page.await {
+        if let Ok((page, feeds)) = page.await {
             *lock(&self.page) = page.into();
+            *lock(&self.feeds) = feeds;
         }
     }
 

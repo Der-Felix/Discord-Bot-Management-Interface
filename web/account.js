@@ -149,9 +149,10 @@ function unlock(session) {
   $("#gate").hidden = true;
   gate.reset();
   document.body.classList.remove("locked");
+  if (!location.hash && !me.guest && lookOf().start === "board") history.replaceState(null, "", "#board");
   navigate();
   monitor();
-  requestAnimationFrame(buildPage);
+  requestAnimationFrame(() => buildPage());
   if (link?.kind === "mail") confirmAddress(link.token);
 }
 const gates = {
@@ -159,6 +160,11 @@ const gates = {
     title: "Konto absichern",
     text: "Ein Passwort allein reicht hier nicht. Richte einmal einen Passkey oder die Zwei-Faktor-Anmeldung ein, danach geht es weiter.",
     button: "App mit Codes einrichten",
+  },
+  short: {
+    title: "Längeres Passwort nötig",
+    text: "Die Regeln für Passwörter wurden verschärft, deines ist dafür zu kurz. Lege einmal ein neues fest, danach geht es weiter.",
+    button: "Festlegen und weiter",
   },
   login: { title: "Anmelden", button: "Anmelden", path: "/login" },
   first: {
@@ -185,9 +191,9 @@ const gates = {
   },
 };
 function open(session) {
-  if (!session.must) return unlock(session);
+  if (!session.must && !session.short) return unlock(session);
   me = session;
-  showGate("must");
+  showGate(session.must ? "must" : "short");
 }
 function askCode(on) {
   const { name, password, code } = gate.elements;
@@ -204,25 +210,33 @@ function askCode(on) {
 }
 function showGate(kind, token, note) {
   const { title, text = note || "", button: caption, path } = gates[kind];
-  const { name, password, repeat, code } = gate.elements;
+  const { name, password, repeat, code, old } = gate.elements;
   const must = kind === "must",
+    short = kind === "short",
     fresh = kind !== "login" && !must,
-    away = kind === "away";
+    away = kind === "away",
+    least = me?.length || 12;
   $("#gateTitle").textContent = title;
   $("#gateText").textContent =
-    text + (fresh && !away ? " Das Passwort braucht mindestens 12 Zeichen, am besten mehrere Wörter hintereinander." : "");
-  $("#gateName").hidden = away || must || kind === "reset";
+    text +
+    (fresh && !away ? ` Das Passwort braucht mindestens ${least} Zeichen, am besten mehrere Wörter hintereinander.` : "");
+  $("#gateOld").hidden = !short;
+  old.required = short;
+  // Sonst stünde das Passwort der Anmeldung noch als neues da.
+  old.value = password.value = repeat.value = "";
+  password.previousSibling.data = short ? "Neues Passwort" : "Passwort";
+  $("#gateName").hidden = away || must || short || kind === "reset";
   name.required = !$("#gateName").hidden;
   $("#gateRepeat").hidden = !fresh || away;
   $("#gateHelp").hidden = fresh || must;
   $("#gateForgot").hidden = !me?.mail;
   $("#gateCode").hidden = true;
   code.required = false;
-  $("#gateBack").hidden = !must;
-  $("#gateBack").textContent = must ? "Abmelden" : "Zurück";
-  $("#gateBack").onclick = () => (must ? leave("/logout") : askCode(false));
-  repeat.required = fresh;
-  password.minLength = fresh ? 12 : 0;
+  $("#gateBack").hidden = !must && !short;
+  $("#gateBack").textContent = must || short ? "Abmelden" : "Zurück";
+  $("#gateBack").onclick = () => (must || short ? leave("/logout") : askCode(false));
+  repeat.required = fresh && !away;
+  password.minLength = fresh ? least : 0;
   password.autocomplete = fresh ? "new-password" : "current-password";
   password.closest("label").hidden = away || must;
   password.required = !password.closest("label").hidden;
@@ -255,6 +269,18 @@ function showGate(kind, token, note) {
       error.textContent = "Die beiden Passwörter sind nicht gleich.";
       return;
     }
+    if (short) {
+      button.disabled = true;
+      try {
+        await api("/password", "PUT", { old: old.value, new: password.value });
+        open(await api("/session"));
+      } catch (e) {
+        error.textContent = e.message;
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
     const data = { password: password.value };
     if (kind !== "reset") data.name = name.value;
     if (token) data.token = token;
@@ -280,7 +306,7 @@ function showGate(kind, token, note) {
   };
   document.body.classList.remove("boot");
   $("#gate").hidden = false;
-  if (!away) (must ? (key.hidden ? button : key) : kind === "reset" ? password : name).focus();
+  if (!away) (must ? (key.hidden ? button : key) : short ? old : kind === "reset" ? password : name).focus();
 }
 $("#gateForgot button").onclick = async (event) => {
   const button = event.target,
@@ -444,8 +470,13 @@ const accountParts = {
         ? "Du darfst " + countOf(me.bots, "eigenen Bot", "eigene Bots") + " anlegen."
         : "Du siehst die Bots, die dir jemand freigibt.";
   },
+  look: showLook,
+  outside: showOutside,
   safety() {
     passwordForm.reset();
+    passwordForm.elements.password.minLength = me.length;
+    $("#passwordHint").textContent =
+      `Mindestens ${me.length} Zeichen. Mehrere Wörter hintereinander sind gut zu merken und schwer zu erraten.`;
     passwordForm.elements.user.value = me.name;
     showKeys();
     showSecond();
@@ -547,8 +578,8 @@ async function showSeats() {
         seat.device,
         [
           seat.own && "Dieses Gerät",
-          seat.source && "von " + seat.source,
-          "angemeldet " + momentOf(seat.created),
+          seat.latest && "IP-Adresse " + seat.latest,
+          "angemeldet " + momentOf(seat.created) + (seat.address && seat.address !== seat.latest ? " von " + seat.address : ""),
           !seat.own && "zuletzt " + momentOf(seat.seen),
         ],
         seat.own ? [] : [["Abmelden", () => own(() => api("/seats/" + seat.id, "DELETE"), "Gerät abgemeldet.", showSeats)]],
@@ -556,6 +587,157 @@ async function showSeats() {
     ),
   );
 }
+
+// Aufbau der Seite: wie kräftig, wie lange und womit sie beginnt. Gilt nur für das eigene Konto.
+const lookForm = $("#lookForm");
+// Ein Feld namens „length“ gäbe hier nur die Zahl der Felder.
+function readLook() {
+  const { strength, pace, start } = lookForm.elements;
+  return { strength: Number(strength.value), length: Number(pace.value), start: start.value };
+}
+function describeLook() {
+  const { strength, length } = readLook();
+  $("#lookStrength").textContent = strength ? strength + " %" : "Aus";
+  $("#lookLength").textContent = (length / 10).toLocaleString("de-DE", { minimumFractionDigits: 1 }) + " s";
+  lookForm.elements.pace.disabled = !strength;
+  $("#lookShow").disabled = !strength || calm.matches;
+}
+function showLook() {
+  const look = lookOf(),
+    { strength, pace, start } = lookForm.elements;
+  strength.value = look.strength;
+  pace.value = look.length;
+  start.value = look.start;
+  $("#lookCalm").hidden = !calm.matches;
+  describeLook();
+}
+function saveLook(look) {
+  return own(async () => {
+    await saveTaste("look", look);
+    setEffect(lookOf());
+  });
+}
+lookForm.oninput = describeLook;
+lookForm.onchange = () => saveLook(readLook());
+lookForm.onsubmit = (event) => event.preventDefault();
+$("#lookUsual").onclick = async () => {
+  await saveLook(usualLook);
+  showLook();
+};
+// Das Fenster macht kurz Platz, sonst sähe man vom Aufbau nichts.
+$("#lookShow").onclick = async () => {
+  await saveLook(readLook());
+  login.close();
+  buildPage(() => {
+    if (document.querySelector("dialog[open]")) return;
+    chooseAccount("look");
+    login.showModal();
+    $("#lookShow").focus();
+  });
+};
+
+// Was Besucher ohne Anmeldung sehen, gezeigt in einem abgeschotteten Rahmen.
+const outside = $("#outside");
+const isLocal = (host) => ["127.0.0.1", "localhost", "[::1]"].includes(host);
+async function showOutside() {
+  const list = $("#outsideList");
+  let all;
+  try {
+    all = await api("/outside");
+  } catch (e) {
+    accountError.textContent = e.message;
+    return;
+  }
+  // Die Statusseite auf dem Server ist von einem anderen Gerät aus nur mit eigener Adresse zu erreichen.
+  const reachable = !all.local || isLocal(location.hostname);
+  $("#outsideNote").textContent = !reachable
+    ? "Die Statusseite hat noch keine eigene Adresse. Von hier aus ist sie deshalb nicht zu erreichen, das geht nur auf dem Server selbst."
+    : all.local
+      ? "Noch ist das nur auf diesem Gerät zu sehen. Mit einer eigenen Adresse für die Statusseite steht es im Internet."
+      : "Das alles kann jeder im Internet sehen, auch ohne Konto.";
+  const page = (symbol, title, details, path) => {
+    const url = all.status + path;
+    return personRow(symbol, title, [details], reachable ? [
+      ["Ansehen", () => openOutside(title, url)],
+      ["In neuem Tab öffnen", () => window.open(url, "_blank", "noopener,noreferrer"), "arrow"],
+    ] : []);
+  };
+  list.replaceChildren(
+    page("pulse", "Statusseite", all.bots.length ? countOf(all.bots.length, "Bot", "Bots") + " öffentlich" : "Noch steht kein Bot darauf", "/"),
+    ...all.bots.map((bot) => page("bot", bot.name, "Eigene Statusseite", "/" + bot.id)),
+    ...all.feeds.map((feed) => {
+      const buttons = [["Ansehen", () => openFeed(feed)]];
+      buttons.push(["Adresse kopieren", () => copyAddress(all.status + feed.path), "all"]);
+      return personRow("feeds", feed.title, ["RSS-Feed"], buttons);
+    }),
+    ...(all.imprint ? [page("rules", "Impressum", "Öffentliche Seite", "/impressum")] : []),
+    ...(all.privacy ? [page("privacy", "Datenschutz", "Öffentliche Seite", "/datenschutz")] : []),
+  );
+}
+function openOutside(title, url) {
+  const frame = document.createElement("iframe");
+  frame.title = title + ", so wie Besucher sie sehen";
+  frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
+  frame.referrerPolicy = "no-referrer";
+  frame.src = url;
+  $("#outsideTitle").textContent = title;
+  $("#outsideAddress").textContent = url;
+  $("#outsideView").replaceChildren(frame);
+  $("#outsideSize").hidden = false;
+  outside.showModal();
+}
+// Einen Feed zeigen Browser nur als Quelltext, deshalb liest ihn das Dashboard vor.
+async function openFeed(feed) {
+  let found;
+  try {
+    found = await api("/outside/feeds/" + feed.id);
+  } catch (e) {
+    accountError.textContent = e.message;
+    return;
+  }
+  $("#outsideTitle").textContent = found.title;
+  $("#outsideAddress").textContent = "So zeigt ein Feed-Leser die Beiträge.";
+  $("#outsideView").replaceChildren(feedList(found.posts));
+  $("#outsideSize").hidden = true;
+  outside.showModal();
+}
+function feedList(posts) {
+  const box = document.createElement("div");
+  box.className = "posts";
+  box.append(
+    ...posts.map((post) => {
+      const item = document.createElement("article"),
+        title = document.createElement(post.link ? "a" : "strong"),
+        time = document.createElement("time"),
+        text = document.createElement("p");
+      title.textContent = post.title;
+      // Der Server lässt nur http und https zu.
+      if (post.link) Object.assign(title, { href: post.link, target: "_blank", rel: "noopener noreferrer" });
+      time.textContent = momentOf(post.at);
+      text.textContent = post.text;
+      item.append(title, time, text);
+      return item;
+    }),
+  );
+  if (!posts.length) box.textContent = "Noch kein Beitrag.";
+  return box;
+}
+async function copyAddress(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    message("Adresse kopiert.");
+  } catch {
+    message("Kopieren ging nicht. Die Adresse ist: " + text);
+  }
+}
+for (const button of document.querySelectorAll("#outsideSize button"))
+  button.onclick = () => {
+    const phone = button.dataset.size === "phone";
+    outside.classList.toggle("phone", phone);
+    for (const other of document.querySelectorAll("#outsideSize button")) other.setAttribute("aria-pressed", other === button);
+  };
+outside.onclose = () => $("#outsideView").replaceChildren();
+
 const contactForm = $("#contactForm");
 async function showContact() {
   let state;
@@ -790,6 +972,7 @@ const adminParts = {
   mailer: { allowed: () => me.admin, load: loadMailer },
   discord: { allowed: () => me.admin, load: loadDiscord },
   offsite: { allowed: () => me.admin, load: loadOffsite },
+  feeds: { allowed: () => me.admin, load: loadFeeds },
   legal: { allowed: () => me.admin, load: loadLegal },
   watchers: { allowed: () => me.admin, load: loadWatchers },
   entries: { allowed: () => me.history, load: loadHistory },
@@ -844,7 +1027,9 @@ async function loadUsers() {
   drawGroups();
   drawInvites(data.invites);
   if (adminTab === "rules") {
-    const { second, idle, inactive, leaked } = $("#rulesForm").elements;
+    const { second, idle, inactive, leaked, least: fewest, load } = $("#rulesForm").elements;
+    fewest.value = data.limits.length;
+    load.checked = data.limits.load;
     second.checked = data.limits.second;
     leaked.checked = data.limits.leaked;
     idle.value = data.limits.idle;
@@ -1259,9 +1444,190 @@ $("#addGroup").onclick = () => editGroup();
 // Regeln, Mailserver und Schlüssel für die Überwachung
 $("#rulesForm").onsubmit = (event) => {
   event.preventDefault();
-  const { second, idle, inactive, leaked } = event.target.elements;
-  const data = { second: second.checked, idle: Number(idle.value), inactive: Number(inactive.value), leaked: leaked.checked };
-  act(() => api("/limits", "PUT", data), "Gespeichert.");
+  const { second, idle, inactive, leaked, least: fewest, load } = event.target.elements;
+  const data = {
+    second: second.checked,
+    idle: Number(idle.value),
+    inactive: Number(inactive.value),
+    leaked: leaked.checked,
+    length: Number(fewest.value),
+    load: load.checked,
+  };
+  act(async () => {
+    await api("/limits", "PUT", data);
+    me.length = data.length;
+  }, "Gespeichert.");
+};
+
+// Eigene RSS-Feeds. Die Beiträge schreibt ein Admin, Störungen kommen auf Wunsch von selbst dazu.
+const feedForm = $("#feedForm"),
+  postForm = $("#postForm");
+let feeds = [],
+  feedStart = "",
+  openFeedId = "",
+  feedId,
+  postId;
+function drawFeeds(data) {
+  feeds = data.feeds;
+  feedStart = data.start;
+  $("#feedNote").textContent = data.local
+    ? "Noch sind die Feeds nur auf dem Server selbst abrufbar. Sobald die Statusseite eine eigene Adresse hat, kann sie jeder abonnieren."
+    : "Wer die Adresse kennt, kann einen Feed abonnieren, auch wenn er nicht auf der Statusseite steht.";
+  const list = $("#feedList");
+  if (!feeds.length) {
+    list.replaceChildren(emptyBox("feeds", "Noch kein Feed", "Lege einen an, zum Beispiel für Neuigkeiten oder Störungen."));
+    return;
+  }
+  list.replaceChildren(
+    ...feeds.map((feed) => {
+      const box = document.createElement("div"),
+        address = feedStart + feed.slug + ".xml";
+      box.className = "feedBox";
+      const row = personRow(
+        "feeds",
+        feed.title,
+        [
+          countOf(feed.posts.length, "Beitrag", "Beiträge"),
+          feed.incidents && "mit Störungen und Ausfällen",
+          feed.shown ? "auf der Statusseite" : "nicht verlinkt",
+        ],
+        [
+          ["Beitrag schreiben", () => editPost(feed)],
+          ["Adresse kopieren", () => copyAddress(address), "all"],
+          ["Bearbeiten", () => editFeed(feed), "sliders"],
+          [
+            "Löschen",
+            () =>
+              ask(
+                "Feed „" + feed.title + "“ löschen?",
+                "Alle Beiträge darin sind dann weg, und wer ihn abonniert hat, bekommt nichts Neues mehr.",
+                "Löschen",
+                () => act(() => api("/feeds/" + feed.id, "DELETE"), "Feed gelöscht."),
+              ),
+            "trash",
+          ],
+        ],
+      );
+      const link = document.createElement("code");
+      link.textContent = address;
+      row.querySelector(".info").append(link);
+      box.append(row);
+      if (feed.posts.length) {
+        const posts = document.createElement("details"),
+          caption = document.createElement("summary");
+        caption.textContent = "Beiträge";
+        posts.open = openFeedId === feed.id;
+        posts.ontoggle = () => {
+          if (posts.open) openFeedId = feed.id;
+          else if (openFeedId === feed.id) openFeedId = "";
+        };
+        posts.append(
+          caption,
+          ...feed.posts.map((post) =>
+            personRow("logs", post.title, [momentOf(post.at)], [
+              ["Bearbeiten", () => editPost(feed, post), "sliders"],
+              [
+                "Löschen",
+                () =>
+                  ask("Beitrag „" + post.title + "“ löschen?", "Wer ihn schon geladen hat, sieht ihn weiter.", "Löschen", () =>
+                    act(() => api("/feeds/" + feed.id + "/posts/" + post.id, "DELETE"), "Beitrag gelöscht."),
+                  ),
+                "trash",
+              ],
+            ]),
+          ),
+        );
+        box.append(posts);
+      }
+      return box;
+    }),
+  );
+}
+async function loadFeeds() {
+  drawFeeds(await api("/feeds"));
+}
+function editFeed(feed) {
+  feedId = feed?.id;
+  feedForm.reset();
+  feedForm.querySelector(".err").textContent = "";
+  $("#feedTitle").textContent = feed ? "Feed bearbeiten" : "Neuer Feed";
+  const { title, slug, about, link, shown, incidents } = feedForm.elements;
+  title.value = feed?.title || "";
+  slug.value = feed?.slug || "";
+  about.value = feed?.about || "";
+  link.value = feed?.link || "";
+  shown.checked = feed?.shown ?? true;
+  incidents.checked = feed?.incidents ?? false;
+  slug.dataset.own = feed ? "1" : "";
+  showSlug();
+  $("#feed").showModal();
+}
+const showSlug = () => ($("#feedAddress").textContent = feedStart + (feedForm.elements.slug.value || "name") + ".xml");
+// Aus dem Titel wird ein Vorschlag für die Adresse, bis jemand sie selbst ändert.
+feedForm.elements.title.oninput = (event) => {
+  const { slug } = feedForm.elements;
+  if (slug.dataset.own) return;
+  const letters = { ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
+  slug.value = event.target.value
+    .toLowerCase()
+    .replace(/[äöüß]/g, (letter) => letters[letter])
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 40)
+    .replace(/^-+|-+$/g, "");
+  showSlug();
+};
+feedForm.elements.slug.oninput = (event) => {
+  event.target.dataset.own = "1";
+  showSlug();
+};
+async function sendForm(form, action, done) {
+  const button = form.querySelector("[type=submit]"),
+    error = form.querySelector(".err");
+  error.textContent = "";
+  button.disabled = true;
+  try {
+    drawFeeds(await action());
+    form.closest("dialog").close();
+    message(done);
+  } catch (e) {
+    error.textContent = e.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+feedForm.onsubmit = (event) => {
+  event.preventDefault();
+  const { title, slug, about, link, shown, incidents } = feedForm.elements;
+  const data = {
+    title: title.value,
+    slug: slug.value,
+    about: about.value,
+    link: link.value,
+    shown: shown.checked,
+    incidents: incidents.checked,
+  };
+  sendForm(feedForm, () => api("/feeds" + (feedId ? "/" + feedId : ""), feedId ? "PUT" : "POST", data), "Feed gespeichert.");
+};
+$("#newFeed").onclick = () => editFeed();
+function editPost(feed, post) {
+  feedId = feed.id;
+  postId = post?.id;
+  postForm.reset();
+  postForm.querySelector(".err").textContent = "";
+  $("#postTitle").textContent = post ? "Beitrag bearbeiten" : "Beitrag für „" + feed.title + "“";
+  for (const key of ["title", "text", "link"]) postForm.elements[key].value = post?.[key] || "";
+  $("#post").showModal();
+}
+postForm.onsubmit = (event) => {
+  event.preventDefault();
+  const { title, text, link } = postForm.elements;
+  const path = "/feeds/" + feedId + "/posts" + (postId ? "/" + postId : "");
+  openFeedId = feedId;
+  sendForm(
+    postForm,
+    () => api(path, postId ? "PUT" : "POST", { title: title.value, text: text.value, link: link.value }),
+    postId ? "Beitrag gespeichert." : "Beitrag veröffentlicht.",
+  );
 };
 const mailerForm = $("#mailerForm");
 const mailPorts = { tls: 465, starttls: 587, none: 25 };

@@ -1,7 +1,7 @@
 //! Verwaltung der Bots: Lebenszyklus, Status und Neuverbindung.
 
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashSet},
     panic::AssertUnwindSafe,
     path::PathBuf,
     sync::{
@@ -13,6 +13,7 @@ use std::{
 
 use futures::{future::BoxFuture, FutureExt};
 use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::{json, Value};
 use tokio::{sync::watch, task::JoinHandle};
 use uuid::Uuid;
 
@@ -58,6 +59,17 @@ pub const MAX_RULES: usize = 4000;
 pub const MAX_BOTS: usize = 1000;
 const STOP_TIMEOUT: Duration = Duration::from_secs(15);
 pub(crate) const SAVE_EVERY: Duration = Duration::from_secs(2);
+/// Jedes wievielte Mal auch die Protokolle an der Reihe sind.
+const JOURNALS: usize = 5;
+/// So viele Warnungen und Fehler zeigt die Uebersicht ueber alle Bots.
+const MAX_TROUBLE: usize = 100;
+
+/// Die neuesten Eintraege aus den Protokollen mehrerer Bots.
+pub(crate) fn newest(mut all: Vec<Value>) -> Vec<Value> {
+    all.sort_by_key(|entry| std::cmp::Reverse(entry["at"].as_u64()));
+    all.truncate(MAX_TROUBLE);
+    all
+}
 /// So oft wird geprueft, ob die Sicherung fuer heute fehlt.
 const BACKUP_CHECK: Duration = Duration::from_secs(600);
 
@@ -653,6 +665,7 @@ impl Manager {
     pub async fn restore(&self, file: PathBuf) -> Result<(), state::Error> {
         let path = file.clone();
         let loaded = blocking(move || Db::open(&path)).await??;
+        loaded.0.load_journal("", journal::program());
         self.take_over(loaded, file.with_extension("alt.db")).await
     }
 
@@ -690,6 +703,9 @@ impl Manager {
                 }
                 Err(_) => incomplete = true,
             }
+        }
+        for bot in lock(&self.bots).iter() {
+            db.load_journal(&bot.id, &bot.journal);
         }
         let db = Arc::new(Mutex::new(db));
         if incomplete {
@@ -738,19 +754,55 @@ impl Manager {
         }
     }
 
+    /// Schreibt die Protokolle der Bots, mit `program` auch das des Programms selbst. Sie
+    /// sind weniger wichtig als die Einstellungen und halten deren Speichern nicht auf.
+    pub async fn save_journals(&self, program: bool) {
+        let Some(db) = self.db.get().cloned() else {
+            return;
+        };
+        let bots = lock(&self.bots).clone().into_iter();
+        let mut books: Vec<_> = bots.map(|b| (b.id.clone(), b.journal.clone())).collect();
+        if program {
+            books.push((String::new(), journal::program().clone()));
+        }
+        write_journals(db, books).await;
+    }
+
     /// Speichert laufend und legt taeglich eine Sicherung an.
     pub async fn autosave(self: Arc<Self>) {
         if let Some(db) = self.db.get() {
             tokio::spawn(keep_backups(db.clone()));
         }
+        self.keep_saving(true).await;
+    }
+
+    pub(crate) async fn keep_saving(&self, program: bool) {
         loop {
-            tokio::time::sleep(SAVE_EVERY).await;
-            self.save().await;
+            for _ in 0..JOURNALS {
+                tokio::time::sleep(SAVE_EVERY).await;
+                self.save().await;
+            }
+            self.save_journals(program).await;
         }
     }
 
     pub fn list(&self) -> Vec<BotView> {
         lock(&self.bots).iter().map(|b| b.view()).collect()
+    }
+
+    /// Die neuesten Warnungen und Fehler aller Bots oder nur dieser, das Neueste zuerst.
+    pub fn trouble(&self, own: Option<&HashSet<String>>) -> Vec<Value> {
+        let bots = lock(&self.bots).clone().into_iter();
+        let bots = bots.filter(|bot| own.is_none_or(|own| own.contains(&bot.id)));
+        let all = bots.flat_map(|bot| {
+            let found = bot.journal.trouble(MAX_TROUBLE).into_iter();
+            found.map(move |entry| {
+                let mut entry = json!(entry);
+                entry["bot"] = json!(bot.id);
+                entry
+            })
+        });
+        newest(all.collect())
     }
 
     pub fn watch(&self) -> Vec<Watch> {
@@ -930,6 +982,16 @@ impl Manager {
             halt(bot, &mut *bot.ops.lock().await).await;
         }))
         .await;
+    }
+}
+
+pub(crate) async fn write_journals(db: Arc<Mutex<Db>>, books: Vec<(String, Arc<Journal>)>) {
+    if !books.iter().any(|(_, book)| book.has_changes()) {
+        return;
+    }
+    let done = blocking(move || lock(&db).save_journals(&books)).await;
+    if let Err(e) = done.and_then(|done| done) {
+        tracing::warn!("Die Protokolle konnten nicht gespeichert werden: {e}");
     }
 }
 

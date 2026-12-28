@@ -81,6 +81,22 @@ function card(bot, at) {
   }
   return box;
 }
+// Zum Abonnieren. Damit finden auch Feed-Leser die Adressen von selbst.
+function showFeeds(feeds) {
+  const line = $("#feeds");
+  line.hidden = !feeds.length;
+  line.replaceChildren("Abonnieren: ");
+  document.querySelectorAll("link[rel=alternate]").forEach((link) => link.remove());
+  feeds.forEach(({ title, path }, at) => {
+    const link = make("a", "", title),
+      found = make("link");
+    link.href = path;
+    if (at) line.append(" · ");
+    line.append(link);
+    Object.assign(found, { rel: "alternate", type: "application/rss+xml", title, href: path });
+    document.head.append(found);
+  });
+}
 function summary(bots) {
   if (!bots.length) return ["", only ? "Dieser Bot steht nicht auf der Statusseite." : "Hier steht noch kein Bot."];
   const down = bots.filter((b) => b.state === "down" && active(b)?.kind !== "maintenance").length,
@@ -99,7 +115,7 @@ async function load() {
   try {
     const response = await fetch("/status.json", { signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw Error();
-    const { at, bots } = await response.json(),
+    const { at, bots, feeds } = await response.json(),
       shown = bots.filter((b) => !only || b.id === only),
       opened = [...document.querySelectorAll("details")].map((d) => d.open);
     $("#bots").replaceChildren(...shown.map((bot) => card(bot, at)));
@@ -108,6 +124,7 @@ async function load() {
     [text.className, text.textContent] = summary(shown);
     if (only && shown.length) document.title = shown[0].name + " · Bot-Status";
     $("#all").hidden = !only;
+    showFeeds(feeds);
     $("#updated").textContent = at
       ? "Stand: " + new Date(at * 1000).toLocaleTimeString("de-DE") + ". Pausen auf Wunsch zählen nicht als Ausfall."
       : "";
