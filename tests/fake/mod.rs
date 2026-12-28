@@ -35,7 +35,7 @@ pub struct Discord {
     pub closed: AtomicBool,
     /// Neue Verbindungen enden spaeter hart (RST), wie bei einem Ausfall des Netzes.
     pub hard: AtomicBool,
-    /// Eigene Antworten, etwa für Mitglieder und Rollen.
+    /// Eigene Antworten je Pfad, etwa für Mitglieder, oder je Methode und Pfad.
     pub answers: Mutex<HashMap<String, (u16, Value)>>,
 }
 
@@ -67,7 +67,11 @@ pub async fn start(shards: u32, guilds: u64, members: u64) -> Arc<Discord> {
         async move {
             let path = uri.path().rsplit_once("/v10").map_or("", |(_, end)| end);
             own.calls.lock().unwrap().push(format!("{method} {path}"));
-            let set = own.answers.lock().unwrap().get(path).cloned();
+            let set = {
+                let all = own.answers.lock().unwrap();
+                let exact = all.get(&format!("{method} {path}"));
+                exact.or_else(|| all.get(path)).cloned()
+            };
             if let Some((status, body)) = set {
                 return (StatusCode::from_u16(status).unwrap(), Json(body)).into_response();
             }

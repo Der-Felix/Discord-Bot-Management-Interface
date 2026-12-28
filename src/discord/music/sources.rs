@@ -53,6 +53,9 @@ const YTDLP: &str = "ytdlp2";
 pub(in crate::discord) fn has_ytdlp() -> bool {
     ytdlp::executable().is_some()
 }
+pub(in crate::discord) async fn ytdlp_version() -> Option<String> {
+    ytdlp::version().await
+}
 /// Gleichzeitige yt-dlp-Downloads. Gleiche Links treffen immer denselben Platz und
 /// werden deshalb nur einmal geladen.
 static SLOTS: [Mutex<()>; 8] = [const { Mutex::const_new(()) }; 8];

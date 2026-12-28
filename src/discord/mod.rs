@@ -1,36 +1,35 @@
 //! Anbindung an Discord ueber serenity.
 
-/// `format!` in der Sprache des Servers: `say!("Hallo {name}" | "Hello {name}")`.
-macro_rules! say {
-    ($german:literal | $english:literal $($rest:tt)*) => {
-        match $crate::discord::is_english() {
-            true => format!($english $($rest)*),
-            false => format!($german $($rest)*),
-        }
-    };
-}
-
+pub(crate) mod actions;
+mod adventure;
 mod ai;
 mod applications;
 mod automod;
 mod backup;
 mod basic;
+mod bump;
 mod card;
 mod cards;
 mod cases;
+mod channels;
 pub(crate) mod checkup;
 mod community;
+mod confess;
 mod custom;
 pub(crate) use custom::registered as custom_commands;
+mod daily;
 mod economy;
 mod english;
 mod events;
 pub(crate) mod feeds;
+mod fishing;
 mod games;
 mod giveaway;
 pub(crate) mod kit;
 mod language;
-pub(crate) use language::{is_english, localized, or_default, speak, speak_in, spoken, tr, within};
+pub(crate) use language::{
+    is_german, local, localized, or_default, speak, speak_in, spoken, tr, within, Language,
+};
 mod levels;
 mod logs;
 mod manage;
@@ -42,6 +41,7 @@ mod net;
 pub(crate) use music::{parse_source, remote, sounds};
 pub(crate) use rank::Rank;
 mod panels;
+mod pets;
 mod poll;
 pub mod presence;
 mod privacy;
@@ -53,9 +53,12 @@ mod recording;
 mod rooms;
 pub(crate) mod settings;
 mod setup;
+pub(crate) use setup::invite;
 mod stats;
 mod sticky;
+mod temproles;
 mod tickets;
+pub(crate) mod tools;
 mod translate;
 mod welcome;
 
@@ -124,6 +127,14 @@ pub struct Store {
     sticky: sticky::Data,
     language: language::Data,
     privacy: privacy::Data,
+    adventure: adventure::Data,
+    pets: pets::Data,
+    fishing: fishing::Data,
+    channels: channels::Data,
+    temproles: temproles::Data,
+    daily: daily::Data,
+    confess: confess::Data,
+    bump: bump::Data,
     /// Steht schon vollstaendig in der Datenbank, es fehlen hoechstens Aenderungen.
     saved: AtomicBool,
     // Fluechtiges, das nicht gespeichert wird.
@@ -139,6 +150,10 @@ pub struct Store {
     desk: modmail::Desk,
     asked: privacy::Asked,
     pauses: custom::Pauses,
+    sweeps: channels::Sweeps,
+    pace: confess::Pace,
+    /// Verbindung zu Discord, solange der Bot läuft.
+    live: Mutex<Option<Context>>,
 }
 
 /// Derselbe Zustand zum Laden. Fehlende Teile eines aelteren Stands sind leer.
@@ -171,6 +186,14 @@ pub struct StoreData {
     sticky: Vec<(GuildId, sticky::Stickies)>,
     language: Vec<(GuildId, language::Language)>,
     privacy: Vec<(GuildId, privacy::Privacy)>,
+    adventure: Vec<(GuildId, adventure::Adventure)>,
+    pets: Vec<(GuildId, pets::Pets)>,
+    fishing: Vec<(GuildId, fishing::Fishing)>,
+    channels: Vec<(GuildId, channels::Channels)>,
+    temproles: Vec<(GuildId, temproles::TempRoles)>,
+    daily: Vec<(GuildId, daily::Daily)>,
+    confess: Vec<(GuildId, confess::Confess)>,
+    bump: Vec<(GuildId, bump::Bump)>,
 }
 
 /// Ein Modul auf einem Server als JSON. Gewinnspiele und Reaktionsrollen haben keinen
@@ -210,6 +233,26 @@ impl StoreData {
 }
 
 impl Store {
+    fn set_live(&self, ctx: Option<Context>) {
+        *lock(&self.live) = ctx;
+    }
+
+    fn live(&self) -> Option<Context> {
+        lock(&self.live).clone()
+    }
+
+    /// Mitglieder aller Server zusammen, solange der Bot verbunden ist.
+    pub(crate) fn members(&self) -> Option<u64> {
+        let cache = self.live()?.cache;
+        let count = |id| cache.guild(id).map_or(0, |g| g.member_count);
+        Some(cache.guilds().into_iter().map(count).sum())
+    }
+
+    /// Titel, der gerade laeuft.
+    pub(crate) fn song(&self) -> Option<String> {
+        self.music.playing()
+    }
+
     /// Aenderungen seit dem letzten Aufruf. Konnten sie nicht gespeichert werden, muss
     /// `save_again` folgen, sonst fehlen sie beim naechsten Mal.
     pub fn changes(&self) -> serde_json::Result<Changes> {
@@ -256,7 +299,8 @@ impl Store {
             )*};
         }
         guilds!(logs protection cases tickets custom panels backups levels community stats
-            events rooms economy games cards feeds ai applications modmail sticky language privacy);
+            events rooms economy games cards feeds ai applications modmail sticky language privacy
+            adventure pets fishing channels temproles daily confess bump);
         Ok(())
     }
 
@@ -269,10 +313,11 @@ impl Store {
                     all.extend(self.$module.read(guild, |own| own.about(user)));
                 )*};
             }
-            modules!(levels economy cards games community events stats applications);
+            modules!(levels economy cards games adventure pets fishing community events stats applications
+                confess bump);
             all.extend(self.giveaways.about(guild, user));
             all.extend(self.music.about(guild, user));
-            modules!(cases tickets modmail privacy);
+            modules!(cases tickets modmail privacy temproles);
             all
         })
     }
@@ -285,11 +330,12 @@ impl Store {
             )*};
         }
         modules!(levels economy cards games community events stats applications cases tickets
-            modmail privacy);
+            modmail privacy adventure pets fishing temproles confess bump);
         self.giveaways.forget(guild, user);
         self.music.forget(guild, user);
         self.chats.forget(user);
         self.pauses.forget(user);
+        self.pace.forget(user);
     }
 
     /// Alle Mitglieder eines Servers, über die etwas gespeichert ist.
@@ -301,7 +347,7 @@ impl Store {
             )*};
         }
         modules!(levels economy cards games community events stats applications cases tickets
-            modmail privacy);
+            modmail privacy adventure pets fishing temproles confess bump);
         all.extend(self.giveaways.people(guild));
         all.extend(self.music.people(guild));
         all
@@ -315,7 +361,7 @@ impl Store {
         }
         modules!(logs protection cases tickets custom panels backups levels community stats
             events rooms economy games cards feeds ai applications modmail sticky language
-            privacy);
+            privacy adventure pets fishing channels temproles daily confess bump);
         all.extend(self.giveaways.guilds());
         all.extend(self.roles.guilds());
         all.extend(self.music.guilds());
@@ -330,7 +376,7 @@ impl Store {
         }
         modules!(logs protection cases tickets custom panels backups levels community stats
             events rooms economy games cards feeds ai applications modmail sticky language
-            privacy);
+            privacy adventure pets fishing channels temproles daily confess bump);
         self.giveaways.forget_guild(guild);
         self.roles.forget_guild(guild);
         self.music.forget_guild(guild);
@@ -366,6 +412,14 @@ impl Store {
             sticky: kit::Guilds::load(data.sticky),
             language: kit::Guilds::load(data.language),
             privacy: kit::Guilds::load(data.privacy),
+            adventure: kit::Guilds::load(data.adventure),
+            pets: kit::Guilds::load(data.pets),
+            fishing: kit::Guilds::load(data.fishing),
+            channels: kit::Guilds::load(data.channels),
+            temproles: kit::Guilds::load(data.temproles),
+            daily: kit::Guilds::load(data.daily),
+            confess: kit::Guilds::load(data.confess),
+            bump: kit::Guilds::load(data.bump),
             ..Self::default()
         }
     }
@@ -470,9 +524,11 @@ fn classify(e: &serenity::Error) -> Exit {
 }
 
 /// Module, die ohne den „Server Members Intent“ nichts von neuen Mitgliedern erfahren.
-const NEED_MEMBERS: [&str; 4] = ["welcome", "protection", "logs", "stats"];
+const NEED_MEMBERS: [&str; 5] = ["welcome", "protection", "logs", "stats", "temproles"];
 /// Module, die Nachrichteninhalte lesen muessen.
-const NEED_CONTENT: [&str; 6] = ["custom", "logs", "voice", "games", "ai", "modmail"];
+const NEED_CONTENT: [&str; 8] = [
+    "custom", "logs", "voice", "games", "ai", "modmail", "channels", "bump",
+];
 
 fn any(bot: &Bot, modules: &[&str]) -> bool {
     modules.iter().any(|m| bot.has(m))
@@ -532,6 +588,8 @@ fn intents(bot: &Bot, granted: Granted) -> GatewayIntents {
                 "games",
                 "ai",
                 "modmail",
+                "channels",
+                "bump",
             ],
             I::GUILD_MESSAGES,
         ),
@@ -665,6 +723,7 @@ async fn connect(session: Session, own: DiscordConnector) -> Exit {
         }
     };
     bot.store().music.set_live(None);
+    bot.store().set_live(None);
     match result {
         None => stopped(),
         Some(Ok(())) => Exit::Retry("Verbindung zu Discord unterbrochen.".into()),
@@ -802,7 +861,11 @@ fn part_of(id: &str) -> &'static str {
         "blackjack" => "economy",
         "game" => "games",
         "cards" => "cards",
+        "adventure" => "adventure",
+        "pets" => "pets",
+        "fishing" => "fishing",
         "embed" => "custom",
+        "confess" => "confess",
         _ if id == giveaway::BUTTON => "giveaway",
         _ => "",
     }
@@ -829,6 +892,7 @@ impl EventHandler for Handler {
         if ctx.shard_id.0 != 0 {
             return;
         }
+        self.session.bot.store().set_live(Some(ctx.clone()));
         if self.session.bot.has("music") {
             self.session.bot.store().music.set_live(Some(ctx.clone()));
         }
@@ -910,6 +974,9 @@ impl EventHandler for Handler {
             if bot.has("welcome") {
                 welcome::on_join(&ctx, bot, &member).await;
             }
+            if bot.has("temproles") {
+                temproles::on_join(&ctx, bot, &member).await;
+            }
             if bot.has("custom") {
                 custom::flows::on_join(&ctx, bot, &member).await;
             }
@@ -963,6 +1030,14 @@ impl EventHandler for Handler {
         let guild = m.guild_id;
         let task = async {
             let bot = &self.session.bot;
+            if let Some(guild) = m.guild_id {
+                if bot.has("channels") {
+                    channels::on_message(&ctx, bot, guild, &m).await;
+                }
+                if bot.has("bump") {
+                    bump::on_message(&ctx, bot, guild, &m).await;
+                }
+            }
             if m.author.bot || m.webhook_id.is_some() {
                 return;
             }
@@ -1037,10 +1112,13 @@ impl EventHandler for Handler {
         ctx: Context,
         old: Option<Message>,
         new: Option<Message>,
-        _: MessageUpdateEvent,
+        event: MessageUpdateEvent,
     ) {
-        let guild = new.as_ref().and_then(|m| m.guild_id);
+        let guild = event.guild_id;
         let task = async {
+            if self.session.bot.has("bump") {
+                bump::on_update(&ctx, &self.session.bot, &event).await;
+            }
             if let Some(new) = new.filter(|_| self.session.bot.has("logs")) {
                 logs::edited(&ctx, &self.session.bot, old, &new).await;
             }
@@ -1063,6 +1141,10 @@ impl EventHandler for Handler {
         stats::on_channel_delete(bot, channel.guild_id, channel.id);
         rooms::on_channel_delete(bot, channel.guild_id, channel.id);
         sticky::on_channel_delete(bot, channel.guild_id, channel.id);
+        channels::on_channel_delete(bot, channel.guild_id, channel.id);
+        daily::on_channel_delete(bot, channel.guild_id, channel.id);
+        confess::on_channel_delete(bot, channel.guild_id, channel.id);
+        bump::on_channel_delete(bot, channel.guild_id, channel.id);
     }
 
     async fn thread_delete(&self, _: Context, t: PartialGuildChannel, _: Option<GuildChannel>) {
@@ -1204,6 +1286,10 @@ async fn component(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> sereni
         "blackjack" if bot.has("economy") => economy::on_button(ctx, bot, c).await,
         "game" if bot.has("games") => games::on_button(ctx, bot, c).await,
         "cards" if bot.has("cards") => cards::on_button(ctx, bot, c).await,
+        "adventure" if bot.has("adventure") => adventure::on_button(ctx, bot, c).await,
+        "pets" if bot.has("pets") => pets::on_button(ctx, bot, c).await,
+        "fishing" if bot.has("fishing") => fishing::on_button(ctx, bot, c).await,
+        "confess" if bot.has("confess") => confess::on_button(ctx, bot, c).await,
         _ => kit::whisper(ctx, c, tr("Dieses Modul ist nicht aktiv.")).await,
     }
 }
@@ -1214,6 +1300,7 @@ async fn modal(ctx: &Context, bot: &Bot, m: &ModalInteraction) -> serenity::Resu
         "apply" if bot.has("applications") => applications::on_modal(ctx, bot, m).await,
         "embed" if bot.has("custom") => custom::on_modal(ctx, m).await,
         "game" if bot.has("games") => games::on_modal(ctx, bot, m).await,
+        "confess" if bot.has("confess") => confess::on_modal(ctx, bot, m).await,
         _ => kit::whisper_modal(ctx, m, tr("Dieses Modul ist nicht aktiv.")).await,
     }
 }
@@ -1257,6 +1344,21 @@ async fn clock(ctx: Context, bot: Arc<Bot>) {
         if bot.has("voice") {
             rooms::on_minute(&ctx, &bot).await;
         }
+        if bot.has("channels") {
+            channels::on_minute(&ctx, &bot, minutes).await;
+        }
+        if bot.has("temproles") {
+            temproles::on_minute(&ctx, &bot).await;
+        }
+        if bot.has("daily") {
+            daily::on_minute(&ctx, &bot).await;
+        }
+        if bot.has("confess") {
+            confess::on_minute(&bot);
+        }
+        if bot.has("bump") {
+            bump::on_minute(&ctx, &bot).await;
+        }
         if bot.has("stats") {
             stats::on_minute(&ctx, &bot);
             if minutes % 10 == 1 {
@@ -1291,10 +1393,18 @@ fn module_of(command: &str) -> Option<&'static str> {
         "money" | "shop" | "casino" => "economy",
         "game" | "counting" | "meme" => "games",
         "cards" => "cards",
+        "adventure" => "adventure",
+        "pet" => "pets",
+        "fishing" => "fishing",
         "feed" => "feeds",
         "translate" | translate::MENU => "translate",
         "ai" => "ai",
         "poll" => "poll",
+        "autochannel" => "channels",
+        "temprole" => "temproles",
+        "question" => "daily",
+        "confess" => "confess",
+        "bumps" => "bump",
         "welcome" => "welcome",
         "upload" | "play" | "pause" | "resume" | "skip" | "stop" | "queue" | "volume" | "loop"
         | "shuffle" | "seek" | "remove" | "nowplaying" | "playlist" | "dj" | "sound"
@@ -1374,9 +1484,17 @@ async fn dispatch(ctx: &Context, bot: &Bot, cmd: &CommandInteraction) -> serenit
         Some("economy") => economy::command(ctx, bot, cmd, guild).await,
         Some("games") => games::command(ctx, bot, cmd, guild).await,
         Some("cards") => cards::command(ctx, bot, cmd, guild).await,
+        Some("adventure") => adventure::command(ctx, bot, cmd, guild).await,
+        Some("pets") => pets::command(ctx, bot, cmd, guild).await,
+        Some("fishing") => fishing::command(ctx, bot, cmd, guild).await,
         Some("feeds") => feeds::command(ctx, bot, cmd, guild).await,
         Some("translate") => translate::command(ctx, bot, cmd, guild).await,
         Some("ai") => ai::command(ctx, bot, cmd, guild).await,
+        Some("channels") => channels::command(ctx, bot, cmd, guild).await,
+        Some("temproles") => temproles::command(ctx, bot, cmd, guild).await,
+        Some("daily") => daily::command(ctx, bot, cmd, guild).await,
+        Some("confess") => confess::command(ctx, bot, cmd, guild).await,
+        Some("bump") => bump::command(ctx, bot, cmd, guild).await,
         _ => basic::command(ctx, bot, cmd, guild).await,
     }
 }
@@ -1408,7 +1526,7 @@ fn commands(bot: &Bot) -> Vec<CreateCommand> {
         all.push(welcome::definition());
     }
     type Definitions = fn() -> Vec<CreateCommand>;
-    let more: [(&str, Definitions); 20] = [
+    let more: [(&str, Definitions); 28] = [
         ("applications", || vec![applications::definition()]),
         ("modmail", || vec![modmail::definition()]),
         ("custom", || vec![sticky::definition()]),
@@ -1429,6 +1547,14 @@ fn commands(bot: &Bot) -> Vec<CreateCommand> {
         ("feeds", || vec![feeds::definition()]),
         ("translate", translate::definitions),
         ("ai", || vec![ai::definition()]),
+        ("adventure", || vec![adventure::definition()]),
+        ("pets", || vec![pets::definition()]),
+        ("fishing", || vec![fishing::definition()]),
+        ("channels", || vec![channels::definition()]),
+        ("temproles", || vec![temproles::definition()]),
+        ("daily", || vec![daily::definition()]),
+        ("confess", || vec![confess::definition()]),
+        ("bump", || vec![bump::definition()]),
     ];
     for (module, definitions) in more {
         if bot.has(module) {
@@ -1589,7 +1715,7 @@ mod tests {
                 public.push(c["name"].as_str().unwrap().to_owned());
             }
         }
-        assert!(public.len() <= 49, "{} {public:?}", public.len());
+        assert!(public.len() <= 57, "{} {public:?}", public.len());
         for hidden in ["manage", "setup", "event", "ban", "stay", "level"] {
             assert!(!public.iter().any(|n| n == hidden), "{hidden}");
         }

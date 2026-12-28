@@ -33,7 +33,7 @@ const DAY: u64 = 86_400;
 const DAILY: u64 = 200;
 const WORK_PAUSE: u64 = 3600;
 const MAX_BET: u64 = 1_000_000;
-const MAX_COINS: u64 = 1_000_000_000_000;
+pub const MAX_COINS: u64 = 1_000_000_000_000;
 const MAX_OFFERS: usize = 25;
 const JOBS: [&str; 10] = [
     "Du hast Pizza ausgeliefert",
@@ -150,6 +150,16 @@ impl Economy {
         }
     }
 
+    /// Setzt ein Guthaben und sagt es.
+    pub fn set(&mut self, user: UserId, coins: u64) -> String {
+        let coins = coins.min(MAX_COINS);
+        self.users.entry(user).or_default().coins = coins;
+        say!(
+            "<@{user}> hat jetzt **{coins}** {}." | "<@{user}> now has **{coins}** {}.",
+            self.unit()
+        )
+    }
+
     pub fn earn(&mut self, user: UserId, coins: u64) {
         let purse = self.users.entry(user).or_default();
         purse.coins = purse.coins.saturating_add(coins).min(MAX_COINS);
@@ -163,7 +173,7 @@ impl Economy {
         left.is_some()
     }
 
-    fn coins(&self, user: UserId) -> u64 {
+    pub fn coins(&self, user: UserId) -> u64 {
         self.users.get(&user).map_or(0, |p| p.coins)
     }
 
@@ -203,6 +213,13 @@ pub fn reward(bot: &Bot, guild: GuildId, user: UserId, coins: u64) -> String {
         e.earn(user, coins);
         format!(" (+{coins} {})", e.unit())
     })
+}
+
+/// Guthaben und Währung für ein anderes Modul, `None` ohne Spielgeld.
+pub fn purse(bot: &Bot, guild: GuildId, user: UserId) -> Option<(u64, String)> {
+    let store = bot.store();
+    let own = |e: &Economy| (e.coins(user), e.unit().to_owned());
+    bot.has("economy").then(|| store.economy.read(guild, own))
 }
 
 /// Holt die tägliche Belohnung ab.
@@ -384,14 +401,7 @@ async fn money(
             None => tr("Das Mitglied ist ungültig.").into(),
         },
         "set" => match target {
-            Some(u) => store.with(guild, |e| {
-                e.users.entry(u.id).or_default().coins = amount.min(MAX_COINS);
-                say!(
-                    "<@{}> hat jetzt **{amount}** {}." | "<@{}> now has **{amount}** {}.",
-                    u.id,
-                    e.unit()
-                )
-            }),
+            Some(u) => store.with(guild, |e| e.set(u.id, amount)),
             None => tr("Das Mitglied ist ungültig.").into(),
         },
         _ => store.with(guild, |e| {
@@ -535,10 +545,18 @@ const RED_FIELDS: [u32; 18] = [
 /// Vielfaches des Einsatzes, `None` bei einem Feld, das es nicht gibt.
 fn roulette(field: &str, ball: u32) -> Option<u64> {
     let win = match field.trim().to_lowercase().as_str() {
-        "rot" | "red" => RED_FIELDS.contains(&ball),
-        "schwarz" | "black" => ball > 0 && !RED_FIELDS.contains(&ball),
-        "gerade" | "even" => ball > 0 && ball.is_multiple_of(2),
-        "ungerade" | "odd" => ball % 2 == 1,
+        "rot" | "red" | "rojo" | "rouge" | "vermelho" | "красное" | "merah" => {
+            RED_FIELDS.contains(&ball)
+        }
+        "schwarz" | "black" | "negro" | "noir" | "preto" | "чёрное" | "черное" | "hitam" => {
+            ball > 0 && !RED_FIELDS.contains(&ball)
+        }
+        "gerade" | "even" | "par" | "pair" | "чёт" | "чет" | "genap" => {
+            ball > 0 && ball.is_multiple_of(2)
+        }
+        "ungerade" | "odd" | "impar" | "ímpar" | "impair" | "нечет" | "ganjil" => {
+            ball % 2 == 1
+        }
         number => {
             let number = number.parse::<u32>().ok().filter(|n| *n <= 36)?;
             return Some(if number == ball { 36 } else { 0 });

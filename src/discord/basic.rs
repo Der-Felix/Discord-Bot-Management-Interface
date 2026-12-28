@@ -108,18 +108,18 @@ pub async fn command(
             }
             embed(ctx, cmd, e).await
         }
-        "rules" => {
-            let config = bot.config();
-            if config.rules.is_empty() {
-                return reply(ctx, cmd, tr("Es sind noch keine Regeln hinterlegt."), true).await;
-            }
-            let e = CreateEmbed::new()
-                .title(tr("📜 Regeln"))
-                .description(&config.rules);
-            embed(ctx, cmd, e).await
-        }
+        "rules" => match rules(bot) {
+            Some(e) => embed(ctx, cmd, e).await,
+            None => reply(ctx, cmd, tr("Es sind noch keine Regeln hinterlegt."), true).await,
+        },
         _ => reply(ctx, cmd, tr("Unbekannter Befehl."), true).await,
     }
+}
+
+pub(super) fn rules(bot: &Bot) -> Option<CreateEmbed> {
+    let config = bot.config();
+    let shown = CreateEmbed::new().title(tr("📜 Regeln"));
+    (!config.rules.is_empty()).then(|| shown.description(&config.rules))
 }
 
 async fn embed(ctx: &Context, cmd: &CommandInteraction, e: CreateEmbed) -> serenity::Result<()> {
@@ -129,7 +129,7 @@ async fn embed(ctx: &Context, cmd: &CommandInteraction, e: CreateEmbed) -> seren
 }
 
 /// Modul, Befehle für alle und Befehle für das Team.
-const HELP: [(&str, &str, &str); 27] = [
+const HELP: [(&str, &str, &str); 35] = [
     ("ping", "`/ping` – Erreichbarkeit\n`/serverinfo`, `/userinfo` – Informationen\n`/roll` – Würfel", ""),
     ("rules", "`/rules` – Serverregeln", ""),
     ("giveaway", "", "`/giveaway start|end|reroll|list` – Gewinnspiele"),
@@ -157,6 +157,14 @@ const HELP: [(&str, &str, &str); 27] = [
     ("feeds", "", "`/feed` – Neues von Twitch, YouTube, Reddit und RSS"),
     ("translate", "`/translate` oder Rechtsklick auf eine Nachricht – Übersetzer", ""),
     ("ai", "`/ai ask` oder den Bot erwähnen – Chat mit Claude", "`/manage ai channel|persona|model|limit` – KI-Chat einstellen"),
+    ("adventure", "`/adventure` – Rollenspiel mit eigener Figur", ""),
+    ("pets", "`/pet` – eigene Haustiere", ""),
+    ("fishing", "`/fishing` – angeln und sammeln", ""),
+    ("channels", "", "`/autochannel set|off|list` – Kanäle, die sich selbst pflegen"),
+    ("temproles", "", "`/temprole add|end|list|join` – Rollen auf Zeit"),
+    ("daily", "", "`/question` – jeden Tag eine Frage"),
+    ("confess", "`/confess` – anonym schreiben", "`/manage confess setup|off|block|unblock` – anonyme Beiträge"),
+    ("bump", "`/bumps` – wer am meisten gebumpt hat", "`/manage bumps setup|off` – Erinnerung ans Bumpen"),
 ];
 
 /// Befehle der aktiven unter den genannten Modulen, die des Teams nur mit `team`.

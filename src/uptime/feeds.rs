@@ -106,7 +106,7 @@ pub(super) struct Ready {
     pub listed: Vec<Listed>,
 }
 
-fn tidy(text: &str, what: &str, least: usize, most: usize) -> Result<String> {
+pub(super) fn tidy(text: &str, what: &str, least: usize, most: usize) -> Result<String> {
     // Andere Steuerzeichen sind in XML verboten und machten den ganzen Feed unlesbar.
     let allowed = |c: &char| !c.is_control() && !matches!(c, '\u{fffe}' | '\u{ffff}') || *c == '\n';
     let text: String = text.replace("\r\n", "\n").chars().filter(allowed).collect();

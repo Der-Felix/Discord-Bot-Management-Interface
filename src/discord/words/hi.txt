@@ -1,0 +1,2450 @@
+ Die Direktnachricht kam nicht an.	 डायरेक्ट मैसेज नहीं पहुँचा।
+ Die automatische Strafe wurde ausgeführt.	 सज़ा अपने-आप लागू कर दी गई।
+ · weitere Titel der Liste folgen automatisch	 · लिस्ट के और टाइटल अपने-आप आते रहेंगे
+ ⚠️ nicht erreichbar	 ⚠️ पहुँच से बाहर
+(Server verwalten)	(सर्वर मैनेज करें)
+(ohne Text)	(कोई टेक्स्ट नहीं)
+**Bibliothek** · Zum Abspielen eine Nummer wählen	**लाइब्रेरी** · चलाने के लिए नंबर चुनें
+**Nur für das Team**\n	**सिर्फ़ टीम के लिए**\n
+0 bis 200, Standard: 100 (Originalqualität)	0 से 200, डिफ़ॉल्ट: 100 (असली क्वालिटी)
+Ab diesem Level	इस लेवल से
+Ab so vielen	इतनों से
+Ab welcher Sekunde (Standard: 0)	किस सेकंड से (डिफ़ॉल्ट: 0)
+Ablehnen	अस्वीकार करें
+Abonniert eine Quelle	किसी सोर्स को सब्सक्राइब करें
+Adresse nicht erlaubt	इस पते की इजाज़त नहीं
+Alle Befehle dieses Bereichs	इस हिस्से के सभी कमांड
+Alle dürfen wieder rein	अब सब फिर से आ सकते हैं
+Alle im Sprachkanal dürfen die Musik steuern.	वॉइस चैनल में हर कोई म्यूज़िक कंट्रोल कर सकता है।
+Alles spricht dafür.	सब कुछ इसी तरफ़ इशारा करता है।
+An welches Team geht deine Nachricht?	आपका मैसेज किस टीम के लिए है?
+Angebote im Shop	शॉप के ऑफ़र
+Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.	पिन किए और 14 दिन से पुराने मैसेज रखे जाते हैं।
+Annehmen	स्वीकार करें
+Antwort gelöscht.	जवाब हटा दिया गया।
+Antwortet automatisch auf Wörter	शब्दों पर अपने-आप जवाब दें
+Antwortet dem Mitglied in diesem Thread	इस थ्रेड में मेंबर को जवाब दें
+Antwortet in einem Kanal auf alles	एक चैनल में हर बात का जवाब दें
+Anzahl (Standard: 1)	संख्या (डिफ़ॉल्ट: 1)
+Anzahl der Seiten (Standard: 6)	साइड की संख्या (डिफ़ॉल्ट: 6)
+April	अप्रैल
+Arabisch	अरबी
+Audio	ऑडियो
+Audio- oder Videodatei, maximal 25 MiB	ऑडियो/वीडियो फ़ाइल, अधिकतम 25 MiB
+Audit-Log einsehen	ऑडिट लॉग देखें
+Auf YouTube suchen	YouTube पर खोजें
+Auf diesem Bot ist noch kein Modul aktiv.	इस बॉट पर अभी कोई मॉड्यूल चालू नहीं है।
+Auf keinen Fall.	बिल्कुल नहीं।
+Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	अभी साझा सर्वर की कोई टीम मैसेज नहीं ले रही है।
+Aufnahme löschen statt senden	रिकॉर्डिंग भेजने के बजाय हटा दें
+August	अगस्त
+Auswahlmenü	ड्रॉपडाउन मेन्यू
+Automatische Rolle	ऑटोमैटिक रोल
+Autoplay ist aus.	ऑटोप्ले बंद है।
+Bannen	बैन करें
+Bannt ein Mitglied	किसी मेंबर को बैन करें
+Bass	बेस
+Beantwortet jede Frage	किसी भी सवाल का जवाब दें
+Beende zuerst die Musik mit `/stop`.	पहले `/stop` से म्यूज़िक बंद करें।
+Beendet das Gespräch in diesem Thread	इस थ्रेड की बातचीत खत्म करें
+Beendet ein Abo	सब्सक्रिप्शन खत्म करें
+Beendet ein Gewinnspiel sofort	गिवअवे तुरंत खत्म करें
+Beendet sie und sendet die Datei	खत्म करें और फ़ाइल भेजें
+Beendet – keine Teilnehmenden	खत्म – किसी ने हिस्सा नहीं लिया
+Begrenzt deinen Raum	अपने रूम की सीमा तय करें
+Begrüßt neue Mitglieder und gibt ihnen eine Rolle	नए मेंबर का स्वागत करें और रोल दें
+Begrüßt zusätzlich per Direktnachricht	डायरेक्ट मैसेज से भी स्वागत करें
+Begrüßung	स्वागत
+Begrüßung und Rolle sind abgeschaltet.	स्वागत संदेश और रोल बंद हैं।
+Beigetreten	शामिल हुए
+Beitritte und Austritte	आना और जाना
+Beleidigungen	गालियाँ
+Benennt deinen Raum um	अपने रूम का नाम बदलें
+Beschreibung	विवरण
+Besitzen	आपके पास है
+Bessere Modelle kosten mehr	बेहतर मॉडल महंगे होते हैं
+Bestraft ab einer Anzahl von Verwarnungen automatisch	कुछ वार्निंग के बाद अपने-आप सज़ा दें
+Bestraft alle, wenn zu viele auf einmal beitreten	एक साथ बहुत लोग आएँ तो सबको सज़ा दें
+Bestätigen	वेरिफ़ाई करें
+Bestätigt	वेरिफ़ाइड
+Bestätigung abgeschaltet.	वेरिफ़िकेशन बंद कर दिया गया।
+Betroffenes Mitglied	संबंधित मेंबर
+Bewerben	आवेदन करें
+Bewerbung ablehnen	आवेदन अस्वीकार करें
+Bewerbung angenommen	आवेदन स्वीकार हुआ
+Bietet einen Tausch an	अदला-बदली का ऑफ़र दें
+Bietet etwas an	कुछ ऑफ़र करें
+Bild senden?	इमेज भेजें?
+Bildadresse (https)	इमेज का पता (https)
+Bist du ein Mensch?	क्या आप इंसान हैं?
+Bitte Audio oder Video hochladen, z. B. MP3, WAV, FLAC, MP4 oder WebM.	कृपया ऑडियो या वीडियो अपलोड करें, जैसे MP3, WAV, FLAC, MP4 या WebM।
+Bitte eine Datei auswählen.	कृपया एक फ़ाइल चुनें।
+Bitte eine Discord-Datei bis 25 MiB auswählen.	कृपया 25 MiB तक की Discord फ़ाइल चुनें।
+Bitte eine Frage angeben.	कृपया एक सवाल लिखें।
+Bitte einen einzelnen YouTube- oder Spotify-Link angeben.	कृपया YouTube या Spotify का एक ही लिंक दें।
+Bitte mindestens zwei Antworten angeben.	कृपया कम से कम दो जवाब दें।
+Bitte noch einmal.	कृपया फिर कोशिश करें।
+Bitte nutze einen einzelnen Spotify-Titel als https://open.spotify.com/track/…	कृपया एक ही Spotify ट्रैक दें, जैसे https://open.spotify.com/track/…
+Bitte verlinke ein einzelnes YouTube-Video, keine Playlist.	कृपया एक ही YouTube वीडियो का लिंक दें, प्लेलिस्ट का नहीं।
+Bitte verlinke eine einzelne Audio- oder Videodatei, z. B. MP3, FLAC oder MP4.	कृपया एक ही ऑडियो या वीडियो फ़ाइल का लिंक दें, जैसे MP3, FLAC या MP4।
+Blockiert Beleidigungen nach Discords Wortlisten	Discord की शब्द-सूची से गालियाँ ब्लॉक करें
+Blockiert Einladungen zu anderen Servern	दूसरे सर्वर के इनवाइट ब्लॉक करें
+Blockiert Links	लिंक ब्लॉक करें
+Blockiert Nachrichten mit vielen Erwähnungen	बहुत मेंशन वाले मैसेज ब्लॉक करें
+Blockiert Wörter	शब्द ब्लॉक करें
+Blockiert, was Discord als Spam erkennt	Discord जिसे स्पैम माने, उसे ब्लॉक करें
+Boosts	बूस्ट
+Bremst den Kanal	चैनल धीमा करें
+Buchstabe oder ganzes Wort	एक अक्षर या पूरा शब्द
+Chattet mit Claude	Claude से चैट करें
+Chinesisch	चीनी
+Claude Haiku 5.5 (am günstigsten)	Claude Haiku 5.5 (सबसे सस्ता)
+Claude Opus 5.6 (am besten)	Claude Opus 5.6 (सबसे अच्छा)
+Claude Sonnet 5.6 (günstiger)	Claude Sonnet 5.6 (सस्ता)
+Claude ist gerade überlastet. Versuch es gleich noch einmal.	Claude पर अभी बहुत लोड है। थोड़ी देर में कोशिश करें।
+Community	कम्युनिटी
+Da ist kein Platz.	वहाँ जगह नहीं है।
+Dabei	आ रहे हैं
+Dafür brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	इसके लिए “सर्वर मैनेज करें” या “एक्सप्रेशन मैनेज करें” चाहिए।
+Dafür brauchst du „Events verwalten“.	इसके लिए आपको “इवेंट मैनेज करें” चाहिए।
+Dafür brauchst du „Kanäle verwalten“.	इसके लिए आपको “चैनल मैनेज करें” चाहिए।
+Dafür brauchst du „Mitglieder moderieren“ oder die Rolle des Teams.	इसके लिए आपको “मेंबर्स को मॉडरेट करें” या टीम रोल चाहिए।
+Dafür brauchst du „Mitglieder verschieben“.	इसके लिए आपको “मेंबर्स को मूव करें” चाहिए।
+Dafür brauchst du „Nachrichten verwalten“.	इसके लिए आपको “मैसेज मैनेज करें” चाहिए।
+Dafür brauchst du „Rollen verwalten“.	इसके लिए आपको “रोल मैनेज करें” चाहिए।
+Dafür brauchst du „Server verwalten“.	इसके लिए आपको “सर्वर मैनेज करें” चाहिए।
+Dafür fehlt dir das nötige Recht.	आपको इसकी अनुमति नहीं है।
+Dafür muss das Modul „Spielgeld“ aktiv sein.	इसके लिए “इकोनॉमी” मॉड्यूल चालू होना चाहिए।
+Dafür reicht dein Guthaben nicht.	इसके लिए आपका बैलेंस काफ़ी नहीं है।
+Darauf kannst du wetten.	आप इस पर शर्त लगा सकते हैं।
+Darin gibt es nichts vorzulesen.	इसमें पढ़कर सुनाने लायक कुछ नहीं है।
+Darin steht kein Text.	इसमें कोई टेक्स्ट नहीं है।
+Darüber entscheidet das Team.	यह टीम तय करती है।
+Darüber wurde schon entschieden.	इस पर पहले ही फ़ैसला हो चुका है।
+Das Gewinnspiel wird jetzt ausgelost.	अब विजेता चुने जा रहे हैं।
+Das Guthaben des API-Kontos ist aufgebraucht.	API अकाउंट का क्रेडिट खत्म हो गया है।
+Das Mindestalter darf höchstens 365 Tage sein.	न्यूनतम उम्र अधिकतम 365 दिन हो सकती है।
+Das Mitglied ist ungültig.	मेंबर अमान्य है।
+Das Team hat gerade sehr viele Gespräche. Versuche es später.	टीम के पास अभी बहुत बातचीत हैं। बाद में कोशिश करें।
+Das Team hat gerade zu viele offene Bewerbungen.	टीम के पास अभी बहुत ज़्यादा आवेदन खुले हैं।
+Das bleibt besser ein Geheimnis.	यह राज़ ही रहे तो अच्छा।
+Das darf nur das Team.	यह सिर्फ़ टीम कर सकती है।
+Das darf nur die DJ-Rolle.	यह सिर्फ़ DJ रोल वाले कर सकते हैं।
+Das dürfen nur Administratoren.	यह सिर्फ़ एडमिन कर सकते हैं।
+Das dürfen nur Personen im aufgenommenen Kanal.	यह सिर्फ़ रिकॉर्ड हो रहे चैनल के लोग कर सकते हैं।
+Das entscheidet das Team.	यह टीम तय करती है।
+Das geht nicht bei Inhabern und Administratoren.	यह ओनर और एडमिन पर काम नहीं करता।
+Das geht nur im Thread eines Gesprächs.	यह सिर्फ़ किसी बातचीत के थ्रेड में काम करता है।
+Das geht nur in deinem eigenen Raum.	यह सिर्फ़ आपके अपने रूम में काम करता है।
+Das geht nur in einem Ticket.	यह सिर्फ़ टिकट में काम करता है।
+Das geht weder bei dir selbst noch bei mir.	यह न आप पर काम करता है, न मुझ पर।
+Das gibt es hier nicht. Schau in `/shop list`.	यह यहाँ उपलब्ध नहीं है। `/shop list` देखें।
+Das gibt es nicht.	ऐसा कुछ नहीं है।
+Das ist nicht dein Spiel. Starte mit `/casino blackjack`.	यह आपका गेम नहीं है। `/casino blackjack` से शुरू करें।
+Das kostenlose Kontingent des Übersetzers ist für heute aufgebraucht.	अनुवादक का आज का मुफ़्त कोटा खत्म हो गया है।
+Das war die falsche Zahl.	वह गलत नंबर था।
+Das war falsch. Versuche es in 20 Sekunden noch einmal.	वह गलत था। 20 सेकंड में फिर कोशिश करें।
+Das war zu schnell. Warte eine Minute.	बहुत जल्दी कर दी। एक मिनट रुकें।
+Das wurde schon geraten.	यह पहले ही बूझा जा चुका है।
+Datei aus /backup export	/backup export से मिली फ़ाइल
+Datei hinzufügen	फ़ाइल जोड़ें
+Datei nicht mehr vorhanden. Bitte erneut suchen.	फ़ाइल अब मौजूद नहीं है। दोबारा खोजें।
+Datei zuordnen	फ़ाइल असाइन करें
+Dateien anhängen	फ़ाइलें अटैच करें
+Datum	तारीख
+Dauer in Minuten (höchstens 40320 = 28 Tage)	अवधि मिनट में (अधिकतम 40320 = 28 दिन)
+Dazu kann ich nichts sagen.	इस पर मैं कुछ नहीं कह सकता।
+Dein Geburtstag ist gelöscht.	आपका जन्मदिन हटा दिया गया है।
+Dein Sprachkanal hat sich geändert.	आपका वॉइस चैनल बदल गया है।
+Dein Tipp	आपका अंदाज़ा
+Dein Vorschlag	आपका सुझाव
+Deine Antwort	आपका जवाब
+Deine Bewerbung liegt schon beim Team.	आपका आवेदन टीम के पास पहले से है।
+Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	आपका मैसेज नहीं पहुँच सका। बाद में कोशिश करें।
+Deine höchste Rolle muss über der des Mitglieds stehen.	आपका टॉप रोल मेंबर से ऊपर होना चाहिए।
+Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	API key अस्वीकार हो गई। ऑपरेटर को इसे डैशबोर्ड में जाँचना होगा।
+Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	अंतराल कम से कम दस मिनट होना चाहिए, जैसे `12h`।
+Der Bot bleibt dauerhaft in deinem Sprachkanal	बॉट आपके वॉइस चैनल में हमेशा रहेगा
+Der Dienst hat unverständlich geantwortet.	सर्विस का जवाब मैं पढ़ नहीं पा रहा हूँ।
+Der Dienst ist gerade nicht erreichbar.	सर्विस तक अभी पहुँच नहीं हो पा रही।
+Der Download hat zu lange gedauert.	डाउनलोड में बहुत ज़्यादा समय लग गया।
+Der Kanal ist nicht mehr gebremst.	स्लो मोड बंद है।
+Der Kanal ist ungültig.	चैनल अमान्य है।
+Der Link führt aus der Musikbibliothek heraus.	लिंक म्यूज़िक लाइब्रेरी से बाहर ले जाता है।
+Der Link ist ungültig.	लिंक अमान्य है।
+Der Musikordner ist nicht beschreibbar.	म्यूज़िक फ़ोल्डर में लिखा नहीं जा सकता।
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten (höchstens 32 Zeichen).	नाम में सिर्फ़ छोटे अक्षर, अंक, - और _ हो सकते हैं (ज़्यादा से ज़्यादा 32)।
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten.	नाम में सिर्फ़ छोटे अक्षर, अंक, - और _ हो सकते हैं।
+Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).	नाम गायब है या शॉप भर गई है (ज़्यादा से ज़्यादा 25 ऑफ़र)।
+Der Tausch wurde abgelehnt.	अदला-बदली ठुकरा दी गई।
+Der Titel ist bereits zu Ende.	टाइटल पहले ही खत्म हो चुका है।
+Der Zählkanal ist abgeschaltet.	काउंटिंग चैनल बंद है।
+Der Übersetzer konnte diesen Text nicht übersetzen.	अनुवादक इस टेक्स्ट का अनुवाद नहीं कर सका।
+Deutsch	जर्मन
+Dezember	दिसंबर
+Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.	रिक्वेस्ट अस्वीकार हुई। ब्योरा प्रोग्राम के लॉग में है।
+Die Antwort ist zu groß.	जवाब बहुत बड़ा है।
+Die Anzeige erscheint gleich unten im Kanal.	डिस्प्ले थोड़ी देर में चैनल में सबसे नीचे दिखेगा।
+Die Aufnahme ließ sich nicht senden. Ich brauche hier das Recht „Dateien anhängen“.	रिकॉर्डिंग नहीं भेजी जा सकी। मुझे यहाँ “फ़ाइलें अटैच करें” चाहिए।
+Die Aufnahme ließ sich nicht umwandeln.	रिकॉर्डिंग कन्वर्ट नहीं हो सकी।
+Die Aufnahme lässt sich nicht speichern.	रिकॉर्डिंग सेव नहीं की जा सकती।
+Die Aufnahme war leer: Niemand, der zugestimmt hat, war zu hören.	रिकॉर्डिंग खाली थी: सहमति देने वाले किसी की आवाज़ नहीं आई।
+Die Begrüßung bekommt ein Bild.	स्वागत संदेश में इमेज लगेगी।
+Die Bestätigung ist abgeschaltet.	वेरिफ़िकेशन बंद है।
+Die Datei in der Musikbibliothek ist leer.	म्यूज़िक लाइब्रेरी की फ़ाइल खाली है।
+Die Datei ist in der Musikbibliothek nicht erreichbar.	म्यूज़िक लाइब्रेरी में फ़ाइल तक पहुँच नहीं हो पा रही।
+Die Dauer ist ungültig.	अवधि अमान्य है।
+Die Musik steuert hier nur die DJ-Rolle. Mit `/skip` kannst du abstimmen.	यहाँ म्यूज़िक सिर्फ़ DJ रोल कंट्रोल करता है। आप `/skip` से वोट कर सकते हैं।
+Die Musikbibliothek liefert die Datei gerade nicht aus.	म्यूज़िक लाइब्रेरी अभी फ़ाइल नहीं दे रही है।
+Die Musikbibliothek verweigert den Zugriff auf diese Datei.	लाइब्रेरी ने इस फ़ाइल का एक्सेस नहीं दिया।
+Die Nachricht verschwindet gleich.	मैसेज थोड़ी देर में गायब हो जाएगा।
+Die Nutzer-ID ist ungültig.	यूज़र ID अमान्य है।
+Die Rolle ist ungültig.	रोल अमान्य है।
+Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	बॉट के कंप्यूटर पर आवाज़ में पढ़ना उपलब्ध नहीं है।
+Die Sprachausgabe war leer.	आवाज़ का आउटपुट खाली था।
+Die Sterne schweigen.	सितारे खामोश हैं।
+Die Warteschlange ist leer. Starte zuerst etwas mit `/play`.	कतार खाली है। पहले `/play` से कुछ चलाएँ।
+Die lokale Datei konnte nicht konvertiert werden.	लोकल फ़ाइल कन्वर्ट नहीं हो सकी।
+Diese Adresse ist nicht erlaubt.	इस पते की इजाज़त नहीं है।
+Diese Art von Einträgen gibt es nicht.	इस तरह की कोई एंट्री नहीं होती।
+Diese Art von Quelle gibt es nicht.	इस तरह का कोई सोर्स नहीं होता।
+Diese Aufnahme ist schon beendet.	यह रिकॉर्डिंग पहले ही खत्म हो चुकी है।
+Diese Auswahl gilt nicht mehr.	यह चयन अब मान्य नहीं है।
+Diese Auswahl ist ungültig.	यह चयन अमान्य है।
+Diese Bewerbung gibt es nicht mehr.	यह आवेदन अब मौजूद नहीं है।
+Diese Datei gibt es in der Musikbibliothek nicht.	यह फ़ाइल म्यूज़िक लाइब्रेरी में नहीं है।
+Diese Datei ist keine gültige Sicherung.	यह फ़ाइल सही बैकअप नहीं है।
+Diese Datei ist nicht abspielbar.	यह फ़ाइल चलाई नहीं जा सकती।
+Diese Funktion ist deaktiviert. Öffne /menu erneut.	यह फ़ीचर बंद है। /menu फिर से खोलें।
+Diese Karte gibst du	जो कार्ड आप देंगे
+Diese Karte gibt es nicht.	ऐसा कोई कार्ड नहीं है।
+Diese Karte willst du	जो कार्ड आपको चाहिए
+Diese Kategorie gibt es nicht mehr.	यह कैटेगरी अब मौजूद नहीं है।
+Diese Nachricht ist auf diesem Server nicht erlaubt.	इस सर्वर पर यह मैसेज मना है।
+Diese Nummer gibt es nicht.	ऐसा कोई नंबर नहीं है।
+Diese Nummer gibt es nicht. Schau in `/queue` nach.	ऐसा कोई नंबर नहीं है। `/queue` देखें।
+Diese Person ist nicht auf dem Server.	यह व्यक्ति सर्वर पर नहीं है।
+Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.	यह प्लेलिस्ट किसी और की है। कोई दूसरा नाम चुनें।
+Diese Playlist gibt es nicht.	ऐसी कोई प्लेलिस्ट नहीं है।
+Diese Rolle gibt es nicht mehr.	यह रोल अब मौजूद नहीं है।
+Diese Rolle hast du schon.	आपके पास यह रोल पहले से है।
+Diese Rolle kann nicht vergeben werden.	यह रोल दिया नहीं जा सकता।
+Diese Runde ist schon vorbei.	यह राउंड खत्म हो चुका है।
+Diese Sicherung gibt es nicht mehr.	यह बैकअप अब मौजूद नहीं है।
+Diese Sicherung gibt es nicht.	ऐसा कोई बैकअप नहीं है।
+Diese Sprache gibt es nicht.	ऐसी कोई भाषा नहीं है।
+Diese Stelle ist gerade nicht erreichbar.	इस जगह पर अभी नहीं पहुँचा जा सकता।
+Diese Strafe gibt es nicht.	ऐसी कोई सज़ा नहीं है।
+Diese Verknüpfung gibt es nicht.	ऐसा कोई लिंक नहीं है।
+Diese Verwarnung gibt es nicht.	ऐसी कोई वार्निंग नहीं है।
+Diese Zahl gibt es nicht.	ऐसा कोई नंबर नहीं है।
+Diesen Auslöser gibt es nicht.	ऐसा कोई ट्रिगर नहीं है।
+Diesen Befehl gibt es nicht.	ऐसा कोई कमांड नहीं है।
+Diesen Filter gibt es nicht.	ऐसा कोई फ़िल्टर नहीं है।
+Diesen Sound gibt es nicht mehr.	यह साउंड अब मौजूद नहीं है।
+Diesen Sound gibt es nicht.	ऐसा कोई साउंड नहीं है।
+Diesen Sprachkanal gibt es nicht mehr.	यह वॉइस चैनल अब मौजूद नहीं है।
+Diesen Tag gibt es nicht.	ऐसा कोई दिन नहीं होता।
+Diesen Termin gibt es nicht mehr.	यह इवेंट अब मौजूद नहीं है।
+Diesen Termin gibt es nicht oder er gehört dir nicht.	यह इवेंट मौजूद नहीं है या आपका नहीं है।
+Diesen Textkanal gibt es nicht mehr.	यह टेक्स्ट चैनल अब मौजूद नहीं है।
+Diesen YouTube-Kanal finde ich nicht.	मुझे यह YouTube चैनल नहीं मिल रहा।
+Dieser Befehl funktioniert nur auf einem Server.	यह कमांड सिर्फ़ सर्वर पर काम करता है।
+Dieser Filter war nicht aktiv.	यह फ़िल्टर चालू नहीं था।
+Dieser Kanal gehört nicht zu diesem Server.	यह चैनल इस सर्वर का नहीं है।
+Dieser Link ist in der Musikbibliothek nicht erlaubt.	म्यूज़िक लाइब्रेरी में इस लिंक की इजाज़त नहीं है।
+Dieser Link ist schon belegt. Nutze /play.	यह लिंक पहले से लिया हुआ है। /play चलाएँ।
+Dieser Vorschlag ist zu alt.	यह सुझाव बहुत पुराना है।
+Dieses Angebot ist abgelaufen.	यह ऑफ़र खत्म हो चुका है।
+Dieses Angebot ist nicht für dich.	यह ऑफ़र आपके लिए नहीं है।
+Dieses Gewinnspiel ist beendet.	यह गिवअवे खत्म हो चुका है।
+Dieses Mitglied ist nicht in deinem Raum.	यह मेंबर आपके रूम में नहीं है।
+Dieses Mitglied kann wieder schreiben.	यह मेंबर फिर से लिख सकता है।
+Dieses Modul ist nicht aktiv.	यह मॉड्यूल चालू नहीं है।
+Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	यह गेम खत्म हो गया। `/game` से नया शुरू करें।
+Dieses Subreddit ist gerade nicht erreichbar.	यह सबरेडिट अभी पहुँच से बाहर है।
+Dieses Team nimmt gerade keine Nachrichten an.	यह टीम अभी मैसेज नहीं ले रही है।
+Dieses Ticket ist schon geschlossen.	यह टिकट पहले ही बंद है।
+Direkt zu einem Bereich	सीधे किसी हिस्से पर जाएँ
+Discord ist nicht erreichbar.	Discord तक पहुँच नहीं हो पा रही।
+Discord-Datei nicht verfügbar. Bitte erneut hochladen.	Discord फ़ाइल उपलब्ध नहीं है। दोबारा अपलोड करें।
+Doppelte Gewinnchance	जीतने का दोगुना मौका
+Drei gleiche gewinnen	तीन एक जैसे जीतते हैं
+Drei in einer Reihe	एक लाइन में तीन
+Du bist noch nicht dran.	अभी आपकी बारी नहीं आई है।
+Du brauchst Hilfe? Öffne ein Ticket. Nur du und das Team sehen es.	मदद चाहिए? टिकट खोलें। इसे सिर्फ़ आप और टीम देख सकते हैं।
+Du darfst diese Rolle nicht vergeben.	आप यह रोल नहीं दे सकते।
+Du darfst hier keine Umfragen erstellen.	आप यहाँ पोल नहीं बना सकते।
+Du hast Hunde ausgeführt	आपने कुछ कुत्तों को घुमाया
+Du hast Kisten geschleppt	आपने पेटियाँ ढोईं
+Du hast Nachhilfe gegeben	आपने ट्यूशन पढ़ाई
+Du hast Pizza ausgeliefert	आपने पिज़्ज़ा डिलीवर किया
+Du hast diese Rolle schon.	आपके पास यह रोल पहले से है।
+Du hast ein Fahrrad geflickt	आपने साइकिल का पंचर बनाया
+Du hast ein Konzert gemischt	आपने कॉन्सर्ट की मिक्सिंग की
+Du hast ein Logo entworfen	आपने एक लोगो डिज़ाइन किया
+Du hast einen Garten umgegraben	आपने बगीचे की खुदाई की
+Du hast einen Server repariert	आपने एक सर्वर ठीक किया
+Du hast im Café ausgeholfen	आपने कैफ़े में हाथ बँटाया
+Du hast keine doppelten Karten.	आपके पास कोई डुप्लीकेट कार्ड नहीं है।
+Du hast schon gewählt.	आप पहले ही चुन चुके हैं।
+Du hattest schon deinen Versuch.	आप अपनी कोशिश कर चुके हैं।
+Du musst in einem Sprachkanal sein.	आपको वॉइस चैनल में होना होगा।
+Du nimmst nicht mehr teil.	अब आप हिस्सा नहीं ले रहे।
+Du spielst hier nicht mit.	आप इस गेम में शामिल नहीं हैं।
+Effekt	इफ़ेक्ट
+Eher nicht.	रहने ही दो।
+Eigene Audio- oder Videodatei, maximal 25 MiB	अपनी ऑडियो/वीडियो फ़ाइल, अधिकतम 25 MiB
+Eigene Befehle für diesen Server	इस सर्वर के कस्टम कमांड
+Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	इस सर्वर के लिए अपनी फ़ाइल सेव करें और वॉइस चैनल में चलाएँ
+Eigene Playlists speichern und abspielen	अपनी प्लेलिस्ट सेव करें और चलाएँ
+Eigene Räume	निजी रूम
+Eigene Sprachkanäle auf Zeit	आपके अपने अस्थायी वॉइस चैनल
+Bekommt, wer den Befehl nutzt	कमांड चलाने वाले को मिलता है
+Bildadresse mit https://	https:// से शुरू होने वाला इमेज पता
+Dein Text	आपका टेक्स्ट
+Der Link einer Schaltfläche muss mit https:// beginnen.	बटन का लिंक https:// से शुरू होना चाहिए।
+Die Bildadresse muss mit https:// beginnen.	इमेज का पता https:// से शुरू होना चाहिए।
+Die Farbe muss wie `#5865f2` aussehen.	रंग `#5865f2` जैसा होना चाहिए।
+Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `1d`.	मुझे कूलडाउन समझ नहीं आया। जैसे `30s` या `5m` लिखें, ज़्यादा से ज़्यादा `1d`।
+Dieser Befehl ist ausgeschaltet.	यह कमांड बंद है।
+Eigener Befehl	कस्टम कमांड
+Eigener Befehl dieses Servers	इस सर्वर का कस्टम कमांड
+Eine Schaltfläche braucht eine Beschriftung.	बटन पर लेबल होना ज़रूरी है।
+Nur wer den Befehl nutzt, sieht die Antwort	जवाब सिर्फ़ कमांड चलाने वाले को दिखता है
+Schaltet einen Befehl aus oder wieder ein	कमांड को बंद या फिर चालू करता है
+Steht in Discord unter dem Namen	Discord में नाम के नीचे दिखता है
+Um wen es geht	किसके बारे में है
+Wartezeit je Mitglied, z. B. 30s oder 5m	हर मेंबर का कूलडाउन, जैसे 30s या 5m
+Zum Beispiel #5865f2	जैसे #5865f2
+Überschrift, macht daraus eine Karte	हेडिंग, इसे कार्ड बना देती है
+Eigener Sound vom Soundboard	साउंडबोर्ड से कस्टम साउंड
+Ein * allein würde alle Links erlauben.	अकेला * हर लिंक की इजाज़त दे देगा।
+Ein * allein würde alles blockieren.	अकेला * सब कुछ ब्लॉक कर देगा।
+Ein Upload läuft. Versuche es gleich erneut.	एक अपलोड चल रहा है। थोड़ी देर में कोशिश करें।
+Eine Stunde stummschalten	एक घंटे का टाइमआउट दें
+Eine der Karten fehlt in der Sammlung.	कलेक्शन में से एक कार्ड गायब है।
+Eine der Karten ist nicht mehr da.	एक कार्ड अब उपलब्ध नहीं है।
+Einen Moment, ich antworte gerade noch.	एक पल, मैं अभी जवाब दे रहा हूँ।
+Einladungen	इनवाइट
+Einsatz zurück	दाँव वापस मिला
+Einstellungen für das Team	टीम के लिए सेटिंग
+Einziger Kanal, den Neue sehen	नए मेंबर को दिखने वाला इकलौता चैनल
+Emoji der Reaktion	रिएक्शन का इमोजी
+Englisch	अंग्रेज़ी
+Entfernt ein Angebot	ऑफ़र हटाएँ
+Entfernt eine Verknüpfung	लिंक हटाएँ
+Entfernt einen Titel aus der Warteschlange	कतार से कोई टाइटल हटाएँ
+Entfernt jemanden aus diesem Ticket	इस टिकट से किसी को हटाएँ
+Entfernt sie aus diesem Kanal	इस चैनल से हटाएँ
+Entscheidung	फ़ैसला
+Episch	एपिक
+Erinnert dich an etwas	आपको कुछ याद दिलाएँ
+Erlaubt sind 1 bis 100 Sterne.	1 से 100 स्टार तक हो सकते हैं।
+Erlaubt sind 3 bis 100 Beitritte in 5 bis 600 Sekunden.	5 से 600 सेकंड में 3 से 100 जॉइन तक हो सकते हैं।
+Erlaubt sind höchstens 20 Verwarnungen.	ज़्यादा से ज़्यादा 20 वार्निंग हो सकती हैं।
+Erlaubte Seiten, mit Komma getrennt	इजाज़त वाली साइटें, कॉमा से अलग करके
+Erledigt, das Mitglied weiß Bescheid.	हो गया, मेंबर को बता दिया गया है।
+Erledigt. Eine Direktnachricht nimmt das Mitglied nicht an.	हो गया। मेंबर डायरेक्ट मैसेज नहीं लेता।
+Errät eine Zahl	नंबर बूझें
+Errät gemeinsam ein Wort	मिलकर शब्द बूझें
+Erscheint im Audit-Log	ऑडिट लॉग में दिखता है
+Erscheint im Audit-Log des Servers	सर्वर के ऑडिट लॉग में दिखता है
+Erste Rolle	पहला रोल
+Erstellt	बनाया गया
+Erstellt eine Sicherung	बैकअप बनाएँ
+Erwähnungen	मेंशन
+Es fehlt noch ein Text.	एक टेक्स्ट बाकी है।
+Es gibt keine weiteren Teilnehmenden.	और कोई हिस्सा लेने वाला नहीं है।
+Es gibt nichts zu mischen.	शफ़ल करने के लिए कुछ नहीं है।
+Es gibt noch keinen Kanal für Vorschläge (`/manage suggestion channel`).	सुझावों के लिए अभी कोई चैनल नहीं है (`/manage suggestion channel`)।
+Es gibt schon einen Kanal dafür. Mit `/manage room off` entfernst du ihn.	इसके लिए पहले से चैनल है। `/manage room off` से हटाएँ।
+Es laufen bereits zu viele Gewinnspiele.	पहले ही बहुत ज़्यादा गिवअवे चल रहे हैं।
+Es läuft gerade nichts.	अभी कुछ नहीं चल रहा।
+Es läuft keine Aufnahme.	कोई रिकॉर्डिंग नहीं चल रही।
+Es läuft nichts. Gib einen Titel an.	कुछ नहीं चल रहा। कोई टाइटल बताएँ।
+Es läuft schon eine Aufnahme.	एक रिकॉर्डिंग पहले से चल रही है।
+Es sind noch keine Regeln hinterlegt.	अभी तक कोई नियम तय नहीं हुए हैं।
+Es sind zu viele Reaktionsrollen eingerichtet.	बहुत ज़्यादा रिएक्शन रोल सेट हैं।
+Es warten schon zu viele Texte.	पहले ही बहुत सारे टेक्स्ट कतार में हैं।
+Es wird gerade ein anderer Titel geladen. Versuche es gleich noch einmal.	अभी दूसरा टाइटल लोड हो रहा है। थोड़ी देर में कोशिश करें।
+Externe Emojis verwenden	बाहरी इमोजी इस्तेमाल करें
+FFmpeg fehlt. Bitte beim Bot-Host installieren.	FFmpeg नहीं मिला। जहाँ बॉट चलता है वहाँ इसे इंस्टॉल करें।
+FFmpeg ist beschäftigt. Versuche es gleich noch einmal.	FFmpeg व्यस्त है। थोड़ी देर में कोशिश करें।
+FFmpeg konnte keine abspielbare Tonspur erzeugen.	FFmpeg चलने लायक ऑडियो ट्रैक नहीं बना सका।
+Farbe, z. B. #5865f2	रंग, जैसे #5865f2
+Februar	फ़रवरी
+Filter abgeschaltet.	फ़िल्टर बंद कर दिया गया।
+Filtert Nachrichten automatisch	मैसेज अपने-आप फ़िल्टर करें
+Frag später noch einmal.	बाद में फिर पूछें।
+Fragen je Mitglied und Tag	हर मेंबर के रोज़ के सवाल
+Französisch	फ़्रेंच
+Fußzeile	फ़ुटर
+Fügt der Begrüßung ein Bild hinzu	स्वागत संदेश में इमेज जोड़ें
+Für andere brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	दूसरों के लिए “सर्वर मैनेज करें” या “एक्सप्रेशन मैनेज करें” चाहिए।
+Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn im Dashboard ein.	AI चैट की अभी कोई API key नहीं है। ऑपरेटर इसे डैशबोर्ड में जोड़ सकता है।
+Geburtstage	जन्मदिन
+Gegen wen	किसके खिलाफ़
+Gemischt	मिला-जुला
+Gerade gibt es keine passenden Memes.	अभी कोई ढंग का मीम नहीं है।
+Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.	अभी बहुत रिक्वेस्ट हैं या खर्च की सीमा पूरी हो गई है। बाद में कोशिश करें।
+Gespeichert. Fehlt die Stimme auf dem Rechner des Bots, spricht die Standardstimme.	सेव हो गया। अगर यह आवाज़ बॉट के कंप्यूटर पर न हो, तो डिफ़ॉल्ट आवाज़ बोलेगी।
+Gespeichert. Glückwünsche kommen um 9 Uhr.	सेव हो गया। बधाई जर्मन समय के अनुसार सुबह 9 बजे भेजी जाती है।
+Gespeichert. Mit `/welcome test` siehst du die Begrüßung vorab.	सेव हो गया। `/welcome test` से स्वागत संदेश का प्रीव्यू देखें।
+Gestaltet eine Nachricht mit Rahmen, Farbe und Bild	फ़्रेम, रंग और इमेज वाला मैसेज डिज़ाइन करें
+Gewöhnlich	आम
+Gib `wann` oder `alle` an.	`when` या `every` दें।
+Gib den Kanal als `@name` oder Link an.	चैनल को `@name` या लिंक के रूप में दें।
+Gib den Namen des Subreddits an.	सबरेडिट का नाम दें।
+Gib den Twitch-Namen oder Link an.	Twitch का नाम या लिंक दें।
+Gib einen Link oder Namen mit höchstens 300 Zeichen an.	ज़्यादा से ज़्यादा 300 अक्षर का लिंक या नाम दें।
+Gib einen Namen an.	एक नाम दें।
+Gib einen Suchtext mit 1 bis 100 Zeichen ein.	1 से 100 अक्षर का सर्च टेक्स्ट दें।
+Gib entweder eine **datei** oder einen **link** an.	या तो **file** दें या **link**।
+Gib mindestens ein Wort an.	कम से कम एक शब्द दें।
+Gibt dem Bot eine Rolle	बॉट को एक पर्सनैलिटी दें
+Gibt diesen Kanal wieder frei	इस चैनल को अनलॉक करें
+Gibt eine Sicherung als Datei aus	बैकअप को फ़ाइल के रूप में एक्सपोर्ट करें
+Glücksspiele um Spielgeld ohne echten Wert	बिना असली कीमत वाले खेल के पैसों के किस्मत वाले गेम
+Grund	कारण
+Größte Zahl, Standard: 100	सबसे बड़ा नंबर, डिफ़ॉल्ट: 100
+Halten	रुकें
+Hauptmenü	मुख्य मेन्यू
+Hebt den Timeout eines Mitglieds auf	मेंबर का टाइमआउट हटाएँ
+Hebt einen Bann auf	बैन हटाएँ
+Hier entstehen die Tickets	टिकट यहाँ बनते हैं
+Hier erscheinen die Meldungen	अपडेट यहाँ दिखेंगे
+Hier erscheinen sie	ये यहाँ दिखते हैं
+Hier gibt es noch keine Befehle für dich.	यहाँ आपके लिए अभी कोई कमांड नहीं है।
+Hier landen die Nachrichten	मैसेज यहाँ पहुँचते हैं
+Hier werden gerade keine Bewerbungen angenommen.	आवेदन अभी बंद हैं।
+Hilfe vom Team, Bewerbungen, eigene Befehle und Statistik.	टीम से मदद, आवेदन, कस्टम कमांड और आँकड़े।
+Holt die tägliche Belohnung ab	रोज़ का इनाम लें
+Holt jemanden in dieses Ticket	इस टिकट में किसी को लाएँ
+Hält eine Nachricht ganz unten im Kanal	किसी मैसेज को चैनल में सबसे नीचे रखें
+Hängt eine Playlist an die Warteschlange an	प्लेलिस्ट को कतार में जोड़ें
+Höchstens 100 erlaubte Seiten je Server.	हर सर्वर पर अधिकतम 100 साइटें।
+Höchstens 1000 Wörter je Server.	हर सर्वर पर ज़्यादा से ज़्यादा 1000 शब्द।
+Höchstens erlaubte Erwähnungen	ज़्यादा से ज़्यादा कितने मेंशन
+Höchstzahl, danach Warteliste	अधिकतम संख्या, फिर वेटिंग लिस्ट
+Höhen	ट्रेबल
+ID der Gewinnspiel-Nachricht	गिवअवे मैसेज की ID
+ID der Terminnachricht	इवेंट मैसेज की ID
+ID einer Nachricht in diesem Kanal	इस चैनल के किसी मैसेज की ID
+Ich antworte nur noch auf `/ai ask` und Erwähnungen.	अब सिर्फ़ `/ai ask` और मेंशन का जवाब दूँगा।
+Ich darf hier nicht schreiben. Ohne sichtbaren Hinweis nehme ich nicht auf.	मैं यहाँ लिख नहीं सकता। बिना दिखने वाली सूचना के मैं रिकॉर्ड नहीं करता।
+Ich gehe wieder, wenn niemand mehr zuhört.	जब कोई नहीं सुन रहा होगा, मैं चला जाऊँगा।
+Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.	मैं वॉइस चैनल जॉइन नहीं कर पा रहा। मेरी अनुमतियाँ जाँचें।
+Ich kann den Text nicht lesen, weil der „Message Content Intent“ fehlt. Nimm `/modmail reply`.	“Message Content Intent” के बिना मैं टेक्स्ट नहीं पढ़ सकता। `/modmail reply` इस्तेमाल करें।
+Ich spiele bereits in einem anderen Sprachkanal.	मैं पहले से दूसरे वॉइस चैनल में बजा रहा हूँ।
+Ich spiele gerade in einem anderen Sprachkanal.	मैं अभी दूसरे वॉइस चैनल में बजा रहा हूँ।
+Ich stimme zu	मैं सहमत हूँ
+Im Shop gekauft	शॉप से खरीदा
+Im Sprachkanal	वॉइस में
+In diesem Kanal gibt es keine feste Nachricht.	इस चैनल में कोई स्टिकी मैसेज नहीं है।
+In einem Livestream kannst du nicht spulen.	लाइवस्ट्रीम में आगे-पीछे नहीं जा सकते।
+Inhaber	ओनर
+Inhalt	कंटेंट
+Internet & KI	इंटरनेट और AI
+Italienisch	इतालवी
+Ja, auf jeden Fall.	हाँ, बिल्कुल।
+Januar	जनवरी
+Japanisch	जापानी
+Jede Antwort darf nur einmal vorkommen.	हर जवाब सिर्फ़ एक बार आ सकता है।
+Jetzt läuft	अभी चल रहा है
+Juli	जुलाई
+Juni	जून
+Kanal für Aufstiege	लेवल-अप का चैनल
+Kanal für Glückwünsche	बधाइयों का चैनल
+Kanal für Vorschläge	सुझावों का चैनल
+Kanal für die Begrüßung	स्वागत संदेश का चैनल
+Kanal mit der Schaltfläche	बटन वाला चैनल
+Kanal oder Rolle ist ungültig.	चैनल या रोल अमान्य है।
+Kanäle	चैनल
+Kanäle ansehen	चैनल देखें
+Kanäle und Rollen	चैनल और रोल
+Kanäle verwalten	चैनल मैनेज करें
+Kanäle, die Zahlen im Namen zeigen	नाम में आँकड़े दिखाने वाले चैनल
+Karte	हिट
+Karte ziehen	कार्ड निकालें
+Karten	कार्ड
+Kategorie für neue Tickets (optional)	नए टिकट की कैटेगरी (वैकल्पिक)
+Kauft Rollen und Dinge für Spielgeld	खेल के पैसों से रोल और चीज़ें खरीदें
+Kauft etwas	कुछ खरीदें
+Kein Bild mehr.	अब इमेज नहीं।
+Kein Filter ist aktiv.	कोई फ़िल्टर चालू नहीं है।
+Kein Mindestalter mehr.	अब कोई न्यूनतम उम्र नहीं।
+Kein XP in einem Kanal, erneut wählen hebt es auf	चैनल में XP बंद, दोबारा चुनने पर वापस चालू
+Kein aktives Modul braucht eine Einrichtung.	किसी चालू मॉड्यूल को सेटअप की ज़रूरत नहीं।
+Kein beendetes Gewinnspiel mit dieser ID gefunden.	इस ID का कोई खत्म हुआ गिवअवे नहीं मिला।
+Kein laufendes Gewinnspiel mit dieser ID gefunden.	इस ID का कोई चालू गिवअवे नहीं मिला।
+Keine Erinnerungen.	कोई रिमाइंडर नहीं।
+Keine Meldungen	कोई मैसेज नहीं
+Keine Reaktionsrollen eingerichtet.	कोई रिएक्शन रोल सेट नहीं है।
+Keine Termine geplant.	कोई इवेंट तय नहीं है।
+Keine laufenden Gewinnspiele.	कोई गिवअवे नहीं चल रहा।
+Keine lokale Datei gefunden.	कोई लोकल फ़ाइल नहीं मिली।
+Kicken	किक करें
+Kickt Konten, die zu neu sind	बहुत नए अकाउंट किक करें
+Klang	साउंड
+Kleinbuchstaben, Ziffern, - und _	छोटे अक्षर, अंक, - और _
+Kleine Spiele	छोटे गेम
+Klicke auf die Schaltfläche und löse die kurze Aufgabe. Danach siehst du den ganzen Server.	बटन दबाएँ और छोटा-सा टास्क पूरा करें। फिर आपको पूरा सर्वर दिखेगा।
+Konto erstellt	अकाउंट बन गया
+Konto mindestens so viele Tage alt	अकाउंट कम से कम इतने दिन पुराना हो
+Konto zu neu (automatisch)	अकाउंट बहुत नया (ऑटोमैटिक)
+Konvertierung dauerte länger als zwei Minuten.	कन्वर्ट करने में दो मिनट से ज़्यादा लग गए।
+Kopf	चित
+Kopf oder Zahl	चित या पट
+Koreanisch	कोरियाई
+Laufzeit in Minuten	अवधि मिनट में
+Laufzeit in Stunden (Standard: 24, höchstens 768 = 32 Tage)	अवधि घंटों में (डिफ़ॉल्ट: 24, ज़्यादा से ज़्यादा 768 = 32 दिन)
+Lauter	आवाज़ बढ़ाएँ
+Lautstärke, Bass, Höhen und Effekte, ohne Angabe mit Schaltflächen	वॉल्यूम, बेस, ट्रेबल, इफ़ेक्ट; खाली छोड़ें तो बटन
+Leer lassen für den laufenden Titel	मौजूदा टाइटल के लिए खाली छोड़ें
+Leer lassen für die Rangliste	लीडरबोर्ड के लिए खाली छोड़ें
+Leer lassen zum Abschalten	बंद करने के लिए खाली छोड़ें
+Leer lassen zum Entfernen	हटाने के लिए खाली छोड़ें
+Leer lassen zum Zurücksetzen	रीसेट करने के लिए खाली छोड़ें
+Leer lassen, um sie abzuschalten	बंद करने के लिए खाली छोड़ें
+Leer lassen: Alle dürfen steuern	खाली: हर कोई कंट्रोल कर सकता है
+Leer lassen: gegen den Bot	खाली: बॉट के खिलाफ़
+Leer: dort, wo geschrieben wurde	खाली: जहाँ मैसेज लिखा गया था
+Leert die Warteschlange und verlässt den Kanal	कतार खाली करें और चैनल छोड़ें
+Lege zuerst mit `/welcome message` einen Kanal fest.	पहले `/welcome message` से चैनल तय करें।
+Legendär	लेजेंडरी
+Legt Kanal und Text der Begrüßung fest	स्वागत का चैनल और टेक्स्ट तय करें
+Legt Termine mit Anmeldung an	साइन-अप वाले इवेंट बनाएँ
+Legt den Kanal an, der eigene Räume öffnet	निजी रूम खोलने वाला चैनल बनाएँ
+Legt den Protokollkanal fest	लॉग चैनल तय करें
+Legt die Nachricht für diesen Kanal fest	इस चैनल का मैसेज तय करें
+Legt die Rolle für neue Mitglieder fest	नए मेंबर का रोल तय करें
+Legt eine Antwort an	एक जवाब बनाएँ
+Legt eine Erinnerung an	रिमाइंडर बनाएँ
+Legt einen Befehl an oder ändert ihn	कमांड बनाएँ या बदलें
+Legt einen Sound mit eigenem Befehl an	अपने कमांड वाला साउंड जोड़ें
+Legt einen Termin an	इवेंट बनाएँ
+Legt einen Zählkanal an	काउंटर चैनल बनाएँ
+Legt fehlende Rollen und Kanäle wieder an	गायब रोल और चैनल फिर से बनाएँ
+Legt fest, wer die Musik steuern darf	तय करें कि म्यूज़िक कौन कंट्रोल करे
+Leiser	आवाज़ घटाएँ
+Level	लेवल
+Level, Umfragen, Termine, Gewinnspiele und Rollen.	लेवल, पोल, इवेंट, गिवअवे और रोल।
+Levelbelohnung	लेवल इनाम
+Liest Text im Sprachkanal vor	वॉइस चैनल में टेक्स्ट पढ़कर सुनाएँ
+Liest alle Nachrichten eines Kanals vor	चैनल के सारे मैसेज पढ़कर सुनाएँ
+Liest einen Text vor	कोई टेक्स्ट पढ़कर सुनाएँ
+Link	लिंक
+Link oder Name, bei Reddit der Name des Subreddits	लिंक या नाम, Reddit के लिए सबरेडिट का नाम
+Links	लिंक
+Links einbetten	लिंक एम्बेड करें
+Lost neue Gewinner aus	नए विजेता निकालें
+Länge in Sekunden (Standard und Höchstwert: 60)	लंबाई सेकंड में (डिफ़ॉल्ट और अधिकतम: 60)
+Lässt jemanden trotz Sperre rein	लॉक के बावजूद किसी को अंदर आने दें
+Läuft, wenn sonst nichts läuft, zum Beispiel ein Radio	जब कुछ न चल रहा हो तब बजता है, जैसे रेडियो स्टेशन
+Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.	इसे सिर्फ़ प्लेलिस्ट बनाने वाला या सर्वर मैनेजर हटा सकते हैं।
+Löscht alle Zählkanäle	सभी काउंटर चैनल हटाएँ
+Löscht deinen Geburtstag	अपना जन्मदिन हटाएँ
+Löscht die letzten Nachrichten in diesem Kanal	इस चैनल के आखिरी मैसेज हटाएँ
+Löscht eine Antwort	कोई जवाब हटाएँ
+Löscht eine Erinnerung	रिमाइंडर हटाएँ
+Löscht eine Playlist	प्लेलिस्ट हटाएँ
+Löscht eine Sicherung	बैकअप हटाएँ
+Löscht eine geplante Nachricht	शेड्यूल किया मैसेज हटाएँ
+Löscht eine oder alle Verwarnungen	एक या सभी वार्निंग हटाएँ
+Löscht einen Befehl	कोई कमांड हटाएँ
+Löscht einen Sound und seinen Befehl	साउंड और उसका कमांड हटाएँ
+Mai	मई
+Mehrere Antworten erlauben (Standard: nein)	कई जवाबों की इजाज़त दें (डिफ़ॉल्ट: नहीं)
+Mein Guthaben	मेरा बैलेंस
+Mein Level	मेरा लेवल
+Meine Quellen sagen nein.	मेरे सूत्र कहते हैं, नहीं।
+Meine höchste Rolle muss über der des Mitglieds stehen.	मेरा टॉप रोल मेंबर से ऊपर होना चाहिए।
+Meine höchste Rolle muss über dieser Rolle stehen.	मेरा सबसे ऊँचा रोल इस रोल से ऊपर होना चाहिए।
+Meldet Neues von Twitch, YouTube, Reddit und RSS	Twitch, YouTube, Reddit और RSS की खबरें भेजें
+Meldet dich ab, wer dich erwähnt, bekommt den Grund	खुद को अवे करें, मेंशन करने वालों को वजह दिखेगी
+Meldungen	अपडेट
+Meldungen aus dem Netz, Übersetzer und KI-Chat.	वेब से अपडेट, अनुवादक और AI चैट।
+Meldungen ausschalten	मैसेज बंद करें
+Meldungen einschalten	मैसेज चालू करें
+Mindestalter des Kontos, 0 schaltet ab	अकाउंट की न्यूनतम उम्र, 0 से बंद
+Minispiele, Abenteuer, Haustiere, Angeln und Spielgeld.	मिनी गेम, एडवेंचर, पालतू, मछली पकड़ना और खेल के पैसे।
+Mir fällt gerade keine Antwort ein. Frag noch einmal anders.	मुझे अभी कोई जवाब नहीं सूझ रहा। दूसरे तरीके से पूछें।
+Mischen	शफ़ल
+Mischt die Warteschlange	कतार शफ़ल करें
+Mit Komma getrennt, * steht für beliebige Zeichen, z. B. *kauf jetzt*	कॉमा से अलग करें, * कोई भी अक्षर है, जैसे *buy now*
+Mit wem	किसके साथ
+Mitglieder	मेंबर्स
+Mitglieder bannen	मेंबर्स को बैन करें
+Mitglieder kicken	मेंबर्स को किक करें
+Mitglieder moderieren	मेंबर्स को मॉडरेट करें
+Mitglieder sammeln schon Punkte. Hier legst du fest, wo ich Aufstiege melde. Ohne Kanal melde ich sie dort, wo geschrieben wurde. Rollen als Belohnung gibt es mit `/level reward`.	मेंबर पहले से पॉइंट जमा कर रहे हैं। यहाँ तय करें कि लेवल-अप कहाँ बताऊँ। चैनल न हो तो वहीं बताता हूँ जहाँ लोग लिखते हैं। रोल इनाम के लिए `/level reward` इस्तेमाल करें।
+Mitglieder verschieben	मेंबर्स को मूव करें
+Mitgliedsdaten fehlen.	मेंबर का डेटा नहीं है।
+Moderation	मॉडरेशन
+Moderation & Schutz	मॉडरेशन और सुरक्षा
+Monat	महीना
+Musik & Sprache	म्यूज़िक और वॉइस
+Musik hören, Sounds abspielen und eigene Sprachkanäle.	म्यूज़िक सुनें, साउंड बजाएँ और अपने वॉइस चैनल पाएँ।
+Musik ist nicht verfügbar.	म्यूज़िक उपलब्ध नहीं है।
+Musik nicht verfügbar. Öffne /menu erneut.	म्यूज़िक उपलब्ध नहीं है। /menu फिर से खोलें।
+Musik suchen	म्यूज़िक खोजें
+Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.	म्यूज़िक स्टोरेज भर गया है। बॉट के ऑपरेटर से संपर्क करें।
+Muss dort installiert sein, wo der Bot läuft	जहाँ बॉट चलता है वहाँ इंस्टॉल होना ज़रूरी है
+März	मार्च
+Nachricht des Bots, die ersetzt wird	बदलने के लिए बॉट का मैसेज
+Nachricht gestalten	मैसेज डिज़ाइन करें
+Nachrichten	मैसेज
+Nachrichten der letzten Tage löschen	पिछले दिनों के मैसेज हटाएँ
+Nachrichten in Threads senden	थ्रेड में मैसेज भेजें
+Nachrichten senden	मैसेज भेजें
+Nachrichten verwalten	मैसेज मैनेज करें
+Nachrichten-ID oder Emoji ist ungültig.	मैसेज ID या इमोजी अमान्य है।
+Nachrichtenverlauf anzeigen	मैसेज हिस्ट्री पढ़ें
+Name der Playlist	प्लेलिस्ट का नाम
+Name des Befehls	कमांड का नाम
+Name des Befehls, z. B. airhorn für /airhorn	कमांड का नाम, जैसे /airhorn के लिए airhorn
+Name des Sounds	साउंड का नाम
+Name des Sounds, leer lassen zum Abschalten	साउंड का नाम, बंद करने के लिए खाली छोड़ें
+Name oder Emoji der Währung	करेंसी का नाम या इमोजी
+Name oder Link (Video, Playlist, Livestream …)	नाम या लिंक (वीडियो, प्लेलिस्ट, लाइव …)
+Neu prüfen	फिर से जाँचें
+Neue Mitglieder bekommen keine Rolle mehr.	नए मेंबर को अब रोल नहीं मिलता।
+Neue Mitglieder müssen sich als Mensch bestätigen	नए मेंबर को साबित करना होगा कि वे इंसान हैं
+Neuer Eintrag	नई एंट्री
+Neuer Name	नया नाम
+Neuer Raum	नया रूम
+Neues Guthaben	नया बैलेंस
+Neues Level	नया लेवल
+Nicht aufnehmen	मुझे रिकॉर्ड न करें
+Nicht dabei	नहीं आ रहे
+Nichts	कुछ नहीं
+Nichts geplant.	कुछ भी शेड्यूल नहीं है।
+Nichts geändert.	कुछ नहीं बदला।
+Nicknames verwalten	निकनेम मैनेज करें
+Niederländisch	डच
+Niemand Neues darf rein	कोई नया अंदर न आए
+Niemand darf zweimal hintereinander.	कोई लगातार दो बार गिनती नहीं कर सकता।
+Nightcore und Slowed gelten nicht für Livestreams	नाइटकोर और स्लोड लाइवस्ट्रीम पर लागू नहीं होते
+Nimmt den Sprachkanal auf, nur mit Zustimmung	वॉइस चैनल रिकॉर्ड करें, सिर्फ़ सहमति से
+Nimmt von jemandem keine Nachrichten mehr an	किसी के मैसेज लेना बंद करें
+Nimmt wieder Nachrichten an	मैसेज फिर से लें
+Noch kein Versuch.	अभी कोई कोशिश नहीं।
+Noch keine Abos.	अभी कोई सब्सक्रिप्शन नहीं।
+Noch keine Einträge.	अभी कोई एंट्री नहीं।
+Noch keine Playlists. Speichere die Warteschlange mit `/playlist save`.	अभी कोई प्लेलिस्ट नहीं। `/playlist save` से कतार सेव करें।
+Noch keine Regeln hinterlegt.	अभी तक कोई नियम तय नहीं हुए हैं।
+Noch keine Sicherung.	अभी कोई बैकअप नहीं।
+Noch keine Sounds. Lege einen mit `/manage sound add` an, z. B. `name:airhorn` und eine Datei. Danach gibt es den Befehl `/airhorn`.	अभी कोई साउंड नहीं। `/manage sound add` से जोड़ें, जैसे `name:airhorn` और एक फ़ाइल। फिर `/airhorn` कमांड बन जाएगा।
+Noch keine automatischen Antworten.	अभी कोई ऑटोमैटिक जवाब नहीं।
+Noch keine eigenen Befehle. Lege einen mit `/command add` an.	अभी कोई कस्टम कमांड नहीं। `/command add` से बनाएँ।
+Noch leer. Mit `/manage shop add` kommt etwas dazu.	अभी खाली है। `/manage shop add` से कुछ जोड़ें।
+Noch niemand. Trag dich mit `/birthday set` ein.	अभी कोई नहीं। `/birthday set` से अपना जोड़ें।
+November	नवंबर
+Nummer aus /queue	/queue वाला नंबर
+Nummer aus der Liste	लिस्ट का नंबर
+Nummer aus der Liste, leer = alle	लिस्ट का नंबर, खाली = सब
+Nur Buchstaben.	सिर्फ़ अक्षर।
+Nur Nachrichten dieses Mitglieds (aus den letzten 100)	सिर्फ़ इस मेंबर के मैसेज (आखिरी 100 में से)
+Nur ab diesem Level	सिर्फ़ इस लेवल से
+Nur eine Rolle zur selben Zeit	एक बार में सिर्फ़ एक रोल
+Nur für das Team sichtbarer Kanal	सिर्फ़ टीम को दिखने वाला चैनल
+Nur mit dieser Rolle	सिर्फ़ इस रोल के साथ
+Nur wenn die Nachricht genau so lautet	सिर्फ़ जब मैसेज ठीक यही हो
+Nutzer-ID der gebannten Person	बैन हुए व्यक्ति की यूज़र ID
+Näher an 21 als die Bank	डीलर से ज़्यादा 21 के करीब पहुँचें
+Nötige ⭐, Standard: 3	ज़रूरी ⭐, डिफ़ॉल्ट: 3
+Oder ein Link, z. B. YouTube	या कोई लिंक, जैसे YouTube
+Offen	खुला
+Oktober	अक्टूबर
+Optionaler Text	वैकल्पिक टेक्स्ट
+Optionaler YouTube- oder Spotify-Link für spätere Wiedergabe	बाद में चलाने के लिए वैकल्पिक YouTube या Spotify लिंक
+Pause	पॉज़
+Pause zwischen Nachrichten, 0 schaltet ab	मैसेज के बीच रुकावट, 0 से बंद
+Pausiert	रुका हुआ
+Pausiert die Wiedergabe	प्लेबैक रोकें
+Plant eine Nachricht	मैसेज शेड्यूल करें
+Platzhalter wie bei /command	/command जैसे प्लेसहोल्डर
+Platzhalter: {user}, {level}	प्लेसहोल्डर: {user}, {level}
+Platzhalter: {user}, {server}, {anzahl}	प्लेसहोल्डर: {user}, {server}, {count}
+Platzhalter: {user}, {server}, {text}, {zufall:a|b|c}	प्लेसहोल्डर: {user}, {server}, {text}, {random:a|b|c}
+Polnisch	पोलिश
+Portugiesisch	पुर्तगाली
+Private Nachrichten an das Team	टीम को निजी मैसेज
+Programmieren	प्रोग्रामिंग
+Protokoll	लॉग
+Protokoll abgeschaltet.	लॉग बंद कर दिया गया।
+Protokoll eingerichtet. Für Moderation brauche ich „Audit-Log einsehen“.	लॉग सेट हो गया। मॉडरेशन के लिए मुझे “ऑडिट लॉग देखें” चाहिए।
+Protokolliert, was auf dem Server passiert	सर्वर पर जो होता है उसका लॉग रखें
+Protokollkanal	लॉग चैनल
+Prüfe die Kartennamen und wähle ein anderes Mitglied.	कार्ड के नाम जाँचें और दूसरा मेंबर चुनें।
+Prüft, ob der Bot erreichbar ist	जाँचें कि बॉट तक पहुँच हो रही है
+Quelle mit `/feed add` abonnieren	`/feed add` से कोई सोर्स सब्सक्राइब करें
+Quelle: lrclib.net	सोर्स: lrclib.net
+RSS oder Atom	RSS या Atom
+Raid-Schutz (automatisch)	रेड सुरक्षा (ऑटोमैटिक)
+Raid-Schutz abgeschaltet.	रेड सुरक्षा बंद कर दी गई।
+Rangliste	लीडरबोर्ड
+Raten	अंदाज़ा
+Reaktionen hinzufügen	रिएक्शन जोड़ें
+Reaktionsrolle	रिएक्शन रोल
+Rechte ergänzen	अनुमतियाँ जोड़ें
+Reddit	Reddit
+Regeln	नियम
+Regeln, Filter, Protokoll und Werkzeuge für das Team.	नियम, फ़िल्टर, लॉग और टीम के टूल।
+Reicht einen Vorschlag ein	सुझाव भेजें
+Richtet den Bot ein und prüft seine Rechte	बॉट सेटअप करें और उसकी अनुमतियाँ जाँचें
+Rolle ab einem Level	किसी लेवल से रोल
+Rolle deines Teams	आपकी टीम का रोल
+Rolle für den Tag	दिन का रोल
+Rolle für neue Mitglieder	नए मेंबर का रोल
+Rolle nach der Bestätigung	वेरिफ़िकेशन के बाद रोल
+Rolle, die man dafür bekommt	इसके बदले मिलने वाला रोल
+Rollen	रोल
+Rollen verwalten	रोल मैनेज करें
+Rollen wählen	रोल चुनें
+Rollenauswahl	रोल चयन
+Rot, Schwarz oder eine Zahl	लाल, काला या कोई नंबर
+Russisch	रूसी
+Räume sind abgeschaltet.	रूम बंद हैं।
+Sagt einen Termin ab	इवेंट रद्द करें
+Sammelt Karten mit eigenen Figuren	अनोखे किरदारों वाले कार्ड इकट्ठे करें
+Sammelt beliebte Nachrichten in einem Kanal	पसंदीदा मैसेज एक चैनल में जमा करें
+Sammlung	कलेक्शन
+Schaltet Begrüßung und Rolle ab	स्वागत संदेश और रोल बंद करें
+Schaltet das Protokoll ab	लॉग बंद करें
+Schaltet das Starboard ein	स्टारबोर्ड चालू करें
+Schaltet den Schutz ab	सुरक्षा बंद करें
+Schaltet die Bestätigung ab	वेरिफ़िकेशन बंद करें
+Schaltet die Räume ab	रूम बंद करें
+Schaltet ein Mitglied vorübergehend stumm	मेंबर को कुछ देर के लिए म्यूट करें
+Schaltet eine Art von Einträgen ein oder aus	एंट्री का कोई प्रकार चालू या बंद करें
+Schaltet einen Filter ab	कोई फ़िल्टर बंद करें
+Schaltet es ab	बंद करें
+Schaltfläche jetzt senden in …	बटन अभी भेजें …
+Schaltflächen	बटन
+Schenkt jemandem Spielgeld	किसी को खेल के पैसे दें
+Schließen	बंद करें
+Schließt dieses Ticket	यह टिकट बंद करें
+Schreib die Stelle als `1:30`, `90`, `+30` oder `-15`.	जगह `1:30`, `90`, `+30` या `-15` की तरह लिखें।
+Schreib die Zeit als `24.12. 18:00` oder `in 2h`.	समय `24.12. 18:00` या `in 2h` की तरह लिखें।
+Schreib die Zeit als `24.12.2026 18:00` oder `in 2h`.	समय `24.12.2026 18:00` या `in 2h` की तरह लिखें।
+Schreib die Zeit als `30m`, `2h`, `3d` oder `24.12. 18:00`.	समय `30m`, `2h`, `3d` या `24.12. 18:00` की तरह लिखें।
+Schützt vor massenhaften Beitritten	एक साथ भीड़ के जॉइन से बचाव
+Sehr wahrscheinlich.	बहुत मुमकिन है।
+Selten	रेयर
+Seltenheit	दुर्लभता
+Sendet Nachrichten zu einer Zeit oder regelmäßig	तय समय पर या नियमित रूप से मैसेज भेजें
+Sendet Rollen zum Anklicken in diesen Kanal	इस चैनल में क्लिक करने लायक रोल भेजें
+Sendet die Bestätigung in einen Kanal	किसी चैनल में वेरिफ़िकेशन भेजें
+Sendet die Schaltfläche zum Öffnen	टिकट खोलने का बटन भेजें
+September	सितंबर
+Server	सर्वर
+Server verwalten	सर्वर मैनेज करें
+Serverdaten sind noch nicht geladen.	सर्वर का डेटा अभी लोड नहीं हुआ है।
+Serverinfo	सर्वर जानकारी
+Serverregeln	सर्वर के नियम
+Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.	`red`, `black`, `even`, `odd` या 0 से 36 के किसी नंबर पर दाँव लगाएँ।
+Setzt das Level eines Mitglieds	मेंबर का लेवल तय करें
+Setzt die Wiedergabe fort	प्लेबैक फिर शुरू करें
+Setzt ein Guthaben	बैलेंस तय करें
+Sichert Rollen und Kanäle des Servers	सर्वर के रोल और चैनल का बैकअप लें
+So viel hast du nicht.	आपके पास उतना नहीं है।
+So viel hast du nicht. `/money daily` und `/money work` helfen.	आपके पास उतना नहीं है। `/money daily` और `/money work` काम आएँगे।
+So viele Beitritte …	इतने जॉइन …
+Sound, wenn ein Mitglied einen Sprachkanal betritt	मेंबर के वॉइस चैनल जॉइन करने पर साउंड
+Soundboard	साउंडबोर्ड
+Soundboard: Sounds abspielen	साउंडबोर्ड: साउंड बजाएँ
+Spam	स्पैम
+Spanisch	स्पेनिश
+Speichert die Warteschlange als Playlist	कतार को प्लेलिस्ट के रूप में सेव करें
+Sperrt diesen Kanal für alle ohne Sonderrechte	खास अनुमति वालों को छोड़ सबके लिए चैनल लॉक करें
+Spiele	गेम
+Spielgeld	खेल के पैसे
+Spielgeld ohne echten Wert	बिना असली कीमत वाले खेल के पैसे
+Spielt einen Link oder einen Titel aus der Bibliothek	कोई लिंक या लाइब्रेरी का टाइटल चलाएँ
+Spielt einen Sound, auch während Musik läuft	म्यूज़िक चलते हुए भी साउंड बजाएँ
+Spielt ähnliche Titel weiter, wenn die Warteschlange leer ist	कतार खाली होने पर मिलते-जुलते टाइटल चलाते रहें
+Spitzname geändert.	निकनेम बदल गया।
+Spotify-Titel sind geschützt. Nutze eine Datei.	Spotify ट्रैक सुरक्षित हैं। फ़ाइल दें।
+Sprache der Stimme	आवाज़ की भाषा
+Sprache ist nicht verfügbar.	वॉइस उपलब्ध नहीं है।
+Sprachkanäle	वॉइस चैनल
+Sprechen	बोलें
+Springt zu einer Stelle im Titel	टाइटल में किसी जगह पर जाएँ
+Stand	स्टेटस
+Standard: 1	डिफ़ॉल्ट: 1
+Standard: 100	डिफ़ॉल्ट: 100
+Standard: 30	डिफ़ॉल्ट: 30
+Standard: 6	डिफ़ॉल्ट: 6
+Standard: Schaltflächen	डिफ़ॉल्ट: बटन
+Standard: du selbst	डिफ़ॉल्ट: आप खुद
+Startet die Aufnahme (Mitglieder verschieben)	रिकॉर्डिंग शुरू करें (मेंबर्स को मूव करें)
+Startet ein Gewinnspiel in diesem Kanal	इस चैनल में गिवअवे शुरू करें
+Startet eine Umfrage in diesem Kanal	इस चैनल में पोल शुरू करें
+Steht in der Nachricht an das Mitglied. Darf leer bleiben.	मेंबर को भेजे मैसेज में जाता है। खाली भी छोड़ सकते हैं।
+Stein, Papier, Schere	पत्थर, कागज़, कैंची
+Stellt das Levelsystem ein	लेवल सिस्टम सेटअप करें
+Stellt eine Frage	सवाल पूछें
+Stellt eine Wissensfrage	क्विज़ का सवाल पूछें
+Stimmen	वोट
+Stopp	स्टॉप
+Suchtext oder Link: Video, Playlist, Kanal, Livestream oder Audiodatei	सर्च या लिंक: वीडियो, प्लेलिस्ट, चैनल, लाइव या ऑडियो फ़ाइल
+Tag	दिन
+Tagesgeld abholen	रोज़ के पैसे लें
+Tauschen	अदला-बदली
+Team, das die Tickets sieht	टिकट देखने वाली टीम
+Teilnehmen	हिस्सा लें
+Termin abgesagt.	इवेंट रद्द हो गया।
+Text	टेक्स्ट
+Text im Dashboard eintragen	टेक्स्ट डैशबोर्ड में लिखें
+Text über der Schaltfläche	बटन के ऊपर का टेक्स्ट
+Threads verwalten	थ्रेड मैनेज करें
+Ticket öffnen	टिकट खोलें
+Tickets	टिकट
+Tickets sind eingerichtet. Ich brauche dafür „Kanäle verwalten“ und „Rollen verwalten“.	टिकट सेटअप हो गए। इसके लिए मुझे “चैनल मैनेज करें” और “रोल मैनेज करें” चाहिए।
+Tickets sind nicht eingerichtet.	टिकट सेटअप नहीं हैं।
+Tiere	जानवर
+Titel	शीर्षक
+Titel oder Link	टाइटल या लिंक
+Titel suchen oder Link öffnen	टाइटल खोजें या लिंक खोलें
+Trägt deinen Geburtstag ein	अपना जन्मदिन जोड़ें
+Tschechisch	चेक
+Türkisch	तुर्की
+Ukrainisch	यूक्रेनी
+Umfragen erstellen	पोल बनाएँ
+Unbekannter Befehl.	अनजान कमांड।
+Unentschieden!	ड्रॉ!
+Unentschieden, Einsatz zurück	ड्रॉ, दाँव वापस
+Ungewöhnlich	अनकॉमन
+Ungültige Zuordnung.	असाइनमेंट अमान्य।
+Ungültiger Audiolink.	ऑडियो लिंक अमान्य।
+Ungültiger Link.	लिंक अमान्य।
+Unter diesem Link gibt es nichts Abspielbares.	इस लिंक पर चलाने लायक कुछ नहीं है।
+Unter dieser Adresse liegt kein RSS- oder Atom-Feed.	इस पते पर कोई RSS या Atom फ़ीड नहीं है।
+Verabschiedet, wer den Server verlässt	सर्वर छोड़ने वालों को अलविदा कहें
+Verbinden	कनेक्ट करें
+Verdient stündlich etwas dazu	हर घंटे थोड़ा कमाएँ
+Vergibt Rollen per Reaktion	रिएक्शन से रोल दें
+Vergisst das Gespräch in diesem Kanal	इस चैनल की बातचीत भुला दें
+Verkauft alle doppelten Karten für Spielgeld	सभी डुप्लीकेट कार्ड खेल के पैसों में बेचें
+Verknüpft ein Emoji mit einer Rolle	इमोजी को रोल से जोड़ें
+Verknüpfung entfernt. Bereits vergebene Rollen bleiben.	लिंक हट गया। पहले दिए रोल बने रहेंगे।
+Verlass dich nicht darauf.	इस भरोसे मत रहना।
+Verlauf geschlossener Tickets	बंद टिकटों का इतिहास
+Verlauf geschlossener Tickets (optional)	बंद टिकटों का इतिहास (वैकल्पिक)
+Verstärkt den Bass	बेस बढ़ाएँ
+Verstärkt die Höhen	ट्रेबल बढ़ाएँ
+Verwaltet Gewinnspiele	गिवअवे मैनेज करें
+Verwarnt ein Mitglied	मेंबर को वार्निंग दें
+Verwarnung gelöscht.	वार्निंग हटा दी गई।
+Verwarnungen mit Verlauf	वार्निंग और उनका इतिहास
+Vielleicht	शायद
+Vier gewinnt	कनेक्ट फ़ोर
+Von	से
+Von diesem Mitglied kommen keine Nachrichten mehr an.	इस मेंबर के और मैसेज नहीं आएँगे।
+Von wem	किससे
+Vorlesen	पढ़कर सुनाएँ
+Vorlesen ist abgeschaltet.	पढ़कर सुनाना बंद है।
+Vorschläge	सुझाव
+Vorschläge mit Abstimmung	वोटिंग वाले सुझाव
+Wann	कब
+Warte 20 Sekunden bis zum nächsten Versuch.	अगली कोशिश से पहले 20 सेकंड रुकें।
+Warteschlange	कतार
+Warum	क्यों
+Was	क्या
+Was es kostet	कीमत क्या है
+Was gezählt wird	क्या गिना जाए
+Was gibt es zu gewinnen?	इनाम में क्या है?
+Was hier geschrieben wird, geht an das Mitglied. Beginnt eine Nachricht mit `//`, bleibt sie im Team. `/modmail close` beendet das Gespräch.	यहाँ लिखा हुआ मेंबर तक जाता है। `//` से शुरू होने वाले मैसेज टीम में ही रहते हैं। `/modmail close` से बातचीत खत्म होती है।
+Was möchtest du machen? Nur du siehst dieses Menü.	आप क्या करना चाहते हैं? यह मेन्यू सिर्फ़ आपको दिखता है।
+Was möchtest du wissen?	आप क्या जानना चाहते हैं?
+Was passiert	क्या होगा
+Was unten stehen soll	सबसे नीचे क्या रहे
+Was wiederholt wird	क्या दोहराना है
+Was willst du wissen?	आप क्या जानना चाहते हैं?
+Weiter	जारी रखें
+Weitere Rolle	एक और रोल
+Welche	कौन-सा
+Welcher Filter	कौन-सा फ़िल्टर
+Welcher Kanal	कौन-सा चैनल
+Wem	किसे
+Wen	किसको
+Wer dazukommt	कौन जुड़ेगा
+Wer geht	कौन जाएगा
+Wessen	किसका
+Wessen Level	किसका लेवल
+Wie schnell man aufsteigt	मेंबर कितनी तेज़ी से लेवल बढ़ाएँ
+Wie viel	कितना
+Wie viel du setzt	आप कितना दाँव लगाते हैं
+Wie viele Nachrichten (1 bis 100)	कितने मैसेज (1 से 100)
+Wiederherstellen	रीस्टोर करें
+Wiederholen	दोहराएँ
+Wiederholen, zum Beispiel 1d oder 12h	दोहराव, जैसे 1d या 12h
+Wiederholt den Titel oder die Warteschlange	टाइटल या कतार दोहराएँ
+Willkommen auf dem Server!	सर्वर में आपका स्वागत है!
+Wird bei jeder Meldung erwähnt	हर अपडेट पर मेंशन होता है
+Wirft ein Mitglied vom Server	मेंबर को सर्वर से किक करें
+Wirft jemanden aus deinem Raum	अपने रूम से किसी को निकालें
+Wo soll ich neue Mitglieder begrüßen, und welche Rolle bekommen sie? Text, Bild und Abschied stellst du im Dashboard oder mit `/welcome` ein.	नए मेंबर का स्वागत कहाँ करूँ और कौन-सा रोल दूँ? टेक्स्ट, इमेज और विदाई डैशबोर्ड में या `/welcome` से तय करें।
+Wofür	किस लिए
+Wofür möchtest du dich bewerben?	आप किस लिए आवेदन करना चाहते हैं?
+Woher	कहाँ से
+Woher es kommt	यह कहाँ से आता है
+Wohin	कहाँ
+Wohin soll ich schreiben, was auf dem Server passiert? Nimm einen Kanal, den nur dein Team sieht.	सर्वर पर जो होता है वह कहाँ लिखूँ? ऐसा चैनल चुनें जो सिर्फ़ आपकी टीम देख सके।
+Wohin, Standard: Deutsch	किस भाषा में, डिफ़ॉल्ट: जर्मन
+Woran	किस चीज़ का
+Worauf du setzt	आप किस पर दाँव लगाते हैं
+Wort oder Satz	शब्द या वाक्य
+Worum geht es?	मामला क्या है?
+Worüber wird abgestimmt?	वोट किस बारे में है?
+Wähle ein anderes Mitglied.	कोई दूसरा मेंबर चुनें।
+Wähle einen Bereich, dann siehst du seine Befehle.	कमांड देखने के लिए कोई हिस्सा चुनें।
+Wähle zuerst dein Team. Danach wählst du einen Kanal für die Schaltfläche, ich sende sie sofort dorthin.	पहले अपनी टीम चुनें। फिर बटन का चैनल चुनें, और मैं उसे तुरंत वहाँ भेज दूँगा।
+Wähle zuerst die Rolle nach der Bestätigung.	पहले वेरिफ़िकेशन के बाद वाला रोल चुनें।
+Wähle, wofür du dich bewerben möchtest. Danach beantwortest du ein paar Fragen.	चुनें कि किस लिए आवेदन करना है। फिर कुछ सवालों के जवाब दें।
+Wählt das Modell	मॉडल चुनें
+Wählt geheim aus.	चुपके से चुनें।
+Wörter	शब्द
+Würfelt	पासा फेंकें
+Würfelt eine Zufallszahl	कोई रैंडम नंबर निकालें
+Zahl	पट
+Zeigt Guthaben und Besitz	बैलेंस और सामान देखें
+Zeigt Informationen über diesen Server	इस सर्वर की जानकारी देखें
+Zeigt Informationen über ein Mitglied	किसी मेंबर की जानकारी देखें
+Zeigt alle Abos	सभी सब्सक्रिप्शन देखें
+Zeigt alle Antworten	सभी जवाब देखें
+Zeigt alle Playlists dieses Servers	इस सर्वर की सभी प्लेलिस्ट देखें
+Zeigt alle Sounds als Schaltflächen	सभी साउंड बटन के रूप में देखें
+Zeigt alle Verknüpfungen	सभी लिंक देखें
+Zeigt alle eigenen Befehle	सभी कस्टम कमांड देखें
+Zeigt alle geplanten Nachrichten	सभी शेड्यूल किए मैसेज देखें
+Zeigt das Angebot	ऑफ़र देखें
+Zeigt dein Level als Karte	अपना लेवल कार्ड के रूप में देखें
+Zeigt deine Erinnerungen	अपने रिमाइंडर देखें
+Zeigt den Songtext	गाने के बोल देखें
+Zeigt den laufenden Titel mit Steuerung neu an	मौजूदा टाइटल कंट्रोल के साथ फिर दिखाएँ
+Zeigt die Aktivität der letzten 30 Tage	पिछले 30 दिन की गतिविधि देखें
+Zeigt die Befehle, nach Bereichen geordnet	हिस्सों के हिसाब से कमांड देखें
+Zeigt die Besten im Quiz	क्विज़ के सबसे अच्छे खिलाड़ी देखें
+Zeigt die Einstellungen	सेटिंग देखें
+Zeigt die Reichsten	सबसे अमीर मेंबर देखें
+Zeigt die Serverregeln	सर्वर के नियम देखें
+Zeigt die Sicherungen	बैकअप देखें
+Zeigt die Titel einer Playlist	प्लेलिस्ट के टाइटल देखें
+Zeigt die Verwarnungen eines Mitglieds	किसी मेंबर की वार्निंग देखें
+Zeigt die Warteschlange	कतार देखें
+Zeigt die aktiven Filter	चालू फ़िल्टर देखें
+Zeigt die aktivsten Mitglieder	सबसे सक्रिय मेंबर देखें
+Zeigt die größten Sammlungen	सबसे बड़े कलेक्शन देखें
+Zeigt die nächsten Geburtstage	आने वाले जन्मदिन देखें
+Zeigt die nächsten Termine	आने वाले इवेंट देखें
+Zeigt dir die Begrüßung, wie sie aussehen wird	देखें कि स्वागत संदेश कैसा दिखेगा
+Zeigt ein zufälliges Meme	कोई रैंडम मीम देखें
+Zeigt eine Karte	कोई कार्ड देखें
+Zeigt eine Sammlung	कोई कलेक्शन देखें
+Zeigt laufende Gewinnspiele	चल रहे गिवअवे देखें
+Zeigt und löscht, was der Bot über dich speichert	बॉट में रखा अपना डेटा देखें और हटाएँ
+Zeigt, wer wie viele Mitglieder eingeladen hat	देखें किसने कितने मेंबर बुलाए
+Zeigt, wofür du dich bewerben kannst	देखें आप किस लिए आवेदन कर सकते हैं
+Zieht eine Karte, ein Zug je Stunde	एक कार्ड निकालें, हर घंटे एक बार
+Zu vergebende Rolle	देने वाला रोल
+Zum Beispiel 1:30, 90, +30 oder -15	जैसे 1:30, 90, +30 या -15
+Zum Beispiel 24.12. 18:00 oder in 2h	जैसे 24.12. 18:00 या in 2h
+Zum Beispiel 24.12.2026 18:00 oder in 2h	जैसे 24.12.2026 18:00 या in 2h
+Zum Beispiel 30m, 2h, 3d oder 24.12. 18:00	जैसे 30m, 2h, 3d या 24.12. 18:00
+Zum Beispiel 🪙 oder Taler	जैसे 🪙 या कॉइन
+Zum Beispiel: Du bist ein Pirat. Leer = normal	जैसे: आप समुद्री लुटेरे हैं। खाली = सामान्य
+Zurücksetzen	रीसेट
+Zusätzlich hier melden	यहाँ भी सूचना दें
+Zusätzlich so viele Minuten stummschalten	साथ में इतने मिनट का टाइमआउट भी दें
+Zählkanal angelegt. Er wird alle zehn Minuten aktualisiert.	काउंटर चैनल बन गया। यह हर दस मिनट में अपडेट होता है।
+Zählkanal: gemeinsam immer eins weiter	काउंटिंग चैनल: मिलकर, हर बार एक आगे
+\n\n**YouTube**	\n\n**YouTube**
+\n\nYouTube-Links öffnen sich außerhalb des Sprachkanals.	\n\nYouTube लिंक वॉइस चैनल के बाहर खुलते हैं।
+\n🏆 Erraten!	\n🏆 बूझ लिया!
+\n💀 Keine Versuche mehr.	\n💀 कोई कोशिश बाकी नहीं।
+`/ai ask` oder den Bot erwähnen – Chat mit Claude	`/ai ask` या बॉट को मेंशन करें – Claude से चैट करें
+`/antiraid`, `/verify` – Schutz vor Raids und Bots	`/antiraid`, `/verify` – रेड और बॉट से सुरक्षा
+`/apply` – für das Team bewerben	`/apply` – टीम में आने के लिए आवेदन करें
+`/automod` – automatische Filter	`/automod` – ऑटोमैटिक फ़िल्टर
+`/backup` – Rollen und Kanäle sichern	`/backup` – रोल और चैनल का बैकअप
+`/birthday`, `/suggestion`, `/remind`, `/afk` – Gemeinschaft	`/birthday`, `/suggestion`, `/remind`, `/afk` – कम्युनिटी
+`/cards` – Karten sammeln und tauschen	`/cards` – कार्ड इकट्ठे करें और बदलें
+`/command`, `/autoreply` – eigene Befehle und Antworten\n`/embed`, `/schedule`, `/sticky` – gestaltete, geplante und feste Nachrichten	`/command`, `/autoreply` – कस्टम कमांड और जवाब\n`/embed`, `/schedule`, `/sticky` – सजे, शेड्यूल और स्टिकी मैसेज
+`/counter` – Kanäle, die Zahlen zeigen	`/counter` – आँकड़े दिखाने वाले चैनल
+`/counting` – Zählkanal	`/counting` – काउंटिंग चैनल
+`/event create|cancel` – Termine anlegen und absagen	`/event create|cancel` – इवेंट बनाएँ और रद्द करें
+`/events` – nächste Termine	`/events` – आने वाले इवेंट
+`/feed` – Neues von Twitch, YouTube, Reddit und RSS	`/feed` – Twitch, YouTube, Reddit और RSS की खबरें
+`/game`, `/meme` – Spiele, Quiz und Memes	`/game`, `/meme` – गेम, क्विज़ और मीम
+`/giveaway start|end|reroll|list` – Gewinnspiele	`/giveaway start|end|reroll|list` – गिवअवे
+`/invites`, `/activity` – Einladungen und Aktivität	`/invites`, `/activity` – इनवाइट और गतिविधि
+`/level` – Levelsystem einstellen	`/level` – लेवल सिस्टम सेटअप करें
+`/logs` – Serverprotokoll	`/logs` – सर्वर लॉग
+`/manage ai channel|persona|model|limit` – KI-Chat einstellen	`/manage ai channel|persona|model|limit` – AI चैट सेटअप करें
+`/manage money set|unit` – Guthaben und Währung\n`/manage shop add|remove` – Angebote	`/manage money set|unit` – बैलेंस और करेंसी\n`/manage shop add|remove` – ऑफ़र
+`/manage room setup|off` – eigene Räume einrichten\n`/manage tts channel|language` – Vorlesen einstellen	`/manage room setup|off` – निजी रूम सेटअप करें\n`/manage tts channel|language` – पढ़कर सुनाना सेटअप करें
+`/manage sound add|remove` – Sounds mit eigenen Befehlen\n`/stay` – im Kanal bleiben\n`/dj` – wer die Musik steuern darf	`/manage sound add|remove` – अपने कमांड वाले साउंड\n`/stay` – चैनल में रुकें\n`/dj` – म्यूज़िक कौन कंट्रोल करे
+`/manage ticket setup` – Schaltfläche für Tickets senden	`/manage ticket setup` – टिकट का बटन भेजें
+`/modmail` – private Nachrichten an das Team beantworten	`/modmail` – टीम को आए निजी मैसेज का जवाब दें
+`/money`, `/shop`, `/casino` – Spielgeld	`/money`, `/shop`, `/casino` – खेल के पैसे
+`/ping` – Erreichbarkeit\n`/serverinfo`, `/userinfo` – Informationen\n`/roll` – Würfel	`/ping` – लेटेंसी\n`/serverinfo`, `/userinfo` – जानकारी\n`/roll` – पासा
+`/poll` – Umfragen	`/poll` – पोल
+`/rank`, `/leaderboard` – Level und Rangliste	`/rank`, `/leaderboard` – लेवल और लीडरबोर्ड
+`/reactionrole add|remove|list` – Rollen per Reaktion\n`/rolepanel` – Rollen zum Anklicken	`/reactionrole add|remove|list` – रिएक्शन से रोल\n`/rolepanel` – क्लिक वाले रोल
+`/room`, `/tts`, `/record` – eigene Räume, Vorlesen, Aufnahme	`/room`, `/tts`, `/record` – अपने रूम, पढ़कर सुनाना, रिकॉर्डिंग
+`/rules` – Serverregeln	`/rules` – सर्वर के नियम
+`/starboard` – beliebte Nachrichten sammeln\n`/manage birthday|suggestion channel` – Kanäle dafür	`/starboard` – पसंदीदा मैसेज जमा करें\n`/manage birthday|suggestion channel` – उनके चैनल
+`/ticket` – Support-Tickets	`/ticket` – सपोर्ट टिकट
+`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – मेंबर मैनेज करें\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – चैनल और नाम
+`/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` या मैसेज पर राइट-क्लिक – अनुवादक
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – म्यूज़िक\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – कंट्रोल\n`/autoplay`, `/lyrics` – लगातार बजाना, बोल\n`/volume` – वॉल्यूम, बेस, ट्रेबल और इफ़ेक्ट\n`/playlist save|play|show|list|delete` – आपकी प्लेलिस्ट\n`/sound play|list|intro` – साउंडबोर्ड
+`/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – स्वागत, इमेज, रोल और विदाई
+den Elefanten	हाथी
+den Frosch	मेंढक
+den Fuchs	लोमड़ी
+den Kraken	ऑक्टोपस
+den Löwen	शेर
+den Pinguin	पेंगुइन
+die Biene	मधुमक्खी
+die Eule	उल्लू
+die Schildkröte	कछुआ
+die Schnecke	घोंघा
+läuft ohne Meldungen	बिना मैसेज के चल रहा है
+läuft, gemeldet wird, wo geschrieben wurde	चालू है, मैसेज वहीं जहाँ लोग लिखते हैं
+noch kein Kanal gewählt	अभी कोई चैनल नहीं चुना
+noch kein Team gewählt	अभी कोई टीम नहीं चुनी
+rot, schwarz, gerade, ungerade oder 0 bis 36	red, black, even, odd या 0 से 36
+yt-dlp braucht zu lange, um diesen Link zu lesen.	yt-dlp को लिंक पढ़ने में बहुत देर लग रही है।
+yt-dlp fehlt beim Bot-Host.	जहाँ बॉट चलता है वहाँ yt-dlp नहीं है।
+yt-dlp konnte diesen Link nicht laden.	yt-dlp यह लिंक लोड नहीं कर सका।
+Ändert den Spitznamen eines Mitglieds	मेंबर का निकनेम बदलें
+Öffentliche Threads erstellen	पब्लिक थ्रेड बनाएँ
+Öffnet dein persönliches Hauptmenü	अपना निजी मुख्य मेन्यू खोलें
+Übernehmen	क्लेम करें
+Übernimmt dieses Ticket	यह टिकट संभालें
+Übernimmt eine Datei, auch von einem anderen Server	फ़ाइल इम्पोर्ट करें, दूसरे सर्वर की भी
+Überschrift	हेडिंग
+Überschrift oder Text fehlt.	हेडिंग या टेक्स्ट बाकी है।
+Übersetzen	अनुवाद करें
+Übersetzt einen Text	टेक्स्ट का अनुवाद करें
+Überspringen	स्किप करें
+Überspringt den aktuellen Titel oder stimmt dafür	मौजूदा टाइटल स्किप करें या वोट दें
+… in so vielen Sekunden	… इतने सेकंड में
+← Menü	← मेन्यू
+← Übersicht	← ओवरव्यू
+⏭️ Übersprungen.	⏭️ स्किप किया।
+⏳ Warteliste	⏳ वेटिंग लिस्ट
+⏳ Wird wiederhergestellt …	⏳ रीस्टोर हो रहा है …
+⏸️ Pausiert.	⏸️ पॉज़ किया।
+⏹️ Aufnahme beendet.	⏹️ रिकॉर्डिंग खत्म।
+⏹️ Wiedergabe beendet.	⏹️ प्लेबैक खत्म।
+⏹️ Wiedergabe beendet. Ich bleibe hier (`/stay an:False` ändert das).	⏹️ प्लेबैक खत्म। मैं यहीं रुकूँगा (`/stay on:False` से बदलें)।
+▶️ Weiter geht's.	▶️ फिर से शुरू।
+♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ कतार खाली होने पर मैं मिलते-जुलते टाइटल खोजता हूँ।
+⚙️ Einrichtung	⚙️ सेटअप
+⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ चुना हुआ चैनल या रोल हटा दिया गया। दोबारा चुनें।
+⚠️ Verwarnt	⚠️ वार्निंग मिली
+✂️ Schere	✂️ कैंची
+✅ Angenommen	✅ स्वीकार हुआ
+✅ Deine Bewerbung ist beim Team. Du bekommst eine Nachricht, sobald es entschieden hat.	✅ आपका आवेदन टीम तक पहुँच गया। फ़ैसला होने पर आपको मैसेज मिलेगा।
+✅ Die Schaltfläche ist gesendet.	✅ बटन भेज दिया गया।
+✅ Gesendet.	✅ भेज दिया।
+✅ Gespeichert.	✅ सेव हो गया।
+✅ Ich habe alle Rechte, die ich brauche.	✅ मेरे पास सभी ज़रूरी अनुमतियाँ हैं।
+✅ Rollen stehen bereit.	✅ रोल तैयार हैं।
+✅ Termin angelegt.	✅ इवेंट बन गया।
+✅ Willkommen! Du hast jetzt Zugriff.	✅ स्वागत है! अब आपको एक्सेस मिल गया है।
+✏️ Nachricht bearbeitet	✏️ मैसेज एडिट हुआ
+✨ Neu!	✨ नया!
+❌ Abgelehnt	❌ अस्वीकार हुआ
+❌ Leider falsch.	❌ माफ़ कीजिए, यह गलत है।
+❔ Befehle	❔ कमांड
+➕ Kanal erstellt	➕ चैनल बना
+➕ Raum öffnen	➕ रूम खोलें
+➕ Rolle erstellt	➕ रोल बना
+➖ Kanal gelöscht	➖ चैनल हटा
+➖ Rolle gelöscht	➖ रोल हटा
+➡️ Wiederholung aus	➡️ दोहराव बंद
+⭐ Dein Level	⭐ आपका लेवल
+🃏 Blackjack	🃏 ब्लैकजैक
+🌐 Übersetzung	🌐 अनुवाद
+🎂 Geburtstage	🎂 जन्मदिन
+🎉 Gewinnspiel	🎉 गिवअवे
+🎉 {user} ist jetzt Level **{level}**!	🎉 {user} अब लेवल **{level}** पर!
+🎙️ Eure Aufnahme:	🎙️ आपकी रिकॉर्डिंग:
+🎚️ Klang	🎚️ साउंड
+🎫 Support	🎫 सपोर्ट
+🎭 Rollen geändert	🎭 रोल बदले
+🎴 Größte Sammlungen	🎴 सबसे बड़े कलेक्शन
+🎴 Sammlung	🎴 कलेक्शन
+🏆 Rangliste	🏆 लीडरबोर्ड
+👋 Willkommen auf **{server}**, {user}!	👋 **{server}** में आपका स्वागत है, {user}!
+👋 {user} hat den Server verlassen.	👋 {user} ने सर्वर छोड़ दिया।
+👢 Gekickt	👢 किक किया गया
+💡 Vorschlag	💡 सुझाव
+💰 Die Reichsten	💰 सबसे अमीर
+💰 Guthaben	💰 बैलेंस
+📄 Papier	📄 कागज़
+📅 Termine	📅 इवेंट
+📈 Aktivität	📈 गतिविधि
+📌 Die Nachricht erscheint gleich und bleibt immer unten.	📌 मैसेज थोड़ी देर में दिखेगा और हमेशा सबसे नीचे रहेगा।
+📜 Regeln	📜 नियम
+📝 Bewerbungen	📝 आवेदन
+📤 Verlassen	📤 छोड़कर गए
+📥 Beigetreten	📥 शामिल हुए
+📨 Einladung	📨 इनवाइट
+📨 Einladungen	📨 इनवाइट
+📰 Abos	📰 सब्सक्रिप्शन
+🔁 Warteschlange wird wiederholt	🔁 कतार दोहराई जा रही है
+🔂 Titel wird wiederholt	🔂 टाइटल दोहराया जा रहा है
+🔊 Sprachkanal	🔊 वॉइस चैनल
+🔊 Vorgelesen.	🔊 पढ़कर सुनाया।
+🔒 Das Ticket wird geschlossen.	🔒 टिकट बंद किया जा रहा है।
+🔒 Gespräch beendet.	🔒 बातचीत खत्म।
+🔒 Kanal gesperrt.	🔒 चैनल लॉक हुआ।
+🔓 Kanal wieder frei.	🔓 चैनल अनलॉक हुआ।
+🔢 Zahl raten	🔢 नंबर बूझें
+🔤 Wort raten	🔤 शब्द बूझें
+🔨 Gebannt	🔨 बैन किया गया
+🔴 Aufnahme gestartet. `/record stop` beendet sie, spätestens nach 45 Minuten endet sie von selbst.	🔴 रिकॉर्डिंग शुरू। `/record stop` से बंद करें, ज़्यादा से ज़्यादा 45 मिनट बाद खुद बंद हो जाएगी।
+🔴 Live	🔴 लाइव
+🕊️ Entbannt	🕊️ बैन हटा
+🗑️ Die Aufnahme wurde verworfen.	🗑️ रिकॉर्डिंग हटा दी गई।
+🗑️ Nachricht gelöscht	🗑️ मैसेज हटाया गया
+🚨 Raid erkannt	🚨 रेड पकड़ी गई
+🛒 Shop	🛒 शॉप
+🛠️ Kanal geändert	🛠️ चैनल बदला
+🛠️ Mitglied geändert	🛠️ मेंबर बदला
+🛠️ Rolle geändert	🛠️ रोल बदला
+🛠️ Server geändert	🛠️ सर्वर बदला
+🛡️ Raid-Schutz ist aktiv.	🛡️ रेड सुरक्षा चालू है।
+🧠 Quiz	🧠 क्विज़
+🧹 1 Nachricht gelöscht.	🧹 1 मैसेज हटाया।
+🧹 Vergessen, wir fangen neu an.	🧹 भुला दिया, नए सिरे से शुरू करें।
+🪨 Stein	🪨 पत्थर
+Gespeichert.	सेव हो गया।
+Gelöscht.	हटा दिया।
+Entfernt.	निकाल दिया।
+Beendet.	खत्म।
+Erledigt.	हो गया।
+Vielleicht.	शायद।
+nichts	कुछ नहीं
+aus	बंद
+leicht	हल्का
+mittel	मध्यम
+stark	तेज़
+titel	टाइटल
+warteschlange	कतार
+hinterlegt	सेट है
+keine	कोई नहीं
+richtig	सही
+kopf	चित
+zahl	पट
+\nWeitere: 	\nऔर: 
+Der Auslöser fehlt.	ट्रिगर बाकी है।
+Server-Werkzeuge	सर्वर टूल
+Leicht	आसान
+Mittel	मध्यम
+Schwer	मुश्किल
+Leer lassen: allein spielen	खाली छोड़ें: अकेले खेलें
+Findet gleiche Bilder	एक जैसी तस्वीरें ढूँढें
+Räumt ein Feld, ohne eine Mine zu treffen	बिना माइन पर पड़े मैदान साफ़ करें
+Standard: 4	डिफ़ॉल्ट: 4
+Schiebt gleiche Zahlen zusammen	एक जैसे नंबर जोड़ें
+Welche Zahl, Standard: 512	कौन-सा नंबर, डिफ़ॉल्ट: 512
+Errät ein Wort mit fünf Buchstaben in sechs Versuchen	पाँच अक्षर का शब्द छह बार में बूझें
+Schiffe versenken	बैटलशिप
+Wer klickt zuerst?	पहले कौन क्लिक करेगा?
+Wer klickt zuerst	पहले कौन क्लिक करेगा
+Kopfrechnen um die Wette	मन में गणित की रेस
+Kopfrechnen	मन में गणित
+Wie schwer, Standard: Mittel	कितना मुश्किल, डिफ़ॉल्ट: मध्यम
+Errät, was die Emojis bedeuten	बूझें कि इमोजी का क्या मतलब है
+Emoji-Rätsel	इमोजी पहेली
+Wahrheit oder Pflicht	ट्रुथ या डेयर
+Würdest du eher …? Alle stimmen ab	आप क्या चुनेंगे …? सब वोट करें
+Zeigt Siege und die Rangliste	जीत और लीडरबोर्ड देखें
+Tic-Tac-Toe	टिक-टैक-टो
+Wort raten	हैंगमैन
+Zahl raten	नंबर बूझें
+Quiz	क्विज़
+Memory	मेमोरी
+Minesweeper	माइनस्वीपर
+Wortraten	शब्द बूझें
+Erlebt Abenteuer mit einer eigenen Figur	अपने किरदार के साथ रोमांच पर निकलें
+Erstellt deine Figur oder wechselt die Klasse	अपना किरदार बनाएँ या उसकी क्लास बदलें
+Was du sein willst	आप क्या बनना चाहते हैं
+Zeigt eine Figur	कोई किरदार देखें
+Zieht los und erlebt etwas	निकलें और कुछ नया अनुभव करें
+Kauft Waffen, Rüstung und Tränke	हथियार, कवच और पोशन खरीदें
+Der Gegner des Tages, alle kämpfen zusammen	आज का बॉस, सब मिलकर लड़ते हैं
+Fordert jemanden heraus	किसी को चुनौती दें
+Zeigt die erfahrensten Figuren	सबसे अनुभवी किरदार देखें
+Krieger	योद्धा
+Magier	जादूगर
+Waldläufer	रेंजर
+Heiler	हीलर
+Kümmert euch um eigene Haustiere	अपने पालतू की देखभाल करें
+Holt ein Haustier nach Hause	एक पालतू घर लाएँ
+Welches Tier	कौन-सा पालतू
+Wie es heißen soll	उसका नाम क्या हो
+Zeigt ein Haustier	कोई पालतू देखें
+Füttert dein Haustier	अपने पालतू को खाना खिलाएँ
+Spielt mit deinem Haustier	अपने पालतू के साथ खेलें
+Lässt dein Haustier schlafen	अपने पालतू को सुलाएँ
+Trainiert eine Fähigkeit, einmal in der Stunde	हुनर सिखाएँ, घंटे में एक बार
+Was trainiert wird	क्या सिखाना है
+Besucht ein anderes Haustier	किसी और के पालतू से मिलें
+Bei wem	किसका पालतू
+Fordert ein anderes Haustier heraus	किसी और पालतू को चुनौती दें
+Was gefragt ist	कौन-सा हुनर गिना जाए
+Zeigt die erfahrensten Haustiere	सबसे अनुभवी पालतू देखें
+Gibt einen neuen Namen	नया नाम दें
+Gibt dein Haustier in gute Hände	अपने पालतू को नया घर दें
+Hund	कुत्ता
+Katze	बिल्ली
+Hase	खरगोश
+Hamster	हैम्स्टर
+Fuchs	लोमड़ी
+Panda	पांडा
+Pinguin	पेंगुइन
+Schildkröte	कछुआ
+Eule	उल्लू
+Frosch	मेंढक
+Drache	ड्रैगन
+Einhorn	यूनिकॉर्न
+Kraft	ताकत
+Tempo	रफ़्तार
+Klugheit	चतुराई
+Angelt, sammelt und verkauft Fische	मछलियाँ पकड़ें, जमा करें और बेचें
+Wirft die Angel aus	काँटा डालें
+Zeigt Fänge, Ausrüstung und Korb	पकड़, सामान और टोकरी देखें
+Verkauft alles aus dem Korb	टोकरी का सब कुछ बेचें
+Kauft Angeln und Köder	बंसी और चारा खरीदें
+Zeigt die besten Angler	सबसे अच्छे मछुआरे देखें
+Standard: Verschiedene Arten	डिफ़ॉल्ट: अलग-अलग प्रजातियाँ
+Verschiedene Arten	अलग-अलग प्रजातियाँ
+Alle Fänge	सभी पकड़
+Größter Fang	सबसे बड़ी पकड़
+`/adventure` – Rollenspiel mit eigener Figur	`/adventure` – अपने किरदार वाला रोल-प्ले गेम
+`/pet` – eigene Haustiere	`/pet` – आपके पालतू
+`/fishing` – angeln und sammeln	`/fishing` – मछलियाँ पकड़ें और जमा करें
+Meine Figur	मेरा किरदार
+Mein Haustier	मेरा पालतू
+Angel auswerfen	काँटा डालें
+Anonyme Beiträge	गुमनाम पोस्ट
+Legt den Kanal fest und sendet die Schaltfläche	चैनल तय करता है और बटन भेजता है
+Hier erscheinen die Beiträge	पोस्ट यहाँ दिखती हैं
+Hier gibt dein Team Beiträge frei	आपकी टीम यहाँ पोस्ट मंज़ूर करती है
+Minuten zwischen zwei Beiträgen, Standard: 5	दो पोस्ट के बीच मिनट, डिफ़ॉल्ट: 5
+Nimmt keine Beiträge mehr an	पोस्ट लेना बंद करता है
+Sperrt, wer einen Beitrag geschrieben hat	पोस्ट लिखने वाले को ब्लॉक करता है
+Nummer des Beitrags	पोस्ट का नंबर
+Hebt eine Sperre wieder auf	ब्लॉक हटाता है
+Leer lassen für alle Sperren	सभी ब्लॉक हटाने के लिए खाली छोड़ें
+Bump-Erinnerung	बंप रिमाइंडर
+Erinnert zwei Stunden nach jedem Bump	हर बंप के दो घंटे बाद याद दिलाता है
+Wird erinnert	किसे याद दिलाया जाए
+Hier erscheint die Erinnerung, sonst am Ort des Bumps	रिमाइंडर यहाँ आएगा, वरना जहाँ बंप हुआ था
+Bedankt sich nach dem Bump	बंप के बाद धन्यवाद कहता है
+Erinnert nicht mehr	याद दिलाना बंद करता है
+Feste Regeln für einen Kanal	चैनल के लिए पक्के नियम
+Legt die Regeln für einen Kanal fest	चैनल के नियम तय करता है
+Öffnet unter jeder Nachricht einen Thread	हर मैसेज के नीचे थ्रेड खोलता है
+Reaktionen für jede Nachricht, höchstens fünf	हर मैसेज पर रिएक्शन, ज़्यादा से ज़्यादा पाँच
+Nur Bilder und Dateien, Text wird gelöscht	सिर्फ़ तस्वीरें और फ़ाइलें, टेक्स्ट हटेगा
+Veröffentlicht in Ankündigungskanälen	अनाउंसमेंट चैनल में पब्लिश करता है
+Löscht neue Nachrichten nach dieser Zeit	नए मैसेज इतने समय बाद हटाता है
+Entfernt die Regeln eines Kanals	चैनल के नियम हटाता है
+Zeigt alle Regeln	सभी नियम दिखाता है
+Rollen auf Zeit	अस्थायी रोल
+Gibt eine Rolle für eine Weile	कुछ समय के लिए रोल देता है
+Wer die Rolle bekommt	रोल किसे मिलेगा
+Welche Rolle	कौन-सा रोल
+Zum Beispiel 30m, 2h, 3d oder 1w	जैसे 30m, 2h, 3d या 1w
+Nimmt eine Rolle auf Zeit sofort zurück	अस्थायी रोल तुरंत वापस लेता है
+Wessen Rolle	किसका रोल
+Zeigt alle Rollen auf Zeit	सभी अस्थायी रोल दिखाता है
+Gibt allen neuen Mitgliedern eine Rolle auf Zeit	हर नए मेंबर को अस्थायी रोल देता है
+Wie lange, Standard: 7	कितने समय तक, डिफ़ॉल्ट: 7
+Stellt jeden Tag eine Frage	हर दिन एक सवाल पूछता है
+Legt Kanal und Uhrzeit fest	चैनल और समय तय करता है
+Hier erscheint die Frage	सवाल यहाँ दिखता है
+Uhrzeit in Deutschland, 0 bis 23	जर्मन समय में घंटा, 0 से 23
+Wird jedes Mal erwähnt	हर बार मेंशन होता है
+Öffnet einen Thread für die Antworten	जवाबों के लिए थ्रेड खोलता है
+Stellt keine Fragen mehr	सवाल पूछना बंद करता है
+Stellt sofort eine Frage	अभी एक सवाल पूछता है
+Fügt eine eigene Frage hinzu	आपका अपना सवाल जोड़ता है
+Eigene Fragen kommen zuerst dran	आपके अपने सवाल पहले आते हैं
+Zeigt eigene Fragen und den Stand	आपके सवाल और प्रगति दिखाता है
+Löscht eine eigene Frage	आपका कोई सवाल हटाता है
+Schreibt etwas anonym	गुमनाम रूप से कुछ पोस्ट करता है
+Wer am meisten gebumpt hat und wann es wieder geht	सबसे ज़्यादा बंप किसने किए और अगला कब होगा
+Der Server kann gebumpt werden: `/bump`	सर्वर बंप हो सकता है: `/bump`
+Die Erinnerung ist abgeschaltet.	रिमाइंडर बंद है।
+🚀 Fleißigste Bumper	🚀 टॉप बंपर
+✅ Zwei Stunden nach jedem Bump erinnere ich an den nächsten.	✅ हर बंप के दो घंटे बाद मैं आपको अगले की याद दिलाऊँगा।
+Ich erinnere nicht mehr ans Bumpen.	अब मैं किसी को बंप की याद नहीं दिलाता।
+Wähle einen Kanal.	एक चैनल चुनें।
+Ein Kanal steht zweimal in der Liste.	कोई चैनल दो बार लिखा है।
+Die Emojis sind ungültig.	इमोजी अमान्य हैं।
+Wähle für jeden Kanal mindestens eine Regel.	हर चैनल के लिए कम से कम एक नियम चुनें।
+Thread unter jeder Nachricht	हर मैसेज के नीचे थ्रेड
+nur Bilder und Dateien	सिर्फ़ तस्वीरें और फ़ाइलें
+Ankündigungen veröffentlichen	अनाउंसमेंट पब्लिश करें
+Für diesen Kanal gelten keine Regeln mehr.	इस चैनल के अब कोई नियम नहीं हैं।
+Für diesen Kanal gibt es keine Regeln.	इस चैनल के लिए कोई नियम नहीं है।
+Noch keine Regeln. Lege sie mit `/autochannel set` an.	अभी कोई नियम नहीं। `/autochannel set` से जोड़ें।
+⚙️ Kanal-Automatik	⚙️ चैनल ऑटोमेशन
+Die Pause darf höchstens einen Tag lang sein.	रुकावट ज़्यादा से ज़्यादा एक दिन हो सकती है।
+Das Team braucht einen eigenen Kanal zum Prüfen.	टीम को जाँच के लिए अलग चैनल चाहिए।
+Wähle zuerst den Kanal für die Beiträge.	पहले पोस्ट का चैनल चुनें।
+Für anonyme Beiträge gesperrt	गुमनाम पोस्ट से ब्लॉक किए गए
+Anonym schreiben	गुमनाम पोस्ट करें
+Das Team liest den Text vorher und gibt ihn frei. Es sieht nicht, von wem er ist.	टीम पहले टेक्स्ट पढ़कर मंज़ूरी देती है। उसे नहीं दिखता कि किसने लिखा।
+Der Text erscheint sofort.	टेक्स्ट तुरंत दिख जाता है।
+🤫 Anonym schreiben	🤫 गुमनाम पोस्ट करें
+Dein Beitrag	आपकी पोस्ट
+Schreib nichts, woran man dich erkennt.	ऐसा कुछ न लिखें जिससे आपकी पहचान हो।
+Anonyme Beiträge sind abgeschaltet.	गुमनाम पोस्ट बंद हैं।
+Diesen Beitrag gibt es nicht, oder er ist älter als sieben Tage.	यह पोस्ट मौजूद नहीं है या सात दिन से पुरानी है।
+So eine Sperre gibt es nicht.	ऐसा कोई ब्लॉक नहीं है।
+Anonyme Beiträge sind hier nicht eingerichtet.	यहाँ गुमनाम पोस्ट सेटअप नहीं हैं।
+Du kannst hier keine anonymen Beiträge mehr schreiben.	आप यहाँ अब गुमनाम पोस्ट नहीं कर सकते।
+Gerade warten zu viele Beiträge auf das Team. Versuch es später.	टीम के पास अभी बहुत पोस्ट बाकी हैं। बाद में कोशिश करें।
+Darüber ist schon entschieden.	इस पर पहले ही फ़ैसला हो चुका है।
+🤫 Anonymer Beitrag	🤫 गुमनाम पोस्ट
+Der Text ist zu kurz.	टेक्स्ट बहुत छोटा है।
+Freigeben	मंज़ूर करें
+Ablehnen und sperren	अस्वीकार करें और ब्लॉक करें
+Danke. Dein Beitrag liegt jetzt beim Team, ohne deinen Namen.	धन्यवाद। आपकी पोस्ट आपके नाम के बिना टीम के पास पहुँच गई है।
+Der Bot kann dort gerade nicht schreiben. Sag bitte dem Team Bescheid.	बॉट अभी वहाँ पोस्ट नहीं कर सकता। टीम को बताएँ।
+Die Stunde muss zwischen 0 und 23 liegen.	घंटा 0 से 23 के बीच होना चाहिए।
+Ohne die eingebaute Liste brauchst du eigene Fragen.	बिना तैयार लिस्ट के आपको अपने सवाल चाहिए।
+Eine Frage ist leer.	एक सवाल खाली है।
+💬 Frage des Tages	💬 आज का सवाल
+Lege zuerst einen Kanal und Fragen fest, zum Beispiel mit `/question setup`.	पहले चैनल और सवाल तय करें, जैसे `/question setup` से।
+Es kommen keine Fragen mehr.	अब और सवाल नहीं आएँगे।
+Diese Frage gibt es schon.	यह सवाल पहले से मौजूद है।
+Ausgeschaltet.	बंद कर दिया।
+Erlaubt sind 1 bis 365 Tage.	1 से 365 दिन तक हो सकते हैं।
+Schreib die Dauer als `30m`, `2h`, `3d` oder `1w`, höchstens ein Jahr.	अवधि `30m`, `2h`, `3d` या `1w` की तरह लिखें, ज़्यादा से ज़्यादा एक साल।
+Es laufen schon zu viele Rollen auf Zeit.	पहले ही बहुत ज़्यादा अस्थायी रोल हैं।
+Neue Mitglieder bekommen keine Rolle auf Zeit mehr.	नए मेंबर को अब अस्थायी रोल नहीं मिलता।
+Diese Rolle auf Zeit gibt es nicht.	यह अस्थायी रोल मौजूद नहीं है।
+Gerade hat niemand eine Rolle auf Zeit.	अभी किसी के पास अस्थायी रोल नहीं है।
+⏳ Rollen auf Zeit	⏳ अस्थायी रोल
+Rolle auf Zeit	अस्थायी रोल
+Rolle auf Zeit ist abgelaufen	अस्थायी रोल की अवधि खत्म
+`/autochannel set|off|list` – Kanäle, die sich selbst pflegen	`/autochannel set|off|list` – खुद संभलने वाले चैनल
+`/temprole add|end|list|join` – Rollen auf Zeit	`/temprole add|end|list|join` – अस्थायी रोल
+`/question` – jeden Tag eine Frage	`/question` – हर दिन एक सवाल
+`/confess` – anonym schreiben	`/confess` – गुमनाम पोस्ट करें
+`/manage confess setup|off|block|unblock` – anonyme Beiträge	`/manage confess setup|off|block|unblock` – गुमनाम पोस्ट
+`/bumps` – wer am meisten gebumpt hat	`/bumps` – सबसे ज़्यादा बंप किसने किए
+`/manage bumps setup|off` – Erinnerung ans Bumpen	`/manage bumps setup|off` – बंप रिमाइंडर
+Neu ausgelost.	दोबारा विजेता चुने गए।
+In <#{channel}> gesendet.	<#{channel}> में भेजा गया।
+Das Gewinnspiel läuft in <#{channel}>.	गिवअवे <#{channel}> में चल रहा है।
+Das Spiel läuft in <#{channel}>.	गेम <#{channel}> में चल रहा है।
+Gestellt in <#{channel}>.	<#{channel}> में पूछा गया।
+🔊 Vorgelesen in <#{channel}>.	🔊 <#{channel}> में पढ़कर सुनाया।
+<@{user}> hat jetzt <@&{role}>.	<@{user}> को अब <@&{role}> मिल गया।
+<@{user}> hat <@&{role}> nicht mehr.	<@{user}> के पास अब <@&{role}> नहीं है।
+\n🎉 **Level {level}!** Du bist wieder ganz gesund.	\n🎉 **लेवल {level}!** आप पूरी तरह ठीक हो गए।
+Ein Punkt Energie braucht 1 bis 60 Minuten.	एनर्जी का एक पॉइंट 1 से 60 मिनट लेता है।
+Der Gegner des Tages kann 50 bis 300 Prozent stark sein.	आज के बॉस की ताकत 50 से 300 प्रतिशत हो सकती है।
+Abenteuer: {} auf Level {}, {} Gold, {} Siege, {} gewonnene Duelle	एडवेंचर: {}, लेवल {}, {} गोल्ड, {} जीत, {} ड्यूएल जीते
+Du hast noch keine Figur. Mit `/adventure start` geht es los.	आपका अभी कोई किरदार नहीं है। `/adventure start` से शुरू करें।
+Das bist du schon. `/adventure hero` zeigt deine Figur.	आप पहले से वही हैं। `/adventure hero` से अपना किरदार देखें।
+Bring erst deinen Kampf zu Ende.	पहले अपनी लड़ाई खत्म करें।
+Ein Wechsel der Klasse kostet {NEW_CLASS} Gold, du hast {}.	क्लास बदलने के {NEW_CLASS} गोल्ड लगते हैं, आपके पास {} हैं।
+Höchstes Level erreicht	सबसे ऊँचा लेवल पा लिया
+<@{user}> · {} · Level **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} Energie\n⚔️ Angriff {} · 🛡️ Verteidigung {}\n💰 {} Gold · 🧪 {} Tränke\n\n**{}**: {}	<@{user}> · {} · लेवल **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} एनर्जी\n⚔️ अटैक {} · 🛡️ डिफ़ेंस {}\n💰 {} गोल्ड · 🧪 {} पोशन\n\n**{}**: {}
+Trank trinken	पोशन पिएँ
+Erkunden	घूमें-खोजें
+Laden	दुकान
+{}\n{}\n{} Siege · {} Duelle	{}\n{}\n{} जीत · {} ड्यूएल
+🗺️ Abenteuer	🗺️ एडवेंचर
+Ausrüstung	सामान
+Der Kampf läuft noch.	लड़ाई अभी जारी है।
+Du bist erschöpft. Neue Energie gibt es <t:{next}:R>.	आप थक चुके हैं। नई एनर्जी <t:{next}:R> मिलेगी।
+Du bist {place}.	आप {place} हैं।
+📦 Du findest {place} eine Truhe mit **{gold}** Gold.	📦 {place} आपको **{gold}** गोल्ड वाला संदूक मिला।
+🧪 Jemand hat {place} einen Trank vergessen. Er gehört jetzt dir.	🧪 {place} कोई एक पोशन छोड़ गया था। अब वह आपका है।
+⛲ Du trinkst {place} aus einer Quelle und bist wieder ganz gesund.	⛲ {place} आपने एक झरने का पानी पिया और पूरी तरह ठीक हो गए।
+📜 Du triffst {place} eine alte Abenteurerin. Ihre Geschichten bringen dir **{xp}** XP.{up}	📜 {place} आपको एक बूढ़ी घुमक्कड़ मिली। उसकी कहानियों से **{xp}** XP मिले।{up}
+Dieser Kampf ist schon vorbei.	यह लड़ाई खत्म हो चुकी है।
+🏃 Du läufst weg. {name} schaut dir verdutzt nach.	🏃 आप भाग निकले। {name} हैरान देखता रह गया।
+Deine Fähigkeit braucht noch {} Runden.	आपके हुनर को {} और बारी चाहिए।
+💫 {skill}: **{damage}** Schaden.	💫 {skill}: **{damage}** डैमेज।
+💫 {skill}: **{damage}** Schaden, **{healed}** geheilt.	💫 {skill}: **{damage}** डैमेज, **{healed}** हील।
+🛡️ Du wehrst ab und holst aus.	🛡️ आप वार रोककर हमले को तैयार होते हैं।
+Du hast keinen Trank mehr.	आपके पास कोई पोशन नहीं बचा।
+🧪 Der Trank wirkt.	🧪 पोशन ने असर किया।
+⚔️ Volltreffer! **{damage}** Schaden.	⚔️ क्रिटिकल हिट! **{damage}** डैमेज।
+⚔️ Du triffst: **{damage}** Schaden.	⚔️ आपका वार: **{damage}** डैमेज।
+\n🏆 {name} ist besiegt! **{xp}** XP und **{gold}** Gold.	\n🏆 {name} हार गया! **{xp}** XP और **{gold}** गोल्ड।
+\n🧪 Dazu ein Trank.	\n🧪 साथ में एक पोशन भी।
+\n💢 {name} trifft dich: **{hit}** Schaden.	\n💢 {name} का आप पर वार: **{hit}** डैमेज।
+\n😵 Du wachst im Gasthaus auf. **{lost}** Gold sind weg, sonst geht es dir gut.	\n😵 आपकी आँख सराय में खुलती है। **{lost}** गोल्ड गए, बाकी सब ठीक है।
+Gerade brauchst du keinen Trank oder hast keinen.	अभी आपको पोशन की ज़रूरत नहीं, या आपके पास है ही नहीं।
+{} für **{price}** Gold	{}: **{price}** गोल्ड
+schon das Beste	पहले से सबसे बढ़िया
+<@{user}> hat **{}** Gold.\n\n⚔️ Waffe: {}\n🛡️ Rüstung: {}\n🧪 Trank: **{POTION}** Gold ({} von {MAX_POTIONS})\n\n{note}	<@{user}> के पास **{}** गोल्ड हैं।\n\n⚔️ हथियार: {}\n🛡️ कवच: {}\n🧪 पोशन: **{POTION}** गोल्ड ({} / {MAX_POTIONS})\n\n{note}
+Waffe	हथियार
+Rüstung	कवच
+Trank	पोशन
+🏪 Laden	🏪 दुकान
+Dafür reicht dein Gold nicht, oder mehr davon geht nicht.	आप इसे खरीद नहीं सकते, या इससे ज़्यादा नहीं रख सकते।
+✅ Gekauft.	✅ खरीद लिया।
+🏆 Besiegt von {count} Mitgliedern! Morgen kommt der nächste.	🏆 {count} मेंबर्स ने इसे हराया! अगला कल आएगा।
+❤️ `{}` {n}/{}\nJede Figur darf heute {STRIKES}-mal angreifen.	❤️ `{}` {n}/{}\nहर किरदार आज {STRIKES} बार हमला कर सकता है।
+👑 Gegner des Tages	👑 आज का बॉस
+Schaden	डैमेज
+Beste Treffer	सबसे तगड़े वार
+Angreifen	हमला करें
+Er ist schon besiegt. Morgen kommt der nächste.	वह हार चुका है। अगला कल आएगा।
+Für heute hast du alles gegeben. Morgen geht es weiter.	आज आपने पूरा दम लगा दिया। कल जारी रखें।
+⚔️ <@{user}> trifft für **{damage}**.{up}	⚔️ <@{user}> ने **{damage}** का वार किया।{up}
+{text}\nAlle, die dabei waren, bekommen Gold und XP.	{text}\nहिस्सा लेने वाले हर किसी को गोल्ड और XP मिलेंगे।
+Duelle sind auf diesem Server ausgeschaltet.	इस सर्वर पर ड्यूएल बंद हैं।
+<@{user}> hat noch keine Figur. `/adventure start` legt eine an.	<@{user}> का अभी कोई किरदार नहीं है। `/adventure start` से बनता है।
+<@{user}> ruht sich noch vom letzten Duell aus, bis <t:{next}:R>.	<@{user}> पिछले ड्यूएल के बाद <t:{next}:R> तक आराम पर है।
+⚔️ <@{}> gegen <@{}>, beide auf Level {level}.\n🏆 <@{winner}> gewinnt nach {rounds} Runden! Beide lernen etwas dazu.	⚔️ <@{}> बनाम <@{}>, दोनों लेवल {level} पर।\n🏆 {rounds} राउंड के बाद <@{winner}> की जीत! दोनों ने कुछ सीखा।
+{text}\n\n{emoji} **{}** · Level {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}	{text}\n\n{emoji} **{}** · लेवल {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}
+Trank ({})	पोशन ({})
+Abwehren	ब्लॉक
+Fliehen	भागें
+⚔️ Kampf	⚔️ लड़ाई
+<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}	<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}
+Weiterziehen	आगे बढ़ें
+<@{who}> hat noch keine Figur.	<@{who}> का अभी कोई किरदार नहीं है।
+🗺️ Erfahrenste Figuren	🗺️ सबसे अनुभवी
+⚔️ <@{to}>, <@{from}> fordert dich zum Duell! Beide kämpfen auf demselben Level, zu verlieren gibt es nichts.	⚔️ <@{to}>, <@{from}> ने आपको ड्यूएल की चुनौती दी है! दोनों एक ही लेवल पर लड़ेंगे और खोने को कुछ नहीं।
+Diese Herausforderung ist nicht für dich.	यह चुनौती आपके लिए नहीं है।
+Das Duell fällt aus.	ड्यूएल रद्द हो गया।
+Diese Herausforderung ist abgelaufen.	यह चुनौती खत्म हो चुकी है।
+Das ist nicht deine Figur. Deine zeigt `/adventure hero`.	यह आपका किरदार नहीं है। अपना `/adventure hero` से देखें।
+Schildstoß	ढाल का वार
+trifft hart und halbiert den nächsten Treffer	ज़ोर से मारता है, अगला वार आधा करता है
+Feuerball	आग का गोला
+macht mehr als doppelten Schaden	दोगुने से ज़्यादा डैमेज करता है
+Doppelschuss	डबल शॉट
+schießt zweimal hintereinander	लगातार दो बार तीर चलाता है
+Heilendes Licht	हीलिंग लाइट
+macht Schaden und heilt etwas	डैमेज करता है और थोड़ा हील करता है
+Riesenratte	विशाल चूहा
+Höhlenfledermaus	गुफ़ा का चमगादड़
+Schattenwolf	साया भेड़िया
+Kellerspinne	तहखाने की मकड़ी
+Wildschwein mit Laune	चिड़चिड़ा जंगली सूअर
+Kobold	गॉब्लिन
+Müder Zombie	थका हुआ ज़ॉम्बी
+Steingolem	पत्थर का गोलेम
+Laufender Kaktus	चलता-फिरता कैक्टस
+Wüstenskorpion	रेगिस्तानी बिच्छू
+Klappergeist	खड़खड़ाता भूत
+Brückentroll	पुल का ट्रोल
+Tiefseekrake	गहरे समंदर का क्रैकन
+Sumpfschlange	दलदली साँप
+Glutdrache Fauch	अंगारा ड्रैगन फुफकार
+Eismammut Grummel	बर्फ़ीला मैमथ गुर्रू
+Graf Zahnweh	काउंट दाँतदर्द
+Tintenfürst Oktavius	स्याही का सरदार ऑक्टेवियस
+Rostkoloss XR-7	ज़ंग का दानव XR-7
+Sturmgeist Böe	तूफ़ानी रूह झोंका
+Urzeitechse Knirsch	प्राचीन छिपकली कड़कड़
+im Nebelwald	धुंधले जंगल में
+in einer alten Mine	एक पुरानी खान में
+am Fuß des Vulkans	ज्वालामुखी की तलहटी में
+in den Ruinen	खंडहरों में
+im verlassenen Turm	वीरान मीनार में
+am Kristallsee	क्रिस्टल झील के किनारे
+auf der Hochebene	ऊँचे पठार पर
+im Kanal unter der Stadt	शहर के नीचे की सुरंगों में
+Stabiler Ast	मज़बूत डाली
+Holzwaffe	लकड़ी का हथियार
+Bronzewaffe	काँसे का हथियार
+Eisenwaffe	लोहे का हथियार
+Stahlwaffe	स्टील का हथियार
+Silberwaffe	चाँदी का हथियार
+Mondsteinwaffe	मूनस्टोन का हथियार
+Kristallwaffe	क्रिस्टल का हथियार
+Drachenwaffe	ड्रैगन का हथियार
+Sternenwaffe	सितारों का हथियार
+Legendäre Waffe	लेजेंडरी हथियार
+Alter Pullover	पुराना स्वेटर
+Stoffrüstung	कपड़े का कवच
+Lederrüstung	चमड़े का कवच
+Nietenrüstung	कीलदार कवच
+Kettenhemd	ज़ंजीरी कवच
+Eisenrüstung	लोहे का कवच
+Stahlrüstung	स्टील का कवच
+Mondsteinrüstung	मूनस्टोन का कवच
+Drachenrüstung	ड्रैगन का कवच
+Sternenrüstung	सितारों का कवच
+Legendäre Rüstung	लेजेंडरी कवच
+In <#{c}> antworte ich auf jede Nachricht.	मैं <#{c}> में हर मैसेज का जवाब देता हूँ।
+Jedes Mitglied darf {} Fragen am Tag stellen.	हर मेंबर रोज़ {} सवाल पूछ सकता है।
+Du hast heute schon {limit} Fragen gestellt. Morgen geht es weiter.	आप आज {limit} सवाल पूछ चुके हैं। कल फिर कोशिश करें।
+offen	खुला
+angenommen	स्वीकार
+abgelehnt	अस्वीकार
+Bewerbung „{name}“ vom {}: {state}	{} का आवेदन “{name}”: {state}
+Du kannst dich <t:{until}:R> wieder bewerben.	आप <t:{until}:R> फिर आवेदन कर सकते हैं।
+Bewerbung: {}	आवेदन: {}
+Die Rolle ließ sich nicht vergeben. {}	रोल नहीं दिया जा सका। {}
+🎉 Deine Bewerbung „{}“ auf **{server}** wurde angenommen.	🎉 **{server}** पर आपका आवेदन “{}” स्वीकार हो गया।
+✅ Angenommen von <@{by}>	✅ <@{by}> ने स्वीकार किया
+Deine Bewerbung „{}“ auf **{server}** wurde leider abgelehnt.	**{server}** पर आपका आवेदन “{}” अस्वीकार हो गया।
+❌ Abgelehnt von <@{by}>	❌ <@{by}> ने अस्वीकार किया
+Die Bewerbung ließ sich nicht senden. {}	आवेदन नहीं भेजा जा सका। {}
+<@{0}> · {1}\nKonto seit <t:{2}:D>	<@{0}> · {1}\n<t:{2}:D> से अकाउंट
+Ich brauche dafür „Server verwalten“. {}	इसके लिए मुझे “सर्वर मैनेज करें” चाहिए। {}
+🛡️ „{}“ ist aktiv. Wer „Server verwalten“ hat, ist ausgenommen.	🛡️ “{}” चालू है। “सर्वर मैनेज करें” वाले इससे मुक्त हैं।
+💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten.	💾 बैकअप {n}: {r} रोल और {c} चैनल। मैसेज शामिल नहीं हैं।
+Übernommen als Sicherung {n}. Mit `/backup restore` legst du alles an.	बैकअप {n} इम्पोर्ट हुआ। सब बनाने के लिए `/backup restore` चलाएँ।
+Sicherung von „{}“ vom <t:{}:f>: Ich lege alle Rollen und Kanäle an, deren Namen hier fehlen. Vorhandenes bleibt unverändert, gelöscht wird nichts.	“{}” का <t:{}:f> वाला बैकअप: जिन रोल और चैनल के नाम यहाँ नहीं हैं, उन्हें बनाऊँगा। मौजूदा वैसे ही रहेंगे, कुछ नहीं हटेगा।
+{}. „{}“ <t:{}:f> · {} Rollen, {} Kanäle	{}. “{}” <t:{}:f> · {} रोल, {} चैनल
+✅ {roles} Rollen und {channels} Kanäle angelegt.	✅ {roles} रोल और {channels} चैनल बन गए।
+ Einiges ging nicht: {e}	 कुछ चीज़ें नहीं हो पाईं: {e}
+🏓 Pong! ({delay} ms)	🏓 Pong! ({delay} ms)
+Bumps bei DISBOARD: {n}	DISBOARD पर बंप: {n}
+Danke fürs Bumpen, <@{user}>! Das war dein {count}. Bump. Der nächste geht <t:{next}:R>.	बंप के लिए धन्यवाद, <@{user}>! अब तक {count} हुए। अगला <t:{next}:R> हो सकेगा।
+Danke fürs Bumpen! Der nächste geht <t:{next}:R>.	बंप के लिए धन्यवाद! अगला <t:{next}:R> हो सकेगा।
+{ping}⏰ Der Server kann wieder gebumpt werden: `/bump`	{ping}⏰ सर्वर फिर बंप हो सकता है: `/bump`
+Nächster Bump: <t:{at}:R>	अगला बंप: <t:{at}:R>
+Sammelkarten: {} verschiedene, zusammen {}	ट्रेडिंग कार्ड: {} अलग-अलग, कुल {}
+Der nächste Zug ist <t:{next}:R> bereit.	आपका अगला कार्ड <t:{next}:R> मिलेगा।
+Davon hast du jetzt {count}.	अब आपके पास ये {count} हैं।
+<@{user}> zieht eine Karte. Noch {left} Züge.	<@{user}> ने कार्ड निकाला। {left} बार बाकी।
+<@{who}> hat **{}** von {} Karten.	<@{who}> के पास {} में से **{}** कार्ड हैं।
+🔄 <@{}>, <@{own}> bietet dir **{}** für dein(e) **{}**.	🔄 <@{0}>, <@{own}> आपको आपके **{2}** के बदले **{1}** देना चाहता है।
+{n} doppelte Karten verkauft.{}	{n} डुप्लीकेट कार्ड बिके।{}
+✅ Getauscht: <@{}> bekommt **{}**, <@{}> bekommt **{}**.	✅ अदला-बदली हुई: <@{}> को **{}**, <@{}> को **{}** मिला।
+Verwarnung vom {}: {}	{} की वार्निंग: {}
+👢 {} wurde gekickt.	👢 {} को किक किया गया।
+🔨 {name} wurde gebannt.	🔨 {name} को बैन किया गया।
+🕊️ <@{user}> ist nicht mehr gebannt.	🕊️ <@{user}> अब बैन नहीं है।
+🐢 Eine Nachricht alle {s} Sekunden.	🐢 हर {s} सेकंड में एक मैसेज।
+<@{user}> durch {}\n**Grund:** {reason}\nVerwarnung Nr. {count}	<@{user}> · {} द्वारा\n**कारण:** {reason}\nवार्निंग नं. {count}
+⚠️ Du wurdest auf **{server}** verwarnt: {reason}	⚠️ **{server}** पर आपको वार्निंग: {reason}
+⚠️ <@{user}> hat jetzt {count} Verwarnungen.	⚠️ <@{user}> की अब {count} वार्निंग हैं।
+{count} Verwarnungen (automatisch)	{count} वार्निंग (ऑटोमैटिक)
+ Automatische Strafe: {}	 ऑटोमैटिक सज़ा: {}
+{}. <t:{}:d> von {by}: {}	{}. <t:{}:d> · {by} द्वारा: {}
+<@{}> hat keine Verwarnungen.	<@{}> की कोई वार्निंग नहीं है।
+**Verwarnungen von <@{}>**\n{t}	**<@{}> की वार्निंग**\n{t}
+Höchstens {MAX_RULES} Kanäle je Server.	हर सर्वर पर अधिकतम {MAX_RULES} चैनल।
+Nachrichten bleiben höchstens {MAX_MINUTES} Minuten, also eine Woche.	मैसेज ज़्यादा से ज़्यादा {MAX_MINUTES} मिनट रह सकते हैं, यानी एक हफ़्ता।
+Reaktionen {}	रिएक्शन {}
+löschen nach {} Minuten	{} मिनट बाद हटाएँ
+Beitrag von {}	{} की पोस्ट
+<@{}>, hier sind nur Bilder und Dateien erlaubt. Zum Antworten eignet sich ein Thread.	<@{}>, यहाँ सिर्फ़ तस्वीरें और फ़ाइलें चलती हैं। जवाब के लिए थ्रेड अच्छा रहेगा।
+Geburtstag: {day}.{month}.	जन्मदिन: {day}/{month}
+Abwesend seit {}: {text}	{} से अवे: {text}
+Erinnerung am {}: {}	{} का रिमाइंडर: {}
+Vorschlag: {}	सुझाव: {}
+Abgestimmt über {votes} Vorschläge	{votes} सुझावों पर वोट किया
+💤 <@{user}> ist weg: {reason}	💤 <@{user}> अवे है: {reason}
+🎂 Gemerkt: {day}. {}	🎂 नोट कर लिया: {day} {}।
+{d}. {month} · <@{u}>	{d} {month} · <@{u}>
+Höchstens {MAX_REMINDERS} Erinnerungen.	ज़्यादा से ज़्यादा {MAX_REMINDERS} रिमाइंडर।
+⏰ Ich erinnere dich <t:{at}:R>.	⏰ मैं आपको <t:{at}:R> याद दिलाऊँगा।
+Danke! Dein Vorschlag steht in <#{channel}>.	धन्यवाद! आपका सुझाव <#{channel}> में है।
+💤 <@{}> ist seit <t:{at}:R> weg: {reason}	💤 <@{}> <t:{at}:R> से अवे है: {reason}
+👋 Willkommen zurück, <@{}>!	👋 वापसी पर स्वागत है, <@{}>!
+🎂 Alles Gute zum Geburtstag, {names}!	🎂 जन्मदिन मुबारक, {names}!
+Prüfsumme zum anonymen Beitrag Nr. {number} vom {}, zum Sperren bei Missbrauch	गलत इस्तेमाल रोकने के लिए {} की गुमनाम पोस्ट नं. {number} का चेकसम
+Anonymer Beitrag vom {}, wartet auf das Team	{} की गुमनाम पोस्ट, टीम के इंतज़ार में
+{review} Auf dem Server sieht niemand deinen Namen. Der Bot merkt sich sieben Tage lang eine Prüfsumme, damit das Team Störer sperren kann. Wer den Bot betreibt, könnte sie mit Aufwand dir zuordnen, und Discord kennt dein Konto immer.	{review} सर्वर पर कोई आपका नाम नहीं देखता। बॉट सात दिन तक एक चेकसम रखता है ताकि टीम गलत इस्तेमाल करने वालों को ब्लॉक कर सके। बॉट चलाने वाला कुछ मेहनत से आप तक पहुँच सकता है, और Discord को आपका अकाउंट हमेशा पता होता है।
+🤫 Anonymer Beitrag Nr. {number}	🤫 गुमनाम पोस्ट नं. {number}
+✅ Anonyme Beiträge erscheinen in <#{channel}>.	✅ गुमनाम पोस्ट <#{channel}> में दिखती हैं।
+Gesperrt. Mit `/manage confess unblock` und der Nummer {number} hebst du das auf.	ब्लॉक किया। हटाने के लिए `/manage confess unblock` में नंबर {number} दें।
+Aufgehobene Sperren: {n}	हटाए गए ब्लॉक: {n}
+Warte noch {} Minuten bis zum nächsten Beitrag.	अगली पोस्ट से पहले {} मिनट और रुकें।
+✅ Freigegeben von <@{by}> als Nr. {number}	✅ <@{by}> ने मंज़ूर किया, नं. {number}
+🚫 Abgelehnt und gesperrt von <@{by}>, Sperre Nr. {number}	🚫 <@{by}> ने अस्वीकार करके ब्लॉक किया, ब्लॉक नं. {number}
+Danke. Dein Beitrag steht in <#{channel}>, ohne deinen Namen.	धन्यवाद। आपकी पोस्ट आपके नाम के बिना <#{channel}> में है।
+`/{name}` ist schon ein Befehl des Bots.	`/{name}` पहले से बॉट का कमांड है।
+⏸️ `/{name}` ist aus.	⏸️ `/{name}` बंद है।
+✅ `/{name}` ist bereit.	✅ `/{name}` तैयार है।
+🗑️ `/{name}` gelöscht.	🗑️ `/{name}` हटा दिया।
+`/{name}` ist schon ein Sound.	`/{name}` पहले से एक साउंड है।
+Höchstens {MAX_COMMANDS} eigene Befehle je Server.	हर सर्वर पर ज़्यादा से ज़्यादा {MAX_COMMANDS} कस्टम कमांड।
+✅ `/{name}` ist bereit. Schaltflächen, erlaubte Rollen und mehr stellst du im Dashboard ein.	✅ `/{name}` तैयार है। बटन, इजाज़त वाले रोल और बाकी डैशबोर्ड में सेट करें।
+Höchstens {MAX_REPLIES} Antworten je Server.	हर सर्वर पर अधिकतम {MAX_REPLIES} जवाब।
+✅ Ich antworte jetzt auf „{trigger}“.	✅ अब मैं “{trigger}” पर जवाब देता हूँ।
+Höchstens {MAX_PLANNED} geplante Nachrichten.	अधिकतम {MAX_PLANNED} शेड्यूल मैसेज।
+🗓️ Nr. {id} kommt <t:{at}:f> in <#{}>.	🗓️ नं. {id} <t:{at}:f> को <#{}> में जाएगा।
+Dafür brauchst du eine dieser Rollen: {roles}.	इसके लिए इनमें से कोई रोल चाहिए: {roles}।
+Diesen Befehl gibt es nur in {all}.	यह कमांड सिर्फ़ {all} में काम करता है।
+Das geht wieder <t:{ready}:R>.	आप यह <t:{ready}:R> फिर कर सकते हैं।
+Ich kann die Rolle <@&{role}> nicht ändern. {text}	मैं <@&{role}> रोल नहीं बदल सकता। {text}
+✅ Du hast jetzt <@&{role}>.	✅ अब आपके पास <@&{role}> है।
+✅ Du hast <@&{role}> nicht mehr.	✅ अब आपके पास <@&{role}> नहीं है।
+Höchstens {MAX_LINKS} Schaltflächen je Nachricht.	हर मैसेज पर अधिकतम {MAX_LINKS} बटन।
+„{e}“ ist kein Emoji.	“{e}” इमोजी नहीं है।
+Höchstens {max} Emojis.	ज़्यादा से ज़्यादा {max} इमोजी।
+Höchstens {MAX_OWN} eigene Fragen.	आपके अपने ज़्यादा से ज़्यादा {MAX_OWN} सवाल।
+Frage vom {day:02}.{month:02}.	{day:02}/{month:02} का सवाल
+Ab jetzt kommt täglich um {hour} Uhr eine Frage in <#{channel}>.	अब से <#{channel}> में हर दिन जर्मन समय {hour}:00 बजे एक सवाल आएगा।
+Gespeichert als Frage {}.	सवाल {} के रूप में सेव हुआ।
+Täglich um {} Uhr in <#{c}>.	रोज़ जर्मन समय {}:00 बजे <#{c}> में।
+Noch offen: {open} eigene, {left} aus der Liste.	अभी बाकी: आपके {open}, लिस्ट से {left}।
+Spielgeld: {}, Tagesserie: {}	कॉइन: {}, रोज़ की स्ट्रीक: {}
+Gekauft im Shop: {n}× {name}	शॉप से खरीदा: {n}× {name}
+<@{user}> hat jetzt **{coins}** {}.	<@{user}> के पास अब **{coins}** {} हैं।
+🎁 Du bekommst **{coins}** {}. Serie: {days} Tage.	🎁 आपको **{coins}** {} मिले। स्ट्रीक: {days} दिन।
+Die nächste Belohnung gibt es <t:{next}:R>.	आपका अगला इनाम <t:{next}:R> मिलेगा।
+<@{who}> hat **{}** {}\nBesitz: {items}	<@{who}> के पास **{}** {} हैं\nसामान: {items}
+💼 {job} und **{coins}** {} verdient.	💼 {job} और **{coins}** {} कमाए।
+Du bist müde. Arbeiten geht wieder <t:{next}:R>.	आप थक गए हैं। <t:{next}:R> फिर काम कर सकते हैं।
+💸 <@{own}> schenkt <@{}> **{amount}** {}.	💸 <@{own}> ने <@{}> को **{amount}** {} दिए।
+Die Währung heißt jetzt {}.	करेंसी का नाम अब {} है।
+{} Du hast nichts bezahlt.	{} आपसे पैसे नहीं लिए गए।
+🛍️ Du hast **{}** gekauft.	🛍️ आपने **{}** खरीदा।
+Einsatz: {}\nDu: {}\nBank: {} `?`	दाँव: {}\nआप: {}\nडीलर: {} `?`
+Verloren (−{})	हार गए (−{})
+Gewonnen (+{})	जीत गए (+{})
+Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}	आप: {}\nडीलर: {}\n\n**{result}** · बैलेंस: {coins}
+Verloren (−{bet})	हार गए (−{bet})
+{shown}\n**{result}** · Guthaben: {} {}	{shown}\n**{result}** · बैलेंस: {} {}
+Termin angelegt: {title} am {at}	इवेंट बना: {at} को {title}
+Termin {title} am {at}: {answer}	इवेंट {title}, {at}: {answer}
+\n+{} weitere	\n+{} और
+❌ Abgesagt: {}	❌ रद्द: {}
+✅ Dabei ({}{max})	✅ आ रहे हैं ({}{max})
+❔ Vielleicht ({})	❔ शायद ({})
+🚫 Nicht dabei ({})	🚫 नहीं आ रहे ({})
+<t:{}:f> · [{}]({link}) · {} dabei	<t:{}:f> · [{}]({link}) · {} आ रहे
+⏰ **{}** beginnt <t:{}:R>. {names}	⏰ **{}** <t:{}:R> शुरू होगा। {names}
+Höchstens {MAX_FEEDS} Abos je Server.	हर सर्वर पर अधिकतम {MAX_FEEDS} सब्सक्रिप्शन।
+✅ Abo {id}: `{}`. Neues erscheint in <#{channel}>, geprüft wird alle fünf Minuten.	✅ सब्सक्रिप्शन {id}: `{}`। खबरें <#{channel}> में आएँगी, हर पाँच मिनट में जाँच होगी।
+▶️ Neues Video von **{}**	▶️ **{}** का नया वीडियो
+🔴 **{}** ist jetzt live!	🔴 **{}** अभी लाइव है!
+📰 Neues von **{}**	📰 **{}** की खबरें
+Ein neuer Wurf braucht 1 bis 60 Minuten.	नया काँटा डालने में 1 से 60 मिनट लगते हैं।
+Angeln: {} Fänge, {} verschiedene, {} Punkte	मछली पकड़ना: {} पकड़, {} अलग-अलग, {} पॉइंट
+Die Fische haben sich verzogen. Der nächste Wurf geht <t:{next}:R>.	मछलियाँ भाग गईं। अगली बार <t:{next}:R> काँटा डाल सकेंगे।
+\n✨ Neu in deiner Sammlung!	\n✨ आपके कलेक्शन में नया!
+\n📏 Dein bisher größter!	\n📏 अब तक की आपकी सबसे बड़ी!
+<@{user}> zieht etwas aus dem Wasser:\n## {}\n{} · {size} cm{state}\n\nNoch {left} Würfe · {} Köder	<@{user}> ने पानी से कुछ निकाला:\n## {}\n{} · {size} cm{state}\n\n{left} बार बाकी · {} चारा
+Noch einmal	फिर डालें
+Alles verkaufen	सब बेचें
+🎣 Angeln	🎣 मछली पकड़ना
+Punkte	पॉइंट
+Dein Korb ist leer.	आपकी टोकरी खाली है।
+ (+{coins} Punkte)	 (+{coins} पॉइंट)
+🧺 <@{user}> verkauft {count} Fänge.{gain}	🧺 <@{user}> ने {count} पकड़ बेचीं।{gain}
+Nächste: {} für **{price}** {unit}	अगला: {}, **{price}** {unit} में
+Eine bessere gibt es nicht.	इससे बेहतर कोई नहीं है।
+<@{user}> hat **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** Köder\n{TIN} Köder für **{TIN_PRICE}** {unit}. Jeder Wurf verbraucht einen und lockt Selteneres an.\n\n{note}	<@{user}> के पास **{coins}** {unit} हैं।\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** चारा\n**{TIN_PRICE}** {unit} में {TIN} चारा। हर बार एक लगता है और दुर्लभ मछलियाँ खींचता है।\n\n{note}
+Bessere Angel	बेहतर बंसी
+Köder	चारा
+Auswerfen	काँटा डालें
+🏪 Angelladen	🏪 मछली के सामान की दुकान
+Dafür reicht es gerade nicht, oder mehr davon geht nicht.	आप अभी इसे खरीद नहीं सकते, या इससे ज़्यादा नहीं रख सकते।
+<@{who}> kennt **{}** von {} Arten, {} Fänge.\n🎣 {} · 🪱 {} Köder · {} Würfe bereit\n🧺 {count} im Korb, wert {coins} {unit}	<@{who}> को {1} में से **{0}** प्रजातियाँ पता हैं, {2} पकड़।\n🎣 {3} · 🪱 {4} चारा · {5} बार तैयार\n🧺 टोकरी में {count}, कीमत {coins} {unit}
+🐟 Fangbuch	🐟 पकड़ की डायरी
+Fänge	पकड़
+Arten	प्रजातियाँ
+🎣 Beste Angler	🎣 सबसे अच्छे मछुआरे
+Das ist nicht deine Angel. Wirf mit `/fishing cast` selbst eine aus.	यह आपकी बंसी नहीं है। अपनी के लिए `/fishing cast` इस्तेमाल करें।
+Stock mit Schnur	डोरी वाली डंडी
+Bambusangel	बाँस की बंसी
+Glasfaserangel	फ़ाइबरग्लास बंसी
+Karbonangel	कार्बन बंसी
+Hochseeangel	गहरे समंदर की बंसी
+Angel des Wasserkönigs	जलराज की बंसी
+Richtige Antworten im Quiz: {n}	क्विज़ के सही जवाब: {n}
+Minispiele: {played} gespielt, {won} gewonnen	मिनी गेम: {played} खेले, {won} जीते
+Hat im Zählkanal zuletzt gezählt	काउंटिंग चैनल में आखिरी गिनती इन्हीं की थी
+In <#{c}> wird jetzt gezählt. Beginnt mit 1. Niemand darf zweimal hintereinander.	<#{c}> में अब गिनती शुरू। 1 से शुरू करें। कोई लगातार दो बार नहीं गिन सकता।
+{} <@{}> ist dran.	{} <@{}> की बारी है।
+🏆 {} <@{}> gewinnt!{note}	🏆 {} <@{}> की जीत!{note}
+<@{}> gegen <@{}>\n{head}	<@{}> बनाम <@{}>\n{head}
+```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}	```\n{}\n```\nकोशिशें: {}\nबूझे गए: {used}{end}
+🏆 Richtig, es war **{hint}**! Versuche: {tries}{note}	🏆 सही, वह **{hint}** था! कोशिशें: {tries}{note}
+{hint}\nVersuche: {tries}	{hint}\nकोशिशें: {tries}
+Ich denke an eine Zahl von 1 bis {max}.\n{state}	मैंने 1 से {max} तक का एक नंबर सोचा है।\n{state}
+**{question}**\n✅ {}\n<@{user}> wusste es!{note}	**{question}**\n✅ {}\n<@{user}> ने बूझा!{note}
+**{question}**\nJede Person hat einen Versuch.	**{question}**\nसबको एक ही मौका मिलेगा।
+<@{}> gegen <@{}>	<@{}> बनाम <@{}>
+🏆 <@{}> gewinnt!	🏆 <@{}> की जीत!
+{} gegen {}\n{result}	{} बनाम {}\n{result}
+Du nimmst {}. Jetzt fehlt noch die andere Person.	आपने {} लिया। अब बस सामने वाले की कमी है।
+Schreib eine Zahl von 1 bis {max}.	1 से {max} तक का नंबर लिखें।
+{n} ist zu klein.	{n} बहुत छोटा है।
+{n} ist zu groß.	{n} बहुत बड़ा है।
+Wort mit fünf Buchstaben	पाँच अक्षर का शब्द
+Was ist gemeint?	यह क्या है?
+ (für heute gibt es kein Spielgeld mehr)	 (आज गेम से और कॉइन नहीं)
+{}: {} von {} gewonnen	{}: {} / {} जीते
+<@{who}> hat noch nichts gespielt.	<@{who}> ने अभी तक नहीं खेला।
+<@{who}> hat **{won}** von **{played}** Spielen gewonnen.\n\n{lines}	<@{who}> ने **{played}** में से **{won}** गेम जीते।\n\n{lines}
+Siege	जीत
+🎮 Spiele	🎮 गेम
+💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**.	💥 <@{}> ने **{reached}** पर सिलसिला तोड़ा। {why} अब **1** से आगे बढ़ें।
+Dieses Feld ist schon offen.	यह खाना पहले से खुला है।
+Hier steckt eine Fahne. Nimm sie erst weg.	यहाँ झंडा लगा है। पहले उसे हटाएँ।
+💥 Verloren!	💥 आप हार गए!
+🏆 Geschafft!{note}	🏆 आपने कर दिखाया!{note}
+🚩 Du setzt gerade Fahnen.	🚩 आप झंडे लगा रहे हैं।
+Tippe auf ein Feld.	किसी खाने पर टैप करें।
+💣 **Minesweeper** · <@{}>\nMinen: {} · Fahnen: {flags}\n{state}	💣 **माइनस्वीपर** · <@{}>\nमाइन: {} · झंडे: {flags}\n{state}
+🚩 Fahnen	🚩 झंडे
+Aufgeben	हार मानें
+Diese Karte liegt schon offen.	यह कार्ड पहले से खुला है।
+🧩 **Memory** · <@{own}>\nVersuche: {} · Ziel: höchstens {LIMIT}	🧩 **मेमोरी** · <@{own}>\nकोशिशें: {} · लक्ष्य: ज़्यादा से ज़्यादा {LIMIT}
+🧩 **Memory**\n<@{}> {} : {} <@{}>	🧩 **मेमोरी**\n<@{}> {} : {} <@{}>
+🏆 <@{w}> gewinnt!{note}	🏆 <@{w}> की जीत!{note}
+Alle Paare gefunden!	सभी जोड़े मिल गए!
+<@{0}> deckt auf. Ein Paar darf man behalten und weitermachen.	<@{0}> की बारी। जोड़ा मिले तो फिर चलें।
+Mehr Tipps gibt es nicht.	अब और हिंट नहीं हैं।
+Auflösen darf nur, wer das Rätsel gestartet hat.	पहेली शुरू करने वाला ही जवाब खोल सकता है।
+🏆 <@{user}> hat es: **{answer}**{note}	🏆 <@{user}> ने बूझ लिया: **{answer}**{note}
+Es war **{answer}**.	जवाब था **{answer}**।
+Was ist gemeint?\n`{letters}`	यह क्या है?\n`{letters}`
+Tipp	हिंट
+Auflösen	जवाब दिखाएँ
+🧐 Emoji-Rätsel	🧐 इमोजी पहेली
+🗣️ **Wahrheit** für <@{user}>\n### {text}	🗣️ <@{user}> के लिए **ट्रुथ**\n### {text}
+🎬 **Pflicht** für <@{user}>\n### {text}	🎬 <@{user}> के लिए **डेयर**\n### {text}
+Wer traut sich? Wähle Wahrheit oder Pflicht. Was dir unangenehm ist, lässt du einfach aus.	किसमें है दम? ट्रुथ या डेयर चुनें। जिसमें सहज न हों, उसे बेझिझक छोड़ दें।
+Wahrheit	ट्रुथ
+Pflicht	डेयर
+Zufall	रैंडम
+🎭 Wahrheit oder Pflicht	🎭 ट्रुथ या डेयर
+Weiter geht es nur, wenn die Person klickt, die angefangen hat.	सिर्फ़ शुरू करने वाला आगे बढ़ा सकता है।
+Nächste Frage	अगला सवाल
+🤔 Würdest du eher …	🤔 आप क्या चुनेंगे …
+Du warst zu früh und musst diese Runde aussetzen.	आपने जल्दी कर दी, इस राउंड में आपको बाहर बैठना होगा।
+⏱️ Zu früh!	⏱️ बहुत जल्दी!
+⚡ <@{user}> war mit {} ms am schnellsten!{note}	⚡ <@{user}> {} ms में सबसे तेज़ रहा!{note}
+⚡ **Jetzt!**	⚡ **अभी!**
+Klick!	क्लिक!
+⚡ Gleich wird der Knopf grün. Wer dann zuerst klickt, gewinnt. Wer zu früh klickt, ist raus.	⚡ बटन हरा होने वाला है। उसके बाद पहला क्लिक जीतेगा। जल्दी क्लिक किया तो बाहर।
+Warten …	रुकें …
+Überspringen darf nur, wer das Spiel gestartet hat.	सिर्फ़ गेम शुरू करने वाला स्किप कर सकता है।
+Übersprungen: {} = {}	स्किप किया: {} = {}
+Jemand war schneller, es läuft schon die nächste Aufgabe.	कोई आपसे तेज़ निकला, अगला सवाल आ चुका है।
+❌ Das stimmt nicht. Versuch es noch einmal!	❌ यह सही नहीं है। फिर कोशिश करें!
+Schreib eine Zahl.	एक नंबर लिखें।
+✅ <@{user}>: {} = {}	✅ <@{user}>: {} = {}
+Aufgabe {} von {ROUNDS}\n## {}	सवाल {} / {ROUNDS}\n## {}
+Niemand hat gewonnen.	कोई नहीं जीता।
+Gleichstand an der Spitze!{note}	पहले नंबर पर टाई!{note}
+Antworten	जवाब दें
+🧮 Kopfrechnen	🧮 मन में गणित
+Der erste Schuss ist gefallen, jetzt bleibt alles, wo es ist.	पहला गोला चल चुका है, अब सब वहीं रहेगा।
+🚢 Deine Flotte, nur du siehst sie:\n{picture}	🚢 आपका बेड़ा, सिर्फ़ आपको दिखता है:\n{picture}
+Dorthin hast du schon geschossen.	आप वहाँ पहले ही निशाना लगा चुके हैं।
+🌊 <@{user}> trifft nur Wasser.	🌊 <@{user}> का निशाना पानी में गया।
+💥 <@{user}> versenkt ein Schiff!	💥 <@{user}> ने एक जहाज़ डुबो दिया!
+💥 <@{user}> trifft und darf noch einmal.	💥 <@{user}> का निशाना लगा, फिर से चलें।
+🏆 <@{}> gewinnt!{note}	🏆 <@{}> की जीत!{note}
+🎯 <@{}> schießt.	🎯 <@{}> के निशाने की बारी।
+🚢 **Schiffe versenken**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}	🚢 **बैटलशिप**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}
+Meine Flotte	मेरा बेड़ा
+Neu aufstellen	फिर से सजाएँ
+In diese Richtung bewegt sich nichts.	उस दिशा में कुछ नहीं खिसकता।
+🏆 {} erreicht!{note}	🏆 आप {} तक पहुँच गए!{note}
+Kein Zug mehr möglich.	कोई चाल बाकी नहीं।
+Schiebe gleiche Zahlen zusammen, bis {} da steht.	एक जैसे नंबर तब तक जोड़ें जब तक {} न दिखे।
+🔢 **2048** · <@{}> · Punkte: {}\n```\n{field}\n```{state}	🔢 **2048** · <@{}> · पॉइंट: {}\n```\n{field}\n```{state}
+Beenden	बंद करें
+Das Wort braucht genau {LETTERS} Buchstaben.	शब्द में ठीक {LETTERS} अक्षर होने चाहिए।
+Dieses Wort hattest du schon.	आप यह शब्द आज़मा चुके हैं।
+🏆 Erraten!{note}	🏆 आपने बूझ लिया!{note}
+Es war **{word}**.	शब्द था **{word}**।
+🟩 richtig · 🟨 andere Stelle · ⬛ nicht im Wort	🟩 सही · 🟨 दूसरी जगह · ⬛ शब्द में नहीं
+Nicht im Wort: {missing}	शब्द में नहीं: {missing}
+<@{}> sucht ein Wort mit {LETTERS} Buchstaben.\n\n{}\n\n{state}	<@{}> {LETTERS} अक्षर का शब्द ढूँढ रहा है।\n\n{}\n\n{state}
+Wort eingeben	शब्द लिखें
+🟩 Wortraten	🟩 शब्द बूझें
+Rolle <@&{role}>	रोल <@&{role}>
+mindestens Level {}	कम से कम लेवल {}
+Konto älter als {} Tage	{} दिन से पुराना अकाउंट
+Dafür fehlt dir etwas. Nötig: {}.	इसके लिए कुछ कमी है। ज़रूरी: {}।
+Teilnahme am Gewinnspiel „{}“	गिवअवे “{}” में एंट्री
+🎉 Neu ausgelost: {} – **{}**	🎉 दोबारा विजेता: {} – **{}**
+`{id}` {prize} – <t:{}:R>, {} dabei	`{id}` {prize} – <t:{}:R>, {} हिस्सा ले रहे
+Gewinnspiel gestartet. Nachrichten-ID: `{}`	गिवअवे शुरू हो गया। मैसेज ID: `{}`
+Ich kann hier nicht schreiben. {}	मैं यहाँ लिख नहीं सकता। {}
+🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen.	🎉 आप शामिल हैं! ({n} हिस्सा ले रहे) छोड़ने के लिए फिर क्लिक करें।
+Das Gewinnspiel **{}** endet ohne Teilnehmende.	गिवअवे **{}** बिना किसी प्रतिभागी के खत्म हुआ।
+🎉 Glückwunsch {}! Gewonnen: **{}**	🎉 बधाई हो {}! आपने जीता: **{}**
+Endet <t:{}:R>\nGewinner: {}	<t:{}:R> खत्म होगा\nविजेता: {}
+Beendet – gewonnen: {}	खत्म – विजेता: {}
+\nVoraussetzung: {t}	\nशर्त: {t}
+\nDoppelte Chance mit <@&{r}>	\n<@&{r}> के साथ दोगुना मौका
+Das geht nur in <#{only}>.	यह सिर्फ़ <#{only}> में काम करता है।
+Level {}: {} Punkte, {} Nachrichten, {} Minuten im Sprachkanal	लेवल {}: {} पॉइंट, {} मैसेज, वॉइस चैनल में {} मिनट
+<@{user}> ist jetzt Level {level}.	<@{user}> अब लेवल {level} पर है।
+**Level {level}** · Platz {}\n{progress} / {} XP · {} Nachrichten · {} Minuten Sprache	**लेवल {level}** · रैंक {}\n{progress} / {} XP · {} मैसेज · {} मिनट वॉइस
+Meldung beim Aufstieg {manage}	लेवल-अप पर मैसेज {manage}
+{} Nachrichten  ·  {} Minuten Sprache	{} मैसेज  ·  {} मिनट वॉइस
+Level {level}   #{place}	लेवल {level}   #{place}
+**{name}** · Level {level} · Platz {place}\n{progress} / {next} XP · {details}	**{name}** · लेवल {level} · रैंक {place}\n{progress} / {next} XP · {details}
+Ab Level {wanted} gibt es <@&{}>.	लेवल {wanted} से आपको <@&{}> मिलेगा।
+Keine Rolle mehr für Level {wanted}.	लेवल {wanted} के लिए अब कोई रोल नहीं।
+In <#{c}> gibt es wieder XP.	<#{c}> में XP फिर चालू है।
+In <#{c}> gibt es kein XP mehr.	<#{c}> में अब XP नहीं मिलता।
+Es gibt jetzt {} % der üblichen Punkte.	मेंबर को अब आम पॉइंट के {} % मिलते हैं।
+Level {n}: <@&{r}>	लेवल {n}: <@&{r}>
+**Belohnungen**\n{}\n**Ohne XP:** {}\n**Tempo:** {} %	**इनाम**\n{}\n**XP के बिना:** {}\n**रफ़्तार:** {} %
+**Kanal:** {channel}\n{}	**चैनल:** {channel}\n{}
+Von <@{}> in <#{channel}>\n{}	<#{channel}> में <@{}> द्वारा\n{}
+Ältere Nachricht in <#{channel}>, Inhalt nicht bekannt.	<#{channel}> में पुराना मैसेज, कंटेंट पता नहीं।
+{} Nachrichten in <#{channel}>	<#{channel}> में {} मैसेज
+Von <@{}> in <#{}> · [Zur Nachricht]({})\n**Vorher:** {}\n**Jetzt:** {}	<#{}> में <@{}> द्वारा · [मैसेज पर जाएँ]({})\n**पहले:** {}\n**अब:** {}
+<@{}> ({})\nKonto erstellt <t:{created}:R>	<@{}> ({})\n<t:{created}:R> अकाउंट बना
+<@{}> kam in <#{c}>	<@{}> <#{c}> में आया
+<@{}> verließ <#{c}>	<@{}> ने <#{c}> छोड़ा
+<@{}> wechselte von <#{a}> zu <#{b}>	<@{}> <#{a}> से <#{b}> में गया
+{target}durch <@{}>	{target}<@{}> द्वारा
+\n**Grund:** {}	\n**कारण:** {}
+**{}**\n{} Mitglieder · {} Kanäle	**{}**\n{} मेंबर · {} चैनल
+Server-ID {guild}	सर्वर ID {guild}
+Hallo {name}	नमस्ते {name}
+Discord antwortet mit {} (Code {}): {}	Discord का जवाब {} (कोड {}): {}
+Mir fehlen Rechte. Nötig sind: {bot_needs}.	अनुमतियाँ कम हैं। मुझे चाहिए: {bot_needs}।
+/{command} durch {}	{} का /{command}
+🔇 <@{user}> ist bis <t:{until}:f> stummgeschaltet.	🔇 <@{user}> <t:{until}:f> तक म्यूट है।
+<@{user}> hat keinen Timeout.	<@{user}> पर कोई टाइमआउट नहीं है।
+🔊 Der Timeout von <@{user}> ist aufgehoben.	🔊 <@{user}> का टाइमआउट हटा दिया गया।
+Keine löschbaren Nachrichten gefunden. {hint}	हटाने लायक कोई मैसेज नहीं मिला। {hint}
+🧹 {n} Nachrichten gelöscht.	🧹 {n} मैसेज हटाए।
+{text} Mehr passende gab es nicht. {hint}	{text} और मिलते मैसेज नहीं थे। {hint}
+Offenes Gespräch mit dem Team	टीम के साथ खुली बातचीत
+Für private Nachrichten an das Team gesperrt	टीम को निजी मैसेज भेजने से ब्लॉक
+**An das Mitglied:** {answer}	**मेंबर को:** {answer}
+Das Team von **{}** hat das Gespräch beendet. Schreib mir einfach wieder, wenn noch etwas ist.	**{}** की टीम ने बातचीत खत्म कर दी है। कुछ और हो तो बस मुझे फिर लिखें।
+**Team {}:** {text}	**टीम {}:** {text}
+Das Mitglied nimmt keine Direktnachrichten an. {}	मेंबर डायरेक्ट मैसेज नहीं लेता। {}
+Du schreibst jetzt an **{}**.	अब आप **{}** को लिख रहे हैं।
+✅ Gesendet an **{}**.	✅ **{}** को भेज दिया।
+{ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> ने टीम को लिखा है।
+✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ **{}** की टीम को आपका मैसेज मिल गया। उनका जवाब यहीं आएगा।
+Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	अब सिर्फ़ <@&{role}> और सर्वर मैनेजर म्यूज़िक कंट्रोल करते हैं। टाइटल कोई भी जोड़ सकता है, `/skip` से वोट शुरू होता है।
+Der nächste Titel wird geladen, {n} warten.	अगला टाइटल लोड हो रहा है, {n} इंतज़ार में।
+🔀 {n} Titel gemischt.	🔀 {n} टाइटल शफ़ल किए।
+🗑️ {title} entfernt.	🗑️ {title} हटाया।
+… und {hidden} weitere	… और {hidden} और
+🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart.	🏠 मैं <#{channel}> में ही रहूँगा, रीस्टार्ट के बाद भी।
+Zu `{}` gibt es keinen Songtext.	`{}` के बोल नहीं मिले।
+🗳️ {count} von {needed} Stimmen zum Überspringen.	🗳️ स्किप के लिए {needed} में से {count} वोट।
+Die Warteschlange ist voll (höchstens {MAX_QUEUE} Titel).	कतार भर गई है (ज़्यादा से ज़्यादा {MAX_QUEUE} टाइटल)।
+▶️ Spiele {title}{note}	▶️ अब {title}{note}
+➕ {title} – Platz {}{note}	➕ {title} – स्थान {}{note}
+Der Titel ist nur {} lang.	टाइटल सिर्फ़ {} लंबा है।
+⏩ Weiter bei {} von {}.	⏩ {} / {} से आगे चल रहा है।
+🔊 {} % · Bass {}	🔊 {} % · बेस {}
+ · Höhen {}	 · ट्रेबल {}
+ · Effekt {}	 · इफ़ेक्ट {}
+{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server.	इस सर्वर पर {label} नहीं है। “फ़ाइल असाइन करें” चुनें और `/upload` से अपनी फ़ाइल भेजें। फिर यह लिंक सर्वर पर सबके लिए चलेगा।
+Sound beim Betreten: {name}	जॉइन करने पर साउंड: {name}
+Playlist „{name}“ mit {} Titeln	प्लेलिस्ट “{name}”, {} टाइटल
+Höchstens {MAX_PLAYLISTS} Playlists je Server.	हर सर्वर पर अधिकतम {MAX_PLAYLISTS} प्लेलिस्ट।
+⚠️ {} konnte nicht abgespielt werden (Link nicht erreichbar oder Format nicht unterstützt).	⚠️ {} नहीं चल सका (लिंक पहुँच से बाहर या फ़ॉर्मैट सपोर्ट नहीं)।
+\nAls Nächstes: {t}	\nइसके बाद: {t}
+{} · von <@{user}>	{} · <@{user}> द्वारा
+`{name}` – {} Titel, von {}	`{name}` – {} टाइटल, {} ने बनाई
+💾 `{name}` mit {n} Titeln gespeichert.	💾 `{name}` {n} टाइटल के साथ सेव हुई।
+🗑️ `{name}` gelöscht.	🗑️ `{name}` हटा दिया।
+**{name}** · {} Titel	**{name}** · {} टाइटल
+… und {} weitere	… और {} और
+▶️ `{name}` mit {count} Titeln folgt.	▶️ अगला: `{name}`, {count} टाइटल के साथ।
+🔇 Kein Sound mehr für <@{member}>.	🔇 <@{member}> के लिए अब कोई साउंड नहीं।
+🔊 `{name}` läuft, wenn <@{member}> einen Sprachkanal betritt.	🔊 <@{member}> के वॉइस चैनल जॉइन करने पर `{name}` बजेगा।
+🔊 Gespeichert. Abspielen mit </{name}:{}>.	🔊 सेव हो गया। </{name}:{}> से चलाएँ।
+🔊 Gespeichert. Discord hat den eigenen Befehl abgelehnt, `/sound play name:{name}` geht.	🔊 सेव हो गया। Discord ने इसका अलग कमांड अस्वीकार किया, `/sound play name:{name}` चलेगा।
+`{name}` gibt es schon. Lösche den Sound zuerst mit `/manage sound remove`.	`{name}` पहले से मौजूद है। पहले `/manage sound remove` से साउंड हटाएँ।
+Höchstens {MAX_SOUNDS} Sounds je Server.	हर सर्वर पर अधिकतम {MAX_SOUNDS} साउंड।
+**Soundboard** · {} Sounds	**साउंडबोर्ड** · {} साउंड
+Die Datei ist zu groß (höchstens {} MiB).	फ़ाइल बहुत बड़ी है (अधिकतम {} MiB)।
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**वॉल्यूम:** {} %\n**बेस:** {bass}\n**ट्रेबल:** {treble}\n**इफ़ेक्ट:** {effect}\n\nचैनल में सब पर तुरंत लागू होता है और सेव हो जाता है।
+Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	पाँच मिनट के लिए रिज़र्व · `{id}`\nयहाँ {cmd} इस्तेमाल करें और सिर्फ़ **file** चुनें। आपका अपलोड इस लिंक से जोड़ दूँगा।
+Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	{cmd} इस्तेमाल करें और **file** में अपनी ऑडियो या वीडियो फ़ाइल चुनें। **link** से YouTube या Spotify लिंक भी असाइन कर सकते हैं।
+{action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\n25 MiB तक। फ़ाइल इस सर्वर के लिए उपलब्ध रहेगी। तुरंत चलाने के लिए पहले वॉइस चैनल जॉइन करें।
+{title} gespeichert. Suche in /menu nach `{name}`, sobald du im Sprachkanal bist.	{title} सेव हो गया। वॉइस चैनल में आकर /menu में `{name}` खोजें।
+Die Adresse antwortet mit Fehler {}.	पते से एरर {} आया।
+\n🎉 {} ist jetzt Level **{level}**!	\n🎉 {} अब लेवल **{level}** पर!
+💤 {} schläft noch bis <t:{until}:R>.	💤 {} <t:{until}:R> तक सो रहा है।
+Von satt bis hungrig sind 12 bis 336 Stunden möglich.	पेट भरा से भूख तक: 12 से 336 घंटे।
+Haustier: {} ({}), Level {}, {} gewonnene Wettbewerbe	पालतू: {} ({}), लेवल {}, {} मुकाबले जीते
+Du hast noch kein Haustier. Mit `/pet adopt` zieht eins bei dir ein.	आपके पास अभी कोई पालतू नहीं है। `/pet adopt` से घर लाएँ।
+Der Name braucht Buchstaben oder Zahlen.	नाम में अक्षर या अंक होने चाहिए।
+Bei dir wohnt schon {}. Mit `/pet release` gibst du es in gute Hände.	{} पहले से आपके साथ रहता है। `/pet release` से उसे नया घर मिलेगा।
+Dieses Tier gibt es nicht.	ऐसा कोई पालतू नहीं है।
+🏡 {} zieht ein!	🏡 {} घर आ गया!
+💤 schläft bis <t:{0}:R>	💤 <t:{0}:R> तक सो रहा है
+😍 rundum glücklich	😍 बेहद खुश
+😊 zufrieden	😊 संतुष्ट
+😐 könnte Zuwendung brauchen	😐 थोड़ी देखभाल चाहिए
+🥺 vermisst dich	🥺 आपको याद कर रहा है
+{note}\n\nGehört <@{user}> · {} · Level **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} Siege · eingezogen <t:{}:R>	{note}\n\n<@{user}> के साथ रहता है · {} · लेवल **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} जीत · <t:{}:R> घर आया
+satt	पेट भरा
+Laune	मस्ती
+ausgeruht	आराम
+🍖 Füttern	🍖 खिलाएँ
+🎾 Spielen	🎾 खेलें
+💤 Schlafen	💤 सुलाएँ
+Nachsehen	हाल देखें
+{} ist satt.	{} का पेट भरा है।
+🍖 {} schmatzt zufrieden.{up}	🍖 {} मज़े से खा रहा है।{up}
+{} ist zu müde zum Spielen. Etwas Schlaf hilft.	{} थका है, खेल नहीं सकता। उसे सुलाएँ।
+{} hat gerade genug gespielt.	{} अभी काफ़ी खेल चुका है।
+🎾 {} tobt mit dir herum.{up}	🎾 {} आपके साथ उछल-कूद रहा है।{up}
+{} ist hellwach.	{} पूरी तरह जागा हुआ है।
+💤 {} rollt sich zusammen und schläft ein.	💤 {} सिकुड़कर सो गया।
+Diese Übung gibt es nicht.	ऐसा कोई अभ्यास नहीं है।
+{} braucht eine Pause. Training geht wieder <t:{next}:R>.	{} को आराम चाहिए। <t:{next}:R> फिर ट्रेनिंग हो सकेगी।
+{} ist zu müde oder zu hungrig zum Trainieren.	{} ट्रेनिंग के लिए बहुत थका या भूखा है।
+Darin ist {} schon perfekt.	{} इसमें पहले से माहिर है।
+{emoji} Training: {} +{more}{up}	{emoji} ट्रेनिंग: {} +{more}{up}
+Der nächste Besuch geht <t:{next}:R>.	अगली मुलाकात <t:{next}:R> हो सकेगी।
+🏡 {guest} besucht {host}. Beide haben bessere Laune!{up}	🏡 {guest} {host} से मिलने आया। दोनों का मूड अच्छा हुआ!{up}
+Wettbewerbe sind auf diesem Server ausgeschaltet.	इस सर्वर पर मुकाबले बंद हैं।
+{} verschnauft noch bis <t:{next}:R>.	{} <t:{next}:R> तक आराम कर रहा है।
+<@{user}> hat noch kein Haustier.	<@{user}> के पास अभी कोई पालतू नहीं है।
+Willst du {} wirklich abgeben? Level und Fähigkeiten sind dann weg.	क्या आप सच में {} को किसी और को देना चाहते हैं? उसका लेवल और हुनर चले जाएँगे।
+Ja, in gute Hände geben	हाँ, उसे नया घर दें
+🐾 Erfahrenste Haustiere	🐾 सबसे अनुभवी पालतू
+{emoji} <@{to}>, <@{from}> fordert dein Haustier heraus: **{}**!	{emoji} <@{to}>, <@{from}> ने आपके पालतू को चुनौती दी: **{}**!
+Der Wettbewerb fällt aus.	मुकाबला रद्द हो गया।
+Das ist nicht dein Haustier. Deins zeigt `/pet show`.	यह आपका पालतू नहीं। `/pet show` से देखें।
+👋 {name} hat ein schönes neues Zuhause gefunden.	👋 {name} को एक प्यारा नया घर मिल गया।
+Tauziehen	रस्साकशी
+Wettrennen	दौड़
+Rätselrunde	पहेली राउंड
+Antwort {i}	जवाब {i}
+Umfrage nicht erstellt. {}	पोल नहीं बना। {}
+KI-Chat	AI चैट
+Übersetzer	अनुवादक
+🔒 **Bevor es losgeht**\nDeine Fragen und dein Anzeigename gehen an Anthropic in den USA, den Anbieter des KI-Chats. Dort werden sie verarbeitet und in der Regel nach spätestens 30 Tagen gelöscht. Ich selbst merke mir nur die letzten Nachrichten im Kanal, höchstens einen Tag lang.\nSchreib nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **शुरू करने से पहले**\nआपके सवाल और आपका डिस्प्ले नाम AI चैट देने वाली कंपनी Anthropic (USA) को जाते हैं। वहाँ इन्हें प्रोसेस किया जाता है और आम तौर पर ज़्यादा से ज़्यादा 30 दिन बाद हटा दिया जाता है। मैं चैनल के सिर्फ़ हाल के मैसेज याद रखता हूँ, ज़्यादा से ज़्यादा एक दिन।\nकुछ गोपनीय न लिखें। अगर आप 16 से कम के हैं, तो माता-पिता की इजाज़त चाहिए।\nआप अपनी सहमति कभी भी `/privacy` से वापस ले सकते हैं।
+🔒 **Bevor es losgeht**\nDer Text geht an den Dienst MyMemory in Italien, der ihn übersetzt und dabei auch speichern kann. Dein Name geht nicht mit.\nÜbersetze nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **शुरू करने से पहले**\nटेक्स्ट इटली की सर्विस MyMemory को जाता है, जो इसका अनुवाद करती है और इसे स्टोर भी कर सकती है। आपका नाम नहीं भेजा जाता।\nकुछ गोपनीय अनुवाद न करवाएँ। अगर आप 16 से कम के हैं, तो माता-पिता की इजाज़त चाहिए।\nआप अपनी सहमति कभी भी `/privacy` से वापस ले सकते हैं।
+Zustimmung für {}: seit {}	{} के लिए सहमति: {} से
+Server verlassen: bemerkt am {}	सर्वर छोड़ा: {} को पता चला
+{day:02}.{month:02}.{year}	{year}-{month:02}-{day:02}
+Erlaubt sind 1 bis {MAX_DAYS} Tage nach dem Austritt.	छोड़ने के बाद 1 से {MAX_DAYS} दिन तक हो सकते हैं।
+Verwarnungen können 1 bis {MAX_WARNINGS} Tage gelten.	वार्निंग 1 से {MAX_WARNINGS} दिन रह सकती है।
+Einverstanden	मैं सहमत हूँ
+Nein	नहीं
+Datenschutzerklärung	प्राइवेसी नोटिस
+Diese Frage geht an jemand anderen.	यह सवाल किसी और के लिए है।
+✅ Danke! Frag jetzt einfach noch einmal.	✅ धन्यवाद! अब बस फिर से पूछें।
+In Ordnung, es wurde nichts verschickt.	ठीक है, कुछ नहीं भेजा गया।
+Gespeichert über das Discord-Konto {user} auf dem Server „{server}“, Stand {}.	“{server}” सर्वर पर Discord अकाउंट {user} का स्टोर डेटा, {} तक।
+meine-daten.txt	mera-data.txt
+Auf diesem Server ist nichts über dich gespeichert.	इस सर्वर पर आपके बारे में कुछ स्टोर नहीं है।
+Als Datei	फ़ाइल के रूप में
+Zustimmung zurückziehen	सहमति वापस लें
+Löschen	हटाएँ
+\nVerlässt du den Server, wird alles nach {days} Tagen gelöscht. Nachrichten in den Kanälen speichert Discord, nicht ich.	\nसर्वर छोड़ने पर {days} दिन बाद सब हटा दिया जाता है। चैनल के मैसेज Discord रखता है, मैं नहीं।
+🔒 Deine Daten	🔒 आपका डेटा
+**Wirklich alles löschen?**\nLevel, Spielgeld, Karten, Geburtstag, Erinnerungen, Bewerbungen und alles andere hier ist danach weg, auch deine Teilnahmen an Gewinnspielen und Terminen. Das lässt sich nicht rückgängig machen.\nVerwarnungen sowie offene Tickets und Gespräche mit dem Team bleiben. Darüber entscheidet die Serverleitung.	**सच में सब हटाना है?**\nलेवल, कॉइन, कार्ड, जन्मदिन, रिमाइंडर, आवेदन और यहाँ का बाकी सब चला जाएगा, गिवअवे और इवेंट की एंट्री भी। इसे वापस नहीं लाया जा सकता।\nवार्निंग, खुले टिकट और टीम से बातचीत बनी रहेंगी। इनका फ़ैसला सर्वर स्टाफ़ करता है।
+Endgültig löschen	हमेशा के लिए हटाएँ
+Abbrechen	रद्द करें
+Fertig. Blende die übrigen Kanäle für `@everyone` aus und gib sie für <@&{}> frei.	हो गया। बाकी चैनल `@everyone` से छिपाएँ और <@&{}> को इजाज़त दें।
+Konten unter {n} Tagen werden gekickt.	{n} दिन से नए अकाउंट किक होंगे।
+ab {n} Beitritten in {s} Sekunden → {}	{s} सेकंड में {n} जॉइन से → {}
+**Raid-Schutz:** {raid}\n**Mindestalter:** {} Tage	**रेड सुरक्षा:** {raid}\n**न्यूनतम उम्र:** {} दिन
+{} Beitritte in {} Sekunden. Neue Mitglieder bekommen zehn Minuten lang: {}.	{1} सेकंड में {0} जॉइन। दस मिनट तक नए मेंबर को मिलेगा: {2}।
+Klicke auf **{}**.	**{}** पर क्लिक करें।
+Ich kann auf diese Nachricht nicht reagieren. {}	मैं इस मैसेज पर रिएक्ट नहीं कर सकता। {}
+{emoji} vergibt jetzt <@&{}>.	{emoji} से अब <@&{}> मिलता है।
+🔴 **Aufnahme in <#{}> läuft** seit <t:{}:R>.\nAufgenommen wird nur, wer hier zustimmt. Wer die Zustimmung zurücknimmt, ist ab dann nicht mehr zu hören.\nZugestimmt: {}	🔴 <t:{1}:R> से **<#{0}> में रिकॉर्डिंग**।\nसिर्फ़ यहाँ सहमत लोग रिकॉर्ड होते हैं। सहमति वापस लेने के बाद उनकी आवाज़ नहीं ली जाती।\nसहमत: {2}
+🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst.	🔴 <@{user}>, <#{}> में रिकॉर्डिंग चल रही है। आप तभी रिकॉर्ड होंगे जब ऊपर सहमति दें।
+⏹️ Aufnahme in <#{}> beendet.	⏹️ <#{}> की रिकॉर्डिंग खत्म।
+Ich lese vor, was in <#{c}> steht, sobald die schreibende Person in einem Sprachkanal ist.	लिखने वाला वॉइस चैनल में हो तो <#{c}> में लिखा पढ़कर सुनाता हूँ।
+Fertig: Wer <#{id}> betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist.	हो गया: <#{id}> में आने वाले हर किसी को अपना रूम मिलेगा। खाली होने पर वह गायब हो जाएगा।
+Die Rolle „{}“ darfst du nicht vergeben. Sie steht nicht unter deiner eigenen, darf mehr als du, oder dir fehlt „Rollen verwalten“.	आप “{}” रोल नहीं दे सकते। वह आपके रोल से नीचे नहीं है, उसकी अनुमतियाँ आपसे ज़्यादा हैं, या आपके पास “रोल मैनेज करें” नहीं है।
+Die Rolle „{}“ kann ich nicht vergeben. Meine höchste Rolle muss darüber stehen.	मैं “{}” रोल नहीं दे सकता। मेरा सबसे ऊँचा रोल उससे ऊपर होना चाहिए।
+Der Text darf höchstens {max} Zeichen haben.	टेक्स्ट में अधिकतम {max} अक्षर हों।
+Dafür fehlt dir auf diesem Server: {names}.	आपके पास सर्वर पर यह अनुमति नहीं है: {names}।
+Team {r}	टीम {r}
+läuft, Meldungen in {c}	चल रहा है, मैसेज {c} में
+{count} Abos	{count} सब्सक्रिप्शन
+⚠️ Mir fehlt: {}.	⚠️ मेरे पास यह नहीं है: {}।
+⚠️ In <#{channel}> fehlt mir: {}.	⚠️ <#{channel}> में मेरे पास यह नहीं है: {}।
+ und {} weitere	 और {} और
+ℹ️ Diese Rollen kann ich nicht vergeben: {names}. Zieh dafür meine Rolle in den Servereinstellungen unter „Rollen“ darüber.	ℹ️ मैं ये रोल नहीं दे सकता: {names}। सर्वर सेटिंग के “रोल” में मेरा रोल इनसे ऊपर खींचें।
+**Rechte**\n{}\n\n**Module**\n{state}	**अनुमतियाँ**\n{}\n\n**मॉड्यूल**\n{state}
+Weiter: {name}	आगे: {name}
+\n⚠️ In <#{channel}> fehlt mir: {}.	\n⚠️ <#{channel}> में मेरे पास यह नहीं है: {}।
+⚙️ {} ({} von {})	⚙️ {} ({} / {})
+Eingeladene Mitglieder: {came}, davon wieder gegangen: {left}	बुलाए गए मेंबर: {came}, जिनमें से चले गए: {left}
+Eingeladen vom Discord-Konto {by}	Discord अकाउंट {by} ने बुलाया
+<@{}> hat **{kept}** Mitglieder gebracht ({all} kamen, {left} gingen wieder).	<@{}> **{kept}** मेंबर लाए ({all} आए, {left} चले गए)।
+**{}** Nachrichten · **{}** Stunden Sprache · **+{}** / **−{}** Mitglieder\n```\n{}\n```	**{}** मैसेज · **{}** घंटे वॉइस · **+{}** / **−{}** मेंबर\n```\n{}\n```
+👥 Mitglieder: {}	👥 मेंबर: {}
+💬 Kanäle: {}	💬 चैनल: {}
+🎭 Rollen: {}	🎭 रोल: {}
+🚀 Boosts: {}	🚀 बूस्ट: {}
+🔊 Im Sprachkanal: {}	🔊 वॉइस में: {}
+{} Zählkanäle gelöscht.	{} काउंटर चैनल हटाए गए।
+<@{}> kam über eine Einladung von <@{by}>.	<@{}>, <@{by}> के इनवाइट से आए।
+Höchstens {MAX} feste Nachrichten je Server.	हर सर्वर पर अधिकतम {MAX} स्टिकी मैसेज।
+Rolle <@&{}> auf Zeit, bis {}	सीमित समय के लिए रोल <@&{}>, {} तक
+<@{user}> hat <@&{role}> schon dauerhaft.	<@{user}> के पास <@&{role}> पक्का है।
+⏳ <@{user}> hat <@&{role}> bis <t:{until}:f>.	⏳ <@{user}> के पास <@&{role}> <t:{until}:f> तक है।
+Neue Mitglieder bekommen <@&{}> für {days} Tage.	नए मेंबर को {days} दिन <@&{}> मिलेगा।
+<@{user}> hat <@&{}> nicht mehr.	<@{user}> के पास अब <@&{}> नहीं है।
+\n\nNeue Mitglieder: <@&{role}> für {days} Tage	\n\nनए मेंबर: {days} दिन के लिए <@&{role}>
+Offenes Ticket Nr. {} vom {}	{1} का खुला टिकट नं. {0}
+Kümmert sich um Ticket Nr. {}	टिकट नं. {} संभालते हैं
+🙋 <@{}> kümmert sich darum.	🙋 <@{}> इसे देख रहे हैं।
+➕ <@{}> ist jetzt dabei.	➕ <@{}> जुड़ गए।
+➖ <@{}> ist nicht mehr dabei.	➖ <@{}> अब इसमें नहीं हैं।
+Du hast schon {MAX_OPEN} offene Tickets.	आपके पहले से {MAX_OPEN} टिकट खुले हैं।
+Dein Ticket: <#{channel}>	आपका टिकट: <#{channel}>
+Das Ticket konnte nicht erstellt werden. {}	टिकट नहीं बन सका। {}
+Ticket {number:04}	टिकट {number:04}
+Von <@{}>, geöffnet <t:{}:f>\nBearbeitet: {claimed}\nGeschlossen: <@{by}>	<@{}> द्वारा, <t:{}:f> को खोला गया\nसंभाला: {claimed}\nबंद किया: <@{by}>
+Ticket {:04}	टिकट {:04}
+Das Protokoll konnte nicht gespeichert werden, das Ticket bleibt offen. {}	ट्रांसक्रिप्ट सेव नहीं हो सका, टिकट खुला रहेगा। {}
+ [Datei: {}]	 [फ़ाइल: {}]
+Neue Mitglieder bekommen jetzt <@&{}>.	नए मेंबर को अब <@&{}> मिलता है।
+**Rolle:** {role}\n**Begrüßung:** {channel}	**रोल:** {role}\n**स्वागत:** {channel}
+Was hat dich heute zum Lächeln gebracht?	आज किस बात पर आप मुस्कुराए?
+Welches Lied läuft bei dir gerade ständig?	अभी कौन-सा गाना आप बार-बार सुन रहे हैं?
+Was ist dein liebstes Frühstück?	आपका पसंदीदा नाश्ता क्या है?
+Berge oder Meer?	पहाड़ या समंदर?
+Welches Spiel hast du am längsten gespielt?	आपने सबसे लंबे समय तक कौन-सा गेम खेला है?
+Bist du eher Frühaufsteher oder Nachteule?	आप सुबह जल्दी उठने वाले हैं या रात के उल्लू?
+Welches Gericht kannst du am besten kochen?	आप कौन-सी डिश सबसे अच्छी बनाते हैं?
+Was war dein erstes Videospiel?	आपका पहला वीडियो गेम कौन-सा था?
+Welchen Film kannst du immer wieder sehen?	कौन-सी फ़िल्म आप बार-बार देख सकते हैं?
+Was würdest du mit einem freien Tag anfangen?	एक दिन की छुट्टी मिले तो क्या करेंगे?
+Welches Tier wärst du gern für einen Tag?	एक दिन के लिए आप कौन-सा जानवर बनना चाहेंगे?
+Süß oder salzig?	मीठा या नमकीन?
+Welche Superkraft hättest du gern?	आप कौन-सी सुपरपावर चाहेंगे?
+Welches Buch hat dich zuletzt gefesselt?	हाल में कौन-सी किताब आप छोड़ ही नहीं पाए?
+Was hast du diese Woche gelernt?	इस हफ़्ते आपने क्या सीखा?
+Kaffee, Tee oder etwas anderes?	कॉफ़ी, चाय या कुछ और?
+Welche Jahreszeit magst du am liebsten?	आपको कौन-सा मौसम सबसे अच्छा लगता है?
+Welches Emoji benutzt du am häufigsten?	आपका सबसे ज़्यादा चलने वाला इमोजी?
+Wohin würdest du morgen reisen, wenn es nichts kostet?	मुफ़्त हो तो कल आप कहाँ घूमने जाएँगे?
+Was ist die beste Pizza?	सबसे बढ़िया पिज़्ज़ा कौन-सा है?
+Welches Hobby möchtest du gern anfangen?	आप कौन-सा नया शौक शुरू करना चाहेंगे?
+Was war dein Lieblingsfach in der Schule?	स्कूल में आपका पसंदीदा विषय क्या था?
+Welche Serie empfiehlst du allen?	कौन-सी सीरीज़ आप सबको बताते हैं?
+Was liegt immer auf deinem Schreibtisch?	आपकी मेज़ पर हमेशा क्या रहता है?
+Welches Geräusch magst du besonders?	कौन-सी आवाज़ आपको खास पसंद है?
+Was kannst du richtig gut?	आप किस चीज़ में सचमुच माहिर हैं?
+Hund, Katze oder ein anderes Haustier?	कुत्ता, बिल्ली या कोई और पालतू?
+Welches Essen magst du überhaupt nicht?	कौन-सा खाना आपको बिल्कुल पसंद नहीं?
+Was war das beste Geschenk, das du je bekommen hast?	आपको मिला अब तक का सबसे अच्छा तोहफ़ा क्या था?
+Welche App öffnest du morgens zuerst?	सुबह आप सबसे पहले कौन-सा ऐप खोलते हैं?
+Was würdest du auf eine einsame Insel mitnehmen?	सुनसान टापू पर आप क्या ले जाएँगे?
+Welche Figur aus einem Film wärst du gern?	आप फ़िल्म का कौन-सा किरदार बनना चाहेंगे?
+Was ist deine liebste Kindheitserinnerung?	आपकी बचपन की सबसे प्यारी याद क्या है?
+Sommerregen oder Schneefall?	गर्मी की बारिश या बर्फ़बारी?
+Welches Instrument würdest du gern spielen können?	आप कौन-सा साज़ बजाना चाहेंगे?
+Was machst du, um dich zu entspannen?	सुकून के लिए आप क्या करते हैं?
+Welches Spiel hat die beste Musik?	किस गेम का म्यूज़िक सबसे अच्छा है?
+Was war dein erstes Konzert?	आपका पहला कॉन्सर्ट कौन-सा था?
+Welche Eissorte ist die beste?	आइसक्रीम का कौन-सा फ़्लेवर सबसे बढ़िया है?
+Was steht ganz oben auf deiner Wunschliste?	आपकी विश लिस्ट में सबसे ऊपर क्या है?
+Welche Sprache würdest du gern sprechen?	आप कौन-सी भाषा बोलना चाहेंगे?
+Lieber zu heiß oder zu kalt?	ज़्यादा गर्मी चुनेंगे या ज़्यादा ठंड?
+Was hat dich zuletzt überrascht?	हाल में किस बात ने आपको चौंकाया?
+Welches Brettspiel holst du immer wieder heraus?	आप कौन-सा बोर्ड गेम बार-बार खेलते हैं?
+Was gehört auf ein perfektes Sandwich?	एक परफ़ेक्ट सैंडविच में क्या होना चाहिए?
+Wenn du eine Zeitmaschine hättest: Vergangenheit oder Zukunft?	टाइम मशीन हो तो: अतीत या भविष्य?
+Welche Farbe passt am besten zu dir?	कौन-सा रंग आप पर सबसे जँचता है?
+Was ist dein bester Trick gegen Langeweile?	बोरियत भगाने की आपकी सबसे अच्छी तरकीब?
+Welchen Ort in deiner Stadt sollte jeder kennen?	आपके शहर की कौन-सी जगह सबको पता होनी चाहिए?
+Was war dein erster Spitzname?	आपका पहला निकनेम क्या था?
+Welches Spiel wartet noch ungespielt auf dich?	कौन-सा गेम अब तक बिना खेले पड़ा है?
+Was sammelst du oder hast du früher gesammelt?	आप क्या जमा करते हैं या करते थे?
+Welches Getränk passt zu einem Spieleabend?	गेम नाइट के साथ कौन-सा ड्रिंक जमता है?
+Was würdest du deinem jüngeren Ich raten?	आप अपने छोटे वाले खुद को क्या कहेंगे?
+Welches Wort klingt für dich besonders schön?	कौन-सा शब्द आपको सुनने में बहुत सुंदर लगता है?
+Comic, Manga oder Roman?	कॉमिक, मांगा या उपन्यास?
+Was ist das Verrückteste, das du je gegessen hast?	आपने अब तक की सबसे अजीब चीज़ क्या खाई है?
+Welche Erfindung fehlt der Welt noch?	दुनिया को अब भी किस आविष्कार की कमी है?
+Wofür bist du heute dankbar?	आज आप किस बात के लिए शुक्रगुज़ार हैं?
+Welchen Beruf wolltest du als Kind haben?	बचपन में आप कौन-सी नौकरी चाहते थे?
+Was ist dein liebster Feiertag?	आपका पसंदीदा त्योहार कौन-सा है?
+Großstadt oder Dorf?	बड़ा शहर या गाँव?
+Welcher Geruch erinnert dich an früher?	कौन-सी खुशबू आपको पुराने दिन याद दिलाती है?
+Was hast du zuletzt selbst gebaut oder gebastelt?	आपने आखिरी बार खुद क्या बनाया था?
+Welches Tier findest du am lustigsten?	आपको कौन-सा जानवर सबसे मज़ेदार लगता है?
+Was wäre der Titel deiner Biografie?	आपकी जीवनी का नाम क्या होगा?
+Pommes mit Ketchup, Mayo oder beidem?	फ़्राइज़ के साथ केचप, मेयो या दोनों?
+Welche Figur aus einem Spiel hättest du gern als Nachbarn?	आप किस गेम किरदार को पड़ोसी बनाना चाहेंगे?
+Was würdest du in einem Freizeitpark zuerst fahren?	थीम पार्क में पहले किस झूले पर बैठेंगे?
+Welcher Film hat dich zum Weinen gebracht?	किस फ़िल्म ने आपको रुलाया?
+Was ist dein liebster Witz?	आपका पसंदीदा चुटकुला कौन-सा है?
+Lieber fliegen oder unsichtbar sein?	उड़ना पसंद करेंगे या गायब होना?
+Welche kleine Sache macht jeden Tag besser?	कौन-सी छोटी चीज़ हर दिन को बेहतर बनाती है?
+Was hast du zuletzt zum ersten Mal gemacht?	हाल में आपने पहली बार क्या किया?
+Welches Lied singst du heimlich mit?	कौन-सा गाना आप चुपके-चुपके साथ गाते हैं?
+Was ist dein liebstes Möbelstück?	आपका पसंदीदा फ़र्नीचर कौन-सा है?
+Welche drei Dinge nimmst du immer mit?	कौन-सी तीन चीज़ें आप हमेशा साथ रखते हैं?
+Zug, Auto oder Fahrrad?	ट्रेन, कार या साइकिल?
+Was würdest du mit 100 Euro heute noch kaufen?	आज 100 यूरो से आप क्या खरीदेंगे?
+Welchen Planeten würdest du gern besuchen?	आप किस ग्रह पर घूमने जाना चाहेंगे?
+Was ist das schönste Naturerlebnis, das du hattest?	प्रकृति का आपका सबसे खूबसूरत अनुभव क्या है?
+Welche Süßigkeit hast du als Kind geliebt?	बचपन में आपको कौन-सी मिठाई बहुत पसंद थी?
+Was ist dein Lieblingssport zum Zuschauen?	कौन-सा खेल देखना आपको सबसे पसंद है?
+Welche Regel würdest du für einen Tag einführen?	एक दिन के लिए आप कौन-सा नियम लागू करेंगे?
+Was würdest du gern einmal live sehen?	आप एक दिन क्या लाइव देखना चाहेंगे?
+Wie sieht dein perfekter Sonntag aus?	आपका परफ़ेक्ट रविवार कैसा होता है?
+Welches Spielzeug hättest du gern noch?	काश कौन-सा खिलौना आपके पास अब भी होता?
+Buch zuerst oder Film zuerst?	पहले किताब या पहले फ़िल्म?
+Welcher Rat hat dir wirklich geholfen?	किस सलाह ने आपकी सच में मदद की?
+Welches Essen könntest du jeden Tag essen?	कौन-सा खाना आप रोज़ खा सकते हैं?
+Was ist dein unnützestes Wissen?	आपका सबसे बेकार ज्ञान क्या है?
+Welche Geschichte erzählst du am liebsten?	कौन-सा किस्सा सुनाना आपको सबसे पसंद है?
+Was machst du an Regentagen?	बारिश के दिनों में आप क्या करते हैं?
+Welcher Bösewicht ist richtig gut geschrieben?	कौन-सा विलेन सच में बढ़िया लिखा गया है?
+Was fehlt in deiner Küche nie?	आपकी रसोई में क्या कभी खत्म नहीं होता?
+Welches Spiel würdest du gern noch einmal zum ersten Mal erleben?	कौन-सा गेम आप फिर पहली बार खेलना चाहेंगे?
+Allein spielen oder im Team?	अकेले खेलना या टीम में?
+Was war dein letztes Foto?	आपने आखिरी फ़ोटो किसकी ली थी?
+Welches Fabelwesen wäre dein Begleiter?	कौन-सा पौराणिक जीव आपका साथी होगा?
+Was würdest du in eine Zeitkapsel legen?	टाइम कैप्सूल में आप क्या रखेंगे?
+Welche Stadt hat dich am meisten beeindruckt?	किस शहर ने आपको सबसे ज़्यादा प्रभावित किया?
+Warme Socken oder barfuß?	गरम मोज़े या नंगे पैर?
+Worauf freust du dich gerade am meisten?	अभी आपको किस चीज़ का सबसे ज़्यादा इंतज़ार है?
+Welche Fähigkeit hättest du gern über Nacht?	कौन-सा हुनर आप रातोंरात पाना चाहेंगे?
+Was ist dein liebstes Museum oder Ausflugsziel?	आपका पसंदीदा म्यूज़ियम या डे ट्रिप कौन-सा है?
+Was hörst du beim Arbeiten oder Lernen?	काम या पढ़ाई करते हुए आप क्या सुनते हैं?
+Welche Marmelade gehört aufs Brötchen?	पाव पर कौन-सा जैम लगना चाहिए?
+Wer aus einer Serie wäre dein bester Freund?	किसी सीरीज़ का कौन आपका बेस्ट फ़्रेंड होगा?
+Was hast du dir zuletzt gegönnt?	आपने आखिरी बार खुद को क्या तोहफ़ा दिया?
+Welches Rezept sollte jeder kennen?	कौन-सी रेसिपी सबको आनी चाहिए?
+Welcher Ton nervt dich am meisten?	कौन-सी आवाज़ आपको सबसे ज़्यादा चिढ़ाती है?
+Was wäre dein Name als Superheld?	आपका सुपरहीरो नाम क्या होगा?
+Welche Aufgabe im Haushalt magst du sogar?	घर का कौन-सा काम आपको सच में पसंद है?
+Lieber ein Jahr ohne Musik oder ohne Filme?	एक साल बिना म्यूज़िक या बिना फ़िल्म?
+Welches Wetter ist dein Lieblingswetter?	आपका पसंदीदा मौसम कैसा होता है?
+Was hat dich diese Woche stolz gemacht?	इस हफ़्ते किस बात पर आपको गर्व हुआ?
+Welche Frage möchtest du gern öfter gestellt bekommen?	आप चाहते हैं कि कौन-सा सवाल ज़्यादा पूछा जाए?
+Wenn du ein Café eröffnen würdest, wie hieße es?	आप कैफ़े खोलें तो उसका नाम क्या होगा?
+Was war dein weitester Weg von zu Hause weg?	आप घर से सबसे दूर कहाँ तक गए हैं?
+Welche Pflanze passt zu dir?	कौन-सा पौधा आप पर सूट करता है?
+Was ist das älteste Ding, das du besitzt?	आपके पास सबसे पुरानी चीज़ क्या है?
+Welches Dessert sagst du nie ab?	किस मिठाई को आप कभी मना नहीं करते?
+Wen würdest du gern einmal zum Essen treffen?	आप किसके साथ कभी डिनर करना चाहेंगे?
+Was hättest du gern schon früher gewusst?	काश आपको क्या पहले पता होता?
+Welches Bild hast du als Hintergrund?	आपका वॉलपेपर किस तस्वीर का है?
+Was machst du in den letzten zehn Minuten vor dem Schlafen?	सोने से पहले के दस मिनट में आप क्या करते हैं?
+Welches Geheimnis der Natur fasziniert dich?	प्रकृति का कौन-सा रहस्य आपको लुभाता है?
+Eine Woche ohne Handy: leicht oder schwer?	एक हफ़्ता बिना फ़ोन: आसान या मुश्किल?
+Wem würdest du heute gern Danke sagen?	आज आप किसे धन्यवाद कहना चाहेंगे?
+Was ist dein Tipp für gute Laune?	अच्छे मूड के लिए आपकी टिप क्या है?
+Alter Stiefel	पुराना जूता
+Seegras	समुद्री घास
+Leere Dose	खाली डिब्बा
+Rotauge	रोच मछली
+Brasse	ब्रीम
+Ukelei	ब्लीक
+Gründling	गजन
+Barsch	पर्च
+Garnele	झींगा
+Miesmuschel	सीप
+Hering	हेरिंग
+Sprotte	स्प्रैट
+Makrele	मैकेरल
+Forelle	ट्राउट
+Schleie	टेंच
+Karpfen	कार्प
+Strandkrabbe	तट का केकड़ा
+Dorsch	कॉड
+Scholle	प्लेस मछली
+Clownfisch	क्लाउनफ़िश
+Zander	ज़ैंडर
+Ohrenqualle	मून जेलीफ़िश
+Quappe	बरबट
+Hecht	पाइक
+Lachs	सैल्मन
+Krake	ऑक्टोपस
+Hummer	लॉब्स्टर
+Kugelfisch	पफ़रफ़िश
+Wels	कैटफ़िश
+Kalmar	स्क्विड
+Seewolf	वुल्फ़फ़िश
+Rochen	रे मछली
+Stör	स्टर्जन
+Schwertfisch	स्वोर्डफ़िश
+Katzenhai	कैटशार्क
+Mondfisch	सनफ़िश
+Thunfisch	टूना
+Flaschenpost	बोतल में संदेश
+Quastenflosser	सीलाकैंथ
+Seeschlange Nessa	समुद्री नागिन नेसा
+Goldener Wunschfisch	सुनहरी इच्छा मछली
+Krone des Wasserkönigs	जलराज का ताज
+Sternenwal	तारा व्हेल
+Kommt immer an. Irgendwann.	हमेशा पहुँचता है। कभी न कभी।
+Hat Augen, sieht aber nichts.	आँखें हैं पर कुछ नहीं देखता।
+Ihr Partner verschwand in der Waschmaschine.	इसका साथी वॉशिंग मशीन में गायब हो गया।
+Trägt das Zehnfache ihres Gewichts, beschwert sich nie.	अपने वज़न का दस गुना ढोती है, शिकायत नहीं करती।
+Außen hart, innen weich.	बाहर से सख्त, अंदर से नरम।
+Singt nachts, wenn alle schlafen wollen.	रात में गाता है, जब सब सोना चाहते हैं।
+Nimmt alles auf, vor allem Gerüchte.	सब कुछ सोख लेता है, खासकर गपशप।
+Kennt kein Wochenende.	वीकेंड का नाम भी नहीं सुना।
+Vergraben und vergessen.	गाड़ा और भूल गए।
+Träumt vom Fliegen.	उड़ने के सपने देखता है।
+Bewegt sich seit 4000 Jahren nicht.	4000 साल से हिला तक नहीं।
+Taucht nach jedem Regen auf.	हर बारिश के बाद उग आता है।
+Findet jedes Kabel.	हर केबल ढूँढ लेता है।
+Bleibt cool, bis die Sonne kommt.	धूप निकलने तक कूल रहता है।
+Vergisst alles, auch diesen Text.	सब भूल जाता है, यह टेक्स्ट भी।
+Knarzt, wenn man ihn etwas fragt.	कुछ पूछो तो चरमराता है।
+Verzieht immer das Gesicht.	हमेशा मुँह बनाए रहता है।
+Arbeitet nur abends.	सिर्फ़ शाम को काम करता है।
+Umarmungen nur auf eigene Gefahr.	गले लगाना अपने जोखिम पर।
+Findet jeden Fehler, wenn man ihn anschaut.	आप देखें तो हर बग ढूँढ लेता है।
+Braucht nichts und niemanden.	न कुछ चाहिए, न कोई।
+Der Müll von heute ist sein Abendessen.	आज का कचरा इसका डिनर है।
+Schreibt acht Nachrichten gleichzeitig.	एक साथ आठ मैसेज लिखता है।
+Hat jeden Winter eine neue Nase.	हर सर्दी में नई नाक लगती है।
+Online ab 23 Uhr.	रात 11 बजे से ऑनलाइन।
+Tanzt den Weg zum Honig.	नाचकर शहद का रास्ता बताती है।
+Zieht Ärger an.	मुसीबत को न्योता देता है।
+Geht nie geradeaus.	कभी सीधा नहीं चलता।
+Hebt bei jeder Gelegenheit ab.	हर मौके पर उड़ निकलता है।
+Antwortet innerhalb von drei Werktagen.	तीन कार्यदिवस में जवाब देता है।
+War schon hier, bevor du geklickt hast.	आपके क्लिक से पहले यहाँ था।
+Kommt immer erst nach dem Blitz.	हमेशा बिजली चमकने के बाद आता है।
+Übt für das große Mondkonzert.	चाँद के बड़े कॉन्सर्ट की रिहर्सल करता है।
+Zählt elektrische Schafe.	इलेक्ट्रिक भेड़ें गिनता है।
+Braucht drei Spiegel.	तीन आईने चाहिए।
+Hat das Passwort zum Turm vergessen.	मीनार का पासवर्ड भूल गया।
+Lächelt freundlicher, als man denkt.	आपकी सोच से ज़्यादा प्यार से मुस्कुराता है।
+Findet jedes Kleeblatt, nur keinen Parkplatz.	हर चार पत्ती वाला तिपतिया पाए, पार्किंग नहीं।
+Kennt alle Geheimnisse und sagt keins.	हर राज़ जानता है, बताता एक नहीं।
+Grillt Marshmallows für das ganze Dorf.	पूरे गाँव के लिए मार्शमैलो भूनता है।
+Es gibt ihn wirklich, frag Einhornbert.	वह सच में है, आइनहोर्नबेर्ट से पूछ लो।
+Hält sich für unauffällig.	सोचता है कोई उसे नहीं देखता।
+Ist schnell auf hundertachtzig. Tausend.	जल्दी उबल पड़ता है। 1800 डिग्री पर।
+Sammelt versunkene Handys.	डूबे हुए फ़ोन इकट्ठे करता है।
+Kommt an nichts im obersten Regal.	ऊपर वाली शेल्फ़ तक हाथ नहीं पहुँचता।
+Verschluckt Galaxien, spuckt Glitzer.	गैलेक्सी निगलता है, ग्लिटर थूकता है।
+Ihr gehört jeder Wasserfall.	हर झरना उसका है।
+Hat diese Karte schon morgen gezogen.	यह कार्ड कल ही निकाल चुका है।
+Welches Spiel hast du am längsten am Stück gespielt?	आपने एक बार में सबसे देर तक कौन-सा गेम खेला?
+Was war dein peinlichster Moment in der Schule?	स्कूल में आपका सबसे शर्मनाक पल क्या था?
+Welches Lied hörst du heimlich gern?	कौन-सा गाना आप चुपके से पसंद करते हैं?
+Wovor hattest du als Kind Angst?	बचपन में आप किस चीज़ से डरते थे?
+Welche App benutzt du viel zu oft?	कौन-सा ऐप आप बहुत ज़्यादा चलाते हैं?
+Was ist das Seltsamste, das du je gegessen hast?	आपने अब तक की सबसे अनोखी चीज़ क्या खाई है?
+Welche Ausrede benutzt du am häufigsten?	आप कौन-सा बहाना सबसे ज़्यादा बनाते हैं?
+Was kannst du richtig schlecht?	आप किस चीज़ में सच में कच्चे हैं?
+Worauf bist du stolz, erzählst es aber selten?	किस बात पर गर्व है पर कम ही बताते हैं?
+Welche Superkraft hättest du gern und wofür?	आप कौन-सी सुपरपावर चाहेंगे और किस लिए?
+Was war dein lustigster Vertipper?	आपका सबसे मज़ेदार टाइपो क्या था?
+Welchen Film kannst du mitsprechen?	किस फ़िल्म के डायलॉग आपको रटे हुए हैं?
+Was sammelst du oder hast du einmal gesammelt?	आप क्या इकट्ठा करते हैं, या करते थे?
+Mit wem aus diesem Server würdest du auf eine Insel fahren?	इस सर्वर से किसे आप टापू पर ले जाएँगे?
+Was hast du zuletzt im Internet gesucht?	आपने आखिरी बार ऑनलाइन क्या खोजा?
+Welchen Spitznamen wirst du nicht mehr los?	कौन-सा निकनेम आपका पीछा ही नहीं छोड़ता?
+Was würdest du mit einem freien Jahr anfangen?	एक साल की छुट्टी मिले तो क्या करेंगे?
+Welches Essen kannst du nicht ausstehen?	कौन-सा खाना आपसे बर्दाश्त नहीं होता?
+Wann hast du zuletzt laut gelacht und worüber?	आप आखिरी बार ज़ोर से कब हँसे, और किस पर?
+Welche Serie hast du abgebrochen, obwohl alle sie lieben?	सबका पसंदीदा कौन-सा शो आपने बीच में छोड़ा?
+Was ist deine seltsamste Angewohnheit?	आपकी सबसे अजीब आदत क्या है?
+Welche Figur aus einem Spiel wärst du gern für einen Tag?	एक दिन के लिए कौन-सा वीडियो गेम किरदार बनेंगे?
+Was war dein schlechtester Haarschnitt?	आपका सबसे खराब हेयरकट कौन-सा था?
+Was hast du zuletzt kaputt gemacht?	आपने आखिरी बार क्या तोड़ा था?
+Welchen Ort möchtest du unbedingt einmal sehen?	कौन-सी जगह आप ज़रूर देखना चाहते हैं?
+Was hättest du gern früher gelernt?	काश आपने क्या पहले सीख लिया होता?
+Bist du beim Verlieren ein guter Verlierer? Ein Beispiel bitte.	क्या आप हार को हँसकर लेते हैं? कोई मिसाल दें।
+Welches Geschenk hat dich am meisten gefreut?	किस तोहफ़े ने आपको सबसे ज़्यादा खुश किया?
+Wie viele ungelesene Nachrichten hast du gerade?	अभी आपके कितने मैसेज बिना पढ़े पड़े हैं?
+Was ist das Netteste, das jemand für dich getan hat?	किसी ने आपके लिए सबसे अच्छा काम क्या किया?
+Schreib deine nächste Nachricht nur mit Emojis.	अपना अगला मैसेज सिर्फ़ इमोजी में लिखें।
+Beschreibe deinen Tag in genau fünf Wörtern.	अपना दिन ठीक पाँच शब्दों में बताएँ।
+Mach der Person über dir ein ehrliches Kompliment.	अपने से ऊपर वाले की सच्ची तारीफ़ करें।
+Schreib einen Zweizeiler, der sich reimt.	तुकबंदी वाली दो लाइनें लिखें।
+Erkläre, was ein Toaster ist, ohne „Brot“ zu schreiben.	“ब्रेड” लिखे बिना समझाएँ कि टोस्टर क्या है।
+Erzähl den schlechtesten Witz, den du kennst.	आपको जो सबसे घटिया चुटकुला आता है, सुनाएँ।
+Schreib die nächsten drei Nachrichten wie ein Pirat.	अगले तीन मैसेज समुद्री लुटेरे जैसे लिखें।
+Tippe „Der Bot ist der Beste“ mit geschlossenen Augen.	आँखें बंद करके “The bot is the best” टाइप करें।
+Nenne in einer Nachricht zehn Tiere mit demselben Anfangsbuchstaben.	एक मैसेज में एक ही अक्षर से दस जानवर बताएँ।
+Erfinde einen neuen Feiertag und erkläre, wie man ihn feiert.	एक नया त्योहार बनाएँ और बताएँ कैसे मनाएँ।
+Mach zehn Kniebeugen und schreib danach „Geschafft“.	दस उठक-बैठक करें और फिर “हो गया” लिखें।
+Verkaufe uns einen gebrauchten Löffel in drei Sätzen.	हमें तीन वाक्यों में एक पुराना चम्मच बेचें।
+Zeichne in zwei Minuten eine Katze und zeig sie, wenn du magst.	दो मिनट में बिल्ली बनाएँ, चाहें तो दिखाएँ।
+Schreib eine Filmkritik über dein letztes Essen.	अपने पिछले खाने का फ़िल्म रिव्यू लिखें।
+Halte eine Minute auf einem Bein durch und berichte.	एक मिनट एक पैर पर खड़े रहें और बताएँ कैसा रहा।
+Schreib bis zur nächsten Runde jedes Wort klein.	अगले राउंड तक सब कुछ छोटे अक्षरों में लिखें।
+Erfinde einen Namen für eine Band aus allen, die hier mitspielen.	यहाँ खेल रहे सबके लिए एक बैंड का नाम सोचें।
+Beschreibe deinen Lieblingsfilm so schlecht, dass wir raten müssen.	अपनी पसंदीदा फ़िल्म इतनी खराब बताएँ कि बूझना पड़े।
+Stell der Person unter dir eine Quizfrage.	अपने से नीचे वाले से क्विज़ का सवाल पूछें।
+Schreib ein Haiku über deinen Schreibtisch.	अपनी मेज़ पर एक हाइकू लिखें।
+Antworte auf die nächste Frage nur mit Fragen.	अगले सवाल का जवाब सिर्फ़ सवालों में दें।
+Nenne drei Dinge in deiner Nähe, die blau sind.	आस-पास की तीन नीली चीज़ें बताएँ।
+Erkläre dein Hobby, als wärst du ein Nachrichtensprecher.	अपना शौक ऐसे समझाएँ जैसे खबर पढ़ रहे हों।
+Trink ein Glas Wasser. Das tut sowieso gut.	एक गिलास पानी पिएँ। वैसे भी अच्छा है।
+Schreib einen Zungenbrecher und tippe ihn dreimal schnell.	एक टंग ट्विस्टर लिखें और तीन बार तेज़ टाइप करें।
+Erzähl eine Gruselgeschichte in einem einzigen Satz.	सिर्फ़ एक वाक्य में डरावनी कहानी सुनाएँ।
+Gib uns einen Lebenstipp aus der Sicht deines Kühlschranks.	अपने फ़्रिज की तरफ़ से हमें जीवन की सलाह दें।
+fliegen können	उड़ पाना
+unsichtbar sein	गायब हो पाना
+nie wieder Musik hören	फिर कभी म्यूज़िक न सुनना
+nie wieder Filme schauen	फिर कभी फ़िल्म न देखना
+immer zehn Minuten zu spät sein	हमेशा दस मिनट लेट होना
+immer eine Stunde zu früh sein	हमेशा एक घंटा पहले पहुँचना
+mit Tieren reden	जानवरों से बात करना
+jede Sprache der Welt sprechen	दुनिया की हर भाषा बोलना
+in die Vergangenheit reisen	अतीत में जाना
+in die Zukunft reisen	भविष्य में जाना
+nur noch Pizza essen	सिर्फ़ पिज़्ज़ा खाना
+nie wieder Pizza essen	फिर कभी पिज़्ज़ा न खाना
+am Strand wohnen	समंदर किनारे रहना
+in den Bergen wohnen	पहाड़ों में रहना
+einen Drachen als Haustier haben	पालतू ड्रैगन रखना
+selbst ein Drache sein	खुद ड्रैगन होना
+immer Sommer haben	हमेशा गर्मी रहना
+immer Winter haben	हमेशा सर्दी रहना
+nie wieder schlafen müssen	कभी सोने की ज़रूरत न होना
+nie wieder essen müssen	कभी खाने की ज़रूरत न होना
+berühmt sein	मशहूर होना
+unerkannt reich sein	अमीर होना और किसी को पता न चलना
+drei Beine haben	तीन पैर होना
+drei Arme haben	तीन हाथ होना
+in einem Baumhaus wohnen	पेड़ पर बने घर में रहना
+auf einem Hausboot wohnen	हाउसबोट पर रहना
+jedes Spiel gewinnen	हर गेम जीतना
+jede Prüfung bestehen	हर परीक्षा पास करना
+ein Jahr ohne Handy	एक साल बिना फ़ोन
+ein Jahr ohne Süßes	एक साल बिना मिठाई
+Gedanken lesen	मन पढ़ पाना
+Gegenstände mit Gedanken bewegen	मन की ताकत से चीज़ें हिलाना
+im Weltall Urlaub machen	अंतरिक्ष में छुट्टियाँ मनाना
+am Meeresgrund Urlaub machen	समंदर की तलहटी में छुट्टियाँ मनाना
+nur noch flüstern	सिर्फ़ फुसफुसाना
+nur noch schreien	सिर्फ़ चिल्लाना
+ein Buch schreiben	किताब लिखना
+einen Film drehen	फ़िल्म बनाना
+immer nasse Socken haben	मोज़े हमेशा गीले रहना
+immer einen Stein im Schuh haben	जूते में हमेशा कंकड़ रहना
+doppelt so schnell lesen	दोगुनी तेज़ी से पढ़ना
+doppelt so schnell laufen	दोगुनी तेज़ी से दौड़ना
+die Zeit anhalten	समय रोकना
+die Zeit zurückspulen	समय पीछे करना
+eine Woche im Dschungel	जंगल में एक हफ़्ता
+eine Woche in der Arktis	आर्कटिक में एक हफ़्ता
+jeden Tag dasselbe Lied hören	रोज़ वही गाना सुनना
+jeden Tag denselben Film sehen	रोज़ वही फ़िल्म देखना
+der beste Spieler im schlechtesten Team sein	सबसे खराब टीम का सबसे अच्छा खिलाड़ी होना
+der schlechteste Spieler im besten Team sein	सबसे अच्छी टीम का सबसे खराब खिलाड़ी होना
+ohne Internet leben	बिना इंटरनेट के जीना
+ohne warmes Wasser leben	बिना गरम पानी के जीना
+Superheld ohne Kostüm	बिना कॉस्ट्यूम वाला सुपरहीरो होना
+Kostüm ohne Superkraft	बिना पावर वाला कॉस्ट्यूम होना
+eine Nacht im Museum	म्यूज़ियम में एक रात
+eine Nacht im Freizeitpark	थीम पार्क में एक रात
+nur noch reimen	सिर्फ़ तुकबंदी में बोलना
+nur noch singen	सिर्फ़ गाकर बोलना
+hundert Enten in Pferdegröße treffen	घोड़े जितनी सौ बत्तखों से सामना
+ein Pferd in Entengröße treffen	बत्तख जितने एक घोड़े से सामना
+immer die Wahrheit sagen	हमेशा सच बोलना
+immer jede Lüge erkennen	हर झूठ पकड़ लेना
+Koch in einem Restaurant sein	रेस्टोरेंट में शेफ़ होना
+Gärtner in einem Schloss sein	किले में माली होना
+einen Roboter als Helfer haben	रोबोट हेल्पर होना
+einen Zauberstab mit drei Wünschen haben	तीन इच्छाओं वाली जादुई छड़ी होना
+nie wieder Hausaufgaben oder Papierkram	होमवर्क और कागज़ी काम से हमेशा छुट्टी
+nie wieder putzen	फिर कभी सफ़ाई न करना
+ein Konzert geben	कॉन्सर्ट देना
+ein Tor im Finale schießen	फ़ाइनल में गोल करना
+0 = unbegrenzt	0 = असीमित
+Antwort	जवाब
+Einschalten?	चालू करें?
+Meldung beim Aufstieg (Server verwalten)	लेवल-अप पर मैसेज (सर्वर मैनेज करें)
+Protokollieren?	लॉग करें?
+Support-Tickets	सपोर्ट टिकट
+Twitch-Kanal	Twitch चैनल
+YouTube-Kanal	YouTube चैनल
+alle	हर
+an	चालू
+ankuendigen	पब्लिश
+antwort	उत्तर
+anzahl	गिनती
+art	प्रकार
+ausloeser	ट्रिगर
+beitritte	जॉइन
+bekommst	पाना
+beschreibung	विवरण
+bild	इमेज
+bilder	तस्वीरें
+danke	धन्यवाद
+farbe	रंग
+pause	रुकावट
+privat	निजी
+bereich	हिस्सा
+betrag	राशि
+bis	तक
+bonusrolle	बोनस_रोल
+datei	फ़ाइल
+dauer	अवधि
+effekt	इफ़ेक्ट
+einsatz	दाँव
+einzeln	अकेला
+erlaubt	इजाज़त
+feld	खाना
+frage	सवाल
+genau	सटीक
+gewinner	विजेता
+gibst	देना
+grund	कारण
+hoehen	ट्रेबल
+kanal	चैनल
+karte	कार्ड
+kategorie	श्रेणी
+kontoalter	अकाउंट_उम्र
+liste	शब्द
+loeschen	हटाएँ
+mehrfach	एकाधिक
+minuten	मिनट
+mitglied	मेंबर
+modell	मॉडल
+modus	मोड
+monat	महीना
+nachricht_id	मैसेज_id
+nummer	नंबर
+plaetze	सीटें
+preis	इनाम
+protokoll	लॉग
+prozent	प्रतिशत
+pruefkanal	जाँच_चैनल
+quelle	सोर्स
+rolle	रोल
+seite	तरफ़
+seiten	साइड
+sekunden	सेकंड
+sprache	भाषा
+stelle	स्थान
+sterne	स्टार
+strafe	सज़ा
+stunde	घंटा
+stunden	घंटे
+tag	दिन
+tage	दिनों
+thema	विषय
+verwerfen	त्यागें
+wann	कब
+minen	माइन
+ziel	लक्ष्य
+stufe	कठिनाई
+klasse	क्लास
+tier	पालतू
+uebung	अभ्यास
+wonach	द्वारा
+abgesagt	नहीं आ रहे
+kosten	कीमत
+vielleicht	शायद
+zugesagt	आ रहे हैं

@@ -43,7 +43,7 @@ pub struct Load {
     cores: usize,
     memory: Option<Space>,
     /// Das Laufwerk mit der Datenbank.
-    disk: Option<Space>,
+    pub disk: Option<Space>,
     program: Own,
     /// Sekunden, seit das Geraet laeuft.
     up: Option<u64>,
@@ -89,6 +89,15 @@ pub fn start(file: PathBuf) {
 /// `None`: Es misst niemand.
 pub fn load() -> Option<Load> {
     LOAD.get().map(|load| lock(load).clone())
+}
+
+/// Ob ein Einbrecher ueber dieses Programm gleich den ganzen Server haette.
+pub fn is_root() -> bool {
+    #[cfg(unix)]
+    // SAFETY: Der Aufruf hat keine Voraussetzungen und kann nicht scheitern.
+    return unsafe { libc::geteuid() } == 0;
+    #[cfg(not(unix))]
+    false
 }
 
 fn watch(folder: &Path) {

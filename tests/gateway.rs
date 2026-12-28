@@ -180,7 +180,14 @@ async fn bots_in_several_processes_look_like_one_program() {
     let run = |fleet: Arc<Fleet>, id: String, what: &'static str| async move {
         let path = format!("/api/bots/{id}/{what}");
         let post = axum::http::Method::POST;
-        let answer = fleet.pass_on(&id, post, &path, None, None, Default::default());
+        let answer = fleet.pass_on(
+            &id,
+            post,
+            &path,
+            None,
+            Default::default(),
+            Default::default(),
+        );
         assert!(answer.await.unwrap().status.is_success());
     };
 
@@ -209,6 +216,7 @@ async fn bots_in_several_processes_look_like_one_program() {
     let session = auth.set_up("Chef".into(), password).await.unwrap();
     let access = web::Access::new(auth, None).unwrap();
     let monitor = Monitor::open(&file, bots.clone(), uptime::discord(), None).unwrap();
+    let page = web::status_page(monitor.clone(), access.clone());
     let app = web::router(bots.clone(), access, monitor);
     let call = |method: &str, path: &str, tag: &str, body: String| {
         let req = Request::builder().method(method).uri(path);
@@ -226,7 +234,7 @@ async fn bots_in_several_processes_look_like_one_program() {
         }
     };
     let own = format!("/api/bots/{}", ids[3]);
-    let new = json!({"name": "Neu", "modules": ["ping", "giveaway"], "rules": ""});
+    let new = json!({"name": "Neu", "modules": ["ping", "giveaway", "music"], "rules": ""});
     let (status, _, bot) = call("PUT", &own, "", new.to_string()).await;
     assert_eq!((status, &bot["name"]), (200, &json!("Neu")));
     let (_, _, history) = call("GET", "/api/history", "", String::new()).await;
@@ -238,6 +246,46 @@ async fn bots_in_several_processes_look_like_one_program() {
     let (status, _, log) = call("GET", &format!("{own}/log"), "", String::new()).await;
     let entries = log["entries"].as_array().unwrap();
     assert!(status == 200 && !entries.is_empty(), "{log}");
+    // Auch ein Gast mit einem Link kommt beim Arbeiter an und sieht nur die Musik.
+    let all = until(&bots, "Server von Neu", |all| {
+        let bot = all.iter().find(|bot| bot.id == ids[3]).unwrap();
+        bot.status == Status::Online && !bot.servers.is_empty()
+    });
+    let all = all.await;
+    let server = &all.iter().find(|bot| bot.id == ids[3]).unwrap().servers[0];
+    let queue = format!("{own}/servers/{}/queue", server.id);
+    let link = json!({"name": "Party", "level": "steer", "days": 1}).to_string();
+    let (status, _, made) = call("POST", &queue, "", link).await;
+    assert_eq!(status, 200, "{made}");
+    let guest = |order: Option<Value>| {
+        let method = if order.is_some() { "POST" } else { "GET" };
+        let req = Request::builder().method(method).uri("/queue.json");
+        let req = req.header("x-bmi-queue", made["key"].as_str().unwrap());
+        let req = req.header("content-type", "application/json");
+        let body = order.map_or(Body::empty(), |order| Body::from(order.to_string()));
+        let sent = page.clone().oneshot(req.body(body).unwrap());
+        async move {
+            let res = sent.await.unwrap();
+            let (status, head) = (res.status().as_u16(), res.headers().clone());
+            let body = axum::body::to_bytes(res.into_body(), usize::MAX).await;
+            let body: Value = serde_json::from_slice(&body.unwrap()).unwrap();
+            (status, head, body)
+        }
+    };
+    let (status, head, seen) = guest(None).await;
+    assert_eq!((status, &seen["bot"]), (200, &json!("Neu")), "{seen}");
+    assert_eq!(head["cache-control"], "no-store");
+    assert_eq!(
+        (&seen["connected"], &seen["waiting"]),
+        (&json!(false), &json!(0))
+    );
+    assert!(!seen.to_string().contains(&server.name) && seen.get("channels").is_none());
+    let (status, _, why) = guest(Some(json!({"action": "play", "query": "Lied"}))).await;
+    assert_eq!(status, 409);
+    assert!(why["error"].as_str().unwrap().contains("Sprachkanal"));
+    let (status, _, why) = guest(Some(json!({"action": "skip"}))).await;
+    assert_eq!((status, why["error"].is_string()), (409, true));
+
     let wrong = call("PUT", &path, "", "{".into()).await;
     assert_eq!(
         (wrong.0, &wrong.2["error"]),
@@ -258,7 +306,14 @@ async fn bots_in_several_processes_look_like_one_program() {
             "{up}"
         );
         let delete = axum::http::Method::DELETE;
-        let answer = fleet.pass_on(&ids[3], delete, &path, None, None, Default::default());
+        let answer = fleet.pass_on(
+            &ids[3],
+            delete,
+            &path,
+            None,
+            Default::default(),
+            Default::default(),
+        );
         // Auch ohne die Pruefung davor geht hoechstens der eigene Weg durch.
         assert!(!answer.await.is_ok_and(|a| a.status.is_success()), "{up}");
     }

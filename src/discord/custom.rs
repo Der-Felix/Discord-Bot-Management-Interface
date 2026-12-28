@@ -3,7 +3,7 @@
 
 mod command;
 pub mod flows;
-mod message;
+pub(super) mod message;
 
 pub use command::{run, Pauses};
 
@@ -206,6 +206,13 @@ pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Resu
     }
     let own_flows = form.flows.into_iter().map(|f| f.checked(places));
     let own_flows = own_flows.collect::<Result<Vec<_>, _>>()?;
+    let old = store.custom.get(guild).flows;
+    if own_flows
+        .iter()
+        .any(|f| f.delete && !f.off && !old.contains(f))
+    {
+        places.may(Permissions::MANAGE_MESSAGES)?;
+    }
     let mut names = HashSet::new();
     if let Some(twice) = own_flows.iter().find(|f| !names.insert(f.name.as_str())) {
         return Err(format!("Den Ablauf „{}“ gibt es zweimal.", twice.name));

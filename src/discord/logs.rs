@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use serenity::all::{
     audit_log::{Action, ChannelAction, MemberAction, RoleAction},
     AuditLogEntry, ChannelId, CommandInteraction, Context, CreateCommand, CreateEmbed, GuildId,
-    Member, Message, MessageId, Permissions, Timestamp, User, VoiceState,
+    Http, Member, Message, MessageId, Permissions, Timestamp, User, VoiceState,
 };
 
 use super::{
@@ -111,14 +111,20 @@ pub async fn command(
     reply(ctx, cmd, text, true).await
 }
 
-pub async fn write(ctx: &Context, bot: &Bot, guild: GuildId, kind: &str, entry: CreateEmbed) {
+pub async fn write(
+    http: impl AsRef<Http>,
+    bot: &Bot,
+    guild: GuildId,
+    kind: &str,
+    entry: CreateEmbed,
+) {
     if !bot.has("logs") {
         return;
     }
     let logs = bot.store().logs.get(guild);
     if let Some(channel) = logs.channel.filter(|_| !logs.off.contains(kind)) {
         let entry = entry.timestamp(Timestamp::now());
-        if !kit::send(ctx, channel, entry).await {
+        if !kit::send(http, channel, entry).await {
             tracing::debug!(bot = %bot.id, "Protokollkanal nicht erreichbar");
         }
     }

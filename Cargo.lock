@@ -270,7 +270,7 @@ dependencies = [
 
 [[package]]
 name = "bot-manager"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "argon2",
  "axum",
@@ -278,6 +278,8 @@ dependencies = [
  "chacha20poly1305",
  "futures",
  "hmac",
+ "hyper",
+ "hyper-util",
  "lettre",
  "libc",
  "quick-xml",
@@ -287,6 +289,7 @@ dependencies = [
  "ring",
  "rusqlite",
  "rustls",
+ "say",
  "serde",
  "serde_json",
  "serenity",
@@ -3198,6 +3201,10 @@ checksum = "97a22f5af31f73a954c10289c93e8a50cc23d971e80ee446f1f6f7137a088213"
 dependencies = [
  "cipher",
 ]
+
+[[package]]
+name = "say"
+version = "0.1.0"
 
 [[package]]
 name = "schannel"

@@ -1,0 +1,2367 @@
+ Die Direktnachricht kam nicht an.	 ডিরেক্ট মেসেজটা পৌঁছায়নি।
+ Die automatische Strafe wurde ausgeführt.	 অটোমেটিক শাস্তি দেওয়া হয়েছে।
+ · weitere Titel der Liste folgen automatisch	 · লিস্টের বাকি টাইটেলগুলো নিজে থেকেই আসবে
+ ⚠️ nicht erreichbar	 ⚠️ পাওয়া যাচ্ছে না
+(Server verwalten)	(Manage Server)
+(ohne Text)	(কোনো টেক্সট নেই)
+**Bibliothek** · Zum Abspielen eine Nummer wählen	**লাইব্রেরি** · বাজাতে একটা নম্বর বেছে নাও
+**Nur für das Team**\n	**শুধু টিমের জন্য**\n
+0 bis 200, Standard: 100 (Originalqualität)	0 থেকে 200, ডিফল্ট: 100 (আসল কোয়ালিটি)
+Ab diesem Level	এই লেভেল থেকে
+Ab so vielen	এতগুলো থেকে
+Ab welcher Sekunde (Standard: 0)	কত সেকেন্ড থেকে (ডিফল্ট: 0)
+Ablehnen	বাতিল
+Abonniert eine Quelle	একটা সোর্স সাবস্ক্রাইব করো
+Adresse nicht erlaubt	ঠিকানাটা অনুমোদিত নয়
+Alle Befehle dieses Bereichs	এই অংশের সব কমান্ড
+Alle dürfen wieder rein	সবাই আবার ঢুকতে পারবে
+Alle im Sprachkanal dürfen die Musik steuern.	ভয়েস চ্যানেলের সবাই মিউজিক কন্ট্রোল করতে পারবে।
+Alles spricht dafür.	সবকিছু সেদিকেই ইশারা করছে।
+An welches Team geht deine Nachricht?	কোন টিমকে মেসেজ পাঠাবে?
+Angebote im Shop	শপের অফার
+Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.	পিন করা আর 14 দিনের বেশি পুরোনো মেসেজ থেকে যায়।
+Annehmen	গ্রহণ করো
+Antwort gelöscht.	রিপ্লাই মুছে ফেলা হয়েছে।
+Antwortet automatisch auf Wörter	শব্দ দেখে অটো রিপ্লাই দাও
+Antwortet dem Mitglied in diesem Thread	এই থ্রেডে মেম্বারকে উত্তর দাও
+Antwortet in einem Kanal auf alles	এক চ্যানেলে সবকিছুর উত্তর দাও
+Anzahl (Standard: 1)	সংখ্যা (ডিফল্ট: 1)
+Anzahl der Seiten (Standard: 6)	কত পাশ (ডিফল্ট: 6)
+April	এপ্রিল
+Arabisch	আরবি
+Audio	অডিও
+Audio- oder Videodatei, maximal 25 MiB	অডিও বা ভিডিও ফাইল, সর্বোচ্চ 25 MiB
+Audit-Log einsehen	View Audit Log
+Auf YouTube suchen	YouTube-এ খোঁজো
+Auf diesem Bot ist noch kein Modul aktiv.	এই বটে এখনো কোনো মডিউল চালু নেই।
+Auf keinen Fall.	কোনোভাবেই না।
+Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	আমাদের কমন সার্ভারের কোনো টিম এখন মেসেজ নিচ্ছে না।
+Aufnahme löschen statt senden	রেকর্ডিং না পাঠিয়ে মুছে দাও
+August	আগস্ট
+Auswahlmenü	ড্রপডাউন মেনু
+Automatische Rolle	অটোমেটিক রোল
+Autoplay ist aus.	অটোপ্লে বন্ধ।
+Bannen	ব্যান
+Bannt ein Mitglied	একজন মেম্বারকে ব্যান করো
+Bass	বেস
+Beantwortet jede Frage	যেকোনো প্রশ্নের উত্তর দেয়
+Beende zuerst die Musik mit `/stop`.	আগে `/stop` দিয়ে মিউজিক বন্ধ করো।
+Beendet das Gespräch in diesem Thread	এই থ্রেডের কথোপকথন শেষ করো
+Beendet ein Abo	সাবস্ক্রিপশন বন্ধ করো
+Beendet ein Gewinnspiel sofort	গিভঅ্যাওয়ে এখনই শেষ করো
+Beendet sie und sendet die Datei	শেষ করে ফাইলটা পাঠাও
+Beendet – keine Teilnehmenden	শেষ – কেউ অংশ নেয়নি
+Begrenzt deinen Raum	তোমার রুমে লিমিট দাও
+Begrüßt neue Mitglieder und gibt ihnen eine Rolle	নতুন মেম্বারদের স্বাগত জানাও আর রোল দাও
+Begrüßt zusätzlich per Direktnachricht	ডিরেক্ট মেসেজেও স্বাগত জানাও
+Begrüßung	ওয়েলকাম মেসেজ
+Begrüßung und Rolle sind abgeschaltet.	ওয়েলকাম মেসেজ আর রোল বন্ধ করা হয়েছে।
+Beigetreten	যোগ দিয়েছে
+Beitritte und Austritte	জয়েন আর লিভ
+Beleidigungen	গালিগালাজ
+Benennt deinen Raum um	তোমার রুমের নাম বদলাও
+Beschreibung	বিবরণ
+Besitzen	তোমার আছে
+Bessere Modelle kosten mehr	ভালো মডেলের খরচ বেশি
+Bestraft ab einer Anzahl von Verwarnungen automatisch	কিছু ওয়ার্নিংয়ের পর অটোমেটিক শাস্তি দাও
+Bestraft alle, wenn zu viele auf einmal beitreten	একসাথে অনেকে জয়েন করলে সবাইকে শাস্তি দাও
+Bestätigen	ভেরিফাই
+Bestätigt	ভেরিফায়েড
+Bestätigung abgeschaltet.	ভেরিফিকেশন বন্ধ করা হয়েছে।
+Betroffenes Mitglied	সংশ্লিষ্ট মেম্বার
+Bewerben	আবেদন করো
+Bewerbung ablehnen	আবেদন বাতিল করো
+Bewerbung angenommen	আবেদন গৃহীত হয়েছে
+Bietet einen Tausch an	ট্রেডের প্রস্তাব দাও
+Bietet etwas an	কিছু অফার করো
+Bild senden?	ছবি পাঠাবে?
+Bildadresse (https)	ছবির ঠিকানা (https)
+Bist du ein Mensch?	তুমি কি মানুষ?
+Bitte Audio oder Video hochladen, z. B. MP3, WAV, FLAC, MP4 oder WebM.	অডিও বা ভিডিও আপলোড করো, যেমন MP3, WAV, FLAC, MP4 বা WebM।
+Bitte eine Datei auswählen.	একটা ফাইল বেছে নাও।
+Bitte eine Discord-Datei bis 25 MiB auswählen.	25 MiB পর্যন্ত Discord ফাইল বেছে নাও।
+Bitte eine Frage angeben.	একটা প্রশ্ন লেখো।
+Bitte einen einzelnen YouTube- oder Spotify-Link angeben.	একটাই YouTube বা Spotify লিংক দাও।
+Bitte mindestens zwei Antworten angeben.	অন্তত দুটো উত্তর দাও।
+Bitte noch einmal.	আবার চেষ্টা করো।
+Bitte nutze einen einzelnen Spotify-Titel als https://open.spotify.com/track/…	একটা Spotify ট্র্যাক দাও, যেমন https://open.spotify.com/track/…
+Bitte verlinke ein einzelnes YouTube-Video, keine Playlist.	প্লেলিস্ট নয়, একটা YouTube ভিডিওর লিংক দাও।
+Bitte verlinke eine einzelne Audio- oder Videodatei, z. B. MP3, FLAC oder MP4.	একটা অডিও বা ভিডিও ফাইলের লিংক দাও, যেমন MP3, FLAC বা MP4।
+Blockiert Beleidigungen nach Discords Wortlisten	Discord-এর শব্দ তালিকা দিয়ে গালি ব্লক করো
+Blockiert Einladungen zu anderen Servern	অন্য সার্ভারের ইনভাইট ব্লক করো
+Blockiert Links	লিংক ব্লক করো
+Blockiert Nachrichten mit vielen Erwähnungen	অনেক মেনশনওয়ালা মেসেজ ব্লক করো
+Blockiert Wörter	শব্দ ব্লক করো
+Blockiert, was Discord als Spam erkennt	Discord যেগুলো স্প্যাম ধরে সেগুলো ব্লক করো
+Boosts	বুস্ট
+Bremst den Kanal	চ্যানেলে স্লো মোড দাও
+Buchstabe oder ganzes Wort	একটা অক্ষর বা পুরো শব্দ
+Chattet mit Claude	Claude-এর সাথে চ্যাট করো
+Chinesisch	চাইনিজ
+Claude Haiku 5.5 (am günstigsten)	Claude Haiku 5.5 (সবচেয়ে সস্তা)
+Claude Opus 5.6 (am besten)	Claude Opus 5.6 (সেরা)
+Claude Sonnet 5.6 (günstiger)	Claude Sonnet 5.6 (সস্তা)
+Claude ist gerade überlastet. Versuch es gleich noch einmal.	Claude এখন খুব ব্যস্ত। একটু পরে আবার চেষ্টা করো।
+Community	কমিউনিটি
+Da ist kein Platz.	ওখানে জায়গা নেই।
+Dabei	যাচ্ছি
+Dafür brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	এর জন্য “Manage Server” বা “Manage Expressions” লাগবে।
+Dafür brauchst du „Events verwalten“.	এর জন্য তোমার “Manage Events” লাগবে।
+Dafür brauchst du „Kanäle verwalten“.	এর জন্য তোমার “Manage Channels” লাগবে।
+Dafür brauchst du „Mitglieder moderieren“ oder die Rolle des Teams.	এর জন্য “Moderate Members” বা টিম রোল লাগবে।
+Dafür brauchst du „Mitglieder verschieben“.	এর জন্য তোমার “Move Members” লাগবে।
+Dafür brauchst du „Nachrichten verwalten“.	এর জন্য তোমার “Manage Messages” লাগবে।
+Dafür brauchst du „Rollen verwalten“.	এর জন্য তোমার “Manage Roles” লাগবে।
+Dafür brauchst du „Server verwalten“.	এর জন্য তোমার “Manage Server” লাগবে।
+Dafür fehlt dir das nötige Recht.	এটা করার অনুমতি তোমার নেই।
+Dafür muss das Modul „Spielgeld“ aktiv sein.	এর জন্য “ইকোনমি” মডিউল চালু থাকতে হবে।
+Dafür reicht dein Guthaben nicht.	এর জন্য তোমার ব্যালেন্স যথেষ্ট না।
+Darauf kannst du wetten.	এটা নিয়ে বাজি ধরতে পারো।
+Darin gibt es nichts vorzulesen.	এতে পড়ে শোনানোর মতো কিছু নেই।
+Darin steht kein Text.	এতে কোনো টেক্সট নেই।
+Darüber entscheidet das Team.	সেটা টিম ঠিক করবে।
+Darüber wurde schon entschieden.	এটার সিদ্ধান্ত আগেই হয়ে গেছে।
+Das Gewinnspiel wird jetzt ausgelost.	এখন বিজয়ীদের বাছাই চলছে।
+Das Guthaben des API-Kontos ist aufgebraucht.	API অ্যাকাউন্টের ক্রেডিট শেষ হয়ে গেছে।
+Das Mindestalter darf höchstens 365 Tage sein.	মিনিমাম বয়স সর্বোচ্চ 365 দিন হতে পারে।
+Das Mitglied ist ungültig.	মেম্বারটা সঠিক না।
+Das Team hat gerade sehr viele Gespräche. Versuche es später.	টিমের কাছে এখন অনেক কথোপকথন। পরে আবার চেষ্টা করো।
+Das Team hat gerade zu viele offene Bewerbungen.	টিমের কাছে এখন অনেক আবেদন জমে আছে।
+Das bleibt besser ein Geheimnis.	এটা গোপন থাকাই ভালো।
+Das darf nur das Team.	এটা শুধু টিম করতে পারে।
+Das darf nur die DJ-Rolle.	এটা শুধু DJ রোল করতে পারে।
+Das dürfen nur Administratoren.	এটা শুধু অ্যাডমিনরা করতে পারে।
+Das dürfen nur Personen im aufgenommenen Kanal.	এটা শুধু রেকর্ড হওয়া চ্যানেলের লোকজন পারবে।
+Das entscheidet das Team.	সেটা টিমই ঠিক করে।
+Das geht nicht bei Inhabern und Administratoren.	ওনার আর অ্যাডমিনদের ওপর এটা খাটে না।
+Das geht nur im Thread eines Gesprächs.	এটা শুধু কোনো কথোপকথনের থ্রেডে কাজ করে।
+Das geht nur in deinem eigenen Raum.	এটা শুধু তোমার নিজের রুমে কাজ করে।
+Das geht nur in einem Ticket.	এটা শুধু টিকেটে কাজ করে।
+Das geht weder bei dir selbst noch bei mir.	এটা তোমার ওপরও চলে না, আমার ওপরও না।
+Das gibt es hier nicht. Schau in `/shop list`.	এটা এখানে পাওয়া যায় না। `/shop list` দেখো।
+Das gibt es nicht.	এটা বলে কিছু নেই।
+Das ist nicht dein Spiel. Starte mit `/casino blackjack`.	এটা তোমার গেম না। `/casino blackjack` দিয়ে শুরু করো।
+Das kostenlose Kontingent des Übersetzers ist für heute aufgebraucht.	ট্রান্সলেটরের আজকের ফ্রি কোটা শেষ।
+Das war die falsche Zahl.	নম্বরটা ভুল ছিল।
+Das war falsch. Versuche es in 20 Sekunden noch einmal.	ভুল হয়েছে। 20 সেকেন্ড পরে আবার চেষ্টা করো।
+Das war zu schnell. Warte eine Minute.	খুব তাড়াতাড়ি। এক মিনিট থামো।
+Das wurde schon geraten.	এটা আগেই আন্দাজ করা হয়েছে।
+Datei aus /backup export	/backup export থেকে পাওয়া ফাইল
+Datei hinzufügen	ফাইল যোগ করো
+Datei nicht mehr vorhanden. Bitte erneut suchen.	ফাইলটা আর নেই। আবার সার্চ করো।
+Datei zuordnen	ফাইল অ্যাসাইন করো
+Dateien anhängen	Attach Files
+Datum	তারিখ
+Dauer in Minuten (höchstens 40320 = 28 Tage)	সময়, মিনিটে (সর্বোচ্চ 40320 = 28 দিন)
+Dazu kann ich nichts sagen.	এটা নিয়ে আমি কিছু বলতে পারব না।
+Dein Geburtstag ist gelöscht.	তোমার জন্মদিন মুছে ফেলা হয়েছে।
+Dein Sprachkanal hat sich geändert.	তোমার ভয়েস চ্যানেল বদলে গেছে।
+Dein Tipp	তোমার আন্দাজ
+Dein Vorschlag	তোমার সাজেশন
+Deine Antwort	তোমার উত্তর
+Deine Bewerbung liegt schon beim Team.	তোমার আবেদন টিমের কাছে আগেই আছে।
+Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	তোমার মেসেজ পৌঁছানো যায়নি। পরে আবার চেষ্টা করো।
+Deine höchste Rolle muss über der des Mitglieds stehen.	তোমার টপ রোল মেম্বারের ওপরে হতে হবে।
+Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	API কী বাতিল হয়েছে। অপারেটরকে ড্যাশবোর্ডে চেক করতে হবে।
+Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	বিরতি অন্তত দশ মিনিট হতে হবে, যেমন `12h`।
+Der Bot bleibt dauerhaft in deinem Sprachkanal	বট সবসময় তোমার ভয়েস চ্যানেলে থাকবে
+Der Dienst hat unverständlich geantwortet.	সার্ভিসের উত্তরটা পড়তে পারছি না।
+Der Dienst ist gerade nicht erreichbar.	সার্ভিসটা এখন পাওয়া যাচ্ছে না।
+Der Download hat zu lange gedauert.	ডাউনলোডে অনেক বেশি সময় লেগেছে।
+Der Kanal ist nicht mehr gebremst.	স্লো মোড বন্ধ।
+Der Kanal ist ungültig.	চ্যানেলটা সঠিক না।
+Der Link führt aus der Musikbibliothek heraus.	লিংকটা মিউজিক লাইব্রেরির বাইরে নিয়ে যায়।
+Der Link ist ungültig.	লিংকটা সঠিক না।
+Der Musikordner ist nicht beschreibbar.	মিউজিক ফোল্ডারে লেখা যাচ্ছে না।
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten (höchstens 32 Zeichen).	নামে শুধু ছোট হাতের অক্ষর, সংখ্যা, - আর _ চলবে (সর্বোচ্চ 32টা)।
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten.	নামে শুধু ছোট হাতের অক্ষর, সংখ্যা, - আর _ চলবে।
+Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).	নাম দেওয়া হয়নি বা শপ ভরে গেছে (সর্বোচ্চ 25টা অফার)।
+Der Tausch wurde abgelehnt.	ট্রেডটা বাতিল করা হয়েছে।
+Der Titel ist bereits zu Ende.	টাইটেলটা আগেই শেষ হয়ে গেছে।
+Der Zählkanal ist abgeschaltet.	কাউন্টিং চ্যানেল বন্ধ করা হয়েছে।
+Der Übersetzer konnte diesen Text nicht übersetzen.	ট্রান্সলেটর এই টেক্সট অনুবাদ করতে পারেনি।
+Deutsch	জার্মান
+Dezember	ডিসেম্বর
+Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.	রিকোয়েস্ট বাতিল হয়েছে। বিস্তারিত প্রোগ্রামের লগে আছে।
+Die Antwort ist zu groß.	উত্তরটা অনেক বড়।
+Die Anzeige erscheint gleich unten im Kanal.	ডিসপ্লেটা একটু পরেই চ্যানেলের নিচে দেখা যাবে।
+Die Aufnahme ließ sich nicht senden. Ich brauche hier das Recht „Dateien anhängen“.	রেকর্ডিং পাঠানো যায়নি। এখানে আমার “Attach Files” লাগবে।
+Die Aufnahme ließ sich nicht umwandeln.	রেকর্ডিং কনভার্ট করা যায়নি।
+Die Aufnahme lässt sich nicht speichern.	রেকর্ডিং সেভ করা যাচ্ছে না।
+Die Aufnahme war leer: Niemand, der zugestimmt hat, war zu hören.	রেকর্ডিং ফাঁকা: রাজি হওয়া কারও আওয়াজ শোনা যায়নি।
+Die Begrüßung bekommt ein Bild.	ওয়েলকাম মেসেজে একটা ছবি থাকবে।
+Die Bestätigung ist abgeschaltet.	ভেরিফিকেশন বন্ধ আছে।
+Die Datei in der Musikbibliothek ist leer.	মিউজিক লাইব্রেরির ফাইলটা ফাঁকা।
+Die Datei ist in der Musikbibliothek nicht erreichbar.	মিউজিক লাইব্রেরিতে ফাইলটার নাগাল পাওয়া যাচ্ছে না।
+Die Dauer ist ungültig.	সময়কালটা সঠিক না।
+Die Musik steuert hier nur die DJ-Rolle. Mit `/skip` kannst du abstimmen.	এখানে মিউজিক শুধু DJ রোল চালায়। `/skip` দিয়ে ভোট দিতে পারো।
+Die Musikbibliothek liefert die Datei gerade nicht aus.	মিউজিক লাইব্রেরি এখন ফাইলটা দিচ্ছে না।
+Die Musikbibliothek verweigert den Zugriff auf diese Datei.	লাইব্রেরি এই ফাইল খুলতে দিচ্ছে না।
+Die Nachricht verschwindet gleich.	মেসেজটা একটু পরেই গায়েব হয়ে যাবে।
+Die Nutzer-ID ist ungültig.	ইউজার ID-টা সঠিক না।
+Die Rolle ist ungültig.	রোলটা সঠিক না।
+Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	বটের কম্পিউটারে স্পিচ আউটপুট নেই।
+Die Sprachausgabe war leer.	স্পিচ আউটপুট ফাঁকা ছিল।
+Die Sterne schweigen.	তারারা চুপ করে আছে।
+Die Warteschlange ist leer. Starte zuerst etwas mit `/play`.	কিউ ফাঁকা। আগে `/play` দিয়ে কিছু চালাও।
+Die lokale Datei konnte nicht konvertiert werden.	লোকাল ফাইলটা কনভার্ট করা যায়নি।
+Diese Adresse ist nicht erlaubt.	এই ঠিকানা অনুমোদিত নয়।
+Diese Art von Einträgen gibt es nicht.	এই ধরনের কোনো এন্ট্রি নেই।
+Diese Art von Quelle gibt es nicht.	এই ধরনের কোনো সোর্স নেই।
+Diese Aufnahme ist schon beendet.	এই রেকর্ডিং আগেই শেষ হয়ে গেছে।
+Diese Auswahl gilt nicht mehr.	এই সিলেকশন আর কাজ করবে না।
+Diese Auswahl ist ungültig.	এই সিলেকশন সঠিক না।
+Diese Bewerbung gibt es nicht mehr.	এই আবেদনটা আর নেই।
+Diese Datei gibt es in der Musikbibliothek nicht.	মিউজিক লাইব্রেরিতে এই ফাইল নেই।
+Diese Datei ist keine gültige Sicherung.	এই ফাইলটা সঠিক ব্যাকআপ না।
+Diese Datei ist nicht abspielbar.	এই ফাইল চালানো যাচ্ছে না।
+Diese Funktion ist deaktiviert. Öffne /menu erneut.	এই ফিচার বন্ধ আছে। আবার /menu খোলো।
+Diese Karte gibst du	যে কার্ড তুমি দেবে
+Diese Karte gibt es nicht.	এই কার্ডটা নেই।
+Diese Karte willst du	যে কার্ড তুমি চাও
+Diese Kategorie gibt es nicht mehr.	এই ক্যাটাগরি আর নেই।
+Diese Nachricht ist auf diesem Server nicht erlaubt.	এই সার্ভারে এই মেসেজ চলবে না।
+Diese Nummer gibt es nicht.	এই নম্বরটা নেই।
+Diese Nummer gibt es nicht. Schau in `/queue` nach.	এই নম্বরটা নেই। `/queue` দেখো।
+Diese Person ist nicht auf dem Server.	এই লোক সার্ভারে নেই।
+Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.	এই প্লেলিস্টটা অন্য কারও। অন্য নাম বেছে নাও।
+Diese Playlist gibt es nicht.	এই প্লেলিস্ট নেই।
+Diese Rolle gibt es nicht mehr.	এই রোল আর নেই।
+Diese Rolle hast du schon.	এই রোল তোমার আগে থেকেই আছে।
+Diese Rolle kann nicht vergeben werden.	এই রোল দেওয়া যায় না।
+Diese Runde ist schon vorbei.	এই রাউন্ড আগেই শেষ হয়ে গেছে।
+Diese Sicherung gibt es nicht mehr.	এই ব্যাকআপ আর নেই।
+Diese Sicherung gibt es nicht.	এই ব্যাকআপ নেই।
+Diese Sprache gibt es nicht.	এই ভাষাটা নেই।
+Diese Stelle ist gerade nicht erreichbar.	এই জায়গায় এখন যাওয়া যাচ্ছে না।
+Diese Strafe gibt es nicht.	এই শাস্তিটা নেই।
+Diese Verknüpfung gibt es nicht.	এই লিংকটা নেই।
+Diese Verwarnung gibt es nicht.	এই ওয়ার্নিং নেই।
+Diese Zahl gibt es nicht.	এই নম্বর বলে কিছু নেই।
+Diesen Auslöser gibt es nicht.	এই ট্রিগার নেই।
+Diesen Befehl gibt es nicht.	এই কমান্ড নেই।
+Diesen Filter gibt es nicht.	এই ফিল্টার নেই।
+Diesen Sound gibt es nicht mehr.	এই সাউন্ড আর নেই।
+Diesen Sound gibt es nicht.	এই সাউন্ড নেই।
+Diesen Sprachkanal gibt es nicht mehr.	এই ভয়েস চ্যানেল আর নেই।
+Diesen Tag gibt es nicht.	এই দিনটা নেই।
+Diesen Termin gibt es nicht mehr.	এই ইভেন্ট আর নেই।
+Diesen Termin gibt es nicht oder er gehört dir nicht.	এই ইভেন্টটা নেই, বা এটা তোমার না।
+Diesen Textkanal gibt es nicht mehr.	এই টেক্সট চ্যানেল আর নেই।
+Diesen YouTube-Kanal finde ich nicht.	এই YouTube চ্যানেল খুঁজে পাচ্ছি না।
+Dieser Befehl funktioniert nur auf einem Server.	এই কমান্ড শুধু সার্ভারে কাজ করে।
+Dieser Filter war nicht aktiv.	এই ফিল্টার চালু ছিল না।
+Dieser Kanal gehört nicht zu diesem Server.	এই চ্যানেল এই সার্ভারের না।
+Dieser Link ist in der Musikbibliothek nicht erlaubt.	মিউজিক লাইব্রেরিতে এই লিংক চলবে না।
+Dieser Link ist schon belegt. Nutze /play.	লিংকটা নেওয়া হয়ে গেছে। /play দাও।
+Dieser Vorschlag ist zu alt.	এই সাজেশন অনেক পুরোনো।
+Dieses Angebot ist abgelaufen.	এই অফারের মেয়াদ শেষ।
+Dieses Angebot ist nicht für dich.	এই অফার তোমার জন্য না।
+Dieses Gewinnspiel ist beendet.	এই গিভঅ্যাওয়ে শেষ হয়ে গেছে।
+Dieses Mitglied ist nicht in deinem Raum.	এই মেম্বার তোমার রুমে নেই।
+Dieses Mitglied kann wieder schreiben.	এই মেম্বার আবার লিখতে পারবে।
+Dieses Modul ist nicht aktiv.	এই মডিউল চালু নেই।
+Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	এই গেম শেষ। `/game` দিয়ে নতুন একটা শুরু করো।
+Dieses Subreddit ist gerade nicht erreichbar.	এই সাবরেডিট এখন পাওয়া যাচ্ছে না।
+Dieses Team nimmt gerade keine Nachrichten an.	এই টিম এখন মেসেজ নিচ্ছে না।
+Dieses Ticket ist schon geschlossen.	এই টিকেট আগেই বন্ধ করা হয়েছে।
+Direkt zu einem Bereich	সোজা কোনো অংশে যাও
+Discord ist nicht erreichbar.	Discord-এর নাগাল পাওয়া যাচ্ছে না।
+Discord-Datei nicht verfügbar. Bitte erneut hochladen.	Discord ফাইলটা পাওয়া যাচ্ছে না। আবার আপলোড করো।
+Doppelte Gewinnchance	জেতার চান্স দ্বিগুণ করো
+Drei gleiche gewinnen	তিনটা মিললে জিত
+Drei in einer Reihe	পরপর তিনটা
+Du bist noch nicht dran.	এখনো তোমার পালা আসেনি।
+Du brauchst Hilfe? Öffne ein Ticket. Nur du und das Team sehen es.	সাহায্য লাগবে? টিকেট খোলো। শুধু তুমি আর টিম দেখতে পাবে।
+Du darfst diese Rolle nicht vergeben.	এই রোল তুমি দিতে পারবে না।
+Du darfst hier keine Umfragen erstellen.	এখানে তুমি পোল বানাতে পারবে না।
+Du hast Hunde ausgeführt	তুমি কুকুর হাঁটিয়ে আনলে
+Du hast Kisten geschleppt	তুমি ক্রেট টানলে
+Du hast Nachhilfe gegeben	তুমি প্রাইভেট পড়ালে
+Du hast Pizza ausgeliefert	তুমি পিৎজা ডেলিভারি দিলে
+Du hast diese Rolle schon.	এই রোল তোমার আগেই আছে।
+Du hast ein Fahrrad geflickt	তুমি একটা সাইকেল সারালে
+Du hast ein Konzert gemischt	তুমি একটা কনসার্ট মিক্স করলে
+Du hast ein Logo entworfen	তুমি একটা লোগো ডিজাইন করলে
+Du hast einen Garten umgegraben	তুমি একটা বাগান কোপালে
+Du hast einen Server repariert	তুমি একটা সার্ভার ঠিক করলে
+Du hast im Café ausgeholfen	তুমি ক্যাফেতে হাত লাগালে
+Du hast keine doppelten Karten.	তোমার কোনো ডুপ্লিকেট কার্ড নেই।
+Du hast schon gewählt.	তুমি আগেই বেছে নিয়েছ।
+Du hattest schon deinen Versuch.	তোমার চান্স আগেই শেষ।
+Du musst in einem Sprachkanal sein.	তোমাকে ভয়েস চ্যানেলে থাকতে হবে।
+Du nimmst nicht mehr teil.	তুমি আর অংশ নিচ্ছ না।
+Du spielst hier nicht mit.	তুমি এই গেমে নেই।
+Effekt	ইফেক্ট
+Eher nicht.	না করাই ভালো।
+Eigene Audio- oder Videodatei, maximal 25 MiB	নিজের অডিও/ভিডিও ফাইল, সর্বোচ্চ 25 MiB
+Eigene Befehle für diesen Server	এই সার্ভারের কাস্টম কমান্ড
+Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	এই সার্ভারের জন্য নিজের ফাইল রাখো, ভয়েসে বাজাও
+Eigene Playlists speichern und abspielen	নিজের প্লেলিস্ট সেভ করে বাজাও
+Eigene Räume	পার্সোনাল রুম
+Eigene Sprachkanäle auf Zeit	তোমার নিজের টেম্পোরারি ভয়েস চ্যানেল
+Bekommt, wer den Befehl nutzt	যে কমান্ডটা চালাবে সে পাবে
+Bildadresse mit https://	https:// দিয়ে শুরু হওয়া ছবির ঠিকানা
+Dein Text	তোমার টেক্সট
+Der Link einer Schaltfläche muss mit https:// beginnen.	বাটনের লিংক https:// দিয়ে শুরু হতে হবে।
+Die Bildadresse muss mit https:// beginnen.	ছবির ঠিকানা https:// দিয়ে শুরু হতে হবে।
+Die Farbe muss wie `#5865f2` aussehen.	রং লিখতে হবে `#5865f2`-এর মতো।
+Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `1d`.	কুলডাউনটা বুঝিনি। যেমন `30s` বা `5m` লেখো, সর্বোচ্চ `1d`।
+Dieser Befehl ist ausgeschaltet.	এই কমান্ড বন্ধ আছে।
+Eigener Befehl	কাস্টম কমান্ড
+Eigener Befehl dieses Servers	এই সার্ভারের কাস্টম কমান্ড
+Eine Schaltfläche braucht eine Beschriftung.	বাটনে একটা লেখা লাগবে।
+Nur wer den Befehl nutzt, sieht die Antwort	শুধু কমান্ড যে চালায় সে উত্তর দেখবে
+Schaltet einen Befehl aus oder wieder ein	কমান্ড বন্ধ বা আবার চালু করে
+Steht in Discord unter dem Namen	Discord-এ নামের নিচে দেখায়
+Um wen es geht	কাকে নিয়ে
+Wartezeit je Mitglied, z. B. 30s oder 5m	প্রতি মেম্বারের কুলডাউন, যেমন 30s বা 5m
+Zum Beispiel #5865f2	যেমন #5865f2
+Überschrift, macht daraus eine Karte	শিরোনাম, দিলে কার্ড হয়ে যায়
+Eigener Sound vom Soundboard	সাউন্ডবোর্ডের কাস্টম সাউন্ড
+Ein * allein würde alle Links erlauben.	একটা মাত্র * দিলে সব লিংকই চলবে।
+Ein * allein würde alles blockieren.	একটা মাত্র * দিলে সবকিছু ব্লক হয়ে যাবে।
+Ein Upload läuft. Versuche es gleich erneut.	একটা আপলোড চলছে। একটু পরে আবার চেষ্টা করো।
+Eine Stunde stummschalten	এক ঘণ্টার টাইমআউট
+Eine der Karten fehlt in der Sammlung.	কালেকশনে একটা কার্ড নেই।
+Eine der Karten ist nicht mehr da.	একটা কার্ড আর পাওয়া যাচ্ছে না।
+Einen Moment, ich antworte gerade noch.	এক মিনিট, আমি এখনো উত্তর দিচ্ছি।
+Einladungen	ইনভাইট
+Einsatz zurück	বাজি ফেরত
+Einstellungen für das Team	টিমের জন্য সেটিংস
+Einziger Kanal, den Neue sehen	নতুন মেম্বাররা শুধু এই চ্যানেল দেখে
+Emoji der Reaktion	রিয়্যাকশনের ইমোজি
+Englisch	ইংরেজি
+Entfernt ein Angebot	একটা অফার সরাও
+Entfernt eine Verknüpfung	একটা লিংক সরাও
+Entfernt einen Titel aus der Warteschlange	কিউ থেকে একটা টাইটেল সরাও
+Entfernt jemanden aus diesem Ticket	এই টিকেট থেকে কাউকে সরাও
+Entfernt sie aus diesem Kanal	এই চ্যানেল থেকে সরাও
+Entscheidung	সিদ্ধান্ত
+Episch	এপিক
+Erinnert dich an etwas	তোমাকে কিছু মনে করিয়ে দেবে
+Erlaubt sind 1 bis 100 Sterne.	1 থেকে 100টা স্টার দেওয়া যাবে।
+Erlaubt sind 3 bis 100 Beitritte in 5 bis 600 Sekunden.	5 থেকে 600 সেকেন্ডে 3 থেকে 100 জন জয়েন দেওয়া যাবে।
+Erlaubt sind höchstens 20 Verwarnungen.	সর্বোচ্চ 20টা ওয়ার্নিং দেওয়া যাবে।
+Erlaubte Seiten, mit Komma getrennt	অনুমোদিত সাইট, কমা দিয়ে আলাদা করো
+Erledigt, das Mitglied weiß Bescheid.	হয়ে গেছে, মেম্বারকে জানানো হয়েছে।
+Erledigt. Eine Direktnachricht nimmt das Mitglied nicht an.	হয়ে গেছে। মেম্বার ডিরেক্ট মেসেজ নেয় না।
+Errät eine Zahl	একটা সংখ্যা আন্দাজ করো
+Errät gemeinsam ein Wort	একসাথে একটা শব্দ আন্দাজ করো
+Erscheint im Audit-Log	অডিট লগে দেখা যাবে
+Erscheint im Audit-Log des Servers	সার্ভারের অডিট লগে দেখা যাবে
+Erste Rolle	প্রথম রোল
+Erstellt	তৈরি হয়েছে
+Erstellt eine Sicherung	ব্যাকআপ বানাও
+Erwähnungen	মেনশন
+Es fehlt noch ein Text.	একটা টেক্সট বাকি আছে।
+Es gibt keine weiteren Teilnehmenden.	আর কোনো অংশগ্রহণকারী নেই।
+Es gibt nichts zu mischen.	শাফল করার মতো কিছু নেই।
+Es gibt noch keinen Kanal für Vorschläge (`/manage suggestion channel`).	সাজেশনের চ্যানেল এখনো নেই (`/manage suggestion channel`)।
+Es gibt schon einen Kanal dafür. Mit `/manage room off` entfernst du ihn.	এর চ্যানেল আগেই আছে। `/manage room off` দিয়ে সরাও।
+Es laufen bereits zu viele Gewinnspiele.	একসাথে অনেক বেশি গিভঅ্যাওয়ে চলছে।
+Es läuft gerade nichts.	এখন কিছু বাজছে না।
+Es läuft keine Aufnahme.	কোনো রেকর্ডিং চলছে না।
+Es läuft nichts. Gib einen Titel an.	কিছু বাজছে না। একটা টাইটেল দাও।
+Es läuft schon eine Aufnahme.	একটা রেকর্ডিং আগে থেকেই চলছে।
+Es sind noch keine Regeln hinterlegt.	এখনো কোনো নিয়ম ঠিক করা হয়নি।
+Es sind zu viele Reaktionsrollen eingerichtet.	অনেক বেশি রিয়্যাকশন রোল সেট করা আছে।
+Es warten schon zu viele Texte.	অনেক টেক্সট আগে থেকেই লাইনে আছে।
+Es wird gerade ein anderer Titel geladen. Versuche es gleich noch einmal.	আরেকটা টাইটেল লোড হচ্ছে। একটু পরে আবার চেষ্টা করো।
+Externe Emojis verwenden	Use External Emojis
+FFmpeg fehlt. Bitte beim Bot-Host installieren.	FFmpeg নেই। বট যেখানে চলে সেখানে ইনস্টল করো।
+FFmpeg ist beschäftigt. Versuche es gleich noch einmal.	FFmpeg ব্যস্ত। একটু পরে আবার চেষ্টা করো।
+FFmpeg konnte keine abspielbare Tonspur erzeugen.	FFmpeg চালানোর মতো অডিও ট্র্যাক বানাতে পারেনি।
+Farbe, z. B. #5865f2	রং, যেমন #5865f2
+Februar	ফেব্রুয়ারি
+Filter abgeschaltet.	ফিল্টার বন্ধ করা হয়েছে।
+Filtert Nachrichten automatisch	অটোমেটিক মেসেজ ফিল্টার করো
+Frag später noch einmal.	পরে আবার জিজ্ঞেস করো।
+Fragen je Mitglied und Tag	প্রতি মেম্বার দিনে কয়টা প্রশ্ন
+Französisch	ফরাসি
+Fußzeile	ফুটার
+Fügt der Begrüßung ein Bild hinzu	ওয়েলকাম মেসেজে ছবি যোগ করো
+Für andere brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	অন্যদের জন্য “Manage Server” বা “Manage Expressions” লাগবে।
+Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn im Dashboard ein.	AI চ্যাটে এখনো API কী নেই। অপারেটর ড্যাশবোর্ডে যোগ করতে পারে।
+Geburtstage	জন্মদিন
+Gegen wen	কার বিরুদ্ধে
+Gemischt	মিক্সড
+Gerade gibt es keine passenden Memes.	এখন মানানসই কোনো মিম নেই।
+Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.	এখন অনেক বেশি রিকোয়েস্ট, বা খরচের লিমিট শেষ। পরে আবার চেষ্টা করো।
+Gespeichert. Fehlt die Stimme auf dem Rechner des Bots, spricht die Standardstimme.	সেভ হয়েছে। বটের কম্পিউটারে ভয়েসটা না থাকলে ডিফল্ট ভয়েস বলবে।
+Gespeichert. Glückwünsche kommen um 9 Uhr.	সেভ হয়েছে। শুভেচ্ছা যাবে জার্মান সময় সকাল 9টায়।
+Gespeichert. Mit `/welcome test` siehst du die Begrüßung vorab.	সেভ হয়েছে। `/welcome test` দিয়ে ওয়েলকাম প্রিভিউ দেখো।
+Gestaltet eine Nachricht mit Rahmen, Farbe und Bild	ফ্রেম, রং আর ছবি দিয়ে মেসেজ সাজাও
+Gewöhnlich	সাধারণ
+Gib `wann` oder `alle` an.	`when` বা `every` দাও।
+Gib den Kanal als `@name` oder Link an.	চ্যানেলটা `@name` বা লিংক হিসেবে দাও।
+Gib den Namen des Subreddits an.	সাবরেডিটের নাম দাও।
+Gib den Twitch-Namen oder Link an.	Twitch নাম বা লিংক দাও।
+Gib einen Link oder Namen mit höchstens 300 Zeichen an.	সর্বোচ্চ 300 অক্ষরের লিংক বা নাম দাও।
+Gib einen Namen an.	একটা নাম দাও।
+Gib einen Suchtext mit 1 bis 100 Zeichen ein.	1 থেকে 100 অক্ষরের সার্চ টেক্সট দাও।
+Gib entweder eine **datei** oder einen **link** an.	হয় **ফাইল** নয়তো **লিংক** দাও।
+Gib mindestens ein Wort an.	অন্তত একটা শব্দ দাও।
+Gibt dem Bot eine Rolle	বটকে একটা পার্সোনালিটি দাও
+Gibt diesen Kanal wieder frei	এই চ্যানেল আনলক করো
+Gibt eine Sicherung als Datei aus	ব্যাকআপ ফাইল হিসেবে এক্সপোর্ট করো
+Glücksspiele um Spielgeld ohne echten Wert	আসল দাম ছাড়া খেলার টাকার ভাগ্যের গেম
+Grund	কারণ
+Größte Zahl, Standard: 100	সবচেয়ে বড় সংখ্যা, ডিফল্ট: 100
+Halten	থামো
+Hauptmenü	মেইন মেনু
+Hebt den Timeout eines Mitglieds auf	মেম্বারের টাইমআউট তুলে দাও
+Hebt einen Bann auf	ব্যান তুলে দাও
+Hier entstehen die Tickets	টিকেটগুলো এখানে তৈরি হয়
+Hier erscheinen die Meldungen	আপডেটগুলো এখানে আসে
+Hier erscheinen sie	এগুলো এখানে দেখা যায়
+Hier gibt es noch keine Befehle für dich.	এখানে তোমার জন্য এখনো কোনো কমান্ড নেই।
+Hier landen die Nachrichten	মেসেজগুলো এখানে এসে জমা হয়
+Hier werden gerade keine Bewerbungen angenommen.	এখন আবেদন নেওয়া বন্ধ।
+Hilfe vom Team, Bewerbungen, eigene Befehle und Statistik.	টিমের সাহায্য, আবেদন, কাস্টম কমান্ড আর স্ট্যাটিস্টিক্স।
+Holt die tägliche Belohnung ab	ডেইলি রিওয়ার্ড নাও
+Holt jemanden in dieses Ticket	কাউকে এই টিকেটে আনো
+Hält eine Nachricht ganz unten im Kanal	চ্যানেলের একদম নিচে একটা মেসেজ রাখো
+Hängt eine Playlist an die Warteschlange an	কিউতে একটা প্লেলিস্ট যোগ করো
+Höchstens 100 erlaubte Seiten je Server.	প্রতি সার্ভারে সর্বোচ্চ 100টা অনুমোদিত সাইট।
+Höchstens 1000 Wörter je Server.	প্রতি সার্ভারে সর্বোচ্চ 1000টা শব্দ।
+Höchstens erlaubte Erwähnungen	সর্বোচ্চ কয়টা মেনশন চলবে
+Höchstzahl, danach Warteliste	সর্বোচ্চ সংখ্যা, তারপর ওয়েটিং লিস্ট
+Höhen	ট্রেবল
+ID der Gewinnspiel-Nachricht	গিভঅ্যাওয়ে মেসেজের ID
+ID der Terminnachricht	ইভেন্ট মেসেজের ID
+ID einer Nachricht in diesem Kanal	এই চ্যানেলের কোনো মেসেজের ID
+Ich antworte nur noch auf `/ai ask` und Erwähnungen.	এখন আমি শুধু `/ai ask` আর মেনশনে উত্তর দিই।
+Ich darf hier nicht schreiben. Ohne sichtbaren Hinweis nehme ich nicht auf.	এখানে লিখতে পারছি না। দৃশ্যমান নোটিশ ছাড়া রেকর্ড করি না।
+Ich gehe wieder, wenn niemand mehr zuhört.	কেউ আর না শুনলে আমি চলে যাব।
+Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.	ভয়েস চ্যানেলে ঢুকতে পারছি না। আমার পারমিশন চেক করো।
+Ich kann den Text nicht lesen, weil der „Message Content Intent“ fehlt. Nimm `/modmail reply`.	“Message Content Intent” নেই বলে টেক্সট পড়তে পারছি না। `/modmail reply` দাও।
+Ich spiele bereits in einem anderen Sprachkanal.	আমি আগে থেকেই অন্য ভয়েস চ্যানেলে বাজাচ্ছি।
+Ich spiele gerade in einem anderen Sprachkanal.	আমি এখন অন্য ভয়েস চ্যানেলে বাজাচ্ছি।
+Ich stimme zu	আমি রাজি
+Im Shop gekauft	শপ থেকে কেনা
+Im Sprachkanal	ভয়েসে
+In diesem Kanal gibt es keine feste Nachricht.	এই চ্যানেলে কোনো স্টিকি মেসেজ নেই।
+In einem Livestream kannst du nicht spulen.	লাইভস্ট্রিমে সিক করা যায় না।
+Inhaber	ওনার
+Inhalt	কনটেন্ট
+Internet & KI	ইন্টারনেট ও AI
+Italienisch	ইতালিয়ান
+Ja, auf jeden Fall.	হ্যাঁ, অবশ্যই।
+Januar	জানুয়ারি
+Japanisch	জাপানি
+Jede Antwort darf nur einmal vorkommen.	প্রতিটা উত্তর একবারই থাকতে পারবে।
+Jetzt läuft	এখন বাজছে
+Juli	জুলাই
+Juni	জুন
+Kanal für Aufstiege	লেভেল-আপের চ্যানেল
+Kanal für Glückwünsche	শুভেচ্ছার চ্যানেল
+Kanal für Vorschläge	সাজেশনের চ্যানেল
+Kanal für die Begrüßung	ওয়েলকাম মেসেজের চ্যানেল
+Kanal mit der Schaltfläche	বাটনওয়ালা চ্যানেল
+Kanal oder Rolle ist ungültig.	চ্যানেল বা রোলটা সঠিক না।
+Kanäle	চ্যানেল
+Kanäle ansehen	View Channels
+Kanäle und Rollen	চ্যানেল ও রোল
+Kanäle verwalten	Manage Channels
+Kanäle, die Zahlen im Namen zeigen	যেসব চ্যানেলের নামে সংখ্যা দেখায়
+Karte	কার্ড নাও
+Karte ziehen	একটা কার্ড টানো
+Karten	কার্ড
+Kategorie für neue Tickets (optional)	নতুন টিকেটের ক্যাটাগরি (ঐচ্ছিক)
+Kauft Rollen und Dinge für Spielgeld	খেলার টাকায় রোল আর জিনিস কেনো
+Kauft etwas	কিছু কেনো
+Kein Bild mehr.	আর কোনো ছবি থাকবে না।
+Kein Filter ist aktiv.	কোনো ফিল্টার চালু নেই।
+Kein Mindestalter mehr.	মিনিমাম বয়স আর নেই।
+Kein XP in einem Kanal, erneut wählen hebt es auf	চ্যানেলে XP বন্ধ, আবার বেছে নিলে ফিরে আসবে
+Kein aktives Modul braucht eine Einrichtung.	কোনো চালু মডিউলের সেটআপ লাগবে না।
+Kein beendetes Gewinnspiel mit dieser ID gefunden.	এই ID-র শেষ গিভঅ্যাওয়ে নেই।
+Kein laufendes Gewinnspiel mit dieser ID gefunden.	এই ID-র কোনো চলতি গিভঅ্যাওয়ে পাওয়া যায়নি।
+Keine Erinnerungen.	কোনো রিমাইন্ডার নেই।
+Keine Meldungen	কোনো মেসেজ নেই
+Keine Reaktionsrollen eingerichtet.	কোনো রিয়্যাকশন রোল সেট করা নেই।
+Keine Termine geplant.	কোনো ইভেন্ট প্ল্যান করা নেই।
+Keine laufenden Gewinnspiele.	কোনো গিভঅ্যাওয়ে চলছে না।
+Keine lokale Datei gefunden.	কোনো লোকাল ফাইল পাওয়া যায়নি।
+Kicken	কিক
+Kickt Konten, die zu neu sind	একদম নতুন অ্যাকাউন্ট কিক করো
+Klang	সাউন্ড
+Kleinbuchstaben, Ziffern, - und _	ছোট হাতের অক্ষর, সংখ্যা, - আর _
+Kleine Spiele	ছোট গেম
+Klicke auf die Schaltfläche und löse die kurze Aufgabe. Danach siehst du den ganzen Server.	বাটনে ক্লিক করে ছোট কাজটা করো। তারপর পুরো সার্ভার দেখতে পাবে।
+Konto erstellt	অ্যাকাউন্ট খোলা হয়েছে
+Konto mindestens so viele Tage alt	অ্যাকাউন্টের বয়স অন্তত এত দিন
+Konto zu neu (automatisch)	অ্যাকাউন্ট খুব নতুন (অটোমেটিক)
+Konvertierung dauerte länger als zwei Minuten.	কনভার্ট করতে দুই মিনিটের বেশি লেগেছে।
+Kopf	হেড
+Kopf oder Zahl	হেড না টেল
+Koreanisch	কোরিয়ান
+Laufzeit in Minuten	সময়কাল, মিনিটে
+Laufzeit in Stunden (Standard: 24, höchstens 768 = 32 Tage)	সময়কাল ঘণ্টায় (ডিফল্ট: 24, সর্বোচ্চ 768 = 32 দিন)
+Lauter	আওয়াজ বাড়াও
+Lautstärke, Bass, Höhen und Effekte, ohne Angabe mit Schaltflächen	ভলিউম, বেস, ট্রেবল, ইফেক্ট; ফাঁকা রাখলে বাটন
+Leer lassen für den laufenden Titel	এখনকার টাইটেলের জন্য ফাঁকা রাখো
+Leer lassen für die Rangliste	লিডারবোর্ডের জন্য ফাঁকা রাখো
+Leer lassen zum Abschalten	বন্ধ করতে ফাঁকা রাখো
+Leer lassen zum Entfernen	সরাতে ফাঁকা রাখো
+Leer lassen zum Zurücksetzen	রিসেট করতে ফাঁকা রাখো
+Leer lassen, um sie abzuschalten	বন্ধ করতে ফাঁকা রাখো
+Leer lassen: Alle dürfen steuern	ফাঁকা রাখলে সবাই কন্ট্রোল করতে পারবে
+Leer lassen: gegen den Bot	ফাঁকা রাখলে: বটের বিরুদ্ধে
+Leer: dort, wo geschrieben wurde	ফাঁকা: মেসেজ যেখানে লেখা হয়েছে
+Leert die Warteschlange und verlässt den Kanal	কিউ খালি করে চ্যানেল ছেড়ে যাও
+Lege zuerst mit `/welcome message` einen Kanal fest.	আগে `/welcome message`-এ চ্যানেল দাও।
+Legendär	লিজেন্ডারি
+Legt Kanal und Text der Begrüßung fest	ওয়েলকাম মেসেজের চ্যানেল আর টেক্সট সেট করো
+Legt Termine mit Anmeldung an	সাইন-আপসহ ইভেন্ট বানাও
+Legt den Kanal an, der eigene Räume öffnet	যে চ্যানেল পার্সোনাল রুম খোলে সেটা বানাও
+Legt den Protokollkanal fest	লগ চ্যানেল সেট করো
+Legt die Nachricht für diesen Kanal fest	এই চ্যানেলের মেসেজ সেট করো
+Legt die Rolle für neue Mitglieder fest	নতুন মেম্বারদের রোল সেট করো
+Legt eine Antwort an	রিপ্লাই বানাও
+Legt eine Erinnerung an	রিমাইন্ডার বানাও
+Legt einen Befehl an oder ändert ihn	কমান্ড বানাও বা বদলাও
+Legt einen Sound mit eigenem Befehl an	নিজস্ব কমান্ডসহ সাউন্ড যোগ করো
+Legt einen Termin an	ইভেন্ট বানাও
+Legt einen Zählkanal an	কাউন্টার চ্যানেল বানাও
+Legt fehlende Rollen und Kanäle wieder an	হারানো রোল আর চ্যানেল আবার বানাও
+Legt fest, wer die Musik steuern darf	কে মিউজিক কন্ট্রোল করবে ঠিক করো
+Leiser	আওয়াজ কমাও
+Level	লেভেল
+Level, Umfragen, Termine, Gewinnspiele und Rollen.	লেভেল, পোল, ইভেন্ট, গিভঅ্যাওয়ে আর রোল।
+Levelbelohnung	লেভেল রিওয়ার্ড
+Liest Text im Sprachkanal vor	ভয়েস চ্যানেলে টেক্সট পড়ে শোনাও
+Liest alle Nachrichten eines Kanals vor	চ্যানেলের সব মেসেজ পড়ে শোনাও
+Liest einen Text vor	একটা টেক্সট পড়ে শোনাও
+Link	লিংক
+Link oder Name, bei Reddit der Name des Subreddits	লিংক বা নাম, Reddit হলে সাবরেডিটের নাম
+Links	লিংক
+Links einbetten	Embed Links
+Lost neue Gewinner aus	নতুন বিজয়ী বাছাই করো
+Länge in Sekunden (Standard und Höchstwert: 60)	দৈর্ঘ্য সেকেন্ডে (ডিফল্ট আর সর্বোচ্চ: 60)
+Lässt jemanden trotz Sperre rein	লক থাকলেও কাউকে ঢুকতে দাও
+Läuft, wenn sonst nichts läuft, zum Beispiel ein Radio	অন্য কিছু না বাজলে এটা বাজে, যেমন রেডিও
+Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.	প্লেলিস্ট শুধু বানানো লোক বা সার্ভার ম্যানেজার মুছতে পারে।
+Löscht alle Zählkanäle	সব কাউন্টার চ্যানেল মুছে দাও
+Löscht deinen Geburtstag	তোমার জন্মদিন মুছে দাও
+Löscht die letzten Nachrichten in diesem Kanal	এই চ্যানেলের শেষ মেসেজগুলো মুছে দাও
+Löscht eine Antwort	রিপ্লাই মুছে দাও
+Löscht eine Erinnerung	রিমাইন্ডার মুছে দাও
+Löscht eine Playlist	প্লেলিস্ট মুছে দাও
+Löscht eine Sicherung	ব্যাকআপ মুছে দাও
+Löscht eine geplante Nachricht	শিডিউল করা মেসেজ মুছে দাও
+Löscht eine oder alle Verwarnungen	একটা বা সব ওয়ার্নিং মুছে দাও
+Löscht einen Befehl	কমান্ড মুছে দাও
+Löscht einen Sound und seinen Befehl	সাউন্ড আর তার কমান্ড মুছে দাও
+Mai	মে
+Mehrere Antworten erlauben (Standard: nein)	একাধিক উত্তর চলবে (ডিফল্ট: না)
+Mein Guthaben	আমার ব্যালেন্স
+Mein Level	আমার লেভেল
+Meine Quellen sagen nein.	আমার সোর্স বলছে, না।
+Meine höchste Rolle muss über der des Mitglieds stehen.	আমার টপ রোল মেম্বারের ওপরে হতে হবে।
+Meine höchste Rolle muss über dieser Rolle stehen.	আমার টপ রোল এই রোলের ওপরে হতে হবে।
+Meldet Neues von Twitch, YouTube, Reddit und RSS	Twitch, YouTube, Reddit আর RSS-এর খবর দাও
+Meldet dich ab, wer dich erwähnt, bekommt den Grund	নিজেকে AFK করো, কেউ মেনশন করলে কারণটা দেখবে
+Meldungen	আপডেট
+Meldungen aus dem Netz, Übersetzer und KI-Chat.	ওয়েবের আপডেট, ট্রান্সলেটর আর AI চ্যাট।
+Meldungen ausschalten	মেসেজ বন্ধ করো
+Meldungen einschalten	মেসেজ চালু করো
+Mindestalter des Kontos, 0 schaltet ab	অ্যাকাউন্টের মিনিমাম বয়স, 0 দিলে বন্ধ
+Minispiele, Abenteuer, Haustiere, Angeln und Spielgeld.	মিনি গেম, অ্যাডভেঞ্চার, পোষা প্রাণী, মাছ ধরা আর খেলার টাকা।
+Mir fällt gerade keine Antwort ein. Frag noch einmal anders.	এখন কোনো উত্তর মাথায় আসছে না। অন্যভাবে জিজ্ঞেস করো।
+Mischen	শাফল
+Mischt die Warteschlange	কিউ শাফল করো
+Mit Komma getrennt, * steht für beliebige Zeichen, z. B. *kauf jetzt*	কমা দিয়ে আলাদা, * মানে যেকোনো অক্ষর, যেমন *buy now*
+Mit wem	কার সাথে
+Mitglieder	মেম্বার
+Mitglieder bannen	Ban Members
+Mitglieder kicken	Kick Members
+Mitglieder moderieren	Moderate Members
+Mitglieder sammeln schon Punkte. Hier legst du fest, wo ich Aufstiege melde. Ohne Kanal melde ich sie dort, wo geschrieben wurde. Rollen als Belohnung gibt es mit `/level reward`.	মেম্বাররা আগে থেকেই পয়েন্ট জমাচ্ছে। লেভেল-আপ কোথায় জানাব, সেটা এখানে ঠিক করো। চ্যানেল না দিলে যেখানে লেখা হয় সেখানেই জানাই। রোল রিওয়ার্ডের জন্য `/level reward` ব্যবহার করো।
+Mitglieder verschieben	Move Members
+Mitgliedsdaten fehlen.	মেম্বারের ডেটা নেই।
+Moderation	মডারেশন
+Moderation & Schutz	মডারেশন ও সুরক্ষা
+Monat	মাস
+Musik & Sprache	মিউজিক ও ভয়েস
+Musik hören, Sounds abspielen und eigene Sprachkanäle.	মিউজিক শোনো, সাউন্ড বাজাও আর নিজের ভয়েস চ্যানেল নাও।
+Musik ist nicht verfügbar.	মিউজিক পাওয়া যাচ্ছে না।
+Musik nicht verfügbar. Öffne /menu erneut.	মিউজিক পাওয়া যাচ্ছে না। আবার /menu খোলো।
+Musik suchen	মিউজিক খোঁজো
+Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.	মিউজিক স্টোরেজ ভরে গেছে। বটের অপারেটরকে জানাও।
+Muss dort installiert sein, wo der Bot läuft	বট যেখানে চলে সেখানে ইনস্টল থাকতে হবে
+März	মার্চ
+Nachricht des Bots, die ersetzt wird	বটের যে মেসেজ বদলাবে
+Nachricht gestalten	মেসেজ ডিজাইন করো
+Nachrichten	মেসেজ
+Nachrichten der letzten Tage löschen	শেষ কয়েক দিনের মেসেজ মুছে দাও
+Nachrichten in Threads senden	Send Messages in Threads
+Nachrichten senden	Send Messages
+Nachrichten verwalten	Manage Messages
+Nachrichten-ID oder Emoji ist ungültig.	মেসেজ ID বা ইমোজি সঠিক না।
+Nachrichtenverlauf anzeigen	Read Message History
+Name der Playlist	প্লেলিস্টের নাম
+Name des Befehls	কমান্ডের নাম
+Name des Befehls, z. B. airhorn für /airhorn	কমান্ডের নাম, যেমন /airhorn-এর জন্য airhorn
+Name des Sounds	সাউন্ডের নাম
+Name des Sounds, leer lassen zum Abschalten	সাউন্ডের নাম, বন্ধ করতে ফাঁকা রাখো
+Name oder Emoji der Währung	কারেন্সির নাম বা ইমোজি
+Name oder Link (Video, Playlist, Livestream …)	নাম বা লিংক (ভিডিও, প্লেলিস্ট, লাইভস্ট্রিম …)
+Neu prüfen	আবার চেক করো
+Neue Mitglieder bekommen keine Rolle mehr.	নতুন মেম্বাররা আর রোল পাবে না।
+Neue Mitglieder müssen sich als Mensch bestätigen	নতুন মেম্বারদের প্রমাণ করতে হবে তারা মানুষ
+Neuer Eintrag	নতুন এন্ট্রি
+Neuer Name	নতুন নাম
+Neuer Raum	নতুন রুম
+Neues Guthaben	নতুন ব্যালেন্স
+Neues Level	নতুন লেভেল
+Nicht aufnehmen	আমাকে রেকর্ড কোরো না
+Nicht dabei	যাচ্ছি না
+Nichts	কিছু না
+Nichts geplant.	কিছু শিডিউল করা নেই।
+Nichts geändert.	কিছুই বদলায়নি।
+Nicknames verwalten	Manage Nicknames
+Niederländisch	ডাচ
+Niemand Neues darf rein	নতুন কেউ ঢুকতে পারবে না
+Niemand darf zweimal hintereinander.	কেউ পরপর দুবার গুনতে পারবে না।
+Nightcore und Slowed gelten nicht für Livestreams	লাইভস্ট্রিমে নাইটকোর আর স্লোড কাজ করে না
+Nimmt den Sprachkanal auf, nur mit Zustimmung	ভয়েস চ্যানেল রেকর্ড করো, শুধু সম্মতি নিয়ে
+Nimmt von jemandem keine Nachrichten mehr an	কারও মেসেজ নেওয়া বন্ধ করো
+Nimmt wieder Nachrichten an	আবার মেসেজ নাও
+Noch kein Versuch.	এখনো কোনো চেষ্টা হয়নি।
+Noch keine Abos.	এখনো কোনো সাবস্ক্রিপশন নেই।
+Noch keine Einträge.	এখনো কোনো এন্ট্রি নেই।
+Noch keine Playlists. Speichere die Warteschlange mit `/playlist save`.	এখনো কোনো প্লেলিস্ট নেই। `/playlist save` দিয়ে কিউ সেভ করো।
+Noch keine Regeln hinterlegt.	এখনো কোনো নিয়ম ঠিক করা হয়নি।
+Noch keine Sicherung.	এখনো কোনো ব্যাকআপ নেই।
+Noch keine Sounds. Lege einen mit `/manage sound add` an, z. B. `name:airhorn` und eine Datei. Danach gibt es den Befehl `/airhorn`.	এখনো কোনো সাউন্ড নেই। `/manage sound add` দিয়ে যোগ করো, যেমন `name:airhorn` আর একটা ফাইল। তাহলে `/airhorn` কমান্ড হয়ে যাবে।
+Noch keine automatischen Antworten.	এখনো কোনো অটো রিপ্লাই নেই।
+Noch keine eigenen Befehle. Lege einen mit `/command add` an.	এখনো কোনো কাস্টম কমান্ড নেই। `/command add` দিয়ে বানাও।
+Noch leer. Mit `/manage shop add` kommt etwas dazu.	এখনো ফাঁকা। `/manage shop add` দিয়ে কিছু যোগ করো।
+Noch niemand. Trag dich mit `/birthday set` ein.	কেউ নেই। `/birthday set` দিয়ে দাও।
+November	নভেম্বর
+Nummer aus /queue	/queue থেকে নম্বর
+Nummer aus der Liste	লিস্টের নম্বর
+Nummer aus der Liste, leer = alle	লিস্টের নম্বর, ফাঁকা = সব
+Nur Buchstaben.	শুধু অক্ষর।
+Nur Nachrichten dieses Mitglieds (aus den letzten 100)	শুধু এই মেম্বারের মেসেজ (শেষ 100টার মধ্যে)
+Nur ab diesem Level	শুধু এই লেভেল থেকে
+Nur eine Rolle zur selben Zeit	একবারে শুধু একটা রোল
+Nur für das Team sichtbarer Kanal	এমন চ্যানেল যা শুধু টিম দেখতে পায়
+Nur mit dieser Rolle	শুধু এই রোল থাকলে
+Nur wenn die Nachricht genau so lautet	শুধু মেসেজ হুবহু এটা হলে
+Nutzer-ID der gebannten Person	ব্যান হওয়া লোকের ইউজার ID
+Näher an 21 als die Bank	ডিলারের চেয়ে 21-এর কাছাকাছি যাও
+Nötige ⭐, Standard: 3	যত ⭐ লাগবে, ডিফল্ট: 3
+Oder ein Link, z. B. YouTube	অথবা একটা লিংক, যেমন YouTube
+Offen	ওপেন
+Oktober	অক্টোবর
+Optionaler Text	ঐচ্ছিক টেক্সট
+Optionaler YouTube- oder Spotify-Link für spätere Wiedergabe	পরে বাজানোর জন্য YouTube বা Spotify লিংক (ঐচ্ছিক)
+Pause	পজ
+Pause zwischen Nachrichten, 0 schaltet ab	মেসেজের মাঝে বিরতি, 0 দিলে বন্ধ
+Pausiert	পজ করা
+Pausiert die Wiedergabe	প্লেব্যাক পজ করো
+Plant eine Nachricht	মেসেজ শিডিউল করো
+Platzhalter wie bei /command	/command-এর মতো প্লেসহোল্ডার
+Platzhalter: {user}, {level}	প্লেসহোল্ডার: {user}, {level}
+Platzhalter: {user}, {server}, {anzahl}	প্লেসহোল্ডার: {user}, {server}, {count}
+Platzhalter: {user}, {server}, {text}, {zufall:a|b|c}	প্লেসহোল্ডার: {user}, {server}, {text}, {random:a|b|c}
+Polnisch	পোলিশ
+Portugiesisch	পর্তুগিজ
+Private Nachrichten an das Team	টিমকে প্রাইভেট মেসেজ
+Programmieren	প্রোগ্রামিং
+Protokoll	লগ
+Protokoll abgeschaltet.	লগ বন্ধ করা হয়েছে।
+Protokoll eingerichtet. Für Moderation brauche ich „Audit-Log einsehen“.	লগ সেট হয়েছে। মডারেশনের জন্য “View Audit Log” লাগবে।
+Protokolliert, was auf dem Server passiert	সার্ভারে যা ঘটে তা লগ করো
+Protokollkanal	লগ চ্যানেল
+Prüfe die Kartennamen und wähle ein anderes Mitglied.	কার্ডের নাম চেক করো আর অন্য মেম্বার বেছে নাও।
+Prüft, ob der Bot erreichbar ist	বটের নাগাল পাওয়া যায় কিনা চেক করো
+Quelle mit `/feed add` abonnieren	`/feed add` দিয়ে কোনো সোর্স সাবস্ক্রাইব করো
+Quelle: lrclib.net	সোর্স: lrclib.net
+RSS oder Atom	RSS বা Atom
+Raid-Schutz (automatisch)	রেইড সুরক্ষা (অটোমেটিক)
+Raid-Schutz abgeschaltet.	রেইড সুরক্ষা বন্ধ করা হয়েছে।
+Rangliste	লিডারবোর্ড
+Raten	আন্দাজ
+Reaktionen hinzufügen	Add Reactions
+Reaktionsrolle	রিয়্যাকশন রোল
+Rechte ergänzen	পারমিশন যোগ করো
+Reddit	Reddit
+Regeln	নিয়ম
+Regeln, Filter, Protokoll und Werkzeuge für das Team.	টিমের জন্য নিয়ম, ফিল্টার, লগ আর টুল।
+Reicht einen Vorschlag ein	সাজেশন জমা দাও
+Richtet den Bot ein und prüft seine Rechte	বট সেটআপ করো আর তার পারমিশন চেক করো
+Rolle ab einem Level	কোনো লেভেল থেকে রোল
+Rolle deines Teams	তোমার টিমের রোল
+Rolle für den Tag	দিনের জন্য রোল
+Rolle für neue Mitglieder	নতুন মেম্বারদের রোল
+Rolle nach der Bestätigung	ভেরিফিকেশনের পরের রোল
+Rolle, die man dafür bekommt	এর বদলে যে রোল পাবে
+Rollen	রোল
+Rollen verwalten	Manage Roles
+Rollen wählen	রোল বেছে নাও
+Rollenauswahl	রোল সিলেকশন
+Rot, Schwarz oder eine Zahl	লাল, কালো বা একটা সংখ্যা
+Russisch	রাশিয়ান
+Räume sind abgeschaltet.	রুম বন্ধ আছে।
+Sagt einen Termin ab	ইভেন্ট বাতিল করো
+Sammelt Karten mit eigenen Figuren	ইউনিক ক্যারেক্টারের কার্ড জমাও
+Sammelt beliebte Nachrichten in einem Kanal	জনপ্রিয় মেসেজ এক চ্যানেলে জমাও
+Sammlung	কালেকশন
+Schaltet Begrüßung und Rolle ab	ওয়েলকাম মেসেজ আর রোল বন্ধ করো
+Schaltet das Protokoll ab	লগ বন্ধ করো
+Schaltet das Starboard ein	স্টারবোর্ড চালু করো
+Schaltet den Schutz ab	সুরক্ষা বন্ধ করো
+Schaltet die Bestätigung ab	ভেরিফিকেশন বন্ধ করো
+Schaltet die Räume ab	রুম বন্ধ করো
+Schaltet ein Mitglied vorübergehend stumm	কিছুক্ষণের জন্য মেম্বারকে মিউট করো
+Schaltet eine Art von Einträgen ein oder aus	কোনো ধরনের এন্ট্রি চালু বা বন্ধ করো
+Schaltet einen Filter ab	একটা ফিল্টার বন্ধ করো
+Schaltet es ab	বন্ধ করো
+Schaltfläche jetzt senden in …	বাটনটা এখন পাঠাও …
+Schaltflächen	বাটন
+Schenkt jemandem Spielgeld	কাউকে খেলার টাকা দাও
+Schließen	বন্ধ করো
+Schließt dieses Ticket	এই টিকেট বন্ধ করো
+Schreib die Stelle als `1:30`, `90`, `+30` oder `-15`.	পজিশন `1:30`, `90`, `+30` বা `-15` হিসেবে লেখো।
+Schreib die Zeit als `24.12. 18:00` oder `in 2h`.	সময় `24.12. 18:00` বা `in 2h` হিসেবে লেখো।
+Schreib die Zeit als `24.12.2026 18:00` oder `in 2h`.	সময় `24.12.2026 18:00` বা `in 2h` হিসেবে লেখো।
+Schreib die Zeit als `30m`, `2h`, `3d` oder `24.12. 18:00`.	সময় `30m`, `2h`, `3d` বা `24.12. 18:00` হিসেবে লেখো।
+Schützt vor massenhaften Beitritten	একসাথে অনেক জয়েন থেকে বাঁচাও
+Sehr wahrscheinlich.	খুব সম্ভবত।
+Selten	রেয়ার
+Seltenheit	রেয়ারিটি
+Sendet Nachrichten zu einer Zeit oder regelmäßig	নির্দিষ্ট সময়ে বা নিয়মিত মেসেজ পাঠাও
+Sendet Rollen zum Anklicken in diesen Kanal	এই চ্যানেলে ক্লিক করার রোল পাঠাও
+Sendet die Bestätigung in einen Kanal	কোনো চ্যানেলে ভেরিফিকেশন পাঠাও
+Sendet die Schaltfläche zum Öffnen	টিকেট খোলার বাটন পাঠাও
+September	সেপ্টেম্বর
+Server	সার্ভার
+Server verwalten	Manage Server
+Serverdaten sind noch nicht geladen.	সার্ভারের ডেটা এখনো লোড হয়নি।
+Serverinfo	সার্ভার ইনফো
+Serverregeln	সার্ভারের নিয়ম
+Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.	`red`, `black`, `even`, `odd` বা 0 থেকে 36-এর সংখ্যায় বাজি ধরো।
+Setzt das Level eines Mitglieds	মেম্বারের লেভেল সেট করো
+Setzt die Wiedergabe fort	প্লেব্যাক আবার চালু করো
+Setzt ein Guthaben	ব্যালেন্স সেট করো
+Sichert Rollen und Kanäle des Servers	সার্ভারের রোল আর চ্যানেলের ব্যাকআপ নাও
+So viel hast du nicht.	তোমার কাছে এত নেই।
+So viel hast du nicht. `/money daily` und `/money work` helfen.	তোমার এত নেই। `/money daily` আর `/money work` দিয়ে কামাও।
+So viele Beitritte …	এত জন জয়েন করলে …
+Sound, wenn ein Mitglied einen Sprachkanal betritt	কেউ ভয়েস চ্যানেলে ঢুকলে যে সাউন্ড বাজবে
+Soundboard	সাউন্ডবোর্ড
+Soundboard: Sounds abspielen	সাউন্ডবোর্ড: সাউন্ড বাজাও
+Spam	স্প্যাম
+Spanisch	স্প্যানিশ
+Speichert die Warteschlange als Playlist	কিউ প্লেলিস্ট হিসেবে সেভ করো
+Sperrt diesen Kanal für alle ohne Sonderrechte	বিশেষ পারমিশন ছাড়া সবার জন্য চ্যানেল লক করো
+Spiele	গেম
+Spielgeld	খেলার টাকা
+Spielgeld ohne echten Wert	আসল দাম ছাড়া খেলার টাকা
+Spielt einen Link oder einen Titel aus der Bibliothek	লিংক বা লাইব্রেরির টাইটেল চালাও
+Spielt einen Sound, auch während Musik läuft	সাউন্ড বাজাও, মিউজিক চলার সময়েও
+Spielt ähnliche Titel weiter, wenn die Warteschlange leer ist	কিউ ফাঁকা হলে একই রকম গান বাজাতে থাকো
+Spitzname geändert.	নিকনেম বদলেছে।
+Spotify-Titel sind geschützt. Nutze eine Datei.	Spotify ট্র্যাক লক করা। ফাইল দাও।
+Sprache der Stimme	ভয়েসের ভাষা
+Sprache ist nicht verfügbar.	ভয়েস পাওয়া যাচ্ছে না।
+Sprachkanäle	ভয়েস চ্যানেল
+Sprechen	Speak
+Springt zu einer Stelle im Titel	টাইটেলের কোনো জায়গায় চলে যাও
+Stand	স্ট্যাটাস
+Standard: 1	ডিফল্ট: 1
+Standard: 100	ডিফল্ট: 100
+Standard: 30	ডিফল্ট: 30
+Standard: 6	ডিফল্ট: 6
+Standard: Schaltflächen	ডিফল্ট: বাটন
+Standard: du selbst	ডিফল্ট: তুমি নিজে
+Startet die Aufnahme (Mitglieder verschieben)	রেকর্ডিং শুরু করো (Move Members)
+Startet ein Gewinnspiel in diesem Kanal	এই চ্যানেলে গিভঅ্যাওয়ে শুরু করো
+Startet eine Umfrage in diesem Kanal	এই চ্যানেলে পোল শুরু করো
+Steht in der Nachricht an das Mitglied. Darf leer bleiben.	মেম্বারকে পাঠানো মেসেজে থাকবে। ফাঁকা রাখা যায়।
+Stein, Papier, Schere	পাথর, কাগজ, কাঁচি
+Stellt das Levelsystem ein	লেভেল সিস্টেম সেটআপ করো
+Stellt eine Frage	একটা প্রশ্ন করো
+Stellt eine Wissensfrage	একটা কুইজ প্রশ্ন করো
+Stimmen	ভোট
+Stopp	স্টপ
+Suchtext oder Link: Video, Playlist, Kanal, Livestream oder Audiodatei	সার্চ বা লিংক: ভিডিও, প্লেলিস্ট, চ্যানেল, লাইভ, অডিও ফাইল
+Tag	দিন
+Tagesgeld abholen	ডেইলি টাকা নাও
+Tauschen	ট্রেড
+Team, das die Tickets sieht	যে টিম টিকেট দেখবে
+Teilnehmen	অংশ নাও
+Termin abgesagt.	ইভেন্ট বাতিল হয়েছে।
+Text	টেক্সট
+Text im Dashboard eintragen	ড্যাশবোর্ডে টেক্সটটা লেখো
+Text über der Schaltfläche	বাটনের ওপরের টেক্সট
+Threads verwalten	Manage Threads
+Ticket öffnen	টিকেট খোলো
+Tickets	টিকেট
+Tickets sind eingerichtet. Ich brauche dafür „Kanäle verwalten“ und „Rollen verwalten“.	টিকেট সেটআপ হয়েছে। “Manage Channels” আর “Manage Roles” লাগবে।
+Tickets sind nicht eingerichtet.	টিকেট সেটআপ করা নেই।
+Tiere	প্রাণী
+Titel	টাইটেল
+Titel oder Link	টাইটেল বা লিংক
+Titel suchen oder Link öffnen	টাইটেল খোঁজো বা লিংক খোলো
+Trägt deinen Geburtstag ein	তোমার জন্মদিন যোগ করো
+Tschechisch	চেক
+Türkisch	তুর্কি
+Ukrainisch	ইউক্রেনিয়ান
+Umfragen erstellen	Create Polls
+Unbekannter Befehl.	অজানা কমান্ড।
+Unentschieden!	ড্র!
+Unentschieden, Einsatz zurück	ড্র, বাজি ফেরত
+Ungewöhnlich	আনকমন
+Ungültige Zuordnung.	অ্যাসাইনমেন্টটা সঠিক না।
+Ungültiger Audiolink.	অডিও লিংকটা সঠিক না।
+Ungültiger Link.	লিংকটা সঠিক না।
+Unter diesem Link gibt es nichts Abspielbares.	এই লিংকে চালানোর মতো কিছু নেই।
+Unter dieser Adresse liegt kein RSS- oder Atom-Feed.	এই ঠিকানায় কোনো RSS বা Atom ফিড নেই।
+Verabschiedet, wer den Server verlässt	সার্ভার ছেড়ে গেলে বিদায় জানাও
+Verbinden	কানেক্ট
+Verdient stündlich etwas dazu	প্রতি ঘণ্টায় একটু কামাও
+Vergibt Rollen per Reaktion	রিয়্যাকশনে রোল দাও
+Vergisst das Gespräch in diesem Kanal	এই চ্যানেলের কথোপকথন ভুলে যাও
+Verkauft alle doppelten Karten für Spielgeld	সব ডুপ্লিকেট কার্ড খেলার টাকায় বেচো
+Verknüpft ein Emoji mit einer Rolle	ইমোজির সাথে রোল লিংক করো
+Verknüpfung entfernt. Bereits vergebene Rollen bleiben.	লিংক সরানো হয়েছে। দেওয়া রোল থেকে যাবে।
+Verlass dich nicht darauf.	এটার ভরসায় থেকো না।
+Verlauf geschlossener Tickets	বন্ধ টিকেটের হিস্টোরি
+Verlauf geschlossener Tickets (optional)	বন্ধ টিকেটের হিস্টোরি (ঐচ্ছিক)
+Verstärkt den Bass	বেস বাড়াও
+Verstärkt die Höhen	ট্রেবল বাড়াও
+Verwaltet Gewinnspiele	গিভঅ্যাওয়ে ম্যানেজ করো
+Verwarnt ein Mitglied	মেম্বারকে ওয়ার্নিং দাও
+Verwarnung gelöscht.	ওয়ার্নিং মুছে ফেলা হয়েছে।
+Verwarnungen mit Verlauf	হিস্টোরিসহ ওয়ার্নিং
+Vielleicht	হয়তো
+Vier gewinnt	কানেক্ট ফোর
+Von	থেকে
+Von diesem Mitglied kommen keine Nachrichten mehr an.	এই মেম্বারের আর কোনো মেসেজ আসবে না।
+Von wem	কার থেকে
+Vorlesen	পড়ে শোনাও
+Vorlesen ist abgeschaltet.	পড়ে শোনানো বন্ধ আছে।
+Vorschläge	সাজেশন
+Vorschläge mit Abstimmung	ভোটিংসহ সাজেশন
+Wann	কখন
+Warte 20 Sekunden bis zum nächsten Versuch.	পরের চেষ্টার আগে 20 সেকেন্ড অপেক্ষা করো।
+Warteschlange	কিউ
+Warum	কেন
+Was	কী
+Was es kostet	দাম কত
+Was gezählt wird	কী গোনা হবে
+Was gibt es zu gewinnen?	কী জেতা যাবে?
+Was hier geschrieben wird, geht an das Mitglied. Beginnt eine Nachricht mit `//`, bleibt sie im Team. `/modmail close` beendet das Gespräch.	এখানে যা লিখবে তা মেম্বার পাবে। `//` দিয়ে শুরু মেসেজ টিমের ভেতরেই থাকে। `/modmail close` কথোপকথন শেষ করে।
+Was möchtest du machen? Nur du siehst dieses Menü.	কী করতে চাও? এই মেনু শুধু তুমিই দেখতে পাচ্ছ।
+Was möchtest du wissen?	কী জানতে চাও?
+Was passiert	কী হবে
+Was unten stehen soll	নিচে কী থাকবে
+Was wiederholt wird	কী বারবার পাঠাবে
+Was willst du wissen?	কী জানতে চাও?
+Weiter	আবার চালাও
+Weitere Rolle	আরেকটা রোল
+Welche	কোনটা
+Welcher Filter	কোন ফিল্টার
+Welcher Kanal	কোন চ্যানেল
+Wem	কাকে দেবে
+Wen	কাকে
+Wer dazukommt	কে যোগ দেবে
+Wer geht	কে বের হবে
+Wessen	কার
+Wessen Level	কার লেভেল
+Wie schnell man aufsteigt	মেম্বারদের লেভেল কত দ্রুত বাড়ে
+Wie viel	কত
+Wie viel du setzt	কত বাজি ধরবে
+Wie viele Nachrichten (1 bis 100)	কয়টা মেসেজ (1 থেকে 100)
+Wiederherstellen	রিস্টোর
+Wiederholen	রিপিট
+Wiederholen, zum Beispiel 1d oder 12h	কতক্ষণ পরপর, যেমন 1d বা 12h
+Wiederholt den Titel oder die Warteschlange	টাইটেল বা কিউ রিপিট করো
+Willkommen auf dem Server!	সার্ভারে স্বাগতম!
+Wird bei jeder Meldung erwähnt	প্রতিটা আপডেটে মেনশন হবে
+Wirft ein Mitglied vom Server	মেম্বারকে সার্ভার থেকে কিক করো
+Wirft jemanden aus deinem Raum	তোমার রুম থেকে কাউকে কিক করো
+Wo soll ich neue Mitglieder begrüßen, und welche Rolle bekommen sie? Text, Bild und Abschied stellst du im Dashboard oder mit `/welcome` ein.	নতুন মেম্বারদের কোথায় স্বাগত জানাব, আর তারা কোন রোল পাবে? টেক্সট, ছবি আর বিদায় মেসেজ ড্যাশবোর্ডে বা `/welcome` দিয়ে সেট করো।
+Wofür	কিসের জন্য
+Wofür möchtest du dich bewerben?	কিসের জন্য আবেদন করতে চাও?
+Woher	কোথা থেকে
+Woher es kommt	কোথা থেকে আসবে
+Wohin	কোথায়
+Wohin soll ich schreiben, was auf dem Server passiert? Nimm einen Kanal, den nur dein Team sieht.	সার্ভারে কী হচ্ছে তা কোথায় লিখব? এমন চ্যানেল নাও যা শুধু তোমার টিম দেখে।
+Wohin, Standard: Deutsch	কোন ভাষায়, ডিফল্ট: জার্মান
+Woran	কিসের ওপর
+Worauf du setzt	কিসে বাজি ধরছ
+Wort oder Satz	শব্দ বা বাক্য
+Worum geht es?	কী নিয়ে?
+Worüber wird abgestimmt?	ভোটটা কী নিয়ে?
+Wähle ein anderes Mitglied.	অন্য মেম্বার বেছে নাও।
+Wähle einen Bereich, dann siehst du seine Befehle.	কমান্ড দেখতে একটা অংশ বেছে নাও।
+Wähle zuerst dein Team. Danach wählst du einen Kanal für die Schaltfläche, ich sende sie sofort dorthin.	আগে তোমার টিম বেছে নাও। তারপর বাটনের চ্যানেল বাছো, আমি সাথে সাথে পাঠিয়ে দেব।
+Wähle zuerst die Rolle nach der Bestätigung.	আগে ভেরিফিকেশনের পরের রোল বেছে নাও।
+Wähle, wofür du dich bewerben möchtest. Danach beantwortest du ein paar Fragen.	কিসের জন্য আবেদন করবে বেছে নাও। তারপর কয়েকটা প্রশ্নের উত্তর দাও।
+Wählt das Modell	মডেল বেছে নাও
+Wählt geheim aus.	গোপনে বেছে নাও।
+Wörter	শব্দ
+Würfelt	ডাইস ফেলো
+Würfelt eine Zufallszahl	র‍্যান্ডম সংখ্যা তোলো
+Zahl	টেল
+Zeigt Guthaben und Besitz	ব্যালেন্স আর জিনিসপত্র দেখাও
+Zeigt Informationen über diesen Server	এই সার্ভারের তথ্য দেখাও
+Zeigt Informationen über ein Mitglied	মেম্বারের তথ্য দেখাও
+Zeigt alle Abos	সব সাবস্ক্রিপশন দেখাও
+Zeigt alle Antworten	সব রিপ্লাই দেখাও
+Zeigt alle Playlists dieses Servers	এই সার্ভারের সব প্লেলিস্ট দেখাও
+Zeigt alle Sounds als Schaltflächen	সব সাউন্ড বাটন হিসেবে দেখাও
+Zeigt alle Verknüpfungen	সব লিংক দেখাও
+Zeigt alle eigenen Befehle	সব কাস্টম কমান্ড দেখাও
+Zeigt alle geplanten Nachrichten	সব শিডিউল করা মেসেজ দেখাও
+Zeigt das Angebot	অফারগুলো দেখাও
+Zeigt dein Level als Karte	তোমার লেভেল কার্ড হিসেবে দেখাও
+Zeigt deine Erinnerungen	তোমার রিমাইন্ডার দেখাও
+Zeigt den Songtext	লিরিক্স দেখাও
+Zeigt den laufenden Titel mit Steuerung neu an	কন্ট্রোলসহ এখনকার টাইটেল আবার দেখাও
+Zeigt die Aktivität der letzten 30 Tage	শেষ 30 দিনের অ্যাক্টিভিটি দেখাও
+Zeigt die Befehle, nach Bereichen geordnet	অংশ অনুযায়ী কমান্ডগুলো দেখাও
+Zeigt die Besten im Quiz	কুইজের সেরাদের দেখাও
+Zeigt die Einstellungen	সেটিংস দেখাও
+Zeigt die Reichsten	সবচেয়ে ধনী মেম্বারদের দেখাও
+Zeigt die Serverregeln	সার্ভারের নিয়ম দেখাও
+Zeigt die Sicherungen	ব্যাকআপগুলো দেখাও
+Zeigt die Titel einer Playlist	প্লেলিস্টের টাইটেলগুলো দেখাও
+Zeigt die Verwarnungen eines Mitglieds	মেম্বারের ওয়ার্নিং দেখাও
+Zeigt die Warteschlange	কিউ দেখাও
+Zeigt die aktiven Filter	চালু ফিল্টারগুলো দেখাও
+Zeigt die aktivsten Mitglieder	সবচেয়ে অ্যাক্টিভ মেম্বারদের দেখাও
+Zeigt die größten Sammlungen	সবচেয়ে বড় কালেকশন দেখাও
+Zeigt die nächsten Geburtstage	সামনের জন্মদিনগুলো দেখাও
+Zeigt die nächsten Termine	সামনের ইভেন্টগুলো দেখাও
+Zeigt dir die Begrüßung, wie sie aussehen wird	ওয়েলকাম মেসেজ কেমন দেখাবে তা দেখো
+Zeigt ein zufälliges Meme	একটা র‍্যান্ডম মিম দেখাও
+Zeigt eine Karte	একটা কার্ড দেখাও
+Zeigt eine Sammlung	একটা কালেকশন দেখাও
+Zeigt laufende Gewinnspiele	চলতি গিভঅ্যাওয়ে দেখাও
+Zeigt und löscht, was der Bot über dich speichert	বট তোমার কী ডেটা রাখে দেখো আর মোছো
+Zeigt, wer wie viele Mitglieder eingeladen hat	কে কতজন মেম্বার ইনভাইট করেছে দেখাও
+Zeigt, wofür du dich bewerben kannst	কিসের জন্য আবেদন করা যায় দেখাও
+Zieht eine Karte, ein Zug je Stunde	একটা কার্ড টানো, ঘণ্টায় একবার
+Zu vergebende Rolle	যে রোল দেবে
+Zum Beispiel 1:30, 90, +30 oder -15	যেমন 1:30, 90, +30 বা -15
+Zum Beispiel 24.12. 18:00 oder in 2h	যেমন 24.12. 18:00 বা in 2h
+Zum Beispiel 24.12.2026 18:00 oder in 2h	যেমন 24.12.2026 18:00 বা in 2h
+Zum Beispiel 30m, 2h, 3d oder 24.12. 18:00	যেমন 30m, 2h, 3d বা 24.12. 18:00
+Zum Beispiel 🪙 oder Taler	যেমন 🪙 বা coins
+Zum Beispiel: Du bist ein Pirat. Leer = normal	যেমন: তুমি একজন জলদস্যু। ফাঁকা = সাধারণ
+Zurücksetzen	রিসেট
+Zusätzlich hier melden	এখানেও রিপোর্ট করো
+Zusätzlich so viele Minuten stummschalten	সাথে এত মিনিটের টাইমআউটও দাও
+Zählkanal angelegt. Er wird alle zehn Minuten aktualisiert.	কাউন্টার চ্যানেল তৈরি হয়েছে। প্রতি দশ মিনিটে আপডেট হয়।
+Zählkanal: gemeinsam immer eins weiter	কাউন্টিং চ্যানেল: সবাই মিলে, প্রতিবার এক বেশি
+\n\n**YouTube**	\n\n**YouTube**
+\n\nYouTube-Links öffnen sich außerhalb des Sprachkanals.	\n\nYouTube লিংক ভয়েস চ্যানেলের বাইরে খোলে।
+\n🏆 Erraten!	\n🏆 ধরে ফেলেছ!
+\n💀 Keine Versuche mehr.	\n💀 আর কোনো চান্স নেই।
+`/ai ask` oder den Bot erwähnen – Chat mit Claude	`/ai ask` বা বটকে মেনশন করো – Claude-এর সাথে চ্যাট
+`/antiraid`, `/verify` – Schutz vor Raids und Bots	`/antiraid`, `/verify` – রেইড আর বট থেকে সুরক্ষা
+`/apply` – für das Team bewerben	`/apply` – টিমে যোগ দিতে আবেদন
+`/automod` – automatische Filter	`/automod` – অটোমেটিক ফিল্টার
+`/backup` – Rollen und Kanäle sichern	`/backup` – রোল আর চ্যানেলের ব্যাকআপ
+`/birthday`, `/suggestion`, `/remind`, `/afk` – Gemeinschaft	`/birthday`, `/suggestion`, `/remind`, `/afk` – কমিউনিটি
+`/cards` – Karten sammeln und tauschen	`/cards` – কার্ড জমাও আর ট্রেড করো
+`/command`, `/autoreply` – eigene Befehle und Antworten\n`/embed`, `/schedule`, `/sticky` – gestaltete, geplante und feste Nachrichten	`/command`, `/autoreply` – কাস্টম কমান্ড ও রিপ্লাই\n`/embed`, `/schedule`, `/sticky` – সাজানো, শিডিউল করা ও স্টিকি মেসেজ
+`/counter` – Kanäle, die Zahlen zeigen	`/counter` – সংখ্যা দেখানো চ্যানেল
+`/counting` – Zählkanal	`/counting` – কাউন্টিং চ্যানেল
+`/event create|cancel` – Termine anlegen und absagen	`/event create|cancel` – ইভেন্ট বানাও আর বাতিল করো
+`/events` – nächste Termine	`/events` – সামনের ইভেন্ট
+`/feed` – Neues von Twitch, YouTube, Reddit und RSS	`/feed` – Twitch, YouTube, Reddit ও RSS-এর খবর
+`/game`, `/meme` – Spiele, Quiz und Memes	`/game`, `/meme` – গেম, কুইজ আর মিম
+`/giveaway start|end|reroll|list` – Gewinnspiele	`/giveaway start|end|reroll|list` – গিভ
+`/invites`, `/activity` – Einladungen und Aktivität	`/invites`, `/activity` – ইনভাইট আর অ্যাক্টিভিটি
+`/level` – Levelsystem einstellen	`/level` – লেভেল সিস্টেম সেটআপ
+`/logs` – Serverprotokoll	`/logs` – সার্ভার লগ
+`/manage ai channel|persona|model|limit` – KI-Chat einstellen	`/manage ai channel|persona|model|limit` – AI চ্যাট সেটআপ
+`/manage money set|unit` – Guthaben und Währung\n`/manage shop add|remove` – Angebote	`/manage money set|unit` – ব্যালেন্স ও কারেন্সি\n`/manage shop add|remove` – অফার
+`/manage room setup|off` – eigene Räume einrichten\n`/manage tts channel|language` – Vorlesen einstellen	`/manage room setup|off` – পার্সোনাল রুম সেটআপ\n`/manage tts channel|language` – পড়ে শোনানোর সেটআপ
+`/manage sound add|remove` – Sounds mit eigenen Befehlen\n`/stay` – im Kanal bleiben\n`/dj` – wer die Musik steuern darf	`/manage sound add|remove` – নিজস্ব কমান্ডসহ সাউন্ড\n`/stay` – চ্যানেলে থেকে যাও\n`/dj` – কে মিউজিক কন্ট্রোল করবে
+`/manage ticket setup` – Schaltfläche für Tickets senden	`/manage ticket setup` – টিকেটের বাটন পাঠাও
+`/modmail` – private Nachrichten an das Team beantworten	`/modmail` – টিমকে পাঠানো প্রাইভেট মেসেজের উত্তর
+`/money`, `/shop`, `/casino` – Spielgeld	`/money`, `/shop`, `/casino` – খেলার টাকা
+`/ping` – Erreichbarkeit\n`/serverinfo`, `/userinfo` – Informationen\n`/roll` – Würfel	`/ping` – লেটেন্সি\n`/serverinfo`, `/userinfo` – তথ্য\n`/roll` – ডাইস
+`/poll` – Umfragen	`/poll` – পোল
+`/rank`, `/leaderboard` – Level und Rangliste	`/rank`, `/leaderboard` – লেভেল আর লিডারবোর্ড
+`/reactionrole add|remove|list` – Rollen per Reaktion\n`/rolepanel` – Rollen zum Anklicken	`/reactionrole add|remove|list` – রিয়্যাকশনে রোল\n`/rolepanel` – ক্লিক করার রোল
+`/room`, `/tts`, `/record` – eigene Räume, Vorlesen, Aufnahme	`/room`, `/tts`, `/record` – নিজের রুম, পড়ে শোনানো, রেকর্ডিং
+`/rules` – Serverregeln	`/rules` – সার্ভারের নিয়ম
+`/starboard` – beliebte Nachrichten sammeln\n`/manage birthday|suggestion channel` – Kanäle dafür	`/starboard` – জনপ্রিয় মেসেজ জমাও\n`/manage birthday|suggestion channel` – এগুলোর চ্যানেল
+`/ticket` – Support-Tickets	`/ticket` – সাপোর্ট টিকেট
+`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – মেম্বার ম্যানেজ\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – চ্যানেল আর নাম
+`/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` বা মেসেজে রাইট-ক্লিক – ট্রান্সলেটর
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – মিউজিক\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – কন্ট্রোল\n`/autoplay`, `/lyrics` – টানা বাজানো, লিরিক্স\n`/volume` – ভলিউম, বেস, ট্রেবল আর ইফেক্ট\n`/playlist save|play|show|list|delete` – তোমার নিজের প্লেলিস্ট\n`/sound play|list|intro` – সাউন্ডবোর্ড
+`/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – ওয়েলকাম মেসেজ, ছবি, রোল আর বিদায়
+den Elefanten	হাতি
+den Frosch	ব্যাঙ
+den Fuchs	শিয়াল
+den Kraken	অক্টোপাস
+den Löwen	সিংহ
+den Pinguin	পেঙ্গুইন
+die Biene	মৌমাছি
+die Eule	পেঁচা
+die Schildkröte	কচ্ছপ
+die Schnecke	শামুক
+läuft ohne Meldungen	মেসেজ ছাড়া চলছে
+läuft, gemeldet wird, wo geschrieben wurde	চলছে, যেখানে লেখা হয় সেখানেই মেসেজ আসে
+noch kein Kanal gewählt	এখনো কোনো চ্যানেল বাছা হয়নি
+noch kein Team gewählt	এখনো কোনো টিম বাছা হয়নি
+rot, schwarz, gerade, ungerade oder 0 bis 36	red, black, even, odd বা 0 থেকে 36
+yt-dlp braucht zu lange, um diesen Link zu lesen.	yt-dlp এই লিংক পড়তে অনেক বেশি সময় নিচ্ছে।
+yt-dlp fehlt beim Bot-Host.	বট যেখানে চলে সেখানে yt-dlp নেই।
+yt-dlp konnte diesen Link nicht laden.	yt-dlp এই লিংক লোড করতে পারেনি।
+Ändert den Spitznamen eines Mitglieds	মেম্বারের নিকনেম বদলাও
+Öffentliche Threads erstellen	Create Public Threads
+Öffnet dein persönliches Hauptmenü	তোমার পার্সোনাল মেইন মেনু খোলো
+Übernehmen	ক্লেইম করো
+Übernimmt dieses Ticket	এই টিকেট নিজের হাতে নাও
+Übernimmt eine Datei, auch von einem anderen Server	ফাইল ইমপোর্ট করো, অন্য সার্ভারের হলেও চলবে
+Überschrift	শিরোনাম
+Überschrift oder Text fehlt.	শিরোনাম বা টেক্সট বাকি আছে।
+Übersetzen	অনুবাদ
+Übersetzt einen Text	টেক্সট অনুবাদ করো
+Überspringen	স্কিপ
+Überspringt den aktuellen Titel oder stimmt dafür	এখনকার টাইটেল স্কিপ করো বা ভোট দাও
+… in so vielen Sekunden	… এত সেকেন্ড পরে
+← Menü	← মেনু
+← Übersicht	← ওভারভিউ
+⏭️ Übersprungen.	⏭️ স্কিপ করা হয়েছে।
+⏳ Warteliste	⏳ ওয়েটিং লিস্ট
+⏳ Wird wiederhergestellt …	⏳ রিস্টোর হচ্ছে …
+⏸️ Pausiert.	⏸️ পজ করা হয়েছে।
+⏹️ Aufnahme beendet.	⏹️ রেকর্ডিং শেষ।
+⏹️ Wiedergabe beendet.	⏹️ প্লেব্যাক শেষ।
+⏹️ Wiedergabe beendet. Ich bleibe hier (`/stay an:False` ändert das).	⏹️ প্লেব্যাক শেষ। আমি এখানেই থাকছি (`/stay on:False` দিলে বদলাবে)।
+▶️ Weiter geht's.	▶️ আবার শুরু হলো।
+♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ কিউ ফাঁকা হলে আমি একই রকম টাইটেল খুঁজি।
+⚙️ Einrichtung	⚙️ সেটআপ
+⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ বেছে নেওয়া চ্যানেল বা রোল মুছে গেছে। আবার বেছে নাও।
+⚠️ Verwarnt	⚠️ ওয়ার্নিং দেওয়া হয়েছে
+✂️ Schere	✂️ কাঁচি
+✅ Angenommen	✅ গৃহীত
+✅ Deine Bewerbung ist beim Team. Du bekommst eine Nachricht, sobald es entschieden hat.	✅ টিম তোমার আবেদন পেয়েছে। সিদ্ধান্ত হলে মেসেজ পাবে।
+✅ Die Schaltfläche ist gesendet.	✅ বাটন পাঠানো হয়েছে।
+✅ Gesendet.	✅ পাঠানো হয়েছে।
+✅ Gespeichert.	✅ সেভ হয়েছে।
+✅ Ich habe alle Rechte, die ich brauche.	✅ আমার দরকারি সব পারমিশন আছে।
+✅ Rollen stehen bereit.	✅ রোলগুলো রেডি।
+✅ Termin angelegt.	✅ ইভেন্ট তৈরি হয়েছে।
+✅ Willkommen! Du hast jetzt Zugriff.	✅ স্বাগতম! এখন তুমি অ্যাক্সেস পেয়েছ।
+✏️ Nachricht bearbeitet	✏️ মেসেজ এডিট হয়েছে
+✨ Neu!	✨ নতুন!
+❌ Abgelehnt	❌ বাতিল
+❌ Leider falsch.	❌ দুঃখিত, ভুল হয়েছে।
+❔ Befehle	❔ কমান্ড
+➕ Kanal erstellt	➕ চ্যানেল তৈরি হয়েছে
+➕ Raum öffnen	➕ রুম খোলো
+➕ Rolle erstellt	➕ রোল তৈরি হয়েছে
+➖ Kanal gelöscht	➖ চ্যানেল মুছে ফেলা হয়েছে
+➖ Rolle gelöscht	➖ রোল মুছে ফেলা হয়েছে
+➡️ Wiederholung aus	➡️ রিপিট বন্ধ
+⭐ Dein Level	⭐ তোমার লেভেল
+🃏 Blackjack	🃏 ব্ল্যাকজ্যাক
+🌐 Übersetzung	🌐 অনুবাদ
+🎂 Geburtstage	🎂 জন্মদিন
+🎉 Gewinnspiel	🎉 গিভঅ্যাওয়ে
+🎉 {user} ist jetzt Level **{level}**!	🎉 {user} এখন **{level}** লেভেলে!
+🎙️ Eure Aufnahme:	🎙️ তোমার রেকর্ডিং:
+🎚️ Klang	🎚️ সাউন্ড
+🎫 Support	🎫 সাপোর্ট
+🎭 Rollen geändert	🎭 রোল বদলেছে
+🎴 Größte Sammlungen	🎴 সবচেয়ে বড় কালেকশন
+🎴 Sammlung	🎴 কালেকশন
+🏆 Rangliste	🏆 লিডারবোর্ড
+👋 Willkommen auf **{server}**, {user}!	👋 **{server}**-এ স্বাগতম, {user}!
+👋 {user} hat den Server verlassen.	👋 {user} সার্ভার ছেড়ে গেছে।
+👢 Gekickt	👢 কিক করা হয়েছে
+💡 Vorschlag	💡 সাজেশন
+💰 Die Reichsten	💰 সবচেয়ে ধনী
+💰 Guthaben	💰 ব্যালেন্স
+📄 Papier	📄 কাগজ
+📅 Termine	📅 ইভেন্ট
+📈 Aktivität	📈 অ্যাক্টিভিটি
+📌 Die Nachricht erscheint gleich und bleibt immer unten.	📌 মেসেজটা একটু পরেই আসবে আর সবসময় নিচে থাকবে।
+📜 Regeln	📜 নিয়ম
+📝 Bewerbungen	📝 আবেদন
+📤 Verlassen	📤 চলে গেছে
+📥 Beigetreten	📥 জয়েন করেছে
+📨 Einladung	📨 ইনভাইট
+📨 Einladungen	📨 ইনভাইট
+📰 Abos	📰 সাবস্ক্রিপশন
+🔁 Warteschlange wird wiederholt	🔁 কিউ রিপিট হচ্ছে
+🔂 Titel wird wiederholt	🔂 টাইটেল রিপিট হচ্ছে
+🔊 Sprachkanal	🔊 ভয়েস চ্যানেল
+🔊 Vorgelesen.	🔊 পড়ে শোনানো হয়েছে।
+🔒 Das Ticket wird geschlossen.	🔒 টিকেট বন্ধ করা হচ্ছে।
+🔒 Gespräch beendet.	🔒 কথোপকথন শেষ।
+🔒 Kanal gesperrt.	🔒 চ্যানেল লক করা হয়েছে।
+🔓 Kanal wieder frei.	🔓 চ্যানেল আনলক করা হয়েছে।
+🔢 Zahl raten	🔢 সংখ্যা আন্দাজ করো
+🔤 Wort raten	🔤 শব্দ আন্দাজ করো
+🔨 Gebannt	🔨 ব্যান করা হয়েছে
+🔴 Aufnahme gestartet. `/record stop` beendet sie, spätestens nach 45 Minuten endet sie von selbst.	🔴 রেকর্ডিং শুরু। `/record stop` দিলে থামবে, না হলে 45 মিনিট পর নিজেই থেমে যাবে।
+🔴 Live	🔴 লাইভ
+🕊️ Entbannt	🕊️ আনব্যান হয়েছে
+🗑️ Die Aufnahme wurde verworfen.	🗑️ রেকর্ডিং ফেলে দেওয়া হয়েছে।
+🗑️ Nachricht gelöscht	🗑️ মেসেজ মুছে ফেলা হয়েছে
+🚨 Raid erkannt	🚨 রেইড ধরা পড়েছে
+🛒 Shop	🛒 শপ
+🛠️ Kanal geändert	🛠️ চ্যানেল বদলেছে
+🛠️ Mitglied geändert	🛠️ মেম্বার বদলেছে
+🛠️ Rolle geändert	🛠️ রোল বদলেছে
+🛠️ Server geändert	🛠️ সার্ভার বদলেছে
+🛡️ Raid-Schutz ist aktiv.	🛡️ রেইড সুরক্ষা চালু।
+🧠 Quiz	🧠 কুইজ
+🧹 1 Nachricht gelöscht.	🧹 1টা মেসেজ মুছে ফেলা হয়েছে।
+🧹 Vergessen, wir fangen neu an.	🧹 ভুলে গেলাম, নতুন করে শুরু করি।
+🪨 Stein	🪨 পাথর
+Gespeichert.	সেভ হয়েছে।
+Gelöscht.	মুছে ফেলা হয়েছে।
+Entfernt.	সরানো হয়েছে।
+Beendet.	শেষ হয়েছে।
+Erledigt.	হয়ে গেছে।
+Vielleicht.	হয়তো।
+nichts	কিছু না
+aus	বন্ধ
+leicht	হালকা
+mittel	মাঝারি
+stark	কড়া
+titel	টাইটেল
+warteschlange	কিউ
+hinterlegt	সেট করা
+keine	নেই
+richtig	সঠিক
+kopf	হেড
+zahl	টেল
+\nWeitere: 	\nআরও: 
+Der Auslöser fehlt.	ট্রিগার বাকি আছে।
+Server-Werkzeuge	সার্ভার টুল
+Leicht	সহজ
+Mittel	মাঝারি
+Schwer	কঠিন
+Leer lassen: allein spielen	ফাঁকা রাখো: একা খেলো
+Findet gleiche Bilder	একই ছবি খুঁজে বের করো
+Räumt ein Feld, ohne eine Mine zu treffen	মাইনে পা না দিয়ে মাঠ পরিষ্কার করো
+Standard: 4	ডিফল্ট: 4
+Schiebt gleiche Zahlen zusammen	সমান সংখ্যাগুলো একসাথে ঠেলে দাও
+Welche Zahl, Standard: 512	কোন সংখ্যা, ডিফল্ট: 512
+Errät ein Wort mit fünf Buchstaben in sechs Versuchen	ছয় চেষ্টায় পাঁচ অক্ষরের শব্দ ধরো
+Schiffe versenken	ব্যাটলশিপ
+Wer klickt zuerst?	কে আগে ক্লিক করবে?
+Wer klickt zuerst	কে আগে ক্লিক করবে
+Kopfrechnen um die Wette	মুখে মুখে অঙ্কের রেস
+Kopfrechnen	মানসাঙ্ক
+Wie schwer, Standard: Mittel	কত কঠিন, ডিফল্ট: মাঝারি
+Errät, was die Emojis bedeuten	ইমোজিগুলো কী বোঝায় আন্দাজ করো
+Emoji-Rätsel	ইমোজি ধাঁধা
+Wahrheit oder Pflicht	ট্রুথ অর ডেয়ার
+Würdest du eher …? Alle stimmen ab	কোনটা বেছে নেবে …? সবাই ভোট দেয়
+Zeigt Siege und die Rangliste	জয় আর লিডারবোর্ড দেখাও
+Tic-Tac-Toe	টিক-ট্যাক-টো
+Wort raten	হ্যাংম্যান
+Zahl raten	সংখ্যা আন্দাজ
+Quiz	কুইজ
+Memory	মেমরি
+Minesweeper	মাইনসুইপার
+Wortraten	শব্দ আন্দাজ
+Erlebt Abenteuer mit einer eigenen Figur	নিজের ক্যারেক্টার নিয়ে অ্যাডভেঞ্চারে যাও
+Erstellt deine Figur oder wechselt die Klasse	ক্যারেক্টার বানাও বা তার ক্লাস বদলাও
+Was du sein willst	তুমি কী হতে চাও
+Zeigt eine Figur	ক্যারেক্টার দেখাও
+Zieht los und erlebt etwas	বেরিয়ে পড়ো আর কিছু একটা ঘটাও
+Kauft Waffen, Rüstung und Tränke	অস্ত্র, বর্ম আর পোশন কেনো
+Der Gegner des Tages, alle kämpfen zusammen	আজকের বস, সবাই মিলে লড়ে
+Fordert jemanden heraus	কাউকে চ্যালেঞ্জ করো
+Zeigt die erfahrensten Figuren	সবচেয়ে অভিজ্ঞ ক্যারেক্টারদের দেখাও
+Krieger	যোদ্ধা
+Magier	জাদুকর
+Waldläufer	রেঞ্জার
+Heiler	হিলার
+Kümmert euch um eigene Haustiere	নিজের পোষা প্রাণীর যত্ন নাও
+Holt ein Haustier nach Hause	একটা পোষা প্রাণী ঘরে আনো
+Welches Tier	কোন প্রাণী
+Wie es heißen soll	কী নাম হবে
+Zeigt ein Haustier	পোষা প্রাণী দেখাও
+Füttert dein Haustier	তোমার পোষা প্রাণীকে খাওয়াও
+Spielt mit deinem Haustier	পোষা প্রাণীর সাথে খেলো
+Lässt dein Haustier schlafen	পোষা প্রাণীকে ঘুম পাড়াও
+Trainiert eine Fähigkeit, einmal in der Stunde	একটা স্কিল ট্রেন করো, ঘণ্টায় একবার
+Was trainiert wird	কী ট্রেন করবে
+Besucht ein anderes Haustier	অন্য কোনো পোষা প্রাণীকে দেখতে যাও
+Bei wem	কারটা
+Fordert ein anderes Haustier heraus	অন্য পোষা প্রাণীকে চ্যালেঞ্জ করো
+Was gefragt ist	কোন স্কিল গোনা হবে
+Zeigt die erfahrensten Haustiere	সবচেয়ে অভিজ্ঞ পোষা প্রাণী দেখাও
+Gibt einen neuen Namen	নতুন নাম দাও
+Gibt dein Haustier in gute Hände	পোষা প্রাণীর জন্য নতুন ঘর খোঁজো
+Hund	কুকুর
+Katze	বিড়াল
+Hase	খরগোশ
+Hamster	হ্যামস্টার
+Fuchs	শিয়াল
+Panda	পান্ডা
+Pinguin	পেঙ্গুইন
+Schildkröte	কচ্ছপ
+Eule	পেঁচা
+Frosch	ব্যাঙ
+Drache	ড্রাগন
+Einhorn	ইউনিকর্ন
+Kraft	শক্তি
+Tempo	গতি
+Klugheit	বুদ্ধি
+Angelt, sammelt und verkauft Fische	মাছ ধরো, জমাও আর বেচো
+Wirft die Angel aus	বড়শি ফেলো
+Zeigt Fänge, Ausrüstung und Korb	ধরা মাছ, সরঞ্জাম আর ঝুড়ি দেখাও
+Verkauft alles aus dem Korb	ঝুড়ির সব বেচে দাও
+Kauft Angeln und Köder	ছিপ আর টোপ কেনো
+Zeigt die besten Angler	সেরা মাছশিকারিদের দেখাও
+Standard: Verschiedene Arten	ডিফল্ট: আলাদা প্রজাতি
+Verschiedene Arten	আলাদা প্রজাতি
+Alle Fänge	সব ধরা মাছ
+Größter Fang	সবচেয়ে বড় মাছ
+`/adventure` – Rollenspiel mit eigener Figur	`/adventure` – নিজের ক্যারেক্টার নিয়ে রোলপ্লে গেম
+`/pet` – eigene Haustiere	`/pet` – তোমার পোষা প্রাণী
+`/fishing` – angeln und sammeln	`/fishing` – মাছ ধরো আর জমাও
+Meine Figur	আমার ক্যারেক্টার
+Mein Haustier	আমার পোষা প্রাণী
+Angel auswerfen	বড়শি ফেলো
+Anonyme Beiträge	বেনামী পোস্ট
+Legt den Kanal fest und sendet die Schaltfläche	চ্যানেল সেট করে বাটন পাঠায়
+Hier erscheinen die Beiträge	পোস্টগুলো এখানে দেখা যায়
+Hier gibt dein Team Beiträge frei	তোমার টিম এখানে পোস্ট অনুমোদন করে
+Minuten zwischen zwei Beiträgen, Standard: 5	দুই পোস্টের মাঝে কত মিনিট, ডিফল্ট: 5
+Nimmt keine Beiträge mehr an	পোস্ট নেওয়া বন্ধ করে
+Sperrt, wer einen Beitrag geschrieben hat	যে পোস্ট লিখেছে তাকে ব্লক করে
+Nummer des Beitrags	পোস্টের নম্বর
+Hebt eine Sperre wieder auf	ব্লক তুলে দেয়
+Leer lassen für alle Sperren	সব ব্লক তুলতে ফাঁকা রাখো
+Bump-Erinnerung	বাম্প রিমাইন্ডার
+Erinnert zwei Stunden nach jedem Bump	প্রতিটা বাম্পের দুই ঘণ্টা পর মনে করিয়ে দেয়
+Wird erinnert	যাকে মনে করিয়ে দেবে
+Hier erscheint die Erinnerung, sonst am Ort des Bumps	রিমাইন্ডার এখানে আসে, না হলে যেখানে বাম্প হয়েছিল
+Bedankt sich nach dem Bump	বাম্পের পর ধন্যবাদ জানায়
+Erinnert nicht mehr	আর মনে করিয়ে দেয় না
+Feste Regeln für einen Kanal	চ্যানেলের ধরাবাঁধা নিয়ম
+Legt die Regeln für einen Kanal fest	চ্যানেলের নিয়ম সেট করে
+Öffnet unter jeder Nachricht einen Thread	প্রতিটা মেসেজের নিচে থ্রেড খোলে
+Reaktionen für jede Nachricht, höchstens fünf	প্রতিটা মেসেজে রিয়্যাকশন, সর্বোচ্চ পাঁচটা
+Nur Bilder und Dateien, Text wird gelöscht	শুধু ছবি আর ফাইল, টেক্সট মুছে যায়
+Veröffentlicht in Ankündigungskanälen	অ্যানাউন্সমেন্ট চ্যানেলে পাবলিশ করে
+Löscht neue Nachrichten nach dieser Zeit	এই সময়ের পর নতুন মেসেজ মুছে দেয়
+Entfernt die Regeln eines Kanals	চ্যানেলের নিয়ম সরিয়ে দেয়
+Zeigt alle Regeln	সব নিয়ম দেখায়
+Rollen auf Zeit	টেম্পোরারি রোল
+Gibt eine Rolle für eine Weile	কিছু সময়ের জন্য রোল দেয়
+Wer die Rolle bekommt	কে রোল পাবে
+Welche Rolle	কোন রোল
+Zum Beispiel 30m, 2h, 3d oder 1w	যেমন 30m, 2h, 3d বা 1w
+Nimmt eine Rolle auf Zeit sofort zurück	টেম্পোরারি রোল এখনই ফিরিয়ে নেয়
+Wessen Rolle	কার রোল
+Zeigt alle Rollen auf Zeit	সব টেম্পোরারি রোল দেখায়
+Gibt allen neuen Mitgliedern eine Rolle auf Zeit	প্রতি নতুন মেম্বারকে টেম্পোরারি রোল দেয়
+Wie lange, Standard: 7	কতক্ষণ, ডিফল্ট: 7
+Stellt jeden Tag eine Frage	প্রতিদিন একটা প্রশ্ন করে
+Legt Kanal und Uhrzeit fest	চ্যানেল আর সময় সেট করে
+Hier erscheint die Frage	প্রশ্ন এখানে আসে
+Uhrzeit in Deutschland, 0 bis 23	জার্মান সময়ে ঘণ্টা, 0 থেকে 23
+Wird jedes Mal erwähnt	প্রতিবার মেনশন হয়
+Öffnet einen Thread für die Antworten	উত্তরের জন্য থ্রেড খোলে
+Stellt keine Fragen mehr	প্রশ্ন করা বন্ধ করে
+Stellt sofort eine Frage	এখনই একটা প্রশ্ন করে
+Fügt eine eigene Frage hinzu	তোমার নিজের প্রশ্ন যোগ করে
+Eigene Fragen kommen zuerst dran	তোমার নিজের প্রশ্ন আগে আসে
+Zeigt eigene Fragen und den Stand	তোমার প্রশ্ন আর অগ্রগতি দেখায়
+Löscht eine eigene Frage	তোমার একটা প্রশ্ন মুছে দেয়
+Schreibt etwas anonym	বেনামে কিছু পোস্ট করে
+Wer am meisten gebumpt hat und wann es wieder geht	কে সবচেয়ে বেশি বাম্প করেছে, পরেরটা কখন
+Der Server kann gebumpt werden: `/bump`	সার্ভার বাম্প করা যাবে: `/bump`
+Die Erinnerung ist abgeschaltet.	রিমাইন্ডার বন্ধ।
+🚀 Fleißigste Bumper	🚀 সেরা বাম্পার
+✅ Zwei Stunden nach jedem Bump erinnere ich an den nächsten.	✅ প্রতিটা বাম্পের দুই ঘণ্টা পর পরেরটার কথা মনে করিয়ে দেব।
+Ich erinnere nicht mehr ans Bumpen.	আমি আর কাউকে বাম্পের কথা মনে করাই না।
+Wähle einen Kanal.	একটা চ্যানেল বেছে নাও।
+Ein Kanal steht zweimal in der Liste.	একটা চ্যানেল দুবার আছে।
+Die Emojis sind ungültig.	ইমোজিগুলো সঠিক না।
+Wähle für jeden Kanal mindestens eine Regel.	সব চ্যানেলে অন্তত একটা নিয়ম দাও।
+Thread unter jeder Nachricht	প্রতি মেসেজের নিচে থ্রেড
+nur Bilder und Dateien	শুধু ছবি আর ফাইল
+Ankündigungen veröffentlichen	অ্যানাউন্সমেন্ট পাবলিশ
+Für diesen Kanal gelten keine Regeln mehr.	এই চ্যানেলে আর কোনো নিয়ম নেই।
+Für diesen Kanal gibt es keine Regeln.	এই চ্যানেলের কোনো নিয়ম নেই।
+Noch keine Regeln. Lege sie mit `/autochannel set` an.	এখনো কোনো নিয়ম নেই। `/autochannel set` দিয়ে যোগ করো।
+⚙️ Kanal-Automatik	⚙️ চ্যানেল অটোমেশন
+Die Pause darf höchstens einen Tag lang sein.	বিরতি সর্বোচ্চ এক দিন হতে পারে।
+Das Team braucht einen eigenen Kanal zum Prüfen.	রিভিউ করার জন্য টিমের আলাদা চ্যানেল লাগবে।
+Wähle zuerst den Kanal für die Beiträge.	আগে পোস্টের চ্যানেল বেছে নাও।
+Für anonyme Beiträge gesperrt	বেনামী পোস্ট থেকে ব্লক করা
+Anonym schreiben	বেনামে পোস্ট করো
+Das Team liest den Text vorher und gibt ihn frei. Es sieht nicht, von wem er ist.	টিম আগে টেক্সট পড়ে অনুমোদন দেয়। কে লিখেছে তা দেখে না।
+Der Text erscheint sofort.	টেক্সট সাথে সাথেই দেখা যায়।
+🤫 Anonym schreiben	🤫 বেনামে পোস্ট করো
+Dein Beitrag	তোমার পোস্ট
+Schreib nichts, woran man dich erkennt.	এমন কিছু লিখো না যাতে তোমাকে চেনা যায়।
+Anonyme Beiträge sind abgeschaltet.	বেনামী পোস্ট বন্ধ।
+Diesen Beitrag gibt es nicht, oder er ist älter als sieben Tage.	এই পোস্ট নেই বা সাত দিনের বেশি পুরোনো।
+So eine Sperre gibt es nicht.	এমন কোনো ব্লক নেই।
+Anonyme Beiträge sind hier nicht eingerichtet.	এখানে বেনামী পোস্ট সেটআপ করা নেই।
+Du kannst hier keine anonymen Beiträge mehr schreiben.	এখানে তুমি আর বেনামে পোস্ট করতে পারবে না।
+Gerade warten zu viele Beiträge auf das Team. Versuch es später.	টিমের কাছে এখন অনেক পোস্ট জমে আছে। পরে আবার চেষ্টা করো।
+Darüber ist schon entschieden.	এটার সিদ্ধান্ত আগেই হয়ে গেছে।
+🤫 Anonymer Beitrag	🤫 বেনামী পোস্ট
+Der Text ist zu kurz.	টেক্সটটা খুব ছোট।
+Freigeben	অনুমোদন দাও
+Ablehnen und sperren	বাতিল ও ব্লক করো
+Danke. Dein Beitrag liegt jetzt beim Team, ohne deinen Namen.	ধন্যবাদ। তোমার পোস্ট এখন টিমের কাছে, তোমার নাম ছাড়াই।
+Der Bot kann dort gerade nicht schreiben. Sag bitte dem Team Bescheid.	বট এখন ওখানে পোস্ট করতে পারছে না। টিমকে জানাও।
+Die Stunde muss zwischen 0 und 23 liegen.	ঘণ্টা 0 থেকে 23-এর মধ্যে হতে হবে।
+Ohne die eingebaute Liste brauchst du eigene Fragen.	বিল্ট-ইন লিস্ট ছাড়া তোমার নিজের প্রশ্ন লাগবে।
+Eine Frage ist leer.	একটা প্রশ্ন ফাঁকা।
+💬 Frage des Tages	💬 আজকের প্রশ্ন
+Lege zuerst einen Kanal und Fragen fest, zum Beispiel mit `/question setup`.	আগে চ্যানেল আর প্রশ্ন সেট করো, যেমন `/question setup` দিয়ে।
+Es kommen keine Fragen mehr.	আর কোনো প্রশ্ন আসবে না।
+Diese Frage gibt es schon.	এই প্রশ্ন আগে থেকেই আছে।
+Ausgeschaltet.	বন্ধ করা হয়েছে।
+Erlaubt sind 1 bis 365 Tage.	1 থেকে 365 দিন দেওয়া যাবে।
+Schreib die Dauer als `30m`, `2h`, `3d` oder `1w`, höchstens ein Jahr.	সময় `30m`, `2h`, `3d` বা `1w` হিসেবে লেখো, সর্বোচ্চ এক বছর।
+Es laufen schon zu viele Rollen auf Zeit.	আগে থেকেই অনেক বেশি টেম্পোরারি রোল আছে।
+Neue Mitglieder bekommen keine Rolle auf Zeit mehr.	নতুন মেম্বাররা আর টেম্পোরারি রোল পাবে না।
+Diese Rolle auf Zeit gibt es nicht.	এই টেম্পোরারি রোল নেই।
+Gerade hat niemand eine Rolle auf Zeit.	এখন কারও টেম্পোরারি রোল নেই।
+⏳ Rollen auf Zeit	⏳ টেম্পোরারি রোল
+Rolle auf Zeit	টেম্পোরারি রোল
+Rolle auf Zeit ist abgelaufen	টেম্পোরারি রোলের মেয়াদ শেষ
+`/autochannel set|off|list` – Kanäle, die sich selbst pflegen	`/autochannel set|off|list` – নিজে নিজে চলা চ্যানেল
+`/temprole add|end|list|join` – Rollen auf Zeit	`/temprole add|end|list|join` – টেম্পোরারি রোল
+`/question` – jeden Tag eine Frage	`/question` – প্রতিদিন একটা প্রশ্ন
+`/confess` – anonym schreiben	`/confess` – বেনামে পোস্ট করো
+`/manage confess setup|off|block|unblock` – anonyme Beiträge	`/manage confess setup|off|block|unblock` – বেনামী পোস্ট
+`/bumps` – wer am meisten gebumpt hat	`/bumps` – কে সবচেয়ে বেশি বাম্প করেছে
+`/manage bumps setup|off` – Erinnerung ans Bumpen	`/manage bumps setup|off` – বাম্প রিমাইন্ডার
+Neu ausgelost.	আবার ড্র করা হয়েছে।
+In <#{channel}> gesendet.	<#{channel}>-এ পাঠানো হয়েছে।
+Das Gewinnspiel läuft in <#{channel}>.	গিভঅ্যাওয়ে <#{channel}>-এ চলছে।
+Das Spiel läuft in <#{channel}>.	গেম <#{channel}>-এ চলছে।
+Gestellt in <#{channel}>.	<#{channel}>-এ জিজ্ঞেস করা হয়েছে।
+🔊 Vorgelesen in <#{channel}>.	🔊 <#{channel}>-এ পড়ে শোনানো হয়েছে।
+<@{user}> hat jetzt <@&{role}>.	<@{user}> এখন <@&{role}> পেয়েছে।
+<@{user}> hat <@&{role}> nicht mehr.	<@{user}>-এর আর <@&{role}> নেই।
+\n🎉 **Level {level}!** Du bist wieder ganz gesund.	\n🎉 **লেভেল {level}!** তুমি পুরো সুস্থ।
+Ein Punkt Energie braucht 1 bis 60 Minuten.	এক পয়েন্ট এনার্জি পেতে 1 থেকে 60 মিনিট লাগে।
+Der Gegner des Tages kann 50 bis 300 Prozent stark sein.	আজকের বসের শক্তি 50 থেকে 300 শতাংশ হতে পারে।
+Abenteuer: {} auf Level {}, {} Gold, {} Siege, {} gewonnene Duelle	অ্যাডভেঞ্চার: {}, লেভেল {}, {} গোল্ড, {}টা জয়, {}টা ডুয়েল জয়
+Du hast noch keine Figur. Mit `/adventure start` geht es los.	তোমার এখনো ক্যারেক্টার নেই। `/adventure start` দিয়ে শুরু করো।
+Das bist du schon. `/adventure hero` zeigt deine Figur.	তুমি আগে থেকেই একজন। `/adventure hero` তোমার ক্যারেক্টার দেখায়।
+Bring erst deinen Kampf zu Ende.	আগে তোমার লড়াই শেষ করো।
+Ein Wechsel der Klasse kostet {NEW_CLASS} Gold, du hast {}.	ক্লাস বদলাতে {NEW_CLASS} গোল্ড লাগে, তোমার আছে {}।
+Höchstes Level erreicht	সর্বোচ্চ লেভেলে পৌঁছে গেছ
+<@{user}> · {} · Level **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} Energie\n⚔️ Angriff {} · 🛡️ Verteidigung {}\n💰 {} Gold · 🧪 {} Tränke\n\n**{}**: {}	<@{user}> · {} · লেভেল **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} এনার্জি\n⚔️ অ্যাটাক {} · 🛡️ ডিফেন্স {}\n💰 {} গোল্ড · 🧪 {}টা পোশন\n\n**{}**: {}
+Trank trinken	পোশন খাও
+Erkunden	ঘুরে দেখো
+Laden	শপ
+{}\n{}\n{} Siege · {} Duelle	{}\n{}\n{}টা জয় · {}টা ডুয়েল
+🗺️ Abenteuer	🗺️ অ্যাডভেঞ্চার
+Ausrüstung	সরঞ্জাম
+Der Kampf läuft noch.	লড়াই এখনো চলছে।
+Du bist erschöpft. Neue Energie gibt es <t:{next}:R>.	তুমি একদম ক্লান্ত। নতুন এনার্জি আসবে <t:{next}:R>।
+Du bist {place}.	তুমি এখন {place}।
+📦 Du findest {place} eine Truhe mit **{gold}** Gold.	📦 {place} একটা সিন্দুক পেলে, ভেতরে **{gold}** গোল্ড।
+🧪 Jemand hat {place} einen Trank vergessen. Er gehört jetzt dir.	🧪 {place} কেউ একটা পোশন ফেলে গেছে। এখন ওটা তোমার।
+⛲ Du trinkst {place} aus einer Quelle und bist wieder ganz gesund.	⛲ {place} ঝরনার পানি খেয়ে পুরো সুস্থ হয়ে গেলে।
+📜 Du triffst {place} eine alte Abenteurerin. Ihre Geschichten bringen dir **{xp}** XP.{up}	📜 {place} এক বুড়ি অভিযাত্রীর সাথে দেখা। তার গল্পে পেলে **{xp}** XP।{up}
+Dieser Kampf ist schon vorbei.	এই লড়াই আগেই শেষ।
+🏃 Du läufst weg. {name} schaut dir verdutzt nach.	🏃 তুমি পালালে। {name} ভ্যাবাচ্যাকা খেয়ে গেল।
+Deine Fähigkeit braucht noch {} Runden.	তোমার স্কিলের আরও {} টার্ন লাগবে।
+💫 {skill}: **{damage}** Schaden.	💫 {skill}: **{damage}** ড্যামেজ।
+💫 {skill}: **{damage}** Schaden, **{healed}** geheilt.	💫 {skill}: **{damage}** ড্যামেজ, **{healed}** হিল।
+🛡️ Du wehrst ab und holst aus.	🛡️ তুমি ব্লক করে পাল্টা আঘাতের জন্য রেডি হলে।
+Du hast keinen Trank mehr.	তোমার আর কোনো পোশন নেই।
+🧪 Der Trank wirkt.	🧪 পোশন কাজ করছে।
+⚔️ Volltreffer! **{damage}** Schaden.	⚔️ ক্রিটিক্যাল হিট! **{damage}** ড্যামেজ।
+⚔️ Du triffst: **{damage}** Schaden.	⚔️ তুমি মারলে: **{damage}** ড্যামেজ।
+\n🏆 {name} ist besiegt! **{xp}** XP und **{gold}** Gold.	\n🏆 {name} হেরে গেছে! **{xp}** XP আর **{gold}** গোল্ড।
+\n🧪 Dazu ein Trank.	\n🧪 সাথে একটা পোশন।
+\n💢 {name} trifft dich: **{hit}** Schaden.	\n💢 {name} তোমাকে মারল: **{hit}** ড্যামেজ।
+\n😵 Du wachst im Gasthaus auf. **{lost}** Gold sind weg, sonst geht es dir gut.	\n😵 সরাইখানায় ঘুম ভাঙল। **{lost}** গোল্ড গেছে, বাকি সব ঠিক আছে।
+Gerade brauchst du keinen Trank oder hast keinen.	তোমার এখন পোশন লাগবে না, নয়তো তোমার কাছে নেই।
+{} für **{price}** Gold	{} – **{price}** গোল্ড
+schon das Beste	সেরাটা আগেই আছে
+<@{user}> hat **{}** Gold.\n\n⚔️ Waffe: {}\n🛡️ Rüstung: {}\n🧪 Trank: **{POTION}** Gold ({} von {MAX_POTIONS})\n\n{note}	<@{user}>-এর কাছে **{}** গোল্ড।\n\n⚔️ অস্ত্র: {}\n🛡️ বর্ম: {}\n🧪 পোশন: **{POTION}** গোল্ড ({MAX_POTIONS}টার মধ্যে {})\n\n{note}
+Waffe	অস্ত্র
+Rüstung	বর্ম
+Trank	পোশন
+🏪 Laden	🏪 শপ
+Dafür reicht dein Gold nicht, oder mehr davon geht nicht.	এটা কেনার সামর্থ্য নেই, বা আর নিতে পারবে না।
+✅ Gekauft.	✅ কেনা হয়েছে।
+🏆 Besiegt von {count} Mitgliedern! Morgen kommt der nächste.	🏆 {count} জন মেম্বার মিলে হারিয়ে দিয়েছে! পরেরটা কাল আসবে।
+❤️ `{}` {n}/{}\nJede Figur darf heute {STRIKES}-mal angreifen.	❤️ `{}` {n}/{}\nআজ প্রতিটা ক্যারেক্টার {STRIKES} বার আক্রমণ করতে পারবে।
+👑 Gegner des Tages	👑 আজকের বস
+Schaden	ড্যামেজ
+Beste Treffer	সেরা আঘাত
+Angreifen	আক্রমণ করো
+Er ist schon besiegt. Morgen kommt der nächste.	ও আগেই হেরে গেছে। পরেরটা কাল আসবে।
+Für heute hast du alles gegeben. Morgen geht es weiter.	আজ তোমার সবটা দিয়ে ফেলেছ। কাল আবার।
+⚔️ <@{user}> trifft für **{damage}**.{up}	⚔️ <@{user}> **{damage}** ড্যামেজ দিল।{up}
+{text}\nAlle, die dabei waren, bekommen Gold und XP.	{text}\nযারা অংশ নিয়েছে সবাই গোল্ড আর XP পাবে।
+Duelle sind auf diesem Server ausgeschaltet.	এই সার্ভারে ডুয়েল বন্ধ।
+<@{user}> hat noch keine Figur. `/adventure start` legt eine an.	<@{user}>-এর এখনো ক্যারেক্টার নেই। `/adventure start` দিয়ে বানানো যায়।
+<@{user}> ruht sich noch vom letzten Duell aus, bis <t:{next}:R>.	<@{user}> আগের ডুয়েলের পর এখনো বিশ্রাম নিচ্ছে, <t:{next}:R> পর্যন্ত।
+⚔️ <@{}> gegen <@{}>, beide auf Level {level}.\n🏆 <@{winner}> gewinnt nach {rounds} Runden! Beide lernen etwas dazu.	⚔️ <@{}> বনাম <@{}>, দুজনেই লেভেল {level}।\n🏆 {rounds} রাউন্ড পর <@{winner}> জিতল! দুজনেই কিছু শিখল।
+{text}\n\n{emoji} **{}** · Level {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}	{text}\n\n{emoji} **{}** · লেভেল {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}
+Trank ({})	পোশন ({})
+Abwehren	ব্লক
+Fliehen	পালাও
+⚔️ Kampf	⚔️ লড়াই
+<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}	<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}
+Weiterziehen	এগিয়ে যাও
+<@{who}> hat noch keine Figur.	<@{who}>-এর এখনো ক্যারেক্টার নেই।
+🗺️ Erfahrenste Figuren	🗺️ সবচেয়ে অভিজ্ঞ
+⚔️ <@{to}>, <@{from}> fordert dich zum Duell! Beide kämpfen auf demselben Level, zu verlieren gibt es nichts.	⚔️ <@{to}>, <@{from}> তোমাকে ডুয়েলে ডাকছে! দুজনেই সমান লেভেলে লড়বে, হারানোর কিছু নেই।
+Diese Herausforderung ist nicht für dich.	এই চ্যালেঞ্জ তোমার জন্য না।
+Das Duell fällt aus.	ডুয়েল বাতিল।
+Diese Herausforderung ist abgelaufen.	এই চ্যালেঞ্জের মেয়াদ শেষ।
+Das ist nicht deine Figur. Deine zeigt `/adventure hero`.	ওটা তোমার ক্যারেক্টার না। `/adventure hero` তোমারটা দেখায়।
+Schildstoß	ঢালের ধাক্কা
+trifft hart und halbiert den nächsten Treffer	জোরে মারে আর পরের আঘাত অর্ধেক করে
+Feuerball	ফায়ারবল
+macht mehr als doppelten Schaden	দ্বিগুণেরও বেশি ড্যামেজ দেয়
+Doppelschuss	ডাবল শট
+schießt zweimal hintereinander	পরপর দুবার তির ছোড়ে
+Heilendes Licht	হিলিং লাইট
+macht Schaden und heilt etwas	ড্যামেজ দেয় আর একটু হিল করে
+Riesenratte	দৈত্য ইঁদুর
+Höhlenfledermaus	গুহার বাদুড়
+Schattenwolf	ছায়া নেকড়ে
+Kellerspinne	মাটির নিচের মাকড়সা
+Wildschwein mit Laune	খিটখিটে বুনো শুয়োর
+Kobold	গবলিন
+Müder Zombie	ক্লান্ত জম্বি
+Steingolem	পাথরের গোলেম
+Laufender Kaktus	হাঁটা ক্যাকটাস
+Wüstenskorpion	মরুভূমির বিছা
+Klappergeist	খটখটে ভূত
+Brückentroll	ব্রিজের ট্রল
+Tiefseekrake	গভীর সাগরের ক্র্যাকেন
+Sumpfschlange	জলার সাপ
+Glutdrache Fauch	অঙ্গার ড্রাগন ফোঁস
+Eismammut Grummel	বরফ ম্যামথ গজগজ
+Graf Zahnweh	কাউন্ট দাঁতব্যথা
+Tintenfürst Oktavius	কালির রাজা অক্টাভিয়াস
+Rostkoloss XR-7	মরিচা দানব XR-7
+Sturmgeist Böe	ঝড়ের আত্মা দমকা
+Urzeitechse Knirsch	আদিম গিরগিটি কড়মড়
+im Nebelwald	কুয়াশাঘেরা বনে
+in einer alten Mine	পুরোনো এক খনিতে
+am Fuß des Vulkans	আগ্নেয়গিরির পাদদেশে
+in den Ruinen	ধ্বংসস্তূপে
+im verlassenen Turm	পরিত্যক্ত টাওয়ারে
+am Kristallsee	স্ফটিক হ্রদের ধারে
+auf der Hochebene	উঁচু মালভূমিতে
+im Kanal unter der Stadt	শহরের নিচের সুড়ঙ্গে
+Stabiler Ast	মজবুত ডাল
+Holzwaffe	কাঠের অস্ত্র
+Bronzewaffe	ব্রোঞ্জের অস্ত্র
+Eisenwaffe	লোহার অস্ত্র
+Stahlwaffe	ইস্পাতের অস্ত্র
+Silberwaffe	রুপার অস্ত্র
+Mondsteinwaffe	মুনস্টোন অস্ত্র
+Kristallwaffe	স্ফটিকের অস্ত্র
+Drachenwaffe	ড্রাগন অস্ত্র
+Sternenwaffe	তারার অস্ত্র
+Legendäre Waffe	লিজেন্ডারি অস্ত্র
+Alter Pullover	পুরোনো সোয়েটার
+Stoffrüstung	কাপড়ের বর্ম
+Lederrüstung	চামড়ার বর্ম
+Nietenrüstung	স্টাড বসানো বর্ম
+Kettenhemd	শিকলের বর্ম
+Eisenrüstung	লোহার বর্ম
+Stahlrüstung	ইস্পাতের বর্ম
+Mondsteinrüstung	মুনস্টোন বর্ম
+Drachenrüstung	ড্রাগন বর্ম
+Sternenrüstung	তারার বর্ম
+Legendäre Rüstung	লিজেন্ডারি বর্ম
+In <#{c}> antworte ich auf jede Nachricht.	<#{c}>-এর প্রতিটা মেসেজে আমি রিপ্লাই দিই।
+Jedes Mitglied darf {} Fragen am Tag stellen.	প্রতি মেম্বার দিনে {}টা প্রশ্ন করতে পারবে।
+Du hast heute schon {limit} Fragen gestellt. Morgen geht es weiter.	আজ তুমি আগেই {limit}টা প্রশ্ন করেছ। কাল আবার চেষ্টা করো।
+offen	ওপেন
+angenommen	গৃহীত
+abgelehnt	বাতিল
+Bewerbung „{name}“ vom {}: {state}	{}-এর “{name}” আবেদন: {state}
+Du kannst dich <t:{until}:R> wieder bewerben.	আবার আবেদন করতে পারবে <t:{until}:R>।
+Bewerbung: {}	আবেদন: {}
+Die Rolle ließ sich nicht vergeben. {}	রোল দেওয়া যায়নি। {}
+🎉 Deine Bewerbung „{}“ auf **{server}** wurde angenommen.	🎉 **{server}**-এ তোমার “{}” আবেদন গৃহীত হয়েছে।
+✅ Angenommen von <@{by}>	✅ গ্রহণ করেছে <@{by}>
+Deine Bewerbung „{}“ auf **{server}** wurde leider abgelehnt.	**{server}**-এ তোমার “{}” আবেদন বাতিল হয়েছে।
+❌ Abgelehnt von <@{by}>	❌ বাতিল করেছে <@{by}>
+Die Bewerbung ließ sich nicht senden. {}	আবেদন পাঠানো যায়নি। {}
+<@{0}> · {1}\nKonto seit <t:{2}:D>	<@{0}> · {1}\n<t:{2}:D> থেকে অ্যাকাউন্ট
+Ich brauche dafür „Server verwalten“. {}	এর জন্য আমার “Manage Server” লাগবে। {}
+🛡️ „{}“ ist aktiv. Wer „Server verwalten“ hat, ist ausgenommen.	🛡️ “{}” চালু। “Manage Server” থাকলে ছাড় পাবে।
+💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten.	💾 ব্যাকআপ {n}: {r}টা রোল আর {c}টা চ্যানেল। মেসেজ এতে নেই।
+Übernommen als Sicherung {n}. Mit `/backup restore` legst du alles an.	ব্যাকআপ {n} হিসেবে ইমপোর্ট হয়েছে। সব বানাতে `/backup restore` দাও।
+Sicherung von „{}“ vom <t:{}:f>: Ich lege alle Rollen und Kanäle an, deren Namen hier fehlen. Vorhandenes bleibt unverändert, gelöscht wird nichts.	“{}”-এর ব্যাকআপ, <t:{}:f>: যেসব রোল আর চ্যানেলের নাম এখানে নেই, সেগুলো বানাব। যা আছে তা থাকবে, কিছুই মুছবে না।
+{}. „{}“ <t:{}:f> · {} Rollen, {} Kanäle	{}. “{}” <t:{}:f> · {}টা রোল, {}টা চ্যানেল
+✅ {roles} Rollen und {channels} Kanäle angelegt.	✅ {roles}টা রোল আর {channels}টা চ্যানেল তৈরি হয়েছে।
+ Einiges ging nicht: {e}	 কিছু জিনিস হয়নি: {e}
+🏓 Pong! ({delay} ms)	🏓 পং! ({delay} ms)
+Bumps bei DISBOARD: {n}	DISBOARD-এ বাম্প: {n}
+Danke fürs Bumpen, <@{user}>! Das war dein {count}. Bump. Der nächste geht <t:{next}:R>.	বাম্পের জন্য ধন্যবাদ, <@{user}>! এ পর্যন্ত {count}টা হলো। পরেরটা করা যাবে <t:{next}:R>।
+Danke fürs Bumpen! Der nächste geht <t:{next}:R>.	বাম্পের জন্য ধন্যবাদ! পরেরটা করা যাবে <t:{next}:R>।
+{ping}⏰ Der Server kann wieder gebumpt werden: `/bump`	{ping}⏰ সার্ভার আবার বাম্প করা যাবে: `/bump`
+Nächster Bump: <t:{at}:R>	পরের বাম্প: <t:{at}:R>
+Sammelkarten: {} verschiedene, zusammen {}	ট্রেডিং কার্ড: {}টা আলাদা, মোট {}টা
+Der nächste Zug ist <t:{next}:R> bereit.	তোমার পরের ড্র রেডি হবে <t:{next}:R>।
+Davon hast du jetzt {count}.	এখন তোমার কাছে এটা {count}টা।
+<@{user}> zieht eine Karte. Noch {left} Züge.	<@{user}> কার্ড টানল। {left}টা ড্র বাকি।
+<@{who}> hat **{}** von {} Karten.	<@{who}>-এর কার্ড: **{}**/{}
+🔄 <@{}>, <@{own}> bietet dir **{}** für dein(e) **{}**.	🔄 <@{}>, <@{own}> তোমাকে **{}** দিতে চায়, বদলে চায় তোমার **{}**।
+{n} doppelte Karten verkauft.{}	{n}টা ডুপ্লিকেট কার্ড বিক্রি হয়েছে।{}
+✅ Getauscht: <@{}> bekommt **{}**, <@{}> bekommt **{}**.	✅ ট্রেড হয়ে গেছে: <@{}> পেল **{}**, <@{}> পেল **{}**।
+Verwarnung vom {}: {}	{}-এর ওয়ার্নিং: {}
+👢 {} wurde gekickt.	👢 {} কিক হয়েছে।
+🔨 {name} wurde gebannt.	🔨 {name} ব্যান হয়েছে।
+🕊️ <@{user}> ist nicht mehr gebannt.	🕊️ <@{user}> আর ব্যান নেই।
+🐢 Eine Nachricht alle {s} Sekunden.	🐢 প্রতি {s} সেকেন্ডে একটা মেসেজ।
+<@{user}> durch {}\n**Grund:** {reason}\nVerwarnung Nr. {count}	<@{user}>, দিয়েছে {}\n**কারণ:** {reason}\nওয়ার্নিং নং {count}
+⚠️ Du wurdest auf **{server}** verwarnt: {reason}	⚠️ **{server}**-এ ওয়ার্নিং: {reason}
+⚠️ <@{user}> hat jetzt {count} Verwarnungen.	⚠️ <@{user}>-এর এখন {count}টা ওয়ার্নিং।
+{count} Verwarnungen (automatisch)	{count}টা ওয়ার্নিং (অটোমেটিক)
+ Automatische Strafe: {}	 অটোমেটিক শাস্তি: {}
+{}. <t:{}:d> von {by}: {}	{}. <t:{}:d>, {by}: {}
+<@{}> hat keine Verwarnungen.	<@{}>-এর কোনো ওয়ার্নিং নেই।
+**Verwarnungen von <@{}>**\n{t}	**<@{}>-এর ওয়ার্নিং**\n{t}
+Höchstens {MAX_RULES} Kanäle je Server.	সার্ভারে সর্বোচ্চ {MAX_RULES}টা চ্যানেল।
+Nachrichten bleiben höchstens {MAX_MINUTES} Minuten, also eine Woche.	মেসেজ সর্বোচ্চ {MAX_MINUTES} মিনিট থাকতে পারে, মানে এক সপ্তাহ।
+Reaktionen {}	রিয়্যাকশন {}
+löschen nach {} Minuten	{} মিনিট পর মুছে যাবে
+Beitrag von {}	{}-এর পোস্ট
+<@{}>, hier sind nur Bilder und Dateien erlaubt. Zum Antworten eignet sich ein Thread.	<@{}>, এখানে শুধু ছবি আর ফাইল চলে। রিপ্লাই দিতে থ্রেড ভালো।
+Geburtstag: {day}.{month}.	জন্মদিন: {month}/{day}
+Abwesend seit {}: {text}	{} থেকে AFK: {text}
+Erinnerung am {}: {}	{}-এর রিমাইন্ডার: {}
+Vorschlag: {}	সাজেশন: {}
+Abgestimmt über {votes} Vorschläge	{votes}টা সাজেশনে ভোট দিয়েছ
+💤 <@{user}> ist weg: {reason}	💤 <@{user}> এখন AFK: {reason}
+🎂 Gemerkt: {day}. {}	🎂 মনে রাখলাম: {day} {}।
+{d}. {month} · <@{u}>	{d} {month} · <@{u}>
+Höchstens {MAX_REMINDERS} Erinnerungen.	সর্বোচ্চ {MAX_REMINDERS}টা রিমাইন্ডার।
+⏰ Ich erinnere dich <t:{at}:R>.	⏰ তোমাকে মনে করিয়ে দেব <t:{at}:R>।
+Danke! Dein Vorschlag steht in <#{channel}>.	ধন্যবাদ! তোমার সাজেশন <#{channel}>-এ আছে।
+💤 <@{}> ist seit <t:{at}:R> weg: {reason}	💤 <@{}> <t:{at}:R> থেকে AFK: {reason}
+👋 Willkommen zurück, <@{}>!	👋 ওয়েলকাম ব্যাক, <@{}>!
+🎂 Alles Gute zum Geburtstag, {names}!	🎂 শুভ জন্মদিন, {names}!
+Prüfsumme zum anonymen Beitrag Nr. {number} vom {}, zum Sperren bei Missbrauch	{}-এর বেনামী পোস্ট নং {number}-এর চেকসাম, অপব্যবহার ব্লক করতে
+Anonymer Beitrag vom {}, wartet auf das Team	{}-এর বেনামী পোস্ট, টিমের অপেক্ষায়
+{review} Auf dem Server sieht niemand deinen Namen. Der Bot merkt sich sieben Tage lang eine Prüfsumme, damit das Team Störer sperren kann. Wer den Bot betreibt, könnte sie mit Aufwand dir zuordnen, und Discord kennt dein Konto immer.	{review} সার্ভারের কেউ তোমার নাম দেখে না। অপব্যবহারকারী ব্লক করতে বট সাত দিন একটা চেকসাম রাখে। বট যে চালায় সে একটু খাটলে তোমাকে বের করতে পারে, আর Discord তো সবসময় তোমার অ্যাকাউন্ট চেনে।
+🤫 Anonymer Beitrag Nr. {number}	🤫 বেনামী পোস্ট নং {number}
+✅ Anonyme Beiträge erscheinen in <#{channel}>.	✅ বেনামী পোস্ট <#{channel}>-এ দেখা যাবে।
+Gesperrt. Mit `/manage confess unblock` und der Nummer {number} hebst du das auf.	ব্লক হয়েছে। তুলতে `/manage confess unblock`-এ নম্বর {number} দাও।
+Aufgehobene Sperren: {n}	ব্লক তোলা হয়েছে: {n}
+Warte noch {} Minuten bis zum nächsten Beitrag.	পরের পোস্টের আগে আরও {} মিনিট অপেক্ষা করো।
+✅ Freigegeben von <@{by}> als Nr. {number}	✅ <@{by}> অনুমোদন দিয়েছে, নং {number}
+🚫 Abgelehnt und gesperrt von <@{by}>, Sperre Nr. {number}	🚫 <@{by}> বাতিল করে ব্লক করেছে, ব্লক নং {number}
+Danke. Dein Beitrag steht in <#{channel}>, ohne deinen Namen.	ধন্যবাদ। তোমার পোস্ট <#{channel}>-এ আছে, তোমার নাম ছাড়াই।
+`/{name}` ist schon ein Befehl des Bots.	`/{name}` আগে থেকেই বটের একটা কমান্ড।
+⏸️ `/{name}` ist aus.	⏸️ `/{name}` বন্ধ।
+✅ `/{name}` ist bereit.	✅ `/{name}` রেডি।
+🗑️ `/{name}` gelöscht.	🗑️ `/{name}` মুছে ফেলা হয়েছে।
+`/{name}` ist schon ein Sound.	`/{name}` আগে থেকেই একটা সাউন্ড।
+Höchstens {MAX_COMMANDS} eigene Befehle je Server.	প্রতি সার্ভারে সর্বোচ্চ {MAX_COMMANDS}টা কাস্টম কমান্ড।
+✅ `/{name}` ist bereit. Schaltflächen, erlaubte Rollen und mehr stellst du im Dashboard ein.	✅ `/{name}` রেডি। বাটন, অনুমোদিত রোল ইত্যাদি ড্যাশবোর্ডে সেট করা যায়।
+Höchstens {MAX_REPLIES} Antworten je Server.	সার্ভারে সর্বোচ্চ {MAX_REPLIES}টা রিপ্লাই।
+✅ Ich antworte jetzt auf „{trigger}“.	✅ এখন থেকে “{trigger}”-এ রিপ্লাই দেব।
+Höchstens {MAX_PLANNED} geplante Nachrichten.	সর্বোচ্চ {MAX_PLANNED}টা শিডিউল করা মেসেজ।
+🗓️ Nr. {id} kommt <t:{at}:f> in <#{}>.	🗓️ নং {id} পাঠানো হবে <t:{at}:f>, <#{}>-এ।
+Dafür brauchst du eine dieser Rollen: {roles}.	এর জন্য এই রোলগুলোর একটা লাগবে: {roles}।
+Diesen Befehl gibt es nur in {all}.	এই কমান্ড শুধু {all}-এ কাজ করে।
+Das geht wieder <t:{ready}:R>.	এটা আবার করতে পারবে <t:{ready}:R>।
+Ich kann die Rolle <@&{role}> nicht ändern. {text}	<@&{role}> রোল বদলাতে পারছি না। {text}
+✅ Du hast jetzt <@&{role}>.	✅ তুমি এখন <@&{role}> পেয়েছ।
+✅ Du hast <@&{role}> nicht mehr.	✅ তোমার আর <@&{role}> নেই।
+Höchstens {MAX_LINKS} Schaltflächen je Nachricht.	প্রতি মেসেজে সর্বোচ্চ {MAX_LINKS}টা বাটন।
+„{e}“ ist kein Emoji.	“{e}” কোনো ইমোজি না।
+Höchstens {max} Emojis.	সর্বোচ্চ {max}টা ইমোজি।
+Höchstens {MAX_OWN} eigene Fragen.	তোমার নিজের প্রশ্ন সর্বোচ্চ {MAX_OWN}টা।
+Frage vom {day:02}.{month:02}.	{day:02}/{month:02}-এর প্রশ্ন
+Ab jetzt kommt täglich um {hour} Uhr eine Frage in <#{channel}>.	এখন থেকে প্রতিদিন জার্মান সময় {hour}:00-এ <#{channel}>-এ প্রশ্ন আসবে।
+Gespeichert als Frage {}.	প্রশ্ন {} হিসেবে সেভ হয়েছে।
+Täglich um {} Uhr in <#{c}>.	প্রতিদিন জার্মান সময় {}:00-এ <#{c}>-এ।
+Noch offen: {open} eigene, {left} aus der Liste.	বাকি আছে: তোমার নিজের {open}টা, লিস্টের {left}টা।
+Spielgeld: {}, Tagesserie: {}	কয়েন: {}, ডেইলি স্ট্রিক: {}
+Gekauft im Shop: {n}× {name}	শপ থেকে কেনা: {n}× {name}
+<@{user}> hat jetzt **{coins}** {}.	<@{user}>-এর এখন **{coins}** {}।
+🎁 Du bekommst **{coins}** {}. Serie: {days} Tage.	🎁 তুমি পেলে **{coins}** {}। স্ট্রিক: {days} দিন।
+Die nächste Belohnung gibt es <t:{next}:R>.	তোমার পরের রিওয়ার্ড রেডি হবে <t:{next}:R>।
+<@{who}> hat **{}** {}\nBesitz: {items}	<@{who}>-এর আছে **{}** {}\nজিনিসপত্র: {items}
+💼 {job} und **{coins}** {} verdient.	💼 {job} আর কামালে **{coins}** {}।
+Du bist müde. Arbeiten geht wieder <t:{next}:R>.	তুমি ক্লান্ত। আবার কাজ করতে পারবে <t:{next}:R>।
+💸 <@{own}> schenkt <@{}> **{amount}** {}.	💸 <@{own}> <@{}>-কে **{amount}** {} দিল।
+Die Währung heißt jetzt {}.	কারেন্সির নাম এখন {}।
+{} Du hast nichts bezahlt.	{} তোমার কিছু কাটা হয়নি।
+🛍️ Du hast **{}** gekauft.	🛍️ তুমি **{}** কিনলে।
+Einsatz: {}\nDu: {}\nBank: {} `?`	বাজি: {}\nতুমি: {}\nডিলার: {} `?`
+Verloren (−{})	হেরেছ (−{})
+Gewonnen (+{})	জিতেছ (+{})
+Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}	তুমি: {}\nডিলার: {}\n\n**{result}** · ব্যালেন্স: {coins}
+Verloren (−{bet})	হেরেছ (−{bet})
+{shown}\n**{result}** · Guthaben: {} {}	{shown}\n**{result}** · ব্যালেন্স: {} {}
+Termin angelegt: {title} am {at}	ইভেন্ট তৈরি: {title}, {at}
+Termin {title} am {at}: {answer}	ইভেন্ট {title}, {at}: {answer}
+\n+{} weitere	\nআরও +{}টা
+❌ Abgesagt: {}	❌ বাতিল: {}
+✅ Dabei ({}{max})	✅ যাচ্ছে ({}{max})
+❔ Vielleicht ({})	❔ হয়তো ({})
+🚫 Nicht dabei ({})	🚫 যাচ্ছে না ({})
+<t:{}:f> · [{}]({link}) · {} dabei	<t:{}:f> · [{}]({link}) · {} জন যাচ্ছে
+⏰ **{}** beginnt <t:{}:R>. {names}	⏰ **{}** শুরু হবে <t:{}:R>। {names}
+Höchstens {MAX_FEEDS} Abos je Server.	সার্ভারে সর্বোচ্চ {MAX_FEEDS}টা ফিড।
+✅ Abo {id}: `{}`. Neues erscheint in <#{channel}>, geprüft wird alle fünf Minuten.	✅ সাবস্ক্রিপশন {id}: `{}`। খবর <#{channel}>-এ আসবে, প্রতি পাঁচ মিনিটে চেক হয়।
+▶️ Neues Video von **{}**	▶️ **{}**-এর নতুন ভিডিও
+🔴 **{}** ist jetzt live!	🔴 **{}** এখন লাইভ!
+📰 Neues von **{}**	📰 **{}**-এর খবর
+Ein neuer Wurf braucht 1 bis 60 Minuten.	নতুন করে বড়শি ফেলতে 1 থেকে 60 মিনিট লাগে।
+Angeln: {} Fänge, {} verschiedene, {} Punkte	মাছ ধরা: {}টা ধরা, {}টা আলাদা, {} পয়েন্ট
+Die Fische haben sich verzogen. Der nächste Wurf geht <t:{next}:R>.	মাছ পালিয়েছে। পরের বার বড়শি রেডি হবে <t:{next}:R>।
+\n✨ Neu in deiner Sammlung!	\n✨ তোমার কালেকশনে নতুন!
+\n📏 Dein bisher größter!	\n📏 এ পর্যন্ত তোমার সবচেয়ে বড়টা!
+<@{user}> zieht etwas aus dem Wasser:\n## {}\n{} · {size} cm{state}\n\nNoch {left} Würfe · {} Köder	<@{user}> পানি থেকে কিছু একটা তুলল:\n## {}\n{} · {size} cm{state}\n\nআর {left} বার বাকি · {}টা টোপ
+Noch einmal	আবার ফেলো
+Alles verkaufen	সব বেচে দাও
+🎣 Angeln	🎣 মাছ ধরা
+Punkte	পয়েন্ট
+Dein Korb ist leer.	তোমার ঝুড়ি ফাঁকা।
+ (+{coins} Punkte)	 (+{coins} পয়েন্ট)
+🧺 <@{user}> verkauft {count} Fänge.{gain}	🧺 <@{user}> {count}টা ধরা মাছ বেচল।{gain}
+Nächste: {} für **{price}** {unit}	পরেরটা: {}, দাম **{price}** {unit}
+Eine bessere gibt es nicht.	এর চেয়ে ভালো আর নেই।
+<@{user}> hat **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** Köder\n{TIN} Köder für **{TIN_PRICE}** {unit}. Jeder Wurf verbraucht einen und lockt Selteneres an.\n\n{note}	<@{user}>-এর **{coins}** {unit} আছে।\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}**টা টোপ\n{TIN}টা টোপ **{TIN_PRICE}** {unit}। প্রতিবার একটা লাগে, দুর্লভ মাছ টানে।\n\n{note}
+Bessere Angel	ভালো ছিপ
+Köder	টোপ
+Auswerfen	বড়শি ফেলো
+🏪 Angelladen	🏪 মাছ ধরার দোকান
+Dafür reicht es gerade nicht, oder mehr davon geht nicht.	এখন এটা কেনার সামর্থ্য নেই, বা আর নিতে পারবে না।
+<@{who}> kennt **{}** von {} Arten, {} Fänge.\n🎣 {} · 🪱 {} Köder · {} Würfe bereit\n🧺 {count} im Korb, wert {coins} {unit}	<@{who}> চেনে **{}**/{} প্রজাতি, ধরেছে {}টা।\n🎣 {} · 🪱 {}টা টোপ · {}বার রেডি\n🧺 ঝুড়িতে {count}টা, দাম {coins} {unit}
+🐟 Fangbuch	🐟 ক্যাচ বুক
+Fänge	মাছ
+Arten	প্রজাতি
+🎣 Beste Angler	🎣 সেরা মাছশিকারি
+Das ist nicht deine Angel. Wirf mit `/fishing cast` selbst eine aus.	ওটা তোমার ছিপ না। নিজেরটার জন্য `/fishing cast` দাও।
+Stock mit Schnur	সুতা বাঁধা লাঠি
+Bambusangel	বাঁশের ছিপ
+Glasfaserangel	ফাইবারগ্লাস ছিপ
+Karbonangel	কার্বন ছিপ
+Hochseeangel	গভীর সাগরের ছিপ
+Angel des Wasserkönigs	জলরাজের ছিপ
+Richtige Antworten im Quiz: {n}	কুইজের সঠিক উত্তর: {n}
+Minispiele: {played} gespielt, {won} gewonnen	মিনি গেম: {played}টা খেলা, {won}টা জয়
+Hat im Zählkanal zuletzt gezählt	কাউন্টিং চ্যানেলে শেষ গুনেছে
+In <#{c}> wird jetzt gezählt. Beginnt mit 1. Niemand darf zweimal hintereinander.	<#{c}>-এ এখন কাউন্টিং শুরু। 1 দিয়ে শুরু করো। কেউ পরপর দুবার গুনতে পারবে না।
+{} <@{}> ist dran.	{} এবার <@{}>-এর পালা।
+🏆 {} <@{}> gewinnt!{note}	🏆 {} <@{}> জিতল!{note}
+<@{}> gegen <@{}>\n{head}	<@{}> বনাম <@{}>\n{head}
+```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}	```\n{}\n```\nচেষ্টা: {}\nআন্দাজ: {used}{end}
+🏆 Richtig, es war **{hint}**! Versuche: {tries}{note}	🏆 ঠিক ধরেছ, ওটা ছিল **{hint}**! চেষ্টা: {tries}{note}
+{hint}\nVersuche: {tries}	{hint}\nচেষ্টা: {tries}
+Ich denke an eine Zahl von 1 bis {max}.\n{state}	আমি 1 থেকে {max}-এর মধ্যে একটা সংখ্যা ভাবছি।\n{state}
+**{question}**\n✅ {}\n<@{user}> wusste es!{note}	**{question}**\n✅ {}\n<@{user}> জানত!{note}
+**{question}**\nJede Person hat einen Versuch.	**{question}**\nসবার একটাই চান্স।
+<@{}> gegen <@{}>	<@{}> বনাম <@{}>
+🏆 <@{}> gewinnt!	🏆 <@{}> জিতল!
+{} gegen {}\n{result}	{} বনাম {}\n{result}
+Du nimmst {}. Jetzt fehlt noch die andere Person.	তুমি নিলে {}। এখন শুধু আরেকজন দরকার।
+Schreib eine Zahl von 1 bis {max}.	1 থেকে {max}-এর মধ্যে একটা সংখ্যা লেখো।
+{n} ist zu klein.	{n} অনেক ছোট।
+{n} ist zu groß.	{n} অনেক বড়।
+Wort mit fünf Buchstaben	পাঁচ অক্ষরের শব্দ
+Was ist gemeint?	এটা কী?
+ (für heute gibt es kein Spielgeld mehr)	 (আজ গেম থেকে আর কয়েন নেই)
+{}: {} von {} gewonnen	{}: জয় {}/{}
+<@{who}> hat noch nichts gespielt.	<@{who}> এখনো খেলেনি।
+<@{who}> hat **{won}** von **{played}** Spielen gewonnen.\n\n{lines}	<@{who}> **{played}**টা গেমের মধ্যে **{won}**টা জিতেছে।\n\n{lines}
+Siege	জয়
+🎮 Spiele	🎮 গেম
+💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**.	💥 <@{}> **{reached}**-এ এসে ভেঙে দিল। {why} আবার **1** থেকে।
+Dieses Feld ist schon offen.	এই ঘর আগেই খোলা।
+Hier steckt eine Fahne. Nimm sie erst weg.	এখানে একটা ফ্ল্যাগ আছে। আগে সরাও।
+💥 Verloren!	💥 তুমি হেরে গেছ!
+🏆 Geschafft!{note}	🏆 পেরে গেছ!{note}
+🚩 Du setzt gerade Fahnen.	🚩 তুমি ফ্ল্যাগ বসাচ্ছ।
+Tippe auf ein Feld.	একটা ঘরে ট্যাপ করো।
+💣 **Minesweeper** · <@{}>\nMinen: {} · Fahnen: {flags}\n{state}	💣 **মাইনসুইপার** · <@{}>\nমাইন: {} · ফ্ল্যাগ: {flags}\n{state}
+🚩 Fahnen	🚩 ফ্ল্যাগ
+Aufgeben	হার মানো
+Diese Karte liegt schon offen.	এই কার্ড আগেই উল্টানো।
+🧩 **Memory** · <@{own}>\nVersuche: {} · Ziel: höchstens {LIMIT}	🧩 **মেমরি** · <@{own}>\nচেষ্টা: {} · লক্ষ্য: সর্বোচ্চ {LIMIT}
+🧩 **Memory**\n<@{}> {} : {} <@{}>	🧩 **মেমরি**\n<@{}> {} : {} <@{}>
+🏆 <@{w}> gewinnt!{note}	🏆 <@{w}> জিতল!{note}
+Alle Paare gefunden!	সব জোড়া পাওয়া গেছে!
+<@{0}> deckt auf. Ein Paar darf man behalten und weitermachen.	<@{0}>-এর পালা। জোড়া পেলে আবার।
+Mehr Tipps gibt es nicht.	আর কোনো হিন্ট নেই।
+Auflösen darf nur, wer das Rätsel gestartet hat.	যে ধাঁধা শুরু করেছে শুধু সে উত্তর দেখাতে পারবে।
+🏆 <@{user}> hat es: **{answer}**{note}	🏆 <@{user}> ধরে ফেলেছে: **{answer}**{note}
+Es war **{answer}**.	উত্তর ছিল **{answer}**।
+Was ist gemeint?\n`{letters}`	এটা কী?\n`{letters}`
+Tipp	হিন্ট
+Auflösen	উত্তর দেখাও
+🧐 Emoji-Rätsel	🧐 ইমোজি ধাঁধা
+🗣️ **Wahrheit** für <@{user}>\n### {text}	🗣️ <@{user}>-এর জন্য **ট্রুথ**\n### {text}
+🎬 **Pflicht** für <@{user}>\n### {text}	🎬 <@{user}>-এর জন্য **ডেয়ার**\n### {text}
+Wer traut sich? Wähle Wahrheit oder Pflicht. Was dir unangenehm ist, lässt du einfach aus.	কার সাহস আছে? ট্রুথ বা ডেয়ার বেছে নাও। অস্বস্তি লাগলে স্কিপ করো।
+Wahrheit	ট্রুথ
+Pflicht	ডেয়ার
+Zufall	র‍্যান্ডম
+🎭 Wahrheit oder Pflicht	🎭 ট্রুথ অর ডেয়ার
+Weiter geht es nur, wenn die Person klickt, die angefangen hat.	যে শুরু করেছে শুধু সে পরেরটায় যেতে পারবে।
+Nächste Frage	পরের প্রশ্ন
+🤔 Würdest du eher …	🤔 কোনটা বেছে নেবে …
+Du warst zu früh und musst diese Runde aussetzen.	বেশি আগে চেপেছ, এই রাউন্ডে তুমি বাদ।
+⏱️ Zu früh!	⏱️ বেশি আগে!
+⚡ <@{user}> war mit {} ms am schnellsten!{note}	⚡ <@{user}> সবচেয়ে ফাস্ট, {} ms!{note}
+⚡ **Jetzt!**	⚡ **এখন!**
+Klick!	ক্লিক!
+⚡ Gleich wird der Knopf grün. Wer dann zuerst klickt, gewinnt. Wer zu früh klickt, ist raus.	⚡ বাটনটা একটু পরেই সবুজ হবে। তারপর প্রথম ক্লিক জিতবে। আগে চাপলে বাদ।
+Warten …	অপেক্ষা করো …
+Überspringen darf nur, wer das Spiel gestartet hat.	যে গেম শুরু করেছে শুধু সে স্কিপ করতে পারবে।
+Übersprungen: {} = {}	স্কিপ: {} = {}
+Jemand war schneller, es läuft schon die nächste Aufgabe.	কেউ আগে পেরে গেছে, পরের অঙ্ক চলে এসেছে।
+❌ Das stimmt nicht. Versuch es noch einmal!	❌ হয়নি। আবার চেষ্টা করো!
+Schreib eine Zahl.	একটা সংখ্যা লেখো।
+✅ <@{user}>: {} = {}	✅ <@{user}>: {} = {}
+Aufgabe {} von {ROUNDS}\n## {}	অঙ্ক {}/{ROUNDS}\n## {}
+Niemand hat gewonnen.	কেউ জেতেনি।
+Gleichstand an der Spitze!{note}	শীর্ষে টাই!{note}
+Antworten	উত্তর দাও
+🧮 Kopfrechnen	🧮 মানসাঙ্ক
+Der erste Schuss ist gefallen, jetzt bleibt alles, wo es ist.	প্রথম গোলা ছোড়া হয়ে গেছে, এখন সব যেখানে আছে সেখানেই থাকবে।
+🚢 Deine Flotte, nur du siehst sie:\n{picture}	🚢 তোমার বহর, শুধু তুমি দেখতে পাচ্ছ:\n{picture}
+Dorthin hast du schon geschossen.	ওখানে আগেই গোলা মেরেছ।
+🌊 <@{user}> trifft nur Wasser.	🌊 <@{user}>-এর গোলা পানিতে পড়ল।
+💥 <@{user}> versenkt ein Schiff!	💥 <@{user}> একটা জাহাজ ডুবিয়ে দিল!
+💥 <@{user}> trifft und darf noch einmal.	💥 <@{user}> লাগিয়েছে, আবার মারতে পারবে।
+🏆 <@{}> gewinnt!{note}	🏆 <@{}> জিতল!{note}
+🎯 <@{}> schießt.	🎯 এবার <@{}>-এর গোলা মারার পালা।
+🚢 **Schiffe versenken**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}	🚢 **ব্যাটলশিপ**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}
+Meine Flotte	আমার বহর
+Neu aufstellen	নতুন করে সাজাও
+In diese Richtung bewegt sich nichts.	ওদিকে কিছু নড়ে না।
+🏆 {} erreicht!{note}	🏆 তুমি {}-এ পৌঁছে গেছ!{note}
+Kein Zug mehr möglich.	আর কোনো চাল নেই।
+Schiebe gleiche Zahlen zusammen, bis {} da steht.	{} পেতে সমান সংখ্যা জোড়া লাগাও।
+🔢 **2048** · <@{}> · Punkte: {}\n```\n{field}\n```{state}	🔢 **2048** · <@{}> · পয়েন্ট: {}\n```\n{field}\n```{state}
+Beenden	থামাও
+Das Wort braucht genau {LETTERS} Buchstaben.	শব্দে ঠিক {LETTERS}টা অক্ষর লাগবে।
+Dieses Wort hattest du schon.	এই শব্দ আগেই দিয়েছ।
+🏆 Erraten!{note}	🏆 ধরে ফেলেছ!{note}
+Es war **{word}**.	শব্দটা ছিল **{word}**।
+🟩 richtig · 🟨 andere Stelle · ⬛ nicht im Wort	🟩 ঠিক · 🟨 অন্য জায়গায় · ⬛ শব্দে নেই
+Nicht im Wort: {missing}	শব্দে নেই: {missing}
+<@{}> sucht ein Wort mit {LETTERS} Buchstaben.\n\n{}\n\n{state}	<@{}> {LETTERS} অক্ষরের একটা শব্দ খুঁজছে।\n\n{}\n\n{state}
+Wort eingeben	শব্দ লেখো
+🟩 Wortraten	🟩 শব্দ আন্দাজ
+Rolle <@&{role}>	রোল <@&{role}>
+mindestens Level {}	অন্তত লেভেল {}
+Konto älter als {} Tage	অ্যাকাউন্টের বয়স {} দিনের বেশি
+Dafür fehlt dir etwas. Nötig: {}.	এর জন্য তোমার কিছু একটা বাকি। লাগবে: {}।
+Teilnahme am Gewinnspiel „{}“	“{}” গিভঅ্যাওয়েতে এন্ট্রি
+🎉 Neu ausgelost: {} – **{}**	🎉 আবার ড্র হলো: {} – **{}**
+`{id}` {prize} – <t:{}:R>, {} dabei	`{id}` {prize} – <t:{}:R>, {} জন অংশ নিচ্ছে
+Gewinnspiel gestartet. Nachrichten-ID: `{}`	গিভঅ্যাওয়ে শুরু হয়েছে। মেসেজ ID: `{}`
+Ich kann hier nicht schreiben. {}	এখানে লিখতে পারছি না। {}
+🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen.	🎉 তুমি আছ! ({n} জন) বের হতে আবার ক্লিক করো।
+Das Gewinnspiel **{}** endet ohne Teilnehmende.	**{}** গিভঅ্যাওয়ে কোনো অংশগ্রহণকারী ছাড়াই শেষ।
+🎉 Glückwunsch {}! Gewonnen: **{}**	🎉 অভিনন্দন {}! তুমি জিতেছ: **{}**
+Endet <t:{}:R>\nGewinner: {}	শেষ হবে <t:{}:R>\nবিজয়ী: {}
+Beendet – gewonnen: {}	শেষ – জিতেছে: {}
+\nVoraussetzung: {t}	\nশর্ত: {t}
+\nDoppelte Chance mit <@&{r}>	\n<@&{r}> থাকলে দ্বিগুণ চান্স
+Das geht nur in <#{only}>.	এটা শুধু <#{only}>-এ কাজ করে।
+Level {}: {} Punkte, {} Nachrichten, {} Minuten im Sprachkanal	লেভেল {}: {} পয়েন্ট, {}টা মেসেজ, ভয়েস চ্যানেলে {} মিনিট
+<@{user}> ist jetzt Level {level}.	<@{user}> এখন লেভেল {level}।
+**Level {level}** · Platz {}\n{progress} / {} XP · {} Nachrichten · {} Minuten Sprache	**লেভেল {level}** · র‍্যাঙ্ক {}\n{progress} / {} XP · {}টা মেসেজ · ভয়েসে {} মিনিট
+Meldung beim Aufstieg {manage}	লেভেল-আপের মেসেজ {manage}
+{} Nachrichten  ·  {} Minuten Sprache	{}টা মেসেজ  ·  ভয়েসে {} মিনিট
+Level {level}   #{place}	লেভেল {level}   #{place}
+**{name}** · Level {level} · Platz {place}\n{progress} / {next} XP · {details}	**{name}** · লেভেল {level} · র‍্যাঙ্ক {place}\n{progress} / {next} XP · {details}
+Ab Level {wanted} gibt es <@&{}>.	{wanted} লেভেল থেকে তুমি <@&{}> পাবে।
+Keine Rolle mehr für Level {wanted}.	{wanted} লেভেলে আর কোনো রোল নেই।
+In <#{c}> gibt es wieder XP.	<#{c}>-এ XP আবার চালু।
+In <#{c}> gibt es kein XP mehr.	<#{c}>-এ আর XP নেই।
+Es gibt jetzt {} % der üblichen Punkte.	মেম্বাররা এখন সাধারণ পয়েন্টের {} % পাবে।
+Level {n}: <@&{r}>	লেভেল {n}: <@&{r}>
+**Belohnungen**\n{}\n**Ohne XP:** {}\n**Tempo:** {} %	**রিওয়ার্ড**\n{}\n**XP ছাড়া:** {}\n**গতি:** {} %
+**Kanal:** {channel}\n{}	**চ্যানেল:** {channel}\n{}
+Von <@{}> in <#{channel}>\n{}	<@{}> লিখেছিল, <#{channel}>-এ\n{}
+Ältere Nachricht in <#{channel}>, Inhalt nicht bekannt.	<#{channel}>-এর পুরোনো মেসেজ, লেখা জানা নেই।
+{} Nachrichten in <#{channel}>	<#{channel}>-এ {}টা মেসেজ
+Von <@{}> in <#{}> · [Zur Nachricht]({})\n**Vorher:** {}\n**Jetzt:** {}	<@{}> লিখেছে, <#{}>-এ · [মেসেজে যাও]({})\n**আগে:** {}\n**এখন:** {}
+<@{}> ({})\nKonto erstellt <t:{created}:R>	<@{}> ({})\nঅ্যাকাউন্ট তৈরি <t:{created}:R>
+<@{}> kam in <#{c}>	<@{}> <#{c}>-এ ঢুকল
+<@{}> verließ <#{c}>	<@{}> <#{c}> থেকে বের হলো
+<@{}> wechselte von <#{a}> zu <#{b}>	<@{}> <#{a}> থেকে <#{b}>-এ গেল
+{target}durch <@{}>	{target}করেছে <@{}>
+\n**Grund:** {}	\n**কারণ:** {}
+**{}**\n{} Mitglieder · {} Kanäle	**{}**\n{} জন মেম্বার · {}টা চ্যানেল
+Server-ID {guild}	সার্ভার ID {guild}
+Hallo {name}	হ্যালো {name}
+Discord antwortet mit {} (Code {}): {}	Discord উত্তর দিল {} (কোড {}): {}
+Mir fehlen Rechte. Nötig sind: {bot_needs}.	আমার পারমিশন কম আছে। লাগবে: {bot_needs}।
+/{command} durch {}	/{command}, করেছে {}
+🔇 <@{user}> ist bis <t:{until}:f> stummgeschaltet.	🔇 <@{user}> <t:{until}:f> পর্যন্ত মিউট।
+<@{user}> hat keinen Timeout.	<@{user}>-এর কোনো টাইমআউট নেই।
+🔊 Der Timeout von <@{user}> ist aufgehoben.	🔊 <@{user}>-এর টাইমআউট তুলে দেওয়া হয়েছে।
+Keine löschbaren Nachrichten gefunden. {hint}	মোছার মতো মেসেজ নেই। {hint}
+🧹 {n} Nachrichten gelöscht.	🧹 {n}টা মেসেজ মুছে ফেলা হয়েছে।
+{text} Mehr passende gab es nicht. {hint}	{text} মিলে যাওয়ার মতো আর ছিল না। {hint}
+Offenes Gespräch mit dem Team	টিমের সাথে খোলা কথোপকথন
+Für private Nachrichten an das Team gesperrt	টিমকে প্রাইভেট মেসেজ পাঠানো ব্লক করা
+**An das Mitglied:** {answer}	**মেম্বারকে:** {answer}
+Das Team von **{}** hat das Gespräch beendet. Schreib mir einfach wieder, wenn noch etwas ist.	**{}**-এর টিম কথোপকথন শেষ করেছে। আর কিছু থাকলে আমাকে আবার লিখো।
+**Team {}:** {text}	**টিম {}:** {text}
+Das Mitglied nimmt keine Direktnachrichten an. {}	মেম্বার ডিরেক্ট মেসেজ নেয় না। {}
+Du schreibst jetzt an **{}**.	তুমি এখন **{}**-কে লিখছ।
+✅ Gesendet an **{}**.	✅ **{}**-কে পাঠানো হয়েছে।
+{ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> টিমকে লিখেছে।
+✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ **{}**-এর টিম তোমার মেসেজ পেয়েছে। উত্তর এখানে আসবে।
+Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	এখন মিউজিক শুধু <@&{role}> আর সার্ভার ম্যানেজার চালায়। সবাই টাইটেল যোগ করতে পারে, `/skip` ভোট শুরু করে।
+Der nächste Titel wird geladen, {n} warten.	পরের টাইটেল লোড হচ্ছে, {n}টা অপেক্ষায়।
+🔀 {n} Titel gemischt.	🔀 {n}টা টাইটেল শাফল হয়েছে।
+🗑️ {title} entfernt.	🗑️ {title} সরানো হয়েছে।
+… und {hidden} weitere	… আরও {hidden}টা
+🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart.	🏠 আমি <#{channel}>-এই থাকছি, রিস্টার্টের পরেও।
+Zu `{}` gibt es keinen Songtext.	`{}`-এর কোনো লিরিক্স নেই।
+🗳️ {count} von {needed} Stimmen zum Überspringen.	🗳️ স্কিপ ভোট: {count}/{needed}
+Die Warteschlange ist voll (höchstens {MAX_QUEUE} Titel).	কিউ ভরে গেছে (সর্বোচ্চ {MAX_QUEUE}টা টাইটেল)।
+▶️ Spiele {title}{note}	▶️ বাজছে {title}{note}
+➕ {title} – Platz {}{note}	➕ {title} – পজিশন {}{note}
+Der Titel ist nur {} lang.	টাইটেলটা মাত্র {} লম্বা।
+⏩ Weiter bei {} von {}.	⏩ {} থেকে চলছে, মোট {}।
+🔊 {} % · Bass {}	🔊 {} % · বেস {}
+ · Höhen {}	 · ট্রেবল {}
+ · Effekt {}	 · ইফেক্ট {}
+{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server.	{label} এই সার্ভারে নেই। “ফাইল অ্যাসাইন করো” বেছে `/upload` দিয়ে নিজের ফাইল পাঠাও। তারপর লিংকটা সার্ভারের সবার জন্য কাজ করবে।
+Sound beim Betreten: {name}	ঢোকার সাউন্ড: {name}
+Playlist „{name}“ mit {} Titeln	প্লেলিস্ট “{name}”, {}টা টাইটেল
+Höchstens {MAX_PLAYLISTS} Playlists je Server.	সার্ভারে সর্বোচ্চ {MAX_PLAYLISTS}টা লিস্ট।
+⚠️ {} konnte nicht abgespielt werden (Link nicht erreichbar oder Format nicht unterstützt).	⚠️ {} চালানো যায়নি (লিংকে যাওয়া যাচ্ছে না বা ফরম্যাট সাপোর্ট করে না)।
+\nAls Nächstes: {t}	\nএরপর: {t}
+{} · von <@{user}>	{} · <@{user}> দিয়েছে
+`{name}` – {} Titel, von {}	`{name}` – {}টা টাইটেল, বানিয়েছে {}
+💾 `{name}` mit {n} Titeln gespeichert.	💾 `{name}` সেভ হয়েছে, {n}টা টাইটেল।
+🗑️ `{name}` gelöscht.	🗑️ `{name}` মুছে ফেলা হয়েছে।
+**{name}** · {} Titel	**{name}** · {}টা টাইটেল
+… und {} weitere	… আরও {}টা
+▶️ `{name}` mit {count} Titeln folgt.	▶️ এরপর `{name}`, {count}টা টাইটেল।
+🔇 Kein Sound mehr für <@{member}>.	🔇 <@{member}>-এর আর কোনো সাউন্ড নেই।
+🔊 `{name}` läuft, wenn <@{member}> einen Sprachkanal betritt.	🔊 <@{member}> ভয়েস চ্যানেলে ঢুকলে `{name}` বাজবে।
+🔊 Gespeichert. Abspielen mit </{name}:{}>.	🔊 সেভ হয়েছে। </{name}:{}> দিয়ে বাজাও।
+🔊 Gespeichert. Discord hat den eigenen Befehl abgelehnt, `/sound play name:{name}` geht.	🔊 সেভ হয়েছে। Discord আলাদা কমান্ডটা নেয়নি, তবে `/sound play name:{name}` কাজ করে।
+`{name}` gibt es schon. Lösche den Sound zuerst mit `/manage sound remove`.	`{name}` আগে থেকেই আছে। আগে `/manage sound remove` দিয়ে সাউন্ডটা মোছো।
+Höchstens {MAX_SOUNDS} Sounds je Server.	সার্ভারে সর্বোচ্চ {MAX_SOUNDS}টা সাউন্ড।
+**Soundboard** · {} Sounds	**সাউন্ডবোর্ড** · {}টা সাউন্ড
+Die Datei ist zu groß (höchstens {} MiB).	ফাইলটা অনেক বড় (সর্বোচ্চ {} MiB)।
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**ভলিউম:** {} %\n**বেস:** {bass}\n**ট্রেবল:** {treble}\n**ইফেক্ট:** {effect}\n\nচ্যানেলের সবার জন্য সাথে সাথে কাজ করে আর সেভ হয়ে থাকে।
+Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	পাঁচ মিনিটের জন্য রিজার্ভ · `{id}`\nএখানে {cmd} দিয়ে শুধু **file** বেছে নাও। আমি তোমার আপলোড এই লিংকে জুড়ে দেব।
+Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	{cmd} দিয়ে **file**-এ নিজের অডিও বা ভিডিও ফাইল বেছে নাও। চাইলে **link** দিয়ে YouTube বা Spotify লিংকও দিতে পারো।
+{action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\n25 MiB পর্যন্ত। ফাইলটা এই সার্ভারের জন্য থেকে যাবে। আগে ভয়েস চ্যানেলে ঢোকো, তাহলে সাথে সাথে বাজাতে পারব।
+{title} gespeichert. Suche in /menu nach `{name}`, sobald du im Sprachkanal bist.	{title} সেভ হয়েছে। ভয়েস চ্যানেলে ঢুকে /menu-তে `{name}` খোঁজো।
+Die Adresse antwortet mit Fehler {}.	ঠিকানাটা {} এরর দিচ্ছে।
+\n🎉 {} ist jetzt Level **{level}**!	\n🎉 {} এখন **{level}** লেভেলে!
+💤 {} schläft noch bis <t:{until}:R>.	💤 {} <t:{until}:R> পর্যন্ত ঘুমাচ্ছে।
+Von satt bis hungrig sind 12 bis 336 Stunden möglich.	পেট খালি হতে 12-336 ঘণ্টা লাগতে পারে।
+Haustier: {} ({}), Level {}, {} gewonnene Wettbewerbe	প্রাণী: {} ({}), লেভেল {}, {}টা জয়
+Du hast noch kein Haustier. Mit `/pet adopt` zieht eins bei dir ein.	তোমার এখনো পোষা প্রাণী নেই। `/pet adopt` দিয়ে একটা ঘরে আনো।
+Der Name braucht Buchstaben oder Zahlen.	নামে অক্ষর বা সংখ্যা লাগবে।
+Bei dir wohnt schon {}. Mit `/pet release` gibst du es in gute Hände.	{} আগে থেকেই তোমার সাথে থাকে। `/pet release` ওর নতুন ঘর খুঁজে দেয়।
+Dieses Tier gibt es nicht.	এমন কোনো প্রাণী নেই।
+🏡 {} zieht ein!	🏡 {} ঘরে উঠল!
+💤 schläft bis <t:{0}:R>	💤 <t:{0}:R> পর্যন্ত ঘুমাবে
+😍 rundum glücklich	😍 দারুণ খুশি
+😊 zufrieden	😊 খুশি
+😐 könnte Zuwendung brauchen	😐 একটু যত্ন দরকার
+🥺 vermisst dich	🥺 তোমাকে মিস করছে
+{note}\n\nGehört <@{user}> · {} · Level **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} Siege · eingezogen <t:{}:R>	{note}\n\n<@{user}>-এর সাথে থাকে · {} · লেভেল **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {}টা জয় · ঘরে এসেছে <t:{}:R>
+satt	পেট ভরা
+Laune	মজা
+ausgeruht	বিশ্রাম
+🍖 Füttern	🍖 খাওয়াও
+🎾 Spielen	🎾 খেলো
+💤 Schlafen	💤 ঘুম পাড়াও
+Nachsehen	দেখো
+{} ist satt.	{}-এর পেট ভরা।
+🍖 {} schmatzt zufrieden.{up}	🍖 {} মজা করে খাচ্ছে।{up}
+{} ist zu müde zum Spielen. Etwas Schlaf hilft.	{} খেলার জন্য বেশি ক্লান্ত। একটু ঘুম দরকার।
+{} hat gerade genug gespielt.	{} আপাতত অনেক খেলেছে।
+🎾 {} tobt mit dir herum.{up}	🎾 {} তোমার সাথে দাপাদাপি করছে।{up}
+{} ist hellwach.	{} একদম জেগে আছে।
+💤 {} rollt sich zusammen und schläft ein.	💤 {} গুটিসুটি মেরে ঘুমিয়ে পড়ল।
+Diese Übung gibt es nicht.	এমন কোনো ট্রেনিং নেই।
+{} braucht eine Pause. Training geht wieder <t:{next}:R>.	{}-এর বিরতি দরকার। আবার ট্রেনিং করা যাবে <t:{next}:R>।
+{} ist zu müde oder zu hungrig zum Trainieren.	{} খুব ক্লান্ত বা ক্ষুধার্ত।
+Darin ist {} schon perfekt.	{} এটাতে আগেই পারফেক্ট।
+{emoji} Training: {} +{more}{up}	{emoji} ট্রেনিং: {} +{more}{up}
+Der nächste Besuch geht <t:{next}:R>.	পরের বার দেখতে যাওয়া যাবে <t:{next}:R>।
+🏡 {guest} besucht {host}. Beide haben bessere Laune!{up}	🏡 {guest} {host}-কে দেখতে গেল। দুজনেরই মন ভালো!{up}
+Wettbewerbe sind auf diesem Server ausgeschaltet.	এই সার্ভারে প্রতিযোগিতা বন্ধ।
+{} verschnauft noch bis <t:{next}:R>.	{} <t:{next}:R> পর্যন্ত বিশ্রামে।
+<@{user}> hat noch kein Haustier.	<@{user}>-এর এখনো পোষা প্রাণী নেই।
+Willst du {} wirklich abgeben? Level und Fähigkeiten sind dann weg.	সত্যিই {}-কে দিয়ে দিতে চাও? ওর লেভেল আর স্কিল মুছে যাবে।
+Ja, in gute Hände geben	হ্যাঁ, নতুন ঘর খুঁজে দাও
+🐾 Erfahrenste Haustiere	🐾 সবচেয়ে অভিজ্ঞ পোষা প্রাণী
+{emoji} <@{to}>, <@{from}> fordert dein Haustier heraus: **{}**!	{emoji} <@{to}>, <@{from}> তোমার পোষা প্রাণীকে চ্যালেঞ্জ করছে: **{}**!
+Der Wettbewerb fällt aus.	প্রতিযোগিতা বাতিল।
+Das ist nicht dein Haustier. Deins zeigt `/pet show`.	ওটা তোমার না। `/pet show` দেখো।
+👋 {name} hat ein schönes neues Zuhause gefunden.	👋 {name} একটা সুন্দর নতুন ঘর পেয়েছে।
+Tauziehen	দড়ি টানাটানি
+Wettrennen	দৌড়
+Rätselrunde	ধাঁধার রাউন্ড
+Antwort {i}	উত্তর {i}
+Umfrage nicht erstellt. {}	পোল তৈরি হয়নি। {}
+KI-Chat	AI চ্যাট
+Übersetzer	ট্রান্সলেটর
+🔒 **Bevor es losgeht**\nDeine Fragen und dein Anzeigename gehen an Anthropic in den USA, den Anbieter des KI-Chats. Dort werden sie verarbeitet und in der Regel nach spätestens 30 Tagen gelöscht. Ich selbst merke mir nur die letzten Nachrichten im Kanal, höchstens einen Tag lang.\nSchreib nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **শুরু করার আগে**\nতোমার প্রশ্ন আর ডিসপ্লে নাম AI চ্যাটের প্রোভাইডার Anthropic-এর কাছে USA-তে যায়। সেখানে প্রসেস হয়, সাধারণত 30 দিনের মধ্যে মুছে ফেলা হয়। আমি শুধু চ্যানেলের শেষ মেসেজগুলো মনে রাখি, বড়জোর এক দিন।\nগোপন কিছু লিখো না। বয়স 16-এর কম হলে বাবা-মায়ের অনুমতি লাগবে।\nযেকোনো সময় `/privacy` দিয়ে সম্মতি তুলে নিতে পারো।
+🔒 **Bevor es losgeht**\nDer Text geht an den Dienst MyMemory in Italien, der ihn übersetzt und dabei auch speichern kann. Dein Name geht nicht mit.\nÜbersetze nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **শুরু করার আগে**\nটেক্সটটা ইতালির MyMemory সার্ভিসে যায়। ওরা অনুবাদ করে, জমাও রাখতে পারে। তোমার নাম পাঠানো হয় না।\nগোপন কিছু অনুবাদ করো না। বয়স 16-এর কম হলে বাবা-মায়ের অনুমতি লাগবে।\nযেকোনো সময় `/privacy` দিয়ে সম্মতি তুলে নিতে পারো।
+Zustimmung für {}: seit {}	{}-এর সম্মতি: {} থেকে
+Server verlassen: bemerkt am {}	সার্ভার ছেড়েছে: ধরা পড়েছে {}
+{day:02}.{month:02}.{year}	{year}-{month:02}-{day:02}
+Erlaubt sind 1 bis {MAX_DAYS} Tage nach dem Austritt.	চলে যাওয়ার পর 1 থেকে {MAX_DAYS} দিন দেওয়া যাবে।
+Verwarnungen können 1 bis {MAX_WARNINGS} Tage gelten.	ওয়ার্নিং: 1 থেকে {MAX_WARNINGS} দিন।
+Einverstanden	আমি রাজি
+Nein	না
+Datenschutzerklärung	প্রাইভেসি নোটিশ
+Diese Frage geht an jemand anderen.	এই প্রশ্ন অন্য কারও জন্য।
+✅ Danke! Frag jetzt einfach noch einmal.	✅ ধন্যবাদ! এবার আবার জিজ্ঞেস করো।
+In Ordnung, es wurde nichts verschickt.	ঠিক আছে, কিছুই পাঠানো হয়নি।
+Gespeichert über das Discord-Konto {user} auf dem Server „{server}“, Stand {}.	“{server}” সার্ভারে Discord অ্যাকাউন্ট {user}-এর রাখা ডেটা, {} অনুযায়ী।
+meine-daten.txt	my-data.txt
+Auf diesem Server ist nichts über dich gespeichert.	এই সার্ভারে তোমার কোনো ডেটা রাখা নেই।
+Als Datei	ফাইল হিসেবে
+Zustimmung zurückziehen	সম্মতি তুলে নাও
+Löschen	মুছে দাও
+\nVerlässt du den Server, wird alles nach {days} Tagen gelöscht. Nachrichten in den Kanälen speichert Discord, nicht ich.	\nসার্ভার ছাড়লে {days} দিন পর সব মুছে যায়। চ্যানেলের মেসেজ Discord রাখে, আমি না।
+🔒 Deine Daten	🔒 তোমার ডেটা
+**Wirklich alles löschen?**\nLevel, Spielgeld, Karten, Geburtstag, Erinnerungen, Bewerbungen und alles andere hier ist danach weg, auch deine Teilnahmen an Gewinnspielen und Terminen. Das lässt sich nicht rückgängig machen.\nVerwarnungen sowie offene Tickets und Gespräche mit dem Team bleiben. Darüber entscheidet die Serverleitung.	**সত্যিই সব মুছবে?**\nলেভেল, কয়েন, কার্ড, জন্মদিন, রিমাইন্ডার, আবেদন আর এখানকার সবকিছু চলে যাবে, গিভঅ্যাওয়ে ও ইভেন্টের এন্ট্রিও। এটা আর ফেরানো যাবে না।\nওয়ার্নিং, খোলা টিকেট আর টিমের সাথে কথোপকথন থেকে যাবে। সেগুলোর সিদ্ধান্ত সার্ভার স্টাফের।
+Endgültig löschen	পুরোপুরি মুছে দাও
+Abbrechen	বাতিল করো
+Fertig. Blende die übrigen Kanäle für `@everyone` aus und gib sie für <@&{}> frei.	হয়ে গেছে। বাকি চ্যানেলগুলো `@everyone` থেকে লুকাও আর <@&{}>-কে অনুমতি দাও।
+Konten unter {n} Tagen werden gekickt.	{n} দিনের কম বয়সী অ্যাকাউন্ট কিক হবে।
+ab {n} Beitritten in {s} Sekunden → {}	{s} সেকেন্ডে {n} জন জয়েন থেকে → {}
+**Raid-Schutz:** {raid}\n**Mindestalter:** {} Tage	**রেইড সুরক্ষা:** {raid}\n**মিনিমাম বয়স:** {} দিন
+{} Beitritte in {} Sekunden. Neue Mitglieder bekommen zehn Minuten lang: {}.	{} জন জয়েন, {} সেকেন্ডে। দশ মিনিট নতুন মেম্বাররা পাবে: {}।
+Klicke auf **{}**.	**{}**-এ ক্লিক করো।
+Ich kann auf diese Nachricht nicht reagieren. {}	এই মেসেজে রিয়্যাকশন দিতে পারছি না। {}
+{emoji} vergibt jetzt <@&{}>.	{emoji} এখন <@&{}> রোল দেয়।
+🔴 **Aufnahme in <#{}> läuft** seit <t:{}:R>.\nAufgenommen wird nur, wer hier zustimmt. Wer die Zustimmung zurücknimmt, ist ab dann nicht mehr zu hören.\nZugestimmt: {}	🔴 **<#{}>-এ রেকর্ডিং চলছে** <t:{}:R> থেকে।\nশুধু এখানে রাজি হওয়া লোকজন রেকর্ড হবে। কেউ সম্মতি তুলে নিলে তারপর থেকে তাকে আর শোনা হবে না।\nরাজি: {}
+🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst.	🔴 <@{user}>, <#{}>-এ রেকর্ডিং চলছে। ওপরে রাজি হলে তবেই তুমি রেকর্ড হবে।
+⏹️ Aufnahme in <#{}> beendet.	⏹️ <#{}>-এ রেকর্ডিং শেষ।
+Ich lese vor, was in <#{c}> steht, sobald die schreibende Person in einem Sprachkanal ist.	লেখক ভয়েস চ্যানেলে থাকলে <#{c}>-এ যা লেখা হয় তা পড়ে শোনাই।
+Fertig: Wer <#{id}> betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist.	হয়ে গেছে: যে <#{id}>-এ ঢুকবে সে নিজের রুম পাবে। ফাঁকা হলে রুমটা মুছে যায়।
+Die Rolle „{}“ darfst du nicht vergeben. Sie steht nicht unter deiner eigenen, darf mehr als du, oder dir fehlt „Rollen verwalten“.	তুমি “{}” রোল দিতে পারবে না। ওটা তোমার রোলের নিচে নেই, ওতে তোমার চেয়ে বেশি পারমিশন, বা তোমার “Manage Roles” নেই।
+Die Rolle „{}“ kann ich nicht vergeben. Meine höchste Rolle muss darüber stehen.	“{}” রোল দিতে পারছি না। আমার সবচেয়ে উঁচু রোল এর ওপরে থাকতে হবে।
+Der Text darf höchstens {max} Zeichen haben.	টেক্সটে সর্বোচ্চ {max}টা অক্ষর থাকতে পারবে।
+Dafür fehlt dir auf diesem Server: {names}.	সার্ভারে তোমার এই পারমিশন নেই: {names}।
+Team {r}	টিম {r}
+läuft, Meldungen in {c}	চলছে, মেসেজ আসে {c}-এ
+{count} Abos	{count}টা সাবস্ক্রিপশন
+⚠️ Mir fehlt: {}.	⚠️ আমার নেই: {}।
+⚠️ In <#{channel}> fehlt mir: {}.	⚠️ <#{channel}>-এ আমার নেই: {}।
+ und {} weitere	 আরও {}টা
+ℹ️ Diese Rollen kann ich nicht vergeben: {names}. Zieh dafür meine Rolle in den Servereinstellungen unter „Rollen“ darüber.	ℹ️ এই রোলগুলো দিতে পারছি না: {names}। সার্ভার সেটিংসে “Roles”-এ আমার রোল টেনে ওগুলোর ওপরে নাও।
+**Rechte**\n{}\n\n**Module**\n{state}	**পারমিশন**\n{}\n\n**মডিউল**\n{state}
+Weiter: {name}	পরেরটা: {name}
+\n⚠️ In <#{channel}> fehlt mir: {}.	\n⚠️ <#{channel}>-এ আমার নেই: {}।
+⚙️ {} ({} von {})	⚙️ {} ({}/{})
+Eingeladene Mitglieder: {came}, davon wieder gegangen: {left}	ইনভাইট করা মেম্বার: {came}, এর মধ্যে চলে গেছে: {left}
+Eingeladen vom Discord-Konto {by}	Discord অ্যাকাউন্ট {by} ইনভাইট করেছে
+<@{}> hat **{kept}** Mitglieder gebracht ({all} kamen, {left} gingen wieder).	<@{}> এনেছে **{kept}** জন মেম্বার ({all} জন এসেছিল, {left} জন চলে গেছে)।
+**{}** Nachrichten · **{}** Stunden Sprache · **+{}** / **−{}** Mitglieder\n```\n{}\n```	**{}**টা মেসেজ · **{}** ঘণ্টা ভয়েস · **+{}** / **−{}** মেম্বার\n```\n{}\n```
+👥 Mitglieder: {}	👥 মেম্বার: {}
+💬 Kanäle: {}	💬 চ্যানেল: {}
+🎭 Rollen: {}	🎭 রোল: {}
+🚀 Boosts: {}	🚀 বুস্ট: {}
+🔊 Im Sprachkanal: {}	🔊 ভয়েসে: {}
+{} Zählkanäle gelöscht.	{}টা কাউন্টার চ্যানেল মুছে ফেলা হয়েছে।
+<@{}> kam über eine Einladung von <@{by}>.	<@{}> <@{by}>-এর ইনভাইটে এসেছে।
+Höchstens {MAX} feste Nachrichten je Server.	প্রতি সার্ভারে সর্বোচ্চ {MAX}টা স্টিকি মেসেজ।
+Rolle <@&{}> auf Zeit, bis {}	<@&{}> রোল কিছু সময়ের জন্য, {} পর্যন্ত
+<@{user}> hat <@&{role}> schon dauerhaft.	<@{user}>-এর <@&{role}> স্থায়ী আছেই।
+⏳ <@{user}> hat <@&{role}> bis <t:{until}:f>.	⏳ <@{user}>-এর <@&{role}> আছে <t:{until}:f> পর্যন্ত।
+Neue Mitglieder bekommen <@&{}> für {days} Tage.	নতুন মেম্বাররা {days} দিনের জন্য <@&{}> পাবে।
+<@{user}> hat <@&{}> nicht mehr.	<@{user}>-এর আর <@&{}> নেই।
+\n\nNeue Mitglieder: <@&{role}> für {days} Tage	\n\nনতুন মেম্বার: {days} দিনের জন্য <@&{role}>
+Offenes Ticket Nr. {} vom {}	টিকেট নং {} খুলেছে {}
+Kümmert sich um Ticket Nr. {}	টিকেট নং {} দেখছে
+🙋 <@{}> kümmert sich darum.	🙋 <@{}> এটা দেখছে।
+➕ <@{}> ist jetzt dabei.	➕ <@{}> যোগ দিয়েছে।
+➖ <@{}> ist nicht mehr dabei.	➖ <@{}> আর এতে নেই।
+Du hast schon {MAX_OPEN} offene Tickets.	তোমার আগে থেকেই {MAX_OPEN}টা টিকেট খোলা।
+Dein Ticket: <#{channel}>	তোমার টিকেট: <#{channel}>
+Das Ticket konnte nicht erstellt werden. {}	টিকেট তৈরি করা যায়নি। {}
+Ticket {number:04}	টিকেট {number:04}
+Von <@{}>, geöffnet <t:{}:f>\nBearbeitet: {claimed}\nGeschlossen: <@{by}>	<@{}> খুলেছে, <t:{}:f>\nদেখেছে: {claimed}\nবন্ধ করেছে: <@{by}>
+Ticket {:04}	টিকেট {:04}
+Das Protokoll konnte nicht gespeichert werden, das Ticket bleibt offen. {}	ট্রান্সক্রিপ্ট সেভ করা যায়নি, টিকেট খোলাই থাকছে। {}
+ [Datei: {}]	 [ফাইল: {}]
+Neue Mitglieder bekommen jetzt <@&{}>.	নতুন মেম্বাররা এখন <@&{}> পাবে।
+**Rolle:** {role}\n**Begrüßung:** {channel}	**রোল:** {role}\n**ওয়েলকাম মেসেজ:** {channel}
+Was hat dich heute zum Lächeln gebracht?	আজ কী তোমার মুখে হাসি ফোটাল?
+Welches Lied läuft bei dir gerade ständig?	এখন কোন গানটা বারবার শুনছ?
+Was ist dein liebstes Frühstück?	তোমার প্রিয় নাস্তা কী?
+Berge oder Meer?	পাহাড় না সমুদ্র?
+Welches Spiel hast du am längsten gespielt?	কোন গেমটা সবচেয়ে বেশিদিন খেলেছ?
+Bist du eher Frühaufsteher oder Nachteule?	তুমি ভোরের পাখি, নাকি রাতজাগা পেঁচা?
+Welches Gericht kannst du am besten kochen?	কোন রান্নাটা তুমি সবচেয়ে ভালো পারো?
+Was war dein erstes Videospiel?	তোমার প্রথম ভিডিও গেম কী ছিল?
+Welchen Film kannst du immer wieder sehen?	কোন সিনেমা বারবার দেখতে পারো?
+Was würdest du mit einem freien Tag anfangen?	একদিন ছুটি পেলে কী করবে?
+Welches Tier wärst du gern für einen Tag?	একদিনের জন্য কোন প্রাণী হতে চাও?
+Süß oder salzig?	মিষ্টি না নোনতা?
+Welche Superkraft hättest du gern?	কোন সুপারপাওয়ার চাও?
+Welches Buch hat dich zuletzt gefesselt?	সম্প্রতি কোন বই ছাড়তে পারোনি?
+Was hast du diese Woche gelernt?	এই সপ্তাহে কী শিখলে?
+Kaffee, Tee oder etwas anderes?	কফি, চা, নাকি অন্য কিছু?
+Welche Jahreszeit magst du am liebsten?	কোন ঋতু সবচেয়ে ভালো লাগে?
+Welches Emoji benutzt du am häufigsten?	কোন ইমোজি সবচেয়ে বেশি দাও?
+Wohin würdest du morgen reisen, wenn es nichts kostet?	খরচ না লাগলে কাল কোথায় ঘুরতে যেতে?
+Was ist die beste Pizza?	সেরা পিৎজা কোনটা?
+Welches Hobby möchtest du gern anfangen?	কোন শখ শুরু করতে চাও?
+Was war dein Lieblingsfach in der Schule?	স্কুলে তোমার প্রিয় সাবজেক্ট কী ছিল?
+Welche Serie empfiehlst du allen?	কোন সিরিজ সবাইকে দেখতে বলো?
+Was liegt immer auf deinem Schreibtisch?	তোমার টেবিলে সবসময় কী থাকে?
+Welches Geräusch magst du besonders?	কোন আওয়াজটা তোমার বিশেষ ভালো লাগে?
+Was kannst du richtig gut?	তুমি কিসে সত্যিই ওস্তাদ?
+Hund, Katze oder ein anderes Haustier?	কুকুর, বিড়াল, নাকি অন্য পোষা প্রাণী?
+Welches Essen magst du überhaupt nicht?	কোন খাবার একদমই পছন্দ না?
+Was war das beste Geschenk, das du je bekommen hast?	জীবনে পাওয়া সেরা গিফট কোনটা?
+Welche App öffnest du morgens zuerst?	সকালে সবার আগে কোন অ্যাপ খোলো?
+Was würdest du auf eine einsame Insel mitnehmen?	নির্জন দ্বীপে কী নিয়ে যাবে?
+Welche Figur aus einem Film wärst du gern?	সিনেমার কোন চরিত্র হতে চাও?
+Was ist deine liebste Kindheitserinnerung?	ছোটবেলার প্রিয় স্মৃতি কোনটা?
+Sommerregen oder Schneefall?	গরমের বৃষ্টি না তুষারপাত?
+Welches Instrument würdest du gern spielen können?	কোন বাদ্যযন্ত্র বাজাতে পারতে চাও?
+Was machst du, um dich zu entspannen?	রিল্যাক্স করতে কী করো?
+Welches Spiel hat die beste Musik?	কোন গেমের মিউজিক সেরা?
+Was war dein erstes Konzert?	তোমার প্রথম কনসার্ট কোনটা ছিল?
+Welche Eissorte ist die beste?	কোন ফ্লেভারের আইসক্রিম সেরা?
+Was steht ganz oben auf deiner Wunschliste?	তোমার উইশলিস্টের সবার ওপরে কী?
+Welche Sprache würdest du gern sprechen?	কোন ভাষায় কথা বলতে চাও?
+Lieber zu heiß oder zu kalt?	বেশি গরম, নাকি বেশি ঠান্ডা লাগা ভালো?
+Was hat dich zuletzt überrascht?	সম্প্রতি কী তোমাকে অবাক করেছে?
+Welches Brettspiel holst du immer wieder heraus?	কোন বোর্ড গেমে বারবার ফিরে যাও?
+Was gehört auf ein perfektes Sandwich?	পারফেক্ট স্যান্ডউইচে কী থাকা চাই?
+Wenn du eine Zeitmaschine hättest: Vergangenheit oder Zukunft?	টাইম মেশিন থাকলে: অতীত না ভবিষ্যৎ?
+Welche Farbe passt am besten zu dir?	কোন রং তোমাকে সবচেয়ে মানায়?
+Was ist dein bester Trick gegen Langeweile?	বোরিংনেস কাটানোর সেরা উপায় কী তোমার?
+Welchen Ort in deiner Stadt sollte jeder kennen?	তোমার শহরের কোন জায়গা সবার জানা উচিত?
+Was war dein erster Spitzname?	তোমার প্রথম ডাকনাম কী ছিল?
+Welches Spiel wartet noch ungespielt auf dich?	কোন গেম এখনো না খেলে পড়ে আছে?
+Was sammelst du oder hast du früher gesammelt?	কী জমাও বা আগে জমাতে?
+Welches Getränk passt zu einem Spieleabend?	গেম নাইটে কোন ড্রিংক জমে?
+Was würdest du deinem jüngeren Ich raten?	ছোটবেলার নিজেকে কী বলতে?
+Welches Wort klingt für dich besonders schön?	কোন শব্দটা শুনতে বিশেষ সুন্দর লাগে?
+Comic, Manga oder Roman?	কমিক, মাঙ্গা না উপন্যাস?
+Was ist das Verrückteste, das du je gegessen hast?	সবচেয়ে অদ্ভুত কী খেয়েছ?
+Welche Erfindung fehlt der Welt noch?	কোন আবিষ্কারটা পৃথিবীতে এখনো বাকি?
+Wofür bist du heute dankbar?	আজ কিসের জন্য কৃতজ্ঞ?
+Welchen Beruf wolltest du als Kind haben?	ছোটবেলায় কী হতে চাইতে?
+Was ist dein liebster Feiertag?	তোমার প্রিয় ছুটির দিন কোনটা?
+Großstadt oder Dorf?	বড় শহর না গ্রাম?
+Welcher Geruch erinnert dich an früher?	কোন গন্ধ তোমাকে পুরোনো দিন মনে করায়?
+Was hast du zuletzt selbst gebaut oder gebastelt?	শেষ কবে নিজ হাতে কী বানিয়েছ?
+Welches Tier findest du am lustigsten?	কোন প্রাণী তোমার সবচেয়ে মজার লাগে?
+Was wäre der Titel deiner Biografie?	তোমার আত্মজীবনীর নাম কী হতো?
+Pommes mit Ketchup, Mayo oder beidem?	ফ্রাইয়ের সাথে কেচাপ, মেয়ো, নাকি দুটোই?
+Welche Figur aus einem Spiel hättest du gern als Nachbarn?	কোন গেম ক্যারেক্টারকে প্রতিবেশী চাও?
+Was würdest du in einem Freizeitpark zuerst fahren?	থিম পার্কে আগে কোন রাইডে চড়বে?
+Welcher Film hat dich zum Weinen gebracht?	কোন সিনেমা দেখে কেঁদেছ?
+Was ist dein liebster Witz?	তোমার প্রিয় জোক কোনটা?
+Lieber fliegen oder unsichtbar sein?	উড়তে চাও, নাকি অদৃশ্য হতে?
+Welche kleine Sache macht jeden Tag besser?	কোন ছোট জিনিস প্রতিটা দিন ভালো করে?
+Was hast du zuletzt zum ersten Mal gemacht?	সম্প্রতি প্রথমবার কী করলে?
+Welches Lied singst du heimlich mit?	কোন গানের সাথে লুকিয়ে গলা মেলাও?
+Was ist dein liebstes Möbelstück?	তোমার প্রিয় আসবাব কোনটা?
+Welche drei Dinge nimmst du immer mit?	কোন তিনটা জিনিস সবসময় সাথে রাখো?
+Zug, Auto oder Fahrrad?	ট্রেন, গাড়ি না সাইকেল?
+Was würdest du mit 100 Euro heute noch kaufen?	100 ইউরো থাকলে আজ কী কিনতে?
+Welchen Planeten würdest du gern besuchen?	কোন গ্রহে ঘুরতে যেতে চাও?
+Was ist das schönste Naturerlebnis, das du hattest?	প্রকৃতির সবচেয়ে সুন্দর অভিজ্ঞতা কোনটা?
+Welche Süßigkeit hast du als Kind geliebt?	ছোটবেলায় কোন মিষ্টি পছন্দ করতে?
+Was ist dein Lieblingssport zum Zuschauen?	কোন খেলা দেখতে সবচেয়ে ভালো লাগে?
+Welche Regel würdest du für einen Tag einführen?	একদিনের জন্য কোন নিয়ম চালু করতে?
+Was würdest du gern einmal live sehen?	কী একদিন সামনাসামনি দেখতে চাও?
+Wie sieht dein perfekter Sonntag aus?	তোমার পারফেক্ট ছুটির দিন কেমন?
+Welches Spielzeug hättest du gern noch?	কোন খেলনাটা এখনো থাকলে ভালো হতো?
+Buch zuerst oder Film zuerst?	আগে বই, নাকি আগে সিনেমা?
+Welcher Rat hat dir wirklich geholfen?	কোন উপদেশ তোমার সত্যিই কাজে লেগেছে?
+Welches Essen könntest du jeden Tag essen?	কোন খাবার রোজ খেতে পারবে?
+Was ist dein unnützestes Wissen?	তোমার সবচেয়ে অকাজের জ্ঞান কী?
+Welche Geschichte erzählst du am liebsten?	কোন গল্পটা বলতে সবচেয়ে ভালো লাগে?
+Was machst du an Regentagen?	বৃষ্টির দিনে কী করো?
+Welcher Bösewicht ist richtig gut geschrieben?	কোন ভিলেনটা দারুণ লেখা হয়েছে?
+Was fehlt in deiner Küche nie?	তোমার রান্নাঘরে কী কখনো ফুরায় না?
+Welches Spiel würdest du gern noch einmal zum ersten Mal erleben?	কোন গেম আবার প্রথমবারের মতো খেলতে চাও?
+Allein spielen oder im Team?	একা খেলবে, না টিমে?
+Was war dein letztes Foto?	শেষ কী ছবি তুলেছ?
+Welches Fabelwesen wäre dein Begleiter?	কোন রূপকথার প্রাণী তোমার সঙ্গী হবে?
+Was würdest du in eine Zeitkapsel legen?	টাইম ক্যাপসুলে কী রাখবে?
+Welche Stadt hat dich am meisten beeindruckt?	কোন শহর তোমাকে সবচেয়ে মুগ্ধ করেছে?
+Warme Socken oder barfuß?	গরম মোজা না খালি পা?
+Worauf freust du dich gerade am meisten?	এখন কিসের অপেক্ষায় সবচেয়ে বেশি আছ?
+Welche Fähigkeit hättest du gern über Nacht?	রাতারাতি কোন স্কিল পেতে চাও?
+Was ist dein liebstes Museum oder Ausflugsziel?	তোমার প্রিয় জাদুঘর বা ডে ট্রিপ কোনটা?
+Was hörst du beim Arbeiten oder Lernen?	কাজ বা পড়ার সময় কী শোনো?
+Welche Marmelade gehört aufs Brötchen?	পাউরুটিতে কোন জ্যাম মানায়?
+Wer aus einer Serie wäre dein bester Freund?	সিরিজের কে তোমার বেস্ট ফ্রেন্ড হতো?
+Was hast du dir zuletzt gegönnt?	শেষ কবে নিজেকে কী উপহার দিলে?
+Welches Rezept sollte jeder kennen?	কোন রেসিপি সবার জানা উচিত?
+Welcher Ton nervt dich am meisten?	কোন আওয়াজে সবচেয়ে বিরক্ত হও?
+Was wäre dein Name als Superheld?	তোমার সুপারহিরো নাম কী হতো?
+Welche Aufgabe im Haushalt magst du sogar?	ঘরের কোন কাজটা আসলে ভালো লাগে?
+Lieber ein Jahr ohne Musik oder ohne Filme?	এক বছর মিউজিক ছাড়া, না সিনেমা ছাড়া?
+Welches Wetter ist dein Lieblingswetter?	তোমার প্রিয় আবহাওয়া কেমন?
+Was hat dich diese Woche stolz gemacht?	এই সপ্তাহে কী তোমাকে গর্বিত করেছে?
+Welche Frage möchtest du gern öfter gestellt bekommen?	কোন প্রশ্নটা তোমাকে আরও বেশি করা হোক চাও?
+Wenn du ein Café eröffnen würdest, wie hieße es?	ক্যাফে খুললে নাম কী রাখতে?
+Was war dein weitester Weg von zu Hause weg?	বাড়ি থেকে সবচেয়ে দূরে কোথায় গেছ?
+Welche Pflanze passt zu dir?	কোন গাছ তোমার সাথে মানায়?
+Was ist das älteste Ding, das du besitzt?	তোমার সবচেয়ে পুরোনো জিনিস কোনটা?
+Welches Dessert sagst du nie ab?	কোন ডেজার্টকে কখনো না বলো না?
+Wen würdest du gern einmal zum Essen treffen?	একদিন কার সাথে ডিনার করতে চাও?
+Was hättest du gern schon früher gewusst?	কী আগে জানলে ভালো হতো?
+Welches Bild hast du als Hintergrund?	তোমার ওয়ালপেপারে কোন ছবি?
+Was machst du in den letzten zehn Minuten vor dem Schlafen?	ঘুমের আগের শেষ দশ মিনিটে কী করো?
+Welches Geheimnis der Natur fasziniert dich?	প্রকৃতির কোন রহস্য তোমাকে টানে?
+Eine Woche ohne Handy: leicht oder schwer?	ফোন ছাড়া এক সপ্তাহ: সহজ না কঠিন?
+Wem würdest du heute gern Danke sagen?	আজ কাকে ধন্যবাদ দিতে চাও?
+Was ist dein Tipp für gute Laune?	মন ভালো রাখার তোমার টিপস কী?
+Alter Stiefel	পুরোনো বুট
+Seegras	সামুদ্রিক ঘাস
+Leere Dose	খালি টিনের কৌটা
+Rotauge	রোচ মাছ
+Brasse	ব্রিম
+Ukelei	ব্লিক
+Gründling	গাজন
+Barsch	পার্চ
+Garnele	চিংড়ি
+Miesmuschel	ঝিনুক
+Hering	হেরিং
+Sprotte	স্প্র্যাট
+Makrele	ম্যাকেরেল
+Forelle	ট্রাউট
+Schleie	টেঞ্চ
+Karpfen	কার্প
+Strandkrabbe	তীরের কাঁকড়া
+Dorsch	কড
+Scholle	প্লেইস
+Clownfisch	ক্লাউনফিশ
+Zander	জ্যান্ডার
+Ohrenqualle	মুন জেলিফিশ
+Quappe	বারবট
+Hecht	পাইক
+Lachs	স্যামন
+Krake	অক্টোপাস
+Hummer	লবস্টার
+Kugelfisch	পটকা মাছ
+Wels	ক্যাটফিশ
+Kalmar	স্কুইড
+Seewolf	উলফফিশ
+Rochen	শাপলাপাতা মাছ
+Stör	স্টার্জন
+Schwertfisch	সোর্ডফিশ
+Katzenhai	ক্যাটশার্ক
+Mondfisch	সানফিশ
+Thunfisch	টুনা
+Flaschenpost	বোতলে চিঠি
+Quastenflosser	সিলাকান্থ
+Seeschlange Nessa	সামুদ্রিক সাপ নেসা
+Goldener Wunschfisch	সোনালি ইচ্ছাপূরণ মাছ
+Krone des Wasserkönigs	জলরাজের মুকুট
+Sternenwal	তারা তিমি
+Kommt immer an. Irgendwann.	পৌঁছায় ঠিকই। কোনো একদিন।
+Hat Augen, sieht aber nichts.	চোখ আছে, কিন্তু কিছু দেখে না।
+Ihr Partner verschwand in der Waschmaschine.	ওর জোড়াটা ওয়াশিং মেশিনে হারিয়ে গেছে।
+Trägt das Zehnfache ihres Gewichts, beschwert sich nie.	নিজের দশগুণ ভার বয়, কখনো নালিশ করে না।
+Außen hart, innen weich.	বাইরে শক্ত, ভেতরে নরম।
+Singt nachts, wenn alle schlafen wollen.	সবাই যখন ঘুমাতে চায়, তখন রাতে গান ধরে।
+Nimmt alles auf, vor allem Gerüchte.	সব শুষে নেয়, বিশেষ করে গসিপ।
+Kennt kein Wochenende.	উইকেন্ডের নাম কখনো শোনেনি।
+Vergraben und vergessen.	পুঁতে রেখে সবাই ভুলে গেছে।
+Träumt vom Fliegen.	ওড়ার স্বপ্ন দেখে।
+Bewegt sich seit 4000 Jahren nicht.	4000 বছরে একটুও নড়েনি।
+Taucht nach jedem Regen auf.	প্রতি বৃষ্টির পর মাথা তোলে।
+Findet jedes Kabel.	সব তার ঠিক খুঁজে বের করে।
+Bleibt cool, bis die Sonne kommt.	রোদ না ওঠা পর্যন্ত কুল থাকে।
+Vergisst alles, auch diesen Text.	সব ভুলে যায়, এই লেখাটাও।
+Knarzt, wenn man ihn etwas fragt.	কিছু জিজ্ঞেস করলেই ক্যাঁচক্যাঁচ করে।
+Verzieht immer das Gesicht.	সবসময় মুখ বাঁকা করে থাকে।
+Arbeitet nur abends.	শুধু সন্ধ্যায় কাজ করে।
+Umarmungen nur auf eigene Gefahr.	নিজ দায়িত্বে জড়িয়ে ধরো।
+Findet jeden Fehler, wenn man ihn anschaut.	তাকালেই সব বাগ খুঁজে পায়।
+Braucht nichts und niemanden.	কিছু বা কাউকেই দরকার নেই।
+Der Müll von heute ist sein Abendessen.	আজকের আবর্জনা ওর রাতের খাবার।
+Schreibt acht Nachrichten gleichzeitig.	একসাথে আটটা মেসেজ লেখে।
+Hat jeden Winter eine neue Nase.	প্রতি শীতে নতুন নাক পায়।
+Online ab 23 Uhr.	রাত 11টার পর থেকে অনলাইন।
+Tanzt den Weg zum Honig.	নেচে নেচে মধুর পথ দেখায়।
+Zieht Ärger an.	ঝামেলা টেনে আনে।
+Geht nie geradeaus.	কখনো সোজা হাঁটে না।
+Hebt bei jeder Gelegenheit ab.	সুযোগ পেলেই উড়াল দেয়।
+Antwortet innerhalb von drei Werktagen.	তিন কর্মদিবসের মধ্যে রিপ্লাই দেয়।
+War schon hier, bevor du geklickt hast.	তুমি ক্লিক করার আগেই এখানে ছিল।
+Kommt immer erst nach dem Blitz.	সবসময় বিদ্যুৎ চমকানোর পরেই আসে।
+Übt für das große Mondkonzert.	চাঁদের বড় কনসার্টের রিহার্সাল দেয়।
+Zählt elektrische Schafe.	ইলেকট্রিক ভেড়া গোনে।
+Braucht drei Spiegel.	তিনটা আয়না লাগে।
+Hat das Passwort zum Turm vergessen.	টাওয়ারের পাসওয়ার্ড ভুলে গেছে।
+Lächelt freundlicher, als man denkt.	যতটা ভাবো তার চেয়ে মিষ্টি করে হাসে।
+Findet jedes Kleeblatt, nur keinen Parkplatz.	চার পাতার ক্লোভার পায়, পার্কিং পায় না।
+Kennt alle Geheimnisse und sagt keins.	সব গোপন কথা জানে, কাউকে বলে না।
+Grillt Marshmallows für das ganze Dorf.	পুরো গ্রামের জন্য মার্শমেলো সেঁকে।
+Es gibt ihn wirklich, frag Einhornbert.	ও সত্যিই আছে, আইনহর্নবার্টকে জিজ্ঞেস করো।
+Hält sich für unauffällig.	ভাবে কেউ তাকে খেয়াল করে না।
+Ist schnell auf hundertachtzig. Tausend.	চট করে মাথা গরম হয়। 1800 ডিগ্রিতে।
+Sammelt versunkene Handys.	ডুবে যাওয়া ফোন জমায়।
+Kommt an nichts im obersten Regal.	ওপরের তাকে কিছুই নাগাল পায় না।
+Verschluckt Galaxien, spuckt Glitzer.	গ্যালাক্সি গিলে গ্লিটার ছিটায়।
+Ihr gehört jeder Wasserfall.	প্রতিটা ঝরনা ওর।
+Hat diese Karte schon morgen gezogen.	কাল আগেই এই কার্ডটা টেনেছে।
+Welches Spiel hast du am längsten am Stück gespielt?	একটানা সবচেয়ে বেশিক্ষণ কোন গেম খেলেছ?
+Was war dein peinlichster Moment in der Schule?	স্কুলে সবচেয়ে লজ্জার ঘটনা কোনটা?
+Welches Lied hörst du heimlich gern?	কোন গান লুকিয়ে লুকিয়ে উপভোগ করো?
+Wovor hattest du als Kind Angst?	ছোটবেলায় কিসে ভয় পেতে?
+Welche App benutzt du viel zu oft?	কোন অ্যাপ একটু বেশিই ব্যবহার করো?
+Was ist das Seltsamste, das du je gegessen hast?	সবচেয়ে বিচিত্র কী খেয়েছ?
+Welche Ausrede benutzt du am häufigsten?	কোন অজুহাত সবচেয়ে বেশি দাও?
+Was kannst du richtig schlecht?	কিসে তুমি একদমই কাঁচা?
+Worauf bist du stolz, erzählst es aber selten?	কী নিয়ে গর্ব হয় কিন্তু তেমন বলো না?
+Welche Superkraft hättest du gern und wofür?	কোন সুপারপাওয়ার চাও, আর কেন?
+Was war dein lustigster Vertipper?	তোমার সবচেয়ে মজার টাইপো কোনটা?
+Welchen Film kannst du mitsprechen?	কোন সিনেমার ডায়লগ তোমার মুখস্থ?
+Was sammelst du oder hast du einmal gesammelt?	কী জমাও, বা আগে কী জমাতে?
+Mit wem aus diesem Server würdest du auf eine Insel fahren?	এই সার্ভারের কাকে নিয়ে দ্বীপে যাবে?
+Was hast du zuletzt im Internet gesucht?	শেষ অনলাইনে কী সার্চ করেছ?
+Welchen Spitznamen wirst du nicht mehr los?	কোন ডাকনাম কিছুতেই পিছু ছাড়ছে না?
+Was würdest du mit einem freien Jahr anfangen?	এক বছর ছুটি পেলে কী করবে?
+Welches Essen kannst du nicht ausstehen?	কোন খাবার সহ্যই করতে পারো না?
+Wann hast du zuletzt laut gelacht und worüber?	শেষ কবে জোরে হেসেছ, আর কী নিয়ে?
+Welche Serie hast du abgebrochen, obwohl alle sie lieben?	সবাই পছন্দ করে, তবু কোন শো ছেড়ে দিয়েছ?
+Was ist deine seltsamste Angewohnheit?	তোমার সবচেয়ে অদ্ভুত অভ্যাস কী?
+Welche Figur aus einem Spiel wärst du gern für einen Tag?	একদিনের জন্য কোন ভিডিও গেম ক্যারেক্টার হবে?
+Was war dein schlechtester Haarschnitt?	তোমার সবচেয়ে বাজে হেয়ারকাট কোনটা?
+Was hast du zuletzt kaputt gemacht?	শেষ কী ভেঙেছ?
+Welchen Ort möchtest du unbedingt einmal sehen?	কোন জায়গা একদিন দেখতেই চাও?
+Was hättest du gern früher gelernt?	কী আগে শিখলে ভালো হতো?
+Bist du beim Verlieren ein guter Verlierer? Ein Beispiel bitte.	তুমি কি হার মেনে নিতে পারো? উদাহরণ দাও।
+Welches Geschenk hat dich am meisten gefreut?	কোন গিফট পেয়ে সবচেয়ে খুশি হয়েছিলে?
+Wie viele ungelesene Nachrichten hast du gerade?	এখন কয়টা মেসেজ না পড়া আছে?
+Was ist das Netteste, das jemand für dich getan hat?	কেউ তোমার জন্য সবচেয়ে ভালো কী করেছে?
+Schreib deine nächste Nachricht nur mit Emojis.	পরের মেসেজটা শুধু ইমোজি দিয়ে লেখো।
+Beschreibe deinen Tag in genau fünf Wörtern.	ঠিক পাঁচটা শব্দে তোমার দিনটা বলো।
+Mach der Person über dir ein ehrliches Kompliment.	তোমার ওপরের জনকে একটা খাঁটি প্রশংসা করো।
+Schreib einen Zweizeiler, der sich reimt.	ছন্দ মিলিয়ে দুটো লাইন লেখো।
+Erkläre, was ein Toaster ist, ohne „Brot“ zu schreiben.	“রুটি” না লিখে টোস্টার কী তা বোঝাও।
+Erzähl den schlechtesten Witz, den du kennst.	তোমার জানা সবচেয়ে বাজে জোকটা বলো।
+Schreib die nächsten drei Nachrichten wie ein Pirat.	পরের তিনটা মেসেজ জলদস্যুর মতো লেখো।
+Tippe „Der Bot ist der Beste“ mit geschlossenen Augen.	চোখ বন্ধ করে টাইপ করো “বটটাই সেরা”।
+Nenne in einer Nachricht zehn Tiere mit demselben Anfangsbuchstaben.	এক মেসেজে একই অক্ষরে শুরু দশটা প্রাণীর নাম দাও।
+Erfinde einen neuen Feiertag und erkläre, wie man ihn feiert.	একটা নতুন উৎসব বানাও আর পালনের নিয়ম বলো।
+Mach zehn Kniebeugen und schreib danach „Geschafft“.	দশটা স্কোয়াট দিয়ে লেখো “হয়ে গেছে”।
+Verkaufe uns einen gebrauchten Löffel in drei Sätzen.	তিন বাক্যে আমাদের কাছে পুরোনো চামচ বেচো।
+Zeichne in zwei Minuten eine Katze und zeig sie, wenn du magst.	দুই মিনিটে বিড়াল আঁকো, চাইলে দেখাও।
+Schreib eine Filmkritik über dein letztes Essen.	তোমার শেষ খাবারের ফিল্ম রিভিউ লেখো।
+Halte eine Minute auf einem Bein durch und berichte.	এক মিনিট এক পায়ে দাঁড়িয়ে বলো কেমন গেল।
+Schreib bis zur nächsten Runde jedes Wort klein.	পরের রাউন্ড পর্যন্ত সব ইংরেজি ছোট হাতে লেখো।
+Erfinde einen Namen für eine Band aus allen, die hier mitspielen.	যারা খেলছে সবার জন্য ব্যান্ডের নাম বানাও।
+Beschreibe deinen Lieblingsfilm so schlecht, dass wir raten müssen.	প্রিয় সিনেমাটা এত বাজেভাবে বলো যে আন্দাজ করতে হয়।
+Stell der Person unter dir eine Quizfrage.	তোমার নিচের জনকে একটা কুইজ প্রশ্ন করো।
+Schreib ein Haiku über deinen Schreibtisch.	তোমার টেবিল নিয়ে একটা হাইকু লেখো।
+Antworte auf die nächste Frage nur mit Fragen.	পরের প্রশ্নের উত্তর শুধু প্রশ্ন দিয়ে দাও।
+Nenne drei Dinge in deiner Nähe, die blau sind.	আশেপাশের তিনটা নীল জিনিসের নাম বলো।
+Erkläre dein Hobby, als wärst du ein Nachrichtensprecher.	খবর পড়ার ভঙ্গিতে তোমার শখের কথা বলো।
+Trink ein Glas Wasser. Das tut sowieso gut.	এক গ্লাস পানি খাও। এমনিতেও ভালো।
+Schreib einen Zungenbrecher und tippe ihn dreimal schnell.	একটা টাং টুইস্টার লিখে তিনবার দ্রুত টাইপ করো।
+Erzähl eine Gruselgeschichte in einem einzigen Satz.	এক বাক্যে একটা ভূতের গল্প বলো।
+Gib uns einen Lebenstipp aus der Sicht deines Kühlschranks.	তোমার ফ্রিজের দৃষ্টিতে জীবনের উপদেশ দাও।
+fliegen können	উড়তে পারা
+unsichtbar sein	অদৃশ্য হওয়া
+nie wieder Musik hören	আর কখনো গান না শোনা
+nie wieder Filme schauen	আর কখনো সিনেমা না দেখা
+immer zehn Minuten zu spät sein	সবসময় দশ মিনিট দেরি করা
+immer eine Stunde zu früh sein	সবসময় এক ঘণ্টা আগে পৌঁছানো
+mit Tieren reden	প্রাণীদের সাথে কথা বলা
+jede Sprache der Welt sprechen	পৃথিবীর সব ভাষায় কথা বলা
+in die Vergangenheit reisen	অতীতে ঘুরে আসা
+in die Zukunft reisen	ভবিষ্যতে ঘুরে আসা
+nur noch Pizza essen	শুধু পিৎজা খাওয়া
+nie wieder Pizza essen	আর কখনো পিৎজা না খাওয়া
+am Strand wohnen	সমুদ্রের ধারে থাকা
+in den Bergen wohnen	পাহাড়ে থাকা
+einen Drachen als Haustier haben	পোষা ড্রাগন থাকা
+selbst ein Drache sein	নিজেই ড্রাগন হওয়া
+immer Sommer haben	সবসময় গরমকাল থাকা
+immer Winter haben	সবসময় শীতকাল থাকা
+nie wieder schlafen müssen	কখনো ঘুমাতে না হওয়া
+nie wieder essen müssen	কখনো খেতে না হওয়া
+berühmt sein	ফেমাস হওয়া
+unerkannt reich sein	সবার অজান্তে বড়লোক হওয়া
+drei Beine haben	তিনটা পা থাকা
+drei Arme haben	তিনটা হাত থাকা
+in einem Baumhaus wohnen	গাছবাড়িতে থাকা
+auf einem Hausboot wohnen	হাউসবোটে থাকা
+jedes Spiel gewinnen	প্রতিটা গেম জেতা
+jede Prüfung bestehen	প্রতিটা পরীক্ষায় পাস করা
+ein Jahr ohne Handy	এক বছর ফোন ছাড়া
+ein Jahr ohne Süßes	এক বছর মিষ্টি ছাড়া
+Gedanken lesen	অন্যের মন পড়া
+Gegenstände mit Gedanken bewegen	মনের জোরে জিনিস নড়ানো
+im Weltall Urlaub machen	মহাকাশে ছুটি কাটানো
+am Meeresgrund Urlaub machen	সাগরতলে ছুটি কাটানো
+nur noch flüstern	শুধু ফিসফিস করে বলা
+nur noch schreien	শুধু চিৎকার করে বলা
+ein Buch schreiben	একটা বই লেখা
+einen Film drehen	একটা সিনেমা বানানো
+immer nasse Socken haben	সবসময় ভেজা মোজা পরে থাকা
+immer einen Stein im Schuh haben	সবসময় জুতায় একটা পাথর থাকা
+doppelt so schnell lesen	দ্বিগুণ দ্রুত পড়া
+doppelt so schnell laufen	দ্বিগুণ দ্রুত দৌড়ানো
+die Zeit anhalten	সময় থামানো
+die Zeit zurückspulen	সময় পিছিয়ে দেওয়া
+eine Woche im Dschungel	জঙ্গলে এক সপ্তাহ
+eine Woche in der Arktis	মেরু অঞ্চলে এক সপ্তাহ
+jeden Tag dasselbe Lied hören	রোজ একই গান শোনা
+jeden Tag denselben Film sehen	রোজ একই সিনেমা দেখা
+der beste Spieler im schlechtesten Team sein	সবচেয়ে বাজে টিমের সেরা প্লেয়ার হওয়া
+der schlechteste Spieler im besten Team sein	সেরা টিমের সবচেয়ে বাজে প্লেয়ার হওয়া
+ohne Internet leben	ইন্টারনেট ছাড়া থাকা
+ohne warmes Wasser leben	গরম পানি ছাড়া থাকা
+Superheld ohne Kostüm	কস্টিউম ছাড়া সুপারহিরো হওয়া
+Kostüm ohne Superkraft	পাওয়ার ছাড়া শুধু কস্টিউম থাকা
+eine Nacht im Museum	জাদুঘরে এক রাত
+eine Nacht im Freizeitpark	থিম পার্কে এক রাত
+nur noch reimen	শুধু ছন্দে কথা বলা
+nur noch singen	শুধু গান গেয়ে কথা বলা
+hundert Enten in Pferdegröße treffen	ঘোড়ার সমান একশো হাঁসের মুখোমুখি হওয়া
+ein Pferd in Entengröße treffen	হাঁসের সমান একটা ঘোড়ার মুখোমুখি হওয়া
+immer die Wahrheit sagen	সবসময় সত্যি বলা
+immer jede Lüge erkennen	সব মিথ্যা ধরে ফেলা
+Koch in einem Restaurant sein	রেস্তোরাঁর শেফ হওয়া
+Gärtner in einem Schloss sein	রাজপ্রাসাদের মালি হওয়া
+einen Roboter als Helfer haben	রোবট হেল্পার থাকা
+einen Zauberstab mit drei Wünschen haben	তিন ইচ্ছার জাদুদণ্ড থাকা
+nie wieder Hausaufgaben oder Papierkram	আর কোনো হোমওয়ার্ক বা কাগজপত্র না থাকা
+nie wieder putzen	আর কখনো পরিষ্কার না করা
+ein Konzert geben	কনসার্টে পারফর্ম করা
+ein Tor im Finale schießen	ফাইনালে গোল দেওয়া
+abgesagt	যাচ্ছি না
+kosten	দাম
+vielleicht	হয়তো
+zugesagt	যাচ্ছি

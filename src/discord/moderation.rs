@@ -2,12 +2,15 @@
 
 use crate::discord::tr;
 use serenity::all::{
-    CommandInteraction, CommandOptionType, Context, CreateCommand, EditMember, GetMessages,
-    GuildId, Member, Message, MessageId, MessageType, Permissions, ResolvedOption, ResolvedValue,
-    Timestamp, User, UserId,
+    ChannelId, CommandInteraction, CommandOptionType, Context, CreateCommand, EditMember,
+    GetMessages, GuildId, Http, Member, Message, MessageId, MessageType, PartialGuild, Permissions,
+    ResolvedOption, ResolvedValue, RoleId, Timestamp, User, UserId,
 };
 
-use super::{describe, finish, int_arg, option, reply, shorten, slash, str_arg, top_position};
+use super::{
+    describe, finish, int_arg, kit::plain, option, rank::Rank, reply, shorten, slash, str_arg,
+    top_position,
+};
 
 /// Discord erlaubt hoechstens 28 Tage.
 const MAX_MINUTES: i64 = 28 * 24 * 60;
@@ -90,9 +93,24 @@ pub async fn command(
     }
     cmd.defer_ephemeral(ctx).await?;
     let options = cmd.data.options();
-    let result = match cmd.data.name.as_str() {
-        "clear" => clear(ctx, cmd, &options).await,
-        name => timeout(ctx, cmd, guild, &options, name == "timeout").await,
+    let (actor, me) = (Actor::of(cmd), ctx.cache.current_user().id);
+    let author = user_arg(&options).map(|u| u.id);
+    let result = match (cmd.data.name.as_str(), author) {
+        // Nur was vor dem Befehl geschrieben wurde.
+        ("clear", author) => {
+            let what = (int_arg(&options, "anzahl").unwrap_or(1), author);
+            let before = MessageId::new(cmd.id.get());
+            clear(&ctx.http, cmd.channel_id, &actor, what, before).await
+        }
+        (_, None) => Err(tr("Das Mitglied ist ungültig.").into()),
+        (name, Some(user)) => {
+            let minutes = int_arg(&options, "minuten").unwrap_or(1);
+            let minutes = (name == "timeout").then_some(minutes);
+            let what = (minutes, str_arg(&options, "grund"));
+            // Uhr von Discord statt der eigenen: Bei 28 Tagen zaehlt jede Sekunde.
+            let now = cmd.id.created_at().unix_timestamp();
+            timeout(&ctx.http, me, guild, &actor, user, what, now).await
+        }
     };
     finish(ctx, cmd, result.unwrap_or_else(|text| text)).await
 }
@@ -120,43 +138,113 @@ fn user_arg<'a>(options: &[ResolvedOption<'a>]) -> Option<&'a User> {
     })
 }
 
-pub(super) fn audit(cmd: &CommandInteraction, reason: &str) -> String {
-    let who = say!(
-        "/{} durch {} ({})" | "/{} by {} ({})",
-        cmd.data.name,
-        cmd.user.tag(),
-        cmd.user.id
-    );
-    match reason.trim() {
-        "" => who,
-        reason => shorten(&format!("{who}: {reason}"), MAX_AUDIT),
+/// Wer etwas auslöst. Davon hängt ab, über wem er steht und was im Audit-Log steht.
+#[derive(Clone, Debug)]
+pub struct Actor {
+    /// Nummer bei Discord. Ein Konto im Dashboard hat keine.
+    pub id: Option<UserId>,
+    name: String,
+    power: Power,
+}
+
+#[derive(Clone, Debug)]
+enum Power {
+    /// Rollen eines Mitglieds, das einen Befehl schreibt.
+    Roles(Vec<RoleId>),
+    /// Ein Gast im Dashboard.
+    Guest(Rank),
+    /// Ein Konto im Dashboard mit Recht zum Einstellen. Für den Bot gilt die Rangfolge trotzdem.
+    Account,
+}
+
+impl Actor {
+    pub fn of(cmd: &CommandInteraction) -> Self {
+        let roles = cmd.member.as_ref().map(|m| m.roles.clone());
+        Self {
+            id: Some(cmd.user.id),
+            name: format!("{} ({})", cmd.user.tag(), cmd.user.id),
+            power: Power::Roles(roles.unwrap_or_default()),
+        }
+    }
+
+    pub fn guest(id: UserId, name: &str, rank: Rank) -> Self {
+        Self {
+            id: Some(id),
+            name: plain(name, 100),
+            power: Power::Guest(rank),
+        }
+    }
+
+    pub fn account(name: &str) -> Self {
+        Self {
+            id: None,
+            name: plain(name, 100),
+            power: Power::Account,
+        }
+    }
+
+    /// Eintrag für das Audit-Log.
+    pub fn audit(&self, command: &str, reason: &str) -> String {
+        let who = say!("/{command} durch {}" | "/{command} by {}", self.name);
+        match reason.trim() {
+            "" => shorten(&who, MAX_AUDIT),
+            reason => shorten(&format!("{who}: {reason}"), MAX_AUDIT),
+        }
+    }
+
+    /// Für Nachrichten in Discord.
+    pub fn shown(&self) -> String {
+        match self.id {
+            Some(id) => format!("<@{id}>"),
+            None => format!("**{}**", self.name),
+        }
+    }
+
+    /// Name eines Kontos ohne Nummer bei Discord.
+    pub fn account_name(&self) -> Option<String> {
+        self.id.is_none().then(|| self.name.clone())
+    }
+
+    fn is_above(&self, info: &PartialGuild, position: u16) -> bool {
+        match &self.power {
+            Power::Roles(roles) => {
+                let is_owner = self.id == Some(info.owner_id);
+                outranks(is_owner, top_position(info, roles), position)
+            }
+            Power::Guest(rank) => rank.is_above(position),
+            Power::Account => true,
+        }
     }
 }
 
-async fn timeout(
-    ctx: &Context,
-    cmd: &CommandInteraction,
+/// Schaltet stumm oder hebt den Timeout auf (`minutes` fehlt). `now` ist die Uhr von Discord.
+pub async fn timeout(
+    http: &Http,
+    me: UserId,
     guild: GuildId,
-    options: &[ResolvedOption<'_>],
-    mute: bool,
+    actor: &Actor,
+    user: UserId,
+    (minutes, reason): (Option<i64>, &str),
+    now: i64,
 ) -> Result<String, String> {
-    let user = user_arg(options).ok_or(tr("Das Mitglied ist ungültig."))?;
-    let member = check_target(ctx, cmd, guild, user.id).await?;
-    let audit = audit(cmd, str_arg(options, "grund"));
-    // Uhr von Discord statt der eigenen: Bei 28 Tagen zaehlt jede Sekunde.
-    let now = cmd.id.created_at().unix_timestamp();
+    let member = check_target(http, me, guild, actor, user).await?;
+    let name = if minutes.is_some() {
+        "timeout"
+    } else {
+        "untimeout"
+    };
+    let audit = actor.audit(name, reason);
 
     let edit = EditMember::new().audit_log_reason(&audit);
-    let (edit, text) = if mute {
-        let until = timeout_end(now, int_arg(options, "minuten").unwrap_or(1));
+    let (edit, text) = if let Some(minutes) = minutes {
+        let until = timeout_end(now, minutes);
         let time =
             Timestamp::from_unix_timestamp(until).map_err(|_| tr("Die Dauer ist ungültig."))?;
         (
             edit.disable_communication_until_datetime(time),
             say!(
-                "🔇 <@{}> ist bis <t:{until}:f> stummgeschaltet."
-                    | "🔇 <@{}> is muted until <t:{until}:f>.",
-                user.id
+                "🔇 <@{user}> ist bis <t:{until}:f> stummgeschaltet."
+                    | "🔇 <@{user}> is muted until <t:{until}:f>."
             ),
         )
     } else {
@@ -165,21 +253,19 @@ async fn timeout(
             .is_some_and(|t| t.unix_timestamp() > now);
         if !active {
             return Err(say!(
-                "<@{}> hat keinen Timeout." | "<@{}> has no timeout.",
-                user.id
+                "<@{user}> hat keinen Timeout." | "<@{user}> has no timeout."
             ));
         }
         (
             edit.enable_communication(),
             say!(
-                "🔊 Der Timeout von <@{}> ist aufgehoben."
-                    | "🔊 The timeout of <@{}> has been lifted.",
-                user.id
+                "🔊 Der Timeout von <@{user}> ist aufgehoben."
+                    | "🔊 The timeout of <@{user}> has been lifted."
             ),
         )
     };
     guild
-        .edit_member(&ctx.http, user.id, edit)
+        .edit_member(http, user, edit)
         .await
         .map_err(|e| describe(&e))?;
     Ok(text)
@@ -191,21 +277,20 @@ fn timeout_end(now: i64, minutes: i64) -> i64 {
 
 /// Rollenhierarchie wie in Discord: Aufrufende und Bot muessen ueber dem Ziel stehen.
 pub(super) async fn check_target(
-    ctx: &Context,
-    cmd: &CommandInteraction,
+    http: &Http,
+    me: UserId,
     guild: GuildId,
+    actor: &Actor,
     target: UserId,
 ) -> Result<Member, String> {
-    let bot_id = ctx.cache.current_user().id;
-    if target == cmd.user.id || target == bot_id {
+    if actor.id == Some(target) || target == me {
         return Err(tr("Das geht weder bei dir selbst noch bei mir.").into());
     }
-    let caller = cmd.member.as_ref().ok_or(tr("Mitgliedsdaten fehlen."))?;
     let info = guild
-        .to_partial_guild(&ctx.http)
+        .to_partial_guild(http)
         .await
         .map_err(|e| describe(&e))?;
-    let member = match ctx.http.get_member(guild, target).await {
+    let member = match http.get_member(guild, target).await {
         Ok(m) => m,
         Err(serenity::Error::Http(e)) if e.status_code().is_some_and(|s| s.as_u16() == 404) => {
             return Err(tr("Diese Person ist nicht auf dem Server.").into());
@@ -221,17 +306,12 @@ pub(super) async fn check_target(
         return Err(tr("Das geht nicht bei Inhabern und Administratoren.").into());
     }
     let position = top_position(&info, &member.roles);
-    let caller_top = top_position(&info, &caller.roles);
-    if !outranks(info.owner_id == cmd.user.id, caller_top, position) {
+    if !actor.is_above(&info, position) {
         return Err(tr("Deine höchste Rolle muss über der des Mitglieds stehen.").into());
     }
-    let me = ctx
-        .http
-        .get_member(guild, bot_id)
-        .await
-        .map_err(|e| describe(&e))?;
-    let bot_top = top_position(&info, &me.roles);
-    if !outranks(info.owner_id == bot_id, bot_top, position) {
+    let own = http.get_member(guild, me).await.map_err(|e| describe(&e))?;
+    let bot_top = top_position(&info, &own.roles);
+    if !outranks(info.owner_id == me, bot_top, position) {
         return Err(tr("Meine höchste Rolle muss über der des Mitglieds stehen.").into());
     }
     Ok(member)
@@ -241,28 +321,24 @@ fn outranks(is_owner: bool, own: u16, target: u16) -> bool {
     is_owner || own > target
 }
 
-async fn clear(
-    ctx: &Context,
-    cmd: &CommandInteraction,
-    options: &[ResolvedOption<'_>],
+/// Löscht höchstens `count` Nachrichten, die vor `before` geschrieben wurden.
+pub async fn clear(
+    http: &Http,
+    channel: ChannelId,
+    actor: &Actor,
+    (count, author): (i64, Option<UserId>),
+    before: MessageId,
 ) -> Result<String, String> {
-    let count = int_arg(options, "anzahl")
-        .unwrap_or(1)
-        .clamp(1, MAX_CLEAR.into()) as usize;
-    let author = user_arg(options).map(|u| u.id);
-    // Nur was vor dem Befehl geschrieben wurde.
-    let query = GetMessages::new()
-        .before(MessageId::new(cmd.id.get()))
-        .limit(MAX_CLEAR);
-    let channel = cmd.channel_id;
+    let count = count.clamp(1, MAX_CLEAR.into()) as usize;
+    let query = GetMessages::new().before(before).limit(MAX_CLEAR);
     let messages = channel
-        .messages(&ctx.http, query)
+        .messages(http, query)
         .await
         .map_err(|e| describe(&e))?;
-    let oldest = cmd.id.created_at().unix_timestamp() - MAX_AGE_SECS;
+    let oldest = before.created_at().unix_timestamp() - MAX_AGE_SECS;
     let ids = select(messages.iter().map(Candidate::from), author, oldest, count);
 
-    let audit = audit(cmd, "");
+    let audit = actor.audit("clear", "");
     let hint = tr("Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.");
     let done = match ids.as_slice() {
         [] => {
@@ -272,10 +348,10 @@ async fn clear(
             ))
         }
         // Die Sammelloeschung verlangt mindestens zwei Nachrichten.
-        [id] => ctx.http.delete_message(channel, *id, Some(&audit)).await,
+        [id] => http.delete_message(channel, *id, Some(&audit)).await,
         ids => {
             let body = serde_json::json!({ "messages": ids });
-            ctx.http.delete_messages(channel, &body, Some(&audit)).await
+            http.delete_messages(channel, &body, Some(&audit)).await
         }
     };
     done.map_err(|e| describe(&e))?;

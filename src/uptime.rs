@@ -4,7 +4,9 @@
 //! Gemessen wird nur, solange ein Bot laufen soll. Wer ihn absichtlich stoppt, erzeugt
 //! keinen Ausfall. Stand das Programm selbst still, zaehlt die Zeit als Ausfall.
 
+pub mod extras;
 pub mod feeds;
+pub mod queues;
 
 use std::{
     collections::HashMap,
@@ -241,6 +243,11 @@ struct Public<'a> {
     name: &'a str,
     #[serde(flatten)]
     overview: Overview,
+    #[serde(flatten)]
+    told: extras::Told,
+    /// Zugang zur Warteschlange, wenn sie fuer alle offen ist.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    queue: Option<String>,
 }
 
 /// Dasselbe fuer das Dashboard, mit den Einstellungen.
@@ -248,6 +255,8 @@ struct Public<'a> {
 pub struct Details {
     /// Steht auf der oeffentlichen Seite.
     shown: bool,
+    #[serde(flatten)]
+    choice: extras::Choice,
     /// Eine Warnung ist eingerichtet. Die Adresse selbst verlaesst den Server nie.
     hook: bool,
     hook_error: Option<String>,
@@ -274,8 +283,12 @@ pub struct Monitor {
     page: Mutex<Bytes>,
     /// Dasselbe fuer die eigenen Feeds.
     feeds: Mutex<feeds::Ready>,
+    /// Profilbilder der Bots, die ihres zeigen.
+    pictures: Mutex<extras::Pictures>,
+    /// Gueltige Links zur Warteschlange.
+    queues: Mutex<queues::Links>,
     /// Adresse der Seite, z. B. `https://status.example.org`.
-    url: Option<String>,
+    url: Mutex<Option<String>>,
     /// Schickt die Briefe. Ohne Konten gibt es keine.
     auth: OnceLock<Arc<Access>>,
 }
@@ -310,6 +323,8 @@ impl Monitor {
             db.execute_batch(SCHEMA)?;
             db.execute_batch(SCHEMA_6)?;
             db.execute_batch(feeds::SCHEMA)?;
+            db.execute_batch(extras::SCHEMA)?;
+            db.execute_batch(queues::SCHEMA)?;
             Ok(db)
         });
         Self::new(
@@ -328,7 +343,9 @@ impl Monitor {
             refused: Mutex::default(),
             page: Mutex::new(Bytes::from_static(b"{\"at\":0,\"bots\":[],\"feeds\":[]}")),
             feeds: Mutex::default(),
-            url,
+            pictures: Mutex::default(),
+            queues: Mutex::default(),
+            url: Mutex::new(url),
             auth: OnceLock::new(),
         })
     }
@@ -362,14 +379,22 @@ impl Monitor {
         .await
     }
 
-    pub fn url(&self) -> Option<&str> {
-        self.url.as_deref()
+    pub fn bots(&self) -> &Bots {
+        &self.bots
+    }
+
+    pub fn url(&self) -> Option<String> {
+        lock(&self.url).clone()
+    }
+
+    pub fn move_to(&self, url: Option<String>) {
+        *lock(&self.url) = url;
     }
 
     /// Adresse der Statusseite. Ohne eigene Domain gilt sie nur auf dem Geraet selbst.
     pub fn home(&self) -> String {
         match self.url() {
-            Some(own) => own.to_owned(),
+            Some(own) => own,
             None => format!("http://127.0.0.1:{STATUS_PORT}"),
         }
     }
@@ -391,6 +416,16 @@ impl Monitor {
     /// Die fertige Antwort fuer Besucher.
     pub fn page(&self) -> Bytes {
         lock(&self.page).clone()
+    }
+
+    /// Ob ein Bot auf der Statusseite steht, ohne die Datenbank zu fragen.
+    pub fn is_shown(&self, id: &str) -> bool {
+        let known = |bots: &serde_json::Value| {
+            bots.as_array()
+                .is_some_and(|all| all.iter().any(|bot| bot["id"] == id))
+        };
+        let page = serde_json::from_slice::<serde_json::Value>(&self.page());
+        page.is_ok_and(|page| known(&page["bots"]))
     }
 
     /// Alles oder nichts, und ohne die Bots aufzuhalten.
@@ -427,7 +462,10 @@ impl Monitor {
             let _ = self.warn(bots.clone(), now).await;
             let _ = self.write(bots.clone(), now).await;
         }
-        self.show_all(bots, now).await;
+        self.show_all(bots.clone(), now).await;
+        if self.fetch_pictures(&bots).await {
+            self.show_all(bots, now).await;
+        }
     }
 
     /// Bereitet die Seite fuer Besucher neu auf.
@@ -437,8 +475,17 @@ impl Monitor {
 
     async fn show_all(&self, bots: Arc<Vec<Watch>>, now: u64) {
         let home = self.home();
+        let pictures: HashMap<_, _> = {
+            let own = lock(&self.pictures);
+            let paths = bots.iter().filter_map(|bot| {
+                let path = extras::path(&own, &bot.id)?;
+                Some((bot.id.clone(), path))
+            });
+            paths.collect()
+        };
         let page = self.change(move |tx| {
             let feeds = feeds::ready(tx, &bots, &home)?;
+            let queues = queues::all(tx, now)?;
             let mut all = vec![];
             for bot in bots.iter() {
                 let shown = "SELECT shown FROM status WHERE bot = ?1";
@@ -448,15 +495,22 @@ impl Monitor {
                         id: &bot.id,
                         name: &bot.name,
                         overview: overview(tx, bot, now)?,
+                        told: extras::told(
+                            extras::chosen(tx, &bot.id)?,
+                            &bot.facts,
+                            pictures.get(&bot.id).cloned(),
+                        ),
+                        queue: queues::listed(&queues, &bot.id),
                     });
                 }
             }
             let page = json!({ "at": now, "bots": all, "feeds": feeds.listed });
-            Ok((page.to_string(), feeds))
+            Ok((page.to_string(), feeds, queues))
         });
-        if let Ok((page, feeds)) = page.await {
+        if let Ok((page, feeds, queues)) = page.await {
             *lock(&self.page) = page.into();
             *lock(&self.feeds) = feeds;
+            *lock(&self.queues) = queues;
         }
     }
 
@@ -567,6 +621,7 @@ impl Monitor {
             let (shown, hook) = found.optional()?.unwrap_or_default();
             Ok(Details {
                 shown,
+                choice: extras::chosen(tx, &bot.id)?,
                 hook,
                 hook_error,
                 overview: overview(tx, &bot, now())?,
@@ -582,19 +637,6 @@ impl Monitor {
             Ok(query.exists([])?)
         })
         .await
-    }
-
-    pub async fn show(&self, bot: &str, shown: bool) -> Result<()> {
-        let bot = self.find(bot).await?.id;
-        self.change(move |tx| {
-            let query = "INSERT INTO status (bot, shown) VALUES (?1, ?2)
-                         ON CONFLICT DO UPDATE SET shown = ?2";
-            tx.execute(query, params![bot, shown])?;
-            Ok(())
-        })
-        .await?;
-        self.refresh(now()).await;
-        Ok(())
     }
 
     /// Eine leere Adresse schaltet die Warnung ab. Eine neue bekommt gleich eine
@@ -757,7 +799,7 @@ fn end(tx: &Transaction, (id, started): (i64, i64), at: i64, quiet: bool) -> Res
 fn clean_up(tx: &Transaction, bots: &[Watch], now: u64) -> Result<()> {
     let known: Vec<_> = bots.iter().map(|b| b.id.as_str()).collect();
     let known = json!(known).to_string();
-    for table in ["status", "uptime", "outages", "incidents"] {
+    for table in ["status", "uptime", "outages", "incidents", "queues"] {
         let query =
             format!("DELETE FROM {table} WHERE bot NOT IN (SELECT value FROM json_each(?1))");
         tx.prepare_cached(&query)?.execute([&known])?;
@@ -942,7 +984,9 @@ mod tests {
 
     fn db() -> Connection {
         let db = Connection::open_in_memory().unwrap();
-        db.execute_batch(SCHEMA).unwrap();
+        for schema in [SCHEMA, extras::SCHEMA, queues::SCHEMA] {
+            db.execute_batch(schema).unwrap();
+        }
         db
     }
 
@@ -953,6 +997,7 @@ mod tests {
             wanted,
             status,
             error: None,
+            facts: Default::default(),
         }
     }
 

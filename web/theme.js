@@ -4,6 +4,8 @@
 (() => {
   const key = "bmi.theme";
   const root = document.documentElement;
+  // Links from invitations and mails carry their token behind the #, which the server never sees.
+  if ("enter" in root.dataset && location.hash.length > 1) location.replace("/anmelden" + location.hash);
   function apply(value) {
     const light = value === "light";
     root.dataset.theme = light ? "light" : "dark";

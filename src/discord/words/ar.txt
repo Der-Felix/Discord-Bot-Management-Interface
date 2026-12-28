@@ -1,0 +1,2367 @@
+ Die Direktnachricht kam nicht an.	 لم تصل الرسالة الخاصة.
+ Die automatische Strafe wurde ausgeführt.	 تم تطبيق العقوبة التلقائية.
+ · weitere Titel der Liste folgen automatisch	 · وتتبعها عناوين أخرى من القائمة تلقائيا
+ ⚠️ nicht erreichbar	 ⚠️ لا يستجيب
+(Server verwalten)	(إدارة السيرفر)
+(ohne Text)	(بدون نص)
+**Bibliothek** · Zum Abspielen eine Nummer wählen	**المكتبة** · اختر رقما للتشغيل
+**Nur für das Team**\n	**للفريق فقط**\n
+0 bis 200, Standard: 100 (Originalqualität)	من 0 إلى 200، الافتراضي: 100 (الصوت الأصلي)
+Ab diesem Level	من هذا المستوى
+Ab so vielen	من هذا العدد
+Ab welcher Sekunde (Standard: 0)	من أي ثانية (الافتراضي: 0)
+Ablehnen	رفض
+Abonniert eine Quelle	الاشتراك في مصدر
+Adresse nicht erlaubt	العنوان غير مسموح
+Alle Befehle dieses Bereichs	كل أوامر هذا القسم
+Alle dürfen wieder rein	يمكن للجميع الدخول من جديد
+Alle im Sprachkanal dürfen die Musik steuern.	يمكن لكل من في القناة الصوتية التحكم بالموسيقى.
+Alles spricht dafür.	كل المؤشرات تقول نعم.
+An welches Team geht deine Nachricht?	لأي فريق رسالتك؟
+Angebote im Shop	عروض المتجر
+Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.	تبقى الرسائل المثبتة والأقدم من 14 يوما.
+Annehmen	قبول
+Antwort gelöscht.	تم حذف الرد.
+Antwortet automatisch auf Wörter	رد تلقائي على كلمات
+Antwortet dem Mitglied in diesem Thread	الرد على العضو في هذا الثريد
+Antwortet in einem Kanal auf alles	الرد على كل شيء في قناة واحدة
+Anzahl (Standard: 1)	العدد (الافتراضي: 1)
+Anzahl der Seiten (Standard: 6)	عدد الأوجه (الافتراضي: 6)
+April	أبريل
+Arabisch	العربية
+Audio	صوت
+Audio- oder Videodatei, maximal 25 MiB	ملف صوت أو فيديو، بحد أقصى 25 MiB
+Audit-Log einsehen	عرض سجل التدقيق
+Auf YouTube suchen	البحث في YouTube
+Auf diesem Bot ist noch kein Modul aktiv.	لا توجد أي وحدة مفعلة في هذا البوت بعد.
+Auf keinen Fall.	مستحيل.
+Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	لا يوجد فريق في سيرفراتنا المشتركة يستقبل الرسائل حاليا.
+Aufnahme löschen statt senden	حذف التسجيل بدلا من إرساله
+August	أغسطس
+Auswahlmenü	قائمة منسدلة
+Automatische Rolle	رتبة تلقائية
+Autoplay ist aus.	التشغيل التلقائي متوقف.
+Bannen	حظر
+Bannt ein Mitglied	حظر عضو
+Bass	البيس
+Beantwortet jede Frage	جواب لأي سؤال
+Beende zuerst die Musik mit `/stop`.	أوقف الموسيقى أولا بالأمر `/stop`.
+Beendet das Gespräch in diesem Thread	إنهاء المحادثة في هذا الثريد
+Beendet ein Abo	إلغاء اشتراك
+Beendet ein Gewinnspiel sofort	إنهاء سحب فورا
+Beendet sie und sendet die Datei	إنهاء وإرسال الملف
+Beendet – keine Teilnehmenden	انتهى – لا يوجد مشاركون
+Begrenzt deinen Raum	تحديد سعة غرفتك
+Begrüßt neue Mitglieder und gibt ihnen eine Rolle	الترحيب بالأعضاء الجدد ومنحهم رتبة
+Begrüßt zusätzlich per Direktnachricht	الترحيب برسالة خاصة أيضا
+Begrüßung	الترحيب
+Begrüßung und Rolle sind abgeschaltet.	تم إيقاف الترحيب والرتبة.
+Beigetreten	انضم
+Beitritte und Austritte	الانضمام والمغادرة
+Beleidigungen	الشتائم
+Benennt deinen Raum um	تغيير اسم غرفتك
+Beschreibung	الوصف
+Besitzen	ما تملكه
+Bessere Modelle kosten mehr	النماذج الأفضل تكلف أكثر
+Bestraft ab einer Anzahl von Verwarnungen automatisch	عقوبة تلقائية بعد عدد من التحذيرات
+Bestraft alle, wenn zu viele auf einmal beitreten	معاقبة الجميع عند دخول عدد كبير دفعة واحدة
+Bestätigen	تأكيد
+Bestätigt	تم التحقق
+Bestätigung abgeschaltet.	تم إيقاف التحقق.
+Betroffenes Mitglied	العضو المعني
+Bewerben	تقديم طلب
+Bewerbung ablehnen	رفض الطلب
+Bewerbung angenommen	تم قبول الطلب
+Bietet einen Tausch an	عرض مقايضة
+Bietet etwas an	عرض شيء
+Bild senden?	إرسال صورة؟
+Bildadresse (https)	رابط الصورة (https)
+Bist du ein Mensch?	هل أنت إنسان؟
+Bitte Audio oder Video hochladen, z. B. MP3, WAV, FLAC, MP4 oder WebM.	ارفع ملف صوت أو فيديو، مثل MP3 أو WAV أو FLAC أو MP4 أو WebM.
+Bitte eine Datei auswählen.	يرجى اختيار ملف.
+Bitte eine Discord-Datei bis 25 MiB auswählen.	يرجى اختيار ملف Discord لا يتجاوز 25 MiB.
+Bitte eine Frage angeben.	يرجى كتابة سؤال.
+Bitte einen einzelnen YouTube- oder Spotify-Link angeben.	يرجى إرسال رابط واحد من YouTube أو Spotify.
+Bitte mindestens zwei Antworten angeben.	يرجى كتابة جوابين على الأقل.
+Bitte noch einmal.	حاول مرة أخرى.
+Bitte nutze einen einzelnen Spotify-Titel als https://open.spotify.com/track/…	استخدم مقطع Spotify واحدا مثل https://open.spotify.com/track/…
+Bitte verlinke ein einzelnes YouTube-Video, keine Playlist.	أرسل رابط فيديو YouTube واحد، وليس قائمة تشغيل.
+Bitte verlinke eine einzelne Audio- oder Videodatei, z. B. MP3, FLAC oder MP4.	أرسل رابط ملف صوت أو فيديو واحد، مثل MP3 أو FLAC أو MP4.
+Blockiert Beleidigungen nach Discords Wortlisten	حجب الشتائم باستخدام قوائم كلمات Discord
+Blockiert Einladungen zu anderen Servern	حجب دعوات السيرفرات الأخرى
+Blockiert Links	حجب الروابط
+Blockiert Nachrichten mit vielen Erwähnungen	حجب الرسائل كثيرة المنشنات
+Blockiert Wörter	حجب كلمات
+Blockiert, was Discord als Spam erkennt	حجب ما يعتبره Discord سبام
+Boosts	البوستات
+Bremst den Kanal	إبطاء القناة
+Buchstabe oder ganzes Wort	حرف واحد أو الكلمة كاملة
+Chattet mit Claude	الدردشة مع Claude
+Chinesisch	الصينية
+Claude Haiku 5.5 (am günstigsten)	Claude Haiku 5.5 (الأرخص)
+Claude Opus 5.6 (am besten)	Claude Opus 5.6 (الأفضل)
+Claude Sonnet 5.6 (günstiger)	Claude Sonnet 5.6 (أرخص)
+Claude ist gerade überlastet. Versuch es gleich noch einmal.	يوجد ضغط على Claude الآن. حاول بعد لحظة.
+Community	المجتمع
+Da ist kein Platz.	لا يوجد مكان هناك.
+Dabei	سأحضر
+Dafür brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	تحتاج إلى «إدارة السيرفر» أو «إدارة التعبيرات» لهذا.
+Dafür brauchst du „Events verwalten“.	تحتاج إلى «إدارة الفعاليات» لهذا.
+Dafür brauchst du „Kanäle verwalten“.	تحتاج إلى «إدارة القنوات» لهذا.
+Dafür brauchst du „Mitglieder moderieren“ oder die Rolle des Teams.	تحتاج إلى «الإشراف على الأعضاء» أو رتبة الفريق لهذا.
+Dafür brauchst du „Mitglieder verschieben“.	تحتاج إلى «نقل الأعضاء» لهذا.
+Dafür brauchst du „Nachrichten verwalten“.	تحتاج إلى «إدارة الرسائل» لهذا.
+Dafür brauchst du „Rollen verwalten“.	تحتاج إلى «إدارة الرتب» لهذا.
+Dafür brauchst du „Server verwalten“.	تحتاج إلى «إدارة السيرفر» لهذا.
+Dafür fehlt dir das nötige Recht.	ليست لديك الصلاحية لهذا.
+Dafür muss das Modul „Spielgeld“ aktiv sein.	يجب تفعيل وحدة «الاقتصاد» لهذا.
+Dafür reicht dein Guthaben nicht.	رصيدك لا يكفي لذلك.
+Darauf kannst du wetten.	يمكنك الرهان على ذلك.
+Darin gibt es nichts vorzulesen.	لا يوجد فيها شيء لقراءته صوتيا.
+Darin steht kein Text.	لا يوجد فيها نص.
+Darüber entscheidet das Team.	القرار للفريق.
+Darüber wurde schon entschieden.	تم البت في هذا من قبل.
+Das Gewinnspiel wird jetzt ausgelost.	يجري الآن سحب الفائزين.
+Das Guthaben des API-Kontos ist aufgebraucht.	نفد رصيد حساب API.
+Das Mindestalter darf höchstens 365 Tage sein.	أقصى حد للعمر المطلوب 365 يوما.
+Das Mitglied ist ungültig.	العضو غير صالح.
+Das Team hat gerade sehr viele Gespräche. Versuche es später.	لدى الفريق محادثات كثيرة الآن. حاول لاحقا.
+Das Team hat gerade zu viele offene Bewerbungen.	لدى الفريق طلبات مفتوحة كثيرة الآن.
+Das bleibt besser ein Geheimnis.	الأفضل أن يبقى هذا سرا.
+Das darf nur das Team.	هذا للفريق فقط.
+Das darf nur die DJ-Rolle.	هذا لرتبة DJ فقط.
+Das dürfen nur Administratoren.	هذا للمشرفين العامين فقط.
+Das dürfen nur Personen im aufgenommenen Kanal.	هذا لمن هم في القناة المسجلة فقط.
+Das entscheidet das Team.	القرار يعود للفريق.
+Das geht nicht bei Inhabern und Administratoren.	هذا لا يعمل على المالكين والمشرفين العامين.
+Das geht nur im Thread eines Gesprächs.	هذا يعمل فقط داخل ثريد محادثة.
+Das geht nur in deinem eigenen Raum.	هذا يعمل فقط في غرفتك الخاصة.
+Das geht nur in einem Ticket.	هذا يعمل فقط داخل تذكرة.
+Das geht weder bei dir selbst noch bei mir.	هذا لا ينفع معك ولا معي.
+Das gibt es hier nicht. Schau in `/shop list`.	هذا غير متوفر هنا. ألق نظرة على `/shop list`.
+Das gibt es nicht.	هذا غير موجود.
+Das ist nicht dein Spiel. Starte mit `/casino blackjack`.	هذه ليست لعبتك. ابدأ بالأمر `/casino blackjack`.
+Das kostenlose Kontingent des Übersetzers ist für heute aufgebraucht.	انتهت حصة الترجمة المجانية لهذا اليوم.
+Das war die falsche Zahl.	كان هذا رقما خاطئا.
+Das war falsch. Versuche es in 20 Sekunden noch einmal.	إجابة خاطئة. حاول بعد 20 ثانية.
+Das war zu schnell. Warte eine Minute.	كان ذلك سريعا جدا. انتظر دقيقة.
+Das wurde schon geraten.	سبق تخمين هذا.
+Datei aus /backup export	ملف من ‎/backup export
+Datei hinzufügen	إضافة ملف
+Datei nicht mehr vorhanden. Bitte erneut suchen.	الملف لم يعد موجودا. ابحث من جديد.
+Datei zuordnen	تعيين ملف
+Dateien anhängen	إرفاق الملفات
+Datum	التاريخ
+Dauer in Minuten (höchstens 40320 = 28 Tage)	المدة بالدقائق (بحد أقصى 40320 = 28 يوما)
+Dazu kann ich nichts sagen.	لا يمكنني قول شيء عن ذلك.
+Dein Geburtstag ist gelöscht.	تم حذف تاريخ ميلادك.
+Dein Sprachkanal hat sich geändert.	تغيرت قناتك الصوتية.
+Dein Tipp	تخمينك
+Dein Vorschlag	اقتراحك
+Deine Antwort	ردك
+Deine Bewerbung liegt schon beim Team.	طلبك موجود لدى الفريق بالفعل.
+Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	تعذر توصيل رسالتك. حاول لاحقا.
+Deine höchste Rolle muss über der des Mitglieds stehen.	يجب أن تكون أعلى رتبك فوق رتب العضو.
+Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	تم رفض مفتاح API. على مشغل البوت التحقق منه في لوحة التحكم.
+Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	أقل فاصل زمني هو عشر دقائق، مثل `12h`.
+Der Bot bleibt dauerhaft in deinem Sprachkanal	يبقى البوت في قناتك الصوتية بشكل دائم
+Der Dienst hat unverständlich geantwortet.	أرسلت الخدمة ردا لا يمكنني قراءته.
+Der Dienst ist gerade nicht erreichbar.	الخدمة لا تستجيب حاليا.
+Der Download hat zu lange gedauert.	استغرق التنزيل وقتا طويلا.
+Der Kanal ist nicht mehr gebremst.	تم إيقاف الوضع البطيء.
+Der Kanal ist ungültig.	القناة غير صالحة.
+Der Link führt aus der Musikbibliothek heraus.	الرابط يقود إلى خارج مكتبة الموسيقى.
+Der Link ist ungültig.	الرابط غير صالح.
+Der Musikordner ist nicht beschreibbar.	لا يمكن الكتابة في مجلد الموسيقى.
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten (höchstens 32 Zeichen).	يجب أن يحتوي الاسم على أحرف إنجليزية صغيرة وأرقام و- و_ فقط (32 حرفا كحد أقصى).
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten.	يجب أن يحتوي الاسم على أحرف إنجليزية صغيرة وأرقام و- و_ فقط.
+Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).	الاسم ناقص أو المتجر ممتلئ (25 عرضا كحد أقصى).
+Der Tausch wurde abgelehnt.	تم رفض المقايضة.
+Der Titel ist bereits zu Ende.	المقطع انتهى بالفعل.
+Der Zählkanal ist abgeschaltet.	قناة العد متوقفة.
+Der Übersetzer konnte diesen Text nicht übersetzen.	لم يتمكن المترجم من ترجمة هذا النص.
+Deutsch	الألمانية
+Dezember	ديسمبر
+Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.	تم رفض الطلب. التفاصيل في سجل البرنامج.
+Die Antwort ist zu groß.	الجواب كبير جدا.
+Die Anzeige erscheint gleich unten im Kanal.	سيظهر العرض أسفل القناة بعد لحظة.
+Die Aufnahme ließ sich nicht senden. Ich brauche hier das Recht „Dateien anhängen“.	تعذر إرسال التسجيل. أحتاج إلى «إرفاق الملفات» هنا.
+Die Aufnahme ließ sich nicht umwandeln.	تعذر تحويل التسجيل.
+Die Aufnahme lässt sich nicht speichern.	لا يمكن حفظ التسجيل.
+Die Aufnahme war leer: Niemand, der zugestimmt hat, war zu hören.	التسجيل فارغ: لم يسمع أي صوت ممن وافقوا.
+Die Begrüßung bekommt ein Bild.	تضاف صورة إلى الترحيب.
+Die Bestätigung ist abgeschaltet.	التحقق متوقف.
+Die Datei in der Musikbibliothek ist leer.	الملف في مكتبة الموسيقى فارغ.
+Die Datei ist in der Musikbibliothek nicht erreichbar.	لا يمكن الوصول إلى الملف في مكتبة الموسيقى.
+Die Dauer ist ungültig.	المدة غير صالحة.
+Die Musik steuert hier nur die DJ-Rolle. Mit `/skip` kannst du abstimmen.	رتبة DJ فقط تتحكم بالموسيقى هنا. يمكنك التصويت بالأمر `/skip`.
+Die Musikbibliothek liefert die Datei gerade nicht aus.	مكتبة الموسيقى لا ترسل الملف حاليا.
+Die Musikbibliothek verweigert den Zugriff auf diese Datei.	مكتبة الموسيقى ترفض الوصول إلى هذا الملف.
+Die Nachricht verschwindet gleich.	ستختفي الرسالة بعد لحظة.
+Die Nutzer-ID ist ungültig.	معرف المستخدم غير صالح.
+Die Rolle ist ungültig.	الرتبة غير صالحة.
+Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	تحويل النص إلى كلام غير متوفر على جهاز البوت.
+Die Sprachausgabe war leer.	لم ينتج أي صوت من تحويل النص.
+Die Sterne schweigen.	النجوم صامتة.
+Die Warteschlange ist leer. Starte zuerst etwas mit `/play`.	قائمة الانتظار فارغة. شغل شيئا بالأمر `/play` أولا.
+Die lokale Datei konnte nicht konvertiert werden.	تعذر تحويل الملف المحلي.
+Diese Adresse ist nicht erlaubt.	هذا العنوان غير مسموح.
+Diese Art von Einträgen gibt es nicht.	لا يوجد هذا النوع من الإدخالات.
+Diese Art von Quelle gibt es nicht.	لا يوجد هذا النوع من المصادر.
+Diese Aufnahme ist schon beendet.	هذا التسجيل انتهى بالفعل.
+Diese Auswahl gilt nicht mehr.	لم يعد هذا الاختيار صالحا.
+Diese Auswahl ist ungültig.	هذا الاختيار غير صالح.
+Diese Bewerbung gibt es nicht mehr.	لم يعد هذا الطلب موجودا.
+Diese Datei gibt es in der Musikbibliothek nicht.	هذا الملف غير موجود في مكتبة الموسيقى.
+Diese Datei ist keine gültige Sicherung.	هذا الملف ليس نسخة احتياطية صالحة.
+Diese Datei ist nicht abspielbar.	لا يمكن تشغيل هذا الملف.
+Diese Funktion ist deaktiviert. Öffne /menu erneut.	هذه الميزة متوقفة. افتح ‎/menu من جديد.
+Diese Karte gibst du	البطاقة التي تعطيها
+Diese Karte gibt es nicht.	هذه البطاقة غير موجودة.
+Diese Karte willst du	البطاقة التي تريدها
+Diese Kategorie gibt es nicht mehr.	لم تعد هذه الفئة موجودة.
+Diese Nachricht ist auf diesem Server nicht erlaubt.	هذه الرسالة غير مسموحة في هذا السيرفر.
+Diese Nummer gibt es nicht.	هذا الرقم غير موجود.
+Diese Nummer gibt es nicht. Schau in `/queue` nach.	هذا الرقم غير موجود. ألق نظرة على `/queue`.
+Diese Person ist nicht auf dem Server.	هذا الشخص ليس في السيرفر.
+Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.	قائمة التشغيل هذه لشخص آخر. اختر اسما مختلفا.
+Diese Playlist gibt es nicht.	قائمة التشغيل هذه غير موجودة.
+Diese Rolle gibt es nicht mehr.	لم تعد هذه الرتبة موجودة.
+Diese Rolle hast du schon.	لديك هذه الرتبة بالفعل.
+Diese Rolle kann nicht vergeben werden.	لا يمكن منح هذه الرتبة.
+Diese Runde ist schon vorbei.	انتهت هذه الجولة بالفعل.
+Diese Sicherung gibt es nicht mehr.	لم تعد هذه النسخة الاحتياطية موجودة.
+Diese Sicherung gibt es nicht.	هذه النسخة الاحتياطية غير موجودة.
+Diese Sprache gibt es nicht.	هذه اللغة غير موجودة.
+Diese Stelle ist gerade nicht erreichbar.	لا يمكن الوصول إلى هذا الموضع حاليا.
+Diese Strafe gibt es nicht.	هذه العقوبة غير موجودة.
+Diese Verknüpfung gibt es nicht.	هذا الرابط غير موجود.
+Diese Verwarnung gibt es nicht.	هذا التحذير غير موجود.
+Diese Zahl gibt es nicht.	هذا الرقم غير موجود.
+Diesen Auslöser gibt es nicht.	هذا المحفز غير موجود.
+Diesen Befehl gibt es nicht.	هذا الأمر غير موجود.
+Diesen Filter gibt es nicht.	هذا الفلتر غير موجود.
+Diesen Sound gibt es nicht mehr.	لم يعد هذا المقطع الصوتي موجودا.
+Diesen Sound gibt es nicht.	هذا المقطع الصوتي غير موجود.
+Diesen Sprachkanal gibt es nicht mehr.	لم تعد هذه القناة الصوتية موجودة.
+Diesen Tag gibt es nicht.	هذا اليوم غير موجود.
+Diesen Termin gibt es nicht mehr.	لم تعد هذه الفعالية موجودة.
+Diesen Termin gibt es nicht oder er gehört dir nicht.	هذه الفعالية غير موجودة أو ليست لك.
+Diesen Textkanal gibt es nicht mehr.	لم تعد هذه القناة الكتابية موجودة.
+Diesen YouTube-Kanal finde ich nicht.	لا يمكنني العثور على قناة YouTube هذه.
+Dieser Befehl funktioniert nur auf einem Server.	هذا الأمر يعمل داخل السيرفر فقط.
+Dieser Filter war nicht aktiv.	هذا الفلتر لم يكن مفعلا.
+Dieser Kanal gehört nicht zu diesem Server.	هذه القناة لا تتبع هذا السيرفر.
+Dieser Link ist in der Musikbibliothek nicht erlaubt.	هذا الرابط غير مسموح في مكتبة الموسيقى.
+Dieser Link ist schon belegt. Nutze /play.	هذا الرابط مستخدم بالفعل. استخدم ‎/play.
+Dieser Vorschlag ist zu alt.	هذا الاقتراح قديم جدا.
+Dieses Angebot ist abgelaufen.	انتهت صلاحية هذا العرض.
+Dieses Angebot ist nicht für dich.	هذا العرض ليس لك.
+Dieses Gewinnspiel ist beendet.	انتهى هذا السحب.
+Dieses Mitglied ist nicht in deinem Raum.	هذا العضو ليس في غرفتك.
+Dieses Mitglied kann wieder schreiben.	يمكن لهذا العضو الكتابة من جديد.
+Dieses Modul ist nicht aktiv.	هذه الوحدة غير مفعلة.
+Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	انتهت هذه اللعبة. ابدأ لعبة جديدة بالأمر `/game`.
+Dieses Subreddit ist gerade nicht erreichbar.	هذا الـ subreddit لا يستجيب حاليا.
+Dieses Team nimmt gerade keine Nachrichten an.	هذا الفريق لا يستقبل الرسائل حاليا.
+Dieses Ticket ist schon geschlossen.	هذه التذكرة مغلقة بالفعل.
+Direkt zu einem Bereich	الانتقال مباشرة إلى قسم
+Discord ist nicht erreichbar.	تعذر الوصول إلى Discord.
+Discord-Datei nicht verfügbar. Bitte erneut hochladen.	ملف Discord غير متوفر. ارفعه من جديد.
+Doppelte Gewinnchance	مضاعفة فرصة الفوز
+Drei gleiche gewinnen	ثلاثة متشابهة تفوز
+Drei in einer Reihe	ثلاثة في صف
+Du bist noch nicht dran.	لم يحن دورك بعد.
+Du brauchst Hilfe? Öffne ein Ticket. Nur du und das Team sehen es.	تحتاج مساعدة؟ افتح تذكرة. لا يراها غيرك أنت والفريق.
+Du darfst diese Rolle nicht vergeben.	لا يمكنك منح هذه الرتبة.
+Du darfst hier keine Umfragen erstellen.	لا يمكنك إنشاء استطلاعات هنا.
+Du hast Hunde ausgeführt	خرجت في نزهة مع بعض الكلاب
+Du hast Kisten geschleppt	حملت الصناديق
+Du hast Nachhilfe gegeben	أعطيت دروسا خصوصية
+Du hast Pizza ausgeliefert	وصلت طلبات البيتزا
+Du hast diese Rolle schon.	لديك هذه الرتبة بالفعل.
+Du hast ein Fahrrad geflickt	أصلحت دراجة
+Du hast ein Konzert gemischt	مزجت صوت حفلة موسيقية
+Du hast ein Logo entworfen	صممت شعارا
+Du hast einen Garten umgegraben	قلبت تربة حديقة
+Du hast einen Server repariert	أصلحت خادما
+Du hast im Café ausgeholfen	ساعدت في المقهى
+Du hast keine doppelten Karten.	ليست لديك بطاقات مكررة.
+Du hast schon gewählt.	لقد اخترت بالفعل.
+Du hattest schon deinen Versuch.	لقد استنفدت محاولتك.
+Du musst in einem Sprachkanal sein.	يجب أن تكون في قناة صوتية.
+Du nimmst nicht mehr teil.	لم تعد ضمن المشاركين.
+Du spielst hier nicht mit.	لست ضمن هذه اللعبة.
+Effekt	التأثير
+Eher nicht.	الأفضل لا.
+Eigene Audio- oder Videodatei, maximal 25 MiB	ملف صوت أو فيديو خاص بك، بحد أقصى 25 MiB
+Eigene Befehle für diesen Server	أوامر مخصصة لهذا السيرفر
+Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	احفظ ملفك لهذا السيرفر وشغله في القناة الصوتية
+Eigene Playlists speichern und abspielen	حفظ قوائم تشغيلك وتشغيلها
+Eigene Räume	الغرف الشخصية
+Eigene Sprachkanäle auf Zeit	قنوات صوتية مؤقتة خاصة بك
+Bekommt, wer den Befehl nutzt	تمنح لمن يستخدم الأمر
+Bildadresse mit https://	رابط صورة يبدأ بـ https://
+Dein Text	نصك
+Der Link einer Schaltfläche muss mit https:// beginnen.	يجب أن يبدأ رابط الزر بـ https://.
+Die Bildadresse muss mit https:// beginnen.	يجب أن يبدأ رابط الصورة بـ https://.
+Die Farbe muss wie `#5865f2` aussehen.	يجب أن يكون اللون بصيغة مثل `#5865f2`.
+Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `1d`.	لم أفهم مدة الانتظار. اكتب مثلا `30s` أو `5m`، والحد الأقصى `1d`.
+Dieser Befehl ist ausgeschaltet.	هذا الأمر متوقف.
+Eigener Befehl	أمر مخصص
+Eigener Befehl dieses Servers	أمر مخصص لهذا السيرفر
+Eine Schaltfläche braucht eine Beschriftung.	يحتاج الزر إلى عنوان.
+Nur wer den Befehl nutzt, sieht die Antwort	لا يرى الرد إلا من استخدم الأمر
+Schaltet einen Befehl aus oder wieder ein	إيقاف أمر أو إعادة تشغيله
+Steht in Discord unter dem Namen	يظهر تحت الاسم في Discord
+Um wen es geht	عمن يدور الأمر
+Wartezeit je Mitglied, z. B. 30s oder 5m	مدة الانتظار لكل عضو، مثل 30s أو 5m
+Zum Beispiel #5865f2	مثلا ‎#5865f2
+Überschrift, macht daraus eine Karte	عنوان، ويحول الرد إلى بطاقة
+Eigener Sound vom Soundboard	صوت مخصص من لوحة الأصوات
+Ein * allein würde alle Links erlauben.	علامة * وحدها ستسمح بكل الروابط.
+Ein * allein würde alles blockieren.	علامة * وحدها ستحجب كل شيء.
+Ein Upload läuft. Versuche es gleich erneut.	هناك رفع جار. حاول بعد لحظة.
+Eine Stunde stummschalten	تايم أوت لمدة ساعة
+Eine der Karten fehlt in der Sammlung.	إحدى البطاقات مفقودة من المجموعة.
+Eine der Karten ist nicht mehr da.	إحدى البطاقات لم تعد متاحة.
+Einen Moment, ich antworte gerade noch.	لحظة، ما زلت أجيب.
+Einladungen	الدعوات
+Einsatz zurück	أعيد الرهان
+Einstellungen für das Team	إعدادات للفريق
+Einziger Kanal, den Neue sehen	القناة الوحيدة التي يراها الأعضاء الجدد
+Emoji der Reaktion	إيموجي التفاعل
+Englisch	الإنجليزية
+Entfernt ein Angebot	إزالة عرض
+Entfernt eine Verknüpfung	إزالة رابط
+Entfernt einen Titel aus der Warteschlange	إزالة مقطع من قائمة الانتظار
+Entfernt jemanden aus diesem Ticket	إزالة شخص من هذه التذكرة
+Entfernt sie aus diesem Kanal	إزالته من هذه القناة
+Entscheidung	القرار
+Episch	ملحمية
+Erinnert dich an etwas	تذكيرك بشيء ما
+Erlaubt sind 1 bis 100 Sterne.	المسموح من 1 إلى 100 نجمة.
+Erlaubt sind 3 bis 100 Beitritte in 5 bis 600 Sekunden.	المسموح من 3 إلى 100 انضمام خلال 5 إلى 600 ثانية.
+Erlaubt sind höchstens 20 Verwarnungen.	المسموح 20 تحذيرا كحد أقصى.
+Erlaubte Seiten, mit Komma getrennt	المواقع المسموحة، تفصل بينها فواصل
+Erledigt, das Mitglied weiß Bescheid.	تم، وأبلغنا العضو.
+Erledigt. Eine Direktnachricht nimmt das Mitglied nicht an.	تم. العضو لا يستقبل الرسائل الخاصة.
+Errät eine Zahl	خمن رقما
+Errät gemeinsam ein Wort	تخمين كلمة معا
+Erscheint im Audit-Log	يظهر في سجل التدقيق
+Erscheint im Audit-Log des Servers	يظهر في سجل تدقيق السيرفر
+Erste Rolle	الرتبة الأولى
+Erstellt	تم الإنشاء
+Erstellt eine Sicherung	إنشاء نسخة احتياطية
+Erwähnungen	المنشنات
+Es fehlt noch ein Text.	هناك نص ناقص.
+Es gibt keine weiteren Teilnehmenden.	لا يوجد مشاركون آخرون.
+Es gibt nichts zu mischen.	لا يوجد ما يمكن خلطه.
+Es gibt noch keinen Kanal für Vorschläge (`/manage suggestion channel`).	لا توجد قناة للاقتراحات بعد (`/manage suggestion channel`).
+Es gibt schon einen Kanal dafür. Mit `/manage room off` entfernst du ihn.	توجد قناة لهذا بالفعل. أزلها بالأمر `/manage room off`.
+Es laufen bereits zu viele Gewinnspiele.	هناك سحوبات جارية كثيرة بالفعل.
+Es läuft gerade nichts.	لا يوجد شيء قيد التشغيل الآن.
+Es läuft keine Aufnahme.	لا يوجد تسجيل جار.
+Es läuft nichts. Gib einen Titel an.	لا يوجد شيء قيد التشغيل. اكتب عنوانا.
+Es läuft schon eine Aufnahme.	هناك تسجيل جار بالفعل.
+Es sind noch keine Regeln hinterlegt.	لم توضع أي قوانين بعد.
+Es sind zu viele Reaktionsrollen eingerichtet.	رتب التفاعل المعدة كثيرة جدا.
+Es warten schon zu viele Texte.	هناك نصوص كثيرة في الانتظار بالفعل.
+Es wird gerade ein anderer Titel geladen. Versuche es gleich noch einmal.	يجري تحميل مقطع آخر الآن. حاول بعد لحظة.
+Externe Emojis verwenden	استخدام إيموجي خارجية
+FFmpeg fehlt. Bitte beim Bot-Host installieren.	FFmpeg غير موجود. ثبته على الجهاز الذي يعمل عليه البوت.
+FFmpeg ist beschäftigt. Versuche es gleich noch einmal.	FFmpeg مشغول. حاول بعد لحظة.
+FFmpeg konnte keine abspielbare Tonspur erzeugen.	لم يتمكن FFmpeg من إنشاء مقطع صوتي قابل للتشغيل.
+Farbe, z. B. #5865f2	اللون، مثلا ‎#5865f2
+Februar	فبراير
+Filter abgeschaltet.	تم إيقاف الفلتر.
+Filtert Nachrichten automatisch	فلترة الرسائل تلقائيا
+Frag später noch einmal.	اسأل لاحقا.
+Fragen je Mitglied und Tag	عدد الأسئلة لكل عضو يوميا
+Französisch	الفرنسية
+Fußzeile	التذييل
+Fügt der Begrüßung ein Bild hinzu	إضافة صورة إلى الترحيب
+Für andere brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	لغيرك تحتاج «إدارة السيرفر» أو «إدارة التعبيرات».
+Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn im Dashboard ein.	دردشة AI بلا مفتاح API بعد. يمكن لمشغل البوت إضافته من لوحة التحكم.
+Geburtstage	أعياد الميلاد
+Gegen wen	ضد من
+Gemischt	منوع
+Gerade gibt es keine passenden Memes.	لا توجد ميمز مناسبة حاليا.
+Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.	هناك طلبات كثيرة الآن، أو تم بلوغ حد الإنفاق. حاول لاحقا.
+Gespeichert. Fehlt die Stimme auf dem Rechner des Bots, spricht die Standardstimme.	تم الحفظ. إذا لم يوجد الصوت على جهاز البوت، يتكلم الصوت الافتراضي.
+Gespeichert. Glückwünsche kommen um 9 Uhr.	تم الحفظ. ترسل التهاني الساعة 9 صباحا بتوقيت ألمانيا.
+Gespeichert. Mit `/welcome test` siehst du die Begrüßung vorab.	تم الحفظ. يعرض لك `/welcome test` معاينة للترحيب.
+Gestaltet eine Nachricht mit Rahmen, Farbe und Bild	تصميم رسالة بإطار ولون وصورة
+Gewöhnlich	عادية
+Gib `wann` oder `alle` an.	حدد `when` أو `every`.
+Gib den Kanal als `@name` oder Link an.	اكتب القناة بصيغة `@name` أو برابط.
+Gib den Namen des Subreddits an.	اكتب اسم الـ subreddit.
+Gib den Twitch-Namen oder Link an.	اكتب اسم قناة Twitch أو رابطها.
+Gib einen Link oder Namen mit höchstens 300 Zeichen an.	اكتب رابطا أو اسما لا يتجاوز 300 حرف.
+Gib einen Namen an.	اكتب اسما.
+Gib einen Suchtext mit 1 bis 100 Zeichen ein.	اكتب نص بحث من 1 إلى 100 حرف.
+Gib entweder eine **datei** oder einen **link** an.	أرسل إما **file** أو **link**.
+Gib mindestens ein Wort an.	اكتب كلمة واحدة على الأقل.
+Gibt dem Bot eine Rolle	منح البوت شخصية
+Gibt diesen Kanal wieder frei	إلغاء قفل هذه القناة
+Gibt eine Sicherung als Datei aus	تصدير نسخة احتياطية كملف
+Glücksspiele um Spielgeld ohne echten Wert	ألعاب حظ بمال وهمي بلا قيمة حقيقية
+Grund	السبب
+Größte Zahl, Standard: 100	أعلى رقم، الافتراضي: 100
+Halten	توقف
+Hauptmenü	القائمة الرئيسية
+Hebt den Timeout eines Mitglieds auf	رفع التايم أوت عن عضو
+Hebt einen Bann auf	رفع حظر
+Hier entstehen die Tickets	هنا تنشأ التذاكر
+Hier erscheinen die Meldungen	هنا تظهر التحديثات
+Hier erscheinen sie	هنا تظهر
+Hier gibt es noch keine Befehle für dich.	لا توجد أوامر لك هنا بعد.
+Hier landen die Nachrichten	هنا تصل الرسائل
+Hier werden gerade keine Bewerbungen angenommen.	التقديم مغلق حاليا.
+Hilfe vom Team, Bewerbungen, eigene Befehle und Statistik.	مساعدة الفريق وطلبات التقديم والأوامر المخصصة والإحصائيات.
+Holt die tägliche Belohnung ab	استلام المكافأة اليومية
+Holt jemanden in dieses Ticket	إدخال شخص إلى هذه التذكرة
+Hält eine Nachricht ganz unten im Kanal	إبقاء رسالة في أسفل القناة دائما
+Hängt eine Playlist an die Warteschlange an	إضافة قائمة تشغيل إلى قائمة الانتظار
+Höchstens 100 erlaubte Seiten je Server.	بحد أقصى 100 موقع مسموح لكل سيرفر.
+Höchstens 1000 Wörter je Server.	بحد أقصى 1000 كلمة لكل سيرفر.
+Höchstens erlaubte Erwähnungen	أقصى عدد منشنات مسموح
+Höchstzahl, danach Warteliste	العدد الأقصى، ثم قائمة انتظار
+Höhen	التريبل
+ID der Gewinnspiel-Nachricht	معرف رسالة السحب
+ID der Terminnachricht	معرف رسالة الفعالية
+ID einer Nachricht in diesem Kanal	معرف رسالة في هذه القناة
+Ich antworte nur noch auf `/ai ask` und Erwähnungen.	من الآن أرد فقط على `/ai ask` والمنشنات.
+Ich darf hier nicht schreiben. Ohne sichtbaren Hinweis nehme ich nicht auf.	لا يمكنني الكتابة هنا. لا أسجل بدون إشعار ظاهر.
+Ich gehe wieder, wenn niemand mehr zuhört.	سأغادر عندما لا يبقى أي مستمع.
+Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.	لا يمكنني دخول القناة الصوتية. تحقق من صلاحياتي.
+Ich kann den Text nicht lesen, weil der „Message Content Intent“ fehlt. Nimm `/modmail reply`.	لا أستطيع قراءة النص لأن «Message Content Intent» غير مفعل. استخدم `/modmail reply`.
+Ich spiele bereits in einem anderen Sprachkanal.	أنا أشغل الآن في قناة صوتية أخرى.
+Ich spiele gerade in einem anderen Sprachkanal.	أنا أشغل حاليا في قناة صوتية أخرى.
+Ich stimme zu	أوافق
+Im Shop gekauft	تم شراؤه من المتجر
+Im Sprachkanal	في الصوت
+In diesem Kanal gibt es keine feste Nachricht.	لا توجد رسالة لاصقة في هذه القناة.
+In einem Livestream kannst du nicht spulen.	لا يمكن التقديم أو الترجيع في البث المباشر.
+Inhaber	المالك
+Inhalt	المحتوى
+Internet & KI	الإنترنت والذكاء الاصطناعي
+Italienisch	الإيطالية
+Ja, auf jeden Fall.	نعم، بالتأكيد.
+Januar	يناير
+Japanisch	اليابانية
+Jede Antwort darf nur einmal vorkommen.	لا يمكن تكرار أي جواب.
+Jetzt läuft	يشغل الآن
+Juli	يوليو
+Juni	يونيو
+Kanal für Aufstiege	قناة إعلانات المستويات
+Kanal für Glückwünsche	قناة التهاني
+Kanal für Vorschläge	قناة الاقتراحات
+Kanal für die Begrüßung	قناة الترحيب
+Kanal mit der Schaltfläche	القناة التي فيها الزر
+Kanal oder Rolle ist ungültig.	القناة أو الرتبة غير صالحة.
+Kanäle	القنوات
+Kanäle ansehen	عرض القنوات
+Kanäle und Rollen	القنوات والرتب
+Kanäle verwalten	إدارة القنوات
+Kanäle, die Zahlen im Namen zeigen	قنوات تعرض أرقاما في أسمائها
+Karte	اسحب
+Karte ziehen	سحب بطاقة
+Karten	البطاقات
+Kategorie für neue Tickets (optional)	فئة التذاكر الجديدة (اختياري)
+Kauft Rollen und Dinge für Spielgeld	شراء رتب وأشياء بمال وهمي
+Kauft etwas	شراء شيء
+Kein Bild mehr.	لا صورة بعد الآن.
+Kein Filter ist aktiv.	لا يوجد أي فلتر مفعل.
+Kein Mindestalter mehr.	لم يعد هناك حد أدنى للعمر.
+Kein XP in einem Kanal, erneut wählen hebt es auf	بلا XP في قناة، واختيارها مجددا يلغي ذلك
+Kein aktives Modul braucht eine Einrichtung.	لا توجد وحدة مفعلة تحتاج إلى إعداد.
+Kein beendetes Gewinnspiel mit dieser ID gefunden.	لا يوجد سحب منته بهذا المعرف.
+Kein laufendes Gewinnspiel mit dieser ID gefunden.	لا يوجد سحب جار بهذا المعرف.
+Keine Erinnerungen.	لا توجد تذكيرات.
+Keine Meldungen	لا توجد رسائل
+Keine Reaktionsrollen eingerichtet.	لا توجد رتب تفاعل معدة.
+Keine Termine geplant.	لا توجد فعاليات مجدولة.
+Keine laufenden Gewinnspiele.	لا توجد سحوبات جارية.
+Keine lokale Datei gefunden.	لم يتم العثور على ملف محلي.
+Kicken	طرد
+Kickt Konten, die zu neu sind	طرد الحسابات الجديدة جدا
+Klang	الصوت
+Kleinbuchstaben, Ziffern, - und _	أحرف إنجليزية صغيرة وأرقام و- و_
+Kleine Spiele	ألعاب صغيرة
+Klicke auf die Schaltfläche und löse die kurze Aufgabe. Danach siehst du den ganzen Server.	اضغط الزر وحل المهمة القصيرة. بعدها يمكنك رؤية السيرفر كاملا.
+Konto erstellt	تاريخ إنشاء الحساب
+Konto mindestens so viele Tage alt	أقل عمر للحساب بالأيام
+Konto zu neu (automatisch)	حساب جديد جدا (تلقائي)
+Konvertierung dauerte länger als zwei Minuten.	استغرق التحويل أكثر من دقيقتين.
+Kopf	صورة
+Kopf oder Zahl	صورة أو كتابة
+Koreanisch	الكورية
+Laufzeit in Minuten	المدة بالدقائق
+Laufzeit in Stunden (Standard: 24, höchstens 768 = 32 Tage)	المدة بالساعات (الافتراضي: 24، بحد أقصى 768 = 32 يوما)
+Lauter	رفع الصوت
+Lautstärke, Bass, Höhen und Effekte, ohne Angabe mit Schaltflächen	الصوت والبيس والتريبل والتأثيرات، بأزرار إن تركت فارغة
+Leer lassen für den laufenden Titel	اتركه فارغا للمقطع الحالي
+Leer lassen für die Rangliste	اتركه فارغا لعرض المتصدرين
+Leer lassen zum Abschalten	اتركه فارغا للإيقاف
+Leer lassen zum Entfernen	اتركه فارغا للإزالة
+Leer lassen zum Zurücksetzen	اتركه فارغا لإعادة الضبط
+Leer lassen, um sie abzuschalten	اتركه فارغا لإيقافه
+Leer lassen: Alle dürfen steuern	اتركه فارغا: يمكن للجميع التحكم
+Leer lassen: gegen den Bot	اتركه فارغا: ضد البوت
+Leer: dort, wo geschrieben wurde	فارغ: المكان الذي كتبت فيه الرسالة
+Leert die Warteschlange und verlässt den Kanal	إفراغ قائمة الانتظار ومغادرة القناة
+Lege zuerst mit `/welcome message` einen Kanal fest.	حدد قناة بالأمر `/welcome message` أولا.
+Legendär	أسطورية
+Legt Kanal und Text der Begrüßung fest	تحديد قناة الترحيب ونصه
+Legt Termine mit Anmeldung an	إنشاء فعاليات مع التسجيل
+Legt den Kanal an, der eigene Räume öffnet	إنشاء القناة التي تفتح الغرف الشخصية
+Legt den Protokollkanal fest	تحديد قناة السجل
+Legt die Nachricht für diesen Kanal fest	تحديد الرسالة لهذه القناة
+Legt die Rolle für neue Mitglieder fest	تحديد رتبة الأعضاء الجدد
+Legt eine Antwort an	إنشاء رد
+Legt eine Erinnerung an	إنشاء تذكير
+Legt einen Befehl an oder ändert ihn	إنشاء أمر أو تعديله
+Legt einen Sound mit eigenem Befehl an	إضافة مقطع صوتي مع أمر خاص به
+Legt einen Termin an	إنشاء فعالية
+Legt einen Zählkanal an	إنشاء قناة عداد
+Legt fehlende Rollen und Kanäle wieder an	إعادة إنشاء الرتب والقنوات المفقودة
+Legt fest, wer die Musik steuern darf	تحديد من يمكنه التحكم بالموسيقى
+Leiser	خفض الصوت
+Level	المستويات
+Level, Umfragen, Termine, Gewinnspiele und Rollen.	المستويات واستطلاعات وفعاليات وسحوبات ورتب.
+Levelbelohnung	مكافأة المستوى
+Liest Text im Sprachkanal vor	قراءة نص صوتيا في القناة الصوتية
+Liest alle Nachrichten eines Kanals vor	قراءة كل رسائل القناة صوتيا
+Liest einen Text vor	قراءة نص صوتيا
+Link	رابط
+Link oder Name, bei Reddit der Name des Subreddits	رابط أو اسم، وفي Reddit اسم الـ subreddit
+Links	الروابط
+Links einbetten	تضمين الروابط
+Lost neue Gewinner aus	سحب فائزين جدد
+Länge in Sekunden (Standard und Höchstwert: 60)	الطول بالثواني (الافتراضي والأقصى: 60)
+Lässt jemanden trotz Sperre rein	إدخال شخص رغم القفل
+Läuft, wenn sonst nichts läuft, zum Beispiel ein Radio	يشغل عندما لا يوجد شيء آخر، مثل محطة راديو
+Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.	لا يحذفها إلا من أنشأ قائمة التشغيل أو مديرو السيرفر.
+Löscht alle Zählkanäle	حذف كل قنوات العداد
+Löscht deinen Geburtstag	حذف تاريخ ميلادك
+Löscht die letzten Nachrichten in diesem Kanal	حذف آخر الرسائل في هذه القناة
+Löscht eine Antwort	حذف رد
+Löscht eine Erinnerung	حذف تذكير
+Löscht eine Playlist	حذف قائمة تشغيل
+Löscht eine Sicherung	حذف نسخة احتياطية
+Löscht eine geplante Nachricht	حذف رسالة مجدولة
+Löscht eine oder alle Verwarnungen	حذف تحذير واحد أو الكل
+Löscht einen Befehl	حذف أمر
+Löscht einen Sound und seinen Befehl	حذف مقطع صوتي وأمره
+Mai	مايو
+Mehrere Antworten erlauben (Standard: nein)	السماح بعدة إجابات (الافتراضي: لا)
+Mein Guthaben	رصيدي
+Mein Level	مستواي
+Meine Quellen sagen nein.	مصادري تقول لا.
+Meine höchste Rolle muss über der des Mitglieds stehen.	يجب أن تكون أعلى رتبي فوق رتب العضو.
+Meine höchste Rolle muss über dieser Rolle stehen.	يجب أن تكون أعلى رتبي فوق هذه الرتبة.
+Meldet Neues von Twitch, YouTube, Reddit und RSS	نشر أخبار من Twitch وYouTube وReddit وRSS
+Meldet dich ab, wer dich erwähnt, bekommt den Grund	ضع علامة أنك غائب، ومن يمنشنك سيرى السبب
+Meldungen	التحديثات
+Meldungen aus dem Netz, Übersetzer und KI-Chat.	تحديثات من الويب ومترجم ودردشة AI.
+Meldungen ausschalten	إيقاف الإشعارات
+Meldungen einschalten	تشغيل الإشعارات
+Mindestalter des Kontos, 0 schaltet ab	أقل عمر للحساب، و0 للإيقاف
+Minispiele, Abenteuer, Haustiere, Angeln und Spielgeld.	ألعاب مصغرة ومغامرة وحيوانات أليفة وصيد ومال وهمي.
+Mir fällt gerade keine Antwort ein. Frag noch einmal anders.	لا يخطر ببالي جواب الآن. جرب أن تسأل بطريقة أخرى.
+Mischen	خلط
+Mischt die Warteschlange	خلط قائمة الانتظار
+Mit Komma getrennt, * steht für beliebige Zeichen, z. B. *kauf jetzt*	تفصل بينها فواصل، و* تعني أي أحرف، مثل *اشتر الآن*
+Mit wem	مع من
+Mitglieder	الأعضاء
+Mitglieder bannen	حظر الأعضاء
+Mitglieder kicken	طرد الأعضاء
+Mitglieder moderieren	الإشراف على الأعضاء
+Mitglieder sammeln schon Punkte. Hier legst du fest, wo ich Aufstiege melde. Ohne Kanal melde ich sie dort, wo geschrieben wurde. Rollen als Belohnung gibt es mit `/level reward`.	الأعضاء يجمعون النقاط الآن. حدد هنا أين أعلن ارتفاع المستوى. بدون قناة أعلنه حيث يكتب الأعضاء. استخدم `/level reward` لمنح رتب كمكافآت.
+Mitglieder verschieben	نقل الأعضاء
+Mitgliedsdaten fehlen.	بيانات العضو ناقصة.
+Moderation	الإشراف
+Moderation & Schutz	الإشراف والحماية
+Monat	الشهر
+Musik & Sprache	الموسيقى والصوت
+Musik hören, Sounds abspielen und eigene Sprachkanäle.	استمع للموسيقى وشغل المقاطع الصوتية واحصل على قنوات صوتية خاصة.
+Musik ist nicht verfügbar.	الموسيقى غير متوفرة.
+Musik nicht verfügbar. Öffne /menu erneut.	الموسيقى غير متوفرة. افتح ‎/menu من جديد.
+Musik suchen	البحث عن موسيقى
+Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.	مساحة تخزين الموسيقى ممتلئة. تواصل مع مشغل البوت.
+Muss dort installiert sein, wo der Bot läuft	يجب تثبيته على الجهاز الذي يعمل عليه البوت
+März	مارس
+Nachricht des Bots, die ersetzt wird	رسالة البوت المراد استبدالها
+Nachricht gestalten	تصميم رسالة
+Nachrichten	الرسائل
+Nachrichten der letzten Tage löschen	حذف رسائل الأيام الأخيرة
+Nachrichten in Threads senden	إرسال الرسائل في الثريدات
+Nachrichten senden	إرسال الرسائل
+Nachrichten verwalten	إدارة الرسائل
+Nachrichten-ID oder Emoji ist ungültig.	معرف الرسالة أو الإيموجي غير صالح.
+Nachrichtenverlauf anzeigen	قراءة سجل الرسائل
+Name der Playlist	اسم قائمة التشغيل
+Name des Befehls	اسم الأمر
+Name des Befehls, z. B. airhorn für /airhorn	اسم الأمر، مثلا airhorn للأمر ‎/airhorn
+Name des Sounds	اسم المقطع الصوتي
+Name des Sounds, leer lassen zum Abschalten	اسم المقطع الصوتي، اتركه فارغا للإيقاف
+Name oder Emoji der Währung	اسم العملة أو الإيموجي الخاص بها
+Name oder Link (Video, Playlist, Livestream …)	اسم أو رابط (فيديو، قائمة تشغيل، بث مباشر …)
+Neu prüfen	فحص من جديد
+Neue Mitglieder bekommen keine Rolle mehr.	لم يعد الأعضاء الجدد يحصلون على رتبة.
+Neue Mitglieder müssen sich als Mensch bestätigen	على الأعضاء الجدد إثبات أنهم بشر
+Neuer Eintrag	إدخال جديد
+Neuer Name	اسم جديد
+Neuer Raum	غرفة جديدة
+Neues Guthaben	الرصيد الجديد
+Neues Level	المستوى الجديد
+Nicht aufnehmen	لا تسجلوني
+Nicht dabei	لن أحضر
+Nichts	لا شيء
+Nichts geplant.	لا شيء مجدول.
+Nichts geändert.	لم يتغير شيء.
+Nicknames verwalten	إدارة الألقاب
+Niederländisch	الهولندية
+Niemand Neues darf rein	لا دخول لأحد جديد
+Niemand darf zweimal hintereinander.	لا يمكن لأحد العد مرتين متتاليتين.
+Nightcore und Slowed gelten nicht für Livestreams	لا يعمل nightcore وslowed مع البث المباشر
+Nimmt den Sprachkanal auf, nur mit Zustimmung	تسجيل القناة الصوتية، بالموافقة فقط
+Nimmt von jemandem keine Nachrichten mehr an	التوقف عن استقبال رسائل شخص
+Nimmt wieder Nachrichten an	استقبال الرسائل من جديد
+Noch kein Versuch.	لا توجد محاولة بعد.
+Noch keine Abos.	لا توجد اشتراكات بعد.
+Noch keine Einträge.	لا توجد إدخالات بعد.
+Noch keine Playlists. Speichere die Warteschlange mit `/playlist save`.	لا توجد قوائم تشغيل بعد. احفظ قائمة الانتظار بالأمر `/playlist save`.
+Noch keine Regeln hinterlegt.	لم توضع أي قوانين بعد.
+Noch keine Sicherung.	لا توجد نسخ احتياطية بعد.
+Noch keine Sounds. Lege einen mit `/manage sound add` an, z. B. `name:airhorn` und eine Datei. Danach gibt es den Befehl `/airhorn`.	لا توجد مقاطع صوتية بعد. أضف واحدا بالأمر `/manage sound add`، مثلا `name:airhorn` مع ملف. بعدها يصبح الأمر `/airhorn` متاحا.
+Noch keine automatischen Antworten.	لا توجد ردود تلقائية بعد.
+Noch keine eigenen Befehle. Lege einen mit `/command add` an.	لا توجد أوامر مخصصة بعد. أنشئ واحدا بالأمر `/command add`.
+Noch leer. Mit `/manage shop add` kommt etwas dazu.	ما زال فارغا. أضف شيئا بالأمر `/manage shop add`.
+Noch niemand. Trag dich mit `/birthday set` ein.	لا أحد بعد. أضف تاريخك: `/birthday set`.
+November	نوفمبر
+Nummer aus /queue	الرقم من ‎/queue
+Nummer aus der Liste	الرقم من القائمة
+Nummer aus der Liste, leer = alle	الرقم من القائمة، فارغ = الكل
+Nur Buchstaben.	أحرف فقط.
+Nur Nachrichten dieses Mitglieds (aus den letzten 100)	رسائل هذا العضو فقط (من آخر 100)
+Nur ab diesem Level	من هذا المستوى فقط
+Nur eine Rolle zur selben Zeit	رتبة واحدة فقط في كل مرة
+Nur für das Team sichtbarer Kanal	قناة لا يراها إلا الفريق
+Nur mit dieser Rolle	بهذه الرتبة فقط
+Nur wenn die Nachricht genau so lautet	فقط إذا كانت الرسالة هذا بالضبط
+Nutzer-ID der gebannten Person	معرف مستخدم الشخص المحظور
+Näher an 21 als die Bank	اقترب من 21 أكثر من الموزع
+Nötige ⭐, Standard: 3	⭐ المطلوبة، الافتراضي: 3
+Oder ein Link, z. B. YouTube	أو رابط، مثلا من YouTube
+Offen	مفتوح
+Oktober	أكتوبر
+Optionaler Text	نص اختياري
+Optionaler YouTube- oder Spotify-Link für spätere Wiedergabe	رابط YouTube أو Spotify اختياري لتشغيله لاحقا
+Pause	إيقاف مؤقت
+Pause zwischen Nachrichten, 0 schaltet ab	المهلة بين الرسائل، و0 للإيقاف
+Pausiert	متوقف مؤقتا
+Pausiert die Wiedergabe	إيقاف التشغيل مؤقتا
+Plant eine Nachricht	جدولة رسالة
+Platzhalter wie bei /command	المتغيرات كما في ‎/command
+Platzhalter: {user}, {level}	المتغيرات: {user}، {level}
+Platzhalter: {user}, {server}, {anzahl}	المتغيرات: {user}، {server}، {count}
+Platzhalter: {user}, {server}, {text}, {zufall:a|b|c}	المتغيرات: {user}، {server}، {text}، {random:a|b|c}
+Polnisch	البولندية
+Portugiesisch	البرتغالية
+Private Nachrichten an das Team	رسائل خاصة إلى الفريق
+Programmieren	البرمجة
+Protokoll	السجل
+Protokoll abgeschaltet.	تم إيقاف السجل.
+Protokoll eingerichtet. Für Moderation brauche ich „Audit-Log einsehen“.	تم إعداد السجل. للإشراف أحتاج إلى «عرض سجل التدقيق».
+Protokolliert, was auf dem Server passiert	تسجيل ما يحدث في السيرفر
+Protokollkanal	قناة السجل
+Prüfe die Kartennamen und wähle ein anderes Mitglied.	تحقق من أسماء البطاقات واختر عضوا آخر.
+Prüft, ob der Bot erreichbar ist	التحقق من استجابة البوت
+Quelle mit `/feed add` abonnieren	اشترك في مصدر بالأمر `/feed add`
+Quelle: lrclib.net	المصدر: lrclib.net
+RSS oder Atom	RSS أو Atom
+Raid-Schutz (automatisch)	الحماية من الهجمات (تلقائي)
+Raid-Schutz abgeschaltet.	تم إيقاف الحماية من الهجمات.
+Rangliste	المتصدرون
+Raten	التخمين
+Reaktionen hinzufügen	إضافة التفاعلات
+Reaktionsrolle	رتبة التفاعل
+Rechte ergänzen	إضافة صلاحيات
+Reddit	Reddit
+Regeln	القوانين
+Regeln, Filter, Protokoll und Werkzeuge für das Team.	القوانين والفلاتر والسجل وأدوات الفريق.
+Reicht einen Vorschlag ein	إرسال اقتراح
+Richtet den Bot ein und prüft seine Rechte	إعداد البوت وفحص صلاحياته
+Rolle ab einem Level	رتبة ابتداء من مستوى
+Rolle deines Teams	رتبة فريقك
+Rolle für den Tag	رتبة هذا اليوم
+Rolle für neue Mitglieder	رتبة الأعضاء الجدد
+Rolle nach der Bestätigung	الرتبة بعد التحقق
+Rolle, die man dafür bekommt	الرتبة التي تحصل عليها
+Rollen	الرتب
+Rollen verwalten	إدارة الرتب
+Rollen wählen	اختيار الرتب
+Rollenauswahl	اختيار الرتب
+Rot, Schwarz oder eine Zahl	أحمر أو أسود أو رقم
+Russisch	الروسية
+Räume sind abgeschaltet.	الغرف متوقفة.
+Sagt einen Termin ab	إلغاء فعالية
+Sammelt Karten mit eigenen Figuren	اجمع بطاقات بشخصيات فريدة
+Sammelt beliebte Nachrichten in einem Kanal	جمع الرسائل المحبوبة في قناة واحدة
+Sammlung	المجموعة
+Schaltet Begrüßung und Rolle ab	إيقاف الترحيب والرتبة
+Schaltet das Protokoll ab	إيقاف السجل
+Schaltet das Starboard ein	تشغيل لوحة النجوم
+Schaltet den Schutz ab	إيقاف الحماية
+Schaltet die Bestätigung ab	إيقاف التحقق
+Schaltet die Räume ab	إيقاف الغرف
+Schaltet ein Mitglied vorübergehend stumm	إسكات عضو لفترة
+Schaltet eine Art von Einträgen ein oder aus	تشغيل أو إيقاف نوع من الإدخالات
+Schaltet einen Filter ab	إيقاف فلتر
+Schaltet es ab	إيقافه
+Schaltfläche jetzt senden in …	إرسال الزر الآن إلى …
+Schaltflächen	الأزرار
+Schenkt jemandem Spielgeld	منح شخص مالا وهميا
+Schließen	إغلاق
+Schließt dieses Ticket	إغلاق هذه التذكرة
+Schreib die Stelle als `1:30`, `90`, `+30` oder `-15`.	اكتب الموضع بصيغة `1:30` أو `90` أو `+30` أو `-15`.
+Schreib die Zeit als `24.12. 18:00` oder `in 2h`.	اكتب الوقت بصيغة `24.12. 18:00` أو `in 2h`.
+Schreib die Zeit als `24.12.2026 18:00` oder `in 2h`.	اكتب الوقت بصيغة `24.12.2026 18:00` أو `in 2h`.
+Schreib die Zeit als `30m`, `2h`, `3d` oder `24.12. 18:00`.	اكتب الوقت بصيغة `30m` أو `2h` أو `3d` أو `24.12. 18:00`.
+Schützt vor massenhaften Beitritten	الحماية من الانضمام الجماعي
+Sehr wahrscheinlich.	محتمل جدا.
+Selten	نادرة
+Seltenheit	الندرة
+Sendet Nachrichten zu einer Zeit oder regelmäßig	إرسال رسائل في وقت محدد أو بانتظام
+Sendet Rollen zum Anklicken in diesen Kanal	إرسال رتب بالضغط إلى هذه القناة
+Sendet die Bestätigung in einen Kanal	إرسال التحقق إلى قناة
+Sendet die Schaltfläche zum Öffnen	إرسال زر فتح التذاكر
+September	سبتمبر
+Server	السيرفر
+Server verwalten	إدارة السيرفر
+Serverdaten sind noch nicht geladen.	لم تحمل بيانات السيرفر بعد.
+Serverinfo	معلومات السيرفر
+Serverregeln	قوانين السيرفر
+Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.	راهن على `red` أو `black` أو `even` أو `odd` أو رقم من 0 إلى 36.
+Setzt das Level eines Mitglieds	تحديد مستوى عضو
+Setzt die Wiedergabe fort	استئناف التشغيل
+Setzt ein Guthaben	تحديد رصيد
+Sichert Rollen und Kanäle des Servers	نسخ رتب السيرفر وقنواته احتياطيا
+So viel hast du nicht.	ليس لديك هذا المبلغ.
+So viel hast du nicht. `/money daily` und `/money work` helfen.	ليس لديك هذا المبلغ. الأمران `/money daily` و`/money work` يساعدانك.
+So viele Beitritte …	هذا العدد من المنضمين …
+Sound, wenn ein Mitglied einen Sprachkanal betritt	صوت عند دخول عضو إلى قناة صوتية
+Soundboard	لوحة الأصوات
+Soundboard: Sounds abspielen	لوحة الأصوات: تشغيل المقاطع
+Spam	سبام
+Spanisch	الإسبانية
+Speichert die Warteschlange als Playlist	حفظ قائمة الانتظار كقائمة تشغيل
+Sperrt diesen Kanal für alle ohne Sonderrechte	قفل هذه القناة على من ليست لديه صلاحيات خاصة
+Spiele	الألعاب
+Spielgeld	مال وهمي
+Spielgeld ohne echten Wert	مال وهمي بلا قيمة حقيقية
+Spielt einen Link oder einen Titel aus der Bibliothek	تشغيل رابط أو مقطع من المكتبة
+Spielt einen Sound, auch während Musik läuft	تشغيل مقطع صوتي، حتى أثناء تشغيل الموسيقى
+Spielt ähnliche Titel weiter, wenn die Warteschlange leer ist	متابعة تشغيل مقاطع مشابهة عند فراغ القائمة
+Spitzname geändert.	تم تغيير اللقب.
+Spotify-Titel sind geschützt. Nutze eine Datei.	مقاطع Spotify محمية. استخدم ملفا.
+Sprache der Stimme	لغة الصوت
+Sprache ist nicht verfügbar.	الصوت غير متوفر.
+Sprachkanäle	القنوات الصوتية
+Sprechen	التحدث
+Springt zu einer Stelle im Titel	القفز إلى موضع في المقطع
+Stand	الحالة
+Standard: 1	الافتراضي: 1
+Standard: 100	الافتراضي: 100
+Standard: 30	الافتراضي: 30
+Standard: 6	الافتراضي: 6
+Standard: Schaltflächen	الافتراضي: أزرار
+Standard: du selbst	الافتراضي: أنت
+Startet die Aufnahme (Mitglieder verschieben)	بدء التسجيل (نقل الأعضاء)
+Startet ein Gewinnspiel in diesem Kanal	بدء سحب في هذه القناة
+Startet eine Umfrage in diesem Kanal	بدء استطلاع في هذه القناة
+Steht in der Nachricht an das Mitglied. Darf leer bleiben.	تضاف إلى الرسالة المرسلة للعضو. يمكن تركها فارغة.
+Stein, Papier, Schere	حجرة ورقة مقص
+Stellt das Levelsystem ein	إعداد نظام المستويات
+Stellt eine Frage	طرح سؤال
+Stellt eine Wissensfrage	طرح سؤال مسابقة
+Stimmen	الأصوات
+Stopp	إيقاف
+Suchtext oder Link: Video, Playlist, Kanal, Livestream oder Audiodatei	نص بحث أو رابط: فيديو أو قائمة أو قناة أو بث أو ملف صوت
+Tag	اليوم
+Tagesgeld abholen	استلام المال اليومي
+Tauschen	مقايضة
+Team, das die Tickets sieht	الفريق الذي يرى التذاكر
+Teilnehmen	شارك
+Termin abgesagt.	تم إلغاء الفعالية.
+Text	نص
+Text im Dashboard eintragen	اكتب النص في لوحة التحكم
+Text über der Schaltfläche	النص فوق الزر
+Threads verwalten	إدارة الثريدات
+Ticket öffnen	فتح تذكرة
+Tickets	التذاكر
+Tickets sind eingerichtet. Ich brauche dafür „Kanäle verwalten“ und „Rollen verwalten“.	تم إعداد التذاكر. أحتاج إلى «إدارة القنوات» و«إدارة الرتب» لهذا.
+Tickets sind nicht eingerichtet.	التذاكر غير معدة.
+Tiere	الحيوانات
+Titel	العنوان
+Titel oder Link	عنوان أو رابط
+Titel suchen oder Link öffnen	البحث عن مقطع أو فتح رابط
+Trägt deinen Geburtstag ein	إضافة تاريخ ميلادك
+Tschechisch	التشيكية
+Türkisch	التركية
+Ukrainisch	الأوكرانية
+Umfragen erstellen	إنشاء الاستطلاعات
+Unbekannter Befehl.	أمر غير معروف.
+Unentschieden!	تعادل!
+Unentschieden, Einsatz zurück	تعادل، أعيد الرهان
+Ungewöhnlich	غير شائعة
+Ungültige Zuordnung.	تعيين غير صالح.
+Ungültiger Audiolink.	رابط صوت غير صالح.
+Ungültiger Link.	رابط غير صالح.
+Unter diesem Link gibt es nichts Abspielbares.	لا يوجد شيء قابل للتشغيل في هذا الرابط.
+Unter dieser Adresse liegt kein RSS- oder Atom-Feed.	لا يوجد مصدر RSS أو Atom في هذا العنوان.
+Verabschiedet, wer den Server verlässt	توديع كل من يغادر السيرفر
+Verbinden	اتصال
+Verdient stündlich etwas dazu	اكسب القليل كل ساعة
+Vergibt Rollen per Reaktion	منح الرتب عبر التفاعل
+Vergisst das Gespräch in diesem Kanal	نسيان المحادثة في هذه القناة
+Verkauft alle doppelten Karten für Spielgeld	بيع كل البطاقات المكررة بمال وهمي
+Verknüpft ein Emoji mit einer Rolle	ربط إيموجي برتبة
+Verknüpfung entfernt. Bereits vergebene Rollen bleiben.	تمت إزالة الربط. الرتب الممنوحة تبقى.
+Verlass dich nicht darauf.	لا تعول على ذلك.
+Verlauf geschlossener Tickets	سجل التذاكر المغلقة
+Verlauf geschlossener Tickets (optional)	سجل التذاكر المغلقة (اختياري)
+Verstärkt den Bass	تعزيز البيس
+Verstärkt die Höhen	تعزيز التريبل
+Verwaltet Gewinnspiele	إدارة السحوبات
+Verwarnt ein Mitglied	تحذير عضو
+Verwarnung gelöscht.	تم حذف التحذير.
+Verwarnungen mit Verlauf	التحذيرات مع سجلها
+Vielleicht	ربما
+Vier gewinnt	أربعة في صف
+Von	من
+Von diesem Mitglied kommen keine Nachrichten mehr an.	لن تصل رسائل من هذا العضو بعد الآن.
+Von wem	ممن
+Vorlesen	قراءة صوتية
+Vorlesen ist abgeschaltet.	القراءة الصوتية متوقفة.
+Vorschläge	الاقتراحات
+Vorschläge mit Abstimmung	اقتراحات مع تصويت
+Wann	متى
+Warte 20 Sekunden bis zum nächsten Versuch.	انتظر 20 ثانية قبل المحاولة التالية.
+Warteschlange	قائمة الانتظار
+Warum	لماذا
+Was	ماذا
+Was es kostet	كم يكلف
+Was gezählt wird	ما الذي يحتسب
+Was gibt es zu gewinnen?	ما الذي يمكن ربحه؟
+Was hier geschrieben wird, geht an das Mitglied. Beginnt eine Nachricht mit `//`, bleibt sie im Team. `/modmail close` beendet das Gespräch.	ما يكتب هنا يصل إلى العضو. الرسائل التي تبدأ بـ `//` تبقى داخل الفريق. `/modmail close` ينهي المحادثة.
+Was möchtest du machen? Nur du siehst dieses Menü.	ماذا تريد أن تفعل؟ لا يرى هذه القائمة غيرك.
+Was möchtest du wissen?	ماذا تريد أن تعرف؟
+Was passiert	ماذا يحدث
+Was unten stehen soll	ما الذي يجب أن يبقى في الأسفل
+Was wiederholt wird	ما الذي يتكرر
+Was willst du wissen?	ماذا تريد أن تعرف؟
+Weiter	استئناف
+Weitere Rolle	رتبة أخرى
+Welche	أيها
+Welcher Filter	أي فلتر
+Welcher Kanal	أي قناة
+Wem	إلى من
+Wen	من
+Wer dazukommt	من ينضم
+Wer geht	من يغادر
+Wessen	لمن
+Wessen Level	مستوى من
+Wie schnell man aufsteigt	سرعة ارتفاع مستوى الأعضاء
+Wie viel	كم
+Wie viel du setzt	كم تراهن
+Wie viele Nachrichten (1 bis 100)	عدد الرسائل (من 1 إلى 100)
+Wiederherstellen	استعادة
+Wiederholen	تكرار
+Wiederholen, zum Beispiel 1d oder 12h	التكرار، مثلا 1d أو 12h
+Wiederholt den Titel oder die Warteschlange	تكرار المقطع أو قائمة الانتظار
+Willkommen auf dem Server!	أهلا بك في السيرفر!
+Wird bei jeder Meldung erwähnt	يمنشن مع كل تحديث
+Wirft ein Mitglied vom Server	طرد عضو من السيرفر
+Wirft jemanden aus deinem Raum	طرد شخص من غرفتك
+Wo soll ich neue Mitglieder begrüßen, und welche Rolle bekommen sie? Text, Bild und Abschied stellst du im Dashboard oder mit `/welcome` ein.	أين أرحب بالأعضاء الجدد، وأي رتبة يحصلون عليها؟ اضبط النص والصورة والوداع في لوحة التحكم أو بالأمر `/welcome`.
+Wofür	لأي غرض
+Wofür möchtest du dich bewerben?	لأي شيء تريد التقديم؟
+Woher	من أين
+Woher es kommt	من أين يأتي
+Wohin	إلى أين
+Wohin soll ich schreiben, was auf dem Server passiert? Nimm einen Kanal, den nur dein Team sieht.	أين أكتب ما يحدث في السيرفر؟ استخدم قناة لا يراها إلا فريقك.
+Wohin, Standard: Deutsch	إلى أي لغة، الافتراضي: الألمانية
+Woran	من أي شيء
+Worauf du setzt	على ماذا تراهن
+Wort oder Satz	كلمة أو عبارة
+Worum geht es?	ما الموضوع؟
+Worüber wird abgestimmt?	على ماذا التصويت؟
+Wähle ein anderes Mitglied.	اختر عضوا آخر.
+Wähle einen Bereich, dann siehst du seine Befehle.	اختر قسما لعرض أوامره.
+Wähle zuerst dein Team. Danach wählst du einen Kanal für die Schaltfläche, ich sende sie sofort dorthin.	اختر فريقك أولا. ثم اختر قناة للزر، وسأرسله إليها فورا.
+Wähle zuerst die Rolle nach der Bestätigung.	اختر الرتبة بعد التحقق أولا.
+Wähle, wofür du dich bewerben möchtest. Danach beantwortest du ein paar Fragen.	اختر ما تريد التقديم له. ثم أجب عن بضعة أسئلة.
+Wählt das Modell	اختيار النموذج
+Wählt geheim aus.	اختر سرا.
+Wörter	الكلمات
+Würfelt	رمي النرد
+Würfelt eine Zufallszahl	سحب رقم عشوائي
+Zahl	كتابة
+Zeigt Guthaben und Besitz	عرض الرصيد والممتلكات
+Zeigt Informationen über diesen Server	عرض معلومات عن هذا السيرفر
+Zeigt Informationen über ein Mitglied	عرض معلومات عن عضو
+Zeigt alle Abos	عرض كل الاشتراكات
+Zeigt alle Antworten	عرض كل الردود
+Zeigt alle Playlists dieses Servers	عرض كل قوائم التشغيل في هذا السيرفر
+Zeigt alle Sounds als Schaltflächen	عرض كل المقاطع الصوتية كأزرار
+Zeigt alle Verknüpfungen	عرض كل الروابط
+Zeigt alle eigenen Befehle	عرض كل الأوامر المخصصة
+Zeigt alle geplanten Nachrichten	عرض كل الرسائل المجدولة
+Zeigt das Angebot	عرض المعروضات
+Zeigt dein Level als Karte	عرض مستواك كبطاقة
+Zeigt deine Erinnerungen	عرض تذكيراتك
+Zeigt den Songtext	عرض كلمات الأغنية
+Zeigt den laufenden Titel mit Steuerung neu an	إظهار المقطع الحالي مع أزرار التحكم من جديد
+Zeigt die Aktivität der letzten 30 Tage	عرض نشاط آخر 30 يوما
+Zeigt die Befehle, nach Bereichen geordnet	عرض الأوامر مرتبة حسب القسم
+Zeigt die Besten im Quiz	عرض الأفضل في المسابقة
+Zeigt die Einstellungen	عرض الإعدادات
+Zeigt die Reichsten	عرض أغنى الأعضاء
+Zeigt die Serverregeln	عرض قوانين السيرفر
+Zeigt die Sicherungen	عرض النسخ الاحتياطية
+Zeigt die Titel einer Playlist	عرض مقاطع قائمة تشغيل
+Zeigt die Verwarnungen eines Mitglieds	عرض تحذيرات عضو
+Zeigt die Warteschlange	عرض قائمة الانتظار
+Zeigt die aktiven Filter	عرض الفلاتر المفعلة
+Zeigt die aktivsten Mitglieder	عرض أكثر الأعضاء نشاطا
+Zeigt die größten Sammlungen	عرض أكبر المجموعات
+Zeigt die nächsten Geburtstage	عرض أعياد الميلاد القادمة
+Zeigt die nächsten Termine	عرض الفعاليات القادمة
+Zeigt dir die Begrüßung, wie sie aussehen wird	معاينة شكل الترحيب
+Zeigt ein zufälliges Meme	عرض ميم عشوائي
+Zeigt eine Karte	عرض بطاقة
+Zeigt eine Sammlung	عرض مجموعة
+Zeigt laufende Gewinnspiele	عرض السحوبات الجارية
+Zeigt und löscht, was der Bot über dich speichert	عرض ما يخزنه البوت عنك وحذفه
+Zeigt, wer wie viele Mitglieder eingeladen hat	عرض من دعا كم عضوا
+Zeigt, wofür du dich bewerben kannst	عرض ما يمكنك التقديم له
+Zieht eine Karte, ein Zug je Stunde	اسحب بطاقة، سحبة واحدة كل ساعة
+Zu vergebende Rolle	الرتبة المراد منحها
+Zum Beispiel 1:30, 90, +30 oder -15	مثلا 1:30 أو 90 أو +30 أو -15
+Zum Beispiel 24.12. 18:00 oder in 2h	مثلا 24.12. 18:00 أو in 2h
+Zum Beispiel 24.12.2026 18:00 oder in 2h	مثلا 24.12.2026 18:00 أو in 2h
+Zum Beispiel 30m, 2h, 3d oder 24.12. 18:00	مثلا 30m أو 2h أو 3d أو 24.12. 18:00
+Zum Beispiel 🪙 oder Taler	مثلا 🪙 أو عملات
+Zum Beispiel: Du bist ein Pirat. Leer = normal	مثلا: أنت قرصان. فارغ = عادي
+Zurücksetzen	إعادة ضبط
+Zusätzlich hier melden	الإبلاغ هنا أيضا
+Zusätzlich so viele Minuten stummschalten	مع تايم أوت لهذا العدد من الدقائق
+Zählkanal angelegt. Er wird alle zehn Minuten aktualisiert.	تم إنشاء قناة العداد. تتحدث كل عشر دقائق.
+Zählkanal: gemeinsam immer eins weiter	قناة العد: معا، دائما رقم إضافي
+\n\n**YouTube**	\n\n**YouTube**
+\n\nYouTube-Links öffnen sich außerhalb des Sprachkanals.	\n\nروابط YouTube تفتح خارج القناة الصوتية.
+\n🏆 Erraten!	\n🏆 تم التخمين!
+\n💀 Keine Versuche mehr.	\n💀 لم تبق أي محاولات.
+`/ai ask` oder den Bot erwähnen – Chat mit Claude	`/ai ask` أو منشن البوت – دردش مع Claude
+`/antiraid`, `/verify` – Schutz vor Raids und Bots	`/antiraid`، `/verify` – حماية من الهجمات والبوتات
+`/apply` – für das Team bewerben	`/apply` – قدم للانضمام إلى الفريق
+`/automod` – automatische Filter	`/automod` – فلاتر تلقائية
+`/backup` – Rollen und Kanäle sichern	`/backup` – نسخ الرتب والقنوات احتياطيا
+`/birthday`, `/suggestion`, `/remind`, `/afk` – Gemeinschaft	`/birthday`، `/suggestion`، `/remind`، `/afk` – المجتمع
+`/cards` – Karten sammeln und tauschen	`/cards` – جمع البطاقات ومقايضتها
+`/command`, `/autoreply` – eigene Befehle und Antworten\n`/embed`, `/schedule`, `/sticky` – gestaltete, geplante und feste Nachrichten	`/command`، `/autoreply` – أوامر وردود مخصصة\n`/embed`، `/schedule`، `/sticky` – رسائل منسقة ومجدولة ولاصقة
+`/counter` – Kanäle, die Zahlen zeigen	`/counter` – قنوات تعرض أرقاما
+`/counting` – Zählkanal	`/counting` – قناة العد
+`/event create|cancel` – Termine anlegen und absagen	`/event create|cancel` – إنشاء الفعاليات وإلغاؤها
+`/events` – nächste Termine	`/events` – الفعاليات القادمة
+`/feed` – Neues von Twitch, YouTube, Reddit und RSS	`/feed` – أخبار من Twitch وYouTube وReddit وRSS
+`/game`, `/meme` – Spiele, Quiz und Memes	`/game`، `/meme` – ألعاب ومسابقات وميمز
+`/giveaway start|end|reroll|list` – Gewinnspiele	`/giveaway start|end|reroll|list` – السحوبات
+`/invites`, `/activity` – Einladungen und Aktivität	`/invites`، `/activity` – الدعوات والنشاط
+`/level` – Levelsystem einstellen	`/level` – إعداد نظام المستويات
+`/logs` – Serverprotokoll	`/logs` – سجل السيرفر
+`/manage ai channel|persona|model|limit` – KI-Chat einstellen	`/manage ai channel|persona|model|limit` – إعداد دردشة AI
+`/manage money set|unit` – Guthaben und Währung\n`/manage shop add|remove` – Angebote	`/manage money set|unit` – الرصيد والعملة\n`/manage shop add|remove` – العروض
+`/manage room setup|off` – eigene Räume einrichten\n`/manage tts channel|language` – Vorlesen einstellen	`/manage room setup|off` – إعداد الغرف الشخصية\n`/manage tts channel|language` – إعداد القراءة الصوتية
+`/manage sound add|remove` – Sounds mit eigenen Befehlen\n`/stay` – im Kanal bleiben\n`/dj` – wer die Musik steuern darf	`/manage sound add|remove` – مقاطع صوتية بأوامر خاصة\n`/stay` – البقاء في القناة\n`/dj` – من يتحكم بالموسيقى
+`/manage ticket setup` – Schaltfläche für Tickets senden	`/manage ticket setup` – إرسال زر التذاكر
+`/modmail` – private Nachrichten an das Team beantworten	`/modmail` – الرد على الرسائل الخاصة إلى الفريق
+`/money`, `/shop`, `/casino` – Spielgeld	`/money`، `/shop`، `/casino` – المال الوهمي
+`/ping` – Erreichbarkeit\n`/serverinfo`, `/userinfo` – Informationen\n`/roll` – Würfel	`/ping` – سرعة الاستجابة\n`/serverinfo`، `/userinfo` – معلومات\n`/roll` – النرد
+`/poll` – Umfragen	`/poll` – الاستطلاعات
+`/rank`, `/leaderboard` – Level und Rangliste	`/rank`، `/leaderboard` – المستويات والمتصدرون
+`/reactionrole add|remove|list` – Rollen per Reaktion\n`/rolepanel` – Rollen zum Anklicken	`/reactionrole add|remove|list` – رتب التفاعل\n`/rolepanel` – رتب بالضغط
+`/room`, `/tts`, `/record` – eigene Räume, Vorlesen, Aufnahme	`/room`، `/tts`، `/record` – غرفك الخاصة والقراءة الصوتية والتسجيل
+`/rules` – Serverregeln	`/rules` – قوانين السيرفر
+`/starboard` – beliebte Nachrichten sammeln\n`/manage birthday|suggestion channel` – Kanäle dafür	`/starboard` – جمع الرسائل المحبوبة\n`/manage birthday|suggestion channel` – قنوات خاصة بها
+`/ticket` – Support-Tickets	`/ticket` – تذاكر الدعم
+`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`، `/untimeout`، `/kick`، `/ban`، `/unban`، `/warn` – إدارة الأعضاء\n`/clear`، `/slowmode`، `/lock`، `/unlock`، `/nick` – القنوات والأسماء
+`/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` أو الضغط الأيمن على رسالة – المترجم
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`، `/play`، `/pause`، `/resume`، `/skip`، `/stop`، `/queue` – الموسيقى\n`/nowplaying`، `/loop`، `/shuffle`، `/seek`، `/remove` – التحكم\n`/autoplay`، `/lyrics` – التشغيل المستمر والكلمات\n`/volume` – الصوت والبيس والتريبل والتأثيرات\n`/playlist save|play|show|list|delete` – قوائم تشغيلك\n`/sound play|list|intro` – لوحة الأصوات
+`/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – الترحيب والصورة والرتبة والوداع
+den Elefanten	الفيل
+den Frosch	الضفدع
+den Fuchs	الثعلب
+den Kraken	الأخطبوط
+den Löwen	الأسد
+den Pinguin	البطريق
+die Biene	النحلة
+die Eule	البومة
+die Schildkröte	السلحفاة
+die Schnecke	الحلزون
+läuft ohne Meldungen	يعمل بدون رسائل
+läuft, gemeldet wird, wo geschrieben wurde	يعمل، والرسائل تظهر حيث يكتب الأعضاء
+noch kein Kanal gewählt	لم تختر قناة بعد
+noch kein Team gewählt	لم يختر فريق بعد
+rot, schwarz, gerade, ungerade oder 0 bis 36	red أو black أو even أو odd أو من 0 إلى 36
+yt-dlp braucht zu lange, um diesen Link zu lesen.	يستغرق yt-dlp وقتا طويلا في قراءة هذا الرابط.
+yt-dlp fehlt beim Bot-Host.	yt-dlp غير موجود على جهاز البوت.
+yt-dlp konnte diesen Link nicht laden.	لم يتمكن yt-dlp من تحميل هذا الرابط.
+Ändert den Spitznamen eines Mitglieds	تغيير لقب عضو
+Öffentliche Threads erstellen	إنشاء ثريدات عامة
+Öffnet dein persönliches Hauptmenü	فتح قائمتك الرئيسية الخاصة
+Übernehmen	استلام
+Übernimmt dieses Ticket	استلام هذه التذكرة
+Übernimmt eine Datei, auch von einem anderen Server	استيراد ملف، حتى من سيرفر آخر
+Überschrift	العنوان
+Überschrift oder Text fehlt.	ينقص عنوان أو نص.
+Übersetzen	ترجمة
+Übersetzt einen Text	ترجمة نص
+Überspringen	تخطي
+Überspringt den aktuellen Titel oder stimmt dafür	تخطي المقطع الحالي أو التصويت لذلك
+… in so vielen Sekunden	… خلال هذا العدد من الثواني
+← Menü	← القائمة
+← Übersicht	← نظرة عامة
+⏭️ Übersprungen.	⏭️ تم التخطي.
+⏳ Warteliste	⏳ قائمة الانتظار
+⏳ Wird wiederhergestellt …	⏳ جار الاستعادة …
+⏸️ Pausiert.	⏸️ تم الإيقاف مؤقتا.
+⏹️ Aufnahme beendet.	⏹️ انتهى التسجيل.
+⏹️ Wiedergabe beendet.	⏹️ انتهى التشغيل.
+⏹️ Wiedergabe beendet. Ich bleibe hier (`/stay an:False` ändert das).	⏹️ انتهى التشغيل. سأبقى هنا (`/stay on:False` يغير ذلك).
+▶️ Weiter geht's.	▶️ نتابع من جديد.
+♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ عند فراغ قائمة الانتظار أبحث عن مقاطع مشابهة.
+⚙️ Einrichtung	⚙️ الإعداد
+⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ حذفت قناة أو رتبة مختارة. اختر من جديد.
+⚠️ Verwarnt	⚠️ تم التحذير
+✂️ Schere	✂️ مقص
+✅ Angenommen	✅ تم القبول
+✅ Deine Bewerbung ist beim Team. Du bekommst eine Nachricht, sobald es entschieden hat.	✅ طلبك لدى الفريق. ستصلك رسالة عندما يقررون.
+✅ Die Schaltfläche ist gesendet.	✅ تم إرسال الزر.
+✅ Gesendet.	✅ تم الإرسال.
+✅ Gespeichert.	✅ تم الحفظ.
+✅ Ich habe alle Rechte, die ich brauche.	✅ لدي كل الصلاحيات التي أحتاجها.
+✅ Rollen stehen bereit.	✅ الرتب جاهزة.
+✅ Termin angelegt.	✅ تم إنشاء الفعالية.
+✅ Willkommen! Du hast jetzt Zugriff.	✅ أهلا بك! يمكنك الدخول الآن.
+✏️ Nachricht bearbeitet	✏️ تم تعديل رسالة
+✨ Neu!	✨ جديد!
+❌ Abgelehnt	❌ مرفوض
+❌ Leider falsch.	❌ للأسف، هذا خطأ.
+❔ Befehle	❔ الأوامر
+➕ Kanal erstellt	➕ تم إنشاء قناة
+➕ Raum öffnen	➕ فتح غرفة
+➕ Rolle erstellt	➕ تم إنشاء رتبة
+➖ Kanal gelöscht	➖ تم حذف قناة
+➖ Rolle gelöscht	➖ تم حذف رتبة
+➡️ Wiederholung aus	➡️ التكرار متوقف
+⭐ Dein Level	⭐ مستواك
+🃏 Blackjack	🃏 بلاك جاك
+🌐 Übersetzung	🌐 الترجمة
+🎂 Geburtstage	🎂 أعياد الميلاد
+🎉 Gewinnspiel	🎉 سحب
+🎉 {user} ist jetzt Level **{level}**!	🎉 {user} الآن في المستوى **{level}**!
+🎙️ Eure Aufnahme:	🎙️ تسجيلك:
+🎚️ Klang	🎚️ الصوت
+🎫 Support	🎫 الدعم
+🎭 Rollen geändert	🎭 تغيرت الرتب
+🎴 Größte Sammlungen	🎴 أكبر المجموعات
+🎴 Sammlung	🎴 المجموعة
+🏆 Rangliste	🏆 المتصدرون
+👋 Willkommen auf **{server}**, {user}!	👋 أهلا بك في **{server}**، {user}!
+👋 {user} hat den Server verlassen.	👋 غادر {user} السيرفر.
+👢 Gekickt	👢 تم الطرد
+💡 Vorschlag	💡 اقتراح
+💰 Die Reichsten	💰 الأغنى
+💰 Guthaben	💰 الرصيد
+📄 Papier	📄 ورقة
+📅 Termine	📅 الفعاليات
+📈 Aktivität	📈 النشاط
+📌 Die Nachricht erscheint gleich und bleibt immer unten.	📌 ستظهر الرسالة بعد لحظة وتبقى دائما في الأسفل.
+📜 Regeln	📜 القوانين
+📝 Bewerbungen	📝 طلبات التقديم
+📤 Verlassen	📤 مغادرة
+📥 Beigetreten	📥 انضمام
+📨 Einladung	📨 دعوة
+📨 Einladungen	📨 الدعوات
+📰 Abos	📰 الاشتراكات
+🔁 Warteschlange wird wiederholt	🔁 تكرار قائمة الانتظار
+🔂 Titel wird wiederholt	🔂 تكرار المقطع
+🔊 Sprachkanal	🔊 قناة صوتية
+🔊 Vorgelesen.	🔊 تمت القراءة.
+🔒 Das Ticket wird geschlossen.	🔒 يجري إغلاق التذكرة.
+🔒 Gespräch beendet.	🔒 انتهت المحادثة.
+🔒 Kanal gesperrt.	🔒 تم قفل القناة.
+🔓 Kanal wieder frei.	🔓 تم إلغاء قفل القناة.
+🔢 Zahl raten	🔢 خمن الرقم
+🔤 Wort raten	🔤 خمن الكلمة
+🔨 Gebannt	🔨 تم الحظر
+🔴 Aufnahme gestartet. `/record stop` beendet sie, spätestens nach 45 Minuten endet sie von selbst.	🔴 بدأ التسجيل. ينهيه `/record stop`، وينتهي تلقائيا بعد 45 دقيقة كحد أقصى.
+🔴 Live	🔴 مباشر
+🕊️ Entbannt	🕊️ تم رفع الحظر
+🗑️ Die Aufnahme wurde verworfen.	🗑️ تم التخلص من التسجيل.
+🗑️ Nachricht gelöscht	🗑️ تم حذف رسالة
+🚨 Raid erkannt	🚨 تم رصد هجوم
+🛒 Shop	🛒 المتجر
+🛠️ Kanal geändert	🛠️ تغيرت قناة
+🛠️ Mitglied geändert	🛠️ تغير عضو
+🛠️ Rolle geändert	🛠️ تغيرت رتبة
+🛠️ Server geändert	🛠️ تغير السيرفر
+🛡️ Raid-Schutz ist aktiv.	🛡️ الحماية من الهجمات مفعلة.
+🧠 Quiz	🧠 مسابقة
+🧹 1 Nachricht gelöscht.	🧹 تم حذف رسالة واحدة.
+🧹 Vergessen, wir fangen neu an.	🧹 نسيت كل شيء، لنبدأ من جديد.
+🪨 Stein	🪨 حجرة
+Gespeichert.	تم الحفظ.
+Gelöscht.	تم الحذف.
+Entfernt.	تمت الإزالة.
+Beendet.	تم الإنهاء.
+Erledigt.	تم.
+Vielleicht.	ربما.
+nichts	لا شيء
+aus	متوقف
+leicht	خفيف
+mittel	متوسط
+stark	قوي
+titel	المقطع
+warteschlange	قائمة الانتظار
+hinterlegt	محدد
+keine	لا يوجد
+richtig	صحيح
+kopf	صورة
+zahl	كتابة
+\nWeitere: 	\nالمزيد: 
+Der Auslöser fehlt.	المحفز ناقص.
+Server-Werkzeuge	أدوات السيرفر
+Leicht	سهل
+Mittel	متوسط
+Schwer	صعب
+Leer lassen: allein spielen	اتركه فارغا: العب وحدك
+Findet gleiche Bilder	البحث عن الصور المتطابقة
+Räumt ein Feld, ohne eine Mine zu treffen	تنظيف الحقل دون لمس أي لغم
+Standard: 4	الافتراضي: 4
+Schiebt gleiche Zahlen zusammen	دمج الأرقام المتساوية معا
+Welche Zahl, Standard: 512	أي رقم، الافتراضي: 512
+Errät ein Wort mit fünf Buchstaben in sechs Versuchen	خمن كلمة من خمسة أحرف في ست محاولات
+Schiffe versenken	حرب السفن
+Wer klickt zuerst?	من يضغط أولا؟
+Wer klickt zuerst	من يضغط أولا
+Kopfrechnen um die Wette	سباق في الحساب الذهني
+Kopfrechnen	الحساب الذهني
+Wie schwer, Standard: Mittel	درجة الصعوبة، الافتراضي: متوسط
+Errät, was die Emojis bedeuten	خمن معنى الإيموجي
+Emoji-Rätsel	لغز الإيموجي
+Wahrheit oder Pflicht	حقيقة أم تحدي
+Würdest du eher …? Alle stimmen ab	ماذا تفضل …؟ الجميع يصوت
+Zeigt Siege und die Rangliste	عرض الانتصارات والمتصدرين
+Tic-Tac-Toe	إكس أو
+Wort raten	الرجل المشنوق
+Zahl raten	خمن الرقم
+Quiz	مسابقة
+Memory	لعبة الذاكرة
+Minesweeper	كاسحة الألغام
+Wortraten	خمن الكلمة
+Erlebt Abenteuer mit einer eigenen Figur	خض المغامرات بشخصيتك الخاصة
+Erstellt deine Figur oder wechselt die Klasse	إنشاء شخصيتك أو تغيير فئتها
+Was du sein willst	ماذا تريد أن تكون
+Zeigt eine Figur	عرض شخصية
+Zieht los und erlebt etwas	انطلق وعش تجربة جديدة
+Kauft Waffen, Rüstung und Tränke	شراء الأسلحة والدروع والجرعات
+Der Gegner des Tages, alle kämpfen zusammen	زعيم اليوم، الجميع يقاتل معا
+Fordert jemanden heraus	تحدي شخص
+Zeigt die erfahrensten Figuren	عرض أكثر الشخصيات خبرة
+Krieger	محارب
+Magier	ساحر
+Waldläufer	جوال
+Heiler	معالج
+Kümmert euch um eigene Haustiere	اعتن بحيواناتك الأليفة
+Holt ein Haustier nach Hause	إحضار حيوان أليف إلى البيت
+Welches Tier	أي حيوان
+Wie es heißen soll	ما اسمه
+Zeigt ein Haustier	عرض حيوان أليف
+Füttert dein Haustier	إطعام حيوانك الأليف
+Spielt mit deinem Haustier	اللعب مع حيوانك الأليف
+Lässt dein Haustier schlafen	تنويم حيوانك الأليف
+Trainiert eine Fähigkeit, einmal in der Stunde	تدريب مهارة، مرة كل ساعة
+Was trainiert wird	ما الذي تدربه
+Besucht ein anderes Haustier	زيارة حيوان أليف آخر
+Bei wem	حيوان من
+Fordert ein anderes Haustier heraus	تحدي حيوان أليف آخر
+Was gefragt ist	المهارة المطلوبة
+Zeigt die erfahrensten Haustiere	عرض أكثر الحيوانات خبرة
+Gibt einen neuen Namen	منحه اسما جديدا
+Gibt dein Haustier in gute Hände	إيجاد بيت جديد لحيوانك الأليف
+Hund	كلب
+Katze	قطة
+Hase	أرنب
+Hamster	هامستر
+Fuchs	ثعلب
+Panda	باندا
+Pinguin	بطريق
+Schildkröte	سلحفاة
+Eule	بومة
+Frosch	ضفدع
+Drache	تنين
+Einhorn	وحيد القرن
+Kraft	القوة
+Tempo	السرعة
+Klugheit	الذكاء
+Angelt, sammelt und verkauft Fische	صيد السمك وجمعه وبيعه
+Wirft die Angel aus	رمي الصنارة
+Zeigt Fänge, Ausrüstung und Korb	عرض الصيد والعدة والسلة
+Verkauft alles aus dem Korb	بيع كل ما في السلة
+Kauft Angeln und Köder	شراء صنارات وطعم
+Zeigt die besten Angler	عرض أفضل الصيادين
+Standard: Verschiedene Arten	الافتراضي: أنواع مختلفة
+Verschiedene Arten	أنواع مختلفة
+Alle Fänge	كل الصيد
+Größter Fang	أكبر صيد
+`/adventure` – Rollenspiel mit eigener Figur	`/adventure` – لعبة تقمص أدوار بشخصيتك الخاصة
+`/pet` – eigene Haustiere	`/pet` – حيواناتك الأليفة
+`/fishing` – angeln und sammeln	`/fishing` – صيد السمك وجمعه
+Meine Figur	شخصيتي
+Mein Haustier	حيواني الأليف
+Angel auswerfen	ارم الصنارة
+Anonyme Beiträge	منشورات مجهولة
+Legt den Kanal fest und sendet die Schaltfläche	يحدد القناة ويرسل الزر
+Hier erscheinen die Beiträge	هنا تظهر المنشورات
+Hier gibt dein Team Beiträge frei	هنا يوافق فريقك على المنشورات
+Minuten zwischen zwei Beiträgen, Standard: 5	الدقائق بين منشورين، الافتراضي: 5
+Nimmt keine Beiträge mehr an	يوقف استقبال المنشورات
+Sperrt, wer einen Beitrag geschrieben hat	يحظر صاحب المنشور
+Nummer des Beitrags	رقم المنشور
+Hebt eine Sperre wieder auf	يرفع الحظر
+Leer lassen für alle Sperren	اتركه فارغا لرفع كل الحظر
+Bump-Erinnerung	تذكير البمب
+Erinnert zwei Stunden nach jedem Bump	يذكرك بعد ساعتين من كل بمب
+Wird erinnert	من يتم تذكيره
+Hier erscheint die Erinnerung, sonst am Ort des Bumps	هنا يظهر التذكير، وإلا في مكان البمب
+Bedankt sich nach dem Bump	يشكر بعد البمب
+Erinnert nicht mehr	يوقف التذكير
+Feste Regeln für einen Kanal	قواعد ثابتة لقناة
+Legt die Regeln für einen Kanal fest	يحدد قواعد قناة
+Öffnet unter jeder Nachricht einen Thread	يفتح ثريدا تحت كل رسالة
+Reaktionen für jede Nachricht, höchstens fünf	تفاعلات على كل رسالة، خمسة كحد أقصى
+Nur Bilder und Dateien, Text wird gelöscht	صور وملفات فقط، ويحذف النص
+Veröffentlicht in Ankündigungskanälen	ينشر في قنوات الإعلانات
+Löscht neue Nachrichten nach dieser Zeit	يحذف الرسائل الجديدة بعد هذه المدة
+Entfernt die Regeln eines Kanals	يزيل قواعد قناة
+Zeigt alle Regeln	يعرض كل القواعد
+Rollen auf Zeit	الرتب المؤقتة
+Gibt eine Rolle für eine Weile	يمنح رتبة لفترة
+Wer die Rolle bekommt	من يحصل على الرتبة
+Welche Rolle	أي رتبة
+Zum Beispiel 30m, 2h, 3d oder 1w	مثلا 30m أو 2h أو 3d أو 1w
+Nimmt eine Rolle auf Zeit sofort zurück	يسحب رتبة مؤقتة فورا
+Wessen Rolle	رتبة من
+Zeigt alle Rollen auf Zeit	يعرض كل الرتب المؤقتة
+Gibt allen neuen Mitgliedern eine Rolle auf Zeit	يمنح كل عضو جديد رتبة مؤقتة
+Wie lange, Standard: 7	المدة، الافتراضي: 7
+Stellt jeden Tag eine Frage	يطرح سؤالا كل يوم
+Legt Kanal und Uhrzeit fest	يحدد القناة والوقت
+Hier erscheint die Frage	هنا يظهر السؤال
+Uhrzeit in Deutschland, 0 bis 23	الساعة بتوقيت ألمانيا، من 0 إلى 23
+Wird jedes Mal erwähnt	يمنشن في كل مرة
+Öffnet einen Thread für die Antworten	يفتح ثريدا للأجوبة
+Stellt keine Fragen mehr	يوقف طرح الأسئلة
+Stellt sofort eine Frage	يطرح سؤالا الآن
+Fügt eine eigene Frage hinzu	يضيف سؤالا من عندك
+Eigene Fragen kommen zuerst dran	أسئلتك تأتي أولا
+Zeigt eigene Fragen und den Stand	يعرض أسئلتك ومدى التقدم
+Löscht eine eigene Frage	يحذف أحد أسئلتك
+Schreibt etwas anonym	ينشر شيئا بشكل مجهول
+Wer am meisten gebumpt hat und wann es wieder geht	من عمل أكثر بمب ومتى يمكن التالي
+Der Server kann gebumpt werden: `/bump`	يمكن عمل بمب للسيرفر: `/bump`
+Die Erinnerung ist abgeschaltet.	تم إيقاف التذكير.
+🚀 Fleißigste Bumper	🚀 أكثر من عمل بمب
+✅ Zwei Stunden nach jedem Bump erinnere ich an den nächsten.	✅ سأذكرك بالبمب التالي بعد ساعتين من كل بمب.
+Ich erinnere nicht mehr ans Bumpen.	لن أذكر أحدا بالبمب بعد الآن.
+Wähle einen Kanal.	اختر قناة.
+Ein Kanal steht zweimal in der Liste.	هناك قناة مذكورة مرتين.
+Die Emojis sind ungültig.	الإيموجي غير صالحة.
+Wähle für jeden Kanal mindestens eine Regel.	اختر قاعدة واحدة على الأقل لكل قناة.
+Thread unter jeder Nachricht	ثريد تحت كل رسالة
+nur Bilder und Dateien	صور وملفات فقط
+Ankündigungen veröffentlichen	نشر الإعلانات
+Für diesen Kanal gelten keine Regeln mehr.	لم تعد لهذه القناة أي قواعد.
+Für diesen Kanal gibt es keine Regeln.	لا توجد قواعد لهذه القناة.
+Noch keine Regeln. Lege sie mit `/autochannel set` an.	لا توجد قواعد بعد. أضفها بالأمر `/autochannel set`.
+⚙️ Kanal-Automatik	⚙️ أتمتة القنوات
+Die Pause darf höchstens einen Tag lang sein.	أقصى مهلة هي يوم واحد.
+Das Team braucht einen eigenen Kanal zum Prüfen.	يحتاج الفريق إلى قناة منفصلة للمراجعة.
+Wähle zuerst den Kanal für die Beiträge.	اختر قناة المنشورات أولا.
+Für anonyme Beiträge gesperrt	محظور من المنشورات المجهولة
+Anonym schreiben	انشر كمجهول
+Das Team liest den Text vorher und gibt ihn frei. Es sieht nicht, von wem er ist.	يقرأ الفريق النص أولا ويوافق عليه. ولا يرى من كتبه.
+Der Text erscheint sofort.	يظهر النص فورا.
+🤫 Anonym schreiben	🤫 انشر كمجهول
+Dein Beitrag	منشورك
+Schreib nichts, woran man dich erkennt.	لا تكتب شيئا يكشف هويتك.
+Anonyme Beiträge sind abgeschaltet.	المنشورات المجهولة متوقفة.
+Diesen Beitrag gibt es nicht, oder er ist älter als sieben Tage.	هذا المنشور غير موجود أو أقدم من سبعة أيام.
+So eine Sperre gibt es nicht.	لا يوجد حظر كهذا.
+Anonyme Beiträge sind hier nicht eingerichtet.	المنشورات المجهولة غير معدة هنا.
+Du kannst hier keine anonymen Beiträge mehr schreiben.	لم يعد بإمكانك النشر كمجهول هنا.
+Gerade warten zu viele Beiträge auf das Team. Versuch es später.	هناك منشورات كثيرة تنتظر الفريق الآن. حاول لاحقا.
+Darüber ist schon entschieden.	تم البت في هذا من قبل.
+🤫 Anonymer Beitrag	🤫 منشور مجهول
+Der Text ist zu kurz.	النص قصير جدا.
+Freigeben	موافقة
+Ablehnen und sperren	رفض وحظر
+Danke. Dein Beitrag liegt jetzt beim Team, ohne deinen Namen.	شكرا. منشورك الآن لدى الفريق، بدون اسمك.
+Der Bot kann dort gerade nicht schreiben. Sag bitte dem Team Bescheid.	لا يستطيع البوت النشر هناك الآن. أبلغ الفريق.
+Die Stunde muss zwischen 0 und 23 liegen.	يجب أن تكون الساعة بين 0 و23.
+Ohne die eingebaute Liste brauchst du eigene Fragen.	بدون القائمة المدمجة تحتاج إلى أسئلة من عندك.
+Eine Frage ist leer.	هناك سؤال فارغ.
+💬 Frage des Tages	💬 سؤال اليوم
+Lege zuerst einen Kanal und Fragen fest, zum Beispiel mit `/question setup`.	حدد قناة وأسئلة أولا، مثلا بالأمر `/question setup`.
+Es kommen keine Fragen mehr.	لن تكون هناك أسئلة أخرى.
+Diese Frage gibt es schon.	هذا السؤال موجود بالفعل.
+Ausgeschaltet.	تم الإيقاف.
+Erlaubt sind 1 bis 365 Tage.	المسموح من 1 إلى 365 يوما.
+Schreib die Dauer als `30m`, `2h`, `3d` oder `1w`, höchstens ein Jahr.	اكتب المدة بصيغة `30m` أو `2h` أو `3d` أو `1w`، بحد أقصى سنة.
+Es laufen schon zu viele Rollen auf Zeit.	توجد رتب مؤقتة كثيرة جدا بالفعل.
+Neue Mitglieder bekommen keine Rolle auf Zeit mehr.	لم يعد الأعضاء الجدد يحصلون على رتبة مؤقتة.
+Diese Rolle auf Zeit gibt es nicht.	هذه الرتبة المؤقتة غير موجودة.
+Gerade hat niemand eine Rolle auf Zeit.	لا أحد لديه رتبة مؤقتة الآن.
+⏳ Rollen auf Zeit	⏳ الرتب المؤقتة
+Rolle auf Zeit	رتبة مؤقتة
+Rolle auf Zeit ist abgelaufen	انتهت مدة الرتبة المؤقتة
+`/autochannel set|off|list` – Kanäle, die sich selbst pflegen	`/autochannel set|off|list` – قنوات تعتني بنفسها
+`/temprole add|end|list|join` – Rollen auf Zeit	`/temprole add|end|list|join` – الرتب المؤقتة
+`/question` – jeden Tag eine Frage	`/question` – سؤال كل يوم
+`/confess` – anonym schreiben	`/confess` – النشر كمجهول
+`/manage confess setup|off|block|unblock` – anonyme Beiträge	`/manage confess setup|off|block|unblock` – المنشورات المجهولة
+`/bumps` – wer am meisten gebumpt hat	`/bumps` – من عمل أكثر بمب
+`/manage bumps setup|off` – Erinnerung ans Bumpen	`/manage bumps setup|off` – تذكير البمب
+Neu ausgelost.	تم السحب من جديد.
+In <#{channel}> gesendet.	تم الإرسال في <#{channel}>.
+Das Gewinnspiel läuft in <#{channel}>.	السحب جار في <#{channel}>.
+Das Spiel läuft in <#{channel}>.	اللعبة جارية في <#{channel}>.
+Gestellt in <#{channel}>.	تم طرح السؤال في <#{channel}>.
+🔊 Vorgelesen in <#{channel}>.	🔊 تمت القراءة في <#{channel}>.
+<@{user}> hat jetzt <@&{role}>.	أصبحت لدى <@{user}> رتبة <@&{role}>.
+<@{user}> hat <@&{role}> nicht mehr.	لم تعد لدى <@{user}> رتبة <@&{role}>.
+\n🎉 **Level {level}!** Du bist wieder ganz gesund.	\n🎉 **المستوى {level}!** شفيت تماما.
+Ein Punkt Energie braucht 1 bis 60 Minuten.	تستغرق نقطة الطاقة من 1 إلى 60 دقيقة.
+Der Gegner des Tages kann 50 bis 300 Prozent stark sein.	قوة زعيم اليوم يمكن أن تكون من 50 إلى 300 بالمئة.
+Abenteuer: {} auf Level {}, {} Gold, {} Siege, {} gewonnene Duelle	المغامرة: {} بالمستوى {}، ذهب: {}، انتصارات: {}، نزالات مكسوبة: {}
+Du hast noch keine Figur. Mit `/adventure start` geht es los.	ليست لديك شخصية بعد. ابدأ بالأمر `/adventure start`.
+Das bist du schon. `/adventure hero` zeigt deine Figur.	أنت كذلك بالفعل. يعرض `/adventure hero` شخصيتك.
+Bring erst deinen Kampf zu Ende.	أنه قتالك أولا.
+Ein Wechsel der Klasse kostet {NEW_CLASS} Gold, du hast {}.	تغيير فئتك يكلف {NEW_CLASS} ذهبة، ولديك {}.
+Höchstes Level erreicht	أعلى مستوى
+<@{user}> · {} · Level **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} Energie\n⚔️ Angriff {} · 🛡️ Verteidigung {}\n💰 {} Gold · 🧪 {} Tränke\n\n**{}**: {}	<@{user}> · {} · المستوى **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ الطاقة {energy}/{ENERGY}\n⚔️ الهجوم {} · 🛡️ الدفاع {}\n💰 الذهب {} · 🧪 الجرعات {}\n\n**{}**: {}
+Trank trinken	اشرب جرعة
+Erkunden	استكشف
+Laden	المتجر
+{}\n{}\n{} Siege · {} Duelle	{}\n{}\nالانتصارات: {} · النزالات: {}
+🗺️ Abenteuer	🗺️ المغامرة
+Ausrüstung	المعدات
+Der Kampf läuft noch.	القتال ما زال مستمرا.
+Du bist erschöpft. Neue Energie gibt es <t:{next}:R>.	أنت منهك. تصلك طاقة جديدة <t:{next}:R>.
+Du bist {place}.	أنت {place}.
+📦 Du findest {place} eine Truhe mit **{gold}** Gold.	📦 تجد صندوقا فيه **{gold}** ذهبة {place}.
+🧪 Jemand hat {place} einen Trank vergessen. Er gehört jetzt dir.	🧪 ترك أحدهم جرعة {place}. صارت لك الآن.
+⛲ Du trinkst {place} aus einer Quelle und bist wieder ganz gesund.	⛲ تشرب من نبع {place} فتشفى تماما.
+📜 Du triffst {place} eine alte Abenteurerin. Ihre Geschichten bringen dir **{xp}** XP.{up}	📜 تقابل مغامرة عجوزا {place}. حكاياتها تمنحك **{xp}** XP.{up}
+Dieser Kampf ist schon vorbei.	انتهى هذا القتال بالفعل.
+🏃 Du läufst weg. {name} schaut dir verdutzt nach.	🏃 تهرب. ويبقى {name} في حيرة.
+Deine Fähigkeit braucht noch {} Runden.	مهارتك تحتاج {} جولات أخرى.
+💫 {skill}: **{damage}** Schaden.	💫 {skill}: ضرر **{damage}**.
+💫 {skill}: **{damage}** Schaden, **{healed}** geheilt.	💫 {skill}: ضرر **{damage}**، وشفاء **{healed}**.
+🛡️ Du wehrst ab und holst aus.	🛡️ تصد وتستعد للضربة.
+Du hast keinen Trank mehr.	لم تبق لديك جرعات.
+🧪 Der Trank wirkt.	🧪 الجرعة تعمل.
+⚔️ Volltreffer! **{damage}** Schaden.	⚔️ ضربة حرجة! ضرر **{damage}**.
+⚔️ Du triffst: **{damage}** Schaden.	⚔️ أصبت: ضرر **{damage}**.
+\n🏆 {name} ist besiegt! **{xp}** XP und **{gold}** Gold.	\n🏆 هزم {name}! **{xp}** XP و**{gold}** ذهبة.
+\n🧪 Dazu ein Trank.	\n🧪 ومعها جرعة.
+\n💢 {name} trifft dich: **{hit}** Schaden.	\n💢 ضربة من {name}: ضرر **{hit}**.
+\n😵 Du wachst im Gasthaus auf. **{lost}** Gold sind weg, sonst geht es dir gut.	\n😵 تستيقظ في النزل. خسرت **{lost}** ذهبة، وأنت بخير عدا ذلك.
+Gerade brauchst du keinen Trank oder hast keinen.	لا تحتاج إلى جرعة الآن، أو ليست لديك واحدة.
+{} für **{price}** Gold	{} مقابل **{price}** ذهبة
+schon das Beste	لديك الأفضل
+<@{user}> hat **{}** Gold.\n\n⚔️ Waffe: {}\n🛡️ Rüstung: {}\n🧪 Trank: **{POTION}** Gold ({} von {MAX_POTIONS})\n\n{note}	لدى <@{user}> **{}** ذهبة.\n\n⚔️ السلاح: {}\n🛡️ الدرع: {}\n🧪 الجرعة: **{POTION}** ذهبة ({} من {MAX_POTIONS})\n\n{note}
+Waffe	السلاح
+Rüstung	الدرع
+Trank	جرعة
+🏪 Laden	🏪 المتجر
+Dafür reicht dein Gold nicht, oder mehr davon geht nicht.	لا يمكنك تحمل ثمنه، أو لا يمكنك امتلاك المزيد منه.
+✅ Gekauft.	✅ تم الشراء.
+🏆 Besiegt von {count} Mitgliedern! Morgen kommt der nächste.	🏆 هزمه {count} من الأعضاء! يصل التالي غدا.
+❤️ `{}` {n}/{}\nJede Figur darf heute {STRIKES}-mal angreifen.	❤️ `{}` {n}/{}\nكل شخصية يمكنها الهجوم {STRIKES} مرات اليوم.
+👑 Gegner des Tages	👑 زعيم اليوم
+Schaden	الضرر
+Beste Treffer	أفضل الضربات
+Angreifen	هجوم
+Er ist schon besiegt. Morgen kommt der nächste.	لقد هزم بالفعل. يصل التالي غدا.
+Für heute hast du alles gegeben. Morgen geht es weiter.	بذلت كل ما لديك اليوم. تابع غدا.
+⚔️ <@{user}> trifft für **{damage}**.{up}	⚔️ ضربة من <@{user}> بضرر **{damage}**.{up}
+{text}\nAlle, die dabei waren, bekommen Gold und XP.	{text}\nكل من شارك يحصل على ذهب وXP.
+Duelle sind auf diesem Server ausgeschaltet.	النزالات متوقفة في هذا السيرفر.
+<@{user}> hat noch keine Figur. `/adventure start` legt eine an.	ليست لدى <@{user}> شخصية بعد. ينشئها `/adventure start`.
+<@{user}> ruht sich noch vom letzten Duell aus, bis <t:{next}:R>.	ما زال <@{user}> يرتاح من النزال الأخير، حتى <t:{next}:R>.
+⚔️ <@{}> gegen <@{}>, beide auf Level {level}.\n🏆 <@{winner}> gewinnt nach {rounds} Runden! Beide lernen etwas dazu.	⚔️ <@{}> ضد <@{}>، كلاهما بالمستوى {level}.\n🏆 يفوز <@{winner}> بعد {rounds} جولات! وكلاهما يتعلم شيئا.
+{text}\n\n{emoji} **{}** · Level {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}	{text}\n\n{emoji} **{}** · المستوى {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}
+Trank ({})	جرعة ({})
+Abwehren	صد
+Fliehen	اهرب
+⚔️ Kampf	⚔️ قتال
+<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}	<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}
+Weiterziehen	تابع طريقك
+<@{who}> hat noch keine Figur.	ليست لدى <@{who}> شخصية بعد.
+🗺️ Erfahrenste Figuren	🗺️ الأكثر خبرة
+⚔️ <@{to}>, <@{from}> fordert dich zum Duell! Beide kämpfen auf demselben Level, zu verlieren gibt es nichts.	⚔️ <@{to}>، <@{from}> يتحداك في نزال! يقاتل الطرفان بنفس المستوى ولا خسارة لأحد.
+Diese Herausforderung ist nicht für dich.	هذا التحدي ليس لك.
+Das Duell fällt aus.	ألغي النزال.
+Diese Herausforderung ist abgelaufen.	انتهت صلاحية هذا التحدي.
+Das ist nicht deine Figur. Deine zeigt `/adventure hero`.	هذه ليست شخصيتك. يعرض `/adventure hero` شخصيتك.
+Schildstoß	ضربة الترس
+trifft hart und halbiert den nächsten Treffer	ضربة قوية تضعف الضربة التالية للنصف
+Feuerball	كرة النار
+macht mehr als doppelten Schaden	ضرر يزيد على الضعف
+Doppelschuss	الرمية المزدوجة
+schießt zweimal hintereinander	رميتان متتاليتان
+Heilendes Licht	نور الشفاء
+macht Schaden und heilt etwas	يسبب ضررا ويشفي قليلا
+Riesenratte	الجرذ العملاق
+Höhlenfledermaus	خفاش الكهف
+Schattenwolf	ذئب الظلال
+Kellerspinne	عنكبوت القبو
+Wildschwein mit Laune	الخنزير البري العكر
+Kobold	غوبلن
+Müder Zombie	الزومبي المتعب
+Steingolem	غولم الحجر
+Laufender Kaktus	الصبار المتجول
+Wüstenskorpion	عقرب الصحراء
+Klappergeist	الشبح المقرقع
+Brückentroll	ترول الجسر
+Tiefseekrake	كراكن الأعماق
+Sumpfschlange	أفعى المستنقع
+Glutdrache Fauch	تنين الجمر هوف
+Eismammut Grummel	ماموث الجليد المتذمر
+Graf Zahnweh	الكونت وجع الأسنان
+Tintenfürst Oktavius	سيد الحبر أوكتافيوس
+Rostkoloss XR-7	عملاق الصدأ XR-7
+Sturmgeist Böe	روح العاصفة هبة
+Urzeitechse Knirsch	السحلية العتيقة قرمش
+im Nebelwald	في الغابة الضبابية
+in einer alten Mine	في منجم قديم
+am Fuß des Vulkans	عند سفح البركان
+in den Ruinen	بين الأطلال
+im verlassenen Turm	في البرج المهجور
+am Kristallsee	عند بحيرة الكريستال
+auf der Hochebene	على الهضبة العالية
+im Kanal unter der Stadt	في الأنفاق تحت المدينة
+Stabiler Ast	غصن متين
+Holzwaffe	سلاح خشبي
+Bronzewaffe	سلاح برونزي
+Eisenwaffe	سلاح حديدي
+Stahlwaffe	سلاح فولاذي
+Silberwaffe	سلاح فضي
+Mondsteinwaffe	سلاح حجر القمر
+Kristallwaffe	سلاح بلوري
+Drachenwaffe	سلاح التنين
+Sternenwaffe	سلاح النجوم
+Legendäre Waffe	سلاح أسطوري
+Alter Pullover	كنزة قديمة
+Stoffrüstung	درع قماشي
+Lederrüstung	درع جلدي
+Nietenrüstung	درع مرصع
+Kettenhemd	قميص الحلقات
+Eisenrüstung	درع حديدي
+Stahlrüstung	درع فولاذي
+Mondsteinrüstung	درع حجر القمر
+Drachenrüstung	درع التنين
+Sternenrüstung	درع النجوم
+Legendäre Rüstung	درع أسطوري
+In <#{c}> antworte ich auf jede Nachricht.	أرد على كل رسالة في <#{c}>.
+Jedes Mitglied darf {} Fragen am Tag stellen.	يمكن لكل عضو طرح {} من الأسئلة يوميا.
+Du hast heute schon {limit} Fragen gestellt. Morgen geht es weiter.	طرحت {limit} من الأسئلة اليوم بالفعل. حاول غدا.
+offen	مفتوح
+angenommen	مقبول
+abgelehnt	مرفوض
+Bewerbung „{name}“ vom {}: {state}	طلب «{name}» من {}: {state}
+Du kannst dich <t:{until}:R> wieder bewerben.	يمكنك التقديم مجددا <t:{until}:R>.
+Bewerbung: {}	طلب التقديم: {}
+Die Rolle ließ sich nicht vergeben. {}	تعذر منح الرتبة. {}
+🎉 Deine Bewerbung „{}“ auf **{server}** wurde angenommen.	🎉 تم قبول طلبك «{}» في **{server}**.
+✅ Angenommen von <@{by}>	✅ قبله <@{by}>
+Deine Bewerbung „{}“ auf **{server}** wurde leider abgelehnt.	تم رفض طلبك «{}» في **{server}**.
+❌ Abgelehnt von <@{by}>	❌ رفضه <@{by}>
+Die Bewerbung ließ sich nicht senden. {}	تعذر إرسال الطلب. {}
+<@{0}> · {1}\nKonto seit <t:{2}:D>	<@{0}> · {1}\nالحساب منذ <t:{2}:D>
+Ich brauche dafür „Server verwalten“. {}	أحتاج إلى «إدارة السيرفر» لهذا. {}
+🛡️ „{}“ ist aktiv. Wer „Server verwalten“ hat, ist ausgenommen.	🛡️ «{}» مفعل. كل من لديه «إدارة السيرفر» مستثنى.
+💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten.	💾 النسخة {n}: الرتب {r} والقنوات {c}. الرسائل غير مشمولة.
+Übernommen als Sicherung {n}. Mit `/backup restore` legst du alles an.	تم الاستيراد كنسخة رقم {n}. استخدم `/backup restore` لإنشاء كل شيء.
+Sicherung von „{}“ vom <t:{}:f>: Ich lege alle Rollen und Kanäle an, deren Namen hier fehlen. Vorhandenes bleibt unverändert, gelöscht wird nichts.	نسخة «{}» من <t:{}:f>: سأنشئ كل رتبة وقناة لا يوجد اسمها هنا. الموجودة تبقى كما هي، ولا يحذف شيء.
+{}. „{}“ <t:{}:f> · {} Rollen, {} Kanäle	{}. «{}» <t:{}:f> · الرتب {}، القنوات {}
+✅ {roles} Rollen und {channels} Kanäle angelegt.	✅ تم إنشاء {roles} من الرتب و{channels} من القنوات.
+ Einiges ging nicht: {e}	 فشلت بعض الأشياء: {e}
+🏓 Pong! ({delay} ms)	🏓 بونغ! ({delay} ms)
+Bumps bei DISBOARD: {n}	مرات البمب في DISBOARD: {n}
+Danke fürs Bumpen, <@{user}>! Das war dein {count}. Bump. Der nächste geht <t:{next}:R>.	شكرا على البمب يا <@{user}>! صار المجموع {count}. البمب التالي ممكن <t:{next}:R>.
+Danke fürs Bumpen! Der nächste geht <t:{next}:R>.	شكرا على البمب! البمب التالي ممكن <t:{next}:R>.
+{ping}⏰ Der Server kann wieder gebumpt werden: `/bump`	{ping}⏰ يمكن عمل بمب للسيرفر من جديد: `/bump`
+Nächster Bump: <t:{at}:R>	البمب التالي: <t:{at}:R>
+Sammelkarten: {} verschiedene, zusammen {}	بطاقات التجميع: {} مختلفة، و{} في المجموع
+Der nächste Zug ist <t:{next}:R> bereit.	سحبتك التالية جاهزة <t:{next}:R>.
+Davon hast du jetzt {count}.	لديك الآن {count} من هذه.
+<@{user}> zieht eine Karte. Noch {left} Züge.	<@{user}> يسحب بطاقة. السحبات الباقية: {left}
+<@{who}> hat **{}** von {} Karten.	لدى <@{who}> **{}** من {} بطاقة.
+🔄 <@{}>, <@{own}> bietet dir **{}** für dein(e) **{}**.	🔄 <@{}>، يعرض عليك <@{own}> **{}** مقابل **{}**.
+{n} doppelte Karten verkauft.{}	تم بيع {n} من البطاقات المكررة.{}
+✅ Getauscht: <@{}> bekommt **{}**, <@{}> bekommt **{}**.	✅ تمت المقايضة: <@{}> يحصل على **{}**، و<@{}> يحصل على **{}**.
+Verwarnung vom {}: {}	تحذير بتاريخ {}: {}
+👢 {} wurde gekickt.	👢 تم طرد {}.
+🔨 {name} wurde gebannt.	🔨 تم حظر {name}.
+🕊️ <@{user}> ist nicht mehr gebannt.	🕊️ لم يعد <@{user}> محظورا.
+🐢 Eine Nachricht alle {s} Sekunden.	🐢 رسالة واحدة كل {s} ثانية.
+<@{user}> durch {}\n**Grund:** {reason}\nVerwarnung Nr. {count}	<@{user}> بواسطة {}\n**السبب:** {reason}\nالتحذير رقم {count}
+⚠️ Du wurdest auf **{server}** verwarnt: {reason}	⚠️ تلقيت تحذيرا في **{server}**: {reason}
+⚠️ <@{user}> hat jetzt {count} Verwarnungen.	⚠️ لدى <@{user}> الآن {count} من التحذيرات.
+{count} Verwarnungen (automatisch)	{count} من التحذيرات (تلقائي)
+ Automatische Strafe: {}	 عقوبة تلقائية: {}
+{}. <t:{}:d> von {by}: {}	{}. <t:{}:d> بواسطة {by}: {}
+<@{}> hat keine Verwarnungen.	ليست لدى <@{}> أي تحذيرات.
+**Verwarnungen von <@{}>**\n{t}	**تحذيرات <@{}>**\n{t}
+Höchstens {MAX_RULES} Kanäle je Server.	بحد أقصى {MAX_RULES} قناة لكل سيرفر.
+Nachrichten bleiben höchstens {MAX_MINUTES} Minuten, also eine Woche.	تبقى الرسائل {MAX_MINUTES} دقيقة كحد أقصى، أي أسبوعا.
+Reaktionen {}	التفاعلات {}
+löschen nach {} Minuten	الحذف بعد {} دقيقة
+Beitrag von {}	منشور من {}
+<@{}>, hier sind nur Bilder und Dateien erlaubt. Zum Antworten eignet sich ein Thread.	<@{}>، المسموح هنا صور وملفات فقط. الثريد مناسب للردود.
+Geburtstag: {day}.{month}.	عيد الميلاد: {month}/{day}
+Abwesend seit {}: {text}	غائب منذ {}: {text}
+Erinnerung am {}: {}	تذكير بتاريخ {}: {}
+Vorschlag: {}	اقتراح: {}
+Abgestimmt über {votes} Vorschläge	صوت على {votes} من الاقتراحات
+💤 <@{user}> ist weg: {reason}	💤 <@{user}> غائب: {reason}
+🎂 Gemerkt: {day}. {}	🎂 تم الحفظ: {day} {}.
+{d}. {month} · <@{u}>	{d} {month} · <@{u}>
+Höchstens {MAX_REMINDERS} Erinnerungen.	بحد أقصى {MAX_REMINDERS} تذكير.
+⏰ Ich erinnere dich <t:{at}:R>.	⏰ سأذكرك <t:{at}:R>.
+Danke! Dein Vorschlag steht in <#{channel}>.	شكرا! اقتراحك في <#{channel}>.
+💤 <@{}> ist seit <t:{at}:R> weg: {reason}	💤 <@{}> غائب منذ <t:{at}:R>: {reason}
+👋 Willkommen zurück, <@{}>!	👋 أهلا بعودتك يا <@{}>!
+🎂 Alles Gute zum Geburtstag, {names}!	🎂 عيد ميلاد سعيد، {names}!
+Prüfsumme zum anonymen Beitrag Nr. {number} vom {}, zum Sperren bei Missbrauch	رمز تحقق للمنشور المجهول رقم {number} من {}، لمنع الإساءة
+Anonymer Beitrag vom {}, wartet auf das Team	منشور مجهول من {}، بانتظار الفريق
+{review} Auf dem Server sieht niemand deinen Namen. Der Bot merkt sich sieben Tage lang eine Prüfsumme, damit das Team Störer sperren kann. Wer den Bot betreibt, könnte sie mit Aufwand dir zuordnen, und Discord kennt dein Konto immer.	{review} لا يرى أحد في السيرفر اسمك. يحتفظ البوت برمز تحقق سبعة أيام ليتمكن الفريق من حظر المسيئين. يمكن لمشغل البوت تتبعه إليك ببعض الجهد، وDiscord يعرف حسابك دائما.
+🤫 Anonymer Beitrag Nr. {number}	🤫 منشور مجهول رقم {number}
+✅ Anonyme Beiträge erscheinen in <#{channel}>.	✅ تظهر المنشورات المجهولة في <#{channel}>.
+Gesperrt. Mit `/manage confess unblock` und der Nummer {number} hebst du das auf.	تم الحظر. لرفعه استخدم `/manage confess unblock` مع الرقم {number}.
+Aufgehobene Sperren: {n}	تم رفع الحظر: {n}
+Warte noch {} Minuten bis zum nächsten Beitrag.	انتظر {} دقيقة أخرى قبل المنشور التالي.
+✅ Freigegeben von <@{by}> als Nr. {number}	✅ وافق <@{by}> عليه برقم {number}
+🚫 Abgelehnt und gesperrt von <@{by}>, Sperre Nr. {number}	🚫 رفضه <@{by}> وحظر صاحبه، حظر رقم {number}
+Danke. Dein Beitrag steht in <#{channel}>, ohne deinen Namen.	شكرا. منشورك في <#{channel}>، بدون اسمك.
+`/{name}` ist schon ein Befehl des Bots.	`/{name}` أمر موجود في البوت بالفعل.
+⏸️ `/{name}` ist aus.	⏸️ `/{name}` متوقف.
+✅ `/{name}` ist bereit.	✅ `/{name}` جاهز.
+🗑️ `/{name}` gelöscht.	🗑️ تم حذف `/{name}`.
+`/{name}` ist schon ein Sound.	`/{name}` مقطع صوتي موجود بالفعل.
+Höchstens {MAX_COMMANDS} eigene Befehle je Server.	بحد أقصى {MAX_COMMANDS} أمر مخصص لكل سيرفر.
+✅ `/{name}` ist bereit. Schaltflächen, erlaubte Rollen und mehr stellst du im Dashboard ein.	✅ `/{name}` جاهز. يمكن ضبط الأزرار والرتب المسموحة وغيرها في لوحة التحكم.
+Höchstens {MAX_REPLIES} Antworten je Server.	بحد أقصى {MAX_REPLIES} رد لكل سيرفر.
+✅ Ich antworte jetzt auf „{trigger}“.	✅ صرت أرد على «{trigger}».
+Höchstens {MAX_PLANNED} geplante Nachrichten.	بحد أقصى {MAX_PLANNED} رسالة مجدولة.
+🗓️ Nr. {id} kommt <t:{at}:f> in <#{}>.	🗓️ رقم {id} سيرسل <t:{at}:f> في <#{}>.
+Dafür brauchst du eine dieser Rollen: {roles}.	تحتاج إلى إحدى هذه الرتب لذلك: {roles}.
+Diesen Befehl gibt es nur in {all}.	هذا الأمر يعمل فقط في {all}.
+Das geht wieder <t:{ready}:R>.	يمكنك فعل ذلك مجددا <t:{ready}:R>.
+Ich kann die Rolle <@&{role}> nicht ändern. {text}	لا يمكنني تغيير الرتبة <@&{role}>. {text}
+✅ Du hast jetzt <@&{role}>.	✅ أصبحت لديك رتبة <@&{role}>.
+✅ Du hast <@&{role}> nicht mehr.	✅ لم تعد لديك رتبة <@&{role}>.
+Höchstens {MAX_LINKS} Schaltflächen je Nachricht.	بحد أقصى {MAX_LINKS} زر لكل رسالة.
+„{e}“ ist kein Emoji.	«{e}» ليس إيموجي.
+Höchstens {max} Emojis.	بحد أقصى {max} إيموجي.
+Höchstens {MAX_OWN} eigene Fragen.	بحد أقصى {MAX_OWN} سؤال من عندك.
+Frage vom {day:02}.{month:02}.	سؤال يوم {day:02}/{month:02}
+Ab jetzt kommt täglich um {hour} Uhr eine Frage in <#{channel}>.	من الآن سيظهر سؤال في <#{channel}> كل يوم الساعة {hour}:00 بتوقيت ألمانيا.
+Gespeichert als Frage {}.	تم الحفظ كسؤال {}.
+Täglich um {} Uhr in <#{c}>.	يوميا الساعة {}:00 بتوقيت ألمانيا في <#{c}>.
+Noch offen: {open} eigene, {left} aus der Liste.	المتبقي: {open} من عندك، و{left} من القائمة.
+Spielgeld: {}, Tagesserie: {}	العملات: {}، سلسلة الأيام: {}
+Gekauft im Shop: {n}× {name}	تم الشراء من المتجر: {n}× {name}
+<@{user}> hat jetzt **{coins}** {}.	لدى <@{user}> الآن **{coins}** {}.
+🎁 Du bekommst **{coins}** {}. Serie: {days} Tage.	🎁 تحصل على **{coins}** {}. السلسلة: {days} يوم.
+Die nächste Belohnung gibt es <t:{next}:R>.	مكافأتك التالية جاهزة <t:{next}:R>.
+<@{who}> hat **{}** {}\nBesitz: {items}	لدى <@{who}> **{}** {}\nيملك: {items}
+💼 {job} und **{coins}** {} verdient.	💼 {job} وكسبت **{coins}** {}.
+Du bist müde. Arbeiten geht wieder <t:{next}:R>.	أنت متعب. يمكنك العمل مجددا <t:{next}:R>.
+💸 <@{own}> schenkt <@{}> **{amount}** {}.	💸 <@{own}> يعطي <@{}> **{amount}** {}.
+Die Währung heißt jetzt {}.	اسم العملة الآن {}.
+{} Du hast nichts bezahlt.	{} لم يخصم منك شيء.
+🛍️ Du hast **{}** gekauft.	🛍️ اشتريت **{}**.
+Einsatz: {}\nDu: {}\nBank: {} `?`	الرهان: {}\nأنت: {}\nالموزع: {} `?`
+Verloren (−{})	خسارة (−{})
+Gewonnen (+{})	فوز (+{})
+Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}	أنت: {}\nالموزع: {}\n\n**{result}** · الرصيد: {coins}
+Verloren (−{bet})	خسارة (−{bet})
+{shown}\n**{result}** · Guthaben: {} {}	{shown}\n**{result}** · الرصيد: {} {}
+Termin angelegt: {title} am {at}	تم إنشاء الفعالية: {title} بتاريخ {at}
+Termin {title} am {at}: {answer}	الفعالية {title} بتاريخ {at}: {answer}
+\n+{} weitere	\n+{} أخرى
+❌ Abgesagt: {}	❌ ألغيت: {}
+✅ Dabei ({}{max})	✅ سيحضر ({}{max})
+❔ Vielleicht ({})	❔ ربما ({})
+🚫 Nicht dabei ({})	🚫 لن يحضر ({})
+<t:{}:f> · [{}]({link}) · {} dabei	<t:{}:f> · [{}]({link}) · سيحضر {}
+⏰ **{}** beginnt <t:{}:R>. {names}	⏰ **{}** تبدأ <t:{}:R>. {names}
+Höchstens {MAX_FEEDS} Abos je Server.	بحد أقصى {MAX_FEEDS} اشتراك لكل سيرفر.
+✅ Abo {id}: `{}`. Neues erscheint in <#{channel}>, geprüft wird alle fünf Minuten.	✅ الاشتراك {id}: `{}`. تظهر الأخبار في <#{channel}>، ويتم الفحص كل خمس دقائق.
+▶️ Neues Video von **{}**	▶️ فيديو جديد من **{}**
+🔴 **{}** ist jetzt live!	🔴 **{}** في بث مباشر الآن!
+📰 Neues von **{}**	📰 جديد من **{}**
+Ein neuer Wurf braucht 1 bis 60 Minuten.	تستغرق الرمية الجديدة من 1 إلى 60 دقيقة.
+Angeln: {} Fänge, {} verschiedene, {} Punkte	الصيد: {} صيدة، {} مختلفة، {} نقطة
+Die Fische haben sich verzogen. Der nächste Wurf geht <t:{next}:R>.	هربت الأسماك. رميتك التالية جاهزة <t:{next}:R>.
+\n✨ Neu in deiner Sammlung!	\n✨ جديد في مجموعتك!
+\n📏 Dein bisher größter!	\n📏 أكبر ما صدته حتى الآن!
+<@{user}> zieht etwas aus dem Wasser:\n## {}\n{} · {size} cm{state}\n\nNoch {left} Würfe · {} Köder	<@{user}> يسحب شيئا من الماء:\n## {}\n{} · {size} cm{state}\n\nالرميات المتبقية: {left} · الطعم: {}
+Noch einmal	ارم من جديد
+Alles verkaufen	بيع الكل
+🎣 Angeln	🎣 صيد السمك
+Punkte	نقطة
+Dein Korb ist leer.	سلتك فارغة.
+ (+{coins} Punkte)	 (+{coins} نقطة)
+🧺 <@{user}> verkauft {count} Fänge.{gain}	🧺 <@{user}> يبيع {count} صيدة.{gain}
+Nächste: {} für **{price}** {unit}	التالية: {} مقابل **{price}** {unit}
+Eine bessere gibt es nicht.	لا يوجد أفضل منها.
+<@{user}> hat **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** Köder\n{TIN} Köder für **{TIN_PRICE}** {unit}. Jeder Wurf verbraucht einen und lockt Selteneres an.\n\n{note}	لدى <@{user}> **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 الطعم: **{bait}**\n{TIN} من الطعم مقابل **{TIN_PRICE}** {unit}. كل رمية تستهلك واحدا وتجذب أسماكا أندر.\n\n{note}
+Bessere Angel	صنارة أفضل
+Köder	طعم
+Auswerfen	ارم
+🏪 Angelladen	🏪 متجر الصيد
+Dafür reicht es gerade nicht, oder mehr davon geht nicht.	لا يمكنك تحمل ثمنه الآن، أو لا يمكنك امتلاك المزيد منه.
+<@{who}> kennt **{}** von {} Arten, {} Fänge.\n🎣 {} · 🪱 {} Köder · {} Würfe bereit\n🧺 {count} im Korb, wert {coins} {unit}	يعرف <@{who}> **{}** من {} نوعا، و{} صيدة.\n🎣 {} · 🪱 الطعم: {} · الرميات الجاهزة: {}\n🧺 في السلة {count}، قيمتها {coins} {unit}
+🐟 Fangbuch	🐟 دفتر الصيد
+Fänge	صيدة
+Arten	نوع
+🎣 Beste Angler	🎣 أفضل الصيادين
+Das ist nicht deine Angel. Wirf mit `/fishing cast` selbst eine aus.	هذه ليست صنارتك. استخدم `/fishing cast` لصنارتك.
+Stock mit Schnur	عصا بخيط
+Bambusangel	صنارة خيزران
+Glasfaserangel	صنارة ألياف زجاجية
+Karbonangel	صنارة كربون
+Hochseeangel	صنارة أعالي البحار
+Angel des Wasserkönigs	صنارة ملك المياه
+Richtige Antworten im Quiz: {n}	إجابات المسابقة الصحيحة: {n}
+Minispiele: {played} gespielt, {won} gewonnen	ألعاب مصغرة: لعبت {played}، وفزت في {won}
+Hat im Zählkanal zuletzt gezählt	آخر من عد في قناة العد
+In <#{c}> wird jetzt gezählt. Beginnt mit 1. Niemand darf zweimal hintereinander.	يبدأ العد الآن في <#{c}>. ابدؤوا من 1. لا يمكن لأحد العد مرتين متتاليتين.
+{} <@{}> ist dran.	{} الدور على <@{}>.
+🏆 {} <@{}> gewinnt!{note}	🏆 {} فاز <@{}>!{note}
+<@{}> gegen <@{}>\n{head}	<@{}> ضد <@{}>\n{head}
+```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}	```\n{}\n```\nالمحاولات: {}\nالمخمن: {used}{end}
+🏆 Richtig, es war **{hint}**! Versuche: {tries}{note}	🏆 صحيح، كان **{hint}**! المحاولات: {tries}{note}
+{hint}\nVersuche: {tries}	{hint}\nالمحاولات: {tries}
+Ich denke an eine Zahl von 1 bis {max}.\n{state}	أفكر في رقم من 1 إلى {max}.\n{state}
+**{question}**\n✅ {}\n<@{user}> wusste es!{note}	**{question}**\n✅ {}\nعرفها <@{user}>!{note}
+**{question}**\nJede Person hat einen Versuch.	**{question}**\nلكل واحد محاولة واحدة.
+<@{}> gegen <@{}>	<@{}> ضد <@{}>
+🏆 <@{}> gewinnt!	🏆 فاز <@{}>!
+{} gegen {}\n{result}	{} ضد {}\n{result}
+Du nimmst {}. Jetzt fehlt noch die andere Person.	أخذت {}. الآن ينقص الشخص الآخر.
+Schreib eine Zahl von 1 bis {max}.	اكتب رقما من 1 إلى {max}.
+{n} ist zu klein.	{n} صغير جدا.
+{n} ist zu groß.	{n} كبير جدا.
+Wort mit fünf Buchstaben	كلمة من خمسة أحرف
+Was ist gemeint?	ما هذا؟
+ (für heute gibt es kein Spielgeld mehr)	 (لا مزيد من عملات الألعاب اليوم)
+{}: {} von {} gewonnen	{}: الفوز {} من {}
+<@{who}> hat noch nichts gespielt.	لم يلعب <@{who}> بعد.
+<@{who}> hat **{won}** von **{played}** Spielen gewonnen.\n\n{lines}	فاز <@{who}> في **{won}** من **{played}** لعبة.\n\n{lines}
+Siege	انتصارات
+🎮 Spiele	🎮 الألعاب
+💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**.	💥 أنهى <@{}> العد عند **{reached}**. {why} يستمر من **1**.
+Dieses Feld ist schon offen.	هذا المربع مفتوح بالفعل.
+Hier steckt eine Fahne. Nimm sie erst weg.	يوجد علم هنا. أزله أولا.
+💥 Verloren!	💥 خسرت!
+🏆 Geschafft!{note}	🏆 نجحت!{note}
+🚩 Du setzt gerade Fahnen.	🚩 أنت تضع الأعلام الآن.
+Tippe auf ein Feld.	اضغط على مربع.
+💣 **Minesweeper** · <@{}>\nMinen: {} · Fahnen: {flags}\n{state}	💣 **كاسحة الألغام** · <@{}>\nالألغام: {} · الأعلام: {flags}\n{state}
+🚩 Fahnen	🚩 أعلام
+Aufgeben	استسلام
+Diese Karte liegt schon offen.	هذه البطاقة مكشوفة بالفعل.
+🧩 **Memory** · <@{own}>\nVersuche: {} · Ziel: höchstens {LIMIT}	🧩 **لعبة الذاكرة** · <@{own}>\nالمحاولات: {} · الهدف: {LIMIT} كحد أقصى
+🧩 **Memory**\n<@{}> {} : {} <@{}>	🧩 **لعبة الذاكرة**\n<@{}> {} : {} <@{}>
+🏆 <@{w}> gewinnt!{note}	🏆 فاز <@{w}>!{note}
+Alle Paare gefunden!	تم العثور على كل الأزواج!
+<@{0}> deckt auf. Ein Paar darf man behalten und weitermachen.	<@{0}> يقلب البطاقات. من يجد زوجا يلعب مجددا.
+Mehr Tipps gibt es nicht.	لا توجد تلميحات أخرى.
+Auflösen darf nur, wer das Rätsel gestartet hat.	لا يكشف اللغز إلا من بدأه.
+🏆 <@{user}> hat es: **{answer}**{note}	🏆 عرفها <@{user}>: **{answer}**{note}
+Es war **{answer}**.	الجواب كان **{answer}**.
+Was ist gemeint?\n`{letters}`	ما هذا؟\n`{letters}`
+Tipp	تلميح
+Auflösen	كشف الحل
+🧐 Emoji-Rätsel	🧐 لغز الإيموجي
+🗣️ **Wahrheit** für <@{user}>\n### {text}	🗣️ **حقيقة** لـ <@{user}>\n### {text}
+🎬 **Pflicht** für <@{user}>\n### {text}	🎬 **تحدي** لـ <@{user}>\n### {text}
+Wer traut sich? Wähle Wahrheit oder Pflicht. Was dir unangenehm ist, lässt du einfach aus.	من يجرؤ؟ اختر حقيقة أو تحدي. تخط ببساطة كل ما لا يريحك.
+Wahrheit	حقيقة
+Pflicht	تحدي
+Zufall	عشوائي
+🎭 Wahrheit oder Pflicht	🎭 حقيقة أم تحدي
+Weiter geht es nur, wenn die Person klickt, die angefangen hat.	لا ينتقل للتالي إلا من بدأ.
+Nächste Frage	السؤال التالي
+🤔 Würdest du eher …	🤔 ماذا تفضل …
+Du warst zu früh und musst diese Runde aussetzen.	ضغطت مبكرا وعليك تفويت هذه الجولة.
+⏱️ Zu früh!	⏱️ مبكر جدا!
+⚡ <@{user}> war mit {} ms am schnellsten!{note}	⚡ <@{user}> كان الأسرع بزمن {} ms!{note}
+⚡ **Jetzt!**	⚡ **الآن!**
+Klick!	اضغط!
+⚡ Gleich wird der Knopf grün. Wer dann zuerst klickt, gewinnt. Wer zu früh klickt, ist raus.	⚡ سيتحول الزر إلى الأخضر. أول ضغطة بعدها تفوز. من يضغط مبكرا يخرج.
+Warten …	انتظر …
+Überspringen darf nur, wer das Spiel gestartet hat.	لا يتخطى إلا من بدأ اللعبة.
+Übersprungen: {} = {}	تم التخطي: {} = {}
+Jemand war schneller, es läuft schon die nächste Aufgabe.	سبقك أحدهم، والمسألة التالية بدأت.
+❌ Das stimmt nicht. Versuch es noch einmal!	❌ هذا غير صحيح. حاول مجددا!
+Schreib eine Zahl.	اكتب رقما.
+✅ <@{user}>: {} = {}	✅ <@{user}>: {} = {}
+Aufgabe {} von {ROUNDS}\n## {}	المسألة {} من {ROUNDS}\n## {}
+Niemand hat gewonnen.	لم يفز أحد.
+Gleichstand an der Spitze!{note}	تعادل في الصدارة!{note}
+Antworten	أجب
+🧮 Kopfrechnen	🧮 الحساب الذهني
+Der erste Schuss ist gefallen, jetzt bleibt alles, wo es ist.	أطلقت أول طلقة، وكل شيء يبقى مكانه.
+🚢 Deine Flotte, nur du siehst sie:\n{picture}	🚢 أسطولك، لا يراه غيرك:\n{picture}
+Dorthin hast du schon geschossen.	أطلقت على هذا الموضع من قبل.
+🌊 <@{user}> trifft nur Wasser.	🌊 <@{user}> لم يصب سوى الماء.
+💥 <@{user}> versenkt ein Schiff!	💥 <@{user}> يغرق سفينة!
+💥 <@{user}> trifft und darf noch einmal.	💥 <@{user}> يصيب وله طلقة أخرى.
+🏆 <@{}> gewinnt!{note}	🏆 فاز <@{}>!{note}
+🎯 <@{}> schießt.	🎯 الطلقة الآن لـ <@{}>.
+🚢 **Schiffe versenken**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}	🚢 **حرب السفن**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}
+Meine Flotte	أسطولي
+Neu aufstellen	إعادة الترتيب
+In diese Richtung bewegt sich nichts.	لا شيء يتحرك في هذا الاتجاه.
+🏆 {} erreicht!{note}	🏆 وصلت إلى {}!{note}
+Kein Zug mehr möglich.	لم تبق أي حركة.
+Schiebe gleiche Zahlen zusammen, bis {} da steht.	ادمج الأرقام المتساوية حتى ترى {}.
+🔢 **2048** · <@{}> · Punkte: {}\n```\n{field}\n```{state}	🔢 **2048** · <@{}> · النقاط: {}\n```\n{field}\n```{state}
+Beenden	إنهاء
+Das Wort braucht genau {LETTERS} Buchstaben.	يجب أن تتكون الكلمة من {LETTERS} أحرف بالضبط.
+Dieses Wort hattest du schon.	جربت هذه الكلمة من قبل.
+🏆 Erraten!{note}	🏆 عرفتها!{note}
+Es war **{word}**.	الكلمة كانت **{word}**.
+🟩 richtig · 🟨 andere Stelle · ⬛ nicht im Wort	🟩 صحيح · 🟨 مكان آخر · ⬛ ليس في الكلمة
+Nicht im Wort: {missing}	ليست في الكلمة: {missing}
+<@{}> sucht ein Wort mit {LETTERS} Buchstaben.\n\n{}\n\n{state}	<@{}> يبحث عن كلمة من {LETTERS} أحرف.\n\n{}\n\n{state}
+Wort eingeben	اكتب كلمة
+🟩 Wortraten	🟩 خمن الكلمة
+Rolle <@&{role}>	الرتبة <@&{role}>
+mindestens Level {}	المستوى {} على الأقل
+Konto älter als {} Tage	حساب عمره أكثر من {} يوم
+Dafür fehlt dir etwas. Nötig: {}.	ينقصك شيء لهذا. المطلوب: {}.
+Teilnahme am Gewinnspiel „{}“	المشاركة في سحب «{}»
+🎉 Neu ausgelost: {} – **{}**	🎉 تم السحب من جديد: {} – **{}**
+`{id}` {prize} – <t:{}:R>, {} dabei	`{id}` {prize} – <t:{}:R>، المشاركون: {}
+Gewinnspiel gestartet. Nachrichten-ID: `{}`	بدأ السحب. معرف الرسالة: `{}`
+Ich kann hier nicht schreiben. {}	لا يمكنني الكتابة هنا. {}
+🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen.	🎉 أنت مشارك! (المشاركون: {n}) اضغط مجددا للانسحاب.
+Das Gewinnspiel **{}** endet ohne Teilnehmende.	انتهى سحب **{}** بدون مشاركين.
+🎉 Glückwunsch {}! Gewonnen: **{}**	🎉 مبروك {}! ربحت: **{}**
+Endet <t:{}:R>\nGewinner: {}	ينتهي <t:{}:R>\nعدد الفائزين: {}
+Beendet – gewonnen: {}	انتهى – الفائزون: {}
+\nVoraussetzung: {t}	\nالشرط: {t}
+\nDoppelte Chance mit <@&{r}>	\nفرصة مضاعفة لرتبة <@&{r}>
+Das geht nur in <#{only}>.	هذا يعمل فقط في <#{only}>.
+Level {}: {} Punkte, {} Nachrichten, {} Minuten im Sprachkanal	المستوى {}: النقاط {}، الرسائل {}، دقائق القنوات الصوتية {}
+<@{user}> ist jetzt Level {level}.	أصبح <@{user}> في المستوى {level}.
+**Level {level}** · Platz {}\n{progress} / {} XP · {} Nachrichten · {} Minuten Sprache	**المستوى {level}** · الترتيب {}\n{progress} / {} XP · الرسائل: {} · دقائق الصوت: {}
+Meldung beim Aufstieg {manage}	رسالة عند ارتفاع المستوى {manage}
+{} Nachrichten  ·  {} Minuten Sprache	الرسائل: {}  ·  دقائق الصوت: {}
+Level {level}   #{place}	المستوى {level}   #{place}
+**{name}** · Level {level} · Platz {place}\n{progress} / {next} XP · {details}	**{name}** · المستوى {level} · الترتيب {place}\n{progress}/{next} XP · {details}
+Ab Level {wanted} gibt es <@&{}>.	ابتداء من المستوى {wanted} تحصل على <@&{}>.
+Keine Rolle mehr für Level {wanted}.	لم تعد هناك رتبة للمستوى {wanted}.
+In <#{c}> gibt es wieder XP.	عاد XP للعمل في <#{c}>.
+In <#{c}> gibt es kein XP mehr.	لم يعد هناك XP في <#{c}>.
+Es gibt jetzt {} % der üblichen Punkte.	يحصل الأعضاء الآن على {} % من النقاط العادية.
+Level {n}: <@&{r}>	المستوى {n}: <@&{r}>
+**Belohnungen**\n{}\n**Ohne XP:** {}\n**Tempo:** {} %	**المكافآت**\n{}\n**بدون XP:** {}\n**السرعة:** {} %
+**Kanal:** {channel}\n{}	**القناة:** {channel}\n{}
+Von <@{}> in <#{channel}>\n{}	من <@{}> في <#{channel}>\n{}
+Ältere Nachricht in <#{channel}>, Inhalt nicht bekannt.	رسالة قديمة في <#{channel}>، محتواها غير معروف.
+{} Nachrichten in <#{channel}>	{} رسالة في <#{channel}>
+Von <@{}> in <#{}> · [Zur Nachricht]({})\n**Vorher:** {}\n**Jetzt:** {}	من <@{}> في <#{}> · [الانتقال إلى الرسالة]({})\n**قبل:** {}\n**الآن:** {}
+<@{}> ({})\nKonto erstellt <t:{created}:R>	<@{}> ({})\nتاريخ إنشاء الحساب <t:{created}:R>
+<@{}> kam in <#{c}>	دخل <@{}> إلى <#{c}>
+<@{}> verließ <#{c}>	غادر <@{}> من <#{c}>
+<@{}> wechselte von <#{a}> zu <#{b}>	انتقل <@{}> من <#{a}> إلى <#{b}>
+{target}durch <@{}>	{target}بواسطة <@{}>
+\n**Grund:** {}	\n**السبب:** {}
+**{}**\n{} Mitglieder · {} Kanäle	**{}**\nالأعضاء: {} · القنوات: {}
+Server-ID {guild}	معرف السيرفر {guild}
+Hallo {name}	أهلا {name}
+Discord antwortet mit {} (Code {}): {}	يرد Discord بـ {} (الرمز {}): {}
+Mir fehlen Rechte. Nötig sind: {bot_needs}.	تنقصني صلاحيات. أحتاج: {bot_needs}.
+/{command} durch {}	‎/{command} بواسطة {}
+🔇 <@{user}> ist bis <t:{until}:f> stummgeschaltet.	🔇 تم إسكات <@{user}> حتى <t:{until}:f>.
+<@{user}> hat keinen Timeout.	ليس على <@{user}> تايم أوت.
+🔊 Der Timeout von <@{user}> ist aufgehoben.	🔊 تم رفع التايم أوت عن <@{user}>.
+Keine löschbaren Nachrichten gefunden. {hint}	لا توجد رسائل لحذفها. {hint}
+🧹 {n} Nachrichten gelöscht.	🧹 تم حذف {n} رسالة.
+{text} Mehr passende gab es nicht. {hint}	{text} لم تبق رسائل مطابقة أخرى. {hint}
+Offenes Gespräch mit dem Team	محادثة مفتوحة مع الفريق
+Für private Nachrichten an das Team gesperrt	محظور من مراسلة الفريق الخاصة
+**An das Mitglied:** {answer}	**إلى العضو:** {answer}
+Das Team von **{}** hat das Gespräch beendet. Schreib mir einfach wieder, wenn noch etwas ist.	أنهى فريق **{}** المحادثة. راسلني من جديد إن احتجت شيئا آخر.
+**Team {}:** {text}	**فريق {}:** {text}
+Das Mitglied nimmt keine Direktnachrichten an. {}	العضو لا يستقبل الرسائل الخاصة. {}
+Du schreibst jetzt an **{}**.	أنت تراسل الآن **{}**.
+✅ Gesendet an **{}**.	✅ تم الإرسال إلى **{}**.
+{ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 راسل <@{}> الفريق.
+✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ وصلت رسالتك إلى فريق **{}**. سيصلك ردهم هنا.
+Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	الآن <@&{role}> ومديرو السيرفر فقط يتحكمون بالموسيقى. الإضافة متاحة للجميع، و`/skip` يبدأ تصويتا.
+Der nächste Titel wird geladen, {n} warten.	يجري تحميل المقطع التالي، وفي الانتظار {n}.
+🔀 {n} Titel gemischt.	🔀 تم خلط {n} مقطع.
+🗑️ {title} entfernt.	🗑️ تمت إزالة {title}.
+… und {hidden} weitere	… و{hidden} أخرى
+🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart.	🏠 سأبقى في <#{channel}>، حتى بعد إعادة التشغيل.
+Zu `{}` gibt es keinen Songtext.	لا توجد كلمات لـ `{}`.
+🗳️ {count} von {needed} Stimmen zum Überspringen.	🗳️ {count} من {needed} أصوات للتخطي.
+Die Warteschlange ist voll (höchstens {MAX_QUEUE} Titel).	قائمة الانتظار ممتلئة (بحد أقصى {MAX_QUEUE} مقطع).
+▶️ Spiele {title}{note}	▶️ يشغل {title}{note}
+➕ {title} – Platz {}{note}	➕ {title} – الموضع {}{note}
+Der Titel ist nur {} lang.	طول المقطع {} فقط.
+⏩ Weiter bei {} von {}.	⏩ المتابعة من {} من أصل {}.
+🔊 {} % · Bass {}	🔊 {} % · البيس {}
+ · Höhen {}	 · التريبل {}
+ · Effekt {}	 · التأثير {}
+{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server.	{label} غير موجود في هذا السيرفر. اختر «تعيين ملف» وأرسل ملفك بالأمر `/upload`. بعدها يعمل هذا الرابط للجميع في السيرفر.
+Sound beim Betreten: {name}	صوت الدخول: {name}
+Playlist „{name}“ mit {} Titeln	قائمة التشغيل «{name}»، المقاطع: {}
+Höchstens {MAX_PLAYLISTS} Playlists je Server.	بحد أقصى {MAX_PLAYLISTS} قائمة لكل سيرفر.
+⚠️ {} konnte nicht abgespielt werden (Link nicht erreichbar oder Format nicht unterstützt).	⚠️ تعذر تشغيل {} (الرابط لا يستجيب أو الصيغة غير مدعومة).
+\nAls Nächstes: {t}	\nالتالي: {t}
+{} · von <@{user}>	{} · من <@{user}>
+`{name}` – {} Titel, von {}	`{name}` – المقاطع: {}، من {}
+💾 `{name}` mit {n} Titeln gespeichert.	💾 تم حفظ `{name}` وفيها {n} مقطع.
+🗑️ `{name}` gelöscht.	🗑️ تم حذف `{name}`.
+**{name}** · {} Titel	**{name}** · المقاطع: {}
+… und {} weitere	… و{} أخرى
+▶️ `{name}` mit {count} Titeln folgt.	▶️ التالي `{name}`، المقاطع: {count}.
+🔇 Kein Sound mehr für <@{member}>.	🔇 لا صوت دخول بعد الآن لـ <@{member}>.
+🔊 `{name}` läuft, wenn <@{member}> einen Sprachkanal betritt.	🔊 يشغل `{name}` عند دخول <@{member}> قناة صوتية.
+🔊 Gespeichert. Abspielen mit </{name}:{}>.	🔊 تم الحفظ. شغله بالأمر </{name}:{}>.
+🔊 Gespeichert. Discord hat den eigenen Befehl abgelehnt, `/sound play name:{name}` geht.	🔊 تم الحفظ. رفض Discord الأمر الخاص به، لكن `/sound play name:{name}` يعمل.
+`{name}` gibt es schon. Lösche den Sound zuerst mit `/manage sound remove`.	`{name}` موجود بالفعل. احذف المقطع بالأمر `/manage sound remove` أولا.
+Höchstens {MAX_SOUNDS} Sounds je Server.	بحد أقصى {MAX_SOUNDS} مقطع صوتي لكل سيرفر.
+**Soundboard** · {} Sounds	**لوحة الأصوات** · المقاطع: {}
+Die Datei ist zu groß (höchstens {} MiB).	الملف كبير جدا (بحد أقصى {} MiB).
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**الصوت:** {} %\n**البيس:** {bass}\n**التريبل:** {treble}\n**التأثير:** {effect}\n\nيطبق فورا على كل من في القناة ويتم حفظه.
+Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	محجوز لخمس دقائق · `{id}`\nاستخدم {cmd} هنا واختر **file** فقط. سأربط ما ترفعه بهذا الرابط.
+Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	استخدم {cmd} واختر ملف صوت أو فيديو من عندك في **file**. يمكنك أيضا تعيين رابط YouTube أو Spotify في **link**.
+{action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\nحتى 25 MiB. يبقى الملف متاحا لهذا السيرفر. ادخل قناة صوتية أولا لأشغله مباشرة.
+{title} gespeichert. Suche in /menu nach `{name}`, sobald du im Sprachkanal bist.	تم حفظ {title}. ابحث عن `{name}` في ‎/menu بعد دخولك قناة صوتية.
+Die Adresse antwortet mit Fehler {}.	العنوان يرد بالخطأ {}.
+\n🎉 {} ist jetzt Level **{level}**!	\n🎉 {} الآن في المستوى **{level}**!
+💤 {} schläft noch bis <t:{until}:R>.	💤 {} في النوم حتى <t:{until}:R>.
+Von satt bis hungrig sind 12 bis 336 Stunden möglich.	المدة من الشبع إلى الجوع من 12 إلى 336 ساعة.
+Haustier: {} ({}), Level {}, {} gewonnene Wettbewerbe	أليف: {} ({})، مستوى {}، فوز {}
+Du hast noch kein Haustier. Mit `/pet adopt` zieht eins bei dir ein.	ليس لديك حيوان أليف بعد. أحضر واحدا بالأمر `/pet adopt`.
+Der Name braucht Buchstaben oder Zahlen.	يحتاج الاسم إلى أحرف أو أرقام.
+Bei dir wohnt schon {}. Mit `/pet release` gibst du es in gute Hände.	{} يعيش معك بالفعل. يجد له `/pet release` بيتا جديدا.
+Dieses Tier gibt es nicht.	لا يوجد حيوان كهذا.
+🏡 {} zieht ein!	🏡 {} ينتقل للعيش معك!
+💤 schläft bis <t:{0}:R>	💤 في النوم حتى <t:{0}:R>
+😍 rundum glücklich	😍 في قمة السعادة
+😊 zufrieden	😊 في رضا
+😐 könnte Zuwendung brauchen	😐 يحتاج بعض العناية
+🥺 vermisst dich	🥺 مشتاق إليك
+{note}\n\nGehört <@{user}> · {} · Level **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} Siege · eingezogen <t:{}:R>	{note}\n\nيعيش مع <@{user}> · {} · المستوى **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 الانتصارات: {} · انتقل <t:{}:R>
+satt	الشبع
+Laune	المرح
+ausgeruht	الراحة
+🍖 Füttern	🍖 إطعام
+🎾 Spielen	🎾 لعب
+💤 Schlafen	💤 نوم
+Nachsehen	تفقد
+{} ist satt.	وصل {} إلى الشبع.
+🍖 {} schmatzt zufrieden.{up}	🍖 {} يأكل بسعادة.{up}
+{} ist zu müde zum Spielen. Etwas Schlaf hilft.	{} متعب ولا يقدر على اللعب. بعض النوم يساعد.
+{} hat gerade genug gespielt.	{} اكتفى من اللعب الآن.
+🎾 {} tobt mit dir herum.{up}	🎾 {} يمرح معك.{up}
+{} ist hellwach.	{} في كامل يقظته.
+💤 {} rollt sich zusammen und schläft ein.	💤 {} يتكور ويغفو.
+Diese Übung gibt es nicht.	لا يوجد تمرين كهذا.
+{} braucht eine Pause. Training geht wieder <t:{next}:R>.	{} يحتاج استراحة. التدريب ممكن مجددا <t:{next}:R>.
+{} ist zu müde oder zu hungrig zum Trainieren.	{} متعب أو جائع ولا يقدر على التدريب.
+Darin ist {} schon perfekt.	{} متقن لهذا تماما بالفعل.
+{emoji} Training: {} +{more}{up}	{emoji} التدريب: {} +{more}{up}
+Der nächste Besuch geht <t:{next}:R>.	الزيارة التالية ممكنة <t:{next}:R>.
+🏡 {guest} besucht {host}. Beide haben bessere Laune!{up}	🏡 {guest} يزور {host}. تحسن مزاج الاثنين!{up}
+Wettbewerbe sind auf diesem Server ausgeschaltet.	المسابقات متوقفة في هذا السيرفر.
+{} verschnauft noch bis <t:{next}:R>.	{} يرتاح حتى <t:{next}:R>.
+<@{user}> hat noch kein Haustier.	ليس لدى <@{user}> حيوان أليف بعد.
+Willst du {} wirklich abgeben? Level und Fähigkeiten sind dann weg.	هل تريد حقا التخلي عن {}؟ سيضيع مستواه ومهاراته.
+Ja, in gute Hände geben	نعم، جدوا له بيتا جديدا
+🐾 Erfahrenste Haustiere	🐾 أكثر الحيوانات خبرة
+{emoji} <@{to}>, <@{from}> fordert dein Haustier heraus: **{}**!	{emoji} <@{to}>، <@{from}> يتحدى حيوانك الأليف: **{}**!
+Der Wettbewerb fällt aus.	ألغيت المسابقة.
+Das ist nicht dein Haustier. Deins zeigt `/pet show`.	هذا ليس حيوانك. يعرض `/pet show` حيوانك.
+👋 {name} hat ein schönes neues Zuhause gefunden.	👋 وجد {name} بيتا جديدا جميلا.
+Tauziehen	شد الحبل
+Wettrennen	سباق
+Rätselrunde	جولة ألغاز
+Antwort {i}	الجواب {i}
+Umfrage nicht erstellt. {}	لم ينشأ الاستطلاع. {}
+KI-Chat	دردشة AI
+Übersetzer	المترجم
+🔒 **Bevor es losgeht**\nDeine Fragen und dein Anzeigename gehen an Anthropic in den USA, den Anbieter des KI-Chats. Dort werden sie verarbeitet und in der Regel nach spätestens 30 Tagen gelöscht. Ich selbst merke mir nur die letzten Nachrichten im Kanal, höchstens einen Tag lang.\nSchreib nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **قبل أن نبدأ**\nتذهب أسئلتك واسمك الظاهر إلى Anthropic في الولايات المتحدة، مزود دردشة AI. تعالج هناك وتحذف عادة بعد 30 يوما على الأكثر. أتذكر آخر الرسائل في القناة فقط، ليوم واحد على الأكثر.\nلا تكتب شيئا سريا. إذا كان عمرك أقل من 16 فتحتاج إلى إذن والديك.\nيمكنك سحب موافقتك في أي وقت بالأمر `/privacy`.
+🔒 **Bevor es losgeht**\nDer Text geht an den Dienst MyMemory in Italien, der ihn übersetzt und dabei auch speichern kann. Dein Name geht nicht mit.\nÜbersetze nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **قبل أن نبدأ**\nيذهب النص إلى خدمة MyMemory في إيطاليا، التي تترجمه وقد تخزنه أيضا. لا يرسل اسمك.\nلا تترجم شيئا سريا. إذا كان عمرك أقل من 16 فتحتاج إلى إذن والديك.\nيمكنك سحب موافقتك في أي وقت بالأمر `/privacy`.
+Zustimmung für {}: seit {}	الموافقة على {}: منذ {}
+Server verlassen: bemerkt am {}	غادر السيرفر: لوحظ بتاريخ {}
+{day:02}.{month:02}.{year}	{year}-{month:02}-{day:02}
+Erlaubt sind 1 bis {MAX_DAYS} Tage nach dem Austritt.	المسموح من 1 إلى {MAX_DAYS} يوم بعد المغادرة.
+Verwarnungen können 1 bis {MAX_WARNINGS} Tage gelten.	مدة التحذيرات من 1 إلى {MAX_WARNINGS} يوم.
+Einverstanden	أوافق
+Nein	لا
+Datenschutzerklärung	سياسة الخصوصية
+Diese Frage geht an jemand anderen.	هذا السؤال لشخص آخر.
+✅ Danke! Frag jetzt einfach noch einmal.	✅ شكرا! اسأل الآن من جديد.
+In Ordnung, es wurde nichts verschickt.	حسنا، لم يرسل أي شيء.
+Gespeichert über das Discord-Konto {user} auf dem Server „{server}“, Stand {}.	المخزن عن حساب Discord ‏{user} في السيرفر «{server}»، بتاريخ {}.
+meine-daten.txt	my-data.txt
+Auf diesem Server ist nichts über dich gespeichert.	لا يوجد شيء مخزن عنك في هذا السيرفر.
+Als Datei	كملف
+Zustimmung zurückziehen	سحب الموافقة
+Löschen	حذف
+\nVerlässt du den Server, wird alles nach {days} Tagen gelöscht. Nachrichten in den Kanälen speichert Discord, nicht ich.	\nإذا غادرت السيرفر يحذف كل شيء بعد {days} يوم. رسائل القنوات يخزنها Discord، وليس أنا.
+🔒 Deine Daten	🔒 بياناتك
+**Wirklich alles löschen?**\nLevel, Spielgeld, Karten, Geburtstag, Erinnerungen, Bewerbungen und alles andere hier ist danach weg, auch deine Teilnahmen an Gewinnspielen und Terminen. Das lässt sich nicht rückgängig machen.\nVerwarnungen sowie offene Tickets und Gespräche mit dem Team bleiben. Darüber entscheidet die Serverleitung.	**حذف كل شيء حقا؟**\nستضيع المستويات والعملات والبطاقات وتاريخ الميلاد والتذكيرات والطلبات وكل شيء آخر هنا، ومعها مشاركاتك في السحوبات والفعاليات. لا يمكن التراجع عن هذا.\nتبقى التحذيرات والتذاكر المفتوحة والمحادثات مع الفريق. القرار فيها لطاقم السيرفر.
+Endgültig löschen	حذف نهائي
+Abbrechen	إلغاء
+Fertig. Blende die übrigen Kanäle für `@everyone` aus und gib sie für <@&{}> frei.	تم. أخف القنوات الأخرى عن `@everyone` واسمح بها لرتبة <@&{}>.
+Konten unter {n} Tagen werden gekickt.	تطرد الحسابات التي عمرها أقل من {n} يوم.
+ab {n} Beitritten in {s} Sekunden → {}	من {n} انضمام خلال {s} ثانية → {}
+**Raid-Schutz:** {raid}\n**Mindestalter:** {} Tage	**الحماية من الهجمات:** {raid}\n**أقل عمر:** {} يوم
+{} Beitritte in {} Sekunden. Neue Mitglieder bekommen zehn Minuten lang: {}.	انضم {} خلال {} ثانية. لمدة عشر دقائق يحصل الأعضاء الجدد على: {}.
+Klicke auf **{}**.	اضغط **{}**.
+Ich kann auf diese Nachricht nicht reagieren. {}	لا يمكنني التفاعل مع هذه الرسالة. {}
+{emoji} vergibt jetzt <@&{}>.	{emoji} يمنح الآن <@&{}>.
+🔴 **Aufnahme in <#{}> läuft** seit <t:{}:R>.\nAufgenommen wird nur, wer hier zustimmt. Wer die Zustimmung zurücknimmt, ist ab dann nicht mehr zu hören.\nZugestimmt: {}	🔴 **تسجيل في <#{}>** منذ <t:{}:R>.\nيسجل فقط من يوافق هنا. ومن يسحب موافقته لا يعود صوته مسموعا بعدها.\nالموافقون: {}
+🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst.	🔴 <@{user}>، يجري تسجيل في <#{}>. لن يتم تسجيلك إلا إذا وافقت أعلاه.
+⏹️ Aufnahme in <#{}> beendet.	⏹️ انتهى التسجيل في <#{}>.
+Ich lese vor, was in <#{c}> steht, sobald die schreibende Person in einem Sprachkanal ist.	أقرأ صوتيا ما يكتب في <#{c}> ما دام الكاتب في قناة صوتية.
+Fertig: Wer <#{id}> betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist.	تم: كل من يدخل <#{id}> يحصل على غرفة خاصة به. وتختفي عندما تفرغ.
+Die Rolle „{}“ darfst du nicht vergeben. Sie steht nicht unter deiner eigenen, darf mehr als du, oder dir fehlt „Rollen verwalten“.	لا يمكنك منح الرتبة «{}». إما أنها ليست تحت رتبتك، أو صلاحياتها أكثر من صلاحياتك، أو تنقصك «إدارة الرتب».
+Die Rolle „{}“ kann ich nicht vergeben. Meine höchste Rolle muss darüber stehen.	لا يمكنني منح الرتبة «{}». يجب أن تكون أعلى رتبي فوقها.
+Der Text darf höchstens {max} Zeichen haben.	يجب ألا يتجاوز النص {max} حرفا.
+Dafür fehlt dir auf diesem Server: {names}.	تنقصك هذه الصلاحية في السيرفر: {names}.
+Team {r}	فريق {r}
+läuft, Meldungen in {c}	يعمل، والرسائل في {c}
+{count} Abos	{count} اشتراك
+⚠️ Mir fehlt: {}.	⚠️ ينقصني: {}.
+⚠️ In <#{channel}> fehlt mir: {}.	⚠️ في <#{channel}> ينقصني: {}.
+ und {} weitere	 و{} أخرى
+ℹ️ Diese Rollen kann ich nicht vergeben: {names}. Zieh dafür meine Rolle in den Servereinstellungen unter „Rollen“ darüber.	ℹ️ لا يمكنني منح هذه الرتب: {names}. اسحب رتبتي فوقها في إعدادات السيرفر ضمن «الرتب».
+**Rechte**\n{}\n\n**Module**\n{state}	**الصلاحيات**\n{}\n\n**الوحدات**\n{state}
+Weiter: {name}	التالي: {name}
+\n⚠️ In <#{channel}> fehlt mir: {}.	\n⚠️ في <#{channel}> ينقصني: {}.
+⚙️ {} ({} von {})	⚙️ {} ({} من {})
+Eingeladene Mitglieder: {came}, davon wieder gegangen: {left}	الأعضاء المدعوون: {came}، غادر منهم: {left}
+Eingeladen vom Discord-Konto {by}	بدعوة من حساب Discord ‏{by}
+<@{}> hat **{kept}** Mitglieder gebracht ({all} kamen, {left} gingen wieder).	جلب <@{}> من الأعضاء **{kept}** (جاء {all}، وغادر {left}).
+**{}** Nachrichten · **{}** Stunden Sprache · **+{}** / **−{}** Mitglieder\n```\n{}\n```	الرسائل: **{}** · ساعات الصوت: **{}** · الأعضاء: **+{}** / **−{}**\n```\n{}\n```
+👥 Mitglieder: {}	👥 الأعضاء: {}
+💬 Kanäle: {}	💬 القنوات: {}
+🎭 Rollen: {}	🎭 الرتب: {}
+🚀 Boosts: {}	🚀 البوستات: {}
+🔊 Im Sprachkanal: {}	🔊 في الصوت: {}
+{} Zählkanäle gelöscht.	تم حذف {} من قنوات العداد.
+<@{}> kam über eine Einladung von <@{by}>.	دخل <@{}> عبر دعوة من <@{by}>.
+Höchstens {MAX} feste Nachrichten je Server.	بحد أقصى {MAX} رسالة لاصقة لكل سيرفر.
+Rolle <@&{}> auf Zeit, bis {}	الرتبة <@&{}> لمدة محدودة، حتى {}
+<@{user}> hat <@&{role}> schon dauerhaft.	لدى <@{user}> رتبة <@&{role}> دائما بالفعل.
+⏳ <@{user}> hat <@&{role}> bis <t:{until}:f>.	⏳ لدى <@{user}> رتبة <@&{role}> حتى <t:{until}:f>.
+Neue Mitglieder bekommen <@&{}> für {days} Tage.	للأعضاء الجدد <@&{}> لمدة {days} يوم.
+<@{user}> hat <@&{}> nicht mehr.	لم تعد لدى <@{user}> رتبة <@&{}>.
+\n\nNeue Mitglieder: <@&{role}> für {days} Tage	\n\nالأعضاء الجدد: <@&{role}> لمدة {days} يوم
+Offenes Ticket Nr. {} vom {}	تذكرة مفتوحة رقم {} من {}
+Kümmert sich um Ticket Nr. {}	يتولى التذكرة رقم {}
+🙋 <@{}> kümmert sich darum.	🙋 <@{}> يتولى الأمر.
+➕ <@{}> ist jetzt dabei.	➕ انضم <@{}>.
+➖ <@{}> ist nicht mehr dabei.	➖ لم يعد <@{}> مشاركا.
+Du hast schon {MAX_OPEN} offene Tickets.	لديك بالفعل {MAX_OPEN} من التذاكر المفتوحة.
+Dein Ticket: <#{channel}>	تذكرتك: <#{channel}>
+Das Ticket konnte nicht erstellt werden. {}	تعذر إنشاء التذكرة. {}
+Ticket {number:04}	التذكرة {number:04}
+Von <@{}>, geöffnet <t:{}:f>\nBearbeitet: {claimed}\nGeschlossen: <@{by}>	من <@{}>، فتحت <t:{}:f>\nيتولاها: {claimed}\nأغلقها: <@{by}>
+Ticket {:04}	التذكرة {:04}
+Das Protokoll konnte nicht gespeichert werden, das Ticket bleibt offen. {}	تعذر حفظ سجل المحادثة، وتبقى التذكرة مفتوحة. {}
+ [Datei: {}]	 [ملف: {}]
+Neue Mitglieder bekommen jetzt <@&{}>.	يحصل الأعضاء الجدد الآن على <@&{}>.
+**Rolle:** {role}\n**Begrüßung:** {channel}	**الرتبة:** {role}\n**الترحيب:** {channel}
+Was hat dich heute zum Lächeln gebracht?	ما الذي جعلك تبتسم اليوم؟
+Welches Lied läuft bei dir gerade ständig?	ما الأغنية التي تعيد سماعها هذه الأيام؟
+Was ist dein liebstes Frühstück?	ما هو فطورك المفضل؟
+Berge oder Meer?	الجبال أم البحر؟
+Welches Spiel hast du am längsten gespielt?	ما اللعبة التي لعبتها لأطول مدة؟
+Bist du eher Frühaufsteher oder Nachteule?	هل أنت من محبي الصباح الباكر أم السهر؟
+Welches Gericht kannst du am besten kochen?	ما الطبق الذي تتقن طبخه أكثر؟
+Was war dein erstes Videospiel?	ما أول لعبة فيديو لعبتها؟
+Welchen Film kannst du immer wieder sehen?	أي فيلم يمكنك مشاهدته مرارا وتكرارا؟
+Was würdest du mit einem freien Tag anfangen?	ماذا ستفعل لو حصلت على يوم إجازة؟
+Welches Tier wärst du gern für einen Tag?	أي حيوان تود أن تكون ليوم واحد؟
+Süß oder salzig?	حلو أم مالح؟
+Welche Superkraft hättest du gern?	أي قوة خارقة تتمنى امتلاكها؟
+Welches Buch hat dich zuletzt gefesselt?	ما الكتاب الذي لم تستطع تركه مؤخرا؟
+Was hast du diese Woche gelernt?	ماذا تعلمت هذا الأسبوع؟
+Kaffee, Tee oder etwas anderes?	قهوة أم شاي أم شيء آخر؟
+Welche Jahreszeit magst du am liebsten?	ما فصلك المفضل؟
+Welches Emoji benutzt du am häufigsten?	ما الإيموجي الذي تستخدمه أكثر؟
+Wohin würdest du morgen reisen, wenn es nichts kostet?	إلى أين تسافر غدا لو كان السفر مجانا؟
+Was ist die beste Pizza?	ما هي أفضل بيتزا؟
+Welches Hobby möchtest du gern anfangen?	أي هواية تود أن تبدأها؟
+Was war dein Lieblingsfach in der Schule?	ما كانت مادتك المفضلة في المدرسة؟
+Welche Serie empfiehlst du allen?	أي مسلسل تنصح به الجميع؟
+Was liegt immer auf deinem Schreibtisch?	ما الذي يوجد دائما على مكتبك؟
+Welches Geräusch magst du besonders?	ما الصوت الذي تحبه بشكل خاص؟
+Was kannst du richtig gut?	ما الذي تتقنه حقا؟
+Hund, Katze oder ein anderes Haustier?	كلب أم قطة أم حيوان آخر؟
+Welches Essen magst du überhaupt nicht?	أي أكل لا تحبه أبدا؟
+Was war das beste Geschenk, das du je bekommen hast?	ما أفضل هدية حصلت عليها؟
+Welche App öffnest du morgens zuerst?	ما أول تطبيق تفتحه في الصباح؟
+Was würdest du auf eine einsame Insel mitnehmen?	ماذا تأخذ معك إلى جزيرة مهجورة؟
+Welche Figur aus einem Film wärst du gern?	أي شخصية سينمائية تود أن تكون؟
+Was ist deine liebste Kindheitserinnerung?	ما أحلى ذكرى من طفولتك؟
+Sommerregen oder Schneefall?	مطر الصيف أم تساقط الثلج؟
+Welches Instrument würdest du gern spielen können?	أي آلة موسيقية تتمنى أن تعزفها؟
+Was machst du, um dich zu entspannen?	ماذا تفعل لتسترخي؟
+Welches Spiel hat die beste Musik?	ما اللعبة التي فيها أفضل موسيقى؟
+Was war dein erstes Konzert?	ما أول حفلة موسيقية حضرتها؟
+Welche Eissorte ist die beste?	ما أفضل نكهة آيس كريم؟
+Was steht ganz oben auf deiner Wunschliste?	ما الذي يتصدر قائمة أمنياتك؟
+Welche Sprache würdest du gern sprechen?	أي لغة تتمنى أن تتحدثها؟
+Lieber zu heiß oder zu kalt?	ماذا تفضل: الحر الشديد أم البرد الشديد؟
+Was hat dich zuletzt überrascht?	ما الذي فاجأك مؤخرا؟
+Welches Brettspiel holst du immer wieder heraus?	ما لعبة الطاولة التي تعود إليها دائما؟
+Was gehört auf ein perfektes Sandwich?	ما مكونات الساندويتش المثالي؟
+Wenn du eine Zeitmaschine hättest: Vergangenheit oder Zukunft?	لو كانت لديك آلة زمن: الماضي أم المستقبل؟
+Welche Farbe passt am besten zu dir?	ما اللون الذي يناسبك أكثر؟
+Was ist dein bester Trick gegen Langeweile?	ما أفضل حيلة لديك ضد الملل؟
+Welchen Ort in deiner Stadt sollte jeder kennen?	ما المكان في مدينتك الذي يجب أن يعرفه الجميع؟
+Was war dein erster Spitzname?	ما كان أول لقب لك؟
+Welches Spiel wartet noch ungespielt auf dich?	ما اللعبة التي ما زالت تنتظر أن تلعبها؟
+Was sammelst du oder hast du früher gesammelt?	ماذا تجمع أو كنت تجمع؟
+Welches Getränk passt zu einem Spieleabend?	ما المشروب المناسب لسهرة ألعاب؟
+Was würdest du deinem jüngeren Ich raten?	ماذا ستقول لنفسك وأنت أصغر سنا؟
+Welches Wort klingt für dich besonders schön?	ما الكلمة التي تبدو لك جميلة جدا؟
+Comic, Manga oder Roman?	كوميك أم مانغا أم رواية؟
+Was ist das Verrückteste, das du je gegessen hast?	ما أغرب شيء أكلته في حياتك؟
+Welche Erfindung fehlt der Welt noch?	ما الاختراع الذي ما زال العالم يفتقده؟
+Wofür bist du heute dankbar?	على ماذا أنت ممتن اليوم؟
+Welchen Beruf wolltest du als Kind haben?	ما الوظيفة التي حلمت بها في طفولتك؟
+Was ist dein liebster Feiertag?	ما هو عيدك المفضل؟
+Großstadt oder Dorf?	مدينة كبيرة أم قرية؟
+Welcher Geruch erinnert dich an früher?	ما الرائحة التي تذكرك بالماضي؟
+Was hast du zuletzt selbst gebaut oder gebastelt?	ما آخر شيء بنيته أو صنعته بنفسك؟
+Welches Tier findest du am lustigsten?	أي حيوان تراه الأكثر إضحاكا؟
+Was wäre der Titel deiner Biografie?	ماذا سيكون عنوان سيرتك الذاتية؟
+Pommes mit Ketchup, Mayo oder beidem?	بطاطس مقلية بالكاتشب أم المايونيز أم كليهما؟
+Welche Figur aus einem Spiel hättest du gern als Nachbarn?	أي شخصية ألعاب تود أن تكون جارك؟
+Was würdest du in einem Freizeitpark zuerst fahren?	ما أول لعبة تركبها في مدينة الملاهي؟
+Welcher Film hat dich zum Weinen gebracht?	ما الفيلم الذي أبكاك؟
+Was ist dein liebster Witz?	ما هي نكتتك المفضلة؟
+Lieber fliegen oder unsichtbar sein?	ماذا تفضل: الطيران أم الاختفاء؟
+Welche kleine Sache macht jeden Tag besser?	ما الشيء الصغير الذي يجعل كل يوم أحلى؟
+Was hast du zuletzt zum ersten Mal gemacht?	ما الذي فعلته لأول مرة مؤخرا؟
+Welches Lied singst du heimlich mit?	ما الأغنية التي ترددها سرا؟
+Was ist dein liebstes Möbelstück?	ما هي قطعة أثاثك المفضلة؟
+Welche drei Dinge nimmst du immer mit?	ما الأشياء الثلاثة التي تأخذها معك دائما؟
+Zug, Auto oder Fahrrad?	قطار أم سيارة أم دراجة؟
+Was würdest du mit 100 Euro heute noch kaufen?	ماذا تشتري اليوم بمئة يورو؟
+Welchen Planeten würdest du gern besuchen?	أي كوكب تود زيارته؟
+Was ist das schönste Naturerlebnis, das du hattest?	ما أجمل تجربة عشتها في الطبيعة؟
+Welche Süßigkeit hast du als Kind geliebt?	ما الحلويات التي كنت تعشقها في طفولتك؟
+Was ist dein Lieblingssport zum Zuschauen?	ما الرياضة التي تحب مشاهدتها أكثر؟
+Welche Regel würdest du für einen Tag einführen?	أي قانون ستفرضه ليوم واحد؟
+Was würdest du gern einmal live sehen?	ما الذي تتمنى أن تشاهده على الطبيعة يوما ما؟
+Wie sieht dein perfekter Sonntag aus?	كيف يبدو يوم العطلة المثالي عندك؟
+Welches Spielzeug hättest du gern noch?	أي لعبة من طفولتك تتمنى لو بقيت عندك؟
+Buch zuerst oder Film zuerst?	الكتاب أولا أم الفيلم أولا؟
+Welcher Rat hat dir wirklich geholfen?	ما النصيحة التي أفادتك حقا؟
+Welches Essen könntest du jeden Tag essen?	ما الأكلة التي يمكنك أكلها كل يوم؟
+Was ist dein unnützestes Wissen?	ما أكثر معلومة لديك بلا فائدة؟
+Welche Geschichte erzählst du am liebsten?	ما القصة التي تحب أن ترويها أكثر؟
+Was machst du an Regentagen?	ماذا تفعل في الأيام الممطرة؟
+Welcher Bösewicht ist richtig gut geschrieben?	أي شرير كتبت شخصيته بإتقان؟
+Was fehlt in deiner Küche nie?	ما الذي لا يغيب أبدا عن مطبخك؟
+Welches Spiel würdest du gern noch einmal zum ersten Mal erleben?	أي لعبة تتمنى أن تجربها لأول مرة من جديد؟
+Allein spielen oder im Team?	اللعب وحدك أم ضمن فريق؟
+Was war dein letztes Foto?	ما آخر صورة التقطتها؟
+Welches Fabelwesen wäre dein Begleiter?	أي كائن أسطوري سيكون رفيقك؟
+Was würdest du in eine Zeitkapsel legen?	ماذا تضع في كبسولة زمنية؟
+Welche Stadt hat dich am meisten beeindruckt?	ما المدينة التي أبهرتك أكثر؟
+Warme Socken oder barfuß?	جوارب دافئة أم قدمان حافيتان؟
+Worauf freust du dich gerade am meisten?	ما أكثر شيء تنتظره بشوق الآن؟
+Welche Fähigkeit hättest du gern über Nacht?	أي مهارة تتمنى أن تكتسبها بين ليلة وضحاها؟
+Was ist dein liebstes Museum oder Ausflugsziel?	ما متحفك أو رحلتك القصيرة المفضلة؟
+Was hörst du beim Arbeiten oder Lernen?	ماذا تسمع أثناء العمل أو الدراسة؟
+Welche Marmelade gehört aufs Brötchen?	أي مربى يليق بالخبز؟
+Wer aus einer Serie wäre dein bester Freund?	من من شخصيات المسلسلات سيكون أعز أصدقائك؟
+Was hast du dir zuletzt gegönnt?	ما آخر شيء دللت به نفسك؟
+Welches Rezept sollte jeder kennen?	ما الوصفة التي يجب أن يعرفها الجميع؟
+Welcher Ton nervt dich am meisten?	ما الصوت الذي يزعجك أكثر؟
+Was wäre dein Name als Superheld?	ماذا سيكون اسمك لو كنت بطلا خارقا؟
+Welche Aufgabe im Haushalt magst du sogar?	أي عمل منزلي تستمتع به فعلا؟
+Lieber ein Jahr ohne Musik oder ohne Filme?	سنة بلا موسيقى أم سنة بلا أفلام؟
+Welches Wetter ist dein Lieblingswetter?	ما هو طقسك المفضل؟
+Was hat dich diese Woche stolz gemacht?	ما الذي جعلك فخورا هذا الأسبوع؟
+Welche Frage möchtest du gern öfter gestellt bekommen?	ما السؤال الذي تتمنى أن يطرح عليك أكثر؟
+Wenn du ein Café eröffnen würdest, wie hieße es?	لو فتحت مقهى، ماذا ستسميه؟
+Was war dein weitester Weg von zu Hause weg?	ما أبعد مكان وصلت إليه عن بيتك؟
+Welche Pflanze passt zu dir?	أي نبتة تناسبك؟
+Was ist das älteste Ding, das du besitzt?	ما أقدم شيء تملكه؟
+Welches Dessert sagst du nie ab?	أي حلوى لا ترفضها أبدا؟
+Wen würdest du gern einmal zum Essen treffen?	من تتمنى أن تتعشى معه يوما ما؟
+Was hättest du gern schon früher gewusst?	ما الذي تتمنى لو عرفته من قبل؟
+Welches Bild hast du als Hintergrund?	ما الصورة التي تضعها خلفية لشاشتك؟
+Was machst du in den letzten zehn Minuten vor dem Schlafen?	ماذا تفعل في آخر عشر دقائق قبل النوم؟
+Welches Geheimnis der Natur fasziniert dich?	أي لغز من ألغاز الطبيعة يبهرك؟
+Eine Woche ohne Handy: leicht oder schwer?	أسبوع بلا هاتف: سهل أم صعب؟
+Wem würdest du heute gern Danke sagen?	من تود أن تشكره اليوم؟
+Was ist dein Tipp für gute Laune?	ما نصيحتك لمزاج جيد؟
+Alter Stiefel	حذاء قديم
+Seegras	أعشاب بحرية
+Leere Dose	علبة فارغة
+Rotauge	سمكة الروش
+Brasse	سمكة الأبراميس
+Ukelei	سمكة البليك
+Gründling	سمكة القوبيون
+Barsch	سمكة الفرخ
+Garnele	روبيان
+Miesmuschel	بلح البحر
+Hering	رنجة
+Sprotte	سردين صغير
+Makrele	ماكريل
+Forelle	سلمون مرقط
+Schleie	سمكة التنش
+Karpfen	شبوط
+Strandkrabbe	سلطعون الشاطئ
+Dorsch	سمك القد
+Scholle	سمك موسى
+Clownfisch	سمكة المهرج
+Zander	زاندر
+Ohrenqualle	قنديل البحر القمري
+Quappe	سمكة البربوت
+Hecht	سمك الكراكي
+Lachs	سلمون
+Krake	أخطبوط
+Hummer	جراد البحر
+Kugelfisch	السمكة المنتفخة
+Wels	سمك السلور
+Kalmar	حبار
+Seewolf	ذئب البحر
+Rochen	شفنين
+Stör	سمك الحفش
+Schwertfisch	سمكة أبو سيف
+Katzenhai	قرش القط
+Mondfisch	سمكة شمس المحيط
+Thunfisch	تونة
+Flaschenpost	رسالة في زجاجة
+Quastenflosser	سمكة السيلكانت
+Seeschlange Nessa	أفعى البحر نيسا
+Goldener Wunschfisch	سمكة الأمنيات الذهبية
+Krone des Wasserkönigs	تاج ملك المياه
+Sternenwal	حوت النجوم
+Kommt immer an. Irgendwann.	يصل دائما. في النهاية.
+Hat Augen, sieht aber nichts.	له عينان لكنه لا يرى شيئا.
+Ihr Partner verschwand in der Waschmaschine.	اختفى شريكها داخل الغسالة.
+Trägt das Zehnfache ihres Gewichts, beschwert sich nie.	تحمل عشرة أضعاف وزنها ولا تشتكي أبدا.
+Außen hart, innen weich.	قاس من الخارج، طري من الداخل.
+Singt nachts, wenn alle schlafen wollen.	يغني ليلا حين يريد الجميع النوم.
+Nimmt alles auf, vor allem Gerüchte.	تمتص كل شيء، وخاصة النميمة.
+Kennt kein Wochenende.	لم يسمع قط بعطلة نهاية الأسبوع.
+Vergraben und vergessen.	دفن ونسي.
+Träumt vom Fliegen.	يحلم بالطيران.
+Bewegt sich seit 4000 Jahren nicht.	لم يتحرك منذ 4000 سنة.
+Taucht nach jedem Regen auf.	يظهر بعد كل مطر.
+Findet jedes Kabel.	يعثر على كل سلك.
+Bleibt cool, bis die Sonne kommt.	يبقى باردا حتى تطلع الشمس.
+Vergisst alles, auch diesen Text.	ينسى كل شيء، حتى هذا النص.
+Knarzt, wenn man ihn etwas fragt.	يصدر صريرا حين تسأله شيئا.
+Verzieht immer das Gesicht.	دائما عابس الوجه.
+Arbeitet nur abends.	لا يعمل إلا مساء.
+Umarmungen nur auf eigene Gefahr.	العناق على مسؤوليتك.
+Findet jeden Fehler, wenn man ihn anschaut.	يجد كل خلل بمجرد أن تنظر إليه.
+Braucht nichts und niemanden.	لا يحتاج شيئا ولا أحدا.
+Der Müll von heute ist sein Abendessen.	قمامة اليوم هي عشاؤه.
+Schreibt acht Nachrichten gleichzeitig.	يكتب ثماني رسائل في وقت واحد.
+Hat jeden Winter eine neue Nase.	يحصل على أنف جديد كل شتاء.
+Online ab 23 Uhr.	متصل بعد الساعة 11 ليلا.
+Tanzt den Weg zum Honig.	ترقص لتدل على طريق العسل.
+Zieht Ärger an.	يجذب المشاكل.
+Geht nie geradeaus.	لا يمشي أبدا إلى الأمام مباشرة.
+Hebt bei jeder Gelegenheit ab.	ينطلق طائرا عند كل فرصة.
+Antwortet innerhalb von drei Werktagen.	يرد خلال ثلاثة أيام عمل.
+War schon hier, bevor du geklickt hast.	كان هنا قبل أن تضغط.
+Kommt immer erst nach dem Blitz.	لا يأتي إلا بعد البرق.
+Übt für das große Mondkonzert.	يتدرب لحفلة القمر الكبرى.
+Zählt elektrische Schafe.	يعد خرافا كهربائية.
+Braucht drei Spiegel.	تحتاج ثلاث مرايا.
+Hat das Passwort zum Turm vergessen.	نسي كلمة سر البرج.
+Lächelt freundlicher, als man denkt.	يبتسم بلطف أكثر مما تظن.
+Findet jedes Kleeblatt, nur keinen Parkplatz.	يجد كل برسيم رباعي ولا يجد موقفا لسيارته.
+Kennt alle Geheimnisse und sagt keins.	يعرف كل الأسرار ولا يفشي منها شيئا.
+Grillt Marshmallows für das ganze Dorf.	يشوي المارشميلو للقرية كلها.
+Es gibt ihn wirklich, frag Einhornbert.	إنه موجود حقا، اسأل Einhornbert.
+Hält sich für unauffällig.	يظن أن لا أحد يلاحظه.
+Ist schnell auf hundertachtzig. Tausend.	يغلي غضبا بسرعة. عند 1800 درجة.
+Sammelt versunkene Handys.	يجمع الهواتف الغارقة.
+Kommt an nichts im obersten Regal.	لا يطال شيئا في الرف العلوي.
+Verschluckt Galaxien, spuckt Glitzer.	يبتلع المجرات ويبصق اللمعان.
+Ihr gehört jeder Wasserfall.	كل شلال ملك لها.
+Hat diese Karte schon morgen gezogen.	سحب هذه البطاقة غدا بالفعل.
+Welches Spiel hast du am längsten am Stück gespielt?	ما اللعبة التي لعبتها أطول مدة متواصلة؟
+Was war dein peinlichster Moment in der Schule?	ما أكثر موقف محرج لك في المدرسة؟
+Welches Lied hörst du heimlich gern?	ما الأغنية التي تستمتع بها سرا؟
+Wovor hattest du als Kind Angst?	ما الذي كان يخيفك في طفولتك؟
+Welche App benutzt du viel zu oft?	ما التطبيق الذي تستخدمه أكثر من اللازم؟
+Was ist das Seltsamste, das du je gegessen hast?	ما أغرب شيء أكلته على الإطلاق؟
+Welche Ausrede benutzt du am häufigsten?	ما العذر الذي تستخدمه أكثر؟
+Was kannst du richtig schlecht?	ما الذي لا تجيده أبدا؟
+Worauf bist du stolz, erzählst es aber selten?	ما الذي تفخر به ونادرا ما تذكره؟
+Welche Superkraft hättest du gern und wofür?	أي قوة خارقة تريد ولماذا؟
+Was war dein lustigster Vertipper?	ما أطرف خطأ إملائي وقعت فيه؟
+Welchen Film kannst du mitsprechen?	أي فيلم تحفظ جمله عن ظهر قلب؟
+Was sammelst du oder hast du einmal gesammelt?	ماذا تجمع، أو ماذا كنت تجمع؟
+Mit wem aus diesem Server würdest du auf eine Insel fahren?	من من هذا السيرفر تأخذه معك إلى جزيرة؟
+Was hast du zuletzt im Internet gesucht?	ما آخر شيء بحثت عنه على الإنترنت؟
+Welchen Spitznamen wirst du nicht mehr los?	ما اللقب الذي لا تستطيع التخلص منه؟
+Was würdest du mit einem freien Jahr anfangen?	ماذا ستفعل لو حصلت على سنة إجازة؟
+Welches Essen kannst du nicht ausstehen?	أي أكلة لا تطيقها؟
+Wann hast du zuletzt laut gelacht und worüber?	متى ضحكت بصوت عال آخر مرة، وعلى ماذا؟
+Welche Serie hast du abgebrochen, obwohl alle sie lieben?	أي مسلسل تركته رغم أن الجميع يحبه؟
+Was ist deine seltsamste Angewohnheit?	ما أغرب عادة لديك؟
+Welche Figur aus einem Spiel wärst du gern für einen Tag?	أي شخصية ألعاب تود أن تكون ليوم واحد؟
+Was war dein schlechtester Haarschnitt?	ما أسوأ قصة شعر حصلت عليها؟
+Was hast du zuletzt kaputt gemacht?	ما آخر شيء كسرته؟
+Welchen Ort möchtest du unbedingt einmal sehen?	أي مكان تتمنى حقا أن تراه يوما ما؟
+Was hättest du gern früher gelernt?	ما الذي تتمنى لو تعلمته من قبل؟
+Bist du beim Verlieren ein guter Verlierer? Ein Beispiel bitte.	هل تتقبل الخسارة بروح رياضية؟ أعطنا مثالا.
+Welches Geschenk hat dich am meisten gefreut?	أي هدية أسعدتك أكثر؟
+Wie viele ungelesene Nachrichten hast du gerade?	كم رسالة غير مقروءة لديك الآن؟
+Was ist das Netteste, das jemand für dich getan hat?	ما ألطف شيء فعله أحد من أجلك؟
+Schreib deine nächste Nachricht nur mit Emojis.	اكتب رسالتك التالية بالإيموجي فقط.
+Beschreibe deinen Tag in genau fünf Wörtern.	صف يومك بخمس كلمات بالضبط.
+Mach der Person über dir ein ehrliches Kompliment.	قل مجاملة صادقة للشخص الذي فوقك.
+Schreib einen Zweizeiler, der sich reimt.	اكتب سطرين بقافية واحدة.
+Erkläre, was ein Toaster ist, ohne „Brot“ zu schreiben.	اشرح ما هي المحمصة دون كتابة كلمة «خبز».
+Erzähl den schlechtesten Witz, den du kennst.	احك أسوأ نكتة تعرفها.
+Schreib die nächsten drei Nachrichten wie ein Pirat.	اكتب رسائلك الثلاث التالية كأنك قرصان.
+Tippe „Der Bot ist der Beste“ mit geschlossenen Augen.	اكتب «البوت هو الأفضل» وأنت مغمض العينين.
+Nenne in einer Nachricht zehn Tiere mit demselben Anfangsbuchstaben.	اذكر في رسالة واحدة عشرة حيوانات تبدأ بنفس الحرف.
+Erfinde einen neuen Feiertag und erkläre, wie man ihn feiert.	اخترع عيدا جديدا واشرح كيف نحتفل به.
+Mach zehn Kniebeugen und schreib danach „Geschafft“.	قم بعشر تمارين قرفصاء ثم اكتب «تم».
+Verkaufe uns einen gebrauchten Löffel in drei Sätzen.	بعنا ملعقة مستعملة في ثلاث جمل.
+Zeichne in zwei Minuten eine Katze und zeig sie, wenn du magst.	ارسم قطة في دقيقتين واعرضها إن شئت.
+Schreib eine Filmkritik über dein letztes Essen.	اكتب نقدا سينمائيا لآخر وجبة أكلتها.
+Halte eine Minute auf einem Bein durch und berichte.	قف على رجل واحدة دقيقة وأخبرنا كيف جرى الأمر.
+Schreib bis zur nächsten Runde jedes Wort klein.	اكتب كل شيء بأحرف إنجليزية صغيرة حتى الجولة التالية.
+Erfinde einen Namen für eine Band aus allen, die hier mitspielen.	اخترع اسم فرقة لكل من يلعب هنا.
+Beschreibe deinen Lieblingsfilm so schlecht, dass wir raten müssen.	صف فيلمك المفضل بشكل سيئ جدا حتى نضطر للتخمين.
+Stell der Person unter dir eine Quizfrage.	اطرح على من تحتك سؤال مسابقة.
+Schreib ein Haiku über deinen Schreibtisch.	اكتب قصيدة هايكو عن مكتبك.
+Antworte auf die nächste Frage nur mit Fragen.	أجب عن السؤال التالي بالأسئلة فقط.
+Nenne drei Dinge in deiner Nähe, die blau sind.	سم ثلاثة أشياء زرقاء بالقرب منك.
+Erkläre dein Hobby, als wärst du ein Nachrichtensprecher.	اشرح هوايتك كأنك تقرأ نشرة الأخبار.
+Trink ein Glas Wasser. Das tut sowieso gut.	اشرب كوب ماء. فهو مفيد لك على أي حال.
+Schreib einen Zungenbrecher und tippe ihn dreimal schnell.	اكتب عبارة صعبة النطق ثم اطبعها ثلاث مرات بسرعة.
+Erzähl eine Gruselgeschichte in einem einzigen Satz.	احك قصة مرعبة في جملة واحدة.
+Gib uns einen Lebenstipp aus der Sicht deines Kühlschranks.	أعطنا نصيحة في الحياة من وجهة نظر ثلاجتك.
+fliegen können	أن تستطيع الطيران
+unsichtbar sein	أن تكون خفيا
+nie wieder Musik hören	ألا تسمع الموسيقى أبدا بعد اليوم
+nie wieder Filme schauen	ألا تشاهد الأفلام أبدا بعد اليوم
+immer zehn Minuten zu spät sein	أن تتأخر دائما عشر دقائق
+immer eine Stunde zu früh sein	أن تصل دائما قبل الموعد بساعة
+mit Tieren reden	التحدث مع الحيوانات
+jede Sprache der Welt sprechen	التحدث بكل لغات العالم
+in die Vergangenheit reisen	السفر إلى الماضي
+in die Zukunft reisen	السفر إلى المستقبل
+nur noch Pizza essen	ألا تأكل إلا البيتزا
+nie wieder Pizza essen	ألا تأكل البيتزا أبدا
+am Strand wohnen	السكن على الشاطئ
+in den Bergen wohnen	السكن في الجبال
+einen Drachen als Haustier haben	أن يكون لديك تنين أليف
+selbst ein Drache sein	أن تكون أنت تنينا
+immer Sommer haben	أن يكون الصيف دائما
+immer Winter haben	أن يكون الشتاء دائما
+nie wieder schlafen müssen	ألا تحتاج إلى النوم أبدا
+nie wieder essen müssen	ألا تحتاج إلى الأكل أبدا
+berühmt sein	أن تكون مشهورا
+unerkannt reich sein	أن تكون غنيا دون أن يعلم أحد
+drei Beine haben	أن تكون لك ثلاث أرجل
+drei Arme haben	أن تكون لك ثلاث أذرع
+in einem Baumhaus wohnen	السكن في بيت على شجرة
+auf einem Hausboot wohnen	السكن في قارب منزلي
+jedes Spiel gewinnen	الفوز في كل لعبة
+jede Prüfung bestehen	النجاح في كل امتحان
+ein Jahr ohne Handy	سنة بلا هاتف
+ein Jahr ohne Süßes	سنة بلا حلويات
+Gedanken lesen	قراءة الأفكار
+Gegenstände mit Gedanken bewegen	تحريك الأشياء بعقلك
+im Weltall Urlaub machen	قضاء عطلة في الفضاء
+am Meeresgrund Urlaub machen	قضاء عطلة في قاع البحر
+nur noch flüstern	ألا تتكلم إلا همسا
+nur noch schreien	ألا تتكلم إلا صراخا
+ein Buch schreiben	تأليف كتاب
+einen Film drehen	إخراج فيلم
+immer nasse Socken haben	أن تكون جواربك مبللة دائما
+immer einen Stein im Schuh haben	أن تكون في حذائك حصاة دائما
+doppelt so schnell lesen	القراءة بضعف السرعة
+doppelt so schnell laufen	الجري بضعف السرعة
+die Zeit anhalten	إيقاف الزمن
+die Zeit zurückspulen	إرجاع الزمن
+eine Woche im Dschungel	أسبوع في الأدغال
+eine Woche in der Arktis	أسبوع في القطب الشمالي
+jeden Tag dasselbe Lied hören	سماع نفس الأغنية كل يوم
+jeden Tag denselben Film sehen	مشاهدة نفس الفيلم كل يوم
+der beste Spieler im schlechtesten Team sein	أن تكون أفضل لاعب في أسوأ فريق
+der schlechteste Spieler im besten Team sein	أن تكون أسوأ لاعب في أفضل فريق
+ohne Internet leben	العيش بلا إنترنت
+ohne warmes Wasser leben	العيش بلا ماء ساخن
+Superheld ohne Kostüm	أن تكون بطلا خارقا بلا زي
+Kostüm ohne Superkraft	أن يكون لديك الزي بلا القوى
+eine Nacht im Museum	ليلة في متحف
+eine Nacht im Freizeitpark	ليلة في مدينة ملاه
+nur noch reimen	ألا تتكلم إلا بالقوافي
+nur noch singen	ألا تتكلم إلا غناء
+hundert Enten in Pferdegröße treffen	مواجهة مئة بطة بحجم الحصان
+ein Pferd in Entengröße treffen	مواجهة حصان واحد بحجم البطة
+immer die Wahrheit sagen	قول الحقيقة دائما
+immer jede Lüge erkennen	كشف كل كذبة دائما
+Koch in einem Restaurant sein	أن تكون طباخا في مطعم
+Gärtner in einem Schloss sein	أن تكون بستانيا في قصر
+einen Roboter als Helfer haben	أن يكون لديك روبوت مساعد
+einen Zauberstab mit drei Wünschen haben	أن تملك عصا سحرية بثلاث أمنيات
+nie wieder Hausaufgaben oder Papierkram	لا واجبات ولا معاملات ورقية بعد اليوم
+nie wieder putzen	لا تنظيف بعد اليوم
+ein Konzert geben	إحياء حفلة موسيقية
+ein Tor im Finale schießen	تسجيل هدف في النهائي
+abgesagt	غير قادم
+kosten	السعر
+vielleicht	ربما
+zugesagt	قادم

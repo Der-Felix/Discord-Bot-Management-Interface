@@ -29,6 +29,8 @@ const TOKEN: &str = "TESTTESTTESTTESTTESTTEST.GEHEIM.000000000000000000000000000
 const MANAGE_GUILD: u64 = 1 << 5;
 const MANAGE_ROLES: u64 = 1 << 28;
 const ADMIN: u64 = 1 << 3;
+const KICK: u64 = 1 << 1;
+const SEND: u64 = 1 << 11;
 
 /// Das Discord der Anmeldung.
 #[derive(Default)]
@@ -130,6 +132,132 @@ fn pair(cookies: &[String], name: &str) -> String {
     found.split(';').next().unwrap().to_owned()
 }
 
+/// Aktionen aus dem Dashboard: Ein Gast darf nur, was ihm Discord dort erlaubt.
+async fn act(app: &Router, discord: &fake::Discord, bot: &str, admin: &str, guest: &str) {
+    let [mine, lost] = [0, 1].map(fake::guild_id);
+    let (first, second) = (mine + 1, mine + 2);
+    let message = json!({"id": "900", "channel_id": first.to_string(), "content": "",
+        "author": {"id": "99", "username": "Nova", "discriminator": "0", "bot": true},
+        "timestamp": "2024-01-01T00:00:00Z", "edited_timestamp": null, "tts": false,
+        "mention_everyone": false, "mentions": [], "mention_roles": [], "attachments": [],
+        "embeds": [], "pinned": false, "type": 0});
+    {
+        let mut answers = discord.answers.lock().unwrap();
+        let send = format!("POST /channels/{first}/messages");
+        answers.insert(send, (200, message));
+        for user in [7, 8, 5] {
+            let kick = format!("DELETE /guilds/{mine}/members/{user}");
+            answers.insert(kick, (204, Value::Null));
+        }
+        // Den zweiten Kanal sieht nur, wer Admin ist.
+        let guild = answers
+            .get_mut(&format!("/guilds/{mine}/channels"))
+            .unwrap();
+        guild.1[1]["permission_overwrites"] =
+            json!([{"id": mine.to_string(), "type": 0, "allow": "0", "deny": "1024"}]);
+    }
+    let all = |server: u64| format!("{bot}/servers/{server}/actions");
+    let list = |who: String| {
+        let (app, path) = (app.clone(), all(mine));
+        async move { ask(&app, &who, Method::GET, &path, Value::Null).await }
+    };
+    for (who, has_ban, sees) in [(admin, true, true), (guest, false, false)] {
+        let (status, v, _) = list(who.to_owned()).await;
+        assert_eq!(status, StatusCode::OK, "{v}");
+        let has = |key: &str| {
+            let mut each = v["actions"].as_array().unwrap().iter();
+            each.any(|a| a["key"] == key)
+        };
+        assert!(has("kick") && has("role-give") && has("message") && !has("speak"));
+        assert_eq!((has("ban"), has("lock")), (has_ban, has_ban), "{v}");
+        let places = v["places"]["channels"].to_string();
+        assert_eq!(places.contains(&second.to_string()), sees, "{places}");
+    }
+    let run = |who: &str, server: u64, key: &str, body: Value| {
+        let (app, who) = (app.clone(), who.to_owned());
+        let path = format!("{}/{key}", all(server));
+        async move { ask(&app, &who, Method::POST, &path, body).await }
+    };
+    let (first, second) = (first.to_string(), second.to_string());
+    for (server, key, body, expected) in [
+        (mine, "eval", json!({}), StatusCode::NOT_FOUND),
+        (lost, "kick", json!({"member": "7"}), StatusCode::FORBIDDEN),
+        (mine, "ban", json!({"member": "7"}), StatusCode::BAD_REQUEST),
+        (
+            mine,
+            "ban",
+            json!({"member": "7", "days": 0}),
+            StatusCode::FORBIDDEN,
+        ),
+        // Mitglied 8 steht über dem Gast, 5 ist der Besitzer, 99 der Bot selbst.
+        (
+            mine,
+            "kick",
+            json!({"member": "8"}),
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            mine,
+            "kick",
+            json!({"member": "5"}),
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            mine,
+            "kick",
+            json!({"member": "99"}),
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            mine,
+            "message",
+            json!({"channel": second, "text": "a"}),
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            mine,
+            "message",
+            json!({"channel": first, "text": "a", "everyone": true}),
+            StatusCode::FORBIDDEN,
+        ),
+    ] {
+        let (status, v, _) = run(guest, server, key, body.clone()).await;
+        assert_eq!(status, expected, "{key} {body} {v}");
+    }
+    let calls = || discord.calls.lock().unwrap().clone();
+    let changes = |calls: &[String]| {
+        let own = calls.iter().filter(|c| c.starts_with("DELETE /guilds/"));
+        own.cloned().collect::<Vec<_>>()
+    };
+    assert!(
+        changes(&calls()).is_empty(),
+        "nichts davon hat Discord erreicht"
+    );
+
+    let (status, v, _) = run(guest, mine, "kick", json!({"member": "7"})).await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    assert_eq!(
+        changes(&calls()),
+        [format!("DELETE /guilds/{mine}/members/7")]
+    );
+    let body = json!({"channel": first, "text": "Hallo"});
+    let (status, v, _) = run(admin, mine, "message", body).await;
+    assert_eq!(
+        (status, v),
+        (StatusCode::OK, json!({"text": "In #kanal-1 gesendet."}))
+    );
+    // Der Name kommt auch in einem anderen Prozess an.
+    let path = format!("{bot}/log");
+    let (_, log, _) = ask(app, admin, Method::GET, &path, Value::Null).await;
+    let log = log.to_string();
+    for text in [
+        "Im Dashboard ausgelöst von Discord: anbna (42): Kicken",
+        "Im Dashboard ausgelöst von Chef: Nachricht senden",
+    ] {
+        assert!(log.contains(text), "{text}: {log}");
+    }
+}
+
 async fn visit(bots: Bots, discord: Arc<fake::Discord>) {
     let own = Arc::new(Login::default());
     let url = login(own.clone()).await;
@@ -163,7 +291,7 @@ async fn visit(bots: Bots, discord: Arc<fake::Discord>) {
                        "redirect": "http://127.0.0.1:9090/"});
     assert_eq!(v, shown, "ohne das Geheimnis");
 
-    let new = json!({"name": "Luna", "token": TOKEN, "modules": ["ping", "welcome", "music"],
+    let new = json!({"name": "Luna", "token": TOKEN, "modules": ["ping", "welcome", "music", "moderation", "games"],
                      "rules": "Nur intern"});
     let (status, v, _) = ask(&app, &admin, post.clone(), "/api/bots", new).await;
     assert_eq!(status, StatusCode::CREATED, "{v}");
@@ -188,7 +316,7 @@ async fn visit(bots: Bots, discord: Arc<fake::Discord>) {
     assert_eq!(ready.servers.len(), 3, "{ready:?}");
     // Den ersten Server verwaltet der Gast, den zweiten nicht mehr, vom dritten weiß Discord nichts.
     let [mine, lost, other] = [0, 1, 2].map(fake::guild_id);
-    for (id, rights) in [(mine, MANAGE_GUILD | MANAGE_ROLES), (lost, 0)] {
+    for (id, rights) in [(mine, MANAGE_GUILD | MANAGE_ROLES | KICK | SEND), (lost, 0)] {
         let mut guild = fake::guild(id, 5);
         let roles = json!([
             role(id, 0, 1 << 10),
@@ -196,7 +324,7 @@ async fn visit(bots: Bots, discord: Arc<fake::Discord>) {
             role(12, 5, rights),
             role(13, 7, 0),
             role(14, 4, ADMIN),
-            role(15, 9, 0)
+            role(15, 9, ADMIN)
         ]);
         guild["roles"] = roles.clone();
         let mut answers = discord.answers.lock().unwrap();
@@ -207,6 +335,9 @@ async fn visit(bots: Bots, discord: Arc<fake::Discord>) {
             ("/channels", channels),
             ("/members/42", member(42, &[12])),
             ("/members/99", member(99, &[15])),
+            ("/members/7", member(7, &[11])),
+            ("/members/8", member(8, &[13])),
+            ("/members/5", member(5, &[])),
         ] {
             answers.insert(format!("/guilds/{id}{end}"), (200, answer));
         }
@@ -361,6 +492,8 @@ async fn visit(bots: Bots, discord: Arc<fake::Discord>) {
     let (_, v, _) = ask(&app, &admin, get.clone(), "/api/history", Value::Null).await;
     assert_eq!(v[0]["who"], "Discord: anbna (42)", "{v}");
 
+    act(&app, &discord, &bot, &admin, &guest).await;
+
     // Wer die Seite überschüttet, wird gebremst, bevor Discord etwas davon merkt.
     let before = discord.calls.lock().unwrap().len();
     let mut stopped = 0;
@@ -370,6 +503,9 @@ async fn visit(bots: Bots, discord: Arc<fake::Discord>) {
     }
     assert!(stopped >= 15, "{stopped}");
     assert!(discord.calls.lock().unwrap().len() - before <= 25 * 5);
+    let path = format!("{own_server}/actions/kick");
+    let done = ask(&app, &guest, post.clone(), &path, json!({"member": "7"})).await;
+    assert_eq!(done.0, StatusCode::TOO_MANY_REQUESTS);
 
     // Ende der Freigabe, der Sitzung und der ganzen Anmeldung wirken sofort.
     open(false).await;

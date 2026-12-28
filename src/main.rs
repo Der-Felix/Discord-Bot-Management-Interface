@@ -3,10 +3,12 @@ use std::{net::Ipv4Addr, sync::Arc};
 use bot_manager::{
     auth::{self, Auth},
     discord::DiscordConnector,
+    door::{Door, Given},
     fleet::{self, Bots, Fleet},
     journal,
     manager::Manager,
     offsite::{self, Offsite},
+    release::{self, News},
     state, system,
     uptime::{self, Monitor},
     web,
@@ -79,6 +81,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let bots = bots.map_err(|e| format!("{:?} ist nicht lesbar: {e}", state::path()))?;
     let address = |name| std::env::var(name).ok().filter(|url| !url.is_empty());
     let url = address("DISCORD_BMI_URL");
+    let mut given = Given {
+        address: url.is_some(),
+        ..Given::default()
+    };
     let access = web::Access::new(Auth::open(&state::path())?, url.as_deref())?;
     let ids = bots.list().await.into_iter().map(|bot| bot.id).collect();
     if access.auth.keep_bots(ids).await.is_err() {
@@ -87,6 +93,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let second = Offsite::new(access.auth.clone(), state::path(), offsite::folder());
     let _ = access.offsite.set(second.clone());
     tokio::spawn(second.run());
+    let news = News::new(access.auth.clone(), release::github());
+    let _ = access.news.set(news.clone());
+    tokio::spawn(news.run());
     if let Some(url) = url {
         tracing::info!("Von außen erreichbar über {url}");
     }
@@ -94,12 +103,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let own = "DISCORD_BMI_STATUS_URL";
     let url = address(own).map(|url| web::domain(own, &url)).transpose()?;
     let url = url.map(|domain| format!("https://{domain}"));
+    given.status = url.is_some();
+    given.files = match ["DISCORD_BMI_TLS_CERT", "DISCORD_BMI_TLS_KEY"].map(address) {
+        [Some(cert), Some(key)] => Some((cert.into(), key.into())),
+        [None, None] => None,
+        _ => return Err("DISCORD_BMI_TLS_CERT und DISCORD_BMI_TLS_KEY gehören zusammen.".into()),
+    };
     let monitor = Monitor::open(&state::path(), bots.clone(), uptime::discord(), url)?;
     monitor.mail_through(access.clone());
     tokio::spawn(monitor.clone().run());
+    let door = Door::new(&access, monitor.clone(), given);
+    let _ = access.door.set(door.clone());
+    let page = web::status_page(monitor.clone(), access.clone());
+    let app = web::router(bots.clone(), access.clone(), monitor);
+    door.start(app.clone(), page.clone()).await;
     match tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, web::STATUS_PORT)).await {
         Ok(listener) => {
-            let page = web::status_page(monitor.clone(), access.clone());
             tokio::spawn(async move { axum::serve(listener, page).await });
             tracing::info!("Statusseite auf http://127.0.0.1:{}", web::STATUS_PORT);
         }
@@ -110,7 +129,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         ),
     }
 
-    axum::serve(listener, web::router(bots.clone(), access, monitor))
+    axum::serve(listener, app)
         .with_graceful_shutdown(bot_manager::shutdown_signal())
         .await?;
 

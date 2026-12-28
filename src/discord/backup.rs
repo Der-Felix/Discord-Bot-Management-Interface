@@ -7,14 +7,14 @@ use serde::{Deserialize, Serialize};
 use serenity::all::{
     ButtonStyle, ChannelId, ChannelType, CommandInteraction, CommandOptionType,
     ComponentInteraction, Context, CreateAttachment, CreateChannel, CreateCommand,
-    EditInteractionResponse, EditRole, GuildId, PermissionOverwrite, PermissionOverwriteType,
+    EditInteractionResponse, EditRole, GuildId, Http, PermissionOverwrite, PermissionOverwriteType,
     Permissions, ResolvedValue, RoleId,
 };
 
 use super::{
     describe, finish, int_arg,
     kit::{self, allowed, button, now, number, rows, Guilds},
-    option, reply, shorten, slash, sub_args, subcommand,
+    option, reply, shorten, slash, sub_args, subcommand, Store,
 };
 use crate::manager::Bot;
 
@@ -86,8 +86,8 @@ pub fn definition() -> CreateCommand {
         .add_option(subcommand("delete", "Löscht eine Sicherung").add_sub_option(which()))
 }
 
-async fn copy(ctx: &Context, guild: GuildId) -> serenity::Result<Backup> {
-    let info = guild.to_partial_guild(ctx).await?;
+async fn copy(http: &Http, guild: GuildId) -> serenity::Result<Backup> {
+    let info = guild.to_partial_guild(http).await?;
     let mut roles: Vec<_> = info
         .roles
         .values()
@@ -103,7 +103,7 @@ async fn copy(ctx: &Context, guild: GuildId) -> serenity::Result<Backup> {
         })
         .collect();
     roles.sort_by_key(|r| std::cmp::Reverse(r.position));
-    let channels = guild.channels(ctx).await?;
+    let channels = guild.channels(http).await?;
     let mut channels: Vec<_> = channels
         .values()
         .map(|c| ChannelCopy {
@@ -146,6 +146,16 @@ fn push(all: &mut Vec<Backup>, new: Backup) -> usize {
     all.len()
 }
 
+pub async fn create(http: &Http, store: &Store, guild: GuildId) -> Result<String, String> {
+    let backup = copy(http, guild).await.map_err(|e| describe(&e))?;
+    let (r, c) = (backup.roles.len(), backup.channels.len());
+    let n = store.backups.with(guild, |all| push(all, backup));
+    Ok(say!(
+        "💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten."
+            | "💾 Backup {n}: {r} roles and {c} channels. Messages are not included."
+    ))
+}
+
 pub async fn command(
     ctx: &Context,
     bot: &Bot,
@@ -163,15 +173,8 @@ pub async fn command(
     let missing = tr("Diese Sicherung gibt es nicht.");
     let edit = match sub {
         "create" => {
-            let text = match copy(ctx, guild).await {
-                Ok(b) => {
-                    let (r, c) = (b.roles.len(), b.channels.len());
-                    let n = store.backups.with(guild, |all| push(all, b));
-                    say!("💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten." | "💾 Backup {n}: {r} roles and {c} channels. Messages are not included.")
-                }
-                Err(e) => describe(&e),
-            };
-            return finish(ctx, cmd, text).await;
+            let done = create(&ctx.http, &store, guild).await;
+            return finish(ctx, cmd, done.unwrap_or_else(|text| text)).await;
         }
         "import" => {
             let file = options.iter().find_map(|o| match o.value {

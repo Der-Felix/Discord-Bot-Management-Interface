@@ -1,0 +1,57 @@
+W|Welches Spiel hast du am längsten am Stück gespielt?|Which game did you play the longest in one go?
+W|Was war dein peinlichster Moment in der Schule?|What was your most embarrassing moment at school?
+W|Welches Lied hörst du heimlich gern?|Which song do you secretly enjoy?
+W|Wovor hattest du als Kind Angst?|What were you afraid of as a child?
+W|Welche App benutzt du viel zu oft?|Which app do you use far too often?
+W|Was ist das Seltsamste, das du je gegessen hast?|What is the strangest thing you have ever eaten?
+W|Welche Ausrede benutzt du am häufigsten?|Which excuse do you use most often?
+W|Was kannst du richtig schlecht?|What are you really bad at?
+W|Worauf bist du stolz, erzählst es aber selten?|What are you proud of but rarely mention?
+W|Welche Superkraft hättest du gern und wofür?|Which superpower would you like and what for?
+W|Was war dein lustigster Vertipper?|What was your funniest typo?
+W|Welchen Film kannst du mitsprechen?|Which film can you quote by heart?
+W|Was sammelst du oder hast du einmal gesammelt?|What do you collect, or what did you use to collect?
+W|Mit wem aus diesem Server würdest du auf eine Insel fahren?|Who from this server would you take to an island?
+W|Was hast du zuletzt im Internet gesucht?|What did you last search for online?
+W|Welchen Spitznamen wirst du nicht mehr los?|Which nickname can you just not shake off?
+W|Was würdest du mit einem freien Jahr anfangen?|What would you do with a year off?
+W|Welches Essen kannst du nicht ausstehen?|Which food can't you stand?
+W|Wann hast du zuletzt laut gelacht und worüber?|When did you last laugh out loud, and at what?
+W|Welche Serie hast du abgebrochen, obwohl alle sie lieben?|Which show did you quit although everyone loves it?
+W|Was ist deine seltsamste Angewohnheit?|What is your strangest habit?
+W|Welche Figur aus einem Spiel wärst du gern für einen Tag?|Which video game character would you like to be for a day?
+W|Was war dein schlechtester Haarschnitt?|What was your worst haircut?
+W|Was hast du zuletzt kaputt gemacht?|What was the last thing you broke?
+W|Welchen Ort möchtest du unbedingt einmal sehen?|Which place do you really want to see one day?
+W|Was hättest du gern früher gelernt?|What do you wish you had learned earlier?
+W|Bist du beim Verlieren ein guter Verlierer? Ein Beispiel bitte.|Are you a good loser? Give us an example.
+W|Welches Geschenk hat dich am meisten gefreut?|Which present made you happiest?
+W|Wie viele ungelesene Nachrichten hast du gerade?|How many unread messages do you have right now?
+W|Was ist das Netteste, das jemand für dich getan hat?|What is the nicest thing someone has done for you?
+P|Schreib deine nächste Nachricht nur mit Emojis.|Write your next message using only emojis.
+P|Beschreibe deinen Tag in genau fünf Wörtern.|Describe your day in exactly five words.
+P|Mach der Person über dir ein ehrliches Kompliment.|Give the person above you an honest compliment.
+P|Schreib einen Zweizeiler, der sich reimt.|Write two lines that rhyme.
+P|Erkläre, was ein Toaster ist, ohne „Brot“ zu schreiben.|Explain what a toaster is without writing "bread".
+P|Erzähl den schlechtesten Witz, den du kennst.|Tell the worst joke you know.
+P|Schreib die nächsten drei Nachrichten wie ein Pirat.|Write your next three messages like a pirate.
+P|Tippe „Der Bot ist der Beste“ mit geschlossenen Augen.|Type "The bot is the best" with your eyes closed.
+P|Nenne in einer Nachricht zehn Tiere mit demselben Anfangsbuchstaben.|Name ten animals with the same first letter in one message.
+P|Erfinde einen neuen Feiertag und erkläre, wie man ihn feiert.|Invent a new holiday and explain how to celebrate it.
+P|Mach zehn Kniebeugen und schreib danach „Geschafft“.|Do ten squats and then write "Done".
+P|Verkaufe uns einen gebrauchten Löffel in drei Sätzen.|Sell us a used spoon in three sentences.
+P|Zeichne in zwei Minuten eine Katze und zeig sie, wenn du magst.|Draw a cat in two minutes and show it if you like.
+P|Schreib eine Filmkritik über dein letztes Essen.|Write a film review of your last meal.
+P|Halte eine Minute auf einem Bein durch und berichte.|Stand on one leg for a minute and tell us how it went.
+P|Schreib bis zur nächsten Runde jedes Wort klein.|Write everything in lower case until the next round.
+P|Erfinde einen Namen für eine Band aus allen, die hier mitspielen.|Invent a band name for everyone who is playing here.
+P|Beschreibe deinen Lieblingsfilm so schlecht, dass wir raten müssen.|Describe your favourite film so badly that we have to guess.
+P|Stell der Person unter dir eine Quizfrage.|Ask the person below you a quiz question.
+P|Schreib ein Haiku über deinen Schreibtisch.|Write a haiku about your desk.
+P|Antworte auf die nächste Frage nur mit Fragen.|Answer the next question only with questions.
+P|Nenne drei Dinge in deiner Nähe, die blau sind.|Name three things near you that are blue.
+P|Erkläre dein Hobby, als wärst du ein Nachrichtensprecher.|Explain your hobby as if you were reading the news.
+P|Trink ein Glas Wasser. Das tut sowieso gut.|Drink a glass of water. It's good for you anyway.
+P|Schreib einen Zungenbrecher und tippe ihn dreimal schnell.|Write a tongue twister and type it three times fast.
+P|Erzähl eine Gruselgeschichte in einem einzigen Satz.|Tell a scary story in a single sentence.
+P|Gib uns einen Lebenstipp aus der Sicht deines Kühlschranks.|Give us life advice from the point of view of your fridge.

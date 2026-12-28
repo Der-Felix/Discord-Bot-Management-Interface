@@ -5,18 +5,18 @@ use crate::discord::tr;
 use std::time::Duration;
 
 use serenity::all::{
-    CommandInteraction, CommandOptionType, Context, CreateCommand, CreateInteractionResponse,
-    CreateInteractionResponseMessage, CreatePoll, CreatePollAnswer, Permissions, ResolvedOption,
-    ResolvedValue,
+    create_poll::Ready, CommandInteraction, CommandOptionType, Context, CreateCommand,
+    CreateInteractionResponse, CreateInteractionResponseMessage, CreatePoll, CreatePollAnswer,
+    Permissions, ResolvedOption, ResolvedValue,
 };
 
 use super::{describe, int_arg, option, reply, slash, str_arg};
 
 // Grenzen von Discord.
-const MAX_QUESTION: u16 = 300;
-const MAX_ANSWER: u16 = 55;
-const MAX_ANSWERS: usize = 10;
-const MAX_HOURS: i64 = 32 * 24;
+pub const MAX_QUESTION: u16 = 300;
+pub const MAX_ANSWER: u16 = 55;
+pub const MAX_ANSWERS: usize = 10;
+pub const MAX_HOURS: i64 = 32 * 24;
 
 pub fn definition() -> CreateCommand {
     let mut command = slash("poll", "Startet eine Umfrage in diesem Kanal")
@@ -87,16 +87,29 @@ pub async fn command(ctx: &Context, cmd: &CommandInteraction) -> serenity::Resul
 }
 
 fn build(options: &[ResolvedOption<'_>]) -> Result<CreateInteractionResponseMessage, &'static str> {
-    let question = str_arg(options, "frage").trim();
+    let names = (1..=MAX_ANSWERS).map(|i| format!("antwort{i}"));
+    let answers: Vec<_> = names.map(|name| str_arg(options, &name)).collect();
+    let multiple = options
+        .iter()
+        .any(|o| o.name == "mehrfach" && matches!(o.value, ResolvedValue::Boolean(true)));
+    let hours = int_arg(options, "stunden").unwrap_or(24);
+    let poll = poll(str_arg(options, "frage"), &answers, hours, multiple)?;
+    Ok(CreateInteractionResponseMessage::new().poll(poll))
+}
+
+/// Leere Antworten zählen nicht. Die Längen prüft, wer fragt.
+pub fn poll(
+    question: &str,
+    given: &[&str],
+    hours: i64,
+    multiple: bool,
+) -> Result<CreatePoll<Ready>, &'static str> {
+    let question = question.trim();
     if question.is_empty() {
         return Err(tr("Bitte eine Frage angeben."));
     }
     let mut answers: Vec<&str> = Vec::new();
-    for i in 1..=MAX_ANSWERS {
-        let answer = str_arg(options, &format!("antwort{i}")).trim();
-        if answer.is_empty() {
-            continue;
-        }
+    for answer in given.iter().map(|a| a.trim()).filter(|a| !a.is_empty()) {
         let key = answer.to_lowercase();
         if answers.iter().any(|a| a.to_lowercase() == key) {
             return Err(tr("Jede Antwort darf nur einmal vorkommen."));
@@ -107,20 +120,15 @@ fn build(options: &[ResolvedOption<'_>]) -> Result<CreateInteractionResponseMess
         return Err(tr("Bitte mindestens zwei Antworten angeben."));
     }
     let answers = answers.iter().map(|a| CreatePollAnswer::new().text(*a));
-    let hours = int_arg(options, "stunden")
-        .unwrap_or(24)
-        .clamp(1, MAX_HOURS) as u64;
-    let mut poll = CreatePoll::new()
+    let hours = hours.clamp(1, MAX_HOURS) as u64;
+    let poll = CreatePoll::new()
         .question(question)
         .answers(answers.collect())
         .duration(Duration::from_secs(hours * 3600));
-    let multiple = options
-        .iter()
-        .any(|o| o.name == "mehrfach" && matches!(o.value, ResolvedValue::Boolean(true)));
-    if multiple {
-        poll = poll.allow_multiselect();
-    }
-    Ok(CreateInteractionResponseMessage::new().poll(poll))
+    Ok(match multiple {
+        true => poll.allow_multiselect(),
+        false => poll,
+    })
 }
 
 #[cfg(test)]

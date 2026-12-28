@@ -9,7 +9,7 @@ use crate::{
     auth::{Level, Who},
     discord::checkup::{self, Finding},
     journal::{self, Entry, MAX_MINUTES},
-    manager::Bot,
+    manager::{Bot, Wanted},
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -101,6 +101,19 @@ pub(super) async fn trouble(
     Extension(a): Extension<Arc<Access>>,
     Extension(who): Extension<Who>,
 ) -> ApiResult<Json<Vec<Value>>> {
+    notes(m, a, who, Wanted::Trouble).await
+}
+
+/// Dieselben Bots, aber mit allen Eintraegen.
+pub(super) async fn activity(
+    State(m): State<Bots>,
+    Extension(a): Extension<Arc<Access>>,
+    Extension(who): Extension<Who>,
+) -> ApiResult<Json<Vec<Value>>> {
+    notes(m, a, who, Wanted::Everything).await
+}
+
+async fn notes(m: Bots, a: Arc<Access>, who: Who, wanted: Wanted) -> ApiResult<Json<Vec<Value>>> {
     let own = match who.admin {
         true => None,
         false => {
@@ -110,15 +123,15 @@ pub(super) async fn trouble(
             Some(own.collect())
         }
     };
-    Ok(Json(m.trouble(own).await))
+    Ok(Json(m.notes(own, wanted).await))
 }
 
 /// Dasselbe fuer den Hauptprozess, der die Rechte schon geprueft hat.
-pub(super) async fn trouble_of(
+pub(super) async fn notes_of(
     State(m): State<Arc<Manager>>,
-    Json(own): Json<Option<HashSet<String>>>,
+    Json((own, wanted)): Json<(Option<HashSet<String>>, Wanted)>,
 ) -> Json<Vec<Value>> {
-    Json(m.trouble(own.as_ref()))
+    Json(m.notes(own.as_ref(), wanted))
 }
 
 /// Meldungen des Programms ohne Bot. `login::require` lässt hier nur Admins durch.

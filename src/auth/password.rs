@@ -130,8 +130,12 @@ fn weak(password: &str, name: &str) -> Option<&'static str> {
     }
     let name = name.trim().to_lowercase();
     if name.chars().count() >= 3 && lower.contains(&name) {
-        let rest = lower.replace(&name, "").chars().count();
-        if rest < MIN_PASSWORD - 4 {
+        let rest = lower.replace(&name, "");
+        let least = match rest.contains(char::is_alphabetic) {
+            true => MIN_PASSWORD - 4,
+            false => MIN_WITHOUT_LETTERS,
+        };
+        if rest.chars().count() < least {
             return Some("Das Passwort besteht fast nur aus dem Namen.");
         }
     }
@@ -207,6 +211,7 @@ mod tests {
             "Sommer2026!!",
             "Discord-Bot-123",
             "felicitas123",
+            "Felicitas12345678",
         ] {
             assert!(weak(bad, "Felicitas").is_some(), "{bad}");
         }

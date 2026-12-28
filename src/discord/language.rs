@@ -1,5 +1,5 @@
 //! Sprache je Server. Deutsch steht im Quelltext, Englisch daneben (`say!`) oder in der
-//! Liste `english::WORDS` (`tr`).
+//! Liste `english::WORDS` (`tr`), alle anderen Sprachen in `words/`.
 //!
 //! Welche gilt, haengt an der laufenden Aufgabe: Jedes Ereignis eines Servers laeuft in
 //! `speak`. Ausserhalb davon, etwa im Dashboard, bleibt es bei Deutsch.
@@ -21,13 +21,93 @@ pub enum Language {
     #[default]
     German,
     English,
+    Spanish,
+    French,
+    Portuguese,
+    Russian,
+    Chinese,
+    Hindi,
+    Arabic,
+    Bengali,
+    Indonesian,
 }
 
 impl Language {
-    pub fn other(self) -> Self {
+    pub const ALL: [Self; 11] = [
+        Self::German,
+        Self::English,
+        Self::Spanish,
+        Self::French,
+        Self::Portuguese,
+        Self::Russian,
+        Self::Chinese,
+        Self::Hindi,
+        Self::Arabic,
+        Self::Bengali,
+        Self::Indonesian,
+    ];
+
+    /// Der eigene Name, wie ihn jede Person in ihrer Sprache erkennt.
+    pub fn label(self) -> &'static str {
         match self {
-            Self::German => Self::English,
-            Self::English => Self::German,
+            Self::German => "Deutsch",
+            Self::English => "English",
+            Self::Spanish => "Español",
+            Self::French => "Français",
+            Self::Portuguese => "Português (Brasil)",
+            Self::Russian => "Русский",
+            Self::Chinese => "简体中文",
+            Self::Hindi => "हिन्दी",
+            Self::Arabic => "العربية",
+            Self::Bengali => "বাংলা",
+            Self::Indonesian => "Bahasa Indonesia",
+        }
+    }
+
+    /// Wie die Sprache bei Discord heisst. Arabisch und Bengalisch gibt es dort nicht, die
+    /// Befehle heissen dann, wie sie fuer das eingestellte Discord heissen.
+    fn locales(self) -> &'static [&'static str] {
+        match self {
+            Self::German | Self::Arabic | Self::Bengali => &[],
+            Self::English => &["en-US", "en-GB"],
+            Self::Spanish => &["es-ES", "es-419"],
+            Self::French => &["fr"],
+            Self::Portuguese => &["pt-BR"],
+            Self::Russian => &["ru"],
+            Self::Chinese => &["zh-CN"],
+            Self::Hindi => &["hi"],
+            Self::Indonesian => &["id"],
+        }
+    }
+
+    /// Zeilen aus deutschem Text, Tabulator und Uebersetzung. `say!` liest dieselben Dateien.
+    fn list(self) -> &'static str {
+        match self {
+            Self::German | Self::English => "",
+            Self::Spanish => include_str!("words/es.txt"),
+            Self::French => include_str!("words/fr.txt"),
+            Self::Portuguese => include_str!("words/pt.txt"),
+            Self::Russian => include_str!("words/ru.txt"),
+            Self::Chinese => include_str!("words/zh.txt"),
+            Self::Hindi => include_str!("words/hi.txt"),
+            Self::Arabic => include_str!("words/ar.txt"),
+            Self::Bengali => include_str!("words/bn.txt"),
+            Self::Indonesian => include_str!("words/id.txt"),
+        }
+    }
+
+    fn own(self, german: &str) -> Option<&'static str> {
+        match self {
+            Self::German => None,
+            Self::English => ENGLISH.get(german).copied(),
+            _ => WORLD[self as usize].get(german).map(String::as_str),
+        }
+    }
+
+    fn word(self, german: &str) -> Option<&'static str> {
+        match self {
+            Self::German => None,
+            _ => self.own(german).or_else(|| Self::English.own(german)),
         }
     }
 }
@@ -41,20 +121,39 @@ tokio::task_local! {
 static ENGLISH: LazyLock<HashMap<&'static str, &'static str>> =
     LazyLock::new(|| WORDS.iter().copied().collect());
 
+/// Die Sprachen aus Dateien, in der Reihenfolge von `Language`.
+static WORLD: LazyLock<Vec<HashMap<String, String>>> = LazyLock::new(|| {
+    let plain = |text: &str| {
+        let kept = text.replace("\\\\", "\0").replace("\\n", "\n");
+        kept.replace('\0', "\\")
+    };
+    let read = |language: Language| {
+        let lines = language.list().lines().filter_map(|l| l.split_once('\t'));
+        lines.map(|(de, own)| (plain(de), plain(own))).collect()
+    };
+    Language::ALL.map(read).into()
+});
+
 /// Sprache der laufenden Aufgabe.
 pub fn spoken() -> Language {
     SPOKEN.try_with(|l| *l).unwrap_or_default()
 }
 
-pub fn is_english() -> bool {
-    spoken() == Language::English
+pub fn is_german() -> bool {
+    spoken() == Language::German
 }
 
 /// Ein fester Text in der Sprache des Servers.
 pub fn tr(text: &'static str) -> &'static str {
-    match is_english() {
-        true => ENGLISH.get(text).copied().unwrap_or(text),
-        false => text,
+    spoken().word(text).unwrap_or(text)
+}
+
+/// Ein Text aus einer Liste, die Deutsch und Englisch selbst enthaelt.
+pub fn local(german: &'static str, english: &'static str) -> &'static str {
+    match spoken() {
+        Language::German => german,
+        Language::English => english,
+        other => other.own(german).unwrap_or(english),
     }
 }
 
@@ -62,7 +161,8 @@ pub fn tr(text: &'static str) -> &'static str {
 /// Vorschlag wechselt die Sprache mit.
 pub fn or_default<'a>(own: &'a str, default: &'static str) -> &'a str {
     let text = own.trim();
-    let same = text.is_empty() || text == default || ENGLISH.get(default) == Some(&text);
+    let known = |l: &Language| l.own(default) == Some(text);
+    let same = text.is_empty() || text == default || Language::ALL.iter().any(known);
     match same {
         true => tr(default),
         false => own,
@@ -122,6 +222,7 @@ const NAMES: &[(&str, &str)] = &[
     ("YouTube-Kanal", "YouTube channel"),
     ("alle", "every"),
     ("an", "on"),
+    ("ankuendigen", "publish"),
     ("antwort", "answer"),
     ("anzahl", "count"),
     ("art", "kind"),
@@ -130,6 +231,8 @@ const NAMES: &[(&str, &str)] = &[
     ("bekommst", "get"),
     ("beschreibung", "description"),
     ("bild", "image"),
+    ("bilder", "pictures"),
+    ("danke", "thanks"),
     ("farbe", "colour"),
     ("pause", "pause"),
     ("privat", "private"),
@@ -168,6 +271,7 @@ const NAMES: &[(&str, &str)] = &[
     ("preis", "prize"),
     ("protokoll", "log"),
     ("prozent", "percent"),
+    ("pruefkanal", "review_channel"),
     ("quelle", "source"),
     ("rolle", "role"),
     ("seite", "side"),
@@ -177,19 +281,29 @@ const NAMES: &[(&str, &str)] = &[
     ("stelle", "position"),
     ("sterne", "stars"),
     ("strafe", "penalty"),
+    ("stunde", "hour"),
     ("stunden", "hours"),
     ("tag", "day"),
     ("tage", "days"),
     ("thema", "topic"),
     ("verwerfen", "discard"),
     ("wann", "when"),
+    ("minen", "mines"),
+    ("ziel", "goal"),
+    ("stufe", "difficulty"),
+    ("klasse", "class"),
+    ("tier", "pet"),
+    ("uebung", "exercise"),
+    ("wonach", "by"),
+    // Im Shop ist es ein Preis, beim Gewinnspiel der Gewinn.
+    ("kosten", "price"),
 ];
 
-/// Englische Fassung. Eine Zahl am Ende bleibt stehen: `rolle2` wird `role2`.
-fn english(text: &str) -> Option<String> {
+/// Fassung in einer anderen Sprache. Eine Zahl am Ende bleibt stehen: `rolle2` wird `role2`.
+fn named(language: Language, text: &str) -> Option<String> {
     let known = |text: &str| {
         let name = || NAMES.iter().find(|(de, _)| *de == text).map(|(_, en)| *en);
-        ENGLISH.get(text).copied().or_else(name)
+        language.word(text).or_else(name)
     };
     let base = text.trim_end_matches(|c: char| c.is_ascii_digit());
     let numbered = || {
@@ -199,30 +313,37 @@ fn english(text: &str) -> Option<String> {
     known(text).map(str::to_owned).or_else(numbered)
 }
 
-/// Befehle zum Anmelden bei Discord, mit englischen Fassungen.
+/// Befehle zum Anmelden bei Discord, mit den Fassungen in anderen Sprachen.
 pub fn localized(commands: &[CreateCommand]) -> Value {
     let mut all = serde_json::json!(commands);
     all.as_array_mut().into_iter().flatten().for_each(localize);
     all
 }
 
-/// Ergaenzt die englischen Fassungen in Befehlen. Discord zeigt sie allen, die ihr Discord
-/// auf Englisch gestellt haben.
+/// Ergaenzt die anderen Sprachen in Befehlen. Discord zeigt jedem die, auf die das eigene
+/// Discord eingestellt ist.
 fn localize(command: &mut Value) {
-    // Im Shop ist es ein Preis, beim Gewinnspiel der Gewinn.
     let price = command["description"] == "Was es kostet";
     let Value::Object(own) = command else {
         return;
     };
     for key in ["name", "description"] {
-        let found = own.get(key).and_then(Value::as_str).and_then(english);
-        let found = found.map(|text| match price && key == "name" {
-            true => "price".into(),
+        let Some(text) = own.get(key).and_then(Value::as_str) else {
+            continue;
+        };
+        let text = match price && key == "name" {
+            true => "kosten",
             false => text,
-        });
-        if let Some(text) = found {
-            let both = serde_json::json!({"en-US": text, "en-GB": text});
-            own.insert(format!("{key}_localizations"), both);
+        };
+        let mut all = serde_json::Map::new();
+        for language in Language::ALL {
+            for locale in language.locales() {
+                let found = named(language, text).map(Value::from);
+                all.extend(found.map(|found| (locale.to_string(), found)));
+            }
+        }
+        if !all.is_empty() {
+            own.insert(format!("{key}_localizations"), all.into());
         }
     }
     for key in ["options", "choices"] {
@@ -244,7 +365,8 @@ mod tests {
 
     /// Angaben, die auf Englisch genauso heißen.
     const SAME: &str = "text name link start bass level role url id album emoji filter hangman \
-                        slowed nightcore timeout 8d private rolepanel titel";
+                        slowed nightcore timeout 8d private rolepanel titel 256 512 1024 2048 \
+                        thread emojis";
 
     fn all_commands() -> Value {
         localized(&commands(&Bot::for_test(&MODULES)))
@@ -282,37 +404,59 @@ mod tests {
         assert!(missing.is_empty(), "{missing:#?}");
     }
 
+    /// Zeichen, die Discord zaehlt: je Name, Beschreibung und Wert die laengste Sprache.
+    fn weight(value: &Value) -> usize {
+        let long = |v: &Value| v.as_str().map_or(0, |t| t.chars().count());
+        let longest = |key: &str| {
+            let others = value[format!("{key}_localizations")].as_object();
+            let others = others.into_iter().flat_map(|all| all.values());
+            others.map(long).chain([long(&value[key])]).max().unwrap()
+        };
+        let inner = ["options", "choices"].iter();
+        let inner = inner.flat_map(|key| value[key].as_array().into_iter().flatten());
+        longest("name")
+            + longest("description")
+            + long(&value["value"])
+            + inner.map(weight).sum::<usize>()
+    }
+
     #[test]
-    fn english_commands_respect_discord_limits() {
+    fn commands_respect_discord_limits_in_every_language() {
         for command in all_commands().as_array().unwrap() {
-            each(command, &mut |v| {
-                let text = v["description_localizations"]["en-US"].as_str();
-                assert!(text.is_none_or(|t| (1..=100).contains(&t.chars().count())));
-                if let Some(name) = v["name_localizations"]["en-US"].as_str() {
-                    assert!(name.chars().count() <= 100);
-                    let simple = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_';
-                    let is_option = v["value"].is_null() && v["type"].as_u64() != Some(3)
-                        || !v["description"].is_null();
-                    assert!(
-                        !is_option || name.len() <= 32 && name.chars().all(simple),
-                        "{name}"
-                    );
-                }
-                // Zwei Angaben eines Befehls dürfen auf Englisch nicht gleich heißen.
-                let options = v["options"].as_array().into_iter().flatten();
-                let mut names = HashSet::new();
-                for option in options {
-                    let name = option["name_localizations"]["en-US"].as_str();
-                    let name = name.or(option["name"].as_str()).unwrap();
-                    assert!(names.insert(name.to_owned()), "{name}");
-                }
-            });
-            assert!(command.to_string().len() < 60_000);
+            for locale in Language::ALL.iter().flat_map(|l| l.locales()) {
+                each(command, &mut |v| {
+                    let text = v["description_localizations"][locale].as_str();
+                    let fits = text.is_none_or(|t| (1..=100).contains(&t.chars().count()));
+                    assert!(fits, "{locale}: {text:?}");
+                    if let Some(name) = v["name_localizations"][locale].as_str() {
+                        assert!(name.chars().count() <= 100, "{locale}: {name}");
+                        // Vokalzeichen in Hindi sind keine Buchstaben im engeren Sinn.
+                        let simple = |c: char| {
+                            c.is_alphanumeric() || matches!(c, '_' | '-' | '\u{900}'..='\u{97f}')
+                        };
+                        let is_option = v["value"].is_null() && v["type"].as_u64() != Some(3)
+                            || !v["description"].is_null();
+                        let fits = name.chars().count() <= 32
+                            && name.chars().all(simple)
+                            && name.to_lowercase() == name;
+                        assert!(!is_option || fits, "{locale}: {name}");
+                    }
+                    // Zwei Angaben eines Befehls dürfen nicht gleich heißen.
+                    let mut names = HashSet::new();
+                    for option in v["options"].as_array().into_iter().flatten() {
+                        let name = option["name_localizations"][locale].as_str();
+                        let name = name.or(option["name"].as_str()).unwrap();
+                        assert!(names.insert(name.to_owned()), "{locale}: {name}");
+                    }
+                });
+            }
+            let size = weight(command);
+            assert!(size <= 8000, "{}: {size}", command["name"]);
         }
     }
 
     /// Dateien und Listen, deren Texte erst zur Laufzeit zu `tr` kommen.
-    const LISTS: [(&str, &str); 28] = [
+    const LISTS: [(&str, &str); 30] = [
         ("basic.rs", "HELP"),
         ("menu.rs", "AREAS"),
         ("cards.rs", "RARITIES"),
@@ -320,6 +464,7 @@ mod tests {
         ("economy.rs", "JOBS"),
         ("games.rs", "ANSWERS"),
         ("games.rs", "GONE"),
+        ("games.rs", "TITLES"),
         ("logs.rs", "KINDS"),
         ("protection.rs", "ANIMALS"),
         ("setup.rs", "STEPS"),
@@ -340,6 +485,7 @@ mod tests {
         ("music/sources/ytdlp.rs", "MISSING"),
         ("music/sources/ytdlp.rs", "FAILED"),
         ("protection.rs", "PUNISHMENTS"),
+        ("fishing.rs", "RARITIES"),
         ("automod.rs", "KINDS"),
     ];
 
@@ -395,12 +541,19 @@ mod tests {
                 };
                 seen += 1;
                 let text = literal(start);
-                if !ENGLISH.contains_key(text.as_str()) {
+                if Language::ALL[1..].iter().any(|l| l.own(&text).is_none()) {
+                    missing.push(text);
+                }
+            }
+            for part in code.split("say!(").skip(1) {
+                let text = literal(part.trim_start().strip_prefix('"').unwrap());
+                seen += 1;
+                if Language::ALL[2..].iter().any(|l| l.own(&text).is_none()) {
                     missing.push(text);
                 }
             }
         }
-        assert!(seen > 500, "{seen}");
+        assert!(seen > 1000, "{seen}");
         assert!(missing.is_empty(), "{missing:#?}");
     }
 
@@ -426,7 +579,7 @@ mod tests {
                     .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit());
                 let words = text.chars().any(char::is_alphabetic);
                 assert!(
-                    key || !words || ENGLISH.contains_key(text.as_str()),
+                    key || !words || Language::ALL[1..].iter().all(|l| l.own(&text).is_some()),
                     "{file}: {text}"
                 );
             }
@@ -441,9 +594,15 @@ mod tests {
                 .replace("{random:", "{zufall:")
                 .replace("{count}", "{anzahl}");
             let mut found: Vec<_> = text.split('{').skip(1).map(str::to_owned).collect();
-            found
-                .iter_mut()
-                .for_each(|p| p.truncate(p.find('}').unwrap_or(0)));
+            // In einer anderen Reihenfolge haben leere Klammern eine Nummer.
+            let mut at = 0;
+            for p in &mut found {
+                p.truncate(p.find('}').unwrap_or(0));
+                if p.is_empty() {
+                    *p = at.to_string();
+                    at += 1;
+                }
+            }
             found.sort();
             (
                 found,
@@ -456,6 +615,15 @@ mod tests {
             assert!(!english.is_empty());
         }
         assert_eq!(ENGLISH.len(), WORDS.len(), "doppelter Eintrag");
+        // Feste Texte prueft dieser Test, die Platzhalter in `say!` der Compiler.
+        for (language, words) in Language::ALL.iter().zip(&*WORLD) {
+            for (german, own) in words {
+                assert!(!own.is_empty(), "{german}");
+                if ENGLISH.contains_key(german.as_str()) {
+                    assert_eq!(marks(german), marks(own), "{language:?}: {german}");
+                }
+            }
+        }
     }
 
     #[tokio::test]
@@ -470,17 +638,26 @@ mod tests {
                 language: Language::English,
             },
         );
-        let say = || async { (tr("Regeln"), say!("{} Titel" | "{} titles", 3)) };
+        let say = || async { (tr("Regeln"), say!("{} ist satt." | "{} is full.", 3)) };
         assert_eq!(
             speak(&store, Some(a), say()).await,
-            ("Regeln", "3 Titel".into())
+            ("Regeln", "3 ist satt.".into())
         );
         assert_eq!(
             speak(&store, Some(b), say()).await,
-            ("Rules", "3 titles".into())
+            ("Rules", "3 is full.".into())
         );
         assert_eq!(speak(&store, None, say()).await.0, "Regeln");
         assert_eq!(within(&store, b, || tr("Regeln")), "Rules");
+        // Auch ein Vorschlag, der in einer anderen Sprache gespeichert ist, wechselt mit.
+        for language in &Language::ALL[2..] {
+            let language = *language;
+            apply(&store, a, Form { language });
+            let (rules, full) = speak(&store, Some(a), say()).await;
+            assert!(rules != "Regeln" && rules != "Rules", "{language:?}");
+            assert!(full.contains('3') && full != "3 is full.", "{language:?}");
+            assert_eq!(within(&store, b, || or_default(rules, "Regeln")), "Rules");
+        }
         assert_eq!(tr("Regeln"), "Regeln");
         // Ein gespeicherter Vorschlag wechselt mit, ein eigener Text nicht.
         let shown = |text: &'static str| within(&store, b, || or_default(text, "Regeln"));

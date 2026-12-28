@@ -56,6 +56,23 @@ pub(super) fn executable() -> Option<PathBuf> {
         })
 }
 
+/// Die Nummer der Fassung, ein Datum. `None`: fehlt oder startet nicht.
+pub(super) async fn version() -> Option<String> {
+    let mut cmd = Command::new(executable()?);
+    #[cfg(windows)]
+    cmd.creation_flags(0x08000000);
+    cmd.kill_on_drop(true)
+        .args(["--ignore-config", "--version"])
+        .stdin(Stdio::null())
+        .stderr(Stdio::null());
+    let done = tokio::time::timeout(Duration::from_secs(20), cmd.output()).await;
+    let done = done.ok()?.ok().filter(|done| done.status.success())?;
+    let text = String::from_utf8(done.stdout).ok()?;
+    let text = text.trim();
+    let plain = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_');
+    ((1..=40).contains(&text.len()) && text.bytes().all(plain)).then(|| text.to_owned())
+}
+
 async fn connect(host: &str, port: u16, allow: Allow) -> Option<TcpStream> {
     let host = host.trim_start_matches('[').trim_end_matches(']');
     for addr in lookup_host((host, port)).await.ok()? {
@@ -308,6 +325,12 @@ impl Tool {
         cmd
     }
 
+    /// Haengt den Link an. Nach `--` gilt nichts mehr als Option, auch kein Link, der mit
+    /// `-` beginnt.
+    fn aim(cmd: &mut Command, link: &str) {
+        cmd.arg("--").arg(link);
+    }
+
     async fn run(&self, build: impl FnOnce(&mut Command)) -> Result<std::process::Output, String> {
         let (listener, addr) = listen().await.map_err(|_| tr(FAILED))?;
         let mut cmd = self.command(addr);
@@ -324,8 +347,10 @@ impl Tool {
     /// Was sich hinter dem Link verbirgt, ohne etwas herunterzuladen.
     pub async fn list(&self, entry: &Entry) -> Result<Listing, String> {
         let run = self.run(|cmd| {
-            cmd.args(["--flat-playlist", "--dump-single-json", "--"])
-                .arg(&entry.link);
+            Self::aim(
+                cmd.args(["--flat-playlist", "--dump-single-json"]),
+                &entry.link,
+            );
         });
         let output = tokio::time::timeout(LIST_TIME, run)
             .await
@@ -360,24 +385,22 @@ impl Tool {
     async fn fetch_once(&self, entry: &Entry, dir: &Path) -> Result<Option<Media>, String> {
         let output = self
             .run(|cmd| {
-                cmd.current_dir(dir)
-                    .args([
-                        "--playlist-items",
-                        &entry.item.unwrap_or(1).to_string(),
-                        "--match-filters",
-                        "!is_live",
-                        "--no-part",
-                        "--no-mtime",
-                        "--downloader",
-                        "native",
-                        "--no-simulate",
-                        "--print",
-                        "%(acodec)s %(title)s",
-                        "--output",
-                        MEDIA,
-                        "--",
-                    ])
-                    .arg(&entry.link);
+                let cmd = cmd.current_dir(dir).args([
+                    "--playlist-items",
+                    &entry.item.unwrap_or(1).to_string(),
+                    "--match-filters",
+                    "!is_live",
+                    "--no-part",
+                    "--no-mtime",
+                    "--downloader",
+                    "native",
+                    "--no-simulate",
+                    "--print",
+                    "%(acodec)s %(title)s",
+                    "--output",
+                    MEDIA,
+                ]);
+                Self::aim(cmd, &entry.link);
             })
             .await?;
         if !output.status.success() {
@@ -430,10 +453,10 @@ impl Live {
         let missing = || std::io::Error::other("kein Datenstrom");
         let (listener, addr) = listen().await?;
         let mut cmd = self.tool.command(addr);
-        cmd.args(["--quiet", "--playlist-items", "1", "--output", "-", "--"])
-            .arg(&self.link)
+        cmd.args(["--quiet", "--playlist-items", "1", "--output", "-"])
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
+        Tool::aim(&mut cmd, &self.link);
         let mut source = cmd.spawn()?;
         let media: Stdio = source.stdout.take().ok_or_else(missing)?.try_into()?;
         let (ffmpeg, out) = decode(media)?;
@@ -448,6 +471,43 @@ impl Live {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Was jemand in Discord eintippt, landet immer hinter `--` und in einem Stück.
+    #[test]
+    fn no_link_or_search_becomes_an_option() {
+        let tool = Tool {
+            exe: "yt-dlp".into(),
+            root: "gibt-es-nicht".into(),
+            allow: |_| false,
+        };
+        for evil in [
+            "--exec=calc",
+            "--exec calc",
+            "-o/etc/passwd",
+            "--config-locations=/tmp/x",
+            "--cookies-from-browser=firefox",
+            "--",
+            "https://a.example/x\" --exec \"calc",
+            "ytsearch1:x; rm -rf / && $(calc) `calc` | calc",
+            "ytsearch1:--exec calc\n--exec calc",
+        ] {
+            let mut cmd = tool.command(([127, 0, 0, 1], 1).into());
+            Tool::aim(&mut cmd, evil);
+            let args: Vec<_> = cmd.as_std().get_args().collect();
+            let end = args.iter().position(|arg| *arg == "--").unwrap();
+            assert_eq!(args[end + 1..], [evil]);
+            assert_eq!(args[0], "--ignore-config");
+        }
+        // Als Link kommt so etwas gar nicht erst durch.
+        for evil in [
+            "--exec=calc",
+            "-x",
+            "file:///etc/passwd",
+            "concat:/etc/passwd",
+        ] {
+            assert!(super::super::parse_url(evil).is_none(), "{evil}");
+        }
+    }
 
     #[test]
     fn errors_are_short_and_plain() {

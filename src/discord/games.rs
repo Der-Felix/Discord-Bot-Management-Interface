@@ -1,9 +1,19 @@
 //! Kleine Spiele per Schaltfläche, Quiz, Zählkanal und Memes.
 
-use crate::discord::{is_english, tr};
+mod mines;
+mod pairs;
+mod party;
+mod race;
+mod rival;
+mod ships;
+mod slide;
+mod wordle;
+
+use crate::discord::{is_german, speak_in, spoken, tr};
 use std::{
-    collections::{HashMap, HashSet},
-    sync::Mutex,
+    collections::{BTreeMap, HashMap, HashSet},
+    fmt::Display,
+    sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
 
@@ -11,16 +21,18 @@ use rand::{seq::SliceRandom, Rng};
 use serde::{Deserialize, Serialize};
 use serenity::all::{
     ButtonStyle, ChannelId, CommandInteraction, ComponentInteraction, Context, CreateActionRow,
-    CreateCommand, CreateEmbedFooter, CreateInputText, CreateInteractionResponse, CreateModal,
-    GuildId, InputTextStyle, Message, ModalInteraction, Permissions, ReactionType, UserId,
+    CreateCommand, CreateEmbed, CreateEmbedFooter, CreateInputText, CreateInteractionResponse,
+    CreateModal, EditInteractionResponse, GuildId, Http, InputTextStyle, Message, ModalInteraction,
+    Permissions, ReactionType, UserId,
 };
 
 use super::{
+    describe,
     economy::reward,
     finish, int_arg,
     kit::{
-        self, allowed, button, channel, channel_arg, choices, embed, number, plain, ranking,
-        response, rows, text, user, user_arg, Guilds, Response,
+        self, allowed, button, channel, channel_arg, choices, embed, make_room, now, number, plain,
+        ranking, response, rows, text, user, user_arg, Guilds, Response,
     },
     net,
     privacy::Personal,
@@ -30,8 +42,17 @@ use super::{
 };
 use crate::manager::{lock, Bot};
 
+/// So lange nach dem letzten Zug bleibt ein Spiel offen.
 const MAX_AGE: Duration = Duration::from_secs(3600);
 const MAX_GAMES: usize = 500;
+/// So viele Mitglieder merkt sich ein einzelnes Spiel höchstens.
+const CROWD: usize = 1000;
+/// So viele Mitglieder je Server haben eine Statistik. Danach fällt heraus, wer am
+/// längsten nicht gespielt hat.
+const MAX_PLAYERS: usize = 20_000;
+/// Mehr Spielgeld gibt es am Tag nicht, sonst lohnt sich nur noch das Klicken.
+const DAILY_COINS: u64 = 500;
+const DAY: u64 = 86_400;
 const TRIES: usize = 7;
 const COLUMNS: usize = 7;
 const LINES: usize = 6;
@@ -51,6 +72,50 @@ const ANSWERS: [&str; 12] = [
     "Auf keinen Fall.",
 ];
 
+/// Namen der Spiele in der Statistik. Links stehen die gespeicherten Kennungen.
+const TITLES: [(&str, &str); 14] = [
+    ("tictactoe", "Tic-Tac-Toe"),
+    ("connect4", "Vier gewinnt"),
+    ("rps", "Stein, Papier, Schere"),
+    ("hangman", "Wort raten"),
+    ("number", "Zahl raten"),
+    ("quiz", "Quiz"),
+    ("memory", "Memory"),
+    ("minesweeper", "Minesweeper"),
+    ("2048", "2048"),
+    ("wordle", "Wortraten"),
+    ("battleship", "Schiffe versenken"),
+    ("reaction", "Wer klickt zuerst"),
+    ("math", "Kopfrechnen"),
+    ("emoji", "Emoji-Rätsel"),
+];
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+struct Score {
+    played: u32,
+    won: u32,
+}
+
+/// Was ein Mitglied bei den Spielen erreicht hat.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+struct Record {
+    games: BTreeMap<String, Score>,
+    /// Letzter Tag mit einem Spiel, in Tagen seit 1970, und das Spielgeld an diesem Tag.
+    day: u64,
+    coins: u64,
+}
+
+impl Record {
+    fn total(&self) -> Score {
+        self.games.values().fold(Score::default(), |a, b| Score {
+            played: a.played.saturating_add(b.played),
+            won: a.won.saturating_add(b.won),
+        })
+    }
+}
+
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Games {
@@ -60,6 +125,7 @@ pub struct Games {
     record: u64,
     /// Richtige Antworten im Quiz.
     quiz: HashMap<UserId, u64>,
+    scores: HashMap<UserId, Record>,
 }
 
 pub type Data = Guilds<Games>;
@@ -70,6 +136,13 @@ impl Personal for Games {
         if let Some(n) = self.quiz.get(&user) {
             all.push(say!(
                 "Richtige Antworten im Quiz: {n}" | "Correct quiz answers: {n}"
+            ));
+        }
+        if let Some(own) = self.scores.get(&user) {
+            let Score { played, won } = own.total();
+            all.push(say!(
+                "Minispiele: {played} gespielt, {won} gewonnen"
+                    | "Mini games: {played} played, {won} won"
             ));
         }
         if self.counted_by == Some(user) {
@@ -83,11 +156,13 @@ impl Personal for Games {
 
     fn forget(&mut self, user: UserId, _: bool) {
         self.quiz.remove(&user);
+        self.scores.remove(&user);
         self.counted_by = self.counted_by.filter(|by| *by != user);
     }
 
     fn people(&self) -> Vec<UserId> {
-        self.quiz.keys().copied().chain(self.counted_by).collect()
+        let all = self.quiz.keys().chain(self.scores.keys());
+        all.copied().chain(self.counted_by).collect()
     }
 }
 
@@ -114,6 +189,8 @@ enum Game {
         cells: Vec<u8>,
         turn: u8,
         four: bool,
+        /// Spieler 2 ist der Bot selbst.
+        bot: bool,
     },
     Hangman {
         word: Vec<char>,
@@ -130,42 +207,98 @@ enum Game {
         answers: Vec<&'static str>,
         right: usize,
         tried: HashSet<UserId>,
+        solved: Option<UserId>,
     },
     Hands {
         players: [UserId; 2],
         picked: [Option<usize>; 2],
     },
+    Pairs(pairs::Pairs),
+    Mines(mines::Mines),
+    Slide(slide::Slide),
+    Wordle(wordle::Wordle),
+    Ships(ships::Ships),
+    Click(race::Click),
+    Sums(race::Sums),
+    Riddle(party::Riddle),
+    Dare(party::Dare),
+    Rather(party::Rather),
 }
 
-/// Laufende Spiele, nach einer Stunde vergessen.
+/// Was ein Zug bewirkt.
+enum Step {
+    /// Nur der Person sagen, das Spiel bleibt, wie es ist.
+    Tell(String),
+    /// Wie `Tell`, zählt aber als mitgespielt.
+    Missed(String),
+    /// Die Nachricht neu zeichnen.
+    Show,
+    /// Das Spiel ist aus. Wer gewonnen hat, bekommt so viel Spielgeld.
+    Over(Vec<UserId>, u64),
+}
+
+fn stranger() -> Step {
+    Step::Tell(tr("Du spielst hier nicht mit.").into())
+}
+
+fn waiting() -> Step {
+    Step::Tell(tr("Du bist noch nicht dran.").into())
+}
+
+/// Kennung einer Schaltfläche.
+fn key(id: u64, value: impl Display) -> String {
+    format!("game:{id}:{value}")
+}
+
+struct Round {
+    /// Letzter Zug.
+    at: Instant,
+    game: Game,
+    /// Wer schon mitgemacht hat, für die Statistik.
+    who: HashSet<UserId>,
+}
+
+/// Laufende Spiele, eine Stunde nach dem letzten Zug vergessen.
 #[derive(Default)]
 pub struct Rounds(Mutex<(u64, Running)>);
 
-type Running = HashMap<u64, (Instant, Game)>;
+type Running = HashMap<u64, Round>;
 
 impl Rounds {
     fn add(&self, game: Game) -> u64 {
         let mut all = lock(&self.0);
-        all.1.retain(|_, (at, _)| at.elapsed() < MAX_AGE);
+        all.1.retain(|_, r| r.at.elapsed() < MAX_AGE);
         if all.1.len() >= MAX_GAMES {
-            if let Some(old) = all.1.keys().min().copied() {
+            let oldest = all.1.iter().min_by_key(|(_, r)| r.at).map(|(id, _)| *id);
+            if let Some(old) = oldest {
                 all.1.remove(&old);
             }
         }
         all.0 += 1;
         let id = all.0;
-        all.1.insert(id, (Instant::now(), game));
+        let round = Round {
+            at: Instant::now(),
+            game,
+            who: HashSet::new(),
+        };
+        all.1.insert(id, round);
         id
     }
 }
 
 pub fn definitions() -> Vec<CreateCommand> {
+    let levels = [("Leicht", "easy"), ("Mittel", "medium"), ("Schwer", "hard")];
+    let goals = ["256", "512", "1024", "2048"].map(|n| (n, n));
     vec![
         slash("game", "Kleine Spiele")
             .add_option(
-                subcommand("tictactoe", "Drei in einer Reihe").add_sub_option(user("Gegen wen")),
+                subcommand("tictactoe", "Drei in einer Reihe")
+                    .add_sub_option(user("Leer lassen: gegen den Bot").required(false)),
             )
-            .add_option(subcommand("connect4", "Vier gewinnt").add_sub_option(user("Gegen wen")))
+            .add_option(
+                subcommand("connect4", "Vier gewinnt")
+                    .add_sub_option(user("Leer lassen: gegen den Bot").required(false)),
+            )
             .add_option(
                 subcommand("rps", "Stein, Papier, Schere")
                     .add_sub_option(user("Leer lassen: gegen den Bot").required(false)),
@@ -187,6 +320,40 @@ pub fn definitions() -> Vec<CreateCommand> {
                     "Was willst du wissen?",
                     200,
                 )),
+            )
+            .add_option(
+                subcommand("memory", "Findet gleiche Bilder")
+                    .add_sub_option(user("Leer lassen: allein spielen").required(false)),
+            )
+            .add_option(
+                subcommand("minesweeper", "Räumt ein Feld, ohne eine Mine zu treffen")
+                    .add_sub_option(number("minen", "Standard: 4", 2, mines::MOST).required(false)),
+            )
+            .add_option(
+                subcommand("2048", "Schiebt gleiche Zahlen zusammen").add_sub_option(
+                    choices(text("ziel", "Welche Zahl, Standard: 512", 4), &goals).required(false),
+                ),
+            )
+            .add_option(subcommand(
+                "wordle",
+                "Errät ein Wort mit fünf Buchstaben in sechs Versuchen",
+            ))
+            .add_option(
+                subcommand("battleship", "Schiffe versenken").add_sub_option(user("Gegen wen")),
+            )
+            .add_option(subcommand("reaction", "Wer klickt zuerst?"))
+            .add_option(
+                subcommand("math", "Kopfrechnen um die Wette").add_sub_option(
+                    choices(text("stufe", "Wie schwer, Standard: Mittel", 10), &levels)
+                        .required(false),
+                ),
+            )
+            .add_option(subcommand("emoji", "Errät, was die Emojis bedeuten"))
+            .add_option(subcommand("truth", "Wahrheit oder Pflicht"))
+            .add_option(subcommand("rather", "Würdest du eher …? Alle stimmen ab"))
+            .add_option(
+                subcommand("stats", "Zeigt Siege und die Rangliste")
+                    .add_sub_option(user("Standard: du selbst").required(false)),
             ),
         slash("counting", "Zählkanal: gemeinsam immer eins weiter")
             .default_member_permissions(Permissions::MANAGE_GUILD)
@@ -231,6 +398,10 @@ pub async fn command(
     let (sub, options) = sub_args(cmd.data.options());
     let own = cmd.user.id;
     let other = user_arg(&options, "mitglied");
+    // Gegen den Bot spielt, wer niemanden oder den Bot selbst auswählt.
+    let me = ctx.cache.current_user().id;
+    let may_be_bot = matches!(sub, "tictactoe" | "connect4" | "rps");
+    let rival = other.map(|u| u.id).filter(|id| *id != me);
     let game = match sub {
         "dice" => {
             let sides = int_arg(&options, "seiten").unwrap_or(6);
@@ -267,61 +438,148 @@ pub async fn command(
             )
             .await;
         }
-        "tictactoe" | "connect4" | "rps" if other.is_some_and(|u| u.bot || u.id == own) => {
+        "stats" => {
+            let who = other.map_or(own, |u| u.id);
+            let shown = bot.store().games.read(guild, |g| g.statistics(who));
+            return kit::show(ctx, cmd, shown, false).await;
+        }
+        "tictactoe" | "connect4" | "rps" | "memory" | "battleship"
+            if other.is_some_and(|u| u.bot && !(may_be_bot && u.id == me) || u.id == own) =>
+        {
             return reply(ctx, cmd, tr("Wähle ein anderes Mitglied."), true).await;
         }
         "rps" => Game::Hands {
-            players: [own, other.map_or(ctx.cache.current_user().id, |u| u.id)],
+            players: [own, rival.unwrap_or(me)],
             picked: [
                 None,
-                other.is_none().then(|| rand::rng().random_range(0..3)),
+                rival.is_none().then(|| rand::rng().random_range(0..3)),
             ],
         },
+        "hangman" | "number" | "quiz" => alone(sub, int_arg(&options, "bis").unwrap_or(100)),
+        "memory" => Game::Pairs(pairs::Pairs::new(own, rival, &mut rand::rng())),
+        "minesweeper" => {
+            let count = int_arg(&options, "minen").and_then(|n| n.try_into().ok());
+            Game::Mines(mines::Mines::new(own, count.unwrap_or(4)))
+        }
+        "2048" => {
+            let goal = str_arg(&options, "ziel").parse().unwrap_or(512);
+            Game::Slide(slide::Slide::new(own, goal))
+        }
+        "wordle" => Game::Wordle(wordle::Wordle::new(own, &mut rand::rng())),
+        "battleship" => match rival {
+            Some(rival) => Game::Ships(ships::Ships::new([own, rival], &mut rand::rng())),
+            None => return reply(ctx, cmd, tr("Wähle ein anderes Mitglied."), true).await,
+        },
+        "reaction" => Game::Click(race::Click::default()),
+        "math" => Game::Sums(race::Sums::new(
+            own,
+            match str_arg(&options, "stufe") {
+                "easy" => race::Level::Easy,
+                "hard" => race::Level::Hard,
+                _ => race::Level::Medium,
+            },
+        )),
+        "emoji" => Game::Riddle(party::Riddle::new(own, &mut rand::rng())),
+        "truth" => Game::Dare(party::Dare::default()),
+        "rather" => Game::Rather(party::Rather::new(own)),
+        "tictactoe" | "connect4" => {
+            let four = sub == "connect4";
+            Game::Board {
+                players: [own, rival.unwrap_or(me)],
+                cells: vec![0; if four { COLUMNS * LINES } else { 9 }],
+                turn: 1,
+                four,
+                bot: rival.is_none(),
+            }
+        }
+        _ => return reply(ctx, cmd, tr("Unbekannter Befehl."), true).await,
+    };
+    let store = bot.store();
+    let (id, message) = open(&store, game);
+    let message = CreateInteractionResponse::Message(message);
+    cmd.create_response(ctx, message).await?;
+    if sub == "reaction" {
+        let green = turn_green(ctx.clone(), cmd.clone(), store, id);
+        tokio::spawn(speak_in(spoken(), green));
+    }
+    Ok(())
+}
+
+/// Spiele, bei denen alle in einem Kanal zusammen raten.
+fn alone(name: &str, max: i64) -> Game {
+    match name {
         "hangman" => Game::Hangman {
             word: word().chars().collect(),
             guessed: vec![],
         },
-        "number" => {
-            let max = int_arg(&options, "bis").unwrap_or(100);
-            Game::Number {
-                secret: rand::rng().random_range(1..=max),
-                max,
-                tries: 0,
-                hint: String::new(),
-            }
-        }
-        "quiz" => question(),
-        _ => {
-            let four = sub == "connect4";
-            Game::Board {
-                players: [own, other.map_or(own, |u| u.id)],
-                cells: vec![0; if four { COLUMNS * LINES } else { 9 }],
-                turn: 1,
-                four,
-            }
-        }
-    };
-    let store = bot.store();
+        "number" => Game::Number {
+            secret: rand::rng().random_range(1..=max.max(1)),
+            max,
+            tries: 0,
+            hint: String::new(),
+        },
+        _ => question(),
+    }
+}
+
+fn open(store: &Store, game: Game) -> (u64, Response) {
     let id = store.rounds.add(game);
-    let message = lock(&store.rounds.0).1.get(&id).map(|(_, g)| g.show(id));
+    let message = lock(&store.rounds.0)
+        .1
+        .get(&id)
+        .map(|r| r.game.show(id, ""));
     let message = message.unwrap_or_else(|| response(tr("Bitte noch einmal."), true));
-    let message = CreateInteractionResponse::Message(message);
-    cmd.create_response(ctx, message).await
+    (id, message)
+}
+
+/// Macht den Knopf von „Wer klickt zuerst?“ nach einer zufälligen Pause grün.
+async fn turn_green(ctx: Context, cmd: CommandInteraction, store: Arc<Store>, id: u64) {
+    let pause = race::Click::wait(&mut rand::rng());
+    tokio::time::sleep(pause).await;
+    let parts = match lock(&store.rounds.0).1.get_mut(&id).map(|r| &mut r.game) {
+        Some(Game::Click(click)) => {
+            click.start();
+            click.parts(id, "")
+        }
+        _ => return,
+    };
+    let edit = EditInteractionResponse::new()
+        .content(parts.0)
+        .components(parts.1);
+    crate::journal::tell(
+        "games",
+        "Wer klickt zuerst, Knopf freigeben",
+        cmd.edit_response(&ctx, edit).await,
+    );
+}
+
+/// Beginnt eine gemeinsame Runde in einem Kanal, ohne dass jemand einen Befehl schreibt.
+pub async fn start(
+    http: &Http,
+    store: &Store,
+    channel: ChannelId,
+    name: &str,
+    max: i64,
+) -> Result<(), String> {
+    let (_, message) = open(store, alone(name, max));
+    // Antwort auf einen Befehl und Nachricht haben bei Discord dieselben Felder.
+    let sent = http.send_message(channel, vec![], &message).await;
+    sent.map(drop).map_err(|e| describe(&e))
 }
 
 fn word() -> &'static str {
-    let all = match is_english() {
-        true => include_str!("words_en.txt"),
-        false => include_str!("words.txt"),
+    let all = match is_german() {
+        true => include_str!("words.txt"),
+        false => include_str!("words_en.txt"),
     };
     let all: Vec<_> = all.lines().collect();
     all[rand::rng().random_range(0..all.len())]
 }
 
 fn question() -> Game {
-    let all = match is_english() {
-        true => include_str!("quiz_en.txt"),
-        false => include_str!("quiz.txt"),
+    let all = match is_german() {
+        true => include_str!("quiz.txt"),
+        false => include_str!("quiz_en.txt"),
     };
     let all: Vec<_> = all.lines().collect();
     let mut rng = rand::rng();
@@ -335,6 +593,7 @@ fn question() -> Game {
         right: answers.iter().position(|a| *a == right).unwrap_or(0),
         answers,
         tried: HashSet::new(),
+        solved: None,
     }
 }
 
@@ -393,14 +652,16 @@ impl Game {
                 word.iter().all(|c| guessed.contains(c)) || misses(word, guessed) >= TRIES
             }
             Self::Number { secret, hint, .. } => *hint == secret.to_string(),
-            // Endet mit der richtigen Antwort.
-            Self::Quiz { .. } => false,
+            Self::Quiz { solved, .. } => solved.is_some(),
             Self::Hands { picked, .. } => picked.iter().all(Option::is_some),
+            // Die übrigen wissen das selbst.
+            _ => false,
         }
     }
 
-    fn show(&self, id: u64) -> Response {
-        let key = |value: &str| format!("game:{id}:{value}");
+    /// `note` steht hinter dem Ergebnis, etwa die Belohnung.
+    fn show(&self, id: u64, note: &str) -> Response {
+        let key = |value: &str| key(id, value);
         let over = self.over();
         match self {
             Self::Board {
@@ -408,6 +669,7 @@ impl Game {
                 cells,
                 turn,
                 four,
+                ..
             } => {
                 let (width, need) = if *four { (COLUMNS, 4) } else { (3, 3) };
                 let marks = if *four {
@@ -428,7 +690,7 @@ impl Game {
                     w => {
                         let i = usize::from(w) - 1;
                         say!(
-                            "🏆 {} <@{}> gewinnt!" | "🏆 {} <@{}> wins!",
+                            "🏆 {} <@{}> gewinnt!{note}" | "🏆 {} <@{}> wins!{note}",
                             marks[i],
                             players[i]
                         )
@@ -484,9 +746,9 @@ impl Game {
                     .collect::<Vec<_>>()
                     .join(" ");
                 let end = match () {
-                    _ if won => tr("\n🏆 Erraten!"),
-                    _ if over => tr("\n💀 Keine Versuche mehr."),
-                    _ => "",
+                    _ if won => format!("{}{note}", tr("\n🏆 Erraten!")),
+                    _ if over => tr("\n💀 Keine Versuche mehr.").into(),
+                    _ => String::new(),
                 };
                 let body = say!(
                     "```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}"
@@ -504,8 +766,8 @@ impl Game {
             } => {
                 let state = match () {
                     _ if over => say!(
-                        "🏆 Richtig, es war **{hint}**! Versuche: {tries}"
-                            | "🏆 Correct, it was **{hint}**! Attempts: {tries}"
+                        "🏆 Richtig, es war **{hint}**! Versuche: {tries}{note}"
+                            | "🏆 Correct, it was **{hint}**! Attempts: {tries}{note}"
                     ),
                     _ if hint.is_empty() => tr("Noch kein Versuch.").into(),
                     _ => say!("{hint}\nVersuche: {tries}" | "{hint}\nAttempts: {tries}"),
@@ -518,6 +780,22 @@ impl Game {
                 response("", false)
                     .embed(embed(tr("🔢 Zahl raten"), body))
                     .components(rows(vec![guess]))
+            }
+            Self::Quiz {
+                question,
+                answers,
+                right,
+                solved: Some(user),
+                ..
+            } => {
+                let body = say!(
+                    "**{question}**\n✅ {}\n<@{user}> wusste es!{note}"
+                        | "**{question}**\n✅ {}\n<@{user}> knew it!{note}",
+                    answers.get(*right).copied().unwrap_or_default()
+                );
+                response("", false)
+                    .embed(embed(tr("🧠 Quiz"), body))
+                    .components(vec![])
             }
             Self::Quiz {
                 question, answers, ..
@@ -563,6 +841,16 @@ impl Game {
                 });
                 response(format!("{title}\n{state}"), false).components(rows(buttons.collect()))
             }
+            Self::Pairs(game) => game.show(id, note),
+            Self::Mines(game) => game.show(id, note),
+            Self::Slide(game) => game.show(id, note),
+            Self::Wordle(game) => game.show(id, note),
+            Self::Ships(game) => game.show(id, note),
+            Self::Click(game) => game.show(id, note),
+            Self::Sums(game) => game.show(id, note),
+            Self::Riddle(game) => game.show(id, note),
+            Self::Dare(game) => game.show(id),
+            Self::Rather(game) => game.show(id),
         }
     }
 }
@@ -579,93 +867,262 @@ enum Move {
     Tell(String),
 }
 
-fn play(bot: &Bot, guild: GuildId, user: UserId, id: u64, value: usize) -> Move {
+impl Game {
+    fn press(&mut self, user: UserId, value: usize) -> Step {
+        match self {
+            Game::Board {
+                players,
+                cells,
+                turn,
+                four,
+                bot,
+            } => {
+                let own = usize::from(*turn) - 1;
+                if !players.contains(&user) {
+                    return stranger();
+                }
+                if players[own] != user {
+                    return waiting();
+                }
+                let cell = if *four {
+                    drop_into(cells, value)
+                } else {
+                    Some(value).filter(|i| cells.get(*i) == Some(&0))
+                };
+                let Some(cell) = cell else {
+                    return Step::Tell(tr("Da ist kein Platz.").into());
+                };
+                cells[cell] = *turn;
+                let (width, need) = if *four { (COLUMNS, 4) } else { (3, 3) };
+                if !*bot {
+                    *turn = 3 - *turn;
+                } else if winner(cells, width, need) == 0 {
+                    if let Some(cell) = rival::reply(cells, *four, &mut rand::rng()) {
+                        cells[cell] = 2;
+                    }
+                }
+                match winner(cells, width, need) {
+                    0 => Step::Show,
+                    3 => Step::Over(vec![], 0),
+                    w => Step::Over(vec![players[usize::from(w) - 1]], 25),
+                }
+            }
+            Game::Quiz {
+                right,
+                tried,
+                solved,
+                ..
+            } => {
+                if !tried.insert(user) {
+                    return Step::Tell(tr("Du hattest schon deinen Versuch.").into());
+                }
+                if value != *right {
+                    return Step::Missed(tr("❌ Leider falsch.").into());
+                }
+                *solved = Some(user);
+                Step::Over(vec![user], 25)
+            }
+            Game::Hands { players, picked } => {
+                let Some(own) = players.iter().position(|p| *p == user) else {
+                    return stranger();
+                };
+                if picked[own].is_some() || value > 2 {
+                    return Step::Tell(tr("Du hast schon gewählt.").into());
+                }
+                picked[own] = Some(value);
+                match picked {
+                    [Some(a), Some(b)] => {
+                        let first = beats(*a, *b);
+                        let winner = first.map(|first| players[usize::from(!first)]);
+                        Step::Over(winner.into_iter().collect(), 0)
+                    }
+                    _ => Step::Missed(say!(
+                        "Du nimmst {}. Jetzt fehlt noch die andere Person."
+                            | "You take {}. Now the other person is missing.",
+                        HANDS[value].0
+                    )),
+                }
+            }
+            Game::Pairs(game) => game.press(user, value),
+            Game::Mines(game) => game.press(user, value),
+            Game::Slide(game) => game.press(user, value),
+            Game::Ships(game) => game.press(user, value),
+            Game::Click(game) => game.press(user, value),
+            Game::Sums(game) => game.press(user, value),
+            Game::Riddle(game) => game.press(user, value),
+            Game::Dare(game) => game.press(user, value),
+            Game::Rather(game) => game.press(user, value),
+            Game::Hangman { .. } | Game::Number { .. } | Game::Wordle(_) => {
+                Step::Tell(tr(GONE).into())
+            }
+        }
+    }
+
+    /// Eine Eingabe aus dem Formular. `part` ist die Aufgabe, zu der es offen war.
+    fn typed(&mut self, user: UserId, part: u32, text: &str) -> Step {
+        match self {
+            Game::Hangman { word, guessed } => {
+                let typed: Vec<char> = text.trim().to_uppercase().chars().collect();
+                match typed.as_slice() {
+                    [c] if !c.is_alphabetic() => {
+                        return Step::Tell(tr("Nur Buchstaben.").into());
+                    }
+                    [c] if guessed.contains(c) => {
+                        return Step::Tell(tr("Das wurde schon geraten.").into());
+                    }
+                    [c] => guessed.push(*c),
+                    all if all == word.as_slice() => guessed.extend(all),
+                    // Ein falsches Wort kostet einen Versuch, `·` steht dafür.
+                    _ => guessed.push('·'),
+                }
+                match () {
+                    _ if word.iter().all(|c| guessed.contains(c)) => Step::Over(vec![user], 25),
+                    _ if misses(word, guessed) >= TRIES => Step::Over(vec![], 0),
+                    _ => Step::Show,
+                }
+            }
+            Game::Number {
+                secret,
+                tries,
+                hint,
+                max,
+            } => {
+                let Some(n) = text
+                    .trim()
+                    .parse::<i64>()
+                    .ok()
+                    .filter(|n| (1..=*max).contains(n))
+                else {
+                    return Step::Tell(say!(
+                        "Schreib eine Zahl von 1 bis {max}." | "Write a number from 1 to {max}."
+                    ));
+                };
+                *tries += 1;
+                *hint = match n.cmp(secret) {
+                    std::cmp::Ordering::Less => say!("{n} ist zu klein." | "{n} is too small."),
+                    std::cmp::Ordering::Greater => say!("{n} ist zu groß." | "{n} is too big."),
+                    std::cmp::Ordering::Equal => n.to_string(),
+                };
+                match n == *secret {
+                    true => Step::Over(vec![user], 25),
+                    false => Step::Show,
+                }
+            }
+            Game::Wordle(game) => game.typed(user, text),
+            Game::Sums(game) => game.typed(user, part, text),
+            Game::Riddle(game) => game.typed(user, text),
+            _ => Step::Tell(tr(GONE).into()),
+        }
+    }
+
+    /// Beschriftung des Eingabefelds und die Aufgabe, zu der es gehört.
+    fn question(&self, user: UserId) -> Result<(String, u32), String> {
+        Ok(match self {
+            Game::Hangman { .. } => (tr("Buchstabe oder ganzes Wort").into(), 0),
+            Game::Wordle(game) if !game.may_guess(user) => {
+                return Err(tr("Du spielst hier nicht mit.").into());
+            }
+            Game::Wordle(_) => (say!("Wort mit fünf Buchstaben" | "Five-letter word"), 0),
+            Game::Sums(game) => game.question(),
+            Game::Riddle(_) => (say!("Was ist gemeint?" | "What is it?"), 0),
+            _ => (tr("Zahl").into(), 0),
+        })
+    }
+
+    /// Kennung für die Statistik. Ohne Sieger gibt es nichts zu zählen.
+    fn kind(&self) -> Option<&'static str> {
+        Some(match self {
+            Game::Board { four: true, .. } => "connect4",
+            Game::Board { .. } => "tictactoe",
+            Game::Hangman { .. } => "hangman",
+            Game::Number { .. } => "number",
+            Game::Quiz { .. } => "quiz",
+            Game::Hands { .. } => "rps",
+            Game::Pairs(_) => "memory",
+            Game::Mines(_) => "minesweeper",
+            Game::Slide(_) => "2048",
+            Game::Wordle(_) => "wordle",
+            Game::Ships(_) => "battleship",
+            Game::Click(_) => "reaction",
+            Game::Sums(_) => "math",
+            Game::Riddle(_) => "emoji",
+            Game::Dare(_) | Game::Rather(_) => return None,
+        })
+    }
+}
+
+/// Führt einen Zug aus. Endet das Spiel damit, folgen Statistik und Belohnung.
+fn act(
+    bot: &Bot,
+    guild: GuildId,
+    user: UserId,
+    id: u64,
+    step: impl FnOnce(&mut Game) -> Step,
+) -> Move {
     let store = bot.store();
     let mut all = lock(&store.rounds.0);
-    let Some((_, game)) = all.1.get_mut(&id) else {
+    let round = all.1.get_mut(&id);
+    let Some(round) = round.filter(|r| r.at.elapsed() < MAX_AGE) else {
         return Move::Tell(tr(GONE).into());
     };
-    let mut won = None;
-    match game {
-        Game::Board {
-            players,
-            cells,
-            turn,
-            four,
-        } => {
-            let own = usize::from(*turn) - 1;
-            if !players.contains(&user) {
-                return Move::Tell(tr("Du spielst hier nicht mit.").into());
-            }
-            if players[own] != user {
-                return Move::Tell(tr("Du bist noch nicht dran.").into());
-            }
-            let cell = if *four {
-                drop_into(cells, value)
-            } else {
-                Some(value).filter(|i| cells.get(*i) == Some(&0))
-            };
-            let Some(cell) = cell else {
-                return Move::Tell(tr("Da ist kein Platz.").into());
-            };
-            cells[cell] = *turn;
-            let (width, need) = if *four { (COLUMNS, 4) } else { (3, 3) };
-            if winner(cells, width, need) == *turn {
-                won = Some(user);
-            }
-            *turn = 3 - *turn;
-        }
-        Game::Quiz {
-            question,
-            answers,
-            right,
-            tried,
-        } => {
-            if !tried.insert(user) {
-                return Move::Tell(tr("Du hattest schon deinen Versuch.").into());
-            }
-            if value != *right {
-                return Move::Tell(tr("❌ Leider falsch.").into());
-            }
-            let body = format!("**{question}**\n✅ {}", answers[*right]);
-            all.1.remove(&id);
-            drop(all);
-            store
-                .games
-                .with(guild, |g| *g.quiz.entry(user).or_default() += 1);
-            let coins = reward(bot, guild, user, 25);
-            let body =
-                say!("{body}\n<@{user}> wusste es!{coins}" | "{body}\n<@{user}> knew it!{coins}");
-            let message = response("", false).embed(embed(tr("🧠 Quiz"), body));
-            return Move::Show(Box::new(message.components(vec![])));
-        }
-        Game::Hands { players, picked } => {
-            let Some(own) = players.iter().position(|p| *p == user) else {
-                return Move::Tell(tr("Du spielst hier nicht mit.").into());
-            };
-            if picked[own].is_some() || value > 2 {
-                return Move::Tell(tr("Du hast schon gewählt.").into());
-            }
-            picked[own] = Some(value);
-            if picked[1 - own].is_none() {
-                return Move::Tell(say!(
-                    "Du nimmst {}. Jetzt fehlt noch die andere Person."
-                        | "You take {}. Now the other person is missing.",
-                    HANDS[value].0
-                ));
-            }
-        }
-        _ => return Move::Tell(tr(GONE).into()),
+    let step = step(&mut round.game);
+    if let Step::Tell(text) = step {
+        return Move::Tell(text);
     }
-    let message = game.show(id);
-    if game.over() {
-        all.1.remove(&id);
+    round.at = Instant::now();
+    if round.who.len() < CROWD {
+        round.who.insert(user);
     }
+    let (winners, coins) = match step {
+        Step::Tell(text) | Step::Missed(text) => return Move::Tell(text),
+        Step::Show => return Move::Show(Box::new(round.game.show(id, ""))),
+        Step::Over(winners, coins) => (winners, coins),
+    };
+    let Some(round) = all.1.remove(&id) else {
+        return Move::Tell(tr(GONE).into());
+    };
     drop(all);
-    if let Some(user) = won {
-        reward(bot, guild, user, 25);
+    if let Some(kind) = round.game.kind() {
+        let today = now() / DAY;
+        store.games.with(guild, |g| {
+            g.tally(kind, &round.who, &winners, today);
+            if kind == "quiz" {
+                *g.quiz.entry(user).or_default() += 1;
+            }
+        });
     }
-    Move::Show(Box::new(message))
+    let note = prize(bot, guild, &winners, coins);
+    Move::Show(Box::new(round.game.show(id, &note)))
+}
+
+/// Zahlt den Gewinn aus und liefert den Zusatz für die Nachricht.
+fn prize(bot: &Bot, guild: GuildId, winners: &[UserId], coins: u64) -> String {
+    let mut note = String::new();
+    if coins == 0 || !bot.has("economy") {
+        return note;
+    }
+    let today = now() / DAY;
+    for user in winners {
+        let store = bot.store();
+        let paid = store
+            .games
+            .with(guild, |g| g.allowance(*user, coins, today));
+        note = match paid {
+            0 => say!(
+                " (für heute gibt es kein Spielgeld mehr)" | " (no more coins from games today)"
+            ),
+            n => reward(bot, guild, *user, n),
+        };
+    }
+    note
+}
+
+fn play(bot: &Bot, guild: GuildId, user: UserId, id: u64, value: usize) -> Move {
+    act(bot, guild, user, id, |game| game.press(user, value))
+}
+
+fn guess(bot: &Bot, guild: GuildId, user: UserId, id: u64, part: u32, text: &str) -> Move {
+    act(bot, guild, user, id, |game| game.typed(user, part, text))
 }
 
 pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> serenity::Result<()> {
@@ -676,20 +1133,17 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
     let id = parts.next().and_then(|p| p.parse().ok()).unwrap_or(0);
     let value = parts.next().unwrap_or_default();
     if value == "ask" {
-        let letters = lock(&bot.store().rounds.0)
+        let question = lock(&bot.store().rounds.0)
             .1
             .get(&id)
-            .map(|(_, g)| matches!(g, Game::Hangman { .. }));
-        let Some(letters) = letters else {
-            return kit::whisper(ctx, c, tr(GONE)).await;
+            .map(|r| r.game.question(c.user.id));
+        let question = question.unwrap_or_else(|| Err(tr(GONE).into()));
+        let (label, part) = match question {
+            Ok(question) => question,
+            Err(text) => return kit::whisper(ctx, c, text).await,
         };
-        let label = if letters {
-            tr("Buchstabe oder ganzes Wort")
-        } else {
-            tr("Zahl")
-        };
-        let input = CreateInputText::new(InputTextStyle::Short, label, "guess").max_length(30);
-        let modal = CreateModal::new(format!("game:{id}"), tr("Dein Tipp"))
+        let input = CreateInputText::new(InputTextStyle::Short, label, "guess").max_length(60);
+        let modal = CreateModal::new(format!("game:{id}:{part}"), tr("Dein Tipp"))
             .components(vec![CreateActionRow::InputText(input)]);
         return c
             .create_response(ctx, CreateInteractionResponse::Modal(modal))
@@ -707,77 +1161,15 @@ pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> se
     }
 }
 
-fn guess(bot: &Bot, guild: GuildId, user: UserId, id: u64, text: &str) -> Move {
-    let store = bot.store();
-    let mut all = lock(&store.rounds.0);
-    let Some((_, game)) = all.1.get_mut(&id) else {
-        return Move::Tell(tr(GONE).into());
-    };
-    match game {
-        Game::Hangman { word, guessed } => {
-            let typed: Vec<char> = text.trim().to_uppercase().chars().collect();
-            match typed.as_slice() {
-                [c] if !c.is_alphabetic() => return Move::Tell(tr("Nur Buchstaben.").into()),
-                [c] if guessed.contains(c) => {
-                    return Move::Tell(tr("Das wurde schon geraten.").into())
-                }
-                [c] => guessed.push(*c),
-                all if all == word.as_slice() => guessed.extend(all),
-                // Ein falsches Wort kostet einen Versuch, `·` steht dafür.
-                _ => guessed.push('·'),
-            }
-        }
-        Game::Number {
-            secret,
-            tries,
-            hint,
-            max,
-        } => {
-            let Some(n) = text
-                .trim()
-                .parse::<i64>()
-                .ok()
-                .filter(|n| (1..=*max).contains(n))
-            else {
-                return Move::Tell(say!(
-                    "Schreib eine Zahl von 1 bis {max}." | "Write a number from 1 to {max}."
-                ));
-            };
-            *tries += 1;
-            *hint = match n.cmp(secret) {
-                std::cmp::Ordering::Less => say!("{n} ist zu klein." | "{n} is too small."),
-                std::cmp::Ordering::Greater => say!("{n} ist zu groß." | "{n} is too big."),
-                std::cmp::Ordering::Equal => n.to_string(),
-            };
-        }
-        _ => return Move::Tell(tr(GONE).into()),
-    }
-    let message = game.show(id);
-    let won = match game {
-        Game::Hangman { word, guessed } => word.iter().all(|c| guessed.contains(c)),
-        _ => game.over(),
-    };
-    if game.over() {
-        all.1.remove(&id);
-    }
-    drop(all);
-    if won {
-        reward(bot, guild, user, 25);
-    }
-    Move::Show(Box::new(message))
-}
-
 pub async fn on_modal(ctx: &Context, bot: &Bot, m: &ModalInteraction) -> serenity::Result<()> {
     let Some(guild) = m.guild_id else {
         return Ok(());
     };
-    let id = m
-        .data
-        .custom_id
-        .strip_prefix("game:")
-        .and_then(|p| p.parse().ok());
+    let mut parts = m.data.custom_id.split(':').skip(1);
+    let id = parts.next().and_then(|p| p.parse().ok()).unwrap_or(0);
+    let part = parts.next().and_then(|p| p.parse().ok()).unwrap_or(0);
     let typed = kit::inputs(m).into_iter().next().unwrap_or_default();
-    match guess(bot, guild, m.user.id, id.unwrap_or(0), &typed) {
+    match guess(bot, guild, m.user.id, id, part, &typed) {
         Move::Show(message) => {
             m.create_response(ctx, CreateInteractionResponse::UpdateMessage(*message))
                 .await
@@ -796,6 +1188,59 @@ enum Counted {
 }
 
 impl Games {
+    /// Zählt ein beendetes Spiel. Der Bot selbst hat nie geklickt und fehlt deshalb.
+    fn tally(&mut self, kind: &str, who: &HashSet<UserId>, winners: &[UserId], today: u64) {
+        for user in who {
+            make_room(&mut self.scores, *user, MAX_PLAYERS, |r| r.day);
+            let own = self.scores.entry(*user).or_default();
+            if own.day != today {
+                own.day = today;
+                own.coins = 0;
+            }
+            let score = own.games.entry(kind.into()).or_default();
+            score.played = score.played.saturating_add(1);
+            if winners.contains(user) {
+                score.won = score.won.saturating_add(1);
+            }
+        }
+    }
+
+    /// So viel vom Gewinn gibt es heute noch. Er zählt damit als ausgezahlt.
+    fn allowance(&mut self, user: UserId, coins: u64, today: u64) -> u64 {
+        let Some(own) = self.scores.get_mut(&user).filter(|r| r.day == today) else {
+            return 0;
+        };
+        let paid = coins.min(DAILY_COINS.saturating_sub(own.coins));
+        own.coins += paid;
+        paid
+    }
+
+    fn statistics(&self, who: UserId) -> CreateEmbed {
+        let own = self.scores.get(&who).cloned().unwrap_or_default();
+        let Score { played, won } = own.total();
+        let lines = TITLES.iter().filter_map(|(kind, title)| {
+            let score = own.games.get(*kind)?;
+            Some(say!(
+                "{}: {} von {} gewonnen" | "{}: won {} of {}",
+                tr(title),
+                score.won,
+                score.played
+            ))
+        });
+        let lines = lines.collect::<Vec<_>>().join("\n");
+        let body = match played {
+            0 => say!("<@{who}> hat noch nichts gespielt." | "<@{who}> hasn't played yet."),
+            _ => say!(
+                "<@{who}> hat **{won}** von **{played}** Spielen gewonnen.\n\n{lines}"
+                    | "<@{who}> won **{won}** of **{played}** games.\n\n{lines}"
+            ),
+        };
+        let all = self.scores.iter();
+        let all = all.map(|(user, r)| (*user, u64::from(r.total().won)));
+        let list = ranking(all.collect(), &say!("Siege" | "wins"));
+        embed(say!("🎮 Spiele" | "🎮 Games"), body).field(tr("🏆 Rangliste"), list, false)
+    }
+
     /// Ein neuer Kanal beginnt bei 1, derselbe zählt weiter.
     fn count_in(&mut self, channel: Option<ChannelId>) {
         if self.count_channel != channel {
@@ -927,6 +1372,7 @@ mod tests {
             cells: vec![0; 9],
             turn: 1,
             four: false,
+            bot: false,
         });
         assert!(!show(play(&bot, G, B, id, 0)));
         assert!(!show(play(&bot, G, UserId::new(9), id, 0)));
@@ -953,7 +1399,12 @@ mod tests {
         assert!(!show(play(&bot, G, A, id, (right + 1) % 4)));
         assert!(!show(play(&bot, G, A, id, right)));
         assert!(show(play(&bot, G, B, id, right)));
-        assert_eq!(store.games.get(G).quiz, HashMap::from([(B, 1)]));
+        let games = store.games.get(G);
+        assert_eq!(games.quiz, HashMap::from([(B, 1)]));
+        // Auch wer falsch lag, hat mitgespielt.
+        let score = |user| games.scores[&user].games["quiz"];
+        assert_eq!(score(A), Score { played: 1, won: 0 });
+        assert_eq!(score(B), Score { played: 1, won: 1 });
     }
 
     #[test]
@@ -964,20 +1415,20 @@ mod tests {
             word: "BAUM".chars().collect(),
             guessed: vec![],
         });
-        assert!(show(guess(&bot, G, A, id, "b")));
-        assert!(!show(guess(&bot, G, A, id, "B")) && !show(guess(&bot, G, A, id, "7")));
-        assert!(show(guess(&bot, G, A, id, "haus")));
-        assert!(show(guess(&bot, G, A, id, " baum ")));
-        assert!(!show(guess(&bot, G, A, id, "x")));
+        assert!(show(guess(&bot, G, A, id, 0, "b")));
+        assert!(!show(guess(&bot, G, A, id, 0, "B")) && !show(guess(&bot, G, A, id, 0, "7")));
+        assert!(show(guess(&bot, G, A, id, 0, "haus")));
+        assert!(show(guess(&bot, G, A, id, 0, " baum ")));
+        assert!(!show(guess(&bot, G, A, id, 0, "x")));
         let id = store.rounds.add(Game::Number {
             secret: 5,
             max: 10,
             tries: 0,
             hint: String::new(),
         });
-        assert!(!show(guess(&bot, G, A, id, "11")) && !show(guess(&bot, G, A, id, "x")));
-        assert!(show(guess(&bot, G, A, id, "4")) && show(guess(&bot, G, A, id, "5")));
-        assert!(!show(guess(&bot, G, A, id, "5")));
+        assert!(!show(guess(&bot, G, A, id, 0, "11")) && !show(guess(&bot, G, A, id, 0, "x")));
+        assert!(show(guess(&bot, G, A, id, 0, "4")) && show(guess(&bot, G, A, id, 0, "5")));
+        assert!(!show(guess(&bot, G, A, id, 0, "5")));
     }
 
     #[test]
@@ -992,6 +1443,120 @@ mod tests {
         assert_eq!(g.count(B, "2 :)"), Some(Counted::Right { record: true }));
         assert!(matches!(g.count(B, "3"), Some(Counted::Wrong(2, _))));
         assert_eq!(g.count(A, "1"), Some(Counted::Right { record: false }));
+    }
+
+    #[test]
+    fn the_bot_answers_and_never_gets_a_prize() {
+        let bot = Bot::for_test(&["games", "economy"]);
+        let store = bot.store();
+        for four in [false, true] {
+            let id = store.rounds.add(Game::Board {
+                players: [A, B],
+                cells: vec![0; if four { COLUMNS * LINES } else { 9 }],
+                turn: 1,
+                four,
+                bot: true,
+            });
+            let stones = |who: u8| match &lock(&store.rounds.0).1.get(&id)?.game {
+                Game::Board { cells, .. } => Some(cells.iter().filter(|c| **c == who).count()),
+                _ => None,
+            };
+            assert!(show(play(&bot, G, A, id, 0)));
+            assert_eq!((stones(1), stones(2)), (Some(1), Some(1)));
+            // Bis zum Ende immer das erste freie Feld.
+            for value in (0..9).cycle().take(200) {
+                play(&bot, G, A, id, value);
+            }
+            assert_eq!(stones(1), None);
+        }
+        let games = store.games.get(G);
+        assert_eq!(games.scores.keys().collect::<Vec<_>>(), [&A]);
+        assert_eq!(games.scores[&A].total().played, 2);
+        assert!(!store.economy.with(G, |e| e.spend(B, 1)));
+    }
+
+    #[test]
+    fn prizes_stop_at_the_daily_limit() {
+        let mut g = Games::default();
+        let who = HashSet::from([A, B]);
+        g.tally("quiz", &who, &[A], 5);
+        g.tally("math", &who, &[A, B], 5);
+        assert_eq!(g.scores[&A].total(), Score { played: 2, won: 2 });
+        assert_eq!(g.scores[&B].total(), Score { played: 2, won: 1 });
+        let paid: u64 = (0..100).map(|_| g.allowance(A, 30, 5)).sum();
+        assert_eq!(paid, DAILY_COINS);
+        assert_eq!(g.allowance(B, 30, 5), 30);
+        // Am nächsten Tag beginnt es von vorn.
+        assert_eq!(g.allowance(A, 30, 6), 0);
+        g.tally("quiz", &who, &[], 6);
+        assert_eq!(g.allowance(A, 30, 6), 30);
+        assert_eq!(g.about(A).len(), 1);
+        g.forget(A, true);
+        assert!(g.about(A).is_empty() && !g.people().contains(&A));
+    }
+
+    #[test]
+    fn every_game_shows_itself_within_the_limits_of_discord() {
+        let rng = &mut rand::rng();
+        let games = [
+            Game::Pairs(pairs::Pairs::new(A, Some(B), rng)),
+            Game::Pairs(pairs::Pairs::new(A, None, rng)),
+            Game::Mines(mines::Mines::new(A, 4)),
+            Game::Slide(slide::Slide::new(A, 512)),
+            Game::Wordle(wordle::Wordle::new(A, rng)),
+            Game::Ships(ships::Ships::new([A, B], rng)),
+            Game::Click(race::Click::default()),
+            Game::Sums(race::Sums::new(A, race::Level::Hard)),
+            Game::Riddle(party::Riddle::new(A, rng)),
+            Game::Dare(party::Dare::default()),
+            Game::Rather(party::Rather::new(A)),
+            question(),
+        ];
+        for mut game in games {
+            let before = serde_json::to_value(game.show(u64::MAX, "")).unwrap();
+            game.press(A, 1);
+            let after = serde_json::to_value(game.show(u64::MAX, " (+25 🪙)")).unwrap();
+            for shown in [before, after] {
+                let rows = shown["components"].as_array().unwrap();
+                assert!(rows.len() <= 5);
+                let mut ids = HashSet::new();
+                for button in rows
+                    .iter()
+                    .flat_map(|r| r["components"].as_array().unwrap())
+                {
+                    let label = button["label"].as_str().unwrap().chars().count();
+                    assert!((1..=80).contains(&label));
+                    assert!(ids.insert(button["custom_id"].as_str().unwrap().to_owned()));
+                }
+                assert!(rows
+                    .iter()
+                    .all(|r| (1..=5).contains(&r["components"].as_array().unwrap().len())));
+            }
+            if let Some(kind) = game.kind() {
+                assert!(TITLES.iter().any(|(key, _)| *key == kind));
+            }
+            // Beschriftungen in Formularen sind auf 45 Zeichen begrenzt.
+            if let Ok((label, _)) = game.question(A) {
+                assert!(label.chars().count() <= 45);
+            }
+        }
+    }
+
+    #[test]
+    fn old_games_make_room() {
+        let rounds = Rounds::default();
+        let first = rounds.add(question());
+        let second = rounds.add(question());
+        if let Some(round) = lock(&rounds.0).1.get_mut(&first) {
+            round.at = Instant::now() + Duration::from_secs(5);
+        }
+        for _ in 2..=MAX_GAMES {
+            rounds.add(question());
+        }
+        let all = lock(&rounds.0);
+        assert_eq!(all.1.len(), MAX_GAMES);
+        // Wer noch spielt, behält sein Spiel, auch wenn es früher begann.
+        assert!(all.1.contains_key(&first) && !all.1.contains_key(&second));
     }
 
     #[test]

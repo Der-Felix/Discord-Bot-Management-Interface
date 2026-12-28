@@ -26,7 +26,7 @@ pub struct Rank {
 
 impl Rank {
     /// `None`: Das Mitglied verwaltet den Server nicht.
-    fn of(guild: &PartialGuild, member: &Member) -> Option<Self> {
+    pub(super) fn of(guild: &PartialGuild, member: &Member) -> Option<Self> {
         let owner = guild.owner_id == member.user.id;
         let everyone = guild.roles.get(&guild.id.everyone_role());
         let own = member.roles.iter().filter_map(|id| guild.roles.get(id));
@@ -50,6 +50,25 @@ impl Rank {
         self.owner
             || role.position < self.top
                 && (admin || self.rights.manage_roles() && self.rights.contains(role.permissions))
+    }
+
+    /// Ob der Gast das auf dem ganzen Server darf.
+    pub(super) fn may(&self, need: Permissions) -> bool {
+        self.owner || self.rights.administrator() || self.rights.contains(need)
+    }
+
+    #[cfg(test)]
+    pub(super) fn with(rights: Permissions) -> Self {
+        Self {
+            owner: false,
+            top: 5,
+            rights,
+        }
+    }
+
+    /// Ob der Gast über einem Mitglied steht, dessen höchste Rolle an dieser Stelle steht.
+    pub(super) fn is_above(&self, position: u16) -> bool {
+        self.owner || self.top > position
     }
 
     pub async fn fetch(

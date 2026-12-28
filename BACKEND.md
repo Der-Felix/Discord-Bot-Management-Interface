@@ -66,7 +66,13 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `PUT /api/tastes/{look, boards, map}` | `204`, eigene Einstellungen: Effekt und Startseite, Dashboards, Plätze auf der Bot-Map. Zusammen höchstens 128 KiB | `400`, `404` |
 | `GET /api/system` | `200`, Auslastung von Prozessor, Arbeitsspeicher und Festplatte, dazu der Verlauf von 30 Minuten. Für Admins, für andere nur mit der Regel `load` | `403` |
 | `GET /api/trouble` | `200`, die neuesten 100 Warnungen und Fehler der Bots, die das Konto verwalten darf, je mit `bot` | |
+| `GET /api/activity` | `200`, die neuesten Einträge aller Bots, die das Konto verwalten darf, je mit `bot` | |
+| `GET /api/safety` (Admin) | Laufende und neueste Version, die Liste des Sicherheitschecks je mit `state` (`good`, `note`, `bad`), `title`, `text`, `help?` und die Änderungen je Version | |
+| `POST /api/safety` (Admin) | Sieht sofort bei GitHub nach einer neuen Version, höchstens einmal in der Minute | `502` GitHub antwortet nicht |
+| `PUT /api/safety` (Admin) `{on}` | Tägliche Suche nach neuen Versionen an oder aus | |
+| `GET`, `PUT`, `DELETE /api/door` (Admin), `PUT` mit `{mode, address, status, port, redirect, strict, chain?, key?}` | Zugang von außen: `off`, `proxy` oder `own` mit eigenem Zertifikat (PEM). `GET` nennt Ablauf, Namen und Prüfsumme, nie den Schlüssel. `DELETE` löscht das Zertifikat | `400` passt nicht zusammen, abgelaufen oder Port belegt, `403` |
 | `GET /api/outside`, `GET /api/outside/feeds/{id}` | was ohne Anmeldung zu sehen ist: Adresse der Statusseite, öffentliche Bots, Feeds und Rechtstexte; die Beiträge eines Feeds | `404` |
+| `GET`, `PUT /api/front` `{front}` (Admin) | was Besucher ohne Anmeldung unter `/` sehen: `login`, `about` oder `bots`. Nur bei `bots` antworten auch `/status.json`, `/bot/{id}` und `/bild/{id}` am Dashboard | `400`, `403` |
 | `GET /api/feeds`, `POST /api/feeds`, `PUT` und `DELETE /api/feeds/{id}`, dazu `/posts` und `/posts/{id}` (Admin) | eigene RSS-Feeds und ihre Beiträge. Öffentlich stehen sie auf dem Port der Statusseite unter `/feed/{slug}.xml` | `400`, `403`, `404` |
 | `GET`, `PUT`, `DELETE /api/contact`, `POST /api/contact/confirm`, `PUT /api/contact/alerts` | eigene Mailadresse und Warnungen | `400` |
 | `POST /api/forgot` mit `{name}` | `202`, immer gleich, auch ohne passendes Konto | `429` |
@@ -83,7 +89,7 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `DELETE /api/invites/{id}` (Verwalter) | `204` | `404` |
 | `GET /api/history` (Recht „Verlauf“) | `200`, die letzten 200 Änderungen `{at, who, bot, what, source}` | |
 | `GET /api/bots/{id}/uptime` | `200`, `{details, link, all, local}`; `details` enthält `state`, `uptime`, `days` (90 Tage), `outages`, `incidents`, `shown`, `hook` und `hook_error` | `404` |
-| `PUT /api/bots/{id}/uptime/public` (Besitzer) mit `{shown}` | `200`, wie `GET` | `404` |
+| `PUT /api/bots/{id}/uptime/public` (Besitzer) mit `{shown, extras?, about?}`; `extras` enthält `picture`, `servers`, `members`, `since`, `latency`, `commands`, `modules`, `invite` oder `song`. Was fehlt, bleibt | `200`, wie `GET`, dort stehen auch `extras` und `about` | `400`, `404`, `422` |
 | `PUT /api/bots/{id}/uptime/webhook` (Besitzer) mit `{url}`, leer schaltet ab | `200`, wie `GET`, nach einer Testnachricht | `400` keine Webhook-Adresse oder von Discord abgelehnt, `404` |
 | `POST /api/bots/{id}/uptime/incidents` mit `{kind, title, text?}`, `kind` ist `issue` oder `maintenance` | `200`, wie `GET` | `400`, `404` |
 | `POST /api/bots/{id}/uptime/incidents/{nummer}/end`, `DELETE` ohne `/end` | `200`, wie `GET` | `404` |
@@ -113,11 +119,18 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `GET /api/bots/{id}/servers/{server}/filters` | `200`, aktive AutoMod-Filter, direkt von Discord | `404`, `409`, `502` |
 | `GET /api/bots/{id}/servers/{server}/music` | `200`, laufender Titel, Warteschlange, Klang und Sprachkanäle | `404`, `409` nicht verbunden |
 | `POST /api/bots/{id}/servers/{server}/music` mit `{action, …}`: `pause`, `resume`, `skip`, `stop`, `shuffle`, `autoplay`, `loop`, `seek`, `remove`, `sound`, `play` | `200`, wie `GET` | `400`, `404`, `409`, `422` |
+| `GET /api/bots/{id}/servers/{server}/queue` (Besitzer) | `200`, `{links, start, shown, local}`, je Link `{id, name, level, listed, ends}` | |
+| `POST /api/bots/{id}/servers/{server}/queue` (Besitzer) mit `{name, level, days, listed?}`, `level` ist `look`, `wish` oder `steer` | `200`, wie `GET`, dazu einmalig `key` | `400`, `404`, `422` |
+| `DELETE /api/bots/{id}/servers/{server}/queue/{link}` (Besitzer) | `200`, wie `GET` | `404` |
+| `GET /queue.json` auf dem Port der Statusseite, Schlüssel in `x-bmi-queue` | `200`, `{bot, name, level, ends, connected, now, queue, waiting}` | `404` Link ungültig, `409` nicht verbunden, `429` |
+| `POST /queue.json` ebenda mit `{action, …}`: `play` ab `wish`, dazu `pause`, `resume`, `skip`, `shuffle`, `remove` mit `steer` | `200`, wie `GET` | `400`, `403`, `404`, `409`, `413`, `422`, `429` |
 | `POST /api/bots/{id}/servers/{server}/feeds` mit `{kind, source, channel, role}` | `200`, alle Einstellungen | `400` Quelle, Kanal oder Rolle ungültig, `404`, `409`, `422`, `502` |
 | `DELETE /api/bots/{id}/servers/{server}/feeds/{nummer}` | `200`, alle Einstellungen | `404` |
 | `GET /api/bots/{id}/servers/{server}/sounds` | `200`, Array der Soundnamen | `404` Bot oder Server unbekannt |
 | `PUT /api/bots/{id}/servers/{server}/sounds/{name}` mit der Datei als Inhalt | `200`, Array der Soundnamen | `400` Name oder Datei ungültig, `404`, `413` über 25 MiB |
 | `DELETE /api/bots/{id}/servers/{server}/sounds/{name}` | `200`, Array der Soundnamen | `404` |
+| `GET /api/bots/{id}/servers/{server}/actions` | `200`, `{actions, places, online}`: was sich hier auslösen lässt, je mit den Feldern des Formulars. Braucht das Recht „Verwalten“ | `403`, `404`, `409` kein Token, `502` |
+| `POST /api/bots/{id}/servers/{server}/actions/{key}` mit `{feld: wert}`, Liste in `ACTIONS` in `src/discord/actions.rs` | `200`, `{text}` | `400` Eingabe ungültig oder von Discord abgelehnt, `403` in Discord fehlt das Recht, `404` Bot, Server oder Aktion unbekannt, `409` Modul aus oder Bot gestoppt, `502` |
 | `GET /api/bots/{id}/servers/{server}/members/{user}` | `200`, `{about: […]}`, was über das Mitglied gespeichert ist, als lesbare Zeilen. Braucht das Recht „Verwalten“ | `400` keine Nutzer-ID, `404` |
 | `DELETE /api/bots/{id}/servers/{server}/members/{user}` | `204`, löscht alles davon, auch Verwarnungen | `400`, `404` |
 | `GET /api/me` | `200`, alles, was über das eigene Konto gespeichert ist | |
@@ -154,7 +167,7 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
   - Name und Regeln wirken sofort ohne Neuverbindung. Die Reihenfolge der Module spielt keine Rolle.
   - Gestoppte Bots und Bots im Status `error` werden nicht gestartet.
   - Gleichzeitige Anfragen an denselben Bot laufen nacheinander; bei mehreren `PUT` gilt das zuletzt ausgeführte vollständig.
-- Grenzen: Name 1–64 Zeichen, Regeln bis 4000 Zeichen. Module: `ping`, `music`, `giveaway`, `reaction`, `rules`, `moderation`, `poll`, `welcome`, `automod`, `logs`, `protection`, `tickets`, `custom`, `backup`, `levels`, `community`, `stats`, `events`, `voice`, `economy`, `games`, `cards`, `feeds`, `translate`, `ai`, `applications`, `modmail`, beliebig kombinierbar.
+- Grenzen: Name 1–64 Zeichen, Regeln bis 4000 Zeichen. Module: `ping`, `music`, `giveaway`, `reaction`, `rules`, `moderation`, `poll`, `welcome`, `automod`, `logs`, `protection`, `tickets`, `custom`, `backup`, `levels`, `community`, `stats`, `events`, `voice`, `economy`, `games`, `cards`, `feeds`, `translate`, `ai`, `applications`, `modmail`, `adventure`, `pets`, `fishing`, beliebig kombinierbar.
 
 | Status | Bedeutung |
 |---|---|
@@ -200,13 +213,16 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 | `events` | `/events`, `/event create\|cancel` (Standardrecht „Events verwalten“) |
 | `voice` | `/room name\|limit\|lock\|unlock\|allow\|kick`, `/tts say`, `/record start\|stop`, `/manage room setup\|off`, `/manage tts channel\|language` |
 | `economy` | `/money balance\|daily\|work\|pay\|top`, `/shop list\|buy`, `/casino slots\|coinflip\|roulette\|blackjack`, `/manage money set\|unit`, `/manage shop add\|remove` |
-| `games` | `/game tictactoe\|connect4\|rps\|hangman\|number\|quiz\|quiztop\|dice\|8ball`, `/counting`, `/meme` |
+| `games` | `/game tictactoe\|connect4\|rps\|hangman\|number\|quiz\|quiztop\|dice\|8ball\|memory\|minesweeper\|2048\|wordle\|battleship\|reaction\|math\|emoji\|truth\|rather\|stats`, `/counting`, `/meme` |
 | `cards` | `/cards pull\|album\|show\|trade\|sell\|top` |
+| `adventure` | `/adventure start\|hero\|explore\|shop\|boss\|duel\|top` |
+| `pets` | `/pet adopt\|show\|feed\|play\|sleep\|train\|visit\|compete\|top\|rename\|release` |
+| `fishing` | `/fishing cast\|collection\|sell\|shop\|top` |
 | `feeds` | `/feed add\|list\|remove` |
 | `translate` | `/translate text [sprache]` und der Kontextmenü-Eintrag „Übersetzen“ |
 | `ai` | `/ai ask\|forget`, `/manage ai channel\|persona\|model\|limit` |
 
-- **Sprache:** Deutsch steht im Quelltext, Englisch in `src/discord/english.rs` oder direkt daneben (`say!`). Tests prüfen, dass jeder Text und jeder Befehl übersetzt ist.
+- **Sprache:** Deutsch steht im Quelltext, Englisch in `src/discord/english.rs` oder direkt daneben (`say!`), alle anderen Sprachen in `src/discord/words/`. Jede Zeile dort ist deutscher Text, Tabulator, Übersetzung. `say!` ist ein eigenes Makro (`crates/say`) und setzt sie beim Bauen ein, ein falscher Platzhalter fällt also schon dem Compiler auf. Tests prüfen, dass jeder Text und jeder Befehl in jeder Sprache übersetzt ist und die Befehle in die Grenzen von Discord passen.
 - **Gewinnspiele:** Teilnahme per Button. Läuft eines ab, während der Bot gestoppt ist, wird es beim nächsten Start ausgelost. Dasselbe gilt, wenn das Modul zwischendurch abgeschaltet war.
 - **Reaktionsrollen:** `add` im Kanal der Nachricht ausführen. Die Rolle muss unter der höchsten Rolle des Bots und des Aufrufenden stehen.
 - **Timeout:** 1 Minute bis 28 Tage. Die höchste Rolle des Aufrufenden und des Bots muss über der des Mitglieds stehen; Inhaber und Administratoren sind ausgenommen. Wer es war und der Grund stehen im Audit-Log.
@@ -225,14 +241,17 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 - Tokens stehen weder in Antworten noch im Log. Der Log-Filter ist fest, `RUST_LOG` wirkt nicht.
 - **Anmeldung:** Alles außer der Anmeldeseite braucht eine Sitzung, sonst kommt `401`. Passwörter (12 bis 200 Zeichen) liegen nur als Argon2id-Hash (64 MiB, 3 Durchgänge) in der Datenbank, von den Sitzungen nur die SHA-256-Prüfsumme. Das Cookie ist `HttpOnly` und `SameSite=Strict`, gilt sieben Tage, ohne Benutzung zwölf Stunden, und ist über die Domain zusätzlich `Secure` mit dem Präfix `__Host-`. Ein zweites Cookie (`bmi_device`) erkennt den Browser 180 Tage lang wieder. Es meldet nicht an, sondern verhindert nur, dass Fremde ihn mit falschen Versuchen aussperren. Je Konto gibt es höchstens 50 Sitzungen, die älteste weicht.
 - **Rechte:** `require` in `src/web/login.rs` prüft sie zentral anhand der Route. Eine neue Route außerhalb von `/api/bots/{id}` ist nur für Admins offen, bis sie in `OWN`, `USERS` oder `PUBLIC` steht. `DELICATE` nennt alles, was eine frische Bestätigung verlangt. Änderungen an Rechten und Konten gelten ab der nächsten Anfrage. Mindestens ein Admin bleibt immer.
-- **Gäste:** Die Anmeldung mit Discord nutzt OAuth2 mit PKCE (S256). `state` hängt an einem `HttpOnly`-Cookie, das Zugangstoken nimmt der Server sofort nach dem Lesen zurück und speichert es nie. Ein Gast ist im Code kein Konto (`Guest` statt `Who`). `ROUTES` in `src/web/guests.rs` nennt, was er erreicht. `src/discord/rank.rs` fragt vor jeder Anfrage außer der Botliste bei Discord, ob er den Server verwaltet (höchstens 30 Sekunden alt), und begrenzt, welche Rollen er wählen kann. Ein Gast löst höchstens 30 solche Anfragen je Minute aus, alle Gäste eines Bots zusammen 300, damit Discord die Bots nicht sperrt. Änderungen stehen mit seinem Namen im Verlauf.
+- **Gäste:** Die Anmeldung mit Discord nutzt OAuth2 mit PKCE (S256). `state` hängt an einem `HttpOnly`-Cookie, das Zugangstoken nimmt der Server sofort nach dem Lesen zurück und speichert es nie. Ein Gast ist im Code kein Konto (`Guest` statt `Who`). `ROUTES` in `src/web/guests.rs` nennt, was er erreicht. `src/discord/rank.rs` fragt vor jeder Anfrage außer der Botliste bei Discord, ob er den Server verwaltet (höchstens 30 Sekunden alt), und begrenzt, welche Rollen er wählen kann. Ein Gast löst höchstens 30 solche Anfragen je Minute aus, alle Gäste eines Bots zusammen 300, damit Discord die Bots nicht sperrt. Bei Aktionen prüft `src/discord/actions.rs` jedes Mal frisch, ob er genau das in Discord auch dürfte, samt Kanal und Reihenfolge der Rollen. Lässt eine Einstellung den Bot von selbst strafen oder löschen, braucht der Gast dafür das passende Recht auf dem Server (`Places::may`). Dieselbe Regel gilt für die Befehle in Discord. Änderungen stehen mit seinem Namen im Verlauf.
 - **Links:** Einladungen gelten 1 Stunde bis 30 Tage, Links für ein neues Passwort einen Tag vom Admin oder 30 Minuten per Mail. Beim Einlösen prüft der Server, ob der Ersteller all das noch vergeben darf. Der Schlüssel steht hinter dem `#`, damit er in keinem Protokoll landet. Gespeichert ist nur seine SHA-256-Prüfsumme.
 - **Verlauf:** Die letzten 10.000 Änderungen an Bots und 50.000 an Konten bleiben, höchstens ein Jahr und ohne Inhalte. Die Adresse steht 90 Tage dabei, der Name eines gelöschten Kontos ebenso lange. Jeder Eintrag geht auch als Zeile mit dem Ziel `bot_manager::verlauf` ins Protokoll des Programms, unter systemd also ins Journal. Befehle aus Discord stehen nicht darin.
 - **Ausprobieren:** Je Adresse (bei IPv6 je /64-Netz) sind fünf Fehlversuche möglich, dann ist 15 Minuten Pause. Aus einem ganzen /48-Netz sind es fünfzig. Je Name wächst die Pause nach fünf Fehlversuchen von 30 Sekunden bis zu einer Stunde, außer für bekannte Geräte und das Gerät selbst. Sind zu viele Adressen gemerkt, fällt die mit den wenigsten Versuchen heraus. Es zählt der letzte Eintrag in `X-Forwarded-For`. Eine richtige Anmeldung löscht frühere Fehlversuche nicht, sonst könnte jemand mit eigenem Konto die Bremse umgehen. Ein unbekannter Name dauert so lange wie ein falsches Passwort. Je nach Prozessor werden zwei bis acht Passwörter gleichzeitig geprüft. Ein Neustart setzt die Zähler zurück.
-- **Statusseite:** Sie läuft getrennt auf `127.0.0.1:9091`, ohne Anmeldung, Cookies und Schreibzugriff. `/status.json` ist nach jeder Messung fertig vorbereitet, Besucher lösen also keine Abfrage der Datenbank aus. Ist der Port belegt, fehlt nur die Seite.
+- **Statusseite:** Sie läuft getrennt auf `127.0.0.1:9091`, ohne Anmeldung und Cookies. `/status.json` ist nach jeder Messung fertig vorbereitet, Besucher lösen also keine Abfrage der Datenbank aus. Profilbilder holt der Server selbst, nur von `cdn.discordapp.com`, höchstens 512 KiB und nur, wenn der Inhalt wirklich ein Bild ist. Ist der Port belegt, fehlt nur die Seite.
+- **Warteschlange für Gäste:** `/musik` ist die einzige Stelle der Statusseite, an der sich etwas ändern lässt. Der Schlüssel hat 256 Bit und steht hinter `#`, damit er in keinem Protokoll landet. Gespeichert ist nur seine Prüfsumme. Gültige Links liegen im Speicher, falsche erreichen die Datenbank nie. Ein Stand gilt zwei Sekunden für alle mit demselben Link. Je Minute gehen von einer Adresse 6 Wünsche und 30 andere Aufträge, über einen Link zusammen 20 und 90. Gäste sehen weder Kanäle noch Zuhörer oder Fehlertexte.
 - **Webhook:** Angenommen werden nur Adressen von Discord. Sie sind wie die Tokens verschlüsselt, stehen in keiner Antwort und werden ohne Weiterleitungen aufgerufen. Eine nicht zugestellte Warnung versucht der Server einen Tag lang erneut.
 - **Verfügbarkeit:** Eine Lücke von mehr als 90 Sekunden zwischen zwei Messungen zählt als Ausfall. Aussetzer unter zwei Minuten zählen in den Prozenten, stehen aber nicht als Ausfall in der Liste.
 - **Host:** Erlaubt sind `127.0.0.1:9090`, `localhost:9090` und die Domain aus `DISCORD_BMI_URL` (nur `https://`). Lokale Anfragen mit Proxy-Headern werden abgelehnt. Ein Proxy, der den Host auf `127.0.0.1:9090` ändert und keine solchen Header setzt, sieht für den Server aus wie dein eigener Rechner und darf nicht verwendet werden.
+- **HTTPS ohne Proxy:** `src/door.rs` öffnet auf Wunsch selbst einen Port, `src/tls.rs` prüft und hält das Zertifikat. Nur TLS 1.2 und 1.3 mit ECDHE, AES-GCM, `secp256r1` und `secp384r1`, mit `strict` nur TLS 1.3. Der Schalter gilt ab der nächsten Verbindung. Unbekannte Namen (SNI) bekommen keine Verbindung. Der Aufbau darf 10 Sekunden dauern, der Kopf einer Anfrage 15. Proxy-Header von außen verwirft der Server und setzt `X-Forwarded-For` selbst. Port 80 leitet nur bekannte Namen weiter. Der private Schlüssel ist gespeichert wie die Tokens.
+- **Fehlerseiten:** `src/web/pages.rs` antwortet einem Browser mit einer Seite (`web/error.html`), Programmen und allem unter `/api/` mit JSON. Ein Absturz in einer Anfrage wird zu `500`, ohne Einzelheiten.
 - Schreibende Anfragen mit fremdem `Origin` oder `Sec-Fetch-Site` werden mit `403` abgelehnt; ohne diese Header (z. B. `curl`) sind sie erlaubt.
 - `passwort-zuruecksetzen [Name]` als Argument löscht Passwort und Sitzungen eines Kontos und zeigt einen Link für ein neues, auch während der Server läuft. Wer die Datenbank schreiben darf, kann das ohnehin.
 - Die CSP erlaubt nur Skripte, Schriften und Verbindungen vom eigenen Server; Bilder zusätzlich von `cdn.discordapp.com` für Profilbilder und Banner; Inline-Styles sind erlaubt, Inline-Skripte nicht. Rahmen dürfen `https://`-Seiten zeigen und die Statusseite. Jeder Rahmen hat `sandbox`, ohne das Recht, das Dashboard selbst umzuleiten. Die eigene Adresse lehnt das Dashboard ab, und einbetten lässt es sich ohnehin nirgends.
@@ -265,9 +284,12 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | `src/web/login.rs` | Anmeldung, Prüfung der Rechte, Cookies, erlaubte Hosts |
 | `src/uptime.rs` | Messung der Verfügbarkeit, Meldungen und Warnungen |
 | `src/web/uptime.rs` | Statusseite und ihre Einstellungen |
+| `src/web/front.rs` | Startseite für Besucher ohne Anmeldung |
+| `src/uptime/extras.rs` | Was ein Bot auf der Statusseite zusätzlich zeigt, samt Profilbild |
+| `src/uptime/queues.rs`, `src/web/queue.rs` | Links zur Warteschlange und die Seite für Gäste |
 | `src/uptime/feeds.rs`, `src/web/feeds.rs` | Eigene RSS-Feeds und der Blick von außen |
 | `src/system.rs` | Auslastung des Rechners |
-| `src/auth/tastes.rs` | Einstellungen je Konto: Effekt, Dashboards, Bot-Map |
+| `src/auth/tastes.rs` | Einstellungen je Konto: Effekt, Dashboards, Bot-Map, Reihenfolge der Module |
 | `src/journal.rs`, `src/web/journal.rs` | Protokoll je Bot, gespeichert in der Datenbank |
 | `src/web/users.rs` | Benutzerverwaltung und Freigaben |
 | `src/auth.rs` | Konten, Sitzungen und Bremse gegen Ausprobieren |
@@ -281,6 +303,8 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | `src/auth/personal.rs`, `src/discord/privacy.rs` | Auskunft, Löschen und Fristen für Konten und Mitglieder |
 | `src/legal.rs`, `src/web/legal.rs` | Impressum, Datenschutzerklärung und ihr Entwurf |
 | `src/offsite.rs` | Verschlüsselte Sicherung an einem zweiten Ort und Zurückholen |
+| `src/release.rs` | Suche nach neuen Versionen. Aus der Antwort gelten nur Nummer und Datum. Liest auch `CHANGELOG.md` |
+| `src/web/safety.rs` | Sicherheitscheck unter **Verwaltung → System** |
 | `src/auth/watchers.rs`, `src/web/monitoring.rs` | Schlüssel und Ausgabe für Checkmk |
 | `src/web/own.rs` | Passkeys, Geräte und Adresse des eigenen Kontos |
 | `src/auth/guests.rs`, `src/web/guests.rs` | Anmeldung mit Discord und was Gäste erreichen |
@@ -294,11 +318,14 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | `src/discord/presence.rs` | Status und Aktivitäten |
 | `src/discord/profile.rs` | Name, Bilder und Beschreibung bei Discord |
 | `src/discord/settings.rs` | Kanäle, Rollen und Formulare für die Weboberfläche |
+| `src/discord/actions.rs`, `src/web/actions.rs` | Aktionen aus dem Dashboard: Liste, Prüfung, Ausführung |
 | `src/discord/language.rs`, `src/discord/english.rs` | Sprache je Server und englische Texte |
+| `src/discord/words/`, `crates/say/` | Neun weitere Sprachen und das Makro, das sie einsetzt |
 | `src/discord/music/remote.rs` | Musik aus dem Dashboard steuern |
 | `src/discord/` | Verbindung und je ein Modul pro Funktion |
 | `tests/api.rs` | HTTP- und Lebenszyklus-Tests mit simulierter Discord-Verbindung |
 | `tests/guests.rs` | Anmeldung mit Discord und Grenzen für Gäste gegen ein nachgemachtes Discord |
+| `tests/security.rs` | 105 nummerierte Angriffe auf Anmeldung, Rechte, Eingaben, HTTPS und Bau. Einzeln: `cargo test --test security -- --nocapture` |
 | `tests/mail.rs` | Mailversand gegen einen nachgemachten Server mit echten und falschen Zertifikaten |
 | `vendor/` | tungstenite und tokio-tungstenite 0.21 mit aktuellem rustls. Eine beendete Verbindung meldet bei jedem Lesen einen Fehler, sonst hängt serenity nach einem Netzausfall |
 | `tests/gateway.rs`, `tests/fake/` | Mehrere Verbindungen und Prozesse gegen ein nachgemachtes Discord |

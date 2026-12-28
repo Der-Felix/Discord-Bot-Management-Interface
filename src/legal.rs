@@ -41,7 +41,7 @@ pub fn link() -> Option<String> {
     Some(format!("{}{PRIVACY}", home.trim_end_matches('/')))
 }
 
-fn escape(text: &str) -> String {
+pub fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         match c {
@@ -223,6 +223,11 @@ pub fn draft(operator: &Operator, facts: Facts) -> Result<Texts, String> {
           Profilbilder lädt dein Browser im Dashboard direkt von Discord. Discord erfährt dabei \
           deine IP-Adresse. Bettest du auf deinem Dashboard fremde Seiten ein, erfahren auch \
           deren Betreiber sie und können eigene Cookies setzen.\n\n";
+    if facts.status_page {
+        p += "Öffnest du über einen Link die Warteschlange eines Bots, verarbeitet der Server die \
+              Titel, die du wünschst, um sie abzuspielen. Wer sie gewünscht hat, wird nicht \
+              gespeichert.\n\n";
+    }
     p += "# Konten im Dashboard\n\n\
           Gespeichert werden dein Name, eine Prüfsumme deines Passworts, deine Rechte, freiwillig \
           deine E-Mail-Adresse, deine Passkeys, deine angemeldeten Geräte mit IP-Adresse und wie \

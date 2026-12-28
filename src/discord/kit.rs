@@ -10,7 +10,7 @@ use std::{
 use serenity::all::{
     ButtonStyle, ChannelId, CommandInteraction, CommandOptionType, ComponentInteraction, Context,
     CreateActionRow, CreateButton, CreateCommandOption, CreateEmbed, CreateInteractionResponse,
-    CreateInteractionResponseMessage, CreateMessage, GuildId, Member, ModalInteraction,
+    CreateInteractionResponseMessage, CreateMessage, GuildId, Http, Member, ModalInteraction,
     PartialChannel, Permissions, ResolvedOption, ResolvedValue, Role, User, UserId,
 };
 
@@ -232,8 +232,13 @@ pub fn role(description: &str) -> CreateCommandOption {
 }
 
 pub fn channel(description: &str) -> CreateCommandOption {
+    option_channel("kanal", description)
+}
+
+/// Ein zweiter Kanal braucht einen eigenen Namen.
+pub fn option_channel(name: &str, description: &str) -> CreateCommandOption {
     use serenity::all::ChannelType::{News, Text};
-    option(CommandOptionType::Channel, "kanal", description).channel_types(vec![Text, News])
+    option(CommandOptionType::Channel, name, description).channel_types(vec![Text, News])
 }
 
 pub fn choices(option: CreateCommandOption, all: &[(&str, &str)]) -> CreateCommandOption {
@@ -336,14 +341,54 @@ pub fn inputs(m: &ModalInteraction) -> Vec<String> {
     .collect()
 }
 
+/// Hält die Zahl der gespeicherten Mitglieder klein: Ist kein Platz mehr für ein neues, fällt
+/// heraus, wer nach `seen` am längsten nichts getan hat.
+pub fn make_room<T>(
+    all: &mut HashMap<UserId, T>,
+    user: UserId,
+    max: usize,
+    seen: impl Fn(&T) -> u64,
+) {
+    if all.len() < max || all.contains_key(&user) {
+        return;
+    }
+    let oldest = all.iter().min_by_key(|(id, own)| (seen(own), **id));
+    if let Some(id) = oldest.map(|(id, _)| *id) {
+        all.remove(&id);
+    }
+}
+
+/// Sagt, wo gespielt wird, wenn ein Modul nur in einem Kanal laufen soll und es hier nicht
+/// ist. Threads zählen zu ihrem Kanal.
+pub fn elsewhere(cmd: &CommandInteraction, only: Option<ChannelId>) -> Option<String> {
+    let only = only?;
+    let parent = cmd.channel.as_ref().and_then(|c| c.parent_id);
+    let here = cmd.channel_id == only || parent == Some(only);
+    (!here).then(|| say!("Das geht nur in <#{only}>." | "This only works in <#{only}>."))
+}
+
+/// Ein Text auf Deutsch und Englisch.
+pub type Both = (&'static str, &'static str);
+
+/// Die passende Fassung aus einer eigenen Liste, die Deutsch und Englisch enthält.
+pub fn either((german, english): Both) -> &'static str {
+    super::local(german, english)
+}
+
+/// Balken aus zehn Kästchen.
+pub fn bar(value: u64, max: u64) -> String {
+    let full = (value.min(max) * 10).div_ceil(max.max(1)) as usize;
+    "█".repeat(full) + &"░".repeat(10 - full)
+}
+
 /// Text ohne Zeichen, die Code-Formatierung aufbrechen.
 pub fn plain(text: &str, max: usize) -> String {
     super::shorten(&text.replace(['`', '\n', '\r'], " "), max)
 }
 
-pub async fn send(ctx: &Context, channel: ChannelId, embed: CreateEmbed) -> bool {
+pub async fn send(http: impl AsRef<Http>, channel: ChannelId, embed: CreateEmbed) -> bool {
     let message = message("").embed(embed);
-    channel.send_message(&ctx.http, message).await.is_ok()
+    channel.send_message(http.as_ref(), message).await.is_ok()
 }
 
 /// Rangliste mit Platz, Mitglied und Wert.

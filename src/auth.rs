@@ -19,7 +19,7 @@ use std::{
     path::Path,
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc, Mutex, OnceLock,
+        Arc, Mutex,
     },
     time::{Duration, Instant},
 };
@@ -210,7 +210,7 @@ pub struct Auth {
     /// Zeitpunkte der letzten Fehlversuche, fuer die Ueberwachung.
     failed: Mutex<VecDeque<Instant>>,
     /// Adresse des Dashboards von aussen, fuer Links in Briefen.
-    home: OnceLock<String>,
+    home: Mutex<Option<String>>,
 }
 
 struct Tries {
@@ -260,14 +260,14 @@ impl Auth {
             send: mail::smtp(),
             posted: Mutex::default(),
             failed: Mutex::default(),
-            home: OnceLock::new(),
+            home: Mutex::default(),
         }
     }
 
     /// Das Dashboard ist unter dieser Adresse aus dem Internet erreichbar.
-    pub fn open_to_outside(&self, home: &str) {
-        self.outside.store(true, Ordering::Relaxed);
-        let _ = self.home.set(home.to_owned());
+    pub fn open_to_outside(&self, home: Option<String>) {
+        self.outside.store(home.is_some(), Ordering::Relaxed);
+        *lock(&self.home) = home;
     }
 
     /// Nur fuer Tests.
@@ -673,13 +673,38 @@ pub fn source(address: &str) -> String {
 
 fn check_name(name: &str) -> Result<String> {
     let name = name.trim();
-    let allowed = |c: char| c.is_alphanumeric() || matches!(c, ' ' | '.' | '_' | '-');
-    if (MIN_NAME..=MAX_NAME).contains(&name.chars().count()) && name.chars().all(allowed) {
-        return Ok(name.to_owned());
+    let allowed = |c: char| {
+        c.is_alphabetic() && !is_styled(c)
+            || c.is_ascii_digit()
+            || matches!(c, ' ' | '.' | '_' | '-')
+    };
+    let fits = (MIN_NAME..=MAX_NAME).contains(&name.chars().count());
+    // Im Browser sieht man ein doppeltes Leerzeichen nicht.
+    if !fits || !name.chars().all(allowed) || name.contains("  ") {
+        return invalid(format!(
+            "Der Name braucht {MIN_NAME} bis {MAX_NAME} Zeichen: Buchstaben, Ziffern, einzelne Leerzeichen, Punkt, _ und -."
+        ));
     }
-    invalid(format!(
-        "Der Name braucht {MIN_NAME} bis {MAX_NAME} Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, _ und -."
-    ))
+    let mut letters = name.chars().filter(|c| c.is_alphabetic()).map(is_latin);
+    if letters
+        .next()
+        .is_some_and(|first| letters.any(|c| c != first))
+    {
+        return invalid(
+            "Mische im Namen keine lateinischen Buchstaben mit anderen Schriften. Sonst sieht er aus wie der eines anderen Kontos.",
+        );
+    }
+    Ok(name.to_owned())
+}
+
+fn is_latin(c: char) -> bool {
+    matches!(c, 'A'..='Z' | 'a'..='z' | 'ª'..='\u{24f}' | '\u{1e00}'..='\u{1eff}')
+}
+
+/// Breite, fette und andere Zierbuchstaben. Sie sehen aus wie die normalen.
+fn is_styled(c: char) -> bool {
+    matches!(c, 'ª' | 'º' | '\u{2070}'..='\u{218f}' | '\u{2460}'..='\u{24ff}'
+        | '\u{fb00}'..='\u{fb06}' | '\u{ff00}'..='\u{ffef}' | '\u{1d400}'..='\u{1d7ff}')
 }
 
 /// Groß- und Kleinschreibung zaehlt bei Namen nicht.
@@ -744,7 +769,7 @@ pub(crate) fn random() -> Result<String> {
 }
 
 /// In der Datenbank steht nur diese Pruefsumme. Wer sie liest, kann sich damit nicht anmelden.
-fn id(token: &str) -> String {
+pub(crate) fn id(token: &str) -> String {
     hex(&Sha256::digest(token.as_bytes()))
 }
 

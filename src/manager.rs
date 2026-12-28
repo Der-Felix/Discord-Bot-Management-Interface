@@ -24,7 +24,7 @@ use crate::{
     state::{self, Db, SavedBot},
 };
 
-pub const MODULES: [&str; 27] = [
+pub const MODULES: [&str; 35] = [
     "ping",
     "music",
     "giveaway",
@@ -52,6 +52,14 @@ pub const MODULES: [&str; 27] = [
     "feeds",
     "translate",
     "ai",
+    "adventure",
+    "pets",
+    "fishing",
+    "channels",
+    "temproles",
+    "daily",
+    "confess",
+    "bump",
 ];
 pub const MAX_NAME: usize = 64;
 /// Passt in eine Discord-Embed-Beschreibung (Limit 4096).
@@ -63,12 +71,29 @@ pub(crate) const SAVE_EVERY: Duration = Duration::from_secs(2);
 const JOURNALS: usize = 5;
 /// So viele Warnungen und Fehler zeigt die Uebersicht ueber alle Bots.
 const MAX_TROUBLE: usize = 100;
+/// So viele Eintraege jeder Art liefert die Seite „Aktivitaet“.
+const MAX_ACTIVITY: usize = 1000;
 
 /// Die neuesten Eintraege aus den Protokollen mehrerer Bots.
-pub(crate) fn newest(mut all: Vec<Value>) -> Vec<Value> {
+pub(crate) fn newest(mut all: Vec<Value>, most: usize) -> Vec<Value> {
     all.sort_by_key(|entry| std::cmp::Reverse(entry["at"].as_u64()));
-    all.truncate(MAX_TROUBLE);
+    all.truncate(most);
     all
+}
+/// Was aus den Protokollen mehrerer Bots gefragt ist.
+#[derive(Clone, Copy, Serialize, Deserialize)]
+pub enum Wanted {
+    /// Nur Warnungen und Fehler.
+    Trouble,
+    Everything,
+}
+impl Wanted {
+    pub fn most(self) -> usize {
+        match self {
+            Self::Trouble => MAX_TROUBLE,
+            Self::Everything => MAX_ACTIVITY,
+        }
+    }
 }
 /// So oft wird geprueft, ob die Sicherung fuer heute fehlt.
 const BACKUP_CHECK: Duration = Duration::from_secs(600);
@@ -104,6 +129,25 @@ pub struct Watch {
     pub wanted: bool,
     pub status: Status,
     pub error: Option<String>,
+    pub facts: Facts,
+}
+
+/// Was ein Bot auf der Statusseite ueber sich verraten kann, wenn sein Besitzer es will.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Facts {
+    pub avatar: Option<String>,
+    pub servers: Option<usize>,
+    /// Mitglieder aller Server zusammen.
+    pub members: Option<u64>,
+    /// Seit wann die Verbindung steht.
+    pub since: Option<u64>,
+    pub latency: Option<u64>,
+    /// Befehle seit dem Programmstart.
+    pub commands: u64,
+    pub modules: Vec<String>,
+    pub invite: Option<String>,
+    /// Titel, der gerade laeuft.
+    pub song: Option<String>,
 }
 
 /// Ein Server, dessen Namen Discord gemeldet hat.
@@ -155,6 +199,7 @@ pub struct BotView {
 
 // Absichtlich kein `Debug`: enthaelt das Token im Klartext.
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct CreateBot {
     pub name: String,
     /// Fehlt bei einem Entwurf. Ein vorhandenes Feld muss ein Token enthalten.
@@ -522,6 +567,26 @@ impl Bot {
         }
     }
 
+    fn facts(&self) -> Facts {
+        let store = self.store();
+        let (members, song) = (store.members(), store.song());
+        let config = self.config();
+        let live = lock(&self.live);
+        let online = live.status == Status::Online;
+        let app = live.application_id.as_deref();
+        Facts {
+            avatar: live.avatar.clone(),
+            servers: live.guilds.filter(|_| online),
+            since: live.since.filter(|_| online),
+            latency: live.latency.filter(|_| online),
+            commands: self.journal.tally().commands,
+            modules: config.modules.clone(),
+            invite: app.map(|app| crate::discord::invite(app, &config.modules)),
+            members: members.filter(|_| online),
+            song: song.filter(|_| online),
+        }
+    }
+
     /// Beginnt einen neuen Lauf; Updates aelterer Laeufe werden ab jetzt ignoriert.
     fn next_generation(&self, status: Status) -> u64 {
         let mut live = lock(&self.live);
@@ -791,25 +856,32 @@ impl Manager {
     }
 
     /// Die neuesten Warnungen und Fehler aller Bots oder nur dieser, das Neueste zuerst.
-    pub fn trouble(&self, own: Option<&HashSet<String>>) -> Vec<Value> {
+    pub fn notes(&self, own: Option<&HashSet<String>>, wanted: Wanted) -> Vec<Value> {
+        let most = wanted.most();
         let bots = lock(&self.bots).clone().into_iter();
         let bots = bots.filter(|bot| own.is_none_or(|own| own.contains(&bot.id)));
         let all = bots.flat_map(|bot| {
-            let found = bot.journal.trouble(MAX_TROUBLE).into_iter();
-            found.map(move |entry| {
+            let mut found = match wanted {
+                Wanted::Trouble => bot.journal.trouble(most),
+                Wanted::Everything => bot.journal.entries(),
+            };
+            found.truncate(most);
+            found.into_iter().map(move |entry| {
                 let mut entry = json!(entry);
                 entry["bot"] = json!(bot.id);
                 entry
             })
         });
-        newest(all.collect())
+        newest(all.collect(), most)
     }
 
     pub fn watch(&self) -> Vec<Watch> {
         let bots = lock(&self.bots).clone().into_iter();
         let bots = bots.map(|bot| {
+            let facts = bot.facts();
             let live = lock(&bot.live);
             Watch {
+                facts,
                 id: bot.id.clone(),
                 name: bot.config().name.clone(),
                 wanted: bot.wanted.load(Ordering::Relaxed),

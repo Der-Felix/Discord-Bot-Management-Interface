@@ -2,7 +2,9 @@
 "use strict";
 
 let botTab = "start",
-  moduleQuery = "";
+  moduleQuery = "",
+  // Die Module lassen sich gerade verschieben.
+  arranging = false;
 const recent = new Map();
 
 function button(symbol, text, action, kind = "outline") {
@@ -58,6 +60,7 @@ function renderBot(target, bot) {
   head.querySelector(".handle").textContent = bot.username || "";
   showPicture(head.querySelector(".avatar"), bot.avatar, 29);
   const tools = head.querySelector(".tools");
+  if (!draft && mayAdjust(bot) && bot.servers.length) tools.append(button("bolt", "Aktionen", () => openActions(bot)));
   if (edits) tools.append(button("sliders", "Verwalten", () => openWizard(null, bot)));
   if (draft ? owns : edits)
     tools.append(
@@ -125,7 +128,11 @@ function startPage(body, bot) {
   }
   if (bot.has_token && bot.pulse) body.append(tiles(bot));
   const main = make("div", "sidePanels"),
-    side = make("div", "sidePanels");
+    side = make("div", "sidePanels"),
+    servers = serverPanel(bot, online),
+    // Wo es etwas zu tun gibt, steht es ganz oben.
+    first = online && mayAdjust(bot) && bot.servers.some((server) => server.available);
+  if (first) main.append(servers);
   if (mayAdjust(bot)) main.append(builder(bot));
   if (edits && bot.has_token) {
     const list = make("div", "recent");
@@ -133,8 +140,7 @@ function startPage(body, bot) {
     drawRecent(list, bot);
     loadRecent(bot, list);
   }
-  const servers = serverPanel(bot, online);
-  (main.children.length ? side : main).append(servers);
+  if (!first) (main.children.length ? side : main).append(servers);
   side.append(shortcutsPanel(bot));
   body.append(make("div", "workspaceGrid", main, side));
 }
@@ -223,6 +229,9 @@ function serverPanel(bot, online) {
       ),
     );
   } else rows.classList.add("populated");
+  // Bei wenigen Servern stehen die Aktionen gleich dabei, sonst je Zeile zwei Knöpfe.
+  const roomy = bot.servers.length <= 3;
+  rows.classList.toggle("roomy", roomy);
   for (const server of bot.servers) {
     const live = online && server.available,
       name = server.name || server.id,
@@ -231,11 +240,17 @@ function serverPanel(bot, online) {
     entry.disabled = !!me.guest;
     const row = make("div", "serverRow", entry);
     rows.append(row);
-    if (!live || !bot.modules.includes("music") || !mayAdjust(bot)) continue;
-    const music = button("music", "", () => openPlayer(bot, server.id), "icon");
-    music.title = "Musik steuern";
-    music.setAttribute("aria-label", "Musik auf " + name + " steuern");
-    row.append(music);
+    if (!live || !mayAdjust(bot)) continue;
+    const act = button("bolt", "Aktionen", () => openActions(bot, server.id));
+    act.setAttribute("aria-label", "Aktionen auf " + name);
+    const music = bot.modules.includes("music") && button("music", "Musik steuern", () => openPlayer(bot, server.id));
+    if (music) music.setAttribute("aria-label", "Musik auf " + name + " steuern");
+    if (!roomy) {
+      row.append(...[music, act].filter(Boolean));
+      continue;
+    }
+    if (music) row.append(music);
+    rows.append(make("div", "quickKeys", ...actionKeys(bot, server.id)));
   }
   const link = button("network", "Bot-Map", () => showMap(bot.id), "mapLink");
   return panel("Discord-Server", me.guest ? null : link, rows);
@@ -244,6 +259,7 @@ function shortcutsPanel(bot) {
   const list = make("div", "quick"),
     edits = may(bot, "edit");
   for (const [allowed, symbol, name, text, action] of [
+    [mayAdjust(bot), "bolt", "Aktionen", "Nachrichten, Umfragen, Spiele und Moderation auf Knopfdruck", () => openActions(bot)],
     [edits, "user", "Profil & Status", "Name, Bild und was der Bot gerade tut", () => openPersona(bot)],
     [may(bot, "owner"), "welcome", "Freigeben", "Wer den Bot mit verwalten darf", () => openShare(bot)],
     [!me.guest, "pulse", "Verfügbarkeit", "Ausfälle, Statusseite und Warnungen", () => openUptime(bot)],
@@ -271,6 +287,8 @@ function modulePage(body, bot) {
   find.append(search);
   const count = make("span", "", bot.modules.length + " von " + moduleKeys.length + " an");
   bar.append(find, count);
+  if (arranging) return arrangeModules(body);
+  if (!me.guest) bar.append(button("move", "Anordnen", () => arrange(true)));
   if (edits) bar.append(button("sliders", "Module auswählen", () => openWizard(null, bot)));
   const list = make("div", "moduleRows workspacePanel"),
     none = make("p", "hint", "Dazu gibt es kein Modul.");
@@ -280,7 +298,7 @@ function modulePage(body, bot) {
     const wanted = moduleQuery.trim().toLowerCase(),
       hit = (key) => [...presets[key], commands[key] || ""].join(" ").toLowerCase().includes(wanted);
     list.replaceChildren();
-    for (const area of areas) {
+    for (const area of myAreas()) {
       const shown = area.modules.filter((key) => !wanted || hit(key));
       if (!shown.length) continue;
       const box = areaBox(area),
@@ -298,6 +316,60 @@ function modulePage(body, bot) {
   };
   search.oninput = draw;
   draw();
+}
+function arrange(on) {
+  arranging = on;
+  renderWorkspace();
+  $("#home .moduleBar button")?.focus({ preventScroll: true });
+}
+// Bereiche und Module an eine eigene Stelle ziehen. Das gilt nur für dieses Konto.
+function arrangeModules(body) {
+  const list = make("div", "moduleRows arranging"),
+    reset = button("", "Zurücksetzen", async () => {
+      await keep(null);
+      renderWorkspace();
+    });
+  const keep = async (value) => {
+    try {
+      const saved = await saveTaste("modules", value);
+      if (!saved) delete me.tastes.modules;
+      reset.disabled = !saved;
+    } catch (e) {
+      message(e.message);
+    }
+  };
+  reset.disabled = !me.tastes?.modules;
+  const grip = (name) => {
+    const el = button("move", "", () => {}, "icon sortGrip");
+    el.setAttribute("aria-label", name + " verschieben, mit den Pfeiltasten");
+    return el;
+  };
+  for (const area of myAreas()) {
+    const head = make("div", "sortHead", grip(area.name)),
+      rows = make("div", "sortList");
+    head.insertAdjacentHTML("beforeend", icon(area.symbol, 20));
+    head.append(make("strong", "", area.name));
+    for (const key of area.modules) {
+      const row = make("div", "sortRow sortGrip");
+      row.dataset.key = key;
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      row.setAttribute("aria-label", presets[key][0] + " verschieben, mit den Pfeiltasten");
+      row.innerHTML = icon("move", 16) + icon(key, 18);
+      row.append(make("strong", "", presets[key][0]));
+      rows.append(row);
+    }
+    const box = make("section", "sortArea", head, rows);
+    box.dataset.area = area.key;
+    list.append(box);
+  }
+  const done = () => keep([...list.querySelectorAll(".sortArea")].map((box) => ({ area: box.dataset.area, modules: [...box.querySelectorAll(".sortRow")].map((row) => row.dataset.key) })));
+  sortable(list, ".sortList", ".sortRow", ".sortRow", done);
+  sortable(list, ".moduleRows", ".sortArea", ".sortHead", done);
+  body.append(
+    make("div", "moduleBar", make("p", "hint", "Zieh Module und ganze Bereiche dorthin, wo du sie haben willst. Das gilt nur für dich, auch auf der Bot-Map."), reset, button("check", "Fertig", () => arrange(false), "primary")),
+    list,
+  );
 }
 function moduleRow(bot, key, edits) {
   const on = bot.modules.includes(key),
@@ -382,14 +454,14 @@ function logList(target, entries, bot, empty, open) {
   for (const entry of entries) {
     const at = new Date(entry.at).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
     if (at !== day) rows.push(make("h4", "", (day = at)));
-    rows.push(open ? openRow(entry, bot, open) : logRow(entry, bot));
+    rows.push(open ? openRow(entry, open.row ? bots.find((other) => other.id === entry.bot) : bot, open) : logRow(entry, bot));
   }
   target.replaceChildren(...(rows.length ? rows : [make("p", "hint", empty)]));
 }
 // Ein Klick auf die Zeile zeigt alles, was zu dem Eintrag bekannt ist.
-function openRow(entry, bot, { ids, only }) {
+function openRow(entry, bot, { ids, only, row = logRow }) {
   const box = document.createElement("details"),
-    line = make("summary", "", logRow(entry, bot));
+    line = make("summary", "", row(entry, bot));
   box.className = "logEntry";
   box.append(line);
   const fill = () => {
@@ -397,13 +469,20 @@ function openRow(entry, bot, { ids, only }) {
     const facts = [
       ["Zeitpunkt", new Date(entry.at).toLocaleString("de-DE", { dateStyle: "full", timeStyle: "medium" })],
       ["Modul", areaNames(entry.area)],
-      entry.server && ["Server", serverName(bot, entry.server) + " (" + entry.server + ")"],
+      entry.server && bot && ["Server", serverName(bot, entry.server) + " (" + entry.server + ")"],
       entry.times > 1 && ["Wiederholt", entry.times + "-mal, zuletzt zu dieser Zeit"],
       entry.took != null && ["Dauer", entry.took + " ms"],
     ].filter(Boolean);
     const list = make("dl", "", ...facts.map(([name, value]) => make("div", "", make("dt", "", name), make("dd", "", value)))),
       tools = make("div", "logTools", button("rules", "Kopieren", () => copyText(logLine(entry, bot))));
     if (entry.area) tools.append(button("search", "Nur " + areaNames(entry.area), () => only(entry)));
+    if (row !== logRow && bot)
+      tools.append(
+        button("bot", "Protokoll von " + bot.name, () => {
+          botTab = "log";
+          selectBot(bot.id);
+        }),
+      );
     box.append(make("div", "logMore", list, tools));
   };
   box.open = ids.has(entry.id);
@@ -660,25 +739,123 @@ async function restart(bot) {
   await change(bot.id, "stop");
   await change(bot.id, "start");
 }
-
-// Meldungen des Programms selbst, nur für Admins auf der Seite „Aktivität“.
-async function loadProgram() {
-  const all = $("#allTrouble .logList");
-  request("/trouble", "GET", undefined, "/api").then(
-    (entries) => drawTrouble(all, entries, 100),
-    (e) => all.replaceChildren(make("p", "err", e.message)),
-  );
-  const box = $("#programLog");
-  box.hidden = !me?.admin;
-  if (box.hidden) return;
-  try {
-    const entries = await request("", "GET", undefined, "/api/log");
-    logList(box.querySelector(".logList"), entries, null, "Keine Meldungen. So soll es sein.");
-  } catch (e) {
-    box.querySelector(".logList").replaceChildren(make("p", "err", e.message));
-  }
+// Aktivität: was bei allen Bots, im Programm und in diesem Tab passiert ist, zum Filtern.
+const activity = { entries: [], tab: [], off: new Set(["debug"]), slot: null, most: 100, opened: new Set(), number: 0 };
+const activityFields = ["Query", "Span", "Bot", "Area", "Server"].map((name) => $("#activity" + name));
+function log(text) {
+  activity.tab.unshift({ id: "tab" + ++activity.number, at: Date.now(), level: "info", text, bot: "tab", times: 1 });
+  activity.tab.length = Math.min(activity.tab.length, 200);
 }
-setInterval(() => document.hidden || $("#activity").hidden || loadProgram(), 10000);
+const sourceName = (key) => (key === "tab" ? "Dieser Browser" : key ? bots.find((bot) => bot.id === key)?.name || "Bot" : "Programm");
+async function loadActivity() {
+  const [all, program] = await Promise.all([
+    api("/activity").catch((e) => {
+      activity.error = e.message;
+      return null;
+    }),
+    me?.admin ? api("/log").catch(() => []) : [],
+  ]);
+  if (all) activity.error = "";
+  const old = activity.entries.filter((entry) => entry.bot && entry.bot !== "tab");
+  // Jeder Bot zählt für sich, erst zusammen mit ihm ist eine Nummer eindeutig.
+  const own = (entry) => (typeof entry.id === "number" ? { ...entry, id: entry.bot + ":" + entry.id } : entry);
+  activity.entries = [...(all?.map(own) || old), ...program.map((entry) => own({ ...entry, bot: "" })), ...activity.tab].sort((a, b) => b.at - a.at);
+  // Wer gerade Text markiert, verliert die Auswahl nicht.
+  if (!getSelection().toString()) drawActivity();
+}
+const activityChart = logChart((range) => {
+  activity.slot = activity.slot?.[0] === range[0] ? null : range;
+  drawActivity();
+});
+$("#activityChart").append(activityChart);
+function drawActivity() {
+  const [query, span, bot, area, server] = activityFields.map((field) => field.value),
+    wanted = query.toLowerCase().trim().split(/\s+/).filter(Boolean),
+    width = { 168: 4 * 3600000, 24: 1800000, 1: 120000 }[span],
+    end = Math.ceil(Date.now() / width) * width,
+    begin = end - span * 3600000,
+    [from, to] = activity.slot || [begin, Infinity],
+    fits = (entry) => {
+      if (entry.at < begin || (area && (entry.area || "-") !== area) || (server && entry.server !== server)) return false;
+      if (bot && (entry.bot || "-") !== bot) return false;
+      const text = (entry.text + " " + sourceName(entry.bot) + " " + areaNames(entry.area)).toLowerCase();
+      return wanted.every((word) => text.includes(word));
+    };
+  const all = activity.entries,
+    found = all.filter(fits),
+    leveled = found.filter((entry) => !activity.off.has(entry.level)),
+    shown = leveled.filter((entry) => entry.at >= from && entry.at < to);
+  // Nur was vorkommt, steht zur Auswahl.
+  const offer = (field, keys, none, name) => {
+    const names = [...new Set([...keys, ...(field.value ? [field.value] : [])])].map((key) => [key, name(key)]).sort((a, b) => a[1].localeCompare(b[1]));
+    fillFilter(field, none, names, field.value);
+  };
+  offer($("#activityBot"), all.map((entry) => entry.bot || "-"), "Alle Quellen", (key) => sourceName(key === "-" ? "" : key));
+  offer($("#activityArea"), all.map((entry) => entry.area || "-"), "Alle Module", (key) => (key === "-" ? "Allgemein" : areaNames(key)));
+  const place = (id) => bots.flatMap((other) => other.servers).find((other) => other.id === id)?.name || "Server " + id;
+  offer($("#activityServer"), all.map((entry) => entry.server).filter(Boolean), "Alle Server", place);
+  $("#activityServer").hidden = $("#activityServer").options.length < 2;
+  const levels = $("#activityLevels"),
+    held = levels.contains(document.activeElement) && document.activeElement.dataset.level;
+  levels.replaceChildren(
+    ...[...logOrder].reverse().map((level) => {
+      const on = !activity.off.has(level),
+        el = button("", { error: "Fehler", warn: "Warnungen", info: "Infos", debug: "Details" }[level], () => {
+          on ? activity.off.add(level) : activity.off.delete(level);
+          drawActivity();
+        }, "levelChip " + level);
+      el.append(make("b", "", String(found.filter((entry) => entry.level === level).length)));
+      el.dataset.level = level;
+      el.setAttribute("aria-pressed", on);
+      return el;
+    }),
+  );
+  if (held) levels.querySelector(`[data-level="${held}"]`).focus({ preventScroll: true });
+  if (activity.slot) {
+    const time = activity.slot.map((at) => new Date(at).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })).join(" bis ");
+    levels.append(button("x", time, () => ((activity.slot = null), drawActivity()), "text"));
+  }
+  $("#activityReset").hidden = !(query || bot || area || server || activity.slot || activity.off.size !== 1 || !activity.off.has("debug"));
+  activityChart.show(leveled, begin, end, width);
+  activity.shown = shown;
+  const list = $("#activityList"),
+    at = [...list.querySelectorAll("summary,button")].indexOf(document.activeElement),
+    more = shown.length > activity.most && button("", "Weitere " + Math.min(100, shown.length - activity.most) + " von " + shown.length + " anzeigen", () => ((activity.most += 100), drawActivity()), "outline more");
+  logList(list, shown.slice(0, activity.most), null, activity.error || (all.length ? "Dazu gibt es keine Einträge. Ändere die Filter oder den Zeitraum." : "Hier ist noch nichts passiert."), {
+    ids: activity.opened,
+    only: (entry) => {
+      $("#activityArea").value = entry.area;
+      drawActivity();
+    },
+    row: activityRow,
+  });
+  if (more) list.append(more);
+  if (at >= 0) list.querySelectorAll("summary,button")[at]?.focus({ preventScroll: true });
+}
+function activityRow(entry) {
+  const row = logRow(entry, bots.find((bot) => bot.id === entry.bot)),
+    from = make("span", "logFrom", sourceName(entry.bot));
+  row.querySelector(".logText").after(from);
+  return row;
+}
+for (const field of activityFields)
+  field[field.type === "search" ? "oninput" : "onchange"] = () => {
+    activity.most = 100;
+    if (field.id === "activitySpan") activity.slot = null;
+    drawActivity();
+  };
+$("#activityReset").onclick = () => {
+  for (const field of activityFields) if (field.id !== "activitySpan") field.value = "";
+  activity.off = new Set(["debug"]);
+  activity.slot = null;
+  drawActivity();
+  $("#activityQuery").focus();
+};
+$("#activitySave").onclick = () => {
+  const lines = (activity.shown || []).map((entry) => "[" + sourceName(entry.bot) + "] " + logLine(entry, bots.find((bot) => bot.id === entry.bot)));
+  save("aktivitaet-" + new Date().toISOString().slice(0, 10) + ".txt", lines.join("\n") + "\n");
+};
+setInterval(() => document.hidden || $("#activity").hidden || document.querySelector("dialog[open]") || loadActivity(), 10000);
 
 // Baukasten: eigene Befehle, Antworten, Abläufe, geplante und feste Nachrichten
 let customPart = "commands";

@@ -1,0 +1,9 @@
+[package]
+name = "say"
+version = "0.1.0"
+edition = "2021"
+description = "Texte des Bots in allen Sprachen, beim Uebersetzen des Programms eingesetzt"
+publish = false
+
+[lib]
+proc-macro = true

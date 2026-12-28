@@ -1,0 +1,2450 @@
+ Die Direktnachricht kam nicht an.	 No ha llegado el mensaje directo.
+ Die automatische Strafe wurde ausgeführt.	 Se ha aplicado la sanción automática.
+ · weitere Titel der Liste folgen automatisch	 · los demás títulos de la lista siguen solos
+ ⚠️ nicht erreichbar	 ⚠️ sin conexión
+(Server verwalten)	(Gestionar servidor)
+(ohne Text)	(sin texto)
+**Bibliothek** · Zum Abspielen eine Nummer wählen	**Biblioteca** · Elige un número
+**Nur für das Team**\n	**Solo para el equipo**\n
+0 bis 200, Standard: 100 (Originalqualität)	De 0 a 200, por defecto: 100 (original)
+Ab diesem Level	Desde este nivel
+Ab so vielen	A partir de tantos
+Ab welcher Sekunde (Standard: 0)	Desde qué segundo (por defecto: 0)
+Ablehnen	Rechazar
+Abonniert eine Quelle	Suscribirse a una fuente
+Adresse nicht erlaubt	Dirección no permitida
+Alle Befehle dieses Bereichs	Todos los comandos de esta área
+Alle dürfen wieder rein	Todos pueden volver a entrar
+Alle im Sprachkanal dürfen die Musik steuern.	Todos en el canal de voz pueden controlar la música.
+Alles spricht dafür.	Todo apunta a ello.
+An welches Team geht deine Nachricht?	¿Para qué equipo es tu mensaje?
+Angebote im Shop	Ofertas de la tienda
+Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.	Se conservan los mensajes fijados y los de más de 14 días.
+Annehmen	Aceptar
+Antwort gelöscht.	Respuesta borrada.
+Antwortet automatisch auf Wörter	Responder a palabras automáticamente
+Antwortet dem Mitglied in diesem Thread	Responder al miembro en este hilo
+Antwortet in einem Kanal auf alles	Responder a todo en un canal
+Anzahl (Standard: 1)	Cantidad (por defecto: 1)
+Anzahl der Seiten (Standard: 6)	Número de caras (por defecto: 6)
+April	Abril
+Arabisch	Árabe
+Audio	Audio
+Audio- oder Videodatei, maximal 25 MiB	Archivo de audio o vídeo, máx. 25 MiB
+Audit-Log einsehen	Ver el registro de auditoría
+Auf YouTube suchen	Buscar en YouTube
+Auf diesem Bot ist noch kein Modul aktiv.	Este bot aún no tiene módulos activos.
+Auf keinen Fall.	Ni hablar.
+Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	Ningún equipo de nuestros servidores en común acepta mensajes ahora.
+Aufnahme löschen statt senden	Borrar la grabación en vez de enviarla
+August	Agosto
+Auswahlmenü	Menú desplegable
+Automatische Rolle	Rol automático
+Autoplay ist aus.	El autoplay está desactivado.
+Bannen	Banear
+Bannt ein Mitglied	Banear a un miembro
+Bass	Graves
+Beantwortet jede Frage	Responde a cualquier pregunta
+Beende zuerst die Musik mit `/stop`.	Primero para la música con `/stop`.
+Beendet das Gespräch in diesem Thread	Terminar la conversación de este hilo
+Beendet ein Abo	Cancelar una suscripción
+Beendet ein Gewinnspiel sofort	Terminar un sorteo ya
+Beendet sie und sendet die Datei	Terminar y enviar el archivo
+Beendet – keine Teilnehmenden	Terminado: sin participantes
+Begrenzt deinen Raum	Limitar tu sala
+Begrüßt neue Mitglieder und gibt ihnen eine Rolle	Saludar a los nuevos y darles un rol
+Begrüßt zusätzlich per Direktnachricht	Saludar también por mensaje directo
+Begrüßung	Bienvenida
+Begrüßung und Rolle sind abgeschaltet.	La bienvenida y el rol están desactivados.
+Beigetreten	Se ha unido
+Beitritte und Austritte	Entradas y salidas
+Beleidigungen	Insultos
+Benennt deinen Raum um	Cambiar el nombre de tu sala
+Beschreibung	Descripción
+Besitzen	Poseer
+Bessere Modelle kosten mehr	Los mejores modelos cuestan más
+Bestraft ab einer Anzahl von Verwarnungen automatisch	Sancionar solo tras varias advertencias
+Bestraft alle, wenn zu viele auf einmal beitreten	Sancionar a todos si entran muchos de golpe
+Bestätigen	Verificar
+Bestätigt	Verificado
+Bestätigung abgeschaltet.	Verificación desactivada.
+Betroffenes Mitglied	El miembro afectado
+Bewerben	Postularse
+Bewerbung ablehnen	Rechazar solicitud
+Bewerbung angenommen	Solicitud aceptada
+Bietet einen Tausch an	Proponer un intercambio
+Bietet etwas an	Ofrecer algo
+Bild senden?	¿Enviar una imagen?
+Bildadresse (https)	Dirección de la imagen (https)
+Bist du ein Mensch?	¿Eres humano?
+Bitte Audio oder Video hochladen, z. B. MP3, WAV, FLAC, MP4 oder WebM.	Sube audio o vídeo, p. ej. MP3, WAV, FLAC, MP4 o WebM.
+Bitte eine Datei auswählen.	Elige un archivo.
+Bitte eine Discord-Datei bis 25 MiB auswählen.	Elige un archivo de Discord de hasta 25 MiB.
+Bitte eine Frage angeben.	Escribe una pregunta.
+Bitte einen einzelnen YouTube- oder Spotify-Link angeben.	Indica un único enlace de YouTube o Spotify.
+Bitte mindestens zwei Antworten angeben.	Escribe al menos dos respuestas.
+Bitte noch einmal.	Inténtalo otra vez.
+Bitte nutze einen einzelnen Spotify-Titel als https://open.spotify.com/track/…	Usa una sola canción de Spotify, como https://open.spotify.com/track/…
+Bitte verlinke ein einzelnes YouTube-Video, keine Playlist.	Enlaza un solo vídeo de YouTube, no una lista.
+Bitte verlinke eine einzelne Audio- oder Videodatei, z. B. MP3, FLAC oder MP4.	Enlaza un solo archivo de audio o vídeo, p. ej. MP3, FLAC o MP4.
+Blockiert Beleidigungen nach Discords Wortlisten	Bloquear insultos con las listas de Discord
+Blockiert Einladungen zu anderen Servern	Bloquear invitaciones a otros servidores
+Blockiert Links	Bloquear enlaces
+Blockiert Nachrichten mit vielen Erwähnungen	Bloquear mensajes con muchas menciones
+Blockiert Wörter	Bloquear palabras
+Blockiert, was Discord als Spam erkennt	Bloquear lo que Discord detecta como spam
+Boosts	Mejoras
+Bremst den Kanal	Activar el modo lento del canal
+Buchstabe oder ganzes Wort	Una letra o la palabra entera
+Chattet mit Claude	Chatea con Claude
+Chinesisch	Chino
+Claude Haiku 5.5 (am günstigsten)	Claude Haiku 5.5 (el más barato)
+Claude Opus 5.6 (am besten)	Claude Opus 5.6 (el mejor)
+Claude Sonnet 5.6 (günstiger)	Claude Sonnet 5.6 (más barato)
+Claude ist gerade überlastet. Versuch es gleich noch einmal.	Claude está saturado ahora. Prueba en un momento.
+Community	Comunidad
+Da ist kein Platz.	Ahí no hay sitio.
+Dabei	Voy
+Dafür brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	Necesitas «Gestionar servidor» o «Gestionar expresiones».
+Dafür brauchst du „Events verwalten“.	Necesitas «Gestionar eventos» para esto.
+Dafür brauchst du „Kanäle verwalten“.	Necesitas «Gestionar canales» para esto.
+Dafür brauchst du „Mitglieder moderieren“ oder die Rolle des Teams.	Necesitas «Aislar miembros» o el rol del equipo para esto.
+Dafür brauchst du „Mitglieder verschieben“.	Necesitas «Mover miembros» para esto.
+Dafür brauchst du „Nachrichten verwalten“.	Necesitas «Gestionar mensajes» para esto.
+Dafür brauchst du „Rollen verwalten“.	Necesitas «Gestionar roles» para esto.
+Dafür brauchst du „Server verwalten“.	Necesitas «Gestionar servidor» para esto.
+Dafür fehlt dir das nötige Recht.	No tienes permiso para esto.
+Dafür muss das Modul „Spielgeld“ aktiv sein.	Para esto debe estar activo el módulo «Economía».
+Dafür reicht dein Guthaben nicht.	No tienes saldo suficiente para eso.
+Darauf kannst du wetten.	Puedes apostar por ello.
+Darin gibt es nichts vorzulesen.	No hay nada que leer en voz alta.
+Darin steht kein Text.	No tiene texto.
+Darüber entscheidet das Team.	Eso lo decide el equipo.
+Darüber wurde schon entschieden.	Esto ya está decidido.
+Das Gewinnspiel wird jetzt ausgelost.	Ahora mismo se están sorteando los ganadores.
+Das Guthaben des API-Kontos ist aufgebraucht.	La cuenta de la API se ha quedado sin saldo.
+Das Mindestalter darf höchstens 365 Tage sein.	La edad mínima máxima es de 365 días.
+Das Mitglied ist ungültig.	El miembro no es válido.
+Das Team hat gerade sehr viele Gespräche. Versuche es später.	El equipo tiene muchas conversaciones ahora. Prueba más tarde.
+Das Team hat gerade zu viele offene Bewerbungen.	El equipo tiene demasiadas solicitudes abiertas ahora.
+Das bleibt besser ein Geheimnis.	Mejor que siga siendo un secreto.
+Das darf nur das Team.	Solo el equipo puede hacer eso.
+Das darf nur die DJ-Rolle.	Solo el rol de DJ puede hacer eso.
+Das dürfen nur Administratoren.	Solo los administradores pueden hacerlo.
+Das dürfen nur Personen im aufgenommenen Kanal.	Solo pueden hacerlo quienes estén en el canal grabado.
+Das entscheidet das Team.	Eso lo decide el equipo.
+Das geht nicht bei Inhabern und Administratoren.	Eso no funciona con propietarios ni administradores.
+Das geht nur im Thread eines Gesprächs.	Eso solo funciona en el hilo de una conversación.
+Das geht nur in deinem eigenen Raum.	Eso solo funciona en tu propia sala.
+Das geht nur in einem Ticket.	Eso solo funciona en un ticket.
+Das geht weder bei dir selbst noch bei mir.	Eso no funciona ni contigo ni conmigo.
+Das gibt es hier nicht. Schau in `/shop list`.	Eso no está disponible aquí. Mira `/shop list`.
+Das gibt es nicht.	Eso no existe.
+Das ist nicht dein Spiel. Starte mit `/casino blackjack`.	Esta no es tu partida. Empieza con `/casino blackjack`.
+Das kostenlose Kontingent des Übersetzers ist für heute aufgebraucht.	Hoy se ha agotado la cuota gratuita del traductor.
+Das war die falsche Zahl.	Ese no era el número.
+Das war falsch. Versuche es in 20 Sekunden noch einmal.	Has fallado. Prueba de nuevo en 20 segundos.
+Das war zu schnell. Warte eine Minute.	Demasiado rápido. Espera un minuto.
+Das wurde schon geraten.	Eso ya se ha probado.
+Datei aus /backup export	Archivo de /backup export
+Datei hinzufügen	Añadir un archivo
+Datei nicht mehr vorhanden. Bitte erneut suchen.	El archivo ya no existe. Busca de nuevo.
+Datei zuordnen	Asignar archivo
+Dateien anhängen	Adjuntar archivos
+Datum	Fecha
+Dauer in Minuten (höchstens 40320 = 28 Tage)	Duración en minutos (máx. 40320 = 28 días)
+Dazu kann ich nichts sagen.	Sobre eso no puedo decir nada.
+Dein Geburtstag ist gelöscht.	Se ha borrado tu cumpleaños.
+Dein Sprachkanal hat sich geändert.	Tu canal de voz ha cambiado.
+Dein Tipp	Tu intento
+Dein Vorschlag	Tu sugerencia
+Deine Antwort	Tu respuesta
+Deine Bewerbung liegt schon beim Team.	El equipo ya tiene tu solicitud.
+Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	No se ha podido entregar tu mensaje. Prueba más tarde.
+Deine höchste Rolle muss über der des Mitglieds stehen.	Tu rol más alto debe superar al suyo.
+Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	La clave de API ha sido rechazada. El operador debe revisarla en el panel.
+Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	El intervalo mínimo es de diez minutos, p. ej. `12h`.
+Der Bot bleibt dauerhaft in deinem Sprachkanal	El bot se queda siempre en tu canal de voz
+Der Dienst hat unverständlich geantwortet.	No entiendo la respuesta del servicio.
+Der Dienst ist gerade nicht erreichbar.	El servicio no está disponible ahora.
+Der Download hat zu lange gedauert.	La descarga ha tardado demasiado.
+Der Kanal ist nicht mehr gebremst.	El modo lento está desactivado.
+Der Kanal ist ungültig.	El canal no es válido.
+Der Link führt aus der Musikbibliothek heraus.	El enlace sale de la biblioteca de música.
+Der Link ist ungültig.	El enlace no es válido.
+Der Musikordner ist nicht beschreibbar.	No se puede escribir en la carpeta de música.
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten (höchstens 32 Zeichen).	El nombre solo puede tener minúsculas, números, - y _ (máx. 32 caracteres).
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten.	El nombre solo puede tener minúsculas, números, - y _.
+Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).	Falta el nombre o la tienda está llena (máx. 25 ofertas).
+Der Tausch wurde abgelehnt.	Se ha rechazado el intercambio.
+Der Titel ist bereits zu Ende.	La canción ya ha terminado.
+Der Zählkanal ist abgeschaltet.	El canal de contar está desactivado.
+Der Übersetzer konnte diesen Text nicht übersetzen.	No se ha podido traducir este texto.
+Deutsch	Alemán
+Dezember	Diciembre
+Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.	Se ha rechazado la petición. Los detalles están en el registro del programa.
+Die Antwort ist zu groß.	La respuesta es demasiado grande.
+Die Anzeige erscheint gleich unten im Kanal.	El panel aparecerá al final del canal en un momento.
+Die Aufnahme ließ sich nicht senden. Ich brauche hier das Recht „Dateien anhängen“.	No se ha podido enviar la grabación. Aquí necesito «Adjuntar archivos».
+Die Aufnahme ließ sich nicht umwandeln.	No se ha podido convertir la grabación.
+Die Aufnahme lässt sich nicht speichern.	No se puede guardar la grabación.
+Die Aufnahme war leer: Niemand, der zugestimmt hat, war zu hören.	La grabación está vacía: no se oyó a nadie que hubiera aceptado.
+Die Begrüßung bekommt ein Bild.	La bienvenida lleva una imagen.
+Die Bestätigung ist abgeschaltet.	La verificación está desactivada.
+Die Datei in der Musikbibliothek ist leer.	El archivo de la biblioteca está vacío.
+Die Datei ist in der Musikbibliothek nicht erreichbar.	No se puede acceder al archivo en la biblioteca de música.
+Die Dauer ist ungültig.	La duración no es válida.
+Die Musik steuert hier nur die DJ-Rolle. Mit `/skip` kannst du abstimmen.	Aquí solo el rol de DJ controla la música. Puedes votar con `/skip`.
+Die Musikbibliothek liefert die Datei gerade nicht aus.	La biblioteca de música no está entregando el archivo ahora.
+Die Musikbibliothek verweigert den Zugriff auf diese Datei.	La biblioteca deniega el acceso al archivo.
+Die Nachricht verschwindet gleich.	El mensaje desaparecerá en un momento.
+Die Nutzer-ID ist ungültig.	El ID de usuario no es válido.
+Die Rolle ist ungültig.	El rol no es válido.
+Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	La voz sintética no está disponible en el equipo del bot.
+Die Sprachausgabe war leer.	La voz sintética ha salido vacía.
+Die Sterne schweigen.	Las estrellas guardan silencio.
+Die Warteschlange ist leer. Starte zuerst etwas mit `/play`.	La cola está vacía. Pon algo primero con `/play`.
+Die lokale Datei konnte nicht konvertiert werden.	No se ha podido convertir el archivo local.
+Diese Adresse ist nicht erlaubt.	Esta dirección no está permitida.
+Diese Art von Einträgen gibt es nicht.	Este tipo de entrada no existe.
+Diese Art von Quelle gibt es nicht.	Este tipo de fuente no existe.
+Diese Aufnahme ist schon beendet.	Esta grabación ya ha terminado.
+Diese Auswahl gilt nicht mehr.	Esta selección ya no es válida.
+Diese Auswahl ist ungültig.	Esta selección no es válida.
+Diese Bewerbung gibt es nicht mehr.	Esta solicitud ya no existe.
+Diese Datei gibt es in der Musikbibliothek nicht.	Ese archivo no está en la biblioteca.
+Diese Datei ist keine gültige Sicherung.	Este archivo no es una copia válida.
+Diese Datei ist nicht abspielbar.	Este archivo no se puede reproducir.
+Diese Funktion ist deaktiviert. Öffne /menu erneut.	Función desactivada. Vuelve a abrir /menu.
+Diese Karte gibst du	La carta que das
+Diese Karte gibt es nicht.	Esta carta no existe.
+Diese Karte willst du	La carta que quieres
+Diese Kategorie gibt es nicht mehr.	Esta categoría ya no existe.
+Diese Nachricht ist auf diesem Server nicht erlaubt.	Aquí no está permitido este mensaje.
+Diese Nummer gibt es nicht.	Este número no existe.
+Diese Nummer gibt es nicht. Schau in `/queue` nach.	Este número no existe. Mira `/queue`.
+Diese Person ist nicht auf dem Server.	Esta persona no está en el servidor.
+Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.	Esta lista es de otra persona. Elige otro nombre.
+Diese Playlist gibt es nicht.	Esta lista no existe.
+Diese Rolle gibt es nicht mehr.	Este rol ya no existe.
+Diese Rolle hast du schon.	Ya tienes este rol.
+Diese Rolle kann nicht vergeben werden.	Este rol no se puede dar.
+Diese Runde ist schon vorbei.	Esta ronda ya ha terminado.
+Diese Sicherung gibt es nicht mehr.	Esta copia de seguridad ya no existe.
+Diese Sicherung gibt es nicht.	Esta copia de seguridad no existe.
+Diese Sprache gibt es nicht.	Este idioma no existe.
+Diese Stelle ist gerade nicht erreichbar.	Ahora no se puede saltar a esa posición.
+Diese Strafe gibt es nicht.	Esta sanción no existe.
+Diese Verknüpfung gibt es nicht.	Este enlace no existe.
+Diese Verwarnung gibt es nicht.	Esta advertencia no existe.
+Diese Zahl gibt es nicht.	Este número no existe.
+Diesen Auslöser gibt es nicht.	Este activador no existe.
+Diesen Befehl gibt es nicht.	Este comando no existe.
+Diesen Filter gibt es nicht.	Este filtro no existe.
+Diesen Sound gibt es nicht mehr.	Este sonido ya no existe.
+Diesen Sound gibt es nicht.	Este sonido no existe.
+Diesen Sprachkanal gibt es nicht mehr.	Este canal de voz ya no existe.
+Diesen Tag gibt es nicht.	Este día no existe.
+Diesen Termin gibt es nicht mehr.	Este evento ya no existe.
+Diesen Termin gibt es nicht oder er gehört dir nicht.	Este evento no existe o no es tuyo.
+Diesen Textkanal gibt es nicht mehr.	Este canal de texto ya no existe.
+Diesen YouTube-Kanal finde ich nicht.	No encuentro este canal de YouTube.
+Dieser Befehl funktioniert nur auf einem Server.	Este comando solo funciona en un servidor.
+Dieser Filter war nicht aktiv.	Este filtro no estaba activo.
+Dieser Kanal gehört nicht zu diesem Server.	Este canal no es de este servidor.
+Dieser Link ist in der Musikbibliothek nicht erlaubt.	Este enlace no está permitido en la biblioteca de música.
+Dieser Link ist schon belegt. Nutze /play.	Este enlace ya está ocupado. Usa /play.
+Dieser Vorschlag ist zu alt.	Esta sugerencia es demasiado antigua.
+Dieses Angebot ist abgelaufen.	Esta oferta ha caducado.
+Dieses Angebot ist nicht für dich.	Esta oferta no es para ti.
+Dieses Gewinnspiel ist beendet.	Este sorteo ya ha terminado.
+Dieses Mitglied ist nicht in deinem Raum.	Este miembro no está en tu sala.
+Dieses Mitglied kann wieder schreiben.	Este miembro ya puede volver a escribir.
+Dieses Modul ist nicht aktiv.	Este módulo no está activo.
+Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	Esta partida ha terminado. Empieza otra con `/game`.
+Dieses Subreddit ist gerade nicht erreichbar.	Este subreddit no está disponible ahora.
+Dieses Team nimmt gerade keine Nachrichten an.	Este equipo no acepta mensajes ahora mismo.
+Dieses Ticket ist schon geschlossen.	Este ticket ya está cerrado.
+Direkt zu einem Bereich	Ir directo a un área
+Discord ist nicht erreichbar.	No se puede conectar con Discord.
+Discord-Datei nicht verfügbar. Bitte erneut hochladen.	El archivo de Discord no está disponible. Súbelo de nuevo.
+Doppelte Gewinnchance	Duplica la probabilidad de ganar
+Drei gleiche gewinnen	Tres iguales ganan
+Drei in einer Reihe	Tres en raya
+Du bist noch nicht dran.	Aún no es tu turno.
+Du brauchst Hilfe? Öffne ein Ticket. Nur du und das Team sehen es.	¿Necesitas ayuda? Abre un ticket. Solo tú y el equipo podéis verlo.
+Du darfst diese Rolle nicht vergeben.	No puedes dar este rol.
+Du darfst hier keine Umfragen erstellen.	Aquí no puedes crear encuestas.
+Du hast Hunde ausgeführt	Has paseado perros
+Du hast Kisten geschleppt	Has cargado cajas
+Du hast Nachhilfe gegeben	Has dado clases particulares
+Du hast Pizza ausgeliefert	Has repartido pizzas
+Du hast diese Rolle schon.	Ya tienes este rol.
+Du hast ein Fahrrad geflickt	Has arreglado una bici
+Du hast ein Konzert gemischt	Has mezclado un concierto
+Du hast ein Logo entworfen	Has diseñado un logo
+Du hast einen Garten umgegraben	Has cavado un jardín
+Du hast einen Server repariert	Has reparado un servidor
+Du hast im Café ausgeholfen	Has echado una mano en la cafetería
+Du hast keine doppelten Karten.	No tienes cartas repetidas.
+Du hast schon gewählt.	Ya has elegido.
+Du hattest schon deinen Versuch.	Ya has gastado tu intento.
+Du musst in einem Sprachkanal sein.	Tienes que estar en un canal de voz.
+Du nimmst nicht mehr teil.	Ya no participas.
+Du spielst hier nicht mit.	No formas parte de esta partida.
+Effekt	Efecto
+Eher nicht.	Mejor no.
+Eigene Audio- oder Videodatei, maximal 25 MiB	Tu archivo de audio o vídeo, máx. 25 MiB
+Eigene Befehle für diesen Server	Comandos propios de este servidor
+Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	Guarda tu propio archivo para este servidor y ponlo en el canal de voz
+Eigene Playlists speichern und abspielen	Guarda y escucha tus propias listas
+Eigene Räume	Salas propias
+Eigene Sprachkanäle auf Zeit	Tus propios canales de voz temporales
+Bekommt, wer den Befehl nutzt	Se da a quien use el comando
+Bildadresse mit https://	Dirección de la imagen, empieza por https://
+Dein Text	Tu texto
+Der Link einer Schaltfläche muss mit https:// beginnen.	El enlace de un botón debe empezar por https://.
+Die Bildadresse muss mit https:// beginnen.	La URL de la imagen debe usar https://.
+Die Farbe muss wie `#5865f2` aussehen.	El color debe tener la forma `#5865f2`.
+Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `1d`.	No entiendo la espera. Escribe `30s` o `5m`, por ejemplo, `1d` como máximo.
+Dieser Befehl ist ausgeschaltet.	Este comando está desactivado.
+Eigener Befehl	Comando propio
+Eigener Befehl dieses Servers	Comando propio de este servidor
+Eine Schaltfläche braucht eine Beschriftung.	Un botón necesita un texto.
+Nur wer den Befehl nutzt, sieht die Antwort	Solo quien usa el comando ve la respuesta
+Schaltet einen Befehl aus oder wieder ein	Desactiva o reactiva un comando
+Steht in Discord unter dem Namen	Se muestra bajo el nombre en Discord
+Um wen es geht	Sobre quién trata
+Wartezeit je Mitglied, z. B. 30s oder 5m	Espera por miembro, p. ej. 30s o 5m
+Zum Beispiel #5865f2	Por ejemplo #5865f2
+Überschrift, macht daraus eine Karte	Título: lo convierte en una tarjeta
+Eigener Sound vom Soundboard	Sonido propio del panel de sonidos
+Ein * allein würde alle Links erlauben.	Un * solo permitiría todos los enlaces.
+Ein * allein würde alles blockieren.	Un * solo bloquearía todo.
+Ein Upload läuft. Versuche es gleich erneut.	Hay una subida en curso. Espera un momento.
+Eine Stunde stummschalten	Aislar durante una hora
+Eine der Karten fehlt in der Sammlung.	Falta una de las cartas en la colección.
+Eine der Karten ist nicht mehr da.	Una de las cartas ya no está disponible.
+Einen Moment, ich antworte gerade noch.	Un momento, aún estoy respondiendo.
+Einladungen	Invitaciones
+Einsatz zurück	Apuesta devuelta
+Einstellungen für das Team	Ajustes para el equipo
+Einziger Kanal, den Neue sehen	El único canal que ven los miembros nuevos
+Emoji der Reaktion	Emoji de la reacción
+Englisch	Inglés
+Entfernt ein Angebot	Quitar una oferta
+Entfernt eine Verknüpfung	Quitar un vínculo
+Entfernt einen Titel aus der Warteschlange	Quitar una canción de la cola
+Entfernt jemanden aus diesem Ticket	Sacar a alguien de este ticket
+Entfernt sie aus diesem Kanal	Quitarlo de este canal
+Entscheidung	Decisión
+Episch	Épica
+Erinnert dich an etwas	Recordarte algo
+Erlaubt sind 1 bis 100 Sterne.	Se permiten de 1 a 100 estrellas.
+Erlaubt sind 3 bis 100 Beitritte in 5 bis 600 Sekunden.	Se permiten de 3 a 100 entradas en 5 a 600 segundos.
+Erlaubt sind höchstens 20 Verwarnungen.	Se permiten 20 advertencias como máximo.
+Erlaubte Seiten, mit Komma getrennt	Sitios permitidos, separados por comas
+Erledigt, das Mitglied weiß Bescheid.	Hecho, se ha avisado al miembro.
+Erledigt. Eine Direktnachricht nimmt das Mitglied nicht an.	Hecho. El miembro no acepta mensajes directos.
+Errät eine Zahl	Adivina un número
+Errät gemeinsam ein Wort	Adivinad juntos una palabra
+Erscheint im Audit-Log	Aparece en el registro de auditoría
+Erscheint im Audit-Log des Servers	Aparece en la auditoría del servidor
+Erste Rolle	Primer rol
+Erstellt	Creado
+Erstellt eine Sicherung	Crear una copia de seguridad
+Erwähnungen	Menciones
+Es fehlt noch ein Text.	Falta un texto.
+Es gibt keine weiteren Teilnehmenden.	No hay más participantes.
+Es gibt nichts zu mischen.	No hay nada que mezclar.
+Es gibt noch keinen Kanal für Vorschläge (`/manage suggestion channel`).	Aún no hay canal de sugerencias (`/manage suggestion channel`).
+Es gibt schon einen Kanal dafür. Mit `/manage room off` entfernst du ihn.	Ya hay un canal para esto. Quítalo con `/manage room off`.
+Es laufen bereits zu viele Gewinnspiele.	Ya hay demasiados sorteos en marcha.
+Es läuft gerade nichts.	Ahora no está sonando nada.
+Es läuft keine Aufnahme.	No hay ninguna grabación en curso.
+Es läuft nichts. Gib einen Titel an.	No suena nada. Indica una canción.
+Es läuft schon eine Aufnahme.	Ya hay una grabación en curso.
+Es sind noch keine Regeln hinterlegt.	Aún no hay reglas.
+Es sind zu viele Reaktionsrollen eingerichtet.	Hay demasiados roles por reacción.
+Es warten schon zu viele Texte.	Ya hay demasiados textos en espera.
+Es wird gerade ein anderer Titel geladen. Versuche es gleich noch einmal.	Se está cargando otra canción. Prueba en un momento.
+Externe Emojis verwenden	Usar emojis externos
+FFmpeg fehlt. Bitte beim Bot-Host installieren.	Falta FFmpeg. Instálalo donde se ejecuta el bot.
+FFmpeg ist beschäftigt. Versuche es gleich noch einmal.	FFmpeg está ocupado. Prueba en un momento.
+FFmpeg konnte keine abspielbare Tonspur erzeugen.	FFmpeg no ha podido crear una pista de audio reproducible.
+Farbe, z. B. #5865f2	Color, p. ej. #5865f2
+Februar	Febrero
+Filter abgeschaltet.	Filtro desactivado.
+Filtert Nachrichten automatisch	Filtrar mensajes automáticamente
+Frag später noch einmal.	Pregunta más tarde.
+Fragen je Mitglied und Tag	Preguntas por miembro y día
+Französisch	Francés
+Fußzeile	Pie de página
+Fügt der Begrüßung ein Bild hinzu	Añadir una imagen a la bienvenida
+Für andere brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	Para otros necesitas «Gestionar servidor» o «Gestionar expresiones».
+Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn im Dashboard ein.	El chat con IA no tiene clave de API. El operador puede añadirla en el panel.
+Geburtstage	Cumpleaños
+Gegen wen	Contra quién
+Gemischt	Mezcla
+Gerade gibt es keine passenden Memes.	Ahora mismo no hay memes adecuados.
+Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.	Demasiadas peticiones ahora o se ha alcanzado el límite de gasto. Prueba más tarde.
+Gespeichert. Fehlt die Stimme auf dem Rechner des Bots, spricht die Standardstimme.	Guardado. Si falta la voz en el equipo del bot, hablará la voz por defecto.
+Gespeichert. Glückwünsche kommen um 9 Uhr.	Guardado. Las felicitaciones se envían a las 9:00, hora de Alemania.
+Gespeichert. Mit `/welcome test` siehst du die Begrüßung vorab.	Guardado. `/welcome test` te muestra una vista previa de la bienvenida.
+Gestaltet eine Nachricht mit Rahmen, Farbe und Bild	Diseña un mensaje con marco, color e imagen
+Gewöhnlich	Común
+Gib `wann` oder `alle` an.	Indica `when` o `every`.
+Gib den Kanal als `@name` oder Link an.	Indica el canal como `@name` o un enlace.
+Gib den Namen des Subreddits an.	Indica el nombre del subreddit.
+Gib den Twitch-Namen oder Link an.	Indica el nombre o enlace de Twitch.
+Gib einen Link oder Namen mit höchstens 300 Zeichen an.	Indica un enlace o nombre de 300 caracteres como máximo.
+Gib einen Namen an.	Indica un nombre.
+Gib einen Suchtext mit 1 bis 100 Zeichen ein.	Escribe una búsqueda de 1 a 100 caracteres.
+Gib entweder eine **datei** oder einen **link** an.	Indica un **file** o un **link**.
+Gib mindestens ein Wort an.	Indica al menos una palabra.
+Gibt dem Bot eine Rolle	Dale personalidad al bot
+Gibt diesen Kanal wieder frei	Desbloquear este canal
+Gibt eine Sicherung als Datei aus	Exportar una copia como archivo
+Glücksspiele um Spielgeld ohne echten Wert	Juegos de azar con dinero ficticio sin valor real
+Grund	Motivo
+Größte Zahl, Standard: 100	Número máximo, por defecto: 100
+Halten	Plantarse
+Hauptmenü	Menú principal
+Hebt den Timeout eines Mitglieds auf	Quitar el aislamiento a un miembro
+Hebt einen Bann auf	Quitar un ban
+Hier entstehen die Tickets	Los tickets se crean aquí
+Hier erscheinen die Meldungen	Las novedades aparecen aquí
+Hier erscheinen sie	Aparecen aquí
+Hier gibt es noch keine Befehle für dich.	Aquí aún no hay comandos para ti.
+Hier landen die Nachrichten	Los mensajes van a parar aquí
+Hier werden gerade keine Bewerbungen angenommen.	Ahora las solicitudes están cerradas.
+Hilfe vom Team, Bewerbungen, eigene Befehle und Statistik.	Ayuda del equipo, solicitudes, comandos propios y estadísticas.
+Holt die tägliche Belohnung ab	Recoger la recompensa diaria
+Holt jemanden in dieses Ticket	Traer a alguien a este ticket
+Hält eine Nachricht ganz unten im Kanal	Mantén un mensaje al final del canal
+Hängt eine Playlist an die Warteschlange an	Añadir una lista a la cola
+Höchstens 100 erlaubte Seiten je Server.	Máximo 100 sitios permitidos por servidor.
+Höchstens 1000 Wörter je Server.	Máximo 1000 palabras por servidor.
+Höchstens erlaubte Erwähnungen	Número máximo de menciones permitidas
+Höchstzahl, danach Warteliste	Máximo de plazas, luego lista de espera
+Höhen	Agudos
+ID der Gewinnspiel-Nachricht	ID del mensaje del sorteo
+ID der Terminnachricht	ID del mensaje del evento
+ID einer Nachricht in diesem Kanal	ID de un mensaje de este canal
+Ich antworte nur noch auf `/ai ask` und Erwähnungen.	Ahora solo respondo a `/ai ask` y menciones.
+Ich darf hier nicht schreiben. Ohne sichtbaren Hinweis nehme ich nicht auf.	No puedo escribir aquí. No grabo sin un aviso visible.
+Ich gehe wieder, wenn niemand mehr zuhört.	Me iré cuando ya no haya nadie escuchando.
+Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.	No puedo entrar al canal de voz. Revisa mis permisos.
+Ich kann den Text nicht lesen, weil der „Message Content Intent“ fehlt. Nimm `/modmail reply`.	No puedo leer el texto porque falta el «Message Content Intent». Usa `/modmail reply`.
+Ich spiele bereits in einem anderen Sprachkanal.	Ya estoy sonando en otro canal de voz.
+Ich spiele gerade in einem anderen Sprachkanal.	Ahora estoy sonando en otro canal de voz.
+Ich stimme zu	Acepto
+Im Shop gekauft	Comprado en la tienda
+Im Sprachkanal	En voz
+In diesem Kanal gibt es keine feste Nachricht.	Este canal no tiene mensaje fijo abajo.
+In einem Livestream kannst du nicht spulen.	No se puede avanzar en un directo.
+Inhaber	Propietario
+Inhalt	Contenido
+Internet & KI	Internet e IA
+Italienisch	Italiano
+Ja, auf jeden Fall.	Sí, sin duda.
+Januar	Enero
+Japanisch	Japonés
+Jede Antwort darf nur einmal vorkommen.	Cada respuesta solo puede aparecer una vez.
+Jetzt läuft	Está sonando
+Juli	Julio
+Juni	Junio
+Kanal für Aufstiege	Canal para las subidas de nivel
+Kanal für Glückwünsche	Canal para las felicitaciones
+Kanal für Vorschläge	Canal para las sugerencias
+Kanal für die Begrüßung	Canal para la bienvenida
+Kanal mit der Schaltfläche	Canal con el botón
+Kanal oder Rolle ist ungültig.	El canal o el rol no es válido.
+Kanäle	Canales
+Kanäle ansehen	Ver canales
+Kanäle und Rollen	Canales y roles
+Kanäle verwalten	Gestionar canales
+Kanäle, die Zahlen im Namen zeigen	Canales que muestran cifras en su nombre
+Karte	Pedir carta
+Karte ziehen	Robar una carta
+Karten	Cartas
+Kategorie für neue Tickets (optional)	Categoría para tickets nuevos (opcional)
+Kauft Rollen und Dinge für Spielgeld	Compra roles y cosas con dinero ficticio
+Kauft etwas	Comprar algo
+Kein Bild mehr.	Ya sin imagen.
+Kein Filter ist aktiv.	No hay ningún filtro activo.
+Kein Mindestalter mehr.	Ya no hay edad mínima.
+Kein XP in einem Kanal, erneut wählen hebt es auf	Canal sin XP; elegirlo otra vez lo deshace
+Kein aktives Modul braucht eine Einrichtung.	Ningún módulo activo necesita configuración.
+Kein beendetes Gewinnspiel mit dieser ID gefunden.	No hay ningún sorteo terminado con ese ID.
+Kein laufendes Gewinnspiel mit dieser ID gefunden.	No hay ningún sorteo en marcha con ese ID.
+Keine Erinnerungen.	No hay recordatorios.
+Keine Meldungen	Sin mensajes
+Keine Reaktionsrollen eingerichtet.	No hay roles por reacción.
+Keine Termine geplant.	No hay eventos previstos.
+Keine laufenden Gewinnspiele.	No hay sorteos en marcha.
+Keine lokale Datei gefunden.	No se ha encontrado ningún archivo local.
+Kicken	Expulsar
+Kickt Konten, die zu neu sind	Expulsar cuentas demasiado nuevas
+Klang	Sonido
+Kleinbuchstaben, Ziffern, - und _	Minúsculas, números, - y _
+Kleine Spiele	Minijuegos
+Klicke auf die Schaltfläche und löse die kurze Aufgabe. Danach siehst du den ganzen Server.	Pulsa el botón y resuelve la pequeña tarea. Así verás todo el servidor.
+Konto erstellt	Cuenta creada
+Konto mindestens so viele Tage alt	Antigüedad mínima de la cuenta, en días
+Konto zu neu (automatisch)	Cuenta demasiado nueva (automático)
+Konvertierung dauerte länger als zwei Minuten.	La conversión ha tardado más de dos minutos.
+Kopf	Cara
+Kopf oder Zahl	Cara o cruz
+Koreanisch	Coreano
+Laufzeit in Minuten	Duración en minutos
+Laufzeit in Stunden (Standard: 24, höchstens 768 = 32 Tage)	Duración en horas (por defecto: 24, máximo 768 = 32 días)
+Lauter	Más alto
+Lautstärke, Bass, Höhen und Effekte, ohne Angabe mit Schaltflächen	Volumen, graves, agudos y efectos; con botones si se deja vacío
+Leer lassen für den laufenden Titel	Vacío: la canción actual
+Leer lassen für die Rangliste	Vacío: la clasificación
+Leer lassen zum Abschalten	Vacío: se desactiva
+Leer lassen zum Entfernen	Vacío: se quita
+Leer lassen zum Zurücksetzen	Vacío: se restablece
+Leer lassen, um sie abzuschalten	Vacío: se desactiva
+Leer lassen: Alle dürfen steuern	Vacío: todos pueden controlarlo
+Leer lassen: gegen den Bot	Vacío: contra el bot
+Leer: dort, wo geschrieben wurde	Vacío: donde se escribió el mensaje
+Leert die Warteschlange und verlässt den Kanal	Vaciar la cola y salir del canal
+Lege zuerst mit `/welcome message` einen Kanal fest.	Pon primero un canal con `/welcome message`.
+Legendär	Legendaria
+Legt Kanal und Text der Begrüßung fest	Definir el canal y el texto de bienvenida
+Legt Termine mit Anmeldung an	Crear eventos con inscripción
+Legt den Kanal an, der eigene Räume öffnet	Crear el canal que abre salas propias
+Legt den Protokollkanal fest	Definir el canal de registro
+Legt die Nachricht für diesen Kanal fest	Definir el mensaje de este canal
+Legt die Rolle für neue Mitglieder fest	Definir el rol de los miembros nuevos
+Legt eine Antwort an	Crear una respuesta
+Legt eine Erinnerung an	Crear un recordatorio
+Legt einen Befehl an oder ändert ihn	Crear o cambiar un comando
+Legt einen Sound mit eigenem Befehl an	Añadir un sonido con su propio comando
+Legt einen Termin an	Crear un evento
+Legt einen Zählkanal an	Crear un canal contador
+Legt fehlende Rollen und Kanäle wieder an	Recrear los roles y canales que faltan
+Legt fest, wer die Musik steuern darf	Definir quién puede controlar la música
+Leiser	Más bajo
+Level	Niveles
+Level, Umfragen, Termine, Gewinnspiele und Rollen.	Niveles, encuestas, eventos, sorteos y roles.
+Levelbelohnung	Premio de nivel
+Liest Text im Sprachkanal vor	Leer un texto en voz alta en el canal de voz
+Liest alle Nachrichten eines Kanals vor	Leer en voz alta los mensajes de un canal
+Liest einen Text vor	Leer un texto en voz alta
+Link	link
+Link oder Name, bei Reddit der Name des Subreddits	Enlace o nombre; en Reddit, el nombre del subreddit
+Links	Enlaces
+Links einbetten	Insertar enlaces
+Lost neue Gewinner aus	Sortear nuevos ganadores
+Länge in Sekunden (Standard und Höchstwert: 60)	Segundos (por defecto y máximo: 60)
+Lässt jemanden trotz Sperre rein	Dejar entrar a alguien pese al bloqueo
+Läuft, wenn sonst nichts läuft, zum Beispiel ein Radio	Suena cuando no hay nada más, p. ej. una radio
+Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.	Solo quien creó la lista o quienes gestionan el servidor pueden borrarla.
+Löscht alle Zählkanäle	Borrar todos los canales contadores
+Löscht deinen Geburtstag	Borrar tu cumpleaños
+Löscht die letzten Nachrichten in diesem Kanal	Borrar los últimos mensajes de este canal
+Löscht eine Antwort	Borrar una respuesta
+Löscht eine Erinnerung	Borrar un recordatorio
+Löscht eine Playlist	Borrar una lista
+Löscht eine Sicherung	Borrar una copia de seguridad
+Löscht eine geplante Nachricht	Borrar un mensaje programado
+Löscht eine oder alle Verwarnungen	Borrar una o todas las advertencias
+Löscht einen Befehl	Borrar un comando
+Löscht einen Sound und seinen Befehl	Borrar un sonido y su comando
+Mai	Mayo
+Mehrere Antworten erlauben (Standard: nein)	Permitir varias respuestas (por defecto: no)
+Mein Guthaben	Mi saldo
+Mein Level	Mi nivel
+Meine Quellen sagen nein.	Mis fuentes dicen que no.
+Meine höchste Rolle muss über der des Mitglieds stehen.	Mi rol más alto debe superar al suyo.
+Meine höchste Rolle muss über dieser Rolle stehen.	Mi rol más alto debe superar a este rol.
+Meldet Neues von Twitch, YouTube, Reddit und RSS	Avisar de novedades de Twitch, YouTube, Reddit y RSS
+Meldet dich ab, wer dich erwähnt, bekommt den Grund	Marcarte como ausente; quien te mencione verá el motivo
+Meldungen	Novedades
+Meldungen aus dem Netz, Übersetzer und KI-Chat.	Novedades de la web, traductor y chat con IA.
+Meldungen ausschalten	Desactivar avisos
+Meldungen einschalten	Activar avisos
+Mindestalter des Kontos, 0 schaltet ab	Antigüedad mínima de la cuenta, 0 = no
+Minispiele, Abenteuer, Haustiere, Angeln und Spielgeld.	Minijuegos, aventura, mascotas, pesca y dinero ficticio.
+Mir fällt gerade keine Antwort ein. Frag noch einmal anders.	Ahora no se me ocurre respuesta. Prueba a preguntar de otra forma.
+Mischen	Mezclar
+Mischt die Warteschlange	Mezclar la cola
+Mit Komma getrennt, * steht für beliebige Zeichen, z. B. *kauf jetzt*	Separados por comas; * es cualquier cosa, p. ej. *compra ya*
+Mit wem	Con quién
+Mitglieder	Miembros
+Mitglieder bannen	Banear miembros
+Mitglieder kicken	Expulsar miembros
+Mitglieder moderieren	Aislar miembros
+Mitglieder sammeln schon Punkte. Hier legst du fest, wo ich Aufstiege melde. Ohne Kanal melde ich sie dort, wo geschrieben wurde. Rollen als Belohnung gibt es mit `/level reward`.	Los miembros ya ganan puntos. Elige aquí dónde anuncio las subidas de nivel. Sin canal, las anuncio donde escriban. Usa `/level reward` para dar roles de premio.
+Mitglieder verschieben	Mover miembros
+Mitgliedsdaten fehlen.	Faltan datos del miembro.
+Moderation	Moderación
+Moderation & Schutz	Moderación y protección
+Monat	Mes
+Musik & Sprache	Música y voz
+Musik hören, Sounds abspielen und eigene Sprachkanäle.	Escucha música, pon sonidos y crea tus propios canales de voz.
+Musik ist nicht verfügbar.	La música no está disponible.
+Musik nicht verfügbar. Öffne /menu erneut.	Música no disponible. Vuelve a abrir /menu.
+Musik suchen	Buscar música
+Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.	El almacén de música está lleno. Avisa al operador del bot.
+Muss dort installiert sein, wo der Bot läuft	Debe estar instalado donde se ejecuta el bot
+März	Marzo
+Nachricht des Bots, die ersetzt wird	Mensaje del bot que se va a sustituir
+Nachricht gestalten	Diseñar un mensaje
+Nachrichten	Mensajes
+Nachrichten der letzten Tage löschen	Borrar los mensajes de los últimos días
+Nachrichten in Threads senden	Enviar mensajes en hilos
+Nachrichten senden	Enviar mensajes
+Nachrichten verwalten	Gestionar mensajes
+Nachrichten-ID oder Emoji ist ungültig.	El ID del mensaje o el emoji no son válidos.
+Nachrichtenverlauf anzeigen	Leer el historial de mensajes
+Name der Playlist	Nombre de la lista
+Name des Befehls	Nombre del comando
+Name des Befehls, z. B. airhorn für /airhorn	Nombre del comando, p. ej. airhorn para /airhorn
+Name des Sounds	Nombre del sonido
+Name des Sounds, leer lassen zum Abschalten	Nombre del sonido; vacío para desactivar
+Name oder Emoji der Währung	Nombre o emoji de la moneda
+Name oder Link (Video, Playlist, Livestream …)	Nombre o enlace (vídeo, lista, directo …)
+Neu prüfen	Comprobar de nuevo
+Neue Mitglieder bekommen keine Rolle mehr.	Los nuevos miembros ya no reciben un rol.
+Neue Mitglieder müssen sich als Mensch bestätigen	Los nuevos miembros deben verificar que son humanos
+Neuer Eintrag	Entrada nueva
+Neuer Name	Nombre nuevo
+Neuer Raum	Sala nueva
+Neues Guthaben	Saldo nuevo
+Neues Level	Nivel nuevo
+Nicht aufnehmen	No me grabes
+Nicht dabei	No voy
+Nichts	Nada
+Nichts geplant.	Nada programado.
+Nichts geändert.	No se ha cambiado nada.
+Nicknames verwalten	Gestionar apodos
+Niederländisch	Neerlandés
+Niemand Neues darf rein	No entra nadie nuevo
+Niemand darf zweimal hintereinander.	Nadie puede contar dos veces seguidas.
+Nightcore und Slowed gelten nicht für Livestreams	Nightcore y slowed no se aplican a directos
+Nimmt den Sprachkanal auf, nur mit Zustimmung	Grabar el canal de voz, con consentimiento
+Nimmt von jemandem keine Nachrichten mehr an	Dejar de aceptar mensajes de alguien
+Nimmt wieder Nachrichten an	Volver a aceptar mensajes
+Noch kein Versuch.	Aún no hay ningún intento.
+Noch keine Abos.	Aún no hay suscripciones.
+Noch keine Einträge.	Aún no hay entradas.
+Noch keine Playlists. Speichere die Warteschlange mit `/playlist save`.	Aún no hay listas. Guarda la cola con `/playlist save`.
+Noch keine Regeln hinterlegt.	Aún no hay reglas.
+Noch keine Sicherung.	Aún no hay copias de seguridad.
+Noch keine Sounds. Lege einen mit `/manage sound add` an, z. B. `name:airhorn` und eine Datei. Danach gibt es den Befehl `/airhorn`.	Aún no hay sonidos. Añade uno con `/manage sound add`, p. ej. `name:airhorn` y un archivo. Así existirá el comando `/airhorn`.
+Noch keine automatischen Antworten.	Aún no hay respuestas automáticas.
+Noch keine eigenen Befehle. Lege einen mit `/command add` an.	Aún no hay comandos propios. Crea uno con `/command add`.
+Noch leer. Mit `/manage shop add` kommt etwas dazu.	Sigue vacía. Añade algo con `/manage shop add`.
+Noch niemand. Trag dich mit `/birthday set` ein.	Nadie aún. Añade el tuyo: `/birthday set`.
+November	Noviembre
+Nummer aus /queue	Número de /queue
+Nummer aus der Liste	Número de la lista
+Nummer aus der Liste, leer = alle	Número de la lista; vacío = todas
+Nur Buchstaben.	Solo letras.
+Nur Nachrichten dieses Mitglieds (aus den letzten 100)	Solo mensajes de este miembro (de los últimos 100)
+Nur ab diesem Level	Solo desde este nivel
+Nur eine Rolle zur selben Zeit	Solo un rol a la vez
+Nur für das Team sichtbarer Kanal	Un canal que solo vea el equipo
+Nur mit dieser Rolle	Solo con este rol
+Nur wenn die Nachricht genau so lautet	Solo si el mensaje es exactamente este
+Nutzer-ID der gebannten Person	ID de usuario de la persona baneada
+Näher an 21 als die Bank	Acércate a 21 más que el crupier
+Nötige ⭐, Standard: 3	⭐ necesarias, por defecto: 3
+Oder ein Link, z. B. YouTube	O un enlace, p. ej. de YouTube
+Offen	Abierto
+Oktober	Octubre
+Optionaler Text	Texto opcional
+Optionaler YouTube- oder Spotify-Link für spätere Wiedergabe	Enlace opcional de YouTube o Spotify para escucharlo luego
+Pause	Pausar
+Pause zwischen Nachrichten, 0 schaltet ab	Pausa entre mensajes; 0 la desactiva
+Pausiert	En pausa
+Pausiert die Wiedergabe	Pausar la reproducción
+Plant eine Nachricht	Programar un mensaje
+Platzhalter wie bei /command	Variables como en /command
+Platzhalter: {user}, {level}	Variables: {user}, {level}
+Platzhalter: {user}, {server}, {anzahl}	Variables: {user}, {server}, {count}
+Platzhalter: {user}, {server}, {text}, {zufall:a|b|c}	Variables: {user}, {server}, {text}, {random:a|b|c}
+Polnisch	Polaco
+Portugiesisch	Portugués
+Private Nachrichten an das Team	Mensajes privados al equipo
+Programmieren	Programación
+Protokoll	Registro
+Protokoll abgeschaltet.	Registro desactivado.
+Protokoll eingerichtet. Für Moderation brauche ich „Audit-Log einsehen“.	Registro listo. Para moderación necesito «Ver el registro de auditoría».
+Protokolliert, was auf dem Server passiert	Registrar lo que pasa en el servidor
+Protokollkanal	Canal de registro
+Prüfe die Kartennamen und wähle ein anderes Mitglied.	Revisa los nombres de las cartas y elige otro miembro.
+Prüft, ob der Bot erreichbar ist	Comprobar si el bot responde
+Quelle mit `/feed add` abonnieren	Suscríbete a una fuente con `/feed add`
+Quelle: lrclib.net	Fuente: lrclib.net
+RSS oder Atom	RSS o Atom
+Raid-Schutz (automatisch)	Protección antiraid (automática)
+Raid-Schutz abgeschaltet.	Protección antiraid desactivada.
+Rangliste	Clasificación
+Raten	Adivinar
+Reaktionen hinzufügen	Añadir reacciones
+Reaktionsrolle	Rol por reacción
+Rechte ergänzen	Completar permisos
+Reddit	Reddit
+Regeln	Reglas
+Regeln, Filter, Protokoll und Werkzeuge für das Team.	Reglas, filtros, registro y útiles del equipo
+Reicht einen Vorschlag ein	Enviar una sugerencia
+Richtet den Bot ein und prüft seine Rechte	Configurar el bot y revisar sus permisos
+Rolle ab einem Level	Rol a partir de un nivel
+Rolle deines Teams	El rol de tu equipo
+Rolle für den Tag	Rol del día
+Rolle für neue Mitglieder	Rol para los miembros nuevos
+Rolle nach der Bestätigung	Rol tras la verificación
+Rolle, die man dafür bekommt	Rol que se consigue
+Rollen	Roles
+Rollen verwalten	Gestionar roles
+Rollen wählen	Elegir roles
+Rollenauswahl	Selección de roles
+Rot, Schwarz oder eine Zahl	Rojo, negro o un número
+Russisch	Ruso
+Räume sind abgeschaltet.	Las salas están desactivadas.
+Sagt einen Termin ab	Cancelar un evento
+Sammelt Karten mit eigenen Figuren	Colecciona cartas con personajes únicos
+Sammelt beliebte Nachrichten in einem Kanal	Reunir los mensajes populares en un canal
+Sammlung	Colección
+Schaltet Begrüßung und Rolle ab	Desactivar la bienvenida y el rol
+Schaltet das Protokoll ab	Desactivar el registro
+Schaltet das Starboard ein	Activar el starboard
+Schaltet den Schutz ab	Desactivar la protección
+Schaltet die Bestätigung ab	Desactivar la verificación
+Schaltet die Räume ab	Desactivar las salas
+Schaltet ein Mitglied vorübergehend stumm	Silenciar a un miembro un rato
+Schaltet eine Art von Einträgen ein oder aus	Activar o desactivar un tipo de entrada
+Schaltet einen Filter ab	Desactivar un filtro
+Schaltet es ab	Desactivarlo
+Schaltfläche jetzt senden in …	Enviar el botón ahora a …
+Schaltflächen	Botones
+Schenkt jemandem Spielgeld	Dar dinero ficticio a alguien
+Schließen	Cerrar
+Schließt dieses Ticket	Cerrar este ticket
+Schreib die Stelle als `1:30`, `90`, `+30` oder `-15`.	Escribe la posición como `1:30`, `90`, `+30` o `-15`.
+Schreib die Zeit als `24.12. 18:00` oder `in 2h`.	Escribe la hora: `24.12. 18:00` o `in 2h`.
+Schreib die Zeit als `24.12.2026 18:00` oder `in 2h`.	Escribe la hora como `24.12.2026 18:00` o `in 2h`.
+Schreib die Zeit als `30m`, `2h`, `3d` oder `24.12. 18:00`.	Escribe la hora como `30m`, `2h`, `3d` o `24.12. 18:00`.
+Schützt vor massenhaften Beitritten	Proteger contra entradas masivas
+Sehr wahrscheinlich.	Muy probable.
+Selten	Rara
+Seltenheit	Rareza
+Sendet Nachrichten zu einer Zeit oder regelmäßig	Enviar mensajes a una hora o periódicamente
+Sendet Rollen zum Anklicken in diesen Kanal	Enviar roles con botones a este canal
+Sendet die Bestätigung in einen Kanal	Enviar la verificación a un canal
+Sendet die Schaltfläche zum Öffnen	Enviar el botón para abrir tickets
+September	Septiembre
+Server	Servidor
+Server verwalten	Gestionar servidor
+Serverdaten sind noch nicht geladen.	Los datos del servidor aún no se han cargado.
+Serverinfo	Info del servidor
+Serverregeln	Reglas del servidor
+Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.	Apuesta a `red`, `black`, `even`, `odd` o a un número del 0 al 36.
+Setzt das Level eines Mitglieds	Definir el nivel de un miembro
+Setzt die Wiedergabe fort	Reanudar la reproducción
+Setzt ein Guthaben	Definir un saldo
+Sichert Rollen und Kanäle des Servers	Guardar copia de los roles y canales
+So viel hast du nicht.	No tienes tanto.
+So viel hast du nicht. `/money daily` und `/money work` helfen.	No tienes tanto. `/money daily` y `/money work` ayudan.
+So viele Beitritte …	Tantas entradas …
+Sound, wenn ein Mitglied einen Sprachkanal betritt	Sonido al entrar un miembro a un canal de voz
+Soundboard	Panel de sonidos
+Soundboard: Sounds abspielen	Panel de sonidos: reproduce sonidos
+Spam	Spam
+Spanisch	Español
+Speichert die Warteschlange als Playlist	Guardar la cola como lista
+Sperrt diesen Kanal für alle ohne Sonderrechte	Bloquear este canal a quien no tenga permisos especiales
+Spiele	Juegos
+Spielgeld	Dinero ficticio
+Spielgeld ohne echten Wert	Dinero ficticio sin valor real
+Spielt einen Link oder einen Titel aus der Bibliothek	Reproducir un enlace o algo de la biblioteca
+Spielt einen Sound, auch während Musik läuft	Poner un sonido, incluso con música sonando
+Spielt ähnliche Titel weiter, wenn die Warteschlange leer ist	Seguir con canciones parecidas si la cola se vacía
+Spitzname geändert.	Apodo cambiado.
+Spotify-Titel sind geschützt. Nutze eine Datei.	Spotify está protegido. Usa un archivo.
+Sprache der Stimme	Idioma de la voz
+Sprache ist nicht verfügbar.	La voz no está disponible.
+Sprachkanäle	Canales de voz
+Sprechen	Hablar
+Springt zu einer Stelle im Titel	Saltar a un punto de la canción
+Stand	Estado
+Standard: 1	Por defecto: 1
+Standard: 100	Por defecto: 100
+Standard: 30	Por defecto: 30
+Standard: 6	Por defecto: 6
+Standard: Schaltflächen	Por defecto: botones
+Standard: du selbst	Por defecto: tú
+Startet die Aufnahme (Mitglieder verschieben)	Empezar la grabación (Mover miembros)
+Startet ein Gewinnspiel in diesem Kanal	Empezar un sorteo en este canal
+Startet eine Umfrage in diesem Kanal	Empezar una encuesta en este canal
+Steht in der Nachricht an das Mitglied. Darf leer bleiben.	Se incluye en el mensaje al miembro. Puede quedar vacío.
+Stein, Papier, Schere	Piedra, papel o tijera
+Stellt das Levelsystem ein	Configurar el sistema de niveles
+Stellt eine Frage	Hacer una pregunta
+Stellt eine Wissensfrage	Hacer una pregunta de trivial
+Stimmen	Votos
+Stopp	Detener
+Suchtext oder Link: Video, Playlist, Kanal, Livestream oder Audiodatei	Búsqueda o enlace: vídeo, lista, canal, directo o archivo de audio
+Tag	Día
+Tagesgeld abholen	Recoger el dinero diario
+Tauschen	Intercambiar
+Team, das die Tickets sieht	Equipo que ve los tickets
+Teilnehmen	Participar
+Termin abgesagt.	Evento cancelado.
+Text	Texto
+Text im Dashboard eintragen	Escribe el texto en el panel
+Text über der Schaltfläche	Texto encima del botón
+Threads verwalten	Gestionar hilos
+Ticket öffnen	Abrir un ticket
+Tickets	Tickets
+Tickets sind eingerichtet. Ich brauche dafür „Kanäle verwalten“ und „Rollen verwalten“.	Tickets listos. Necesito «Gestionar canales» y «Gestionar roles» para esto.
+Tickets sind nicht eingerichtet.	Los tickets no están configurados.
+Tiere	Animales
+Titel	Título
+Titel oder Link	Título o enlace
+Titel suchen oder Link öffnen	Buscar una canción o abrir un enlace
+Trägt deinen Geburtstag ein	Añadir tu cumpleaños
+Tschechisch	Checo
+Türkisch	Turco
+Ukrainisch	Ucraniano
+Umfragen erstellen	Crear encuestas
+Unbekannter Befehl.	Comando desconocido.
+Unentschieden!	¡Empate!
+Unentschieden, Einsatz zurück	Empate, apuesta devuelta
+Ungewöhnlich	Poco común
+Ungültige Zuordnung.	Asignación no válida.
+Ungültiger Audiolink.	Enlace de audio no válido.
+Ungültiger Link.	Enlace no válido.
+Unter diesem Link gibt es nichts Abspielbares.	No hay nada reproducible en este enlace.
+Unter dieser Adresse liegt kein RSS- oder Atom-Feed.	No hay ningún feed RSS o Atom ahí.
+Verabschiedet, wer den Server verlässt	Despedir a quien salga del servidor
+Verbinden	Conectar
+Verdient stündlich etwas dazu	Gana un poco cada hora
+Vergibt Rollen per Reaktion	Dar roles por reacción
+Vergisst das Gespräch in diesem Kanal	Olvidar la conversación de este canal
+Verkauft alle doppelten Karten für Spielgeld	Vender cartas repetidas por dinero ficticio
+Verknüpft ein Emoji mit einer Rolle	Vincular un emoji con un rol
+Verknüpfung entfernt. Bereits vergebene Rollen bleiben.	Vínculo quitado. Los roles dados se quedan.
+Verlass dich nicht darauf.	No cuentes con ello.
+Verlauf geschlossener Tickets	Historial de tickets cerrados
+Verlauf geschlossener Tickets (optional)	Historial de tickets cerrados (opcional)
+Verstärkt den Bass	Potenciar los graves
+Verstärkt die Höhen	Potenciar los agudos
+Verwaltet Gewinnspiele	Gestionar sorteos
+Verwarnt ein Mitglied	Advertir a un miembro
+Verwarnung gelöscht.	Advertencia borrada.
+Verwarnungen mit Verlauf	Advertencias con historial
+Vielleicht	Quizá
+Vier gewinnt	Cuatro en raya
+Von	De
+Von diesem Mitglied kommen keine Nachrichten mehr an.	No llegarán más mensajes de este miembro.
+Von wem	De quién
+Vorlesen	Leer en voz alta
+Vorlesen ist abgeschaltet.	La lectura en voz alta está desactivada.
+Vorschläge	Sugerencias
+Vorschläge mit Abstimmung	Sugerencias con votación
+Wann	Cuándo
+Warte 20 Sekunden bis zum nächsten Versuch.	Espera 20 segundos para volver a intentarlo.
+Warteschlange	Cola
+Warum	Por qué
+Was	Qué
+Was es kostet	Cuánto cuesta
+Was gezählt wird	Qué se cuenta
+Was gibt es zu gewinnen?	¿Qué se puede ganar?
+Was hier geschrieben wird, geht an das Mitglied. Beginnt eine Nachricht mit `//`, bleibt sie im Team. `/modmail close` beendet das Gespräch.	Lo que se escribe aquí le llega al miembro. Los mensajes que empiecen por `//` se quedan en el equipo. `/modmail close` termina la conversación.
+Was möchtest du machen? Nur du siehst dieses Menü.	¿Qué quieres hacer? Solo tú ves este menú.
+Was möchtest du wissen?	¿Qué quieres saber?
+Was passiert	Qué pasa
+Was unten stehen soll	Qué debe quedar abajo
+Was wiederholt wird	Qué se repite
+Was willst du wissen?	¿Qué quieres saber?
+Weiter	Reanudar
+Weitere Rolle	Otro rol
+Welche	Cuál
+Welcher Filter	Qué filtro
+Welcher Kanal	Qué canal
+Wem	A quién
+Wen	A quién
+Wer dazukommt	Quién entra
+Wer geht	Quién se va
+Wessen	De quién
+Wessen Level	De quién es el nivel
+Wie schnell man aufsteigt	A qué ritmo suben de nivel los miembros
+Wie viel	Cuánto
+Wie viel du setzt	Cuánto apuestas
+Wie viele Nachrichten (1 bis 100)	Cuántos mensajes (de 1 a 100)
+Wiederherstellen	Restaurar
+Wiederholen	Repetir
+Wiederholen, zum Beispiel 1d oder 12h	Repetición, p. ej. 1d o 12h
+Wiederholt den Titel oder die Warteschlange	Repetir la canción o la cola
+Willkommen auf dem Server!	¡Te damos la bienvenida al servidor!
+Wird bei jeder Meldung erwähnt	Se menciona con cada novedad
+Wirft ein Mitglied vom Server	Expulsar a un miembro del servidor
+Wirft jemanden aus deinem Raum	Echar a alguien de tu sala
+Wo soll ich neue Mitglieder begrüßen, und welche Rolle bekommen sie? Text, Bild und Abschied stellst du im Dashboard oder mit `/welcome` ein.	¿Dónde saludo a los nuevos y qué rol reciben? Texto, imagen y despedida se ajustan en el panel o con `/welcome`.
+Wofür	Para qué
+Wofür möchtest du dich bewerben?	¿Para qué quieres postularte?
+Woher	De dónde
+Woher es kommt	De dónde viene
+Wohin	A dónde
+Wohin soll ich schreiben, was auf dem Server passiert? Nimm einen Kanal, den nur dein Team sieht.	¿Dónde anoto lo que pasa en el servidor? Usa un canal que solo vea tu equipo.
+Wohin, Standard: Deutsch	A qué idioma, por defecto: alemán
+Woran	De qué
+Worauf du setzt	A qué apuestas
+Wort oder Satz	Palabra o frase
+Worum geht es?	¿De qué se trata?
+Worüber wird abgestimmt?	¿Sobre qué es la votación?
+Wähle ein anderes Mitglied.	Elige otro miembro.
+Wähle einen Bereich, dann siehst du seine Befehle.	Elige un área para ver sus comandos.
+Wähle zuerst dein Team. Danach wählst du einen Kanal für die Schaltfläche, ich sende sie sofort dorthin.	Elige primero tu equipo. Luego eliges un canal para el botón y lo envío allí enseguida.
+Wähle zuerst die Rolle nach der Bestätigung.	Elige primero el rol tras la verificación.
+Wähle, wofür du dich bewerben möchtest. Danach beantwortest du ein paar Fragen.	Elige para qué quieres postularte. Luego respondes unas preguntas.
+Wählt das Modell	Elegir el modelo
+Wählt geheim aus.	Elegid en secreto.
+Wörter	Palabras
+Würfelt	Tirar dados
+Würfelt eine Zufallszahl	Sacar un número al azar
+Zahl	Cruz
+Zeigt Guthaben und Besitz	Ver saldo y pertenencias
+Zeigt Informationen über diesen Server	Ver información sobre este servidor
+Zeigt Informationen über ein Mitglied	Ver información sobre un miembro
+Zeigt alle Abos	Ver todas las suscripciones
+Zeigt alle Antworten	Ver todas las respuestas
+Zeigt alle Playlists dieses Servers	Ver todas las listas de este servidor
+Zeigt alle Sounds als Schaltflächen	Ver todos los sonidos como botones
+Zeigt alle Verknüpfungen	Ver todos los vínculos
+Zeigt alle eigenen Befehle	Ver todos los comandos propios
+Zeigt alle geplanten Nachrichten	Ver todos los mensajes programados
+Zeigt das Angebot	Ver las ofertas
+Zeigt dein Level als Karte	Ver tu nivel en una tarjeta
+Zeigt deine Erinnerungen	Ver tus recordatorios
+Zeigt den Songtext	Ver la letra
+Zeigt den laufenden Titel mit Steuerung neu an	Mostrar otra vez la canción con los controles
+Zeigt die Aktivität der letzten 30 Tage	Ver la actividad de los últimos 30 días
+Zeigt die Befehle, nach Bereichen geordnet	Ver los comandos por áreas
+Zeigt die Besten im Quiz	Ver los mejores del trivial
+Zeigt die Einstellungen	Ver los ajustes
+Zeigt die Reichsten	Ver los miembros más ricos
+Zeigt die Serverregeln	Ver las reglas del servidor
+Zeigt die Sicherungen	Ver las copias de seguridad
+Zeigt die Titel einer Playlist	Ver las canciones de una lista
+Zeigt die Verwarnungen eines Mitglieds	Ver las advertencias de un miembro
+Zeigt die Warteschlange	Ver la cola
+Zeigt die aktiven Filter	Ver los filtros activos
+Zeigt die aktivsten Mitglieder	Ver los miembros más activos
+Zeigt die größten Sammlungen	Ver las colecciones más grandes
+Zeigt die nächsten Geburtstage	Ver los próximos cumpleaños
+Zeigt die nächsten Termine	Ver los próximos eventos
+Zeigt dir die Begrüßung, wie sie aussehen wird	Ver cómo quedará la bienvenida
+Zeigt ein zufälliges Meme	Ver un meme al azar
+Zeigt eine Karte	Ver una carta
+Zeigt eine Sammlung	Ver una colección
+Zeigt laufende Gewinnspiele	Ver los sorteos en marcha
+Zeigt und löscht, was der Bot über dich speichert	Ver y borrar lo que el bot guarda sobre ti
+Zeigt, wer wie viele Mitglieder eingeladen hat	Ver quién ha invitado a cuántos miembros
+Zeigt, wofür du dich bewerben kannst	Ver a qué puedes postularte
+Zieht eine Karte, ein Zug je Stunde	Robar una carta, una vez por hora
+Zu vergebende Rolle	Rol que se dará
+Zum Beispiel 1:30, 90, +30 oder -15	Por ejemplo 1:30, 90, +30 o -15
+Zum Beispiel 24.12. 18:00 oder in 2h	Por ejemplo 24.12. 18:00 o in 2h
+Zum Beispiel 24.12.2026 18:00 oder in 2h	Por ejemplo 24.12.2026 18:00 o in 2h
+Zum Beispiel 30m, 2h, 3d oder 24.12. 18:00	Por ejemplo 30m, 2h, 3d o 24.12. 18:00
+Zum Beispiel 🪙 oder Taler	Por ejemplo 🪙 o monedas
+Zum Beispiel: Du bist ein Pirat. Leer = normal	Por ejemplo: eres un pirata. Vacío = normal
+Zurücksetzen	Restablecer
+Zusätzlich hier melden	Avisar también aquí
+Zusätzlich so viele Minuten stummschalten	Aislar además durante estos minutos
+Zählkanal angelegt. Er wird alle zehn Minuten aktualisiert.	Canal contador creado. Se actualiza cada diez minutos.
+Zählkanal: gemeinsam immer eins weiter	Canal de contar: entre todos, siempre uno más
+\n\n**YouTube**	\n\n**YouTube**
+\n\nYouTube-Links öffnen sich außerhalb des Sprachkanals.	\n\nLos enlaces de YouTube se abren fuera del canal de voz.
+\n🏆 Erraten!	\n🏆 ¡Acertado!
+\n💀 Keine Versuche mehr.	\n💀 No quedan intentos.
+`/ai ask` oder den Bot erwähnen – Chat mit Claude	`/ai ask` o menciona al bot: chatea con Claude
+`/antiraid`, `/verify` – Schutz vor Raids und Bots	`/antiraid`, `/verify`: protección contra raids y bots
+`/apply` – für das Team bewerben	`/apply`: postúlate para el equipo
+`/automod` – automatische Filter	`/automod`: filtros automáticos
+`/backup` – Rollen und Kanäle sichern	`/backup`: copias de roles y canales
+`/birthday`, `/suggestion`, `/remind`, `/afk` – Gemeinschaft	`/birthday`, `/suggestion`, `/remind`, `/afk`: comunidad
+`/cards` – Karten sammeln und tauschen	`/cards`: colecciona e intercambia cartas
+`/command`, `/autoreply` – eigene Befehle und Antworten\n`/embed`, `/schedule`, `/sticky` – gestaltete, geplante und feste Nachrichten	`/command`, `/autoreply`: comandos y respuestas propios\n`/embed`, `/schedule`, `/sticky`: mensajes con diseño, programados y fijos abajo
+`/counter` – Kanäle, die Zahlen zeigen	`/counter`: canales que muestran cifras
+`/counting` – Zählkanal	`/counting`: canal de contar
+`/event create|cancel` – Termine anlegen und absagen	`/event create|cancel`: crear y cancelar eventos
+`/events` – nächste Termine	`/events`: próximos eventos
+`/feed` – Neues von Twitch, YouTube, Reddit und RSS	`/feed`: novedades de Twitch, YouTube, Reddit y RSS
+`/game`, `/meme` – Spiele, Quiz und Memes	`/game`, `/meme`: juegos, trivial y memes
+`/giveaway start|end|reroll|list` – Gewinnspiele	`/giveaway start|end|reroll|list`: sorteos
+`/invites`, `/activity` – Einladungen und Aktivität	`/invites`, `/activity`: invitaciones y actividad
+`/level` – Levelsystem einstellen	`/level`: configurar el sistema de niveles
+`/logs` – Serverprotokoll	`/logs`: registro del servidor
+`/manage ai channel|persona|model|limit` – KI-Chat einstellen	`/manage ai channel|persona|model|limit`: configurar el chat con IA
+`/manage money set|unit` – Guthaben und Währung\n`/manage shop add|remove` – Angebote	`/manage money set|unit`: saldo y moneda\n`/manage shop add|remove`: ofertas
+`/manage room setup|off` – eigene Räume einrichten\n`/manage tts channel|language` – Vorlesen einstellen	`/manage room setup|off`: configurar salas propias\n`/manage tts channel|language`: configurar la lectura en voz alta
+`/manage sound add|remove` – Sounds mit eigenen Befehlen\n`/stay` – im Kanal bleiben\n`/dj` – wer die Musik steuern darf	`/manage sound add|remove`: sonidos con comando propio\n`/stay`: quedarse en el canal\n`/dj`: quién puede controlar la música
+`/manage ticket setup` – Schaltfläche für Tickets senden	`/manage ticket setup`: enviar el botón de tickets
+`/modmail` – private Nachrichten an das Team beantworten	`/modmail`: responder mensajes privados al equipo
+`/money`, `/shop`, `/casino` – Spielgeld	`/money`, `/shop`, `/casino`: dinero ficticio
+`/ping` – Erreichbarkeit\n`/serverinfo`, `/userinfo` – Informationen\n`/roll` – Würfel	`/ping`: latencia\n`/serverinfo`, `/userinfo`: información\n`/roll`: dados
+`/poll` – Umfragen	`/poll`: encuestas
+`/rank`, `/leaderboard` – Level und Rangliste	`/rank`, `/leaderboard`: niveles y clasificación
+`/reactionrole add|remove|list` – Rollen per Reaktion\n`/rolepanel` – Rollen zum Anklicken	`/reactionrole add|remove|list`: roles por reacción\n`/rolepanel`: roles con botones
+`/room`, `/tts`, `/record` – eigene Räume, Vorlesen, Aufnahme	`/room`, `/tts`, `/record`: salas propias, lectura en voz alta, grabación
+`/rules` – Serverregeln	`/rules`: reglas del servidor
+`/starboard` – beliebte Nachrichten sammeln\n`/manage birthday|suggestion channel` – Kanäle dafür	`/starboard`: reunir mensajes populares\n`/manage birthday|suggestion channel`: sus canales
+`/ticket` – Support-Tickets	`/ticket`: tickets de soporte
+`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn`: gestionar miembros\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick`: canales y nombres
+`/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` o clic derecho en un mensaje: traductor
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue`: música\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove`: controles\n`/autoplay`, `/lyrics`: música sin fin, letras\n`/volume`: volumen, graves, agudos y efectos\n`/playlist save|play|show|list|delete`: tus listas\n`/sound play|list|intro`: panel de sonidos
+`/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome`: bienvenida, imagen, rol y despedida
+den Elefanten	el elefante
+den Frosch	la rana
+den Fuchs	el zorro
+den Kraken	el pulpo
+den Löwen	el león
+den Pinguin	el pingüino
+die Biene	la abeja
+die Eule	el búho
+die Schildkröte	la tortuga
+die Schnecke	el caracol
+läuft ohne Meldungen	activo, sin mensajes
+läuft, gemeldet wird, wo geschrieben wurde	activo, mensajes donde escribe la gente
+noch kein Kanal gewählt	aún sin canal elegido
+noch kein Team gewählt	aún sin equipo elegido
+rot, schwarz, gerade, ungerade oder 0 bis 36	red, black, even, odd o de 0 a 36
+yt-dlp braucht zu lange, um diesen Link zu lesen.	yt-dlp tarda demasiado en leer este enlace.
+yt-dlp fehlt beim Bot-Host.	Falta yt-dlp donde se ejecuta el bot.
+yt-dlp konnte diesen Link nicht laden.	yt-dlp no ha podido cargar este enlace.
+Ändert den Spitznamen eines Mitglieds	Cambiar el apodo de un miembro
+Öffentliche Threads erstellen	Crear hilos públicos
+Öffnet dein persönliches Hauptmenü	Abrir tu menú principal
+Übernehmen	Reclamar
+Übernimmt dieses Ticket	Hacerte cargo de este ticket
+Übernimmt eine Datei, auch von einem anderen Server	Importar un archivo, incluso de otro servidor
+Überschrift	Encabezado
+Überschrift oder Text fehlt.	Falta un encabezado o un texto.
+Übersetzen	Traducir
+Übersetzt einen Text	Traducir un texto
+Überspringen	Saltar
+Überspringt den aktuellen Titel oder stimmt dafür	Saltar la canción actual o votarlo
+… in so vielen Sekunden	… en estos segundos
+← Menü	← Menú
+← Übersicht	← Resumen
+⏭️ Übersprungen.	⏭️ Saltada.
+⏳ Warteliste	⏳ Lista de espera
+⏳ Wird wiederhergestellt …	⏳ Restaurando …
+⏸️ Pausiert.	⏸️ En pausa.
+⏹️ Aufnahme beendet.	⏹️ Grabación terminada.
+⏹️ Wiedergabe beendet.	⏹️ Reproducción terminada.
+⏹️ Wiedergabe beendet. Ich bleibe hier (`/stay an:False` ändert das).	⏹️ Reproducción terminada. Me quedo aquí (`/stay on:False` lo cambia).
+▶️ Weiter geht's.	▶️ Seguimos.
+♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ Si la cola se vacía, busco canciones parecidas.
+⚙️ Einrichtung	⚙️ Configuración
+⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ Se ha borrado un canal o rol elegido. Elige otra vez.
+⚠️ Verwarnt	⚠️ Advertido
+✂️ Schere	✂️ Tijera
+✅ Angenommen	✅ Aceptada
+✅ Deine Bewerbung ist beim Team. Du bekommst eine Nachricht, sobald es entschieden hat.	✅ El equipo tiene tu solicitud. Recibirás un mensaje cuando decidan.
+✅ Die Schaltfläche ist gesendet.	✅ Se ha enviado el botón.
+✅ Gesendet.	✅ Enviado.
+✅ Gespeichert.	✅ Guardado.
+✅ Ich habe alle Rechte, die ich brauche.	✅ Tengo todos los permisos que necesito.
+✅ Rollen stehen bereit.	✅ Los roles están listos.
+✅ Termin angelegt.	✅ Evento creado.
+✅ Willkommen! Du hast jetzt Zugriff.	✅ ¡Hola! Ya tienes acceso.
+✏️ Nachricht bearbeitet	✏️ Mensaje editado
+✨ Neu!	✨ ¡Nueva!
+❌ Abgelehnt	❌ Rechazada
+❌ Leider falsch.	❌ Lo siento, no es correcto.
+❔ Befehle	❔ Comandos
+➕ Kanal erstellt	➕ Canal creado
+➕ Raum öffnen	➕ Abrir una sala
+➕ Rolle erstellt	➕ Rol creado
+➖ Kanal gelöscht	➖ Canal borrado
+➖ Rolle gelöscht	➖ Rol borrado
+➡️ Wiederholung aus	➡️ Sin repetición
+⭐ Dein Level	⭐ Tu nivel
+🃏 Blackjack	🃏 Blackjack
+🌐 Übersetzung	🌐 Traducción
+🎂 Geburtstage	🎂 Cumpleaños
+🎉 Gewinnspiel	🎉 Sorteo
+🎉 {user} ist jetzt Level **{level}**!	🎉 ¡{user} ha subido al nivel **{level}**!
+🎙️ Eure Aufnahme:	🎙️ Tu grabación:
+🎚️ Klang	🎚️ Sonido
+🎫 Support	🎫 Soporte
+🎭 Rollen geändert	🎭 Roles cambiados
+🎴 Größte Sammlungen	🎴 Colecciones más grandes
+🎴 Sammlung	🎴 Colección
+🏆 Rangliste	🏆 Clasificación
+👋 Willkommen auf **{server}**, {user}!	👋 ¡Hola, {user}! Esto es **{server}**.
+👋 {user} hat den Server verlassen.	👋 {user} se ha ido del servidor.
+👢 Gekickt	👢 Expulsado
+💡 Vorschlag	💡 Sugerencia
+💰 Die Reichsten	💰 Los más ricos
+💰 Guthaben	💰 Saldo
+📄 Papier	📄 Papel
+📅 Termine	📅 Eventos
+📈 Aktivität	📈 Actividad
+📌 Die Nachricht erscheint gleich und bleibt immer unten.	📌 El mensaje aparecerá en un momento y se quedará siempre abajo.
+📜 Regeln	📜 Reglas
+📝 Bewerbungen	📝 Solicitudes
+📤 Verlassen	📤 Se ha ido
+📥 Beigetreten	📥 Se ha unido
+📨 Einladung	📨 Invitación
+📨 Einladungen	📨 Invitaciones
+📰 Abos	📰 Suscripciones
+🔁 Warteschlange wird wiederholt	🔁 Repitiendo la cola
+🔂 Titel wird wiederholt	🔂 Repitiendo la canción
+🔊 Sprachkanal	🔊 Canal de voz
+🔊 Vorgelesen.	🔊 Leído.
+🔒 Das Ticket wird geschlossen.	🔒 Se está cerrando el ticket.
+🔒 Gespräch beendet.	🔒 Conversación terminada.
+🔒 Kanal gesperrt.	🔒 Canal bloqueado.
+🔓 Kanal wieder frei.	🔓 Canal desbloqueado.
+🔢 Zahl raten	🔢 Adivina el número
+🔤 Wort raten	🔤 Adivina la palabra
+🔨 Gebannt	🔨 Baneado
+🔴 Aufnahme gestartet. `/record stop` beendet sie, spätestens nach 45 Minuten endet sie von selbst.	🔴 Grabación iniciada. `/record stop` la termina; como mucho dura 45 minutos.
+🔴 Live	🔴 En directo
+🕊️ Entbannt	🕊️ Desbaneado
+🗑️ Die Aufnahme wurde verworfen.	🗑️ Se ha descartado la grabación.
+🗑️ Nachricht gelöscht	🗑️ Mensaje borrado
+🚨 Raid erkannt	🚨 Raid detectado
+🛒 Shop	🛒 Tienda
+🛠️ Kanal geändert	🛠️ Canal cambiado
+🛠️ Mitglied geändert	🛠️ Miembro cambiado
+🛠️ Rolle geändert	🛠️ Rol cambiado
+🛠️ Server geändert	🛠️ Servidor cambiado
+🛡️ Raid-Schutz ist aktiv.	🛡️ La protección antiraid está activa.
+🧠 Quiz	🧠 Trivial
+🧹 1 Nachricht gelöscht.	🧹 1 mensaje borrado.
+🧹 Vergessen, wir fangen neu an.	🧹 Olvidado, empecemos de cero.
+🪨 Stein	🪨 Piedra
+Gespeichert.	Guardado.
+Gelöscht.	Borrado.
+Entfernt.	Quitado.
+Beendet.	Terminado.
+Erledigt.	Hecho.
+Vielleicht.	Quizá.
+nichts	nada
+aus	desactivado
+leicht	suave
+mittel	medio
+stark	fuerte
+titel	canción
+warteschlange	cola
+hinterlegt	definido
+keine	ninguno
+richtig	correcto
+kopf	cara
+zahl	cruz
+\nWeitere: 	\nMás: 
+Der Auslöser fehlt.	Falta el activador.
+Server-Werkzeuge	Herramientas del servidor
+Leicht	Fácil
+Mittel	Media
+Schwer	Difícil
+Leer lassen: allein spielen	Vacío: juegas en solitario
+Findet gleiche Bilder	Encuentra las parejas de imágenes
+Räumt ein Feld, ohne eine Mine zu treffen	Despeja un campo sin pisar una mina
+Standard: 4	Por defecto: 4
+Schiebt gleiche Zahlen zusammen	Junta números iguales
+Welche Zahl, Standard: 512	Qué número, por defecto: 512
+Errät ein Wort mit fünf Buchstaben in sechs Versuchen	Adivina una palabra de cinco letras en seis
+Schiffe versenken	Hundir la flota
+Wer klickt zuerst?	¿Quién pulsa primero?
+Wer klickt zuerst	Quién pulsa primero
+Kopfrechnen um die Wette	Carrera de cálculo mental
+Kopfrechnen	Cálculo mental
+Wie schwer, Standard: Mittel	Dificultad, por defecto: media
+Errät, was die Emojis bedeuten	Adivina qué significan los emojis
+Emoji-Rätsel	Acertijo de emojis
+Wahrheit oder Pflicht	Verdad o reto
+Würdest du eher …? Alle stimmen ab	¿Qué prefieres …? Todos votan
+Zeigt Siege und die Rangliste	Ver victorias y clasificación
+Tic-Tac-Toe	Tres en raya
+Wort raten	Ahorcado
+Zahl raten	Adivina el número
+Quiz	Trivial
+Memory	Memoria
+Minesweeper	Buscaminas
+Wortraten	Adivina la palabra
+Erlebt Abenteuer mit einer eigenen Figur	Vive aventuras con tu propio personaje
+Erstellt deine Figur oder wechselt die Klasse	Crea tu personaje o cambia su clase
+Was du sein willst	Lo que quieres ser
+Zeigt eine Figur	Ver un personaje
+Zieht los und erlebt etwas	Sal y vive algo
+Kauft Waffen, Rüstung und Tränke	Compra armas, armaduras y pociones
+Der Gegner des Tages, alle kämpfen zusammen	El jefe del día: luchan todos juntos
+Fordert jemanden heraus	Desafiar a alguien
+Zeigt die erfahrensten Figuren	Ver los personajes con más experiencia
+Krieger	Guerrero
+Magier	Mago
+Waldläufer	Explorador
+Heiler	Sanador
+Kümmert euch um eigene Haustiere	Cuida de tus mascotas
+Holt ein Haustier nach Hause	Llevar una mascota a casa
+Welches Tier	Qué animal
+Wie es heißen soll	Cómo se va a llamar
+Zeigt ein Haustier	Ver una mascota
+Füttert dein Haustier	Dar de comer a tu mascota
+Spielt mit deinem Haustier	Jugar con tu mascota
+Lässt dein Haustier schlafen	Dejar dormir a tu mascota
+Trainiert eine Fähigkeit, einmal in der Stunde	Entrenar una habilidad, una vez por hora
+Was trainiert wird	Qué se entrena
+Besucht ein anderes Haustier	Visitar otra mascota
+Bei wem	De quién
+Fordert ein anderes Haustier heraus	Desafiar a otra mascota
+Was gefragt ist	Qué habilidad cuenta
+Zeigt die erfahrensten Haustiere	Ver las mascotas con más experiencia
+Gibt einen neuen Namen	Poner un nombre nuevo
+Gibt dein Haustier in gute Hände	Buscar un nuevo hogar a tu mascota
+Hund	Perro
+Katze	Gato
+Hase	Conejo
+Hamster	Hámster
+Fuchs	Zorro
+Panda	Panda
+Pinguin	Pingüino
+Schildkröte	Tortuga
+Eule	Búho
+Frosch	Rana
+Drache	Dragón
+Einhorn	Unicornio
+Kraft	Fuerza
+Tempo	Velocidad
+Klugheit	Ingenio
+Angelt, sammelt und verkauft Fische	Pesca, colecciona y vende peces
+Wirft die Angel aus	Lanzar la caña
+Zeigt Fänge, Ausrüstung und Korb	Ver capturas, equipo y cesta
+Verkauft alles aus dem Korb	Vender todo lo de la cesta
+Kauft Angeln und Köder	Comprar cañas y cebo
+Zeigt die besten Angler	Ver los mejores pescadores
+Standard: Verschiedene Arten	Por defecto: distintas especies
+Verschiedene Arten	Distintas especies
+Alle Fänge	Todas las capturas
+Größter Fang	Captura más grande
+`/adventure` – Rollenspiel mit eigener Figur	`/adventure`: juego de rol con tu propio personaje
+`/pet` – eigene Haustiere	`/pet`: tus mascotas
+`/fishing` – angeln und sammeln	`/fishing`: pesca y colecciona peces
+Meine Figur	Mi personaje
+Mein Haustier	Mi mascota
+Angel auswerfen	Lanzar la caña
+Anonyme Beiträge	Publicaciones anónimas
+Legt den Kanal fest und sendet die Schaltfläche	Define el canal y envía el botón
+Hier erscheinen die Beiträge	Aquí aparecen las publicaciones
+Hier gibt dein Team Beiträge frei	Tu equipo aprueba aquí las publicaciones
+Minuten zwischen zwei Beiträgen, Standard: 5	Minutos entre publicaciones, por defecto: 5
+Nimmt keine Beiträge mehr an	Deja de aceptar publicaciones
+Sperrt, wer einen Beitrag geschrieben hat	Bloquea a quien escribió una publicación
+Nummer des Beitrags	Número de la publicación
+Hebt eine Sperre wieder auf	Levanta un bloqueo
+Leer lassen für alle Sperren	Vacío: levanta todos los bloqueos
+Bump-Erinnerung	Recordatorio de bump
+Erinnert zwei Stunden nach jedem Bump	Te avisa dos horas después de cada bump
+Wird erinnert	Recibe el aviso
+Hier erscheint die Erinnerung, sonst am Ort des Bumps	El aviso sale aquí; si no, donde fue el bump
+Bedankt sich nach dem Bump	Da las gracias tras un bump
+Erinnert nicht mehr	Deja de recordar
+Feste Regeln für einen Kanal	Reglas fijas para un canal
+Legt die Regeln für einen Kanal fest	Define las reglas de un canal
+Öffnet unter jeder Nachricht einen Thread	Abre un hilo debajo de cada mensaje
+Reaktionen für jede Nachricht, höchstens fünf	Reacciones en cada mensaje, máximo cinco
+Nur Bilder und Dateien, Text wird gelöscht	Solo imágenes y archivos; el texto se borra
+Veröffentlicht in Ankündigungskanälen	Publica en los canales de anuncios
+Löscht neue Nachrichten nach dieser Zeit	Borra los mensajes nuevos tras este tiempo
+Entfernt die Regeln eines Kanals	Quita las reglas de un canal
+Zeigt alle Regeln	Muestra todas las reglas
+Rollen auf Zeit	Roles temporales
+Gibt eine Rolle für eine Weile	Da un rol durante un tiempo
+Wer die Rolle bekommt	Quién recibe el rol
+Welche Rolle	Qué rol
+Zum Beispiel 30m, 2h, 3d oder 1w	Por ejemplo 30m, 2h, 3d o 1w
+Nimmt eine Rolle auf Zeit sofort zurück	Retira ya un rol temporal
+Wessen Rolle	De quién es el rol
+Zeigt alle Rollen auf Zeit	Muestra todos los roles temporales
+Gibt allen neuen Mitgliedern eine Rolle auf Zeit	Da un rol temporal a cada miembro nuevo
+Wie lange, Standard: 7	Cuánto tiempo, por defecto: 7
+Stellt jeden Tag eine Frage	Hace una pregunta cada día
+Legt Kanal und Uhrzeit fest	Define canal y hora
+Hier erscheint die Frage	Aquí aparece la pregunta
+Uhrzeit in Deutschland, 0 bis 23	Hora de Alemania, de 0 a 23
+Wird jedes Mal erwähnt	Se menciona cada vez
+Öffnet einen Thread für die Antworten	Abre un hilo para las respuestas
+Stellt keine Fragen mehr	Deja de hacer preguntas
+Stellt sofort eine Frage	Hace una pregunta ahora mismo
+Fügt eine eigene Frage hinzu	Añade una pregunta propia
+Eigene Fragen kommen zuerst dran	Tus preguntas salen primero
+Zeigt eigene Fragen und den Stand	Muestra tus preguntas y el progreso
+Löscht eine eigene Frage	Borra una de tus preguntas
+Schreibt etwas anonym	Publica algo de forma anónima
+Wer am meisten gebumpt hat und wann es wieder geht	Quién ha hecho más bumps y cuándo toca otro
+Der Server kann gebumpt werden: `/bump`	Ya se puede hacer bump al servidor: `/bump`
+Die Erinnerung ist abgeschaltet.	El recordatorio está desactivado.
+🚀 Fleißigste Bumper	🚀 Los que más bumps hacen
+✅ Zwei Stunden nach jedem Bump erinnere ich an den nächsten.	✅ Os recordaré el siguiente bump dos horas después de cada uno.
+Ich erinnere nicht mehr ans Bumpen.	Ya no recuerdo a nadie que haga bump.
+Wähle einen Kanal.	Elige un canal.
+Ein Kanal steht zweimal in der Liste.	Hay un canal repetido.
+Die Emojis sind ungültig.	Los emojis no son válidos.
+Wähle für jeden Kanal mindestens eine Regel.	Elige al menos una regla para cada canal.
+Thread unter jeder Nachricht	hilo debajo de cada mensaje
+nur Bilder und Dateien	solo imágenes y archivos
+Ankündigungen veröffentlichen	publicar anuncios
+Für diesen Kanal gelten keine Regeln mehr.	Este canal ya no tiene reglas.
+Für diesen Kanal gibt es keine Regeln.	No hay reglas para este canal.
+Noch keine Regeln. Lege sie mit `/autochannel set` an.	Aún no hay reglas. Añádelas con `/autochannel set`.
+⚙️ Kanal-Automatik	⚙️ Automatización de canales
+Die Pause darf höchstens einen Tag lang sein.	La pausa puede ser de un día como máximo.
+Das Team braucht einen eigenen Kanal zum Prüfen.	El equipo necesita un canal aparte para revisar.
+Wähle zuerst den Kanal für die Beiträge.	Elige primero el canal de las publicaciones.
+Für anonyme Beiträge gesperrt	Bloqueado para publicaciones anónimas
+Anonym schreiben	Publicar de forma anónima
+Das Team liest den Text vorher und gibt ihn frei. Es sieht nicht, von wem er ist.	El equipo lee el texto antes y lo aprueba. No ve quién lo ha escrito.
+Der Text erscheint sofort.	El texto aparece al momento.
+🤫 Anonym schreiben	🤫 Publicar de forma anónima
+Dein Beitrag	Tu publicación
+Schreib nichts, woran man dich erkennt.	No escribas nada que te delate.
+Anonyme Beiträge sind abgeschaltet.	Publicaciones anónimas desactivadas.
+Diesen Beitrag gibt es nicht, oder er ist älter als sieben Tage.	Esta publicación no existe o tiene más de siete días.
+So eine Sperre gibt es nicht.	No existe ese bloqueo.
+Anonyme Beiträge sind hier nicht eingerichtet.	Aquí no hay publicaciones anónimas.
+Du kannst hier keine anonymen Beiträge mehr schreiben.	Ya no puedes publicar de forma anónima aquí.
+Gerade warten zu viele Beiträge auf das Team. Versuch es später.	Hay demasiadas publicaciones esperando al equipo. Prueba más tarde.
+Darüber ist schon entschieden.	Esto ya está decidido.
+🤫 Anonymer Beitrag	🤫 Publicación anónima
+Der Text ist zu kurz.	El texto es demasiado corto.
+Freigeben	Aprobar
+Ablehnen und sperren	Rechazar y bloquear
+Danke. Dein Beitrag liegt jetzt beim Team, ohne deinen Namen.	Gracias. Tu publicación ya la tiene el equipo, sin tu nombre.
+Der Bot kann dort gerade nicht schreiben. Sag bitte dem Team Bescheid.	El bot no puede publicar ahí ahora. Avisa al equipo.
+Die Stunde muss zwischen 0 und 23 liegen.	La hora debe estar entre 0 y 23.
+Ohne die eingebaute Liste brauchst du eigene Fragen.	Sin la lista integrada necesitas preguntas propias.
+Eine Frage ist leer.	Hay una pregunta vacía.
+💬 Frage des Tages	💬 Pregunta del día
+Lege zuerst einen Kanal und Fragen fest, zum Beispiel mit `/question setup`.	Define antes un canal y preguntas, p. ej. con `/question setup`.
+Es kommen keine Fragen mehr.	No habrá más preguntas.
+Diese Frage gibt es schon.	Esta pregunta ya existe.
+Ausgeschaltet.	Desactivado.
+Erlaubt sind 1 bis 365 Tage.	Se permiten de 1 a 365 días.
+Schreib die Dauer als `30m`, `2h`, `3d` oder `1w`, höchstens ein Jahr.	Escribe la duración como `30m`, `2h`, `3d` o `1w`, máximo un año.
+Es laufen schon zu viele Rollen auf Zeit.	Ya hay demasiados roles temporales.
+Neue Mitglieder bekommen keine Rolle auf Zeit mehr.	Los nuevos ya no reciben un rol temporal.
+Diese Rolle auf Zeit gibt es nicht.	Este rol temporal no existe.
+Gerade hat niemand eine Rolle auf Zeit.	Ahora nadie tiene un rol temporal.
+⏳ Rollen auf Zeit	⏳ Roles temporales
+Rolle auf Zeit	Rol temporal
+Rolle auf Zeit ist abgelaufen	El rol temporal ha caducado
+`/autochannel set|off|list` – Kanäle, die sich selbst pflegen	`/autochannel set|off|list`: canales que se cuidan solos
+`/temprole add|end|list|join` – Rollen auf Zeit	`/temprole add|end|list|join`: roles temporales
+`/question` – jeden Tag eine Frage	`/question`: una pregunta cada día
+`/confess` – anonym schreiben	`/confess`: publicar de forma anónima
+`/manage confess setup|off|block|unblock` – anonyme Beiträge	`/manage confess setup|off|block|unblock`: publicaciones anónimas
+`/bumps` – wer am meisten gebumpt hat	`/bumps`: quién ha hecho más bumps
+`/manage bumps setup|off` – Erinnerung ans Bumpen	`/manage bumps setup|off`: aviso de bump
+Neu ausgelost.	Se ha sorteado de nuevo.
+In <#{channel}> gesendet.	Enviado en <#{channel}>.
+Das Gewinnspiel läuft in <#{channel}>.	El sorteo está en marcha en <#{channel}>.
+Das Spiel läuft in <#{channel}>.	La partida está en marcha en <#{channel}>.
+Gestellt in <#{channel}>.	Preguntado en <#{channel}>.
+🔊 Vorgelesen in <#{channel}>.	🔊 Leído en <#{channel}>.
+<@{user}> hat jetzt <@&{role}>.	<@{user}> ahora tiene <@&{role}>.
+<@{user}> hat <@&{role}> nicht mehr.	<@{user}> ya no tiene <@&{role}>.
+\n🎉 **Level {level}!** Du bist wieder ganz gesund.	\n🎉 **¡Nivel {level}!** Tienes toda la vida.
+Ein Punkt Energie braucht 1 bis 60 Minuten.	Un punto de energía tarda de 1 a 60 minutos.
+Der Gegner des Tages kann 50 bis 300 Prozent stark sein.	El jefe del día puede tener una fuerza del 50 al 300 %.
+Abenteuer: {} auf Level {}, {} Gold, {} Siege, {} gewonnene Duelle	Aventura: {} de nivel {}, {} de oro, {} victorias, {} duelos ganados
+Du hast noch keine Figur. Mit `/adventure start` geht es los.	Aún no tienes personaje. Empieza con `/adventure start`.
+Das bist du schon. `/adventure hero` zeigt deine Figur.	Ya lo eres. `/adventure hero` muestra tu personaje.
+Bring erst deinen Kampf zu Ende.	Termina antes tu combate.
+Ein Wechsel der Klasse kostet {NEW_CLASS} Gold, du hast {}.	Cambiar de clase cuesta {NEW_CLASS} de oro y tienes {}.
+Höchstes Level erreicht	Nivel máximo alcanzado
+<@{user}> · {} · Level **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} Energie\n⚔️ Angriff {} · 🛡️ Verteidigung {}\n💰 {} Gold · 🧪 {} Tränke\n\n**{}**: {}	<@{user}> · {} · Nivel **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} de energía\n⚔️ Ataque {} · 🛡️ Defensa {}\n💰 {} de oro · 🧪 {} pociones\n\n**{}**: {}
+Trank trinken	Beber poción
+Erkunden	Explorar
+Laden	Tienda
+{}\n{}\n{} Siege · {} Duelle	{}\n{}\n{} victorias · {} duelos
+🗺️ Abenteuer	🗺️ Aventura
+Ausrüstung	Equipo
+Der Kampf läuft noch.	El combate aún sigue.
+Du bist erschöpft. Neue Energie gibt es <t:{next}:R>.	Estás agotado. Tendrás energía nueva <t:{next}:R>.
+Du bist {place}.	Estás {place}.
+📦 Du findest {place} eine Truhe mit **{gold}** Gold.	📦 Encuentras un cofre con **{gold}** de oro {place}.
+🧪 Jemand hat {place} einen Trank vergessen. Er gehört jetzt dir.	🧪 Alguien se dejó una poción {place}. Ahora es tuya.
+⛲ Du trinkst {place} aus einer Quelle und bist wieder ganz gesund.	⛲ Bebes de un manantial {place} y recuperas toda la vida.
+📜 Du triffst {place} eine alte Abenteurerin. Ihre Geschichten bringen dir **{xp}** XP.{up}	📜 Conoces a una vieja aventurera {place}. Sus relatos te dan **{xp}** XP.{up}
+Dieser Kampf ist schon vorbei.	Este combate ya ha terminado.
+🏃 Du läufst weg. {name} schaut dir verdutzt nach.	🏃 Huyes. {name} se queda con cara de duda.
+Deine Fähigkeit braucht noch {} Runden.	A tu habilidad le faltan {} turnos.
+💫 {skill}: **{damage}** Schaden.	💫 {skill}: **{damage}** de daño.
+💫 {skill}: **{damage}** Schaden, **{healed}** geheilt.	💫 {skill}: **{damage}** de daño, **{healed}** de vida recuperada.
+🛡️ Du wehrst ab und holst aus.	🛡️ Bloqueas y preparas el golpe.
+Du hast keinen Trank mehr.	No te quedan pociones.
+🧪 Der Trank wirkt.	🧪 La poción hace efecto.
+⚔️ Volltreffer! **{damage}** Schaden.	⚔️ ¡Golpe crítico! **{damage}** de daño.
+⚔️ Du triffst: **{damage}** Schaden.	⚔️ Golpeas: **{damage}** de daño.
+\n🏆 {name} ist besiegt! **{xp}** XP und **{gold}** Gold.	\n🏆 ¡{name} cae! **{xp}** XP y **{gold}** de oro.
+\n🧪 Dazu ein Trank.	\n🧪 Y una poción.
+\n💢 {name} trifft dich: **{hit}** Schaden.	\n💢 {name} te golpea: **{hit}** de daño.
+\n😵 Du wachst im Gasthaus auf. **{lost}** Gold sind weg, sonst geht es dir gut.	\n😵 Despiertas en la posada. Pierdes **{lost}** de oro; por lo demás estás bien.
+Gerade brauchst du keinen Trank oder hast keinen.	Ahora no necesitas poción o no tienes ninguna.
+{} für **{price}** Gold	{} por **{price}** de oro
+schon das Beste	ya es lo mejor
+<@{user}> hat **{}** Gold.\n\n⚔️ Waffe: {}\n🛡️ Rüstung: {}\n🧪 Trank: **{POTION}** Gold ({} von {MAX_POTIONS})\n\n{note}	<@{user}> tiene **{}** de oro.\n\n⚔️ Arma: {}\n🛡️ Armadura: {}\n🧪 Poción: **{POTION}** de oro ({} de {MAX_POTIONS})\n\n{note}
+Waffe	Arma
+Rüstung	Armadura
+Trank	Poción
+🏪 Laden	🏪 Tienda
+Dafür reicht dein Gold nicht, oder mehr davon geht nicht.	No te lo puedes permitir o no puedes tener más.
+✅ Gekauft.	✅ Comprado.
+🏆 Besiegt von {count} Mitgliedern! Morgen kommt der nächste.	🏆 ¡Derrotado por {count} miembros! El siguiente llega mañana.
+❤️ `{}` {n}/{}\nJede Figur darf heute {STRIKES}-mal angreifen.	❤️ `{}` {n}/{}\nHoy cada personaje puede atacar {STRIKES} veces.
+👑 Gegner des Tages	👑 Jefe del día
+Schaden	daño
+Beste Treffer	Mejores golpes
+Angreifen	Atacar
+Er ist schon besiegt. Morgen kommt der nächste.	Ya está derrotado. El siguiente llega mañana.
+Für heute hast du alles gegeben. Morgen geht es weiter.	Por hoy ya lo has dado todo. Sigue mañana.
+⚔️ <@{user}> trifft für **{damage}**.{up}	⚔️ <@{user}> pega: **{damage}** de daño.{up}
+{text}\nAlle, die dabei waren, bekommen Gold und XP.	{text}\nTodos los que participaron reciben oro y XP.
+Duelle sind auf diesem Server ausgeschaltet.	Los duelos están desactivados aquí.
+<@{user}> hat noch keine Figur. `/adventure start` legt eine an.	<@{user}> aún no tiene personaje. Se crea con `/adventure start`.
+<@{user}> ruht sich noch vom letzten Duell aus, bis <t:{next}:R>.	<@{user}> aún descansa del último duelo, hasta <t:{next}:R>.
+⚔️ <@{}> gegen <@{}>, beide auf Level {level}.\n🏆 <@{winner}> gewinnt nach {rounds} Runden! Beide lernen etwas dazu.	⚔️ <@{}> contra <@{}>, ambos de nivel {level}.\n🏆 ¡<@{winner}> gana tras {rounds} rondas! Los dos aprenden algo.
+{text}\n\n{emoji} **{}** · Level {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}	{text}\n\n{emoji} **{}** · Nivel {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}
+Trank ({})	Poción ({})
+Abwehren	Bloquear
+Fliehen	Huir
+⚔️ Kampf	⚔️ Combate
+<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}	<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}
+Weiterziehen	Seguir adelante
+<@{who}> hat noch keine Figur.	<@{who}> aún no tiene personaje.
+🗺️ Erfahrenste Figuren	🗺️ Con más experiencia
+⚔️ <@{to}>, <@{from}> fordert dich zum Duell! Beide kämpfen auf demselben Level, zu verlieren gibt es nichts.	⚔️ <@{to}>, ¡<@{from}> te reta a un duelo! Lucháis al mismo nivel y no hay nada que perder.
+Diese Herausforderung ist nicht für dich.	Este reto no es para ti.
+Das Duell fällt aus.	Se cancela el duelo.
+Diese Herausforderung ist abgelaufen.	Este reto ha caducado.
+Das ist nicht deine Figur. Deine zeigt `/adventure hero`.	Ese no es tu personaje. `/adventure hero` muestra el tuyo.
+Schildstoß	Golpe de escudo
+trifft hart und halbiert den nächsten Treffer	pega fuerte y reduce a medias el contragolpe
+Feuerball	Bola de fuego
+macht mehr als doppelten Schaden	hace más del doble de daño
+Doppelschuss	Disparo doble
+schießt zweimal hintereinander	dispara dos veces seguidas
+Heilendes Licht	Luz sanadora
+macht Schaden und heilt etwas	hace daño y cura un poco
+Riesenratte	Rata gigante
+Höhlenfledermaus	Murciélago de cueva
+Schattenwolf	Lobo sombrío
+Kellerspinne	Araña de sótano
+Wildschwein mit Laune	Jabalí gruñón
+Kobold	Goblin
+Müder Zombie	Zombi cansado
+Steingolem	Gólem de piedra
+Laufender Kaktus	Cactus andante
+Wüstenskorpion	Escorpión del desierto
+Klappergeist	Fantasma traqueteante
+Brückentroll	Trol del puente
+Tiefseekrake	Kraken de las profundidades
+Sumpfschlange	Serpiente del pantano
+Glutdrache Fauch	Dragón de brasas Fuf
+Eismammut Grummel	Mamut de hielo Gruñón
+Graf Zahnweh	Conde Dolor de Muelas
+Tintenfürst Oktavius	Señor de la tinta Octavio
+Rostkoloss XR-7	Coloso de óxido XR-7
+Sturmgeist Böe	Espíritu de la tormenta Ráfaga
+Urzeitechse Knirsch	Lagarto ancestral Ñam
+im Nebelwald	en el bosque brumoso
+in einer alten Mine	en una vieja mina
+am Fuß des Vulkans	al pie del volcán
+in den Ruinen	en las ruinas
+im verlassenen Turm	en la torre abandonada
+am Kristallsee	junto al lago de cristal
+auf der Hochebene	en la meseta
+im Kanal unter der Stadt	en los túneles bajo la ciudad
+Stabiler Ast	Rama robusta
+Holzwaffe	Arma de madera
+Bronzewaffe	Arma de bronce
+Eisenwaffe	Arma de hierro
+Stahlwaffe	Arma de acero
+Silberwaffe	Arma de plata
+Mondsteinwaffe	Arma de piedra lunar
+Kristallwaffe	Arma de cristal
+Drachenwaffe	Arma de dragón
+Sternenwaffe	Arma estelar
+Legendäre Waffe	Arma legendaria
+Alter Pullover	Jersey viejo
+Stoffrüstung	Armadura de tela
+Lederrüstung	Armadura de cuero
+Nietenrüstung	Armadura tachonada
+Kettenhemd	Cota de malla
+Eisenrüstung	Armadura de hierro
+Stahlrüstung	Armadura de acero
+Mondsteinrüstung	Armadura de piedra lunar
+Drachenrüstung	Armadura de dragón
+Sternenrüstung	Armadura estelar
+Legendäre Rüstung	Armadura legendaria
+In <#{c}> antworte ich auf jede Nachricht.	Respondo a todos los mensajes de <#{c}>.
+Jedes Mitglied darf {} Fragen am Tag stellen.	Cada miembro puede hacer {} preguntas al día.
+Du hast heute schon {limit} Fragen gestellt. Morgen geht es weiter.	Ya has hecho {limit} preguntas hoy. Prueba mañana.
+offen	abierta
+angenommen	aceptada
+abgelehnt	rechazada
+Bewerbung „{name}“ vom {}: {state}	Solicitud «{name}» de {}: {state}
+Du kannst dich <t:{until}:R> wieder bewerben.	Puedes volver a postularte <t:{until}:R>.
+Bewerbung: {}	Solicitud: {}
+Die Rolle ließ sich nicht vergeben. {}	No se ha podido asignar el rol. {}
+🎉 Deine Bewerbung „{}“ auf **{server}** wurde angenommen.	🎉 Se ha aceptado tu solicitud «{}» en **{server}**.
+✅ Angenommen von <@{by}>	✅ Aceptada por <@{by}>
+Deine Bewerbung „{}“ auf **{server}** wurde leider abgelehnt.	Se ha rechazado tu solicitud «{}» en **{server}**.
+❌ Abgelehnt von <@{by}>	❌ Rechazada por <@{by}>
+Die Bewerbung ließ sich nicht senden. {}	No se ha podido enviar la solicitud. {}
+<@{0}> · {1}\nKonto seit <t:{2}:D>	<@{0}> · {1}\nCuenta desde <t:{2}:D>
+Ich brauche dafür „Server verwalten“. {}	Necesito «Gestionar servidor» para esto. {}
+🛡️ „{}“ ist aktiv. Wer „Server verwalten“ hat, ist ausgenommen.	🛡️ «{}» está activo. Quien tenga «Gestionar servidor» queda exento.
+💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten.	💾 Copia {n}: {r} roles y {c} canales. Los mensajes no se incluyen.
+Übernommen als Sicherung {n}. Mit `/backup restore` legst du alles an.	Importada como copia {n}. Usa `/backup restore` para crearlo todo.
+Sicherung von „{}“ vom <t:{}:f>: Ich lege alle Rollen und Kanäle an, deren Namen hier fehlen. Vorhandenes bleibt unverändert, gelöscht wird nichts.	Copia de «{}» del <t:{}:f>: crearé todos los roles y canales cuyo nombre falte aquí. Los existentes se quedan igual; no se borra nada.
+{}. „{}“ <t:{}:f> · {} Rollen, {} Kanäle	{}. «{}» <t:{}:f> · {} roles, {} canales
+✅ {roles} Rollen und {channels} Kanäle angelegt.	✅ Creados {roles} roles y {channels} canales.
+ Einiges ging nicht: {e}	 Algo ha fallado: {e}
+🏓 Pong! ({delay} ms)	🏓 ¡Pong! ({delay} ms)
+Bumps bei DISBOARD: {n}	Bumps en DISBOARD: {n}
+Danke fürs Bumpen, <@{user}>! Das war dein {count}. Bump. Der nächste geht <t:{next}:R>.	¡Gracias por el bump, <@{user}>! Ya van {count}. El siguiente se podrá <t:{next}:R>.
+Danke fürs Bumpen! Der nächste geht <t:{next}:R>.	¡Gracias por el bump! El siguiente se podrá <t:{next}:R>.
+{ping}⏰ Der Server kann wieder gebumpt werden: `/bump`	{ping}⏰ Ya se puede volver a hacer bump: `/bump`
+Nächster Bump: <t:{at}:R>	Próximo bump: <t:{at}:R>
+Sammelkarten: {} verschiedene, zusammen {}	Cartas: {} distintas, {} en total
+Der nächste Zug ist <t:{next}:R> bereit.	Tu próxima carta estará lista <t:{next}:R>.
+Davon hast du jetzt {count}.	Ahora tienes {count} de esta.
+<@{user}> zieht eine Karte. Noch {left} Züge.	<@{user}> roba una carta. Quedan {left}.
+<@{who}> hat **{}** von {} Karten.	<@{who}> tiene **{}** de {} cartas.
+🔄 <@{}>, <@{own}> bietet dir **{}** für dein(e) **{}**.	🔄 <@{}>, <@{own}> te ofrece **{}** por tu **{}**.
+{n} doppelte Karten verkauft.{}	Has vendido {n} cartas repetidas.{}
+✅ Getauscht: <@{}> bekommt **{}**, <@{}> bekommt **{}**.	✅ Intercambiado: <@{}> recibe **{}**, <@{}> recibe **{}**.
+Verwarnung vom {}: {}	Advertencia del {}: {}
+👢 {} wurde gekickt.	👢 {} ha sido expulsado.
+🔨 {name} wurde gebannt.	🔨 {name} ha sido baneado.
+🕊️ <@{user}> ist nicht mehr gebannt.	🕊️ <@{user}> ya no está baneado.
+🐢 Eine Nachricht alle {s} Sekunden.	🐢 Un mensaje cada {s} segundos.
+<@{user}> durch {}\n**Grund:** {reason}\nVerwarnung Nr. {count}	<@{user}> por {}\n**Motivo:** {reason}\nAdvertencia n.º {count}
+⚠️ Du wurdest auf **{server}** verwarnt: {reason}	⚠️ Te han advertido en **{server}**: {reason}
+⚠️ <@{user}> hat jetzt {count} Verwarnungen.	⚠️ <@{user}> ya tiene {count} advertencias.
+{count} Verwarnungen (automatisch)	{count} advertencias (automático)
+ Automatische Strafe: {}	 Sanción automática: {}
+{}. <t:{}:d> von {by}: {}	{}. <t:{}:d> por {by}: {}
+<@{}> hat keine Verwarnungen.	<@{}> no tiene advertencias.
+**Verwarnungen von <@{}>**\n{t}	**Advertencias de <@{}>**\n{t}
+Höchstens {MAX_RULES} Kanäle je Server.	Máximo {MAX_RULES} canales por servidor.
+Nachrichten bleiben höchstens {MAX_MINUTES} Minuten, also eine Woche.	Los mensajes pueden durar {MAX_MINUTES} minutos como máximo, una semana.
+Reaktionen {}	reacciones {}
+löschen nach {} Minuten	borrar a los {} minutos
+Beitrag von {}	Publicación de {}
+<@{}>, hier sind nur Bilder und Dateien erlaubt. Zum Antworten eignet sich ein Thread.	<@{}>, aquí solo se permiten imágenes y archivos. Para responder, mejor un hilo.
+Geburtstag: {day}.{month}.	Cumpleaños: {day}/{month}
+Abwesend seit {}: {text}	Ausente desde {}: {text}
+Erinnerung am {}: {}	Recordatorio del {}: {}
+Vorschlag: {}	Sugerencia: {}
+Abgestimmt über {votes} Vorschläge	Has votado en {votes} sugerencias
+💤 <@{user}> ist weg: {reason}	💤 <@{user}> está ausente: {reason}
+🎂 Gemerkt: {day}. {}	🎂 Apuntado: {day} de {}.
+{d}. {month} · <@{u}>	{d} {month} · <@{u}>
+Höchstens {MAX_REMINDERS} Erinnerungen.	Máximo {MAX_REMINDERS} recordatorios.
+⏰ Ich erinnere dich <t:{at}:R>.	⏰ Te lo recordaré <t:{at}:R>.
+Danke! Dein Vorschlag steht in <#{channel}>.	¡Gracias! Tu sugerencia está en <#{channel}>.
+💤 <@{}> ist seit <t:{at}:R> weg: {reason}	💤 <@{}> está ausente desde <t:{at}:R>: {reason}
+👋 Willkommen zurück, <@{}>!	👋 ¡Hola de nuevo, <@{}>!
+🎂 Alles Gute zum Geburtstag, {names}!	🎂 ¡Feliz cumpleaños, {names}!
+Prüfsumme zum anonymen Beitrag Nr. {number} vom {}, zum Sperren bei Missbrauch	Control de la publicación anónima n.º {number} del {}, para bloquear abusos
+Anonymer Beitrag vom {}, wartet auf das Team	Publicación anónima del {}, en revisión
+{review} Auf dem Server sieht niemand deinen Namen. Der Bot merkt sich sieben Tage lang eine Prüfsumme, damit das Team Störer sperren kann. Wer den Bot betreibt, könnte sie mit Aufwand dir zuordnen, und Discord kennt dein Konto immer.	{review} Nadie en el servidor ve tu nombre. El bot guarda una suma de control durante siete días para que el equipo pueda bloquear abusos. Quien gestiona el bot podría llegar hasta ti con cierto esfuerzo, y Discord siempre conoce tu cuenta.
+🤫 Anonymer Beitrag Nr. {number}	🤫 Publicación anónima n.º {number}
+✅ Anonyme Beiträge erscheinen in <#{channel}>.	✅ Los anónimos salen en <#{channel}>.
+Gesperrt. Mit `/manage confess unblock` und der Nummer {number} hebst du das auf.	Bloqueado. Usa `/manage confess unblock` con el número {number} para quitarlo.
+Aufgehobene Sperren: {n}	Bloqueos levantados: {n}
+Warte noch {} Minuten bis zum nächsten Beitrag.	Espera {} min para volver a publicar.
+✅ Freigegeben von <@{by}> als Nr. {number}	✅ Aprobada por <@{by}> como n.º {number}
+🚫 Abgelehnt und gesperrt von <@{by}>, Sperre Nr. {number}	🚫 Rechazada y bloqueada por <@{by}>, bloqueo n.º {number}
+Danke. Dein Beitrag steht in <#{channel}>, ohne deinen Namen.	Gracias. Tu publicación está en <#{channel}>, sin tu nombre.
+`/{name}` ist schon ein Befehl des Bots.	`/{name}` ya es un comando del bot.
+⏸️ `/{name}` ist aus.	⏸️ `/{name}` está desactivado.
+✅ `/{name}` ist bereit.	✅ `/{name}` está listo.
+🗑️ `/{name}` gelöscht.	🗑️ `/{name}` borrado.
+`/{name}` ist schon ein Sound.	`/{name}` ya es un sonido.
+Höchstens {MAX_COMMANDS} eigene Befehle je Server.	Máximo {MAX_COMMANDS} comandos propios por servidor.
+✅ `/{name}` ist bereit. Schaltflächen, erlaubte Rollen und mehr stellst du im Dashboard ein.	✅ `/{name}` está listo. Los botones, roles permitidos y más se ajustan en el panel.
+Höchstens {MAX_REPLIES} Antworten je Server.	Máximo {MAX_REPLIES} respuestas por servidor.
+✅ Ich antworte jetzt auf „{trigger}“.	✅ Ahora respondo a «{trigger}».
+Höchstens {MAX_PLANNED} geplante Nachrichten.	Máximo {MAX_PLANNED} mensajes programados.
+🗓️ Nr. {id} kommt <t:{at}:f> in <#{}>.	🗓️ N.º {id}: se envía <t:{at}:f> en <#{}>.
+Dafür brauchst du eine dieser Rollen: {roles}.	Necesitas uno de estos roles: {roles}.
+Diesen Befehl gibt es nur in {all}.	Este comando solo funciona en {all}.
+Das geht wieder <t:{ready}:R>.	Podrás repetirlo <t:{ready}:R>.
+Ich kann die Rolle <@&{role}> nicht ändern. {text}	No puedo cambiar el rol <@&{role}>. {text}
+✅ Du hast jetzt <@&{role}>.	✅ Ya tienes <@&{role}>.
+✅ Du hast <@&{role}> nicht mehr.	✅ Ya no tienes <@&{role}>.
+Höchstens {MAX_LINKS} Schaltflächen je Nachricht.	Máximo {MAX_LINKS} botones por mensaje.
+„{e}“ ist kein Emoji.	«{e}» no es un emoji.
+Höchstens {max} Emojis.	Máximo {max} emojis.
+Höchstens {MAX_OWN} eigene Fragen.	Máximo {MAX_OWN} preguntas propias.
+Frage vom {day:02}.{month:02}.	Pregunta del {day:02}/{month:02}
+Ab jetzt kommt täglich um {hour} Uhr eine Frage in <#{channel}>.	A partir de ahora habrá una pregunta en <#{channel}> cada día a las {hour}:00, hora de Alemania.
+Gespeichert als Frage {}.	Guardada como pregunta {}.
+Täglich um {} Uhr in <#{c}>.	A diario, {}:00 h de Alemania, en <#{c}>.
+Noch offen: {open} eigene, {left} aus der Liste.	Aún quedan: {open} propias y {left} de la lista.
+Spielgeld: {}, Tagesserie: {}	Monedas: {}, racha diaria: {}
+Gekauft im Shop: {n}× {name}	Comprado en la tienda: {n}× {name}
+<@{user}> hat jetzt **{coins}** {}.	<@{user}> ahora tiene **{coins}** {}.
+🎁 Du bekommst **{coins}** {}. Serie: {days} Tage.	🎁 Recibes **{coins}** {}. Racha: {days} días.
+Die nächste Belohnung gibt es <t:{next}:R>.	Próxima recompensa <t:{next}:R>.
+<@{who}> hat **{}** {}\nBesitz: {items}	<@{who}> tiene **{}** {}\nPosee: {items}
+💼 {job} und **{coins}** {} verdient.	💼 {job} y has ganado **{coins}** {}.
+Du bist müde. Arbeiten geht wieder <t:{next}:R>.	Estás cansado. Podrás volver a trabajar <t:{next}:R>.
+💸 <@{own}> schenkt <@{}> **{amount}** {}.	💸 <@{own}> le da a <@{}> **{amount}** {}.
+Die Währung heißt jetzt {}.	La moneda ahora se llama {}.
+{} Du hast nichts bezahlt.	{} No se te ha cobrado nada.
+🛍️ Du hast **{}** gekauft.	🛍️ Has comprado **{}**.
+Einsatz: {}\nDu: {}\nBank: {} `?`	Apuesta: {}\nTú: {}\nCrupier: {} `?`
+Verloren (−{})	Perdido (−{})
+Gewonnen (+{})	Ganado (+{})
+Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}	Tú: {}\nCrupier: {}\n\n**{result}** · Saldo: {coins}
+Verloren (−{bet})	Perdido (−{bet})
+{shown}\n**{result}** · Guthaben: {} {}	{shown}\n**{result}** · Saldo: {} {}
+Termin angelegt: {title} am {at}	Evento creado: {title}, {at}
+Termin {title} am {at}: {answer}	Evento {title} del {at}: {answer}
+\n+{} weitere	\n+{} más
+❌ Abgesagt: {}	❌ Cancelado: {}
+✅ Dabei ({}{max})	✅ Van ({}{max})
+❔ Vielleicht ({})	❔ Quizá ({})
+🚫 Nicht dabei ({})	🚫 No van ({})
+<t:{}:f> · [{}]({link}) · {} dabei	<t:{}:f> · [{}]({link}) · van {}
+⏰ **{}** beginnt <t:{}:R>. {names}	⏰ **{}** empieza <t:{}:R>. {names}
+Höchstens {MAX_FEEDS} Abos je Server.	Máximo {MAX_FEEDS} suscripciones.
+✅ Abo {id}: `{}`. Neues erscheint in <#{channel}>, geprüft wird alle fünf Minuten.	✅ Suscripción {id}: `{}`. Las novedades salen en <#{channel}>; se revisa cada cinco minutos.
+▶️ Neues Video von **{}**	▶️ Nuevo vídeo de **{}**
+🔴 **{}** ist jetzt live!	🔴 ¡**{}** está en directo!
+📰 Neues von **{}**	📰 Novedades de **{}**
+Ein neuer Wurf braucht 1 bis 60 Minuten.	Un nuevo lance tarda de 1 a 60 minutos.
+Angeln: {} Fänge, {} verschiedene, {} Punkte	Pesca: {} capturas, {} distintas, {} puntos
+Die Fische haben sich verzogen. Der nächste Wurf geht <t:{next}:R>.	Los peces han huido. Podrás volver a lanzar <t:{next}:R>.
+\n✨ Neu in deiner Sammlung!	\n✨ ¡Nuevo en tu colección!
+\n📏 Dein bisher größter!	\n📏 ¡El más grande hasta ahora!
+<@{user}> zieht etwas aus dem Wasser:\n## {}\n{} · {size} cm{state}\n\nNoch {left} Würfe · {} Köder	<@{user}> saca algo del agua:\n## {}\n{} · {size} cm{state}\n\nQuedan {left} lances · {} cebos
+Noch einmal	Lanzar otra vez
+Alles verkaufen	Vender todo
+🎣 Angeln	🎣 Pesca
+Punkte	puntos
+Dein Korb ist leer.	Tu cesta está vacía.
+ (+{coins} Punkte)	 (+{coins} puntos)
+🧺 <@{user}> verkauft {count} Fänge.{gain}	🧺 <@{user}> vende {count} capturas.{gain}
+Nächste: {} für **{price}** {unit}	Siguiente: {} por **{price}** {unit}
+Eine bessere gibt es nicht.	No hay ninguna mejor.
+<@{user}> hat **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** Köder\n{TIN} Köder für **{TIN_PRICE}** {unit}. Jeder Wurf verbraucht einen und lockt Selteneres an.\n\n{note}	<@{user}> tiene **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** cebos\n{TIN} cebos por **{TIN_PRICE}** {unit}. Cada lance gasta uno y atrae peces más raros.\n\n{note}
+Bessere Angel	Mejor caña
+Köder	Cebo
+Auswerfen	Lanzar
+🏪 Angelladen	🏪 Tienda de pesca
+Dafür reicht es gerade nicht, oder mehr davon geht nicht.	Ahora no te lo puedes permitir o no puedes tener más.
+<@{who}> kennt **{}** von {} Arten, {} Fänge.\n🎣 {} · 🪱 {} Köder · {} Würfe bereit\n🧺 {count} im Korb, wert {coins} {unit}	<@{who}> conoce **{}** de {} especies, {} capturas.\n🎣 {} · 🪱 {} cebos · {} lances listos\n🧺 {count} en la cesta, valen {coins} {unit}
+🐟 Fangbuch	🐟 Libro de capturas
+Fänge	capturas
+Arten	especies
+🎣 Beste Angler	🎣 Mejores pescadores
+Das ist nicht deine Angel. Wirf mit `/fishing cast` selbst eine aus.	Esa no es tu caña. Usa `/fishing cast` para la tuya.
+Stock mit Schnur	Palo con cuerda
+Bambusangel	Caña de bambú
+Glasfaserangel	Caña de fibra de vidrio
+Karbonangel	Caña de carbono
+Hochseeangel	Caña de altura
+Angel des Wasserkönigs	Caña del rey de las aguas
+Richtige Antworten im Quiz: {n}	Respuestas de trivial acertadas: {n}
+Minispiele: {played} gespielt, {won} gewonnen	Minijuegos: {played} jugados, {won} ganados
+Hat im Zählkanal zuletzt gezählt	Contó por última vez en el canal de contar
+In <#{c}> wird jetzt gezählt. Beginnt mit 1. Niemand darf zweimal hintereinander.	Ahora se cuenta en <#{c}>. Empezad por 1. Nadie puede contar dos veces seguidas.
+{} <@{}> ist dran.	{} Le toca a <@{}>.
+🏆 {} <@{}> gewinnt!{note}	🏆 {} ¡<@{}> gana!{note}
+<@{}> gegen <@{}>\n{head}	<@{}> contra <@{}>\n{head}
+```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}	```\n{}\n```\nIntentos: {}\nProbadas: {used}{end}
+🏆 Richtig, es war **{hint}**! Versuche: {tries}{note}	🏆 ¡Correcto, era **{hint}**! Intentos: {tries}{note}
+{hint}\nVersuche: {tries}	{hint}\nIntentos: {tries}
+Ich denke an eine Zahl von 1 bis {max}.\n{state}	Estoy pensando en un número del 1 al {max}.\n{state}
+**{question}**\n✅ {}\n<@{user}> wusste es!{note}	**{question}**\n✅ {}\n¡<@{user}> acertó!{note}
+**{question}**\nJede Person hat einen Versuch.	**{question}**\nCada uno tiene un intento.
+<@{}> gegen <@{}>	<@{}> contra <@{}>
+🏆 <@{}> gewinnt!	🏆 ¡<@{}> gana!
+{} gegen {}\n{result}	{} contra {}\n{result}
+Du nimmst {}. Jetzt fehlt noch die andere Person.	Eliges {}. Ahora falta la otra persona.
+Schreib eine Zahl von 1 bis {max}.	Escribe un número del 1 al {max}.
+{n} ist zu klein.	{n} es muy bajo.
+{n} ist zu groß.	{n} es muy alto.
+Wort mit fünf Buchstaben	Palabra de cinco letras
+Was ist gemeint?	¿Qué es?
+ (für heute gibt es kein Spielgeld mehr)	 (hoy no hay más monedas por juegos)
+{}: {} von {} gewonnen	{}: {} de {} ganadas
+<@{who}> hat noch nichts gespielt.	<@{who}> aún no ha jugado.
+<@{who}> hat **{won}** von **{played}** Spielen gewonnen.\n\n{lines}	<@{who}> ha ganado **{won}** de **{played}** partidas.\n\n{lines}
+Siege	victorias
+🎮 Spiele	🎮 Juegos
+💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**.	💥 <@{}> cortó la cuenta en **{reached}**. {why} Se sigue desde el **1**.
+Dieses Feld ist schon offen.	Esta casilla ya está abierta.
+Hier steckt eine Fahne. Nimm sie erst weg.	Aquí hay una bandera. Quítala antes.
+💥 Verloren!	💥 ¡Has perdido!
+🏆 Geschafft!{note}	🏆 ¡Lo has logrado!{note}
+🚩 Du setzt gerade Fahnen.	🚩 Estás poniendo banderas.
+Tippe auf ein Feld.	Toca una casilla.
+💣 **Minesweeper** · <@{}>\nMinen: {} · Fahnen: {flags}\n{state}	💣 **Buscaminas** · <@{}>\nMinas: {} · Banderas: {flags}\n{state}
+🚩 Fahnen	🚩 Banderas
+Aufgeben	Rendirse
+Diese Karte liegt schon offen.	Esta carta ya está boca arriba.
+🧩 **Memory** · <@{own}>\nVersuche: {} · Ziel: höchstens {LIMIT}	🧩 **Memoria** · <@{own}>\nIntentos: {} · Meta: máximo {LIMIT}
+🧩 **Memory**\n<@{}> {} : {} <@{}>	🧩 **Memoria**\n<@{}> {} : {} <@{}>
+🏆 <@{w}> gewinnt!{note}	🏆 ¡<@{w}> gana!{note}
+Alle Paare gefunden!	¡Todas las parejas encontradas!
+<@{0}> deckt auf. Ein Paar darf man behalten und weitermachen.	Le toca a <@{0}>. Si hace pareja, repite.
+Mehr Tipps gibt es nicht.	No quedan más pistas.
+Auflösen darf nur, wer das Rätsel gestartet hat.	Solo quien empezó el acertijo puede resolverlo.
+🏆 <@{user}> hat es: **{answer}**{note}	🏆 <@{user}> acertó: **{answer}**{note}
+Es war **{answer}**.	Era **{answer}**.
+Was ist gemeint?\n`{letters}`	¿Qué es?\n`{letters}`
+Tipp	Pista
+Auflösen	Resolver
+🧐 Emoji-Rätsel	🧐 Acertijo de emojis
+🗣️ **Wahrheit** für <@{user}>\n### {text}	🗣️ **Verdad** para <@{user}>\n### {text}
+🎬 **Pflicht** für <@{user}>\n### {text}	🎬 **Reto** para <@{user}>\n### {text}
+Wer traut sich? Wähle Wahrheit oder Pflicht. Was dir unangenehm ist, lässt du einfach aus.	¿Quién se atreve? Elige verdad o reto. Sáltate sin problema lo que te incomode.
+Wahrheit	Verdad
+Pflicht	Reto
+Zufall	Al azar
+🎭 Wahrheit oder Pflicht	🎭 Verdad o reto
+Weiter geht es nur, wenn die Person klickt, die angefangen hat.	Solo quien empezó puede seguir.
+Nächste Frage	Siguiente pregunta
+🤔 Würdest du eher …	🤔 ¿Qué prefieres …
+Du warst zu früh und musst diese Runde aussetzen.	Te has adelantado y te toca saltarte esta ronda.
+⏱️ Zu früh!	⏱️ ¡Demasiado pronto!
+⚡ <@{user}> war mit {} ms am schnellsten!{note}	⚡ ¡Gana <@{user}> con {} ms!{note}
+⚡ **Jetzt!**	⚡ **¡Ya!**
+Klick!	¡Pulsa!
+⚡ Gleich wird der Knopf grün. Wer dann zuerst klickt, gewinnt. Wer zu früh klickt, ist raus.	⚡ El botón está a punto de ponerse verde. Gana el primer clic después. Si pulsas antes, quedas fuera.
+Warten …	Espera …
+Überspringen darf nur, wer das Spiel gestartet hat.	Solo quien empezó la partida puede saltar.
+Übersprungen: {} = {}	Saltada: {} = {}
+Jemand war schneller, es läuft schon die nächste Aufgabe.	Alguien ha sido más rápido; ya está la siguiente.
+❌ Das stimmt nicht. Versuch es noch einmal!	❌ No es correcto. ¡Prueba otra vez!
+Schreib eine Zahl.	Escribe un número.
+✅ <@{user}>: {} = {}	✅ <@{user}>: {} = {}
+Aufgabe {} von {ROUNDS}\n## {}	Reto {} de {ROUNDS}\n## {}
+Niemand hat gewonnen.	No ha ganado nadie.
+Gleichstand an der Spitze!{note}	¡Empate en cabeza!{note}
+Antworten	Responder
+🧮 Kopfrechnen	🧮 Cálculo mental
+Der erste Schuss ist gefallen, jetzt bleibt alles, wo es ist.	Ya se ha disparado el primer tiro; todo se queda como está.
+🚢 Deine Flotte, nur du siehst sie:\n{picture}	🚢 Tu flota, solo tú la ves:\n{picture}
+Dorthin hast du schon geschossen.	Ya has disparado ahí.
+🌊 <@{user}> trifft nur Wasser.	🌊 <@{user}> solo da en el agua.
+💥 <@{user}> versenkt ein Schiff!	💥 ¡<@{user}> hunde un barco!
+💥 <@{user}> trifft und darf noch einmal.	💥 <@{user}> acierta y vuelve a disparar.
+🏆 <@{}> gewinnt!{note}	🏆 ¡<@{}> gana!{note}
+🎯 <@{}> schießt.	🎯 Dispara <@{}>.
+🚢 **Schiffe versenken**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}	🚢 **La flota**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}
+Meine Flotte	Mi flota
+Neu aufstellen	Recolocar
+In diese Richtung bewegt sich nichts.	Nada se mueve en esa dirección.
+🏆 {} erreicht!{note}	🏆 ¡Has llegado a {}!{note}
+Kein Zug mehr möglich.	No quedan movimientos.
+Schiebe gleiche Zahlen zusammen, bis {} da steht.	Junta números iguales hasta ver el {}.
+🔢 **2048** · <@{}> · Punkte: {}\n```\n{field}\n```{state}	🔢 **2048** · <@{}> · Puntos: {}\n```\n{field}\n```{state}
+Beenden	Terminar
+Das Wort braucht genau {LETTERS} Buchstaben.	La palabra necesita {LETTERS} letras.
+Dieses Wort hattest du schon.	Ya has probado esa palabra.
+🏆 Erraten!{note}	🏆 ¡Acertaste!{note}
+Es war **{word}**.	Era **{word}**.
+🟩 richtig · 🟨 andere Stelle · ⬛ nicht im Wort	🟩 bien · 🟨 otro sitio · ⬛ no está
+Nicht im Wort: {missing}	No están en la palabra: {missing}
+<@{}> sucht ein Wort mit {LETTERS} Buchstaben.\n\n{}\n\n{state}	<@{}> busca una palabra de {LETTERS} letras.\n\n{}\n\n{state}
+Wort eingeben	Escribir palabra
+🟩 Wortraten	🟩 Adivina la palabra
+Rolle <@&{role}>	Rol <@&{role}>
+mindestens Level {}	mínimo nivel {}
+Konto älter als {} Tage	cuenta con más de {} días
+Dafür fehlt dir etwas. Nötig: {}.	Te falta algo para esto. Se necesita: {}.
+Teilnahme am Gewinnspiel „{}“	Participación en el sorteo «{}»
+🎉 Neu ausgelost: {} – **{}**	🎉 Nuevo sorteo: {} – **{}**
+`{id}` {prize} – <t:{}:R>, {} dabei	`{id}` {prize} – <t:{}:R>, participan {}
+Gewinnspiel gestartet. Nachrichten-ID: `{}`	Sorteo iniciado. ID del mensaje: `{}`
+Ich kann hier nicht schreiben. {}	No puedo escribir aquí. {}
+🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen.	🎉 ¡Estás dentro! (participan {n}) Pulsa de nuevo para salir.
+Das Gewinnspiel **{}** endet ohne Teilnehmende.	El sorteo **{}** termina sin participantes.
+🎉 Glückwunsch {}! Gewonnen: **{}**	🎉 ¡Enhorabuena, {}! Has ganado: **{}**
+Endet <t:{}:R>\nGewinner: {}	Termina <t:{}:R>\nGanadores: {}
+Beendet – gewonnen: {}	Terminado, ganadores: {}
+\nVoraussetzung: {t}	\nRequisito: {t}
+\nDoppelte Chance mit <@&{r}>	\nDoble probabilidad con <@&{r}>
+Das geht nur in <#{only}>.	Esto solo funciona en <#{only}>.
+Level {}: {} Punkte, {} Nachrichten, {} Minuten im Sprachkanal	Nivel {}: {} puntos, {} mensajes, {} minutos en canales de voz
+<@{user}> ist jetzt Level {level}.	<@{user}> ha subido al nivel {level}.
+**Level {level}** · Platz {}\n{progress} / {} XP · {} Nachrichten · {} Minuten Sprache	**Nivel {level}** · Puesto {}\n{progress} / {} XP · {} mensajes · {} minutos en voz
+Meldung beim Aufstieg {manage}	Aviso de nivel {manage}
+{} Nachrichten  ·  {} Minuten Sprache	{} mensajes  ·  {} minutos en voz
+Level {level}   #{place}	Nivel {level}   #{place}
+**{name}** · Level {level} · Platz {place}\n{progress} / {next} XP · {details}	**{name}** · Nivel {level} · Puesto {place}\n{progress} / {next} XP · {details}
+Ab Level {wanted} gibt es <@&{}>.	A partir del nivel {wanted} recibes <@&{}>.
+Keine Rolle mehr für Level {wanted}.	El nivel {wanted} ya no da ningún rol.
+In <#{c}> gibt es wieder XP.	Vuelve a haber XP en <#{c}>.
+In <#{c}> gibt es kein XP mehr.	Ya no hay XP en <#{c}>.
+Es gibt jetzt {} % der üblichen Punkte.	Ahora se gana el {} % de los puntos.
+Level {n}: <@&{r}>	Nivel {n}: <@&{r}>
+**Belohnungen**\n{}\n**Ohne XP:** {}\n**Tempo:** {} %	**Premios**\n{}\n**Sin XP:** {}\n**Ritmo:** {} %
+**Kanal:** {channel}\n{}	**Canal:** {channel}\n{}
+Von <@{}> in <#{channel}>\n{}	De <@{}> en <#{channel}>\n{}
+Ältere Nachricht in <#{channel}>, Inhalt nicht bekannt.	Mensaje antiguo en <#{channel}>, contenido desconocido.
+{} Nachrichten in <#{channel}>	{} mensajes en <#{channel}>
+Von <@{}> in <#{}> · [Zur Nachricht]({})\n**Vorher:** {}\n**Jetzt:** {}	De <@{}> en <#{}> · [Ir al mensaje]({})\n**Antes:** {}\n**Ahora:** {}
+<@{}> ({})\nKonto erstellt <t:{created}:R>	<@{}> ({})\nCuenta creada <t:{created}:R>
+<@{}> kam in <#{c}>	<@{}> entró en <#{c}>
+<@{}> verließ <#{c}>	<@{}> salió de <#{c}>
+<@{}> wechselte von <#{a}> zu <#{b}>	<@{}> pasó de <#{a}> a <#{b}>
+{target}durch <@{}>	{target}por <@{}>
+\n**Grund:** {}	\n**Motivo:** {}
+**{}**\n{} Mitglieder · {} Kanäle	**{}**\n{} miembros · {} canales
+Server-ID {guild}	ID del servidor {guild}
+Hallo {name}	Hola {name}
+Discord antwortet mit {} (Code {}): {}	Discord responde {} (código {}): {}
+Mir fehlen Rechte. Nötig sind: {bot_needs}.	Me faltan permisos. Necesito: {bot_needs}.
+/{command} durch {}	/{command} por {}
+🔇 <@{user}> ist bis <t:{until}:f> stummgeschaltet.	🔇 <@{user}> está aislado hasta <t:{until}:f>.
+<@{user}> hat keinen Timeout.	<@{user}> no está aislado.
+🔊 Der Timeout von <@{user}> ist aufgehoben.	🔊 Se ha quitado el aislamiento a <@{user}>.
+Keine löschbaren Nachrichten gefunden. {hint}	No hay mensajes que borrar. {hint}
+🧹 {n} Nachrichten gelöscht.	🧹 {n} mensajes borrados.
+{text} Mehr passende gab es nicht. {hint}	{text} No había más que coincidieran. {hint}
+Offenes Gespräch mit dem Team	Conversación abierta con el equipo
+Für private Nachrichten an das Team gesperrt	Bloqueado para mensajes privados al equipo
+**An das Mitglied:** {answer}	**Al miembro:** {answer}
+Das Team von **{}** hat das Gespräch beendet. Schreib mir einfach wieder, wenn noch etwas ist.	El equipo de **{}** ha terminado la conversación. Si necesitas algo más, escríbeme otra vez.
+**Team {}:** {text}	**Equipo {}:** {text}
+Das Mitglied nimmt keine Direktnachrichten an. {}	El miembro no acepta mensajes directos. {}
+Du schreibst jetzt an **{}**.	Ahora escribes a **{}**.
+✅ Gesendet an **{}**.	✅ Enviado a **{}**.
+{ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> ha escrito al equipo.
+✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ El equipo de **{}** tiene tu mensaje. Su respuesta llegará aquí.
+Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	Ahora solo <@&{role}> y quienes gestionan el servidor controlan la música. Todos pueden añadir canciones; `/skip` abre una votación.
+Der nächste Titel wird geladen, {n} warten.	Cargando la siguiente; {n} en espera.
+🔀 {n} Titel gemischt.	🔀 {n} canciones mezcladas.
+🗑️ {title} entfernt.	🗑️ {title} quitada.
+… und {hidden} weitere	… y {hidden} más
+🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart.	🏠 Me quedo en <#{channel}>, incluso tras un reinicio.
+Zu `{}` gibt es keinen Songtext.	No hay letra para `{}`.
+🗳️ {count} von {needed} Stimmen zum Überspringen.	🗳️ {count} de {needed} votos para saltar.
+Die Warteschlange ist voll (höchstens {MAX_QUEUE} Titel).	La cola está llena (máx. {MAX_QUEUE} canciones).
+▶️ Spiele {title}{note}	▶️ Sonando {title}{note}
+➕ {title} – Platz {}{note}	➕ {title} – posición {}{note}
+Der Titel ist nur {} lang.	La canción solo dura {}.
+⏩ Weiter bei {} von {}.	⏩ Sigo en {} de {}.
+🔊 {} % · Bass {}	🔊 {} % · Graves {}
+ · Höhen {}	 · Agudos {}
+ · Effekt {}	 · Efecto {}
+{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server.	Falta {label} en este servidor. Elige «Asignar archivo» y envía tu archivo con `/upload`. Después el enlace funcionará para todo el servidor.
+Sound beim Betreten: {name}	Sonido de entrada: {name}
+Playlist „{name}“ mit {} Titeln	Lista «{name}» con {} canciones
+Höchstens {MAX_PLAYLISTS} Playlists je Server.	Máximo {MAX_PLAYLISTS} listas por servidor.
+⚠️ {} konnte nicht abgespielt werden (Link nicht erreichbar oder Format nicht unterstützt).	⚠️ No se ha podido reproducir {} (enlace inaccesible o formato no compatible).
+\nAls Nächstes: {t}	\nA continuación: {t}
+{} · von <@{user}>	{} · de <@{user}>
+`{name}` – {} Titel, von {}	`{name}`: {} canciones, de {}
+💾 `{name}` mit {n} Titeln gespeichert.	💾 `{name}` guardada con {n} canciones.
+🗑️ `{name}` gelöscht.	🗑️ `{name}` borrada.
+**{name}** · {} Titel	**{name}** · {} canciones
+… und {} weitere	… y {} más
+▶️ `{name}` mit {count} Titeln folgt.	▶️ Sigue `{name}` con {count} canciones.
+🔇 Kein Sound mehr für <@{member}>.	🔇 Ya no hay sonido para <@{member}>.
+🔊 `{name}` läuft, wenn <@{member}> einen Sprachkanal betritt.	🔊 `{name}` sonará cuando <@{member}> entre a un canal de voz.
+🔊 Gespeichert. Abspielen mit </{name}:{}>.	🔊 Guardado. Reprodúcelo con </{name}:{}>.
+🔊 Gespeichert. Discord hat den eigenen Befehl abgelehnt, `/sound play name:{name}` geht.	🔊 Guardado. Discord ha rechazado el comando propio; funciona `/sound play name:{name}`.
+`{name}` gibt es schon. Lösche den Sound zuerst mit `/manage sound remove`.	`{name}` ya existe. Borra antes el sonido con `/manage sound remove`.
+Höchstens {MAX_SOUNDS} Sounds je Server.	Máximo {MAX_SOUNDS} sonidos por servidor.
+**Soundboard** · {} Sounds	**Panel de sonidos** · {} sonidos
+Die Datei ist zu groß (höchstens {} MiB).	El archivo es demasiado grande (máx. {} MiB).
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**Volumen:** {} %\n**Graves:** {bass}\n**Agudos:** {treble}\n**Efecto:** {effect}\n\nSe aplica al momento a todos en el canal y se guarda.
+Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	Reservado cinco minutos · `{id}`\nUsa {cmd} aquí y elige solo **file**. Asignaré tu subida a este enlace.
+Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	Usa {cmd} y elige tu archivo de audio o vídeo en **file**. También puedes asignar un enlace de YouTube o Spotify con **link**.
+{action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\nHasta 25 MiB. El archivo queda disponible en este servidor. Entra antes a un canal de voz para que pueda reproducirlo enseguida.
+{title} gespeichert. Suche in /menu nach `{name}`, sobald du im Sprachkanal bist.	{title} guardado. Busca `{name}` en /menu cuando estés en un canal de voz.
+Die Adresse antwortet mit Fehler {}.	La dirección responde con el error {}.
+\n🎉 {} ist jetzt Level **{level}**!	\n🎉 ¡{} ha subido al nivel **{level}**!
+💤 {} schläft noch bis <t:{until}:R>.	💤 {} duerme hasta <t:{until}:R>.
+Von satt bis hungrig sind 12 bis 336 Stunden möglich.	De lleno a hambriento: de 12 a 336 horas.
+Haustier: {} ({}), Level {}, {} gewonnene Wettbewerbe	Mascota: {} ({}), nivel {}, {} victorias
+Du hast noch kein Haustier. Mit `/pet adopt` zieht eins bei dir ein.	Aún no tienes mascota. Con `/pet adopt` te llevas una a casa.
+Der Name braucht Buchstaben oder Zahlen.	El nombre necesita letras o números.
+Bei dir wohnt schon {}. Mit `/pet release` gibst du es in gute Hände.	{} ya vive contigo. Con `/pet release` le buscas un nuevo hogar.
+Dieses Tier gibt es nicht.	Ese animal no existe.
+🏡 {} zieht ein!	🏡 ¡{} se muda contigo!
+💤 schläft bis <t:{0}:R>	💤 durmiendo hasta <t:{0}:R>
+😍 rundum glücklich	😍 con felicidad total
+😊 zufrieden	😊 a gusto
+😐 könnte Zuwendung brauchen	😐 necesita algo de mimos
+🥺 vermisst dich	🥺 te echa de menos
+{note}\n\nGehört <@{user}> · {} · Level **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} Siege · eingezogen <t:{}:R>	{note}\n\nVive con <@{user}> · {} · Nivel **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} victorias · llegó <t:{}:R>
+satt	comida
+Laune	diversión
+ausgeruht	descanso
+🍖 Füttern	🍖 Dar de comer
+🎾 Spielen	🎾 Jugar
+💤 Schlafen	💤 Dormir
+Nachsehen	Mirar
+{} ist satt.	{} no tiene más hambre.
+🍖 {} schmatzt zufrieden.{up}	🍖 {} come con ganas.{up}
+{} ist zu müde zum Spielen. Etwas Schlaf hilft.	{} no tiene fuerzas para jugar. Dormir ayuda.
+{} hat gerade genug gespielt.	{} ya ha jugado bastante por ahora.
+🎾 {} tobt mit dir herum.{up}	🎾 {} retoza contigo.{up}
+{} ist hellwach.	{} no tiene nada de sueño.
+💤 {} rollt sich zusammen und schläft ein.	💤 {} se acurruca y se duerme.
+Diese Übung gibt es nicht.	Ese ejercicio no existe.
+{} braucht eine Pause. Training geht wieder <t:{next}:R>.	{} necesita un descanso. Podrá entrenar <t:{next}:R>.
+{} ist zu müde oder zu hungrig zum Trainieren.	{} está sin fuerzas para entrenar.
+Darin ist {} schon perfekt.	{} ya lo hace a la perfección.
+{emoji} Training: {} +{more}{up}	{emoji} Entrenamiento: {} +{more}{up}
+Der nächste Besuch geht <t:{next}:R>.	La próxima visita se podrá <t:{next}:R>.
+🏡 {guest} besucht {host}. Beide haben bessere Laune!{up}	🏡 {guest} visita a {host}. ¡Se han animado los dos!{up}
+Wettbewerbe sind auf diesem Server ausgeschaltet.	Aquí los concursos están desactivados.
+{} verschnauft noch bis <t:{next}:R>.	{} descansa hasta <t:{next}:R>.
+<@{user}> hat noch kein Haustier.	<@{user}> aún no tiene mascota.
+Willst du {} wirklich abgeben? Level und Fähigkeiten sind dann weg.	¿Seguro que quieres dar a {}? Perderás su nivel y habilidades.
+Ja, in gute Hände geben	Sí, buscarle nuevo hogar
+🐾 Erfahrenste Haustiere	🐾 Mascotas con más experiencia
+{emoji} <@{to}>, <@{from}> fordert dein Haustier heraus: **{}**!	{emoji} <@{to}>, ¡<@{from}> reta a tu mascota: **{}**!
+Der Wettbewerb fällt aus.	Se cancela el concurso.
+Das ist nicht dein Haustier. Deins zeigt `/pet show`.	No es tu mascota. Mírala con `/pet show`.
+👋 {name} hat ein schönes neues Zuhause gefunden.	👋 {name} ha encontrado un hogar precioso.
+Tauziehen	Tira y afloja
+Wettrennen	Carrera
+Rätselrunde	Ronda de acertijos
+Antwort {i}	Respuesta {i}
+Umfrage nicht erstellt. {}	No se ha creado la encuesta. {}
+KI-Chat	Chat con IA
+Übersetzer	Traductor
+🔒 **Bevor es losgeht**\nDeine Fragen und dein Anzeigename gehen an Anthropic in den USA, den Anbieter des KI-Chats. Dort werden sie verarbeitet und in der Regel nach spätestens 30 Tagen gelöscht. Ich selbst merke mir nur die letzten Nachrichten im Kanal, höchstens einen Tag lang.\nSchreib nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **Antes de empezar**\nTus preguntas y tu nombre visible van a Anthropic en EE. UU., el proveedor del chat con IA. Se procesan allí y suelen borrarse en 30 días como máximo. Yo solo recuerdo los últimos mensajes del canal, un día como máximo.\nNo escribas nada confidencial. Si tienes menos de 16 años, necesitas permiso de tus padres.\nPuedes retirar tu consentimiento cuando quieras con `/privacy`.
+🔒 **Bevor es losgeht**\nDer Text geht an den Dienst MyMemory in Italien, der ihn übersetzt und dabei auch speichern kann. Dein Name geht nicht mit.\nÜbersetze nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **Antes de empezar**\nEl texto va al servicio MyMemory en Italia, que lo traduce y puede guardarlo. No se envía tu nombre.\nNo traduzcas nada confidencial. Si tienes menos de 16 años, necesitas permiso de tus padres.\nPuedes retirar tu consentimiento cuando quieras con `/privacy`.
+Zustimmung für {}: seit {}	Consentimiento para {}: desde {}
+Server verlassen: bemerkt am {}	Salió del servidor: detectado el {}
+{day:02}.{month:02}.{year}	{day:02}/{month:02}/{year}
+Erlaubt sind 1 bis {MAX_DAYS} Tage nach dem Austritt.	Se permiten de 1 a {MAX_DAYS} días tras salir.
+Verwarnungen können 1 bis {MAX_WARNINGS} Tage gelten.	Advertencias: de 1 a {MAX_WARNINGS} días.
+Einverstanden	Acepto
+Nein	No
+Datenschutzerklärung	Aviso de privacidad
+Diese Frage geht an jemand anderen.	Esta pregunta es para otra persona.
+✅ Danke! Frag jetzt einfach noch einmal.	✅ ¡Gracias! Vuelve a preguntar.
+In Ordnung, es wurde nichts verschickt.	Vale, no se ha enviado nada.
+Gespeichert über das Discord-Konto {user} auf dem Server „{server}“, Stand {}.	Datos guardados de la cuenta {user} en el servidor «{server}», a día {}.
+meine-daten.txt	mis-datos.txt
+Auf diesem Server ist nichts über dich gespeichert.	En este servidor no se guarda nada sobre ti.
+Als Datei	Como archivo
+Zustimmung zurückziehen	Retirar consentimiento
+Löschen	Borrar
+\nVerlässt du den Server, wird alles nach {days} Tagen gelöscht. Nachrichten in den Kanälen speichert Discord, nicht ich.	\nSi sales del servidor, todo se borra tras {days} días. Los mensajes de los canales los guarda Discord, no yo.
+🔒 Deine Daten	🔒 Tus datos
+**Wirklich alles löschen?**\nLevel, Spielgeld, Karten, Geburtstag, Erinnerungen, Bewerbungen und alles andere hier ist danach weg, auch deine Teilnahmen an Gewinnspielen und Terminen. Das lässt sich nicht rückgängig machen.\nVerwarnungen sowie offene Tickets und Gespräche mit dem Team bleiben. Darüber entscheidet die Serverleitung.	**¿Seguro que quieres borrarlo todo?**\nNiveles, monedas, cartas, cumpleaños, recordatorios, solicitudes y todo lo demás de aquí desaparecerá, incluidas tus participaciones en sorteos y eventos. No se puede deshacer.\nLas advertencias y los tickets y conversaciones abiertos con el equipo se quedan. Eso lo decide el personal del servidor.
+Endgültig löschen	Borrar definitivamente
+Abbrechen	Cancelar
+Fertig. Blende die übrigen Kanäle für `@everyone` aus und gib sie für <@&{}> frei.	Hecho. Oculta los demás canales a `@everyone` y permítelos para <@&{}>.
+Konten unter {n} Tagen werden gekickt.	Se expulsa a cuentas de menos de {n} días.
+ab {n} Beitritten in {s} Sekunden → {}	desde {n} entradas en {s} segundos → {}
+**Raid-Schutz:** {raid}\n**Mindestalter:** {} Tage	**Protección antiraid:** {raid}\n**Edad mínima:** {} días
+{} Beitritte in {} Sekunden. Neue Mitglieder bekommen zehn Minuten lang: {}.	{} entradas en {} segundos. Durante diez minutos los nuevos reciben: {}.
+Klicke auf **{}**.	Pulsa **{}**.
+Ich kann auf diese Nachricht nicht reagieren. {}	No puedo reaccionar a este mensaje. {}
+{emoji} vergibt jetzt <@&{}>.	{emoji} ahora da <@&{}>.
+🔴 **Aufnahme in <#{}> läuft** seit <t:{}:R>.\nAufgenommen wird nur, wer hier zustimmt. Wer die Zustimmung zurücknimmt, ist ab dann nicht mehr zu hören.\nZugestimmt: {}	🔴 **Grabando en <#{}>** desde <t:{}:R>.\nSolo se graba a quien acepte aquí. Quien retire su consentimiento deja de oírse desde ese momento.\nHan aceptado: {}
+🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst.	🔴 <@{user}>, hay una grabación en <#{}>. Solo se te graba si aceptas arriba.
+⏹️ Aufnahme in <#{}> beendet.	⏹️ Grabación en <#{}> terminada.
+Ich lese vor, was in <#{c}> steht, sobald die schreibende Person in einem Sprachkanal ist.	Leo lo que se escribe en <#{c}> si quien escribe está en un canal de voz.
+Fertig: Wer <#{id}> betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist.	Hecho: quien entre en <#{id}> tendrá su propia sala. Desaparece cuando se queda vacía.
+Die Rolle „{}“ darfst du nicht vergeben. Sie steht nicht unter deiner eigenen, darf mehr als du, oder dir fehlt „Rollen verwalten“.	No puedes dar el rol «{}». No está por debajo del tuyo, tiene más permisos que tú o te falta «Gestionar roles».
+Die Rolle „{}“ kann ich nicht vergeben. Meine höchste Rolle muss darüber stehen.	No puedo dar el rol «{}». Mi rol más alto debe estar por encima.
+Der Text darf höchstens {max} Zeichen haben.	El texto admite máximo {max} caracteres.
+Dafür fehlt dir auf diesem Server: {names}.	Te falta este permiso en el servidor: {names}.
+Team {r}	equipo {r}
+läuft, Meldungen in {c}	activo, mensajes en {c}
+{count} Abos	{count} suscripciones
+⚠️ Mir fehlt: {}.	⚠️ Me falta: {}.
+⚠️ In <#{channel}> fehlt mir: {}.	⚠️ En <#{channel}> me falta: {}.
+ und {} weitere	 y {} más
+ℹ️ Diese Rollen kann ich nicht vergeben: {names}. Zieh dafür meine Rolle in den Servereinstellungen unter „Rollen“ darüber.	ℹ️ No puedo dar estos roles: {names}. Sube mi rol sobre ellos en los ajustes del servidor, «Roles».
+**Rechte**\n{}\n\n**Module**\n{state}	**Permisos**\n{}\n\n**Módulos**\n{state}
+Weiter: {name}	Siguiente: {name}
+\n⚠️ In <#{channel}> fehlt mir: {}.	\n⚠️ En <#{channel}> me falta: {}.
+⚙️ {} ({} von {})	⚙️ {} ({} de {})
+Eingeladene Mitglieder: {came}, davon wieder gegangen: {left}	Miembros invitados: {came}, se han ido después: {left}
+Eingeladen vom Discord-Konto {by}	Invitación de la cuenta de Discord {by}
+<@{}> hat **{kept}** Mitglieder gebracht ({all} kamen, {left} gingen wieder).	<@{}> trajo **{kept}** miembros (entraron {all}, se fueron {left}).
+**{}** Nachrichten · **{}** Stunden Sprache · **+{}** / **−{}** Mitglieder\n```\n{}\n```	**{}** mensajes · **{}** horas en voz · **+{}** / **−{}** miembros\n```\n{}\n```
+👥 Mitglieder: {}	👥 Miembros: {}
+💬 Kanäle: {}	💬 Canales: {}
+🎭 Rollen: {}	🎭 Roles: {}
+🚀 Boosts: {}	🚀 Mejoras: {}
+🔊 Im Sprachkanal: {}	🔊 En voz: {}
+{} Zählkanäle gelöscht.	{} canales contadores borrados.
+<@{}> kam über eine Einladung von <@{by}>.	<@{}> entró con una invitación de <@{by}>.
+Höchstens {MAX} feste Nachrichten je Server.	Máximo {MAX} mensajes fijos por servidor.
+Rolle <@&{}> auf Zeit, bis {}	Rol <@&{}> por tiempo limitado, hasta {}
+<@{user}> hat <@&{role}> schon dauerhaft.	<@{user}> ya tiene <@&{role}> para siempre.
+⏳ <@{user}> hat <@&{role}> bis <t:{until}:f>.	⏳ <@{user}> tiene <@&{role}> hasta <t:{until}:f>.
+Neue Mitglieder bekommen <@&{}> für {days} Tage.	Nuevos: reciben <@&{}> por {days} días.
+<@{user}> hat <@&{}> nicht mehr.	<@{user}> ya no tiene <@&{}>.
+\n\nNeue Mitglieder: <@&{role}> für {days} Tage	\n\nNuevos: <@&{role}> por {days} días
+Offenes Ticket Nr. {} vom {}	Ticket abierto n.º {} de {}
+Kümmert sich um Ticket Nr. {}	Se encarga del ticket n.º {}
+🙋 <@{}> kümmert sich darum.	🙋 <@{}> se encarga.
+➕ <@{}> ist jetzt dabei.	➕ <@{}> se ha unido.
+➖ <@{}> ist nicht mehr dabei.	➖ <@{}> ya no participa.
+Du hast schon {MAX_OPEN} offene Tickets.	Ya tienes {MAX_OPEN} tickets abiertos.
+Dein Ticket: <#{channel}>	Tu ticket: <#{channel}>
+Das Ticket konnte nicht erstellt werden. {}	No se ha podido crear el ticket. {}
+Ticket {number:04}	Ticket {number:04}
+Von <@{}>, geöffnet <t:{}:f>\nBearbeitet: {claimed}\nGeschlossen: <@{by}>	De <@{}>, abierto <t:{}:f>\nAtendido por: {claimed}\nCerrado por: <@{by}>
+Ticket {:04}	Ticket {:04}
+Das Protokoll konnte nicht gespeichert werden, das Ticket bleibt offen. {}	No se ha podido guardar el historial; el ticket sigue abierto. {}
+ [Datei: {}]	 [Archivo: {}]
+Neue Mitglieder bekommen jetzt <@&{}>.	Los miembros nuevos ahora reciben <@&{}>.
+**Rolle:** {role}\n**Begrüßung:** {channel}	**Rol:** {role}\n**Bienvenida:** {channel}
+Was hat dich heute zum Lächeln gebracht?	¿Qué te ha hecho sonreír hoy?
+Welches Lied läuft bei dir gerade ständig?	¿Qué canción tienes en bucle ahora mismo?
+Was ist dein liebstes Frühstück?	¿Cuál es tu desayuno favorito?
+Berge oder Meer?	¿Montaña o mar?
+Welches Spiel hast du am längsten gespielt?	¿A qué juego le has echado más tiempo?
+Bist du eher Frühaufsteher oder Nachteule?	¿Sueles madrugar o trasnochar?
+Welches Gericht kannst du am besten kochen?	¿Qué plato te sale mejor?
+Was war dein erstes Videospiel?	¿Cuál fue tu primer videojuego?
+Welchen Film kannst du immer wieder sehen?	¿Qué peli puedes ver una y otra vez?
+Was würdest du mit einem freien Tag anfangen?	¿Qué harías con un día libre?
+Welches Tier wärst du gern für einen Tag?	¿Qué animal te gustaría ser por un día?
+Süß oder salzig?	¿Dulce o salado?
+Welche Superkraft hättest du gern?	¿Qué superpoder te gustaría tener?
+Welches Buch hat dich zuletzt gefesselt?	¿Qué libro no pudiste soltar hace poco?
+Was hast du diese Woche gelernt?	¿Qué has aprendido esta semana?
+Kaffee, Tee oder etwas anderes?	¿Café, té u otra cosa?
+Welche Jahreszeit magst du am liebsten?	¿Qué estación del año prefieres?
+Welches Emoji benutzt du am häufigsten?	¿Qué emoji usas más?
+Wohin würdest du morgen reisen, wenn es nichts kostet?	¿A dónde irías mañana si fuera gratis?
+Was ist die beste Pizza?	¿Cuál es la mejor pizza?
+Welches Hobby möchtest du gern anfangen?	¿Qué afición te gustaría empezar?
+Was war dein Lieblingsfach in der Schule?	¿Cuál era tu asignatura favorita?
+Welche Serie empfiehlst du allen?	¿Qué serie recomiendas a todo el mundo?
+Was liegt immer auf deinem Schreibtisch?	¿Qué hay siempre en tu escritorio?
+Welches Geräusch magst du besonders?	¿Qué sonido te gusta especialmente?
+Was kannst du richtig gut?	¿Qué se te da muy bien?
+Hund, Katze oder ein anderes Haustier?	¿Perro, gato u otra mascota?
+Welches Essen magst du überhaupt nicht?	¿Qué comida no te gusta nada?
+Was war das beste Geschenk, das du je bekommen hast?	¿Cuál es el mejor regalo que te han hecho?
+Welche App öffnest du morgens zuerst?	¿Qué app abres primero por la mañana?
+Was würdest du auf eine einsame Insel mitnehmen?	¿Qué te llevarías a una isla desierta?
+Welche Figur aus einem Film wärst du gern?	¿Qué personaje de película querrías ser?
+Was ist deine liebste Kindheitserinnerung?	¿Cuál es tu mejor recuerdo de infancia?
+Sommerregen oder Schneefall?	¿Lluvia de verano o nevada?
+Welches Instrument würdest du gern spielen können?	¿Qué instrumento te gustaría saber tocar?
+Was machst du, um dich zu entspannen?	¿Qué haces para relajarte?
+Welches Spiel hat die beste Musik?	¿Qué juego tiene la mejor música?
+Was war dein erstes Konzert?	¿Cuál fue tu primer concierto?
+Welche Eissorte ist die beste?	¿Cuál es el mejor sabor de helado?
+Was steht ganz oben auf deiner Wunschliste?	¿Qué encabeza tu lista de deseos?
+Welche Sprache würdest du gern sprechen?	¿Qué idioma te gustaría hablar?
+Lieber zu heiß oder zu kalt?	¿Prefieres pasar calor o frío?
+Was hat dich zuletzt überrascht?	¿Qué te ha sorprendido últimamente?
+Welches Brettspiel holst du immer wieder heraus?	¿A qué juego de mesa vuelves siempre?
+Was gehört auf ein perfektes Sandwich?	¿Qué lleva un bocadillo perfecto?
+Wenn du eine Zeitmaschine hättest: Vergangenheit oder Zukunft?	Con una máquina del tiempo: ¿pasado o futuro?
+Welche Farbe passt am besten zu dir?	¿Qué color te queda mejor?
+Was ist dein bester Trick gegen Langeweile?	¿Cuál es tu truco contra el aburrimiento?
+Welchen Ort in deiner Stadt sollte jeder kennen?	¿Qué sitio de tu ciudad habría que conocer?
+Was war dein erster Spitzname?	¿Cuál fue tu primer apodo?
+Welches Spiel wartet noch ungespielt auf dich?	¿Qué juego sigues sin estrenar?
+Was sammelst du oder hast du früher gesammelt?	¿Qué coleccionas o coleccionabas?
+Welches Getränk passt zu einem Spieleabend?	¿Qué bebida va con una noche de juegos?
+Was würdest du deinem jüngeren Ich raten?	¿Qué le dirías a tu yo del pasado?
+Welches Wort klingt für dich besonders schön?	¿Qué palabra te suena especialmente bien?
+Comic, Manga oder Roman?	¿Cómic, manga o novela?
+Was ist das Verrückteste, das du je gegessen hast?	¿Qué es lo más loco que has comido?
+Welche Erfindung fehlt der Welt noch?	¿Qué invento le falta todavía al mundo?
+Wofür bist du heute dankbar?	¿Qué agradeces hoy?
+Welchen Beruf wolltest du als Kind haben?	¿Qué querías ser de mayor?
+Was ist dein liebster Feiertag?	¿Cuál es tu fiesta favorita del año?
+Großstadt oder Dorf?	¿Gran ciudad o pueblo?
+Welcher Geruch erinnert dich an früher?	¿Qué olor te recuerda al pasado?
+Was hast du zuletzt selbst gebaut oder gebastelt?	¿Qué es lo último que has creado tú?
+Welches Tier findest du am lustigsten?	¿Qué animal te parece más gracioso?
+Was wäre der Titel deiner Biografie?	¿Cómo se titularía tu biografía?
+Pommes mit Ketchup, Mayo oder beidem?	¿Patatas con kétchup, mayonesa o las dos?
+Welche Figur aus einem Spiel hättest du gern als Nachbarn?	¿Qué personaje de juego querrías de vecino?
+Was würdest du in einem Freizeitpark zuerst fahren?	¿A qué atracción subirías primero?
+Welcher Film hat dich zum Weinen gebracht?	¿Qué peli te ha hecho llorar?
+Was ist dein liebster Witz?	¿Cuál es tu chiste favorito?
+Lieber fliegen oder unsichtbar sein?	¿Prefieres volar o ser invisible?
+Welche kleine Sache macht jeden Tag besser?	¿Qué detalle mejora cualquier día?
+Was hast du zuletzt zum ersten Mal gemacht?	¿Qué has hecho por primera vez hace poco?
+Welches Lied singst du heimlich mit?	¿Qué canción cantas a escondidas?
+Was ist dein liebstes Möbelstück?	¿Cuál es tu mueble favorito?
+Welche drei Dinge nimmst du immer mit?	¿Qué tres cosas llevas siempre encima?
+Zug, Auto oder Fahrrad?	¿Tren, coche o bici?
+Was würdest du mit 100 Euro heute noch kaufen?	¿Qué te comprarías hoy con 100 euros?
+Welchen Planeten würdest du gern besuchen?	¿Qué planeta te gustaría visitar?
+Was ist das schönste Naturerlebnis, das du hattest?	¿Cuál es tu mejor experiencia en la naturaleza?
+Welche Süßigkeit hast du als Kind geliebt?	¿Qué chuches te encantaban de peque?
+Was ist dein Lieblingssport zum Zuschauen?	¿Qué deporte te gusta más ver?
+Welche Regel würdest du für einen Tag einführen?	¿Qué norma pondrías por un día?
+Was würdest du gern einmal live sehen?	¿Qué te gustaría ver en directo algún día?
+Wie sieht dein perfekter Sonntag aus?	¿Cómo es tu domingo perfecto?
+Welches Spielzeug hättest du gern noch?	¿Qué juguete te gustaría conservar todavía?
+Buch zuerst oder Film zuerst?	¿Primero el libro o la película?
+Welcher Rat hat dir wirklich geholfen?	¿Qué consejo te ha servido de verdad?
+Welches Essen könntest du jeden Tag essen?	¿Qué comida podrías comer a diario?
+Was ist dein unnützestes Wissen?	¿Cuál es tu dato más inútil?
+Welche Geschichte erzählst du am liebsten?	¿Qué historia te gusta más contar?
+Was machst du an Regentagen?	¿Qué haces los días de lluvia?
+Welcher Bösewicht ist richtig gut geschrieben?	¿Qué villano está muy bien escrito?
+Was fehlt in deiner Küche nie?	¿Qué no falta nunca en tu cocina?
+Welches Spiel würdest du gern noch einmal zum ersten Mal erleben?	¿Qué juego querrías volver a vivir de cero?
+Allein spielen oder im Team?	¿Jugar en solitario o en equipo?
+Was war dein letztes Foto?	¿Cuál fue la última foto que hiciste?
+Welches Fabelwesen wäre dein Begleiter?	¿Qué criatura mítica te acompañaría?
+Was würdest du in eine Zeitkapsel legen?	¿Qué meterías en una cápsula del tiempo?
+Welche Stadt hat dich am meisten beeindruckt?	¿Qué ciudad te ha impresionado más?
+Warme Socken oder barfuß?	¿Calcetines gorditos o pies descalzos?
+Worauf freust du dich gerade am meisten?	¿Qué esperas con más ganas ahora mismo?
+Welche Fähigkeit hättest du gern über Nacht?	¿Qué habilidad querrías tener ya mañana?
+Was ist dein liebstes Museum oder Ausflugsziel?	¿Cuál es tu museo o excursión favorita?
+Was hörst du beim Arbeiten oder Lernen?	¿Qué escuchas mientras trabajas o estudias?
+Welche Marmelade gehört aufs Brötchen?	¿Qué mermelada va en un panecillo?
+Wer aus einer Serie wäre dein bester Freund?	¿Qué personaje de serie sería tu mejor amigo?
+Was hast du dir zuletzt gegönnt?	¿Cuál fue tu último capricho?
+Welches Rezept sollte jeder kennen?	¿Qué receta debería conocer todo el mundo?
+Welcher Ton nervt dich am meisten?	¿Qué sonido te molesta más?
+Was wäre dein Name als Superheld?	¿Cuál sería tu nombre de superhéroe?
+Welche Aufgabe im Haushalt magst du sogar?	¿Qué tarea de casa te gusta de verdad?
+Lieber ein Jahr ohne Musik oder ohne Filme?	¿Un año sin música o sin películas?
+Welches Wetter ist dein Lieblingswetter?	¿Cuál es tu tiempo favorito?
+Was hat dich diese Woche stolz gemacht?	¿Qué te ha llenado de orgullo esta semana?
+Welche Frage möchtest du gern öfter gestellt bekommen?	¿Qué pregunta querrías que te hicieran más?
+Wenn du ein Café eröffnen würdest, wie hieße es?	Si abrieras una cafetería, ¿cómo se llamaría?
+Was war dein weitester Weg von zu Hause weg?	¿Qué es lo más lejos que has estado de casa?
+Welche Pflanze passt zu dir?	¿Qué planta va contigo?
+Was ist das älteste Ding, das du besitzt?	¿Qué es lo más antiguo que tienes?
+Welches Dessert sagst du nie ab?	¿A qué postre nunca dices que no?
+Wen würdest du gern einmal zum Essen treffen?	¿Con quién te gustaría cenar algún día?
+Was hättest du gern schon früher gewusst?	¿Qué te habría gustado saber antes?
+Welches Bild hast du als Hintergrund?	¿Qué imagen tienes de fondo de pantalla?
+Was machst du in den letzten zehn Minuten vor dem Schlafen?	¿Qué haces en los últimos 10 minutos antes de dormir?
+Welches Geheimnis der Natur fasziniert dich?	¿Qué misterio de la naturaleza te fascina?
+Eine Woche ohne Handy: leicht oder schwer?	Una semana sin móvil: ¿fácil o difícil?
+Wem würdest du heute gern Danke sagen?	¿A quién te gustaría dar las gracias hoy?
+Was ist dein Tipp für gute Laune?	¿Cuál es tu truco para estar de buen humor?
+Alter Stiefel	Bota vieja
+Seegras	Algas
+Leere Dose	Lata vacía
+Rotauge	Rutilo
+Brasse	Brema
+Ukelei	Alburno
+Gründling	Gobio
+Barsch	Perca
+Garnele	Gamba
+Miesmuschel	Mejillón
+Hering	Arenque
+Sprotte	Espadín
+Makrele	Caballa
+Forelle	Trucha
+Schleie	Tenca
+Karpfen	Carpa
+Strandkrabbe	Cangrejo verde
+Dorsch	Bacalao
+Scholle	Solla
+Clownfisch	Pez payaso
+Zander	Lucioperca
+Ohrenqualle	Medusa luna
+Quappe	Lota
+Hecht	Lucio
+Lachs	Salmón
+Krake	Pulpo
+Hummer	Bogavante
+Kugelfisch	Pez globo
+Wels	Siluro
+Kalmar	Calamar
+Seewolf	Pez lobo
+Rochen	Raya
+Stör	Esturión
+Schwertfisch	Pez espada
+Katzenhai	Pintarroja
+Mondfisch	Pez luna
+Thunfisch	Atún
+Flaschenpost	Mensaje en una botella
+Quastenflosser	Celacanto
+Seeschlange Nessa	Serpiente marina Nessa
+Goldener Wunschfisch	Pez dorado de los deseos
+Krone des Wasserkönigs	Corona del rey de las aguas
+Sternenwal	Ballena estelar
+Kommt immer an. Irgendwann.	Siempre llega. Algún día.
+Hat Augen, sieht aber nichts.	Tiene ojos pero no ve nada.
+Ihr Partner verschwand in der Waschmaschine.	Su pareja desapareció en la lavadora.
+Trägt das Zehnfache ihres Gewichts, beschwert sich nie.	Carga diez veces su peso y nunca se queja.
+Außen hart, innen weich.	Duro por fuera, blando por dentro.
+Singt nachts, wenn alle schlafen wollen.	Canta de noche cuando todos quieren dormir.
+Nimmt alles auf, vor allem Gerüchte.	Lo absorbe todo, sobre todo los cotilleos.
+Kennt kein Wochenende.	No sabe lo que es un fin de semana.
+Vergraben und vergessen.	Enterrado y olvidado.
+Träumt vom Fliegen.	Sueña con volar.
+Bewegt sich seit 4000 Jahren nicht.	No se ha movido en 4000 años.
+Taucht nach jedem Regen auf.	Aparece después de cada lluvia.
+Findet jedes Kabel.	Encuentra todos los cables.
+Bleibt cool, bis die Sonne kommt.	Aguanta fresco hasta que sale el sol.
+Vergisst alles, auch diesen Text.	Lo olvida todo, incluido este texto.
+Knarzt, wenn man ihn etwas fragt.	Cruje cuando le preguntas algo.
+Verzieht immer das Gesicht.	Siempre pone caras.
+Arbeitet nur abends.	Solo trabaja por las tardes.
+Umarmungen nur auf eigene Gefahr.	Abrazar bajo tu propio riesgo.
+Findet jeden Fehler, wenn man ihn anschaut.	Encuentra cualquier bug con solo mirarlo.
+Braucht nichts und niemanden.	No necesita nada ni a nadie.
+Der Müll von heute ist sein Abendessen.	La basura de hoy es su cena.
+Schreibt acht Nachrichten gleichzeitig.	Escribe ocho mensajes a la vez.
+Hat jeden Winter eine neue Nase.	Cada invierno le sale una nariz nueva.
+Online ab 23 Uhr.	En línea a partir de las 23:00.
+Tanzt den Weg zum Honig.	Va bailando hasta la miel.
+Zieht Ärger an.	Atrae los problemas.
+Geht nie geradeaus.	Nunca camina en línea recta.
+Hebt bei jeder Gelegenheit ab.	Despega a la mínima ocasión.
+Antwortet innerhalb von drei Werktagen.	Responde en tres días hábiles.
+War schon hier, bevor du geklickt hast.	Ya estaba aquí antes de que pulsaras.
+Kommt immer erst nach dem Blitz.	Siempre llega después del rayo.
+Übt für das große Mondkonzert.	Ensaya para el gran concierto lunar.
+Zählt elektrische Schafe.	Cuenta ovejas eléctricas.
+Braucht drei Spiegel.	Necesita tres espejos.
+Hat das Passwort zum Turm vergessen.	Olvidó la contraseña de la torre.
+Lächelt freundlicher, als man denkt.	Sonríe con más dulzura de lo que crees.
+Findet jedes Kleeblatt, nur keinen Parkplatz.	Halla tréboles de cuatro hojas, no parking.
+Kennt alle Geheimnisse und sagt keins.	Sabe todos los secretos y no cuenta ninguno.
+Grillt Marshmallows für das ganze Dorf.	Asa nubes para todo el pueblo.
+Es gibt ihn wirklich, frag Einhornbert.	Existe de verdad, pregunta a Einhornbert.
+Hält sich für unauffällig.	Cree que nadie se fija en él.
+Ist schnell auf hundertachtzig. Tausend.	Hierve enseguida. A 1800 grados.
+Sammelt versunkene Handys.	Colecciona móviles hundidos.
+Kommt an nichts im obersten Regal.	No llega a nada del estante de arriba.
+Verschluckt Galaxien, spuckt Glitzer.	Traga galaxias y escupe purpurina.
+Ihr gehört jeder Wasserfall.	Todas las cascadas son suyas.
+Hat diese Karte schon morgen gezogen.	Ya robó esta carta mañana.
+Welches Spiel hast du am längsten am Stück gespielt?	¿A qué juego le diste más tiempo seguido?
+Was war dein peinlichster Moment in der Schule?	¿Cuál fue tu momento más bochornoso en clase?
+Welches Lied hörst du heimlich gern?	¿Qué canción disfrutas a escondidas?
+Wovor hattest du als Kind Angst?	¿Qué te daba miedo de peque?
+Welche App benutzt du viel zu oft?	¿Qué app usas demasiado?
+Was ist das Seltsamste, das du je gegessen hast?	¿Qué es lo más raro que has comido?
+Welche Ausrede benutzt du am häufigsten?	¿Qué excusa usas más?
+Was kannst du richtig schlecht?	¿Qué se te da fatal?
+Worauf bist du stolz, erzählst es aber selten?	¿De qué logro presumes poco?
+Welche Superkraft hättest du gern und wofür?	¿Qué superpoder querrías y para qué?
+Was war dein lustigster Vertipper?	¿Cuál ha sido tu errata más divertida?
+Welchen Film kannst du mitsprechen?	¿Qué peli te sabes de memoria?
+Was sammelst du oder hast du einmal gesammelt?	¿Qué coleccionas o coleccionabas antes?
+Mit wem aus diesem Server würdest du auf eine Insel fahren?	¿A quién de este servidor llevarías a una isla?
+Was hast du zuletzt im Internet gesucht?	¿Qué fue lo último que buscaste en internet?
+Welchen Spitznamen wirst du nicht mehr los?	¿Qué apodo no consigues quitarte de encima?
+Was würdest du mit einem freien Jahr anfangen?	¿Qué harías con un año libre?
+Welches Essen kannst du nicht ausstehen?	¿Qué comida no soportas?
+Wann hast du zuletzt laut gelacht und worüber?	¿Cuándo te reíste a carcajadas y de qué?
+Welche Serie hast du abgebrochen, obwohl alle sie lieben?	¿Qué serie dejaste aunque a todos les encanta?
+Was ist deine seltsamste Angewohnheit?	¿Cuál es tu manía más rara?
+Welche Figur aus einem Spiel wärst du gern für einen Tag?	¿Qué personaje de videojuego serías por un día?
+Was war dein schlechtester Haarschnitt?	¿Cuál ha sido tu peor corte de pelo?
+Was hast du zuletzt kaputt gemacht?	¿Qué es lo último que has roto?
+Welchen Ort möchtest du unbedingt einmal sehen?	¿Qué lugar quieres ver sí o sí algún día?
+Was hättest du gern früher gelernt?	¿Qué te habría gustado aprender antes?
+Bist du beim Verlieren ein guter Verlierer? Ein Beispiel bitte.	¿Sabes perder? Pon un ejemplo.
+Welches Geschenk hat dich am meisten gefreut?	¿Qué regalo te ha hecho más ilusión?
+Wie viele ungelesene Nachrichten hast du gerade?	¿Cuántos mensajes sin leer tienes ahora?
+Was ist das Netteste, das jemand für dich getan hat?	¿Qué es lo más bonito que han hecho por ti?
+Schreib deine nächste Nachricht nur mit Emojis.	Escribe tu próximo mensaje solo con emojis.
+Beschreibe deinen Tag in genau fünf Wörtern.	Describe tu día justo con cinco palabras.
+Mach der Person über dir ein ehrliches Kompliment.	Hazle un cumplido sincero a quien tienes arriba.
+Schreib einen Zweizeiler, der sich reimt.	Escribe dos versos que rimen.
+Erkläre, was ein Toaster ist, ohne „Brot“ zu schreiben.	Explica qué es una tostadora sin escribir «pan».
+Erzähl den schlechtesten Witz, den du kennst.	Cuenta el peor chiste que sepas.
+Schreib die nächsten drei Nachrichten wie ein Pirat.	Tus próximos tres mensajes, como un pirata.
+Tippe „Der Bot ist der Beste“ mit geschlossenen Augen.	Escribe «El bot es el mejor» con los ojos cerrados.
+Nenne in einer Nachricht zehn Tiere mit demselben Anfangsbuchstaben.	Di diez animales con la misma inicial en un mensaje.
+Erfinde einen neuen Feiertag und erkläre, wie man ihn feiert.	Inventa una fiesta nueva y explica cómo celebrarla.
+Mach zehn Kniebeugen und schreib danach „Geschafft“.	Haz diez sentadillas y luego escribe «Hecho».
+Verkaufe uns einen gebrauchten Löffel in drei Sätzen.	Véndenos una cuchara usada en tres frases.
+Zeichne in zwei Minuten eine Katze und zeig sie, wenn du magst.	Dibuja un gato en dos minutos y enséñalo si quieres.
+Schreib eine Filmkritik über dein letztes Essen.	Haz una crítica de cine de tu última comida.
+Halte eine Minute auf einem Bein durch und berichte.	Aguanta un minuto a la pata coja y cuenta qué tal.
+Schreib bis zur nächsten Runde jedes Wort klein.	Escribe todo en minúsculas hasta la próxima ronda.
+Erfinde einen Namen für eine Band aus allen, die hier mitspielen.	Inventa un nombre de grupo para quienes juegan aquí.
+Beschreibe deinen Lieblingsfilm so schlecht, dass wir raten müssen.	Describe tu peli favorita tan mal que haya que adivinarla.
+Stell der Person unter dir eine Quizfrage.	Haz a quien va después una pregunta trivial.
+Schreib ein Haiku über deinen Schreibtisch.	Escribe un haiku sobre tu escritorio.
+Antworte auf die nächste Frage nur mit Fragen.	Contesta la próxima solo con preguntas.
+Nenne drei Dinge in deiner Nähe, die blau sind.	Nombra tres cosas azules que tengas cerca.
+Erkläre dein Hobby, als wärst du ein Nachrichtensprecher.	Explica tu afición como si leyeras las noticias.
+Trink ein Glas Wasser. Das tut sowieso gut.	Bebe un vaso de agua. Te vendrá bien de todos modos.
+Schreib einen Zungenbrecher und tippe ihn dreimal schnell.	Escribe un trabalenguas y tecléalo tres veces rápido.
+Erzähl eine Gruselgeschichte in einem einzigen Satz.	Cuenta una historia de miedo en una frase.
+Gib uns einen Lebenstipp aus der Sicht deines Kühlschranks.	Danos un consejo de vida como si fueras tu nevera.
+fliegen können	poder volar
+unsichtbar sein	ser invisible
+nie wieder Musik hören	no volver a escuchar música
+nie wieder Filme schauen	no volver a ver películas
+immer zehn Minuten zu spät sein	llegar siempre diez minutos tarde
+immer eine Stunde zu früh sein	llegar siempre una hora antes
+mit Tieren reden	hablar con los animales
+jede Sprache der Welt sprechen	hablar todos los idiomas del mundo
+in die Vergangenheit reisen	viajar al pasado
+in die Zukunft reisen	viajar al futuro
+nur noch Pizza essen	comer solo pizza
+nie wieder Pizza essen	no volver a comer pizza
+am Strand wohnen	vivir junto a la playa
+in den Bergen wohnen	vivir en la montaña
+einen Drachen als Haustier haben	tener un dragón de mascota
+selbst ein Drache sein	ser un dragón
+immer Sommer haben	vivir siempre en verano
+immer Winter haben	vivir siempre en invierno
+nie wieder schlafen müssen	no tener que dormir nunca
+nie wieder essen müssen	no tener que comer nunca
+berühmt sein	tener fama
+unerkannt reich sein	tener una fortuna sin que nadie lo sepa
+drei Beine haben	tener tres piernas
+drei Arme haben	tener tres brazos
+in einem Baumhaus wohnen	vivir en una casa en un árbol
+auf einem Hausboot wohnen	vivir en una casa flotante
+jedes Spiel gewinnen	ganar todas las partidas
+jede Prüfung bestehen	aprobar todos los exámenes
+ein Jahr ohne Handy	pasar un año sin móvil
+ein Jahr ohne Süßes	pasar un año sin dulces
+Gedanken lesen	leer la mente
+Gegenstände mit Gedanken bewegen	mover cosas con la mente
+im Weltall Urlaub machen	ir de vacaciones al espacio
+am Meeresgrund Urlaub machen	ir de vacaciones al fondo del mar
+nur noch flüstern	hablar solo susurrando
+nur noch schreien	hablar solo a gritos
+ein Buch schreiben	escribir un libro
+einen Film drehen	rodar una película
+immer nasse Socken haben	llevar siempre los calcetines mojados
+immer einen Stein im Schuh haben	llevar siempre una piedra en el zapato
+doppelt so schnell lesen	leer el doble de rápido
+doppelt so schnell laufen	correr el doble de rápido
+die Zeit anhalten	parar el tiempo
+die Zeit zurückspulen	rebobinar el tiempo
+eine Woche im Dschungel	pasar una semana en la selva
+eine Woche in der Arktis	pasar una semana en el Ártico
+jeden Tag dasselbe Lied hören	oír la misma canción cada día
+jeden Tag denselben Film sehen	ver la misma película cada día
+der beste Spieler im schlechtesten Team sein	tener el mejor nivel del peor equipo
+der schlechteste Spieler im besten Team sein	tener el peor nivel del mejor equipo
+ohne Internet leben	vivir sin internet
+ohne warmes Wasser leben	vivir sin agua caliente
+Superheld ohne Kostüm	ser un superhéroe sin traje
+Kostüm ohne Superkraft	tener el traje pero no los poderes
+eine Nacht im Museum	pasar una noche en un museo
+eine Nacht im Freizeitpark	pasar una noche en un parque de atracciones
+nur noch reimen	hablar solo en rimas
+nur noch singen	hablar solo cantando
+hundert Enten in Pferdegröße treffen	luchar con cien patos tamaño caballo
+ein Pferd in Entengröße treffen	luchar con un caballo tamaño pato
+immer die Wahrheit sagen	decir siempre la verdad
+immer jede Lüge erkennen	detectar siempre cualquier mentira
+Koch in einem Restaurant sein	trabajar de chef en un restaurante
+Gärtner in einem Schloss sein	trabajar de jardinero en un castillo
+einen Roboter als Helfer haben	tener un robot que te ayude
+einen Zauberstab mit drei Wünschen haben	tener una varita con tres deseos
+nie wieder Hausaufgaben oder Papierkram	no volver a tener deberes ni papeleo
+nie wieder putzen	no volver a limpiar
+ein Konzert geben	dar un concierto
+ein Tor im Finale schießen	marcar un gol en la final
+0 = unbegrenzt	0 = sin límite
+Antwort	Respuesta
+Einschalten?	¿Activar?
+Meldung beim Aufstieg (Server verwalten)	Aviso de nivel (Gestionar servidor)
+Protokollieren?	¿Registrarlo?
+Support-Tickets	Tickets de soporte
+Twitch-Kanal	Canal de Twitch
+YouTube-Kanal	Canal de YouTube
+alle	cada
+an	activado
+ankuendigen	publicar
+antwort	respuesta
+anzahl	total
+art	tipo
+ausloeser	activador
+beitritte	entradas
+bekommst	recibir
+beschreibung	descripción
+bild	imagen
+bilder	imágenes
+danke	gracias
+farbe	color
+pause	pausa
+privat	privado
+bereich	área
+betrag	cantidad
+bis	hasta
+bonusrolle	rol_extra
+datei	archivo
+dauer	duración
+effekt	efecto
+einsatz	apuesta
+einzeln	único
+erlaubt	permitidos
+feld	campo
+frage	pregunta
+genau	exacto
+gewinner	ganadores
+gibst	dar
+grund	motivo
+hoehen	agudos
+kanal	canal
+karte	carta
+kategorie	categoría
+kontoalter	edad_cuenta
+liste	palabras
+loeschen	borrar
+mehrfach	varias
+minuten	minutos
+mitglied	miembro
+modell	modelo
+modus	modo
+monat	mes
+nachricht_id	id_mensaje
+nummer	número
+plaetze	plazas
+preis	premio
+protokoll	registro
+prozent	porcentaje
+pruefkanal	canal_revisión
+quelle	fuente
+rolle	rol
+seite	lado
+seiten	caras
+sekunden	segundos
+sprache	idioma
+stelle	posición
+sterne	estrellas
+strafe	sanción
+stunde	hora
+stunden	horas
+tag	día
+tage	días
+thema	tema
+verwerfen	descartar
+wann	cuándo
+minen	minas
+ziel	meta
+stufe	dificultad
+klasse	clase
+tier	mascota
+uebung	ejercicio
+wonach	por
+abgesagt	no asiste
+kosten	precio
+vielleicht	quizás
+zugesagt	asiste

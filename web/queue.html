@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Musik</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/touch-icon.png" />
+    <meta name="theme-color" content="#101217" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/status.css" />
+    <script src="/queue.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/icon.svg" width="36" height="36" alt="" />
+        <h1 id="title">Musik</h1>
+        <button type="button" id="theme" aria-label="Hellen Modus aktivieren">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g class="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </g>
+            <path class="moon" d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+          </svg>
+        </button>
+      </header>
+      <section class="hero" id="now" aria-label="Wiedergabe">
+        <div class="disc" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="track">
+          <small id="where"></small>
+          <p id="track" role="status">Wird geladen …</p>
+          <div id="line" hidden>
+            <span id="passed"></span>
+            <div class="rail"><i id="bar"></i></div>
+            <span id="length"></span>
+          </div>
+        </div>
+        <div class="buttons" id="buttons" role="group" aria-label="Steuern" hidden>
+          <button type="button" class="main" data-order="pause">Pause</button>
+          <button type="button" data-order="skip">Überspringen</button>
+          <button type="button" data-order="shuffle">Mischen</button>
+        </div>
+      </section>
+      <form id="wish" hidden>
+        <label for="query">Titel wünschen</label>
+        <div>
+          <input id="query" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Titel, YouTube- oder Spotify-Link" />
+          <button type="submit" class="main">Wünschen</button>
+        </div>
+      </form>
+      <p id="note" role="alert"></p>
+      <section class="queue" id="queue" hidden>
+        <h2>Warteschlange <span id="count"></span></h2>
+        <ol id="list"></ol>
+      </section>
+      <footer>
+        <span id="updated"></span>
+        <!-- links -->
+      </footer>
+      <noscript>Diese Seite braucht JavaScript.</noscript>
+    </main>
+  </body>
+</html>

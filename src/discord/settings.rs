@@ -3,16 +3,18 @@
 use crate::discord::{tr, within};
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::{json, Value};
-use serenity::all::{ChannelId, ChannelType, GuildId, Http, RoleId, UserId};
+use serenity::all::{
+    ChannelId, ChannelType, GuildChannel, GuildId, Http, Member, Permissions, RoleId, UserId,
+};
 
 use super::{
-    ai, applications, automod, cases, community, custom, describe, economy, feeds, games, language,
-    levels, logs, modmail, music, panels, privacy, protection, rank::Rank, rooms, stats, tickets,
-    welcome, Store,
+    adventure, ai, applications, automod, bump, cases, channels, community, confess, custom, daily,
+    describe, economy, feeds, fishing, games, language, levels, logs, modmail, music, panels, pets,
+    privacy, protection, rank::Rank, rooms, setup, stats, temproles, tickets, welcome, Store,
 };
 
 /// Module mit eigenem Formular. Abos werden einzeln angelegt und entfernt.
-pub const FORMS: [&str; 20] = [
+pub const FORMS: [&str; 28] = [
     "privacy",
     "ping",
     "applications",
@@ -33,6 +35,14 @@ pub const FORMS: [&str; 20] = [
     "ai",
     "music",
     "reaction",
+    "adventure",
+    "pets",
+    "fishing",
+    "channels",
+    "temproles",
+    "daily",
+    "confess",
+    "bump",
 ];
 
 #[derive(Clone, Copy, PartialEq, Serialize)]
@@ -75,6 +85,8 @@ pub struct Places {
     roles: Vec<Role>,
     #[serde(skip)]
     me: Option<UserId>,
+    #[serde(skip)]
+    guest: Option<Rank>,
     /// Namen der Sounds. Ein eigener Befehl darf nicht genauso heißen.
     #[serde(skip)]
     pub sounds: Vec<String>,
@@ -92,13 +104,23 @@ impl Places {
         guild: GuildId,
         guest: Option<Rank>,
     ) -> Result<Self, String> {
-        let (mut channels, mut roles, me) = futures::try_join!(
+        let (channels, roles, me) = futures::try_join!(
             http.get_channels(guild),
             http.get_guild_roles(guild),
             http.get_member(guild, id),
         )
         .map_err(|e| describe(&e))?;
+        Ok(Self::new(channels, roles, &me, guild, guest))
+    }
 
+    /// Aus dem, was Discord geantwortet hat.
+    pub(super) fn new(
+        mut channels: Vec<GuildChannel>,
+        mut roles: Vec<serenity::all::Role>,
+        me: &Member,
+        guild: GuildId,
+        guest: Option<Rank>,
+    ) -> Self {
         // Reihenfolge wie in Discord: Kanäle ohne Kategorie zuerst.
         let place = |id: Option<ChannelId>| {
             let found = id.and_then(|id| channels.iter().find(|c| c.id == id));
@@ -143,12 +165,22 @@ impl Places {
                 name: r.name,
             }
         });
-        Ok(Self {
+        Self {
             channels: channels.collect(),
             roles: roles.collect(),
-            me: Some(id),
+            me: Some(me.user.id),
+            guest,
             sounds: vec![],
-        })
+        }
+    }
+
+    /// Für alles, was der Bot danach von selbst mit Mitgliedern oder Nachrichten tut. Sonst
+    /// bekäme ein Gast über eine Einstellung Rechte, die er in Discord nicht hat.
+    pub(super) fn may(&self, need: Permissions) -> Result<(), String> {
+        match self.guest {
+            Some(rank) if !rank.may(need) => Err(setup::lacking(need)),
+            _ => Ok(()),
+        }
     }
 
     pub(super) fn me(&self) -> Option<UserId> {
@@ -268,6 +300,7 @@ impl Places {
             ],
             roles: vec![role(10, true), role(11, false)],
             me: Some(UserId::new(99)),
+            guest: None,
             sounds: vec!["hupe".into()],
         }
     }
@@ -317,6 +350,14 @@ pub fn view(store: &Store, guild: GuildId) -> Value {
             "reaction": panels::Form::default(),
             "applications": applications::form(store, guild),
             "modmail": modmail::form(store, guild),
+            "adventure": adventure::form(store, guild),
+            "pets": pets::form(store, guild),
+            "fishing": fishing::form(store, guild),
+            "channels": channels::form(store, guild),
+            "temproles": temproles::form(store, guild),
+            "daily": daily::form(store, guild),
+            "confess": confess::form(store, guild),
+            "bump": bump::form(store, guild),
         })
     };
     within(store, guild, all)
@@ -350,6 +391,14 @@ pub enum Form {
     Reaction(panels::Form),
     Applications(applications::Form),
     Modmail(modmail::Form),
+    Adventure(adventure::Form),
+    Pets(pets::Form),
+    Fishing(fishing::Form),
+    Channels(channels::Form),
+    Temproles(temproles::Form),
+    Daily(daily::Form),
+    Confess(confess::Form),
+    Bump(bump::Form),
 }
 
 impl Form {
@@ -379,6 +428,14 @@ impl Form {
             "reaction" => read(data).map(Self::Reaction),
             "applications" => read(data).map(Self::Applications),
             "modmail" => read(data).map(Self::Modmail),
+            "adventure" => read(data).map(Self::Adventure),
+            "pets" => read(data).map(Self::Pets),
+            "fishing" => read(data).map(Self::Fishing),
+            "channels" => read(data).map(Self::Channels),
+            "temproles" => read(data).map(Self::Temproles),
+            "daily" => read(data).map(Self::Daily),
+            "confess" => read(data).map(Self::Confess),
+            "bump" => read(data).map(Self::Bump),
             _ => None,
         }
     }
@@ -402,7 +459,7 @@ impl Form {
             Self::Levels(form) => levels::apply(store, guild, form, places),
             Self::Automod(form) => automod::apply(http, guild, form, places).await,
             Self::Protection(form) => protection::apply(store, http, guild, form, places).await,
-            Self::Moderation(form) => cases::apply(store, guild, form),
+            Self::Moderation(form) => cases::apply(store, guild, form, places),
             Self::Custom(form) => custom::apply(store, guild, form, places),
             Self::Community(form) => community::apply(store, guild, form, places),
             Self::Economy(form) => economy::apply(store, guild, form, places),
@@ -414,6 +471,14 @@ impl Form {
             Self::Reaction(form) => panels::apply(store, http, guild, form, places).await,
             Self::Applications(form) => applications::apply(store, http, guild, form, places).await,
             Self::Modmail(form) => modmail::apply(store, guild, form, places),
+            Self::Adventure(form) => adventure::apply(store, guild, form, places),
+            Self::Pets(form) => pets::apply(store, guild, form, places),
+            Self::Fishing(form) => fishing::apply(store, guild, form, places),
+            Self::Channels(form) => channels::apply(store, guild, form, places),
+            Self::Temproles(form) => temproles::apply(store, guild, form, places),
+            Self::Daily(form) => daily::apply(store, guild, form, places),
+            Self::Confess(form) => confess::apply(store, http, guild, form, places).await,
+            Self::Bump(form) => bump::apply(store, guild, form, places),
         }
     }
 }
@@ -429,6 +494,84 @@ mod tests {
         let form = Form::parse(module, data).ok_or("Format")?;
         let http = Http::new("");
         form.apply(store, &http, GUILD, &Places::for_test()).await
+    }
+
+    #[tokio::test]
+    async fn guests_cannot_let_the_bot_do_what_they_may_not() {
+        const BASE: Permissions = Permissions::MANAGE_GUILD;
+        let channel = |minutes: u32, media: bool| {
+            json!({"rules": [{"channel": "1", "thread": true, "emojis": "", "media": media,
+                              "publish": false, "minutes": minutes}]})
+        };
+        let raid = |raid: bool, kind: &str, age: u32| {
+            json!({"raid": raid, "joins": 5, "seconds": 10, "punishment": kind, "age": age,
+                   "role": null, "panel": null})
+        };
+        let flow = |off: bool| {
+            json!({"commands": [], "replies": [], "planned": [], "sticky": [],
+                   "flows": [{"name": "Weg", "channel": "1", "delete": true, "off": off}]})
+        };
+        let channels = Permissions::MANAGE_CHANNELS;
+        let both = channels | Permissions::MANAGE_MESSAGES;
+        for (module, data, need) in [
+            (
+                "moderation",
+                json!({"after": 1, "punishment": "ban"}),
+                Permissions::BAN_MEMBERS,
+            ),
+            (
+                "moderation",
+                json!({"after": 1, "punishment": "kick"}),
+                Permissions::KICK_MEMBERS,
+            ),
+            (
+                "moderation",
+                json!({"after": 1, "punishment": "timeout"}),
+                Permissions::MODERATE_MEMBERS,
+            ),
+            (
+                "moderation",
+                json!({"after": 0, "punishment": "ban"}),
+                Permissions::empty(),
+            ),
+            ("protection", raid(true, "ban", 0), Permissions::BAN_MEMBERS),
+            (
+                "protection",
+                raid(false, "ban", 7),
+                Permissions::KICK_MEMBERS,
+            ),
+            ("protection", raid(false, "ban", 0), Permissions::empty()),
+            ("channels", channel(0, false), channels),
+            ("channels", channel(1, false), both),
+            ("channels", channel(0, true), both),
+            ("custom", flow(false), Permissions::MANAGE_MESSAGES),
+            ("custom", flow(true), Permissions::empty()),
+        ] {
+            let save = |store: Store, guest: Option<Permissions>| {
+                let form = Form::parse(module, data.clone()).unwrap();
+                async move {
+                    let mut places = Places::for_test();
+                    places.guest = guest.map(Rank::with);
+                    let done = form.apply(&store, &Http::new(""), GUILD, &places).await;
+                    (store, done)
+                }
+            };
+            let (store, done) = save(Store::default(), Some(BASE)).await;
+            assert_eq!(done.is_err(), !need.is_empty(), "{module} {data}");
+            for one in need.iter() {
+                let (_, done) = save(Store::default(), Some(BASE | (need - one))).await;
+                assert!(
+                    done.unwrap_err().contains("fehlt dir"),
+                    "{module} {data} {one}"
+                );
+            }
+            let (_, done) = save(Store::default(), Some(BASE | need)).await;
+            assert_eq!(done, Ok(()), "{module} {data}");
+            // Was jemand anderes eingestellt hat, steht beim Speichern nicht im Weg.
+            let (store, done) = save(store, None).await;
+            assert_eq!(done, Ok(()));
+            assert_eq!(save(store, Some(BASE)).await.1, Ok(()), "{module} {data}");
+        }
     }
 
     #[tokio::test]
@@ -492,6 +635,15 @@ mod tests {
             ),
             ("games", json!({"channel": "1"})),
             (
+                "adventure",
+                json!({"channel": "1", "minutes": 5, "boss": 150, "duels": false}),
+            ),
+            (
+                "pets",
+                json!({"channel": null, "hours": 72, "contests": true}),
+            ),
+            ("fishing", json!({"channel": "2", "minutes": 3})),
+            (
                 "modmail",
                 json!({"channel": "1", "team": "11", "greeting": "Danke, wir melden uns."}),
             ),
@@ -513,6 +665,25 @@ mod tests {
             (
                 "music",
                 json!({"dj": "11", "autoplay": true, "home": "4", "link": "https://example.org/radio"}),
+            ),
+            (
+                "channels",
+                json!({"rules": [{"channel": "1", "thread": true, "emojis": "👍", "media": false,
+                                  "publish": false, "minutes": 60}]}),
+            ),
+            ("temproles", json!({"role": "10", "days": 30})),
+            (
+                "daily",
+                json!({"channel": "1", "hour": 18, "thread": true, "role": "11",
+                       "questions": ["Wie geht es euch?"], "list": true}),
+            ),
+            (
+                "confess",
+                json!({"channel": "1", "review": "2", "pause": 10, "panel": null}),
+            ),
+            (
+                "bump",
+                json!({"on": true, "role": "11", "channel": null, "thanks": false}),
             ),
         ] {
             assert_eq!(put(&store, module, data.clone()).await, Ok(()), "{module}");
@@ -573,6 +744,18 @@ mod tests {
     fn sheet(new: Value) -> Value {
         let base = json!({"name": "Team", "questions": ["Warum?"], "channel": "1", "open": true});
         json!({"sheets": [changed(base, new)], "panel": null, "text": ""})
+    }
+
+    fn rule(new: Value) -> Value {
+        let base = json!({"channel": "1", "thread": true, "emojis": "", "media": false,
+                          "publish": false, "minutes": 0});
+        json!({"rules": [changed(base, new)]})
+    }
+
+    fn daily(new: Value) -> Value {
+        let base = json!({"channel": "1", "hour": 9, "thread": false, "role": null,
+                          "questions": ["Und?"], "list": true});
+        changed(base, new)
     }
 
     fn planned(new: Value) -> Value {
@@ -704,6 +887,13 @@ mod tests {
             ),
             ("economy", json!({"unit": "a".repeat(21), "offers": []})),
             ("games", json!({"channel": "4"})),
+            ("adventure", json!({"channel": "4"})),
+            ("adventure", json!({"minutes": 0})),
+            ("adventure", json!({"boss": 301})),
+            ("pets", json!({"hours": 11})),
+            ("pets", json!({"channel": "9"})),
+            ("fishing", json!({"minutes": 61})),
+            ("fishing", json!({"channel": "3"})),
             ("voice", json!({"rooms": false, "language": "xx"})),
             (
                 "voice",
@@ -716,6 +906,26 @@ mod tests {
                 "ai",
                 json!({"model": "claude-haiku-5-5", "limit": 5, "persona": "a".repeat(1001)}),
             ),
+            ("channels", rule(json!({"channel": "3"}))),
+            ("channels", rule(json!({"channel": "9"}))),
+            ("channels", rule(json!({"minutes": 100_000}))),
+            ("channels", rule(json!({"emojis": "kein Emoji"}))),
+            ("channels", rule(json!({"thread": false}))),
+            ("temproles", json!({"role": "11", "days": 7})),
+            ("temproles", json!({"role": "10", "days": 0})),
+            ("daily", daily(json!({"hour": 24}))),
+            ("daily", daily(json!({"channel": "3"}))),
+            ("daily", daily(json!({"questions": [" "]}))),
+            ("daily", daily(json!({"questions": ["a".repeat(301)]}))),
+            ("daily", daily(json!({"questions": [], "list": false}))),
+            (
+                "confess",
+                json!({"channel": "1", "review": "1", "pause": 5}),
+            ),
+            ("confess", json!({"channel": "1", "pause": 1441})),
+            ("confess", json!({"panel": "1", "pause": 5})),
+            ("bump", json!({"on": true, "role": "12", "thanks": true})),
+            ("bump", json!({"on": true, "channel": "3", "thanks": true})),
             ("music", json!({"autoplay": true, "home": "1", "link": ""})),
             (
                 "music",

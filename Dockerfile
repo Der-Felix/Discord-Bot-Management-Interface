@@ -2,8 +2,9 @@ FROM rust:1-trixie AS build
 RUN apt-get update && apt-get install -y --no-install-recommends cmake && rm -rf /var/lib/apt/lists/*
 ENV CMAKE_POLICY_VERSION_MINIMUM=3.5
 WORKDIR /src
-COPY Cargo.toml Cargo.lock ./
+COPY Cargo.toml Cargo.lock CHANGELOG.md ./
 COPY vendor vendor
+COPY crates crates
 COPY src src
 COPY web web
 RUN cargo build --release --locked

@@ -16,6 +16,7 @@ use axum::{
 use bot_manager::{
     auth::Auth,
     manager::{Connector, Exit, Manager, Session, Status, MODULES},
+    release::{Lookup, News},
     uptime::{self, Monitor},
     web,
 };
@@ -272,6 +273,9 @@ async fn the_log_tells_what_happened_to_a_bot() {
     let (_, all) = call(&app, Method::GET, "/api/trouble", None).await;
     let all = all.as_array().unwrap();
     assert!(!all.is_empty() && all.iter().all(|e| e["bot"] == id.as_str()));
+    let (_, more) = call(&app, Method::GET, "/api/activity", None).await;
+    let more = more.as_array().unwrap();
+    assert!(more.len() > all.len() && more.iter().any(|e| e["level"] == "info"));
     let (_, quiet) = call(&app, Method::GET, &format!("/api/bots/{other}/log"), None).await;
     let loud = |e: &Value| e["level"] == "error" || e["level"] == "warn";
     assert!(!quiet["entries"].as_array().unwrap().iter().any(loud));
@@ -387,7 +391,7 @@ async fn update_reconnects_running_bot_only_for_module_changes() {
     assert_eq!(status, StatusCode::OK, "{v}");
     assert_eq!(v["id"], id);
     assert_eq!(v["name"], "neu");
-    assert_eq!(v["modules"], json!(MODULES));
+    assert_eq!(v["modules"], json!(MODULES.to_vec()));
     assert_eq!(v["rules"], "Seid nett");
     assert_ne!(v["status"], "stopped");
     let v = wait_for(&app, "online").await;
@@ -397,7 +401,7 @@ async fn update_reconnects_running_bot_only_for_module_changes() {
     assert_eq!(fake.max_active.load(Ordering::SeqCst), 1);
 
     // Name und Regeln wirken ohne Neuverbindung, auch bei anderer Modulreihenfolge.
-    let body = json!({"name": "neuer", "modules": MODULES, "rules": ""});
+    let body = json!({"name": "neuer", "modules": MODULES.to_vec(), "rules": ""});
     let (_, v) = put(&app, &id, body).await;
     assert_eq!((&v["name"], &v["rules"]), (&json!("neuer"), &json!("")));
     assert_eq!(v["status"], "online");
@@ -1084,6 +1088,60 @@ async fn settings_need_a_known_server_and_valid_data() {
     assert_eq!(send(&app, foreign).await.0, StatusCode::FORBIDDEN);
 }
 
+/// Auch das scheitert, bevor Discord gefragt wird.
+#[tokio::test]
+async fn actions_need_known_fields_a_module_and_a_running_bot() {
+    let (app, fake, _) = app().await;
+    let new = json!({"name": "a", "token": token(1), "rules": "",
+        "modules": ["moderation", "rules", "games"]});
+    let (_, v) = call(&app, Method::POST, "/api/bots", Some(new)).await;
+    let id = v["id"].as_str().unwrap().to_owned();
+    let path = |server: &str, key: &str| format!("/api/bots/{id}/servers/{server}/actions/{key}");
+    call(&app, Method::POST, &format!("/api/bots/{id}/start"), None).await;
+    wait_for(&app, "online").await;
+    let s = fake.session.lock().unwrap().clone().unwrap();
+    s.identify(1);
+    s.update(|l| l.guild_available(5, "Fünf".into()));
+
+    for (server, key, body, expected) in [
+        ("6", "rules", json!({"channel": "1"}), 404),
+        ("5", "eval", json!({}), 404),
+        ("5", "speak", json!({"channel": "1", "text": "a"}), 409),
+        ("5", "rules", json!([]), 422),
+        ("5", "rules", json!({}), 400),
+        ("5", "rules", json!({"channel": "x"}), 400),
+        ("5", "rules", json!({"channel": "1", "token": "a"}), 400),
+        ("5", "clear", json!({"channel": "1", "count": 5000}), 400),
+        (
+            "5",
+            "timeout",
+            json!({"member": "7", "length": "ewig"}),
+            400,
+        ),
+        (
+            "5",
+            "message",
+            json!({"channel": "1", "text": "a".repeat(3000)}),
+            400,
+        ),
+    ] {
+        let (status, v) = call(&app, Method::POST, &path(server, key), Some(body)).await;
+        assert_eq!(status.as_u16(), expected, "{key} {v}");
+        assert!(v["error"].is_string(), "{key}");
+    }
+    let body = json!({"channel": "1"});
+    let mut foreign = request(Method::POST, &path("5", "rules"), Some(body.clone()));
+    foreign
+        .headers_mut()
+        .insert(header::ORIGIN, "https://evil.example".parse().unwrap());
+    assert_eq!(send(&app, foreign).await.0, StatusCode::FORBIDDEN);
+
+    call(&app, Method::POST, &format!("/api/bots/{id}/stop"), None).await;
+    let (status, v) = call(&app, Method::POST, &path("5", "quiz"), Some(body)).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(v["error"], "Der Bot läuft gerade nicht. Starte ihn zuerst.");
+}
+
 /// Fragt das echte Discord mit einem erfundenen Token ab:
 /// `cargo test -- --ignored`
 #[tokio::test]
@@ -1254,6 +1312,8 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
         (Method::GET, "/api/bots/a/profile".into()),
         (Method::GET, format!("{server}/settings")),
         (Method::PUT, format!("{server}/sounds/x")),
+        (Method::GET, format!("{server}/actions")),
+        (Method::POST, format!("{server}/actions/kick")),
         (Method::GET, "/api/music/sources".into()),
         (Method::POST, "/api/logout".into()),
         (Method::POST, "/api/logout-all".into()),
@@ -1279,6 +1339,7 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
         (Method::PUT, "/api/tastes/look".into()),
         (Method::GET, "/api/system".into()),
         (Method::GET, "/api/trouble".into()),
+        (Method::GET, "/api/activity".into()),
         (Method::GET, "/api/outside".into()),
         (Method::GET, "/api/outside/feeds/x".into()),
         (Method::GET, "/api/feeds".into()),
@@ -1292,6 +1353,12 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
         (Method::GET, "/api/legal".into()),
         (Method::PUT, "/api/legal".into()),
         (Method::POST, "/api/legal/draft".into()),
+        (Method::GET, "/api/safety".into()),
+        (Method::POST, "/api/safety".into()),
+        (Method::PUT, "/api/safety".into()),
+        (Method::GET, "/api/door".into()),
+        (Method::PUT, "/api/door".into()),
+        (Method::DELETE, "/api/door".into()),
         (Method::GET, "/api/offsite".into()),
         (Method::PUT, "/api/offsite".into()),
         (Method::GET, format!("{server}/members/7")),
@@ -1312,13 +1379,57 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
             req.headers_mut()
                 .insert(header::COOKIE, cookies.parse().unwrap());
             let (status, _) = send(&app, req).await;
-            assert_eq!(
-                status,
-                StatusCode::UNAUTHORIZED,
-                "{method} {path} {cookies}"
-            );
+            // Was nicht zur Schnittstelle gehört, gibt es für niemanden.
+            let expected = match path.starts_with("/api/") {
+                true => StatusCode::UNAUTHORIZED,
+                false => StatusCode::NOT_FOUND,
+            };
+            assert_eq!(status, expected, "{method} {path} {cookies}");
         }
     }
+}
+
+/// Der Sicherheitscheck und der Hinweis auf eine neue Version.
+#[tokio::test]
+async fn an_admin_sees_what_is_missing_and_what_is_new() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
+    let auth = Auth::in_memory();
+    let access = web::Access::new(auth, None).unwrap();
+    let app = web::router(manager, access.clone(), monitor);
+    let first = request(Method::POST, "/api/setup", Some(login()));
+    let admin = cookie(app.clone().oneshot(first).await.unwrap()).0;
+    let get = |path: &'static str| ask(&app, &admin, Method::GET, path, None);
+
+    // Ohne Suche nach neuen Versionen fehlt nur dieser Teil.
+    let (status, v) = get("/api/safety").await;
+    assert_eq!((status, &v["release"]), (StatusCode::OK, &Value::Null));
+    let checks = v["checks"].as_array().unwrap();
+    let find = |title: &str| checks.iter().find(|c| c["title"] == title).unwrap();
+    assert_eq!(find("Zweiter Faktor")["state"], "note");
+    assert!(find("Zweiter Faktor")["text"]
+        .as_str()
+        .unwrap()
+        .contains("Chef"));
+    assert_eq!(v["changes"][0]["version"], env!("CARGO_PKG_VERSION"));
+
+    let answer = r#"{"tag_name": "v999.1.0", "published_at": "2027-01-02T03:04:05Z", "html_url": "https://evil.example/"}"#;
+    let lookup: Lookup = Arc::new(move || async move { Some(answer.to_owned()) }.boxed());
+    let news = News::new(access.auth.clone(), lookup);
+    assert!(access.news.set(news).is_ok());
+    let look = ask(&app, &admin, Method::POST, "/api/safety", None).await;
+    assert_eq!(look.0, StatusCode::NO_CONTENT);
+    let (_, v) = get("/api/safety").await;
+    assert_eq!(v["release"]["latest"], "999.1.0");
+    let link = v["release"]["link"].as_str().unwrap();
+    assert!(link.starts_with("https://github.com/Der-Felix/") && link.ends_with("/v999.1.0"));
+    assert_eq!(get("/api/session").await.1["newer"], "999.1.0");
+
+    let off = Some(json!({"on": false}));
+    let done = ask(&app, &admin, Method::PUT, "/api/safety", off).await;
+    assert_eq!(done.0, StatusCode::NO_CONTENT);
+    assert_eq!(get("/api/session").await.1["newer"], Value::Null);
+    assert_eq!(get("/api/safety").await.1["release"]["on"], false);
 }
 
 async fn call_raw(app: &Router, path: &str) -> (StatusCode, usize) {
@@ -1627,11 +1738,17 @@ fn bot_routes() -> Vec<(Method, &'static str, usize)> {
         (Method::GET, "/servers/5/members/7", 2),
         (Method::DELETE, "/servers/5/members/7", 2),
         (Method::POST, "/servers/5/music", 2),
+        (Method::GET, "/servers/5/actions", 2),
+        (Method::POST, "/servers/5/actions/kick", 2),
+        (Method::POST, "/servers/5/actions/x", 2),
         (Method::POST, "/servers/5/feeds", 2),
         (Method::DELETE, "/servers/5/feeds/1", 2),
         (Method::GET, "/servers/5/sounds", 1),
         (Method::PUT, "/servers/5/sounds/x", 2),
         (Method::DELETE, "/servers/5/sounds/x", 2),
+        (Method::GET, "/servers/5/queue", 3),
+        (Method::POST, "/servers/5/queue", 3),
+        (Method::DELETE, "/servers/5/queue/x", 3),
         (Method::GET, "/servers/5/profile", 1),
         (Method::PUT, "/servers/5/profile", 2),
     ];
@@ -1738,7 +1855,12 @@ async fn problems_are_listed_only_for_bots_one_may_manage() {
         async move {
             let (status, v) = ask(&app, &who, Method::GET, "/api/trouble", None).await;
             assert_eq!(status, StatusCode::OK);
-            v.as_array().unwrap().len()
+            let found = v.as_array().unwrap().len();
+            // Wer nichts davon sehen darf, sieht auch sonst nichts von diesem Bot.
+            let (status, v) = ask(&app, &who, Method::GET, "/api/activity", None).await;
+            assert_eq!(status, StatusCode::OK);
+            assert!(found > 0 || v.as_array().unwrap().iter().all(|e| e["level"] == "info"));
+            found
         }
     };
     for _ in 0..200 {
@@ -1812,6 +1934,16 @@ async fn only_admins_manage_accounts() {
         (Method::GET, "/api/legal".into(), None),
         (Method::PUT, "/api/legal".into(), Some(json!({}))),
         (Method::POST, "/api/legal/draft".into(), Some(json!({}))),
+        (Method::GET, "/api/safety".into(), None),
+        (Method::POST, "/api/safety".into(), None),
+        (
+            Method::PUT,
+            "/api/safety".into(),
+            Some(json!({"on": false})),
+        ),
+        (Method::GET, "/api/door".into(), None),
+        (Method::PUT, "/api/door".into(), Some(json!({}))),
+        (Method::DELETE, "/api/door".into(), None),
         (Method::GET, "/api/offsite".into(), None),
         (Method::PUT, "/api/offsite".into(), Some(json!({}))),
         (Method::DELETE, "/api/offsite".into(), None),
@@ -1823,7 +1955,7 @@ async fn only_admins_manage_accounts() {
     let (status, v) = ask(&t.app, &t.anna, Method::GET, "/api/session", None).await;
     let expected = json!({"signed_in": true, "name": "Anna", "admin": false, "bots": 0, "must": false,
             "users": false, "history": false, "passkeys": false, "short": false, "length": 12,
-            "load": false, "tastes": {},
+            "load": false, "newer": null, "tastes": {},
             "legal": {"imprint": false, "privacy": false}});
     assert_eq!((status, v), (StatusCode::OK, expected));
 
@@ -2082,6 +2214,60 @@ async fn own_feeds_are_public_and_everything_else_stays_inside() {
         .to_str()
         .unwrap();
     assert!(csp.contains("frame-ancestors https://bots.example.org http://127"));
+}
+
+#[tokio::test]
+async fn errors_are_pages_for_people_and_json_for_programs() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
+    let access = web::Access::new(Auth::in_memory(), None).unwrap();
+    let app = web::router(manager, access.clone(), monitor.clone());
+    let page = web::status_page(monitor, access);
+    let ask = |app: &Router, method, path: &str, accept: &'static str| {
+        let mut req = request(method, path, None);
+        let accept = header::HeaderValue::from_static(accept);
+        req.headers_mut().insert(header::ACCEPT, accept);
+        app.clone().oneshot(req)
+    };
+    let browser = "text/html,application/xhtml+xml,*/*;q=0.8";
+    for (app, path) in [
+        (&app, "/gibt/es/nicht"),
+        (&app, "/.env"),
+        (&app, "/<script>alert(1)</script>"),
+        (&page, "/kein-bot"),
+        (&page, "/feed/x.xml"),
+        (&page, "/a/b/c"),
+    ] {
+        let path = path.replace('<', "%3C").replace('>', "%3E");
+        let res = ask(app, Method::GET, &path, browser).await.unwrap();
+        assert_eq!(res.status(), StatusCode::NOT_FOUND, "{path}");
+        let h = res.headers().clone();
+        assert_eq!(h[header::CONTENT_TYPE], "text/html; charset=utf-8");
+        assert_eq!(h[header::X_CONTENT_TYPE_OPTIONS], "nosniff");
+        let csp = h[header::CONTENT_SECURITY_POLICY].to_str().unwrap();
+        assert!(
+            csp.starts_with("default-src 'none'; style-src 'sha256-"),
+            "{csp}"
+        );
+        assert!(!csp.contains("unsafe"));
+        let text = to_bytes(res.into_body(), 1 << 20).await.unwrap();
+        let text = String::from_utf8(text.to_vec()).unwrap();
+        assert!(text.contains(">404<") && !text.contains("{{"), "{text}");
+        assert!(!text.contains("alert(1)") && !text.contains("<script"));
+
+        let res = ask(app, Method::GET, &path, "*/*").await.unwrap();
+        assert_eq!(res.status(), StatusCode::NOT_FOUND);
+        assert_ne!(
+            res.headers().get(header::CONTENT_TYPE),
+            h.get(header::CONTENT_TYPE)
+        );
+    }
+    // Die Schnittstelle bleibt bei JSON und verraet nicht, was es gibt.
+    for path in ["/api/bots", "/api/gibt-es-nicht"] {
+        let res = ask(&app, Method::GET, path, browser).await.unwrap();
+        assert_eq!(res.status(), StatusCode::UNAUTHORIZED, "{path}");
+        assert_eq!(res.headers()[header::CONTENT_TYPE], "application/json");
+    }
 }
 
 #[tokio::test]
@@ -2616,6 +2802,187 @@ async fn visit(page: &Router, method: Method, path: &str) -> (StatusCode, String
     send(page, req.body(Body::empty()).unwrap()).await
 }
 
+/// Was die Seite der Warteschlange fragt. Ohne `body` nur der Stand.
+async fn at_queue(page: &Router, key: &str, body: Option<Value>) -> (StatusCode, Value) {
+    let method = if body.is_some() { "POST" } else { "GET" };
+    let req = Request::builder().method(method).uri("/queue.json");
+    let req = req.header("x-bmi-queue", key);
+    let req = req.header(header::CONTENT_TYPE, "application/json");
+    let body = body.map_or(Body::empty(), |body| Body::from(body.to_string()));
+    let res = page.clone().oneshot(req.body(body).unwrap()).await.unwrap();
+    assert_eq!(res.headers()[header::CACHE_CONTROL], "no-store");
+    let status = res.status();
+    let text = to_bytes(res.into_body(), 1 << 20).await.unwrap();
+    (status, serde_json::from_slice(&text).unwrap_or_default())
+}
+
+#[tokio::test]
+async fn guests_reach_the_queue_only_with_a_valid_link() {
+    let fake = Arc::new(Fake::default());
+    let manager = Manager::new(fake.clone());
+    let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
+    let access = web::Access::new(Auth::in_memory(), None).unwrap();
+    let app = web::router(manager.clone(), access.clone(), monitor.clone());
+    let page = web::status_page(monitor.clone(), access);
+    let req = request(Method::POST, "/api/setup", Some(login()));
+    let admin = cookie(app.clone().oneshot(req).await.unwrap()).0;
+    let new = Some(json!({"name": "Luna", "token": token(1), "modules": ["music", "ping"]}));
+    let (_, v) = ask(&app, &admin, Method::POST, "/api/bots", new).await;
+    let id = v["id"].as_str().unwrap().to_owned();
+    manager.start(&id).await.unwrap();
+    while manager.list()[0].status != Status::Online {
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    let session = fake.session.lock().unwrap().clone().unwrap();
+    session.identify(7);
+    session.update(|l| {
+        l.application_id = Some("42".into());
+        l.guild_available(5, "Geheimer Server".into());
+    });
+    let base = format!("/api/bots/{id}/servers/5/queue");
+    let run = |method, path: String, body| {
+        let (app, admin) = (app.clone(), admin.clone());
+        async move { ask(&app, &admin, method, &path, body).await }
+    };
+    let link = |name: &str, level: &str, days: u32, listed: bool| {
+        Some(json!({"name": name, "level": level, "days": days, "listed": listed}))
+    };
+    for bad in [
+        link("", "look", 1, false),
+        link(&"x".repeat(41), "look", 1, false),
+        link("x", "look", 0, false),
+        link("x", "look", 366, false),
+        // Fremde sollen anderen nicht die Musik abstellen.
+        link("x", "steer", 1, true),
+    ] {
+        let (status, _) = run(Method::POST, base.clone(), bad.clone()).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{bad:?}");
+    }
+    let odd = run(Method::POST, base.clone(), link("x", "owner", 1, false)).await;
+    assert_eq!(odd.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let foreign = format!("/api/bots/{id}/servers/6/queue");
+    let (status, _) = run(Method::POST, foreign, link("x", "look", 1, false)).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let (status, v) = run(Method::POST, base.clone(), link("Party", "wish", 7, false)).await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    let (key, own) = (v["key"].as_str().unwrap(), &v["links"][0]);
+    let number = own["id"].as_str().unwrap().to_owned();
+    assert_eq!(
+        (key.len(), &v["start"]),
+        (64, &json!("http://127.0.0.1:9091/musik#"))
+    );
+    let (_, again) = run(Method::GET, base.clone(), None).await;
+    assert!(!again.to_string().contains(key), "nur einmal zu sehen");
+
+    // Der Bot ist hier nicht wirklich bei Discord. Weiter kommt nur, wer hinein darf.
+    let offline = StatusCode::CONFLICT;
+    assert_eq!(at_queue(&page, key, None).await.0, offline);
+    for wrong in [
+        "",
+        "x",
+        &number,
+        &key[1..],
+        &"0".repeat(64),
+        &format!("{key}0"),
+    ] {
+        let (status, _) = at_queue(&page, wrong, None).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{wrong}");
+    }
+    let play = |query: &str| Some(json!({"action": "play", "query": query}));
+    assert_eq!(at_queue(&page, key, play("Lied")).await.0, offline);
+    let inside = at_queue(&page, key, play("http://127.0.0.1:9090/")).await;
+    assert_eq!(inside.0, StatusCode::BAD_REQUEST);
+    for order in ["pause", "resume", "skip", "shuffle"] {
+        let (status, _) = at_queue(&page, key, Some(json!({ "action": order }))).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{order}");
+    }
+    let stop = at_queue(&page, key, Some(json!({"action": "stop"}))).await;
+    assert_eq!(stop.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let much = at_queue(&page, key, play(&"x".repeat(3000))).await;
+    assert_eq!(much.0, StatusCode::PAYLOAD_TOO_LARGE);
+    // Der Link gilt nur hier, nicht am Dashboard.
+    let req = Request::get("/api/bots").header("x-bmi-queue", key);
+    let req = req.header(header::HOST, "127.0.0.1:9090");
+    let res = app.clone().oneshot(req.body(Body::empty()).unwrap()).await;
+    assert_eq!(res.unwrap().status(), StatusCode::UNAUTHORIZED);
+    // Zu viele Wünsche von einer Adresse.
+    let mut last = StatusCode::OK;
+    for _ in 0..6 {
+        last = at_queue(&page, key, play("Lied")).await.0;
+    }
+    assert_eq!(last, StatusCode::TOO_MANY_REQUESTS);
+
+    // Für alle offen, aber erst, wenn der Bot auf der Statusseite steht.
+    let (_, v) = run(Method::POST, base.clone(), link("Alle", "look", 1, true)).await;
+    let open = v["key"].as_str().unwrap().to_owned();
+    assert_eq!(at_queue(&page, &open, None).await.0, StatusCode::NOT_FOUND);
+    let public = format!("/api/bots/{id}/uptime/public");
+    run(Method::PUT, public.clone(), Some(json!({"shown": true}))).await;
+    assert_eq!(at_queue(&page, &open, None).await.0, offline);
+    let status_page = || async {
+        let (_, text) = visit(&page, Method::GET, "/status.json").await;
+        serde_json::from_str::<Value>(&text).unwrap()["bots"][0].clone()
+    };
+    assert_eq!(status_page().await["queue"], open);
+    let refused = at_queue(&page, &open, play("Lied")).await;
+    assert_eq!(refused.0, StatusCode::FORBIDDEN);
+
+    // Mehr Angaben gibt es nur auf Wunsch, einzeln und ohne Namen von Servern.
+    let more = json!({"shown": true, "extras": ["servers", "modules", "invite", "servers"], "about": " Hallo "});
+    let (status, v) = run(Method::PUT, public.clone(), Some(more)).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        v["details"]["extras"],
+        json!(["servers", "modules", "invite"])
+    );
+    let bot = status_page().await;
+    assert_eq!(
+        (&bot["servers"], &bot["about"]),
+        (&json!(1), &json!("Hallo"))
+    );
+    assert_eq!(bot["modules"].as_array().unwrap().len(), 2);
+    let invite = bot["invite"].as_str().unwrap();
+    assert!(invite.starts_with("https://discord.com/oauth2/authorize?client_id=42&scope=bot"));
+    for hidden in ["members", "latency", "since", "commands", "picture", "song"] {
+        assert!(bot.get(hidden).is_none(), "{hidden}");
+    }
+    assert!(!bot.to_string().contains("Geheimer Server"));
+    for bad in [
+        json!({"shown": true, "extras": ["token"]}),
+        json!({"shown": true, "about": "x".repeat(301)}),
+    ] {
+        assert!(run(Method::PUT, public.clone(), Some(bad))
+            .await
+            .0
+            .is_client_error());
+    }
+    // Ein einzelner Schalter lässt den Rest, wie er ist.
+    run(Method::PUT, public.clone(), Some(json!({"shown": false}))).await;
+    assert_eq!(at_queue(&page, &open, None).await.0, StatusCode::NOT_FOUND);
+    run(Method::PUT, public, Some(json!({"shown": true}))).await;
+    assert_eq!(status_page().await["about"], "Hallo");
+
+    // Gelöscht heißt sofort zu.
+    let path = format!("{base}/{number}");
+    assert_eq!(
+        run(Method::DELETE, path.clone(), None).await.0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        run(Method::DELETE, path, None).await.0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(at_queue(&page, key, None).await.0, StatusCode::NOT_FOUND);
+    let (_, history) = run(Method::GET, "/api/history".into(), None).await;
+    let history = history.to_string();
+    assert!(history.contains("Musik-Link angelegt") && !history.contains(key));
+    // Mit dem Bot gehen auch seine Links.
+    run(Method::DELETE, format!("/api/bots/{id}"), None).await;
+    monitor.tick(1_750_000_000).await;
+    assert_eq!(at_queue(&page, &open, None).await.0, StatusCode::NOT_FOUND);
+}
+
 async fn visit_raw(page: &Router, path: &str) -> StatusCode {
     let req = request(Method::GET, path, None);
     page.clone().oneshot(req).await.unwrap().status()
@@ -2772,18 +3139,112 @@ async fn status_page_shows_only_what_the_owner_published() {
         let (status, _) = visit(&page, Method::POST, &path).await;
         assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED, "{path}");
     }
-    for path in [
-        "/",
-        "/status.css",
-        "/status.js",
-        "/theme.js",
-        "/icon.svg",
-        "/irgendwas",
-    ] {
+    for path in ["/", "/status.css", "/status.js", "/theme.js", "/icon.svg"] {
         let (status, body) = visit(&page, Method::GET, path).await;
         assert_eq!(status, StatusCode::OK, "{path}");
         assert!(!body.contains("Geheim") && !body.contains("Hausordnung"));
     }
+    // Ein nicht freigegebener Bot sieht genauso aus wie einer, den es nicht gibt.
+    let nobody = visit(&page, Method::GET, "/irgendwas").await;
+    assert_eq!(nobody.0, StatusCode::NOT_FOUND);
+    for bot in manager.list() {
+        let found = visit(&page, Method::GET, &format!("/{}", bot.id)).await;
+        match bot.name.as_str() {
+            "Nova" => assert_eq!(found.0, StatusCode::OK),
+            _ => assert_eq!(found, nobody),
+        }
+    }
     run(Method::PUT, "/public", Some(json!({"shown": false}))).await;
     assert_eq!(bots().await, json!([]));
+}
+
+#[tokio::test]
+async fn visitors_see_the_start_page_an_admin_chose() {
+    let manager = Manager::new(Arc::new(Fake::default()));
+    let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
+    let access = web::Access::new(Auth::in_memory(), None).unwrap();
+    let app = web::router(manager, access.clone(), monitor.clone());
+    let form = |text: &str| text.contains("id=\"gateForm\"");
+    // Vor dem ersten Konto gibt es nur die Einrichtung, und niemand kann etwas umstellen.
+    assert!(form(&send(&app, request(Method::GET, "/", None)).await.1));
+    let about = json!({"front": "about"});
+    let req = request(Method::PUT, "/api/front", Some(about.clone()));
+    assert_eq!(send(&app, req).await.0, StatusCode::UNAUTHORIZED);
+
+    let req = request(Method::POST, "/api/setup", Some(login()));
+    let admin = cookie(app.clone().oneshot(req).await.unwrap()).0;
+    let new = json!({"name": "Geheim", "modules": []});
+    let (_, bot) = ask(&app, &admin, Method::POST, "/api/bots", Some(new)).await;
+    let id = bot["id"].as_str().unwrap().to_owned();
+    let one = format!("/bot/{id}");
+    let picture = format!("/bild/{id}");
+    let (_, v) = ask(&app, &admin, Method::GET, "/api/front", None).await;
+    assert_eq!(v, json!({"front": "login"}));
+    assert!(form(&send(&app, request(Method::GET, "/", None)).await.1));
+
+    // Nur der Name: Bots verraet hier nichts, auch nicht ueber eine erratene Adresse.
+    let (status, _) = ask(&app, &admin, Method::PUT, "/api/front", Some(about)).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (_, text) = send(&app, request(Method::GET, "/", None)).await;
+    assert!(!form(&text) && text.contains("href=\"/anmelden\"") && !text.contains("Geheim"));
+    assert!(!text.contains("<!-- links"));
+    for path in ["/status.json", &one, &picture, "/bot/x"] {
+        let (status, text) = send(&app, request(Method::GET, path, None)).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
+        assert!(!text.contains("Geheim"), "{path}");
+    }
+    // Die Anmeldung bleibt erreichbar, und wer angemeldet ist, landet im Dashboard.
+    assert!(form(
+        &send(&app, request(Method::GET, "/anmelden", None)).await.1
+    ));
+    assert!(form(
+        &send(&app, request(Method::GET, "/?code=1&state=2", None))
+            .await
+            .1
+    ));
+    let mut req = request(Method::GET, "/", None);
+    req.headers_mut()
+        .insert(header::COOKIE, admin.parse().unwrap());
+    assert!(form(&send(&app, req).await.1));
+
+    let bots = json!({"front": "bots"});
+    ask(&app, &admin, Method::PUT, "/api/front", Some(bots)).await;
+    let (_, text) = send(&app, request(Method::GET, "/", None)).await;
+    assert!(
+        !form(&text) && text.contains("data-bots=\"/bot/\"") && text.contains("href=\"/anmelden\"")
+    );
+    // Was nicht freigegeben ist, bleibt verborgen.
+    monitor.tick(1_750_000_000).await;
+    let (status, text) = send(&app, request(Method::GET, "/status.json", None)).await;
+    assert!(
+        status == StatusCode::OK && !text.contains("Geheim"),
+        "{text}"
+    );
+    assert_eq!(visit_raw(&app, &one).await, StatusCode::NOT_FOUND);
+    let path = format!("/api/bots/{id}/uptime/public");
+    let (status, _) = ask(
+        &app,
+        &admin,
+        Method::PUT,
+        &path,
+        Some(json!({"shown": true})),
+    )
+    .await;
+    assert!(status.is_success());
+    monitor.tick(1_750_000_060).await;
+    assert!(send(&app, request(Method::GET, "/status.json", None))
+        .await
+        .1
+        .contains("Geheim"));
+    assert_eq!(visit_raw(&app, &one).await, StatusCode::OK);
+    for file in ["/status.js", "/status.css", "/theme.js"] {
+        assert_eq!(visit_raw(&app, file).await, StatusCode::OK, "{file}");
+    }
+    // Alles andere braucht weiter eine Anmeldung.
+    for path in ["/api/bots", "/api/front", "/bot/x/y", "/bild/x/y", "/bot/"] {
+        assert_ne!(visit_raw(&app, path).await, StatusCode::OK, "{path}");
+    }
+    let wrong = json!({"front": "alles"});
+    let (status, _) = ask(&app, &admin, Method::PUT, "/api/front", Some(wrong)).await;
+    assert!(status.is_client_error());
 }

@@ -162,13 +162,18 @@ impl Item {
             return Err(say!("{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server." | "{label} is missing on this server. Choose \"Assign file\" and send your own file with `/upload`. After that this link works for everyone on the server."));
         };
         let file = super::search::audio(file).await?;
-        let link = match self {
-            Self::Youtube(id) => format!("{}{id}", super::search::WATCH),
-            Self::Spotify(id) => format!("https://open.spotify.com/track/{id}"),
-        };
+        let link = self.link();
         let audio = super::audio::Audio::File(file);
         let entry = super::sources::Entry::new(link);
         Ok(super::sources::Titled::new(audio, label, entry))
+    }
+
+    /// Die Adresse ohne alles, was jemand angehaengt hat.
+    pub(super) fn link(&self) -> String {
+        match self {
+            Self::Youtube(id) => format!("{}{id}", super::search::WATCH),
+            Self::Spotify(id) => format!("https://open.spotify.com/track/{id}"),
+        }
     }
 }
 

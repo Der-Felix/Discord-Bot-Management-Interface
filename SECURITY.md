@@ -9,13 +9,14 @@ Melde Sicherheitslücken nicht als öffentliches Issue, sondern über [Security 
 Das Dashboard ist dafür gebaut, über eine eigene Domain erreichbar zu sein. Diese Punkte gehören dazu:
 
 1. Lege das erste Konto über den SSH-Tunnel an, erst danach richtest du die Domain ein.
-2. Nimm `install.sh --domain …` oder das Compose-Profil `https`. Beide stellen Caddy mit der Verschlüsselung aus der TR-02102-2 davor. Unter Debian und Ubuntu schaltet `install.sh` auch eine Firewall und automatische Sicherheitsupdates ein. Port 9090 und 9091 bleiben geschlossen.
+2. Nimm `install.sh --domain …` oder das Compose-Profil `https`. Beide stellen Caddy mit der Verschlüsselung aus der TR-02102-2 davor. Mit eigenem Zertifikat unter **Verwaltung → HTTPS** nimmt das Programm HTTPS selbst an, mit denselben Verfahren. Unter Debian und Ubuntu schaltet `install.sh` auch eine Firewall und automatische Sicherheitsupdates ein. Port 9090 und 9091 bleiben geschlossen.
 3. Richte für dich einen Passkey oder die Authenticator-App ein. Über die Domain kommen Konten mit besonderen Rechten ohne zweiten Faktor nicht weiter.
 4. Hinterlege einen Mailserver und deine Adresse, damit du von neuen Geräten und Rateversuchen erfährst.
 5. Schaltest du die Anmeldung mit Discord ein, lass „Nur Discord-Konten mit Zwei-Faktor-Anmeldung“ an und gib nur die Bots frei, bei denen du das willst.
 6. Richte unter **Verwaltung → Sicherung** einen zweiten Ort ein und bewahre den Wiederherstellungsschlüssel getrennt vom Server auf. Hol zur Probe einmal eine Sicherung zurück.
 7. Hinterlege unter **Verwaltung → Rechtliches** Impressum und Datenschutzerklärung und schließe mit dem Anbieter des Servers einen Vertrag zur Auftragsverarbeitung ab.
-8. Halte das Programm aktuell. Updates des Servers kommen von selbst, neue Versionen des Programms nicht.
+8. Halte das Programm aktuell. Updates des Servers kommen von selbst, neue Versionen des Programms nicht. Im Dashboard steht dann „Neu“ neben **Verwaltung**, und Checkmk meldet es.
+9. Sieh unter **Verwaltung → System** nach. Der Sicherheitscheck zeigt, was davon noch offen ist.
 
 Kein Programm ist unangreifbar. Wer Root-Rechte auf dem Server oder den Rechner eines Admins übernimmt, kommt an die Bots.
 
@@ -27,25 +28,27 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices und ORP.4 Id
 |---|---|
 | APP.3.1.A1 Authentisierung | Alles außer der Anmeldeseite braucht eine Sitzung. Rechte prüft eine zentrale Stelle bei jeder Anfrage neu, unbekannte Wege sind nur für Admins offen. Heikle Änderungen verlangen eine Bestätigung, die höchstens zehn Minuten alt ist. |
 | APP.3.1.A4 Einbinden von Dateien | Sounds bis 25 MiB, Bilder bis 8 MiB, mit geprüften Namen und Formaten. FFmpeg nimmt nur übliche Audio- und Videoformate und öffnet keine Internetadressen. Es laufen höchstens zwei Umwandlungen zugleich. |
-| APP.3.1.A7 Automatisierte Nutzung | 600 Anfragen je Minute und Adresse, 30 zum Anmelden. Fünf Fehlversuche je Adresse, dann 15 Minuten Pause, dazu eine wachsende Pause je Name bis zu einer Stunde. Bei IPv6 zählt auch das ganze /48-Netz. Bekannte Geräte sperrt das nicht aus. |
-| APP.3.1.A8 Systemarchitektur | Dashboard und Statusseite lauschen nur auf `127.0.0.1`, davor steht Caddy. Der Dienst läuft ohne besondere Rechte, mit gesperrten Systemaufrufen und nur einem beschreibbaren Ordner. |
+| APP.3.1.A7 Automatisierte Nutzung | 600 Anfragen je Minute und Adresse, 30 zum Anmelden. Fünf Fehlversuche je Adresse, dann 15 Minuten Pause, dazu eine wachsende Pause je Name bis zu einer Stunde. Bei IPv6 zählt auch das ganze /48-Netz. Bekannte Geräte sperrt das nicht aus. Links zur Warteschlange nehmen je Adresse 6 Wünsche und 30 Aufträge in der Minute an. |
+| APP.3.1.A1 Zugang ohne Konto | Nur über Links zur Warteschlange, die der Besitzer eines Bots anlegt: 256 Bit Zufall, gespeichert nur als Prüfsumme, mit Ablauf und jederzeit widerrufbar. Sie erlauben ausschließlich Musik auf einem Server, nehmen keine fremden Adressen an und gelten nicht am Dashboard. |
+| APP.3.1.A1 Startseite ohne Konto | Ab Werk zeigt die Adresse des Dashboards nur die Anmeldung. Stellt ein Admin auf die öffentlichen Bots um, sind dort dieselben freigegebenen Angaben zu sehen wie auf der Statusseite, sonst nichts. Die Umstellung verlangt eine frische Bestätigung und steht im Verlauf. |
+| APP.3.1.A8 Systemarchitektur | Dashboard und Statusseite lauschen nur auf `127.0.0.1`, davor steht Caddy. Nur mit eigenem Zertifikat öffnet das Programm selbst einen Port nach außen, ausschließlich mit TLS. Dort gelten Grenzen für Verbindungen (2000, je Adresse 64) und Zeit. Der Dienst darf Ports unter 1024 öffnen und hat sonst keine besonderen Rechte, mit gesperrten Systemaufrufen und nur einem beschreibbaren Ordner. |
 | APP.3.1.A9 Beschaffung | Jeder Stand wird auf bekannte Schwachstellen in Paketen geprüft (`deny.toml`). Aktionen im Build sind auf feste Stände gesetzt, zu jedem Release gibt es Prüfsummen und einen Herkunftsnachweis. |
 | APP.3.1.A11 Hintergrundsysteme | Zum Mailserver nur mit TLS und geprüftem Zertifikat. Musik, Abos und Webhooks erreichen keine internen Adressen. |
 | APP.3.1.A12 Sichere Konfiguration | Fehlermeldungen nennen keine Interna, Schreibzugriffe von fremden Seiten lehnt der Server ab, mehrdeutige Adressen ebenso. |
 | APP.3.1.A14 Vertrauliche Daten | Passwörter mit Argon2id (64 MiB, 3 Durchgänge), Sitzungen und Links nur als SHA-256 von 256 Zufallsbits. Tokens, Schlüssel der Authenticator-App und Mailpasswort sind verschlüsselt gespeichert. |
 | APP.3.1.A21 HTTP-Konfiguration | Content-Security-Policy ohne fremde Skripte, HSTS, `nosniff`, kein Referrer. Das Dashboard lässt sich nirgends einbetten, die Statusseite nur im Dashboard selbst. Seiten, die jemand auf seinem Dashboard einbettet, laufen in einem abgeschotteten Rahmen (`sandbox`) und nur über HTTPS. Dazu Cookies mit `__Host-`, `HttpOnly`, `Secure` und `SameSite=Strict`. |
-| APP.3.1.A22 Penetrationstest | Automatische Tests stellen die bekannten Angriffe nach. Einen Test durch Menschen von außen gab es noch nicht. |
+| APP.3.1.A22 Penetrationstest | Jeder Build stellt 105 nummerierte Angriffe nach, von gefälschten Sitzungen über eingeschleuste Befehle bis zu alten TLS-Fassungen (`tests/security.rs`). Einen Test durch Menschen von außen gab es noch nicht. |
 | ORP.4.A1 bis A3 Konten und Rechte | Gruppen mit Rechten je Bot, befristete Konten und Einladungen, Sperren statt Löschen, Verlauf der Änderungen. Unbenutzte Konten werden nach 90 Tagen gesperrt, außer Admins. |
 | ORP.4.A4 Funktionstrennung | Benutzer verwalten, Verlauf lesen und Bots verwalten sind getrennte Rechte. Wer Benutzer verwaltet, vergibt nie mehr, als er selbst hat. |
-| ORP.4.A5 Minimale Rechte für Gäste | Wer sich mit Discord anmeldet, bekommt kein Konto. Eine feste Liste nennt die wenigen Wege, die ihm offenstehen, und nur für Server, die er verwaltet. Ob er das Recht noch hat, fragt der Server bei Discord nach, höchstens 30 Sekunden alt. Eine Rolle vergibt er nur, wenn er es in Discord auch dürfte. |
-| ORP.4.A8 und A22 Passwörter | Mindestens zwölf Zeichen, als Regel für alle bis zu 64. Wer ein kürzeres hat, kommt nach der Anmeldung erst weiter, wenn er ein neues festgelegt hat. Dazu keine leicht zu erratenden, Abgleich mit bekannten Datenlecks. Ein regelmäßiger Wechsel wird nicht verlangt. |
+| ORP.4.A5 Minimale Rechte für Gäste | Wer sich mit Discord anmeldet, bekommt kein Konto. Eine feste Liste nennt die wenigen Wege, die ihm offenstehen, und nur für Server, die er verwaltet. Ob er das Recht noch hat, fragt der Server bei Discord nach, höchstens 30 Sekunden alt. Eine Rolle vergibt er nur, wenn er es in Discord auch dürfte. Dasselbe gilt für Aktionen wie Kicken oder Kanäle sperren und für Einstellungen, nach denen der Bot von selbst straft oder löscht. |
+| ORP.4.A8 und A22 Passwörter | Mindestens zwölf Zeichen, als Regel für alle bis zu 64. Wer ein kürzeres hat, kommt nach der Anmeldung erst weiter, wenn er ein neues festgelegt hat. Dazu keine leicht zu erratenden, Abgleich mit bekannten Datenlecks. Kontonamen dürfen keine Schriften mischen, damit sich niemand als ein anderes Konto ausgibt. Ein regelmäßiger Wechsel wird nicht verlangt. |
 | ORP.4.A10 und A21 Zweiter Faktor | Passkeys oder Authenticator-App. Über die Domain Pflicht für Admins, Benutzerverwalter und alle, die den Verlauf sehen, auf Wunsch für alle. |
 | ORP.4.A11 Zurücksetzen | Link per Mail (30 Minuten) oder vom Admin (24 Stunden), einmal gültig. Der zweite Faktor bleibt nötig. |
 | ORP.4.A23 Passwortverarbeitung | Übertragung nur mit HTTPS oder auf dem Gerät selbst. Passwörter stehen in keinem Protokoll. |
 | CON.3 Datensicherung | Täglich eine geprüfte Kopie auf dem Server, dazu auf Wunsch eine verschlüsselte an einem zweiten Ort (ChaCha20-Poly1305, Schlüssel mit 160 Bit Zufall). Verschlüsselt wird vor dem Versand, der Anbieter kann nichts lesen, und eine veränderte oder abgeschnittene Datei fällt beim Zurückholen auf. Klappt es zwei Tage lang nicht, bekommen die Admins eine Mail, wenn ein Mailserver eingerichtet ist, und Checkmk schlägt an. |
 | OPS.1.1.3 Updates | `install.sh` schaltet unter Debian und Ubuntu tägliche Sicherheitsupdates ein. |
 | OPS.1.1.5 Protokollierung | Jeder Eintrag im Verlauf geht zusätzlich ins Systemprotokoll. Der Dienst selbst kann dort nichts ändern oder löschen. |
-| TR-02102-2 TLS | TLS 1.3, dazu TLS 1.2 nur mit ECDHE und AES-GCM. Die Kurven sind `secp256r1` und `secp384r1`. |
+| TR-02102-2 TLS | TLS 1.3, dazu TLS 1.2 nur mit ECDHE und AES-GCM. Die Kurven sind `secp256r1` und `secp384r1`. Mit „Nur TLS 1.3 erlauben“ entfällt TLS 1.2 ganz. |
 
 ### Was nicht oder nur teilweise erfüllt ist
 
@@ -72,7 +75,7 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices und ORP.4 Id
 | Eigene Feeds | bis ein Admin sie löscht. Sie sind öffentlich |
 | Verlauf | ein Jahr, Adressen und Namen gelöschter Konten 90 Tage |
 | Verlauf im Systemprotokoll | so lange, wie der Server es aufhebt, siehe unten |
-| Sicherungen | 14 Tage auf dem Server, bis 31 Tage am zweiten Ort. So lange stecken gelöschte Daten noch darin |
+| Sicherungen, auch die Kopie vor einem Update | 14 Tage auf dem Server, bis 31 Tage am zweiten Ort. So lange stecken gelöschte Daten noch darin |
 
 Das Systemprotokoll verwaltet der Server. Damit Namen und Adressen auch dort nach 90 Tagen verschwinden, schreibst du `MaxRetentionSec=90day` unter `[Journal]` in `/etc/systemd/journald.conf` und rufst `sudo systemctl restart systemd-journald` auf.
 
@@ -81,6 +84,7 @@ Das Systemprotokoll verwaltet der Server. Damit Namen und Adressen auch dort nac
 | Wohin | Was | Abschalten |
 |---|---|---|
 | `api.pwnedpasswords.com` | die ersten fünf Zeichen der SHA-1-Prüfsumme eines neuen Passworts, nie das Passwort selbst | Verwaltung → Sicherheit |
+| `api.github.com` | einmal am Tag die Frage nach der neuesten Version, ohne Angaben über deinen Server. GitHub sieht seine IP-Adresse | Verwaltung → System |
 | dein Mailserver | Einladungen, Links, Warnungen | Verwaltung → E-Mail |
 | dein zweiter Ort für Sicherungen | jeden Tag eine verschlüsselte Kopie der Datenbank | Verwaltung → Sicherung |
 | Discord, bei der Anmeldung mit Discord | Client-ID, Client-Secret und der Einmalcode des Gastes. Zurück kommen Nummer, Name und Serverliste. Gespeichert werden Nummer, Name und die passenden Server, höchstens zwölf Stunden gültig | Verwaltung → Discord |

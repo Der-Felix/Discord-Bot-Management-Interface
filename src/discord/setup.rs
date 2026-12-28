@@ -1,14 +1,14 @@
 //! `/setup`: führt durch die Einrichtung und nennt fehlende Rechte.
 
-use crate::discord::{is_english, speak, tr};
+use crate::discord::{speak, spoken, tr, Language};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
 use serenity::all::{
     ButtonStyle, ChannelId, ChannelType, CommandInteraction, ComponentInteraction,
     ComponentInteractionDataKind as Kind, Context, CreateActionRow, CreateButton, CreateCommand,
-    CreateEmbed, CreateSelectMenu, CreateSelectMenuKind, EditInteractionResponse, GuildId, Member,
-    Permissions, Role, RoleId,
+    CreateEmbed, CreateSelectMenu, CreateSelectMenuKind, CreateSelectMenuOption,
+    EditInteractionResponse, GuildId, Member, Permissions, Role, RoleId,
 };
 
 use super::{
@@ -32,7 +32,7 @@ const STEPS: [(&str, &str); 4] = [
 const BASE: &[u32] = &[10, 11, 14, 15, 16, 18, 38];
 
 /// Zusätzliche Rechte je Modul als Bitnummern, wie `rights` in `web/app.js`.
-const RIGHTS: [(&str, &[u32]); 19] = [
+const RIGHTS: [(&str, &[u32]); 22] = [
     ("custom", &[6, 13, 28, 35]),
     ("music", &[20, 21]),
     ("reaction", &[6, 28]),
@@ -52,6 +52,9 @@ const RIGHTS: [(&str, &[u32]); 19] = [
     ("voice", &[4, 20, 21, 24, 28]),
     ("economy", &[28]),
     ("games", &[6]),
+    ("channels", &[6, 13, 35]),
+    ("temproles", &[28]),
+    ("daily", &[35]),
 ];
 
 /// Bezeichnungen der Rechte, in der Reihenfolge der Anzeige.
@@ -85,7 +88,22 @@ const NAMES: [(u32, &str); 23] = [
 const WRITE: &[u32] = &[10, 11, 14, 15];
 
 pub(super) fn needed(bot: &Bot) -> Vec<u32> {
-    let extra = RIGHTS.iter().filter(|(m, _)| bot.has(m));
+    needed_for(&bot.config().modules)
+}
+
+/// Adresse zum Einladen, mit genau den Rechten, die diese Module brauchen.
+pub(crate) fn invite(app: &str, modules: &[String]) -> String {
+    format!(
+        "https://discord.com/oauth2/authorize?client_id={app}\
+         &scope=bot%20applications.commands&permissions={}",
+        bits(&needed_for(modules))
+    )
+}
+
+fn needed_for(modules: &[String]) -> Vec<u32> {
+    let extra = RIGHTS
+        .iter()
+        .filter(|(m, _)| modules.iter().any(|own| own == m));
     let mut all = BASE.to_vec();
     all.extend(extra.flat_map(|(_, bits)| bits.iter()));
     all.sort_unstable();
@@ -95,6 +113,26 @@ pub(super) fn needed(bot: &Bot) -> Vec<u32> {
 
 fn bits(all: &[u32]) -> u64 {
     all.iter().fold(0, |sum, bit| sum | 1 << bit)
+}
+
+pub(super) fn lacking(need: Permissions) -> String {
+    let names = spelled(need);
+    say!(
+        "Dafür fehlt dir auf diesem Server: {names}."
+            | "You lack this permission on the server: {names}."
+    )
+}
+
+/// Rechte mit den Namen, unter denen sie in Discord stehen.
+pub(super) fn spelled(need: Permissions) -> String {
+    let one = |(name, flag): (&str, Permissions)| {
+        let known = NAMES.iter().find(|(bit, _)| flag.bits() == 1 << bit);
+        known.map_or_else(
+            || name.to_lowercase().replace('_', " "),
+            |(_, own)| tr(own).into(),
+        )
+    };
+    need.iter_names().map(one).collect::<Vec<_>>().join(", ")
 }
 
 /// Namen der Rechte aus `need`, die in `have` fehlen.
@@ -356,13 +394,18 @@ fn home(bot: &Bot, settings: &Value, look: &Look) -> Page {
     if let Some(url) = look.invite.as_ref().filter(|_| !look.missing.is_empty()) {
         last.push(CreateButton::new_link(url).label(tr("Rechte ergänzen")));
     }
-    // Beschriftet mit der Sprache, zu der die Schaltfläche wechselt.
-    let other = match is_english() {
-        true => "🌐 Deutsch",
-        false => "🌐 English",
-    };
-    last.push(button("setup:language", other, ButtonStyle::Secondary));
     rows.push(CreateActionRow::Buttons(last));
+    let languages = Language::ALL.into_iter().enumerate().map(|(at, language)| {
+        CreateSelectMenuOption::new(format!("🌐 {}", language.label()), at.to_string())
+            .default_selection(language == spoken())
+    });
+    let kind = CreateSelectMenuKind::String {
+        options: languages.collect(),
+    };
+    rows.push(CreateActionRow::SelectMenu(CreateSelectMenu::new(
+        "setup:language",
+        kind,
+    )));
     Page {
         embed: kit::embed(tr("⚙️ Einrichtung"), body),
         rows,
@@ -551,7 +594,14 @@ pub async fn on_component(
     let (module, done) = match parts[..] {
         ["step", module] => (module, None),
         ["language"] => {
-            bot.store().language.with(guild, |own| *own = own.other());
+            let chosen = match &c.data.kind {
+                Kind::StringSelect { values } => values.first(),
+                _ => None,
+            };
+            let chosen = chosen.and_then(|at| Language::ALL.get(at.parse::<usize>().ok()?));
+            if let Some(chosen) = chosen {
+                bot.store().language.with(guild, |own| *own = *chosen);
+            }
             ("", None)
         }
         ["silent"] => {

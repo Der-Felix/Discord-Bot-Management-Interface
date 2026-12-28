@@ -1,12 +1,12 @@
 //! Termine mit Zu- und Absagen.
 
-use crate::discord::{tr, within};
+use crate::discord::{local, tr, within};
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use serenity::all::{
     ButtonStyle, ChannelId, CommandInteraction, ComponentInteraction, Context, CreateActionRow,
-    CreateAllowedMentions, CreateCommand, CreateEmbed, EditMessage, GuildId, MessageId,
+    CreateAllowedMentions, CreateCommand, CreateEmbed, EditMessage, GuildId, Http, MessageId,
     Permissions, UserId,
 };
 
@@ -15,7 +15,7 @@ use super::{
     describe, finish, int_arg,
     kit::{self, allowed, button, embed, now, number, plain, rows, text, Guilds, RED},
     privacy::{day, Personal},
-    reply, slash, str_arg, sub_args, subcommand,
+    reply, slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::Bot;
 
@@ -57,8 +57,9 @@ impl Personal for BTreeMap<MessageId, Meeting> {
                 (&e.no, "abgesagt", "not going"),
             ] {
                 if list.contains(&user) {
+                    let answer = local(german, english);
                     all.push(say!(
-                        "Termin {title} am {at}: {german}" | "Event {title} on {at}: {english}"
+                        "Termin {title} am {at}: {answer}" | "Event {title} on {at}: {answer}"
                     ));
                 }
             }
@@ -246,40 +247,63 @@ pub async fn command(
     if !manages {
         return reply(ctx, cmd, tr("Dafür brauchst du „Events verwalten“."), true).await;
     }
-    let Some(at) = when(str_arg(&options, "wann"), now()) else {
-        let text = tr("Schreib die Zeit als `24.12. 18:00` oder `in 2h`.");
-        return reply(ctx, cmd, text, true).await;
-    };
-    let event = Meeting {
+    cmd.defer_ephemeral(ctx).await?;
+    let new = New {
         channel: cmd.channel_id,
         by: Some(cmd.user.id),
-        title: str_arg(&options, "titel").into(),
-        text: str_arg(&options, "text").into(),
+        title: str_arg(&options, "titel"),
+        text: str_arg(&options, "text"),
+        at: str_arg(&options, "wann"),
+        max: int_arg(&options, "plaetze"),
+    };
+    let done = create(&ctx.http, &store, guild, new).await;
+    finish(ctx, cmd, done.unwrap_or_else(|text| text)).await
+}
+
+/// Angaben zu einem neuen Termin.
+pub struct New<'a> {
+    pub channel: ChannelId,
+    pub by: Option<UserId>,
+    pub title: &'a str,
+    pub text: &'a str,
+    /// Wie im Befehl: `24.12. 18:00` oder `in 2h`.
+    pub at: &'a str,
+    pub max: Option<i64>,
+}
+
+pub async fn create(
+    http: &Http,
+    store: &Store,
+    guild: GuildId,
+    new: New<'_>,
+) -> Result<String, String> {
+    let at = when(new.at, now());
+    let at = at.ok_or(tr("Schreib die Zeit als `24.12. 18:00` oder `in 2h`."))?;
+    let event = Meeting {
+        channel: new.channel,
+        by: new.by,
+        title: new.title.into(),
+        text: new.text.into(),
         at,
-        max: int_arg(&options, "plaetze").map(|n| n as usize),
+        max: new.max.map(|n| n.max(1) as usize),
         yes: vec![],
         maybe: vec![],
         no: vec![],
         reminded: at < now() + REMIND,
         cancelled: false,
     };
-    cmd.defer_ephemeral(ctx).await?;
     let message = kit::message("")
         .embed(event.embed())
         .components(event.buttons());
-    let text = match cmd.channel_id.send_message(ctx, message).await {
-        Ok(m) => {
-            store.events.with(guild, |all| {
-                all.insert(m.id, event);
-                if all.len() > MAX_EVENTS {
-                    all.pop_first();
-                }
-            });
-            tr("✅ Termin angelegt.").into()
+    let sent = new.channel.send_message(http, message).await;
+    let sent = sent.map_err(|e| describe(&e))?;
+    store.events.with(guild, |all| {
+        all.insert(sent.id, event);
+        if all.len() > MAX_EVENTS {
+            all.pop_first();
         }
-        Err(e) => describe(&e),
-    };
-    finish(ctx, cmd, text).await
+    });
+    Ok(tr("✅ Termin angelegt.").into())
 }
 
 pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> serenity::Result<()> {

@@ -53,13 +53,13 @@ pub struct Giveaway {
 /// Bedingungen für die Teilnahme.
 #[derive(Clone, Default, Debug, Serialize, Deserialize)]
 #[serde(default)]
-struct Needs {
-    role: Option<RoleId>,
-    level: u32,
+pub struct Needs {
+    pub role: Option<RoleId>,
+    pub level: u32,
     /// Mindestalter des Kontos in Tagen.
-    days: u64,
+    pub days: u64,
     /// Doppelte Gewinnchance für Booster und diese Rolle.
-    bonus: Option<RoleId>,
+    pub bonus: Option<RoleId>,
 }
 
 impl Needs {
@@ -203,6 +203,60 @@ impl Giveaways {
         due
     }
 
+    fn count(&self, guild: GuildId, which: impl Fn(&Giveaway) -> bool) -> usize {
+        let all = lock(&self.0);
+        all.values()
+            .filter(|g| g.guild == guild && which(g))
+            .count()
+    }
+
+    /// Preise und Nummern zur Auswahl: laufende oder schon ausgeloste, neue zuerst.
+    pub fn names(&self, guild: GuildId, drawn: bool) -> Vec<(MessageId, String)> {
+        let all = lock(&self.0);
+        let own = all.iter();
+        let own = own.filter(|(_, g)| g.guild == guild && g.drawn.is_some() == drawn);
+        let mut own: Vec<_> = own.map(|(id, g)| (*id, shorten(&g.prize, 60))).collect();
+        own.sort_by_key(|(id, _)| std::cmp::Reverse(*id));
+        own
+    }
+
+    pub fn channel(&self, guild: GuildId, id: MessageId) -> Option<ChannelId> {
+        let all = lock(&self.0);
+        all.get(&id).filter(|g| g.guild == guild).map(|g| g.channel)
+    }
+
+    /// Lost beim nächsten Durchgang aus. `false`: Es läuft keins mit dieser Nummer.
+    pub fn end(&self, guild: GuildId, id: MessageId) -> bool {
+        let mut all = lock(&self.0);
+        let own = all.get_mut(&id);
+        own.filter(|g| g.guild == guild && g.drawn.is_none())
+            .map(|g| g.ends_at = 0)
+            .is_some()
+    }
+
+    /// Kanal, Text und neue Gewinner.
+    fn reroll(
+        &self,
+        guild: GuildId,
+        id: Option<MessageId>,
+    ) -> Result<(ChannelId, String, Vec<UserId>), &'static str> {
+        let missing = tr("Kein beendetes Gewinnspiel mit dieser ID gefunden.");
+        let mut all = lock(&self.0);
+        let g = id.and_then(|id| all.get_mut(&id));
+        let g = g.filter(|g| g.guild == guild).ok_or(missing)?;
+        let new = g.draw(g.drawn.as_deref().ok_or(missing)?);
+        if new.is_empty() {
+            return Err(tr("Es gibt keine weiteren Teilnehmenden."));
+        }
+        g.drawn = Some(new.clone());
+        let text = say!(
+            "🎉 Neu ausgelost: {} – **{}**" | "🎉 Drawn again: {} – **{}**",
+            mentions(&new),
+            g.prize
+        );
+        Ok((g.channel, text, new))
+    }
+
     fn insert(&self, id: MessageId, g: Giveaway) {
         let mut all = lock(&self.0);
         if all.len() >= MAX_STORED {
@@ -301,25 +355,11 @@ pub async fn command(
     match sub {
         "start" => {
             cmd.defer_ephemeral(ctx).await?;
-            let active = lock(&store.0)
-                .values()
-                .filter(|g| g.guild == guild && g.drawn.is_none())
-                .count();
-            if active >= MAX_ACTIVE {
-                return finish(ctx, cmd, tr("Es laufen bereits zu viele Gewinnspiele.")).await;
-            }
-            let minutes = int_arg(&args, "minuten").unwrap_or(1).clamp(1, 40_320) as u64;
-            let g = Giveaway {
-                guild,
+            let new = New {
                 channel: cmd.channel_id,
-                prize: str_arg(&args, "preis").to_owned(),
-                winners: int_arg(&args, "gewinner").unwrap_or(1).clamp(1, 20) as usize,
-                ends_at: now() + minutes * 60,
-                entrants: HashSet::new(),
-                drawn: None,
-                announced: false,
-                attempts: 0,
-                lucky: HashSet::new(),
+                prize: str_arg(&args, "preis"),
+                minutes: int_arg(&args, "minuten").unwrap_or(1),
+                winners: int_arg(&args, "gewinner").unwrap_or(1),
                 needs: Needs {
                     role: kit::role_arg(&args, "rolle").map(|r| r.id),
                     level: int_arg(&args, "level").unwrap_or(0) as u32,
@@ -327,66 +367,23 @@ pub async fn command(
                     bonus: kit::role_arg(&args, "bonusrolle").map(|r| r.id),
                 },
             };
-            let button = CreateButton::new(BUTTON)
-                .label(tr("Teilnehmen"))
-                .emoji('🎉')
-                .style(ButtonStyle::Primary);
-            let message = CreateMessage::new()
-                .embed(embed(&g))
-                .components(vec![CreateActionRow::Buttons(vec![button])]);
-            let text = match cmd.channel_id.send_message(ctx, message).await {
-                Ok(m) => {
-                    store.insert(m.id, g);
-                    say!(
-                        "Gewinnspiel gestartet. Nachrichten-ID: `{}`"
-                            | "Giveaway started. Message ID: `{}`",
-                        m.id
-                    )
-                }
-                Err(e) => say!(
-                    "Ich kann hier nicht schreiben. {}" | "I can't write here. {}",
-                    describe(&e)
-                ),
-            };
-            finish(ctx, cmd, text).await
+            let done = start(&ctx.http, store, guild, new).await;
+            finish(ctx, cmd, done.unwrap_or_else(|text| text)).await
         }
         "end" => {
-            let ended = id.is_some_and(|id| {
-                lock(&store.0)
-                    .get_mut(&id)
-                    .filter(|g| g.guild == guild && g.drawn.is_none())
-                    .map(|g| g.ends_at = 0)
-                    .is_some()
-            });
-            let text = if ended {
-                tr("Das Gewinnspiel wird jetzt ausgelost.")
-            } else {
-                tr("Kein laufendes Gewinnspiel mit dieser ID gefunden.")
+            let text = match id.is_some_and(|id| store.end(guild, id)) {
+                true => tr("Das Gewinnspiel wird jetzt ausgelost."),
+                false => tr("Kein laufendes Gewinnspiel mit dieser ID gefunden."),
             };
             reply(ctx, cmd, text, true).await
         }
         "reroll" => {
-            let drawn = id.and_then(|id| {
-                let mut all = lock(&store.0);
-                let g = all.get_mut(&id).filter(|g| g.guild == guild)?;
-                let new = g.draw(g.drawn.as_deref()?);
-                if !new.is_empty() {
-                    g.drawn = Some(new.clone());
-                }
-                Some((g.prize.clone(), new))
-            });
-            let Some((prize, new)) = drawn else {
-                let text = tr("Kein beendetes Gewinnspiel mit dieser ID gefunden.");
-                return reply(ctx, cmd, text, true).await;
+            let (_, text, new) = match store.reroll(guild, id) {
+                Ok(drawn) => drawn,
+                Err(text) => return reply(ctx, cmd, text, true).await,
             };
-            if new.is_empty() {
-                return reply(ctx, cmd, tr("Es gibt keine weiteren Teilnehmenden."), true).await;
-            }
             let message = CreateInteractionResponseMessage::new()
-                .content(say!(
-                    "🎉 Neu ausgelost: {} – **{prize}**" | "🎉 Drawn again: {} – **{prize}**",
-                    mentions(&new)
-                ))
+                .content(text)
                 .allowed_mentions(CreateAllowedMentions::new().users(new));
             cmd.create_response(ctx, CreateInteractionResponse::Message(message))
                 .await
@@ -411,6 +408,77 @@ pub async fn command(
             reply(ctx, cmd, shorten(&lines.join("\n"), 2000), true).await
         }
     }
+}
+
+/// Angaben zu einem neuen Gewinnspiel.
+pub struct New<'a> {
+    pub channel: ChannelId,
+    pub prize: &'a str,
+    pub minutes: i64,
+    pub winners: i64,
+    pub needs: Needs,
+}
+
+pub async fn start(
+    http: &Http,
+    store: &Giveaways,
+    guild: GuildId,
+    new: New<'_>,
+) -> Result<String, String> {
+    let active = store.count(guild, |g| g.drawn.is_none());
+    if active >= MAX_ACTIVE {
+        return Err(tr("Es laufen bereits zu viele Gewinnspiele.").into());
+    }
+    let minutes = new.minutes.clamp(1, 40_320) as u64;
+    let g = Giveaway {
+        guild,
+        channel: new.channel,
+        prize: new.prize.to_owned(),
+        winners: new.winners.clamp(1, 20) as usize,
+        ends_at: now() + minutes * 60,
+        entrants: HashSet::new(),
+        drawn: None,
+        announced: false,
+        attempts: 0,
+        lucky: HashSet::new(),
+        needs: new.needs,
+    };
+    let button = CreateButton::new(BUTTON)
+        .label(tr("Teilnehmen"))
+        .emoji('🎉')
+        .style(ButtonStyle::Primary);
+    let message = CreateMessage::new()
+        .embed(embed(&g))
+        .components(vec![CreateActionRow::Buttons(vec![button])]);
+    match new.channel.send_message(http, message).await {
+        Ok(m) => {
+            store.insert(m.id, g);
+            Ok(say!(
+                "Gewinnspiel gestartet. Nachrichten-ID: `{}`"
+                    | "Giveaway started. Message ID: `{}`",
+                m.id
+            ))
+        }
+        Err(e) => Err(say!(
+            "Ich kann hier nicht schreiben. {}" | "I can't write here. {}",
+            describe(&e)
+        )),
+    }
+}
+
+/// Lost neu aus und sagt es dort, wo das Gewinnspiel lief.
+pub async fn reroll(
+    http: &Http,
+    store: &Giveaways,
+    guild: GuildId,
+    id: MessageId,
+) -> Result<(), String> {
+    let (channel, text, new) = store.reroll(guild, Some(id))?;
+    let message = CreateMessage::new()
+        .content(text)
+        .allowed_mentions(CreateAllowedMentions::new().users(new));
+    let sent = channel.send_message(http, message).await;
+    sent.map(drop).map_err(|e| describe(&e))
 }
 
 pub async fn on_button(ctx: &Context, bot: &Bot, c: &ComponentInteraction) -> serenity::Result<()> {

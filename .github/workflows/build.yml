@@ -326,4 +326,8 @@ jobs:
         run: |
           cd dist
           sha256sum discord-bmi-* > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes discord-bmi-* SHA256SUMS
+          # Was sich geändert hat, steht in CHANGELOG.md unter der Nummer dieser Version.
+          gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$GITHUB_REF_NAME" \
+            -H 'Accept: application/vnd.github.raw' |
+            awk -v version="${GITHUB_REF_NAME#v}" '/^## /{on = ($2 == version)} on && !/^## /' > ../notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file ../notes.md --generate-notes discord-bmi-* SHA256SUMS

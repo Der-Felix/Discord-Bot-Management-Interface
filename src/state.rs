@@ -22,12 +22,15 @@ use crate::{
     auth,
     discord::{kit, presence::Presence, Changes, Part, Store, StoreData},
     journal::{self, Journal},
-    uptime::{self, feeds},
+    uptime::{self, extras, feeds, queues},
 };
 
-const VERSION: i64 = 9;
+const VERSION: i64 = 10;
 /// So viele taegliche Sicherungen bleiben erhalten.
 const BACKUPS: usize = 14;
+/// So lange bleibt die Kopie von vor dem Update. Aufgeraeumt wird einmal am Tag, nach
+/// spaetestens 14 Tagen ist sie also weg wie die anderen.
+const KEPT: Duration = Duration::from_secs(13 * 86_400);
 
 const SCHEMA: &str = "
 CREATE TABLE bots (
@@ -54,18 +57,23 @@ CREATE TABLE data (
 ";
 
 /// Felder, die einzeln gespeichert werden, weil sie mit den Mitgliedern oder Tagen wachsen.
-const SPLIT: [(&str, &[&str]); 11] = [
+const SPLIT: [(&str, &[&str]); 16] = [
     ("custom", &["used"]),
     ("privacy", &["gone", "agreed"]),
     ("giveaways", &["all"]),
     ("levels", &["users"]),
     ("economy", &["users"]),
     ("cards", &["albums"]),
-    ("games", &["quiz"]),
+    ("games", &["quiz", "scores"]),
     ("cases", &["warnings"]),
     ("tickets", &["open"]),
     ("stats", &["days", "invited", "by"]),
     ("community", &["starred", "birthdays", "ideas", "away"]),
+    ("adventure", &["heroes"]),
+    ("pets", &["pets"]),
+    ("fishing", &["anglers"]),
+    ("temproles", &["all"]),
+    ("bump", &["counts"]),
 ];
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -237,7 +245,13 @@ impl Db {
             // Neu in 5: der zweite Faktor. Neu in 6: Gruppen, Passkeys und Post.
             // Neu in 7: die Anmeldung mit Discord. Neu in 8: Datenschutz.
             // Neu in 9: eigene Einstellungen je Konto, eigene Feeds und bleibende Protokolle.
+            // Neu in 10: mehr Angaben auf der Statusseite und Links zur Warteschlange.
             1..VERSION => {
+                // Ohne Kopie gaebe es nach dem Umbau keinen Weg zur alten Fassung zurueck.
+                match keep(&conn, file) {
+                    Ok(copy) => tracing::info!("Stand vor dem Update: {copy:?}"),
+                    Err(e) => tracing::warn!("Vor dem Update entstand keine Kopie: {e}"),
+                }
                 let tx = conn.transaction()?;
                 match version {
                     1 => tx.execute_batch(auth::SCHEMA)?,
@@ -260,9 +274,13 @@ impl Db {
                 if version < 8 {
                     tx.execute_batch(auth::SCHEMA_8)?;
                 }
-                tx.execute_batch(auth::SCHEMA_9)?;
-                tx.execute_batch(feeds::SCHEMA)?;
-                tx.execute_batch(journal::SCHEMA)?;
+                if version < 9 {
+                    tx.execute_batch(auth::SCHEMA_9)?;
+                    tx.execute_batch(feeds::SCHEMA)?;
+                    tx.execute_batch(journal::SCHEMA)?;
+                }
+                tx.execute_batch(extras::SCHEMA)?;
+                tx.execute_batch(queues::SCHEMA)?;
                 tx.pragma_update(None, "user_version", VERSION)?;
                 tx.commit()?;
             }
@@ -379,19 +397,18 @@ impl Db {
     pub fn back_up(&self, now: u64) -> Result<()> {
         let days = (now as i64 + kit::berlin(now)) / 86_400;
         let (day, month, year) = kit::date(days);
-        let folder = folder(&self.file);
         let name = format!("{}{year:04}-{month:02}-{day:02}.db", prefix(&self.file));
-        let target = folder.join(name);
+        let target = folder(&self.file).join(name);
         if target.exists() {
             return Ok(());
         }
-        if !folder.exists() {
-            #[cfg(not(unix))]
-            fs::create_dir(&folder)?;
-            #[cfg(unix)]
-            std::os::unix::fs::DirBuilderExt::mode(&mut fs::DirBuilder::new(), 0o700)
-                .create(&folder)?;
+        // Auch die Kopie vor dem Update enthaelt, was inzwischen geloescht wurde.
+        let kept = kept(&self.file);
+        let age = fs::metadata(&kept).and_then(|kept| kept.modified());
+        if age.is_ok_and(|at| at.elapsed().is_ok_and(|age| age > KEPT)) {
+            fs::remove_file(kept)?;
         }
+        make_folder(&self.file)?;
         self.copy_to(&target)?;
         let all = backups(&self.file);
         for old in &all[..all.len().saturating_sub(BACKUPS)] {
@@ -403,21 +420,48 @@ impl Db {
     /// Vollstaendige Kopie im laufenden Betrieb. Sie traegt ihren Namen erst, wenn sie
     /// geprüft auf der Platte liegt.
     pub fn copy_to(&self, target: &Path) -> Result<()> {
-        let temp = beside(target, ".tmp");
-        // Rest eines abgebrochenen Versuchs. VACUUM INTO will eine leere Datei.
-        let _ = fs::remove_file(&temp);
-        private(&temp)?;
-        let name = temp.to_str().ok_or_else(|| {
-            Error::Other(format!("{temp:?} enthält Zeichen, die SQLite nicht kennt"))
-        })?;
-        self.conn.execute("VACUUM INTO ?1", [name])?;
-        let copy = Connection::open_with_flags(&temp, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-        check(&copy)?;
-        drop(copy);
-        OpenOptions::new().write(true).open(&temp)?.sync_all()?;
-        fs::rename(&temp, target)?;
-        Ok(())
+        copy(&self.conn, target)
     }
+}
+
+fn copy(conn: &Connection, target: &Path) -> Result<()> {
+    let temp = beside(target, ".tmp");
+    // Rest eines abgebrochenen Versuchs. VACUUM INTO will eine leere Datei.
+    let _ = fs::remove_file(&temp);
+    private(&temp)?;
+    let name = temp
+        .to_str()
+        .ok_or_else(|| Error::Other(format!("{temp:?} enthält Zeichen, die SQLite nicht kennt")))?;
+    conn.execute("VACUUM INTO ?1", [name])?;
+    let copy = Connection::open_with_flags(&temp, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    check(&copy)?;
+    drop(copy);
+    OpenOptions::new().write(true).open(&temp)?.sync_all()?;
+    fs::rename(&temp, target)?;
+    Ok(())
+}
+
+/// Der Stand, bevor eine neue Fassung die Datenbank umgebaut hat.
+fn kept(file: &Path) -> PathBuf {
+    folder(file).join(format!("{}vor-update.db", prefix(file)))
+}
+
+fn keep(conn: &Connection, file: &Path) -> Result<PathBuf> {
+    make_folder(file)?;
+    let target = kept(file);
+    copy(conn, &target)?;
+    Ok(target)
+}
+
+fn make_folder(file: &Path) -> io::Result<()> {
+    let folder = folder(file);
+    if folder.exists() {
+        return Ok(());
+    }
+    #[cfg(not(unix))]
+    return fs::create_dir(&folder);
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut fs::DirBuilder::new(), 0o700).create(&folder)
 }
 
 /// Kopie fuer eine Sicherung an einem anderen Ort, ueber eine eigene Verbindung.
@@ -539,6 +583,8 @@ fn create(conn: &mut Connection, file: &Path) -> Result<()> {
     tx.execute_batch(auth::SCHEMA_9)?;
     tx.execute_batch(feeds::SCHEMA)?;
     tx.execute_batch(journal::SCHEMA)?;
+    tx.execute_batch(extras::SCHEMA)?;
+    tx.execute_batch(queues::SCHEMA)?;
     write(&tx, &Known::new(), &bots)?;
     tx.pragma_update(None, "user_version", VERSION)?;
     tx.commit()?;
@@ -920,6 +966,43 @@ mod tests {
     }
 
     #[test]
+    fn games_with_own_data_survive_and_grow_row_by_row() {
+        let dir = Folder::new();
+        let (mut db, _) = Db::open(&dir.db()).unwrap();
+        let of = |module, field: &str, own: Value| Part {
+            module,
+            guild: 5,
+            value: json!({field: {"7": own.clone(), "8": own}, "settings": {"channel": "3"}}),
+        };
+        let parts = vec![
+            of("adventure", "heroes", json!({"class": "mage", "xp": 60})),
+            of("pets", "pets", json!({"kind": "fox", "name": "Rot"})),
+            of(
+                "fishing",
+                "anglers",
+                json!({"caught": {"3": {"count": 2, "best": 20}}, "basket": {"3": 2}}),
+            ),
+        ];
+        let parts = Changes { all: true, parts };
+        assert!(db.save(&[(bot("a"), parts)]).unwrap());
+        // Je Modul die Einstellungen und zwei Mitglieder.
+        assert_eq!(count(&db), 9);
+        drop(db);
+        let (_, loaded) = Db::open(&dir.db()).unwrap();
+        let find = |all: &Values, module: &str| {
+            let found = all.iter().find(|p| p.0 == module);
+            found.unwrap().2.clone()
+        };
+        let saved = &values(loaded)[0].1;
+        let hero = &find(saved, "adventure")["heroes"]["7"];
+        assert_eq!((&hero["class"], &hero["xp"]), (&json!("mage"), &json!(60)));
+        assert_eq!(find(saved, "pets")["pets"]["8"]["name"], "Rot");
+        let fishing = find(saved, "fishing");
+        assert_eq!(fishing["anglers"]["7"]["caught"]["3"]["best"], 20);
+        assert_eq!(fishing["settings"]["channel"], "3");
+    }
+
+    #[test]
     fn failed_changes_are_offered_again() {
         let store = Store::load(StoreData::default());
         assert!(store.changes().unwrap().all);
@@ -1043,8 +1126,32 @@ mod tests {
         let sum: i64 = db.conn.query_row(query, [], |r| r.get(0)).unwrap();
         assert_eq!(sum, 5, "ein alter Ausfall ergibt keinen Brief");
 
-        // Nimmt zurück, was Fassung 9 an vorhandenen Tabellen geändert hat.
-        let nine = "ALTER TABLE policy DROP COLUMN length; ALTER TABLE policy DROP COLUMN load;
+        // 0.11.0 zeigte Besuchern nur den Zustand. Was schon öffentlich war, bleibt es, und
+        // mehr kommt nicht von selbst dazu.
+        let ten = "ALTER TABLE status DROP COLUMN extras; ALTER TABLE status DROP COLUMN about;
+                   DROP TABLE queues;";
+        let old = format!(
+            "{ten} INSERT INTO status (bot, shown) VALUES ('a', 1); PRAGMA user_version = 9"
+        );
+        db.conn.execute_batch(&old).unwrap();
+        drop(db);
+        let (db, _) = Db::open(&dir.db()).unwrap();
+        // Der Weg zurück: Die Kopie ist noch die alte Fassung, mit allen Daten.
+        let copy = Connection::open(kept(&dir.db())).unwrap();
+        let old = "SELECT count(*) + (SELECT user_version FROM pragma_user_version) FROM status";
+        assert_eq!(copy.query_row(old, [], |r| r.get::<_, i64>(0)).unwrap(), 10);
+        assert!(copy.prepare("SELECT extras FROM status").is_err());
+        drop(copy);
+        assert!(!backups(&dir.db()).contains(&kept(&dir.db())));
+        let query = "SELECT shown || extras || about FROM status WHERE bot = 'a'";
+        let row: String = db.conn.query_row(query, [], |r| r.get(0)).unwrap();
+        assert_eq!(row, "1[]");
+        db.conn.execute_batch("SELECT * FROM queues").unwrap();
+
+        // Nimmt zurück, was Fassung 9 und 10 an vorhandenen Tabellen geändert haben.
+        let nine = "ALTER TABLE status DROP COLUMN extras; ALTER TABLE status DROP COLUMN about;
+                    DROP TABLE queues;
+                    ALTER TABLE policy DROP COLUMN length; ALTER TABLE policy DROP COLUMN load;
                     ALTER TABLE accounts DROP COLUMN short;
                     ALTER TABLE sessions DROP COLUMN address;
                     ALTER TABLE sessions DROP COLUMN latest;

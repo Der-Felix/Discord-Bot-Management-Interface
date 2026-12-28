@@ -12,8 +12,8 @@ pub(super) mod tone;
 pub(super) use player::{connect, listeners};
 pub use player::{Players, Saved};
 pub(super) use search::has_ffmpeg;
-pub(super) use sources::has_ytdlp;
 pub(crate) use sources::parse_source;
+pub(super) use sources::{has_ytdlp, ytdlp_version};
 pub(crate) mod sounds;
 pub(super) mod upload;
 

@@ -93,7 +93,10 @@ async fn checkmk(
         Some(offsite) => offsite.age().await?,
         None => None,
     };
-    let text = report(m.health().await?, backup, second, a.auth.failures());
+    let mut text = report(m.health().await?, backup, second, a.auth.failures());
+    if let Some(news) = a.news.get() {
+        text.push_str(&update(news.view().await?.on, news.newer()));
+    }
     let kind = "text/plain; charset=utf-8";
     Ok(([(header::CONTENT_TYPE, kind)], text))
 }
@@ -114,6 +117,15 @@ fn line(text: &str) -> String {
         .chars()
         .map(|c| if c.is_control() || c == '\\' { ' ' } else { c });
     text.take(MAX_TEXT).collect()
+}
+
+/// Der Dienst fehlt, wenn niemand nach neuen Fassungen suchen soll.
+fn update(on: bool, newer: Option<String>) -> String {
+    match newer {
+        _ if !on => String::new(),
+        Some(newer) => format!("1 \"Discord BMI Update\" - Version {newer} ist erschienen\n"),
+        None => "0 \"Discord BMI Update\" - Keine neuere Version bekannt\n".into(),
+    }
 }
 
 /// `second`: Alter der Sicherung am zweiten Ort, wenn es einen gibt.
@@ -239,6 +251,11 @@ mod tests {
             ]
         );
 
+        assert_eq!(update(false, Some("9.0.0".into())), "");
+        for (newer, state) in [(None, "0 "), (Some("9.0.0".into()), "1 ")] {
+            let text = update(true, newer);
+            assert!(text.starts_with(state) && text.ends_with('\n'), "{text}");
+        }
         let empty = report(vec![], None, None, 0);
         assert!(empty.contains("1 \"Discord BMI Backup\" - ") && !empty.contains("Offsite"));
     }

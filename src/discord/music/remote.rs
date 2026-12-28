@@ -9,7 +9,7 @@ use songbird::tracks::PlayMode;
 
 use super::{
     audio::{EFFECTS, LEVELS, MAX_VOLUME},
-    parse_url,
+    library, parse_url,
     player::{connect, label, listeners, Item, SharedCall},
     seek,
     sources::{self, Entry},
@@ -23,7 +23,7 @@ const MAX_WAITING: usize = 500;
 /// So viele Titel der Warteschlange zeigt das Dashboard.
 const SHOWN: usize = 100;
 
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(tag = "action", rename_all = "lowercase", deny_unknown_fields)]
 pub enum Order {
     Pause,
@@ -260,6 +260,26 @@ fn is_sound(name: &str, value: &str) -> bool {
     }
 }
 
+/// Was Gäste ohne Konto wünschen dürfen: ein Suchtext, ein YouTube-Video oder ein
+/// Spotify-Titel. Andere Adressen riefe sonst der Server für Fremde auf, und eine Playlist
+/// füllte die Warteschlange auf einmal.
+pub fn wish(query: &str) -> Result<String, String> {
+    let query = query.trim();
+    let length = query.chars().count();
+    if !(2..=200).contains(&length) || query.chars().any(char::is_control) {
+        return Err("Gib einen Titel mit 2 bis 200 Zeichen ein.".into());
+    }
+    if !query.contains("://") {
+        return Ok(query.to_owned());
+    }
+    let only = "Hier gehen ein Titel als Text, ein YouTube-Video oder ein Spotify-Titel.";
+    let url = parse_url(query).ok_or(only)?;
+    match library::identify(&url) {
+        Ok(Some(item)) => Ok(item.link()),
+        _ => Err(only.into()),
+    }
+}
+
 /// Link oder Suchtext. Laden und einreihen übernimmt der Player.
 async fn find(query: &str) -> Result<Entry, String> {
     let query = query.trim();
@@ -323,6 +343,29 @@ mod tests {
         ] {
             assert!(read(bad.clone()).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn guests_only_wish_single_titles_from_known_places() {
+        assert_eq!(wish(" Lied eins ").unwrap(), "Lied eins");
+        assert_eq!(
+            wish("https://youtu.be/aqz-KE-bpKQ?list=PL1").unwrap(),
+            "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+        );
+        for bad in [
+            "",
+            "x",
+            "https://example.com/a.mp3",
+            "http://127.0.0.1/a.mp3",
+            "https://www.youtube.com/playlist?list=PL1",
+            "https://youtube.com.example.org/watch?v=aqz-KE-bpKQ",
+            "file:///etc/passwd",
+            "local://0123456789abcdef",
+            "a\nb",
+        ] {
+            assert!(wish(bad).is_err(), "{bad}");
+        }
+        assert!(wish(&"x".repeat(201)).is_err());
     }
 
     #[test]

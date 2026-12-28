@@ -1,6 +1,9 @@
 //! HTTP-API und eingebettete Oberflaeche. Lauscht nur auf localhost.
 
+pub(crate) mod actions;
+mod door;
 mod feeds;
+mod front;
 mod guests;
 mod journal;
 mod legal;
@@ -8,7 +11,10 @@ mod limit;
 mod login;
 mod monitoring;
 mod own;
+mod pages;
 mod profile;
+mod queue;
+mod safety;
 mod settings;
 mod sounds;
 mod sources;
@@ -37,7 +43,9 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use tokio::{sync::Semaphore, time::Instant};
 
+pub use limit::Limits;
 pub use login::{domain, Access};
+pub use pages::error_page;
 pub use uptime::status_page;
 
 use crate::{
@@ -100,15 +108,6 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
     };
     Router::new()
         .route(
-            "/",
-            get(|| {
-                asset(
-                    "text/html; charset=utf-8",
-                    include_bytes!("../web/index.html"),
-                )
-            }),
-        )
-        .route(
             "/app.css",
             get(|| asset("text/css; charset=utf-8", include_bytes!("../web/app.css"))),
         )
@@ -149,6 +148,42 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
             }),
         )
         .route(
+            "/controls.js",
+            get(|| {
+                asset(
+                    "text/javascript; charset=utf-8",
+                    include_bytes!("../web/controls.js"),
+                )
+            }),
+        )
+        .route(
+            "/map.js",
+            get(|| {
+                asset(
+                    "text/javascript; charset=utf-8",
+                    include_bytes!("../web/map.js"),
+                )
+            }),
+        )
+        .route(
+            "/public.js",
+            get(|| {
+                asset(
+                    "text/javascript; charset=utf-8",
+                    include_bytes!("../web/public.js"),
+                )
+            }),
+        )
+        .route(
+            "/actions.js",
+            get(|| {
+                asset(
+                    "text/javascript; charset=utf-8",
+                    include_bytes!("../web/actions.js"),
+                )
+            }),
+        )
+        .route(
             "/theme.js",
             get(|| {
                 asset(
@@ -157,14 +192,39 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
                 )
             }),
         )
+        // Damit laesst sich das Dashboard als App installieren. Absichtlich ohne Service Worker:
+        // So bleibt nichts auf dem Geraet liegen, und nach einem Update ist alles sofort neu.
+        .route(
+            "/app.webmanifest",
+            get(|| {
+                asset(
+                    "application/manifest+json",
+                    include_bytes!("../web/app.webmanifest"),
+                )
+            }),
+        )
+        .route(
+            "/app-192.png",
+            get(|| asset("image/png", include_bytes!("../web/app-192.png"))),
+        )
+        .route(
+            "/app-512.png",
+            get(|| asset("image/png", include_bytes!("../web/app-512.png"))),
+        )
+        .route(
+            "/app-mask.png",
+            get(|| asset("image/png", include_bytes!("../web/app-mask.png"))),
+        )
         .merge(shared_files())
         .merge(legal::pages(access.clone()))
         .merge(uptime::routes())
+        .merge(queue::routes())
         .merge(feeds::routes())
         .route("/api/bots", get(list).post(create))
         .route("/api/music/sources", get(sources::list).put(sources::save))
         .route("/api/log", get(journal::program))
         .route("/api/trouble", get(journal::trouble))
+        .route("/api/activity", get(journal::activity))
         .route("/api/bots/{id}", delete(remove))
         .merge(own)
         .fallback(|| async { ApiError::new(StatusCode::NOT_FOUND, "Nicht gefunden.") })
@@ -179,10 +239,16 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
         .layer(Extension(access.clone()))
         .layer(Extension(monitor.clone()))
         .with_state(bots.clone())
+        .merge(front::routes(access.clone(), monitor.clone()).layer(DefaultBodyLimit::max(1024)))
         .merge(
             monitoring::routes(access.clone())
                 .layer(Extension(monitor.clone()))
                 .layer(DefaultBodyLimit::max(4 * 1024)),
+        )
+        .merge(
+            safety::routes(access.clone())
+                .layer(Extension(bots.clone()))
+                .layer(DefaultBodyLimit::max(1024)),
         )
         .merge(
             users::routes(access.clone())
@@ -201,6 +267,7 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
                 .layer(Extension(bots))
                 .layer(DefaultBodyLimit::max(4 * 1024)),
         )
+        .merge(door::routes(access.clone()).layer(DefaultBodyLimit::max(3 * crate::tls::MAX)))
         .merge(login::routes(access.clone()).layer(DefaultBodyLimit::max(4 * 1024)))
         .merge(own::routes(access.clone()).layer(DefaultBodyLimit::max(8 * 1024)))
         .layer(middleware::from_fn_with_state(
@@ -208,6 +275,7 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
             login::require,
         ))
         .layer(middleware::from_fn_with_state(access, guard))
+        .layer(middleware::from_fn(pages::dress))
 }
 
 /// Alles, was nur den Prozess mit dem Bot betrifft.
@@ -254,6 +322,14 @@ fn bot_routes() -> Router<Arc<Manager>> {
         .route(
             "/api/bots/{id}/servers/{server}/music",
             get(settings::music).post(settings::steer),
+        )
+        .route(
+            "/api/bots/{id}/servers/{server}/actions",
+            get(actions::list),
+        )
+        .route(
+            "/api/bots/{id}/servers/{server}/actions/{key}",
+            post(actions::run),
         )
         .route(
             "/api/bots/{id}/servers/{server}/members/{user}",
@@ -320,7 +396,11 @@ async fn pass_on(State(fleet): State<Arc<Fleet>>, req: Request, _: Next) -> ApiR
     let body = body.map_err(|_| ApiError::new(StatusCode::PAYLOAD_TOO_LARGE, text))?;
     let kind = parts.headers.get(header::CONTENT_TYPE).cloned();
     let guest = parts.extensions.get().map(|guests::Acting(user)| *user);
-    let answer = fleet.pass_on(id, parts.method, path, kind, guest, body);
+    let acting = fleet::Acting {
+        guest,
+        name: actions::Named::of(&parts.extensions),
+    };
+    let answer = fleet.pass_on(id, parts.method, path, kind, acting, body);
     let answer = answer.await?;
     let mut res = (answer.status, answer.body).into_response();
     match answer.kind {
@@ -334,10 +414,15 @@ async fn pass_on(State(fleet): State<Arc<Fleet>>, req: Request, _: Next) -> ApiR
 pub(crate) fn worker(manager: Arc<Manager>, secret: String) -> Router {
     let secret: [u8; 32] = Sha256::digest(secret).into();
     let state = |State(m): State<Arc<Manager>>| async move {
-        let wanted: HashMap<_, _> = m.watch().into_iter().map(|w| (w.id, w.wanted)).collect();
-        let seen = |view: BotView| Seen {
-            wanted: wanted.get(&view.id).copied().unwrap_or_default(),
-            view,
+        let seen = m.watch().into_iter().map(|w| (w.id, (w.wanted, w.facts)));
+        let mut seen: HashMap<_, _> = seen.collect();
+        let seen = |view: BotView| {
+            let (wanted, facts) = seen.remove(&view.id).unwrap_or_default();
+            Seen {
+                view,
+                wanted,
+                facts,
+            }
         };
         Json(m.list().into_iter().map(seen).collect::<Vec<_>>())
     };
@@ -370,6 +455,11 @@ pub(crate) fn worker(manager: Arc<Manager>, secret: String) -> Router {
                     let acting = guests::Acting(user.unwrap_or(0));
                     req.extensions_mut().insert(acting);
                 }
+                if let Some(name) = req.headers().get(fleet::NAME) {
+                    if let Some(named) = actions::Named::unpack(name) {
+                        req.extensions_mut().insert(named);
+                    }
+                }
                 next.run(req).await
             }
             false => StatusCode::FORBIDDEN.into_response(),
@@ -380,8 +470,8 @@ pub(crate) fn worker(manager: Arc<Manager>, secret: String) -> Router {
         .route("/state", get(state))
         .route("/used", post(used))
         .route(
-            "/trouble",
-            post(journal::trouble_of).layer(DefaultBodyLimit::max(4 << 20)),
+            "/notes",
+            post(journal::notes_of).layer(DefaultBodyLimit::max(4 << 20)),
         )
         .route("/bots", post(new))
         .route("/api/bots/{id}", delete(remove))
@@ -619,10 +709,14 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
         (_, Some("/settings/{module}")) => "Einstellungen geändert",
         // Ohne die Nummer, sonst bliebe genau das übrig, was weg soll.
         (_, Some("/members/{user}")) => "Daten eines Mitglieds gelöscht",
+        // Welche es war, steht im Protokoll des Bots.
+        (_, Some("/actions/{key}")) => "Aktion ausgelöst",
         (_, Some("/feeds")) => "Abo angelegt",
         (_, Some("/feeds/{number}")) => "Abo entfernt",
         // Pause und Lautstärke füllten sonst den ganzen Verlauf.
         (_, Some("/music")) => return None,
+        (_, Some("/queue")) => "Musik-Link angelegt",
+        (_, Some("/queue/{link}")) => "Musik-Link gelöscht",
         (_, Some("/sounds/{name}")) if removed => "Sound gelöscht",
         (_, Some("/sounds/{name}")) => "Sound hochgeladen",
         (_, Some("/uptime/public")) => "Statusseite geändert",

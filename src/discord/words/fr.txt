@@ -1,0 +1,2450 @@
+ Die Direktnachricht kam nicht an.	 Le message privé n'est pas arrivé.
+ Die automatische Strafe wurde ausgeführt.	 La sanction automatique a été appliquée.
+ · weitere Titel der Liste folgen automatisch	 · d'autres titres de la liste suivront automatiquement
+ ⚠️ nicht erreichbar	 ⚠️ injoignable
+(Server verwalten)	(Gérer le serveur)
+(ohne Text)	(sans texte)
+**Bibliothek** · Zum Abspielen eine Nummer wählen	**Bibliothèque** · Choisis un numéro à lire
+**Nur für das Team**\n	**Réservé à l'équipe**\n
+0 bis 200, Standard: 100 (Originalqualität)	De 0 à 200, défaut : 100 (qualité d'origine)
+Ab diesem Level	À partir de ce niveau
+Ab so vielen	À partir de ce nombre
+Ab welcher Sekunde (Standard: 0)	À partir de quelle seconde (défaut : 0)
+Ablehnen	Refuser
+Abonniert eine Quelle	S'abonner à une source
+Adresse nicht erlaubt	Adresse non autorisée
+Alle Befehle dieses Bereichs	Toutes les commandes de cette section
+Alle dürfen wieder rein	Tout le monde peut de nouveau entrer
+Alle im Sprachkanal dürfen die Musik steuern.	Tout le monde dans le salon vocal peut contrôler la musique.
+Alles spricht dafür.	Tout porte à le croire.
+An welches Team geht deine Nachricht?	Pour quelle équipe est ton message ?
+Angebote im Shop	Offres de la boutique
+Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.	Les messages épinglés et ceux de plus de 14 jours sont conservés.
+Annehmen	Accepter
+Antwort gelöscht.	Réponse supprimée.
+Antwortet automatisch auf Wörter	Répondre automatiquement à des mots
+Antwortet dem Mitglied in diesem Thread	Répondre au membre dans ce fil
+Antwortet in einem Kanal auf alles	Répondre à tout dans un salon
+Anzahl (Standard: 1)	Nombre (défaut : 1)
+Anzahl der Seiten (Standard: 6)	Nombre de faces (défaut : 6)
+April	Avril
+Arabisch	Arabe
+Audio	Audio
+Audio- oder Videodatei, maximal 25 MiB	Fichier audio ou vidéo, 25 Mio max
+Audit-Log einsehen	Voir les logs du serveur
+Auf YouTube suchen	Chercher sur YouTube
+Auf diesem Bot ist noch kein Modul aktiv.	Aucun module n'est encore actif sur ce bot.
+Auf keinen Fall.	Pas question.
+Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	Aucune équipe de nos serveurs en commun n'accepte de messages pour l'instant.
+Aufnahme löschen statt senden	Supprimer l'enregistrement sans l'envoyer
+August	Août
+Auswahlmenü	Menu déroulant
+Automatische Rolle	Rôle automatique
+Autoplay ist aus.	La lecture automatique est désactivée.
+Bannen	Bannir
+Bannt ein Mitglied	Bannir un membre
+Bass	Basses
+Beantwortet jede Frage	Répondre à toutes les questions
+Beende zuerst die Musik mit `/stop`.	Arrête d'abord la musique avec `/stop`.
+Beendet das Gespräch in diesem Thread	Terminer la conversation dans ce fil
+Beendet ein Abo	Mettre fin à un abonnement
+Beendet ein Gewinnspiel sofort	Terminer un giveaway tout de suite
+Beendet sie und sendet die Datei	Terminer et envoyer le fichier
+Beendet – keine Teilnehmenden	Terminé – aucun participant
+Begrenzt deinen Raum	Limiter ton salon
+Begrüßt neue Mitglieder und gibt ihnen eine Rolle	Accueillir les nouveaux, avec un rôle
+Begrüßt zusätzlich per Direktnachricht	Accueillir aussi par message privé
+Begrüßung	Bienvenue
+Begrüßung und Rolle sind abgeschaltet.	Bienvenue et rôle désactivés.
+Beigetreten	A rejoint
+Beitritte und Austritte	Arrivées et départs
+Beleidigungen	Insultes
+Benennt deinen Raum um	Renommer ton salon
+Beschreibung	Description
+Besitzen	Possédés
+Bessere Modelle kosten mehr	Les meilleurs modèles coûtent plus
+Bestraft ab einer Anzahl von Verwarnungen automatisch	Sanctionner auto après un nombre d'avertissements
+Bestraft alle, wenn zu viele auf einmal beitreten	Sanctionner tous en cas d'arrivées en masse
+Bestätigen	Vérifier
+Bestätigt	Vérifié
+Bestätigung abgeschaltet.	Vérification désactivée.
+Betroffenes Mitglied	Le membre concerné
+Bewerben	Postuler
+Bewerbung ablehnen	Refuser la candidature
+Bewerbung angenommen	Candidature acceptée
+Bietet einen Tausch an	Proposer un échange
+Bietet etwas an	Proposer quelque chose
+Bild senden?	Envoyer une image ?
+Bildadresse (https)	Adresse de l'image (https)
+Bist du ein Mensch?	Es-tu humain ?
+Bitte Audio oder Video hochladen, z. B. MP3, WAV, FLAC, MP4 oder WebM.	Envoie un fichier audio ou vidéo, p. ex. MP3, WAV, FLAC, MP4 ou WebM.
+Bitte eine Datei auswählen.	Choisis un fichier.
+Bitte eine Discord-Datei bis 25 MiB auswählen.	Choisis un fichier Discord de 25 Mio maximum.
+Bitte eine Frage angeben.	Indique une question.
+Bitte einen einzelnen YouTube- oder Spotify-Link angeben.	Indique un seul lien YouTube ou Spotify.
+Bitte mindestens zwei Antworten angeben.	Indique au moins deux réponses.
+Bitte noch einmal.	Réessaie, s'il te plaît.
+Bitte nutze einen einzelnen Spotify-Titel als https://open.spotify.com/track/…	Utilise un seul titre Spotify, comme https://open.spotify.com/track/…
+Bitte verlinke ein einzelnes YouTube-Video, keine Playlist.	Mets le lien d'une seule vidéo YouTube, pas d'une playlist.
+Bitte verlinke eine einzelne Audio- oder Videodatei, z. B. MP3, FLAC oder MP4.	Mets le lien d'un seul fichier audio ou vidéo, p. ex. MP3, FLAC ou MP4.
+Blockiert Beleidigungen nach Discords Wortlisten	Bloquer les insultes (listes de Discord)
+Blockiert Einladungen zu anderen Servern	Bloquer les invitations d'autres serveurs
+Blockiert Links	Bloquer les liens
+Blockiert Nachrichten mit vielen Erwähnungen	Bloquer les messages à mentions multiples
+Blockiert Wörter	Bloquer des mots
+Blockiert, was Discord als Spam erkennt	Bloquer ce que Discord détecte comme spam
+Boosts	Boosts
+Bremst den Kanal	Ralentir le salon
+Buchstabe oder ganzes Wort	Une lettre ou le mot entier
+Chattet mit Claude	Discuter avec Claude
+Chinesisch	Chinois
+Claude Haiku 5.5 (am günstigsten)	Claude Haiku 5.5 (le moins cher)
+Claude Opus 5.6 (am besten)	Claude Opus 5.6 (le meilleur)
+Claude Sonnet 5.6 (günstiger)	Claude Sonnet 5.6 (moins cher)
+Claude ist gerade überlastet. Versuch es gleich noch einmal.	Claude est surchargé. Réessaie dans un instant.
+Community	Communauté
+Da ist kein Platz.	Il n'y a pas de place là.
+Dabei	J'y vais
+Dafür brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	Il te faut « Gérer le serveur » ou « Gérer les expressions » pour ça.
+Dafür brauchst du „Events verwalten“.	Il te faut « Gérer les évènements » pour ça.
+Dafür brauchst du „Kanäle verwalten“.	Il te faut « Gérer les salons » pour ça.
+Dafür brauchst du „Mitglieder moderieren“ oder die Rolle des Teams.	Il te faut « Exclure temporairement des membres » ou le rôle d'équipe.
+Dafür brauchst du „Mitglieder verschieben“.	Il te faut « Déplacer des membres » pour ça.
+Dafür brauchst du „Nachrichten verwalten“.	Il te faut « Gérer les messages » pour ça.
+Dafür brauchst du „Rollen verwalten“.	Il te faut « Gérer les rôles » pour ça.
+Dafür brauchst du „Server verwalten“.	Il te faut « Gérer le serveur » pour ça.
+Dafür fehlt dir das nötige Recht.	Tu n'as pas la permission pour ça.
+Dafür muss das Modul „Spielgeld“ aktiv sein.	Le module « Économie » doit être actif pour ça.
+Dafür reicht dein Guthaben nicht.	Ton solde ne suffit pas pour ça.
+Darauf kannst du wetten.	Tu peux parier là-dessus.
+Darin gibt es nichts vorzulesen.	Il n'y a rien à lire à voix haute dedans.
+Darin steht kein Text.	Il n'y a pas de texte dedans.
+Darüber entscheidet das Team.	C'est l'équipe qui en décide.
+Darüber wurde schon entschieden.	C'est déjà tranché.
+Das Gewinnspiel wird jetzt ausgelost.	Les gagnants sont en cours de tirage.
+Das Guthaben des API-Kontos ist aufgebraucht.	Le compte API n'a plus de crédit.
+Das Mindestalter darf höchstens 365 Tage sein.	L'âge minimum ne peut pas dépasser 365 jours.
+Das Mitglied ist ungültig.	Le membre n'est pas valide.
+Das Team hat gerade sehr viele Gespräche. Versuche es später.	L'équipe a beaucoup de conversations en ce moment. Réessaie plus tard.
+Das Team hat gerade zu viele offene Bewerbungen.	L'équipe a trop de candidatures en attente pour le moment.
+Das bleibt besser ein Geheimnis.	Mieux vaut que ça reste un secret.
+Das darf nur das Team.	Seule l'équipe peut faire ça.
+Das darf nur die DJ-Rolle.	Seul le rôle DJ peut faire ça.
+Das dürfen nur Administratoren.	Seuls les administrateurs peuvent faire ça.
+Das dürfen nur Personen im aufgenommenen Kanal.	Seules les personnes du salon enregistré peuvent faire ça.
+Das entscheidet das Team.	C'est l'équipe qui décide.
+Das geht nicht bei Inhabern und Administratoren.	Ça ne marche pas sur les propriétaires et les administrateurs.
+Das geht nur im Thread eines Gesprächs.	Ça ne marche que dans le fil d'une conversation.
+Das geht nur in deinem eigenen Raum.	Ça ne marche que dans ton propre salon.
+Das geht nur in einem Ticket.	Ça ne marche que dans un ticket.
+Das geht weder bei dir selbst noch bei mir.	Ça ne marche ni sur toi ni sur moi.
+Das gibt es hier nicht. Schau in `/shop list`.	Ce n'est pas dispo ici. Jette un œil à `/shop list`.
+Das gibt es nicht.	Ça n'existe pas.
+Das ist nicht dein Spiel. Starte mit `/casino blackjack`.	Ce n'est pas ta partie. Lance-en une avec `/casino blackjack`.
+Das kostenlose Kontingent des Übersetzers ist für heute aufgebraucht.	Le quota gratuit du traducteur est épuisé pour aujourd'hui.
+Das war die falsche Zahl.	Ce n'était pas le bon nombre.
+Das war falsch. Versuche es in 20 Sekunden noch einmal.	Raté. Réessaie dans 20 secondes.
+Das war zu schnell. Warte eine Minute.	Trop rapide. Attends une minute.
+Das wurde schon geraten.	Ça a déjà été proposé.
+Datei aus /backup export	Fichier issu de /backup export
+Datei hinzufügen	Ajouter un fichier
+Datei nicht mehr vorhanden. Bitte erneut suchen.	Le fichier n'existe plus. Relance la recherche.
+Datei zuordnen	Associer le fichier
+Dateien anhängen	Joindre des fichiers
+Datum	Date
+Dauer in Minuten (höchstens 40320 = 28 Tage)	Durée en minutes (max 40320 = 28 jours)
+Dazu kann ich nichts sagen.	Je ne peux rien dire là-dessus.
+Dein Geburtstag ist gelöscht.	Ton anniversaire a été supprimé.
+Dein Sprachkanal hat sich geändert.	Ton salon vocal a changé.
+Dein Tipp	Ta réponse
+Dein Vorschlag	Ta suggestion
+Deine Antwort	Ta réponse
+Deine Bewerbung liegt schon beim Team.	L'équipe a déjà ta candidature.
+Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	Ton message n'a pas pu être envoyé. Réessaie plus tard.
+Deine höchste Rolle muss über der des Mitglieds stehen.	Il te faut un rôle plus haut que le sien.
+Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	La clé API a été refusée. L'hébergeur doit la vérifier dans le tableau de bord.
+Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	L'intervalle doit être d'au moins dix minutes, p. ex. `12h`.
+Der Bot bleibt dauerhaft in deinem Sprachkanal	Le bot reste en permanence dans ton salon vocal
+Der Dienst hat unverständlich geantwortet.	Le service a renvoyé une réponse illisible.
+Der Dienst ist gerade nicht erreichbar.	Le service est injoignable pour l'instant.
+Der Download hat zu lange gedauert.	Le téléchargement a pris trop de temps.
+Der Kanal ist nicht mehr gebremst.	Le mode lent est désactivé.
+Der Kanal ist ungültig.	Le salon n'est pas valide.
+Der Link führt aus der Musikbibliothek heraus.	Le lien sort de la bibliothèque musicale.
+Der Link ist ungültig.	Le lien n'est pas valide.
+Der Musikordner ist nicht beschreibbar.	Dossier musical non accessible en écriture.
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten (höchstens 32 Zeichen).	Le nom ne peut contenir que des minuscules, chiffres, - et _ (32 caractères max).
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten.	Le nom ne peut contenir que des minuscules, chiffres, - et _.
+Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).	Il manque le nom ou la boutique est pleine (25 offres max).
+Der Tausch wurde abgelehnt.	L'échange a été refusé.
+Der Titel ist bereits zu Ende.	Le titre est déjà terminé.
+Der Zählkanal ist abgeschaltet.	Le salon de comptage est désactivé.
+Der Übersetzer konnte diesen Text nicht übersetzen.	Le traducteur n'a pas pu traduire ce texte.
+Deutsch	Allemand
+Dezember	Décembre
+Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.	La requête a été refusée. Les détails sont dans le journal du programme.
+Die Antwort ist zu groß.	La réponse est trop grande.
+Die Anzeige erscheint gleich unten im Kanal.	L'affichage va apparaître en bas du salon dans un instant.
+Die Aufnahme ließ sich nicht senden. Ich brauche hier das Recht „Dateien anhängen“.	L'enregistrement n'a pas pu être envoyé. Il me faut « Joindre des fichiers ».
+Die Aufnahme ließ sich nicht umwandeln.	L'enregistrement n'a pas pu être converti.
+Die Aufnahme lässt sich nicht speichern.	Impossible de sauvegarder l'enregistrement.
+Die Aufnahme war leer: Niemand, der zugestimmt hat, war zu hören.	L'enregistrement était vide : personne ayant accepté n'a été entendu.
+Die Begrüßung bekommt ein Bild.	Le message de bienvenue a une image.
+Die Bestätigung ist abgeschaltet.	La vérification est désactivée.
+Die Datei in der Musikbibliothek ist leer.	Fichier vide dans la bibliothèque musicale.
+Die Datei ist in der Musikbibliothek nicht erreichbar.	Le fichier est inaccessible dans la bibliothèque musicale.
+Die Dauer ist ungültig.	La durée n'est pas valide.
+Die Musik steuert hier nur die DJ-Rolle. Mit `/skip` kannst du abstimmen.	Ici, seul le rôle DJ contrôle la musique. Tu peux voter avec `/skip`.
+Die Musikbibliothek liefert die Datei gerade nicht aus.	La bibliothèque musicale ne fournit pas le fichier pour l'instant.
+Die Musikbibliothek verweigert den Zugriff auf diese Datei.	Accès au fichier refusé par la bibliothèque.
+Die Nachricht verschwindet gleich.	Le message va disparaître dans un instant.
+Die Nutzer-ID ist ungültig.	L'ID utilisateur n'est pas valide.
+Die Rolle ist ungültig.	Le rôle n'est pas valide.
+Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	La synthèse vocale n'est pas disponible sur la machine du bot.
+Die Sprachausgabe war leer.	La synthèse vocale n'a rien produit.
+Die Sterne schweigen.	Les étoiles restent muettes.
+Die Warteschlange ist leer. Starte zuerst etwas mit `/play`.	La file d'attente est vide. Lance d'abord quelque chose avec `/play`.
+Die lokale Datei konnte nicht konvertiert werden.	Le fichier local n'a pas pu être converti.
+Diese Adresse ist nicht erlaubt.	Cette adresse n'est pas autorisée.
+Diese Art von Einträgen gibt es nicht.	Ce type d'entrée n'existe pas.
+Diese Art von Quelle gibt es nicht.	Ce type de source n'existe pas.
+Diese Aufnahme ist schon beendet.	Cet enregistrement est déjà terminé.
+Diese Auswahl gilt nicht mehr.	Cette sélection n'est plus valable.
+Diese Auswahl ist ungültig.	Cette sélection n'est pas valide.
+Diese Bewerbung gibt es nicht mehr.	Cette candidature n'existe plus.
+Diese Datei gibt es in der Musikbibliothek nicht.	Fichier absent de la bibliothèque musicale.
+Diese Datei ist keine gültige Sicherung.	Ce fichier n'est pas une sauvegarde valide.
+Diese Datei ist nicht abspielbar.	Ce fichier ne peut pas être lu.
+Diese Funktion ist deaktiviert. Öffne /menu erneut.	Cette fonction est désactivée. Rouvre /menu.
+Diese Karte gibst du	La carte que tu donnes
+Diese Karte gibt es nicht.	Cette carte n'existe pas.
+Diese Karte willst du	La carte que tu veux
+Diese Kategorie gibt es nicht mehr.	Cette catégorie n'existe plus.
+Diese Nachricht ist auf diesem Server nicht erlaubt.	Ce message n'est pas autorisé sur ce serveur.
+Diese Nummer gibt es nicht.	Ce numéro n'existe pas.
+Diese Nummer gibt es nicht. Schau in `/queue` nach.	Ce numéro n'existe pas. Jette un œil à `/queue`.
+Diese Person ist nicht auf dem Server.	Cette personne n'est pas sur le serveur.
+Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.	Cette playlist appartient à quelqu'un d'autre. Choisis un autre nom.
+Diese Playlist gibt es nicht.	Cette playlist n'existe pas.
+Diese Rolle gibt es nicht mehr.	Ce rôle n'existe plus.
+Diese Rolle hast du schon.	Tu as déjà ce rôle.
+Diese Rolle kann nicht vergeben werden.	Ce rôle ne peut pas être attribué.
+Diese Runde ist schon vorbei.	Ce tour est déjà terminé.
+Diese Sicherung gibt es nicht mehr.	Cette sauvegarde n'existe plus.
+Diese Sicherung gibt es nicht.	Cette sauvegarde n'existe pas.
+Diese Sprache gibt es nicht.	Cette langue n'existe pas.
+Diese Stelle ist gerade nicht erreichbar.	Position inaccessible pour l'instant.
+Diese Strafe gibt es nicht.	Cette sanction n'existe pas.
+Diese Verknüpfung gibt es nicht.	Ce lien n'existe pas.
+Diese Verwarnung gibt es nicht.	Cet avertissement n'existe pas.
+Diese Zahl gibt es nicht.	Ce numéro n'existe pas.
+Diesen Auslöser gibt es nicht.	Ce déclencheur n'existe pas.
+Diesen Befehl gibt es nicht.	Cette commande n'existe pas.
+Diesen Filter gibt es nicht.	Ce filtre n'existe pas.
+Diesen Sound gibt es nicht mehr.	Ce son n'existe plus.
+Diesen Sound gibt es nicht.	Ce son n'existe pas.
+Diesen Sprachkanal gibt es nicht mehr.	Ce salon vocal n'existe plus.
+Diesen Tag gibt es nicht.	Ce jour n'existe pas.
+Diesen Termin gibt es nicht mehr.	Cet évènement n'existe plus.
+Diesen Termin gibt es nicht oder er gehört dir nicht.	Évènement introuvable ou pas à toi.
+Diesen Textkanal gibt es nicht mehr.	Ce salon textuel n'existe plus.
+Diesen YouTube-Kanal finde ich nicht.	Je ne trouve pas cette chaîne YouTube.
+Dieser Befehl funktioniert nur auf einem Server.	Cette commande ne marche que sur un serveur.
+Dieser Filter war nicht aktiv.	Ce filtre n'était pas actif.
+Dieser Kanal gehört nicht zu diesem Server.	Ce salon n'appartient pas à ce serveur.
+Dieser Link ist in der Musikbibliothek nicht erlaubt.	Ce lien n'est pas autorisé dans la bibliothèque musicale.
+Dieser Link ist schon belegt. Nutze /play.	Ce lien est déjà pris. Utilise /play.
+Dieser Vorschlag ist zu alt.	Cette suggestion est trop ancienne.
+Dieses Angebot ist abgelaufen.	Cette offre a expiré.
+Dieses Angebot ist nicht für dich.	Cette offre n'est pas pour toi.
+Dieses Gewinnspiel ist beendet.	Ce giveaway est terminé.
+Dieses Mitglied ist nicht in deinem Raum.	Ce membre n'est pas dans ton salon.
+Dieses Mitglied kann wieder schreiben.	Ce membre peut de nouveau écrire.
+Dieses Modul ist nicht aktiv.	Ce module n'est pas actif.
+Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	Cette partie est finie. Lances-en une nouvelle avec `/game`.
+Dieses Subreddit ist gerade nicht erreichbar.	Ce subreddit est injoignable pour l'instant.
+Dieses Team nimmt gerade keine Nachrichten an.	Cette équipe n'accepte pas de messages là.
+Dieses Ticket ist schon geschlossen.	Ce ticket est déjà fermé.
+Direkt zu einem Bereich	Aller directement à une section
+Discord ist nicht erreichbar.	Discord est injoignable.
+Discord-Datei nicht verfügbar. Bitte erneut hochladen.	Le fichier Discord n'est pas disponible. Envoie-le de nouveau.
+Doppelte Gewinnchance	Doubler les chances de gagner
+Drei gleiche gewinnen	Trois identiques gagnent
+Drei in einer Reihe	Trois d'affilée
+Du bist noch nicht dran.	Ce n'est pas encore ton tour.
+Du brauchst Hilfe? Öffne ein Ticket. Nur du und das Team sehen es.	Besoin d'aide ? Ouvre un ticket. Seuls toi et l'équipe pouvez le voir.
+Du darfst diese Rolle nicht vergeben.	Tu ne peux pas attribuer ce rôle.
+Du darfst hier keine Umfragen erstellen.	Tu ne peux pas créer de sondage ici.
+Du hast Hunde ausgeführt	Tu as promené des chiens
+Du hast Kisten geschleppt	Tu as porté des caisses
+Du hast Nachhilfe gegeben	Tu as donné des cours particuliers
+Du hast Pizza ausgeliefert	Tu as livré des pizzas
+Du hast diese Rolle schon.	Tu as déjà ce rôle.
+Du hast ein Fahrrad geflickt	Tu as réparé un vélo
+Du hast ein Konzert gemischt	Tu as mixé un concert
+Du hast ein Logo entworfen	Tu as créé un logo
+Du hast einen Garten umgegraben	Tu as retourné un jardin
+Du hast einen Server repariert	Tu as réparé un serveur
+Du hast im Café ausgeholfen	Tu as donné un coup de main au café
+Du hast keine doppelten Karten.	Tu n'as aucune carte en double.
+Du hast schon gewählt.	Tu as déjà choisi.
+Du hattest schon deinen Versuch.	Tu as déjà eu ton essai.
+Du musst in einem Sprachkanal sein.	Tu dois être dans un salon vocal.
+Du nimmst nicht mehr teil.	Tu ne participes plus.
+Du spielst hier nicht mit.	Tu ne fais pas partie de cette partie.
+Effekt	Effet
+Eher nicht.	Plutôt pas.
+Eigene Audio- oder Videodatei, maximal 25 MiB	Ton fichier audio ou vidéo, 25 Mio max
+Eigene Befehle für diesen Server	Commandes perso pour ce serveur
+Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	Enregistre ton fichier pour ce serveur et lis-le dans le salon vocal
+Eigene Playlists speichern und abspielen	Enregistrer et lire tes propres playlists
+Eigene Räume	Salons perso
+Eigene Sprachkanäle auf Zeit	Tes propres salons vocaux temporaires
+Bekommt, wer den Befehl nutzt	Donné à qui utilise la commande
+Bildadresse mit https://	Adresse d'image commençant par https://
+Dein Text	Ton texte
+Der Link einer Schaltfläche muss mit https:// beginnen.	Le lien d'un bouton doit commencer par https://.
+Die Bildadresse muss mit https:// beginnen.	L'URL de l'image doit commencer par https://.
+Die Farbe muss wie `#5865f2` aussehen.	La couleur doit ressembler à `#5865f2`.
+Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `1d`.	Je ne comprends pas le délai. Écris `30s` ou `5m`, par exemple, `1d` au maximum.
+Dieser Befehl ist ausgeschaltet.	Cette commande est désactivée.
+Eigener Befehl	Commande perso
+Eigener Befehl dieses Servers	Commande perso de ce serveur
+Eine Schaltfläche braucht eine Beschriftung.	Un bouton a besoin d'un libellé.
+Nur wer den Befehl nutzt, sieht die Antwort	Seul l'auteur de la commande voit la réponse
+Schaltet einen Befehl aus oder wieder ein	Désactive ou réactive une commande
+Steht in Discord unter dem Namen	Affiché sous le nom dans Discord
+Um wen es geht	De qui il s'agit
+Wartezeit je Mitglied, z. B. 30s oder 5m	Délai par membre, p. ex. 30s ou 5m
+Zum Beispiel #5865f2	Par exemple #5865f2
+Überschrift, macht daraus eine Karte	Titre, transforme le message en carte
+Eigener Sound vom Soundboard	Son perso de la soundboard
+Ein * allein würde alle Links erlauben.	Un * seul autoriserait tous les liens.
+Ein * allein würde alles blockieren.	Un * seul bloquerait tout.
+Ein Upload läuft. Versuche es gleich erneut.	Envoi en cours. Réessaie dans un instant.
+Eine Stunde stummschalten	Exclure pendant une heure
+Eine der Karten fehlt in der Sammlung.	Il manque une des cartes dans la collection.
+Eine der Karten ist nicht mehr da.	Une des cartes n'est plus disponible.
+Einen Moment, ich antworte gerade noch.	Un instant, je réponds encore.
+Einladungen	Invitations
+Einsatz zurück	Mise rendue
+Einstellungen für das Team	Réglages pour l'équipe
+Einziger Kanal, den Neue sehen	Le seul salon visible par les nouveaux
+Emoji der Reaktion	Émoji de la réaction
+Englisch	Anglais
+Entfernt ein Angebot	Retirer une offre
+Entfernt eine Verknüpfung	Retirer un lien
+Entfernt einen Titel aus der Warteschlange	Retirer un titre de la file d'attente
+Entfernt jemanden aus diesem Ticket	Retirer quelqu'un de ce ticket
+Entfernt sie aus diesem Kanal	Le retirer de ce salon
+Entscheidung	Décision
+Episch	Épique
+Erinnert dich an etwas	Te rappeler quelque chose
+Erlaubt sind 1 bis 100 Sterne.	De 1 à 100 étoiles sont autorisées.
+Erlaubt sind 3 bis 100 Beitritte in 5 bis 600 Sekunden.	De 3 à 100 arrivées en 5 à 600 secondes sont autorisées.
+Erlaubt sind höchstens 20 Verwarnungen.	20 avertissements maximum sont autorisés.
+Erlaubte Seiten, mit Komma getrennt	Sites autorisés, séparés par des virgules
+Erledigt, das Mitglied weiß Bescheid.	C'est fait, le membre a été prévenu.
+Erledigt. Eine Direktnachricht nimmt das Mitglied nicht an.	C'est fait. Le membre n'accepte pas les messages privés.
+Errät eine Zahl	Deviner un nombre
+Errät gemeinsam ein Wort	Deviner un mot ensemble
+Erscheint im Audit-Log	Apparaît dans les logs du serveur
+Erscheint im Audit-Log des Servers	Apparaît dans les logs d'audit du serveur
+Erste Rolle	Premier rôle
+Erstellt	Créé
+Erstellt eine Sicherung	Créer une sauvegarde
+Erwähnungen	Mentions
+Es fehlt noch ein Text.	Il manque encore un texte.
+Es gibt keine weiteren Teilnehmenden.	Il n'y a pas d'autres participants.
+Es gibt nichts zu mischen.	Il n'y a rien à mélanger.
+Es gibt noch keinen Kanal für Vorschläge (`/manage suggestion channel`).	Pas encore de salon pour les suggestions (`/manage suggestion channel`).
+Es gibt schon einen Kanal dafür. Mit `/manage room off` entfernst du ihn.	Il y a déjà un salon pour ça. Retire-le avec `/manage room off`.
+Es laufen bereits zu viele Gewinnspiele.	Trop de giveaways sont déjà en cours.
+Es läuft gerade nichts.	Rien n'est en cours de lecture.
+Es läuft keine Aufnahme.	Aucun enregistrement en cours.
+Es läuft nichts. Gib einen Titel an.	Rien n'est en cours. Indique un titre.
+Es läuft schon eine Aufnahme.	Un enregistrement est déjà en cours.
+Es sind noch keine Regeln hinterlegt.	Aucune règle n'a encore été définie.
+Es sind zu viele Reaktionsrollen eingerichtet.	Trop de rôles-réactions sont configurés.
+Es warten schon zu viele Texte.	Trop de textes sont déjà en attente.
+Es wird gerade ein anderer Titel geladen. Versuche es gleich noch einmal.	Un autre titre est en chargement. Réessaie dans un instant.
+Externe Emojis verwenden	Utiliser des émojis externes
+FFmpeg fehlt. Bitte beim Bot-Host installieren.	FFmpeg est introuvable. Installe-le là où tourne le bot.
+FFmpeg ist beschäftigt. Versuche es gleich noch einmal.	FFmpeg est occupé. Réessaie dans un instant.
+FFmpeg konnte keine abspielbare Tonspur erzeugen.	FFmpeg n'a pas pu créer de piste audio lisible.
+Farbe, z. B. #5865f2	Couleur, p. ex. #5865f2
+Februar	Février
+Filter abgeschaltet.	Filtre désactivé.
+Filtert Nachrichten automatisch	Filtrer les messages automatiquement
+Frag später noch einmal.	Redemande plus tard.
+Fragen je Mitglied und Tag	Questions par membre et par jour
+Französisch	Français
+Fußzeile	Pied de page
+Fügt der Begrüßung ein Bild hinzu	Ajouter une image à l'accueil
+Für andere brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	Pour les autres, il te faut « Gérer le serveur » ou « Gérer les expressions ».
+Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn im Dashboard ein.	Le chat IA n'a pas de clé API. L'hébergeur peut l'ajouter au tableau de bord.
+Geburtstage	Anniversaires
+Gegen wen	Contre qui
+Gemischt	Mélangé
+Gerade gibt es keine passenden Memes.	Pas de mème convenable pour l'instant.
+Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.	Trop de demandes en ce moment, ou limite de dépense atteinte. Réessaie plus tard.
+Gespeichert. Fehlt die Stimme auf dem Rechner des Bots, spricht die Standardstimme.	Enregistré. Si la voix manque sur la machine du bot, la voix par défaut parlera.
+Gespeichert. Glückwünsche kommen um 9 Uhr.	Enregistré. Les vœux partent à 9 h, heure allemande.
+Gespeichert. Mit `/welcome test` siehst du die Begrüßung vorab.	Enregistré. `/welcome test` te montre un aperçu du message de bienvenue.
+Gestaltet eine Nachricht mit Rahmen, Farbe und Bild	Créer un message avec cadre, couleur et image
+Gewöhnlich	Commune
+Gib `wann` oder `alle` an.	Indique `when` ou `every`.
+Gib den Kanal als `@name` oder Link an.	Indique la chaîne avec `@name` ou un lien.
+Gib den Namen des Subreddits an.	Indique le nom du subreddit.
+Gib den Twitch-Namen oder Link an.	Indique le nom ou le lien Twitch.
+Gib einen Link oder Namen mit höchstens 300 Zeichen an.	Indique un lien ou un nom de 300 caractères maximum.
+Gib einen Namen an.	Indique un nom.
+Gib einen Suchtext mit 1 bis 100 Zeichen ein.	Indique une recherche de 1 à 100 caractères.
+Gib entweder eine **datei** oder einen **link** an.	Indique un **fichier** ou un **lien**.
+Gib mindestens ein Wort an.	Indique au moins un mot.
+Gibt dem Bot eine Rolle	Donner une personnalité au bot
+Gibt diesen Kanal wieder frei	Déverrouiller ce salon
+Gibt eine Sicherung als Datei aus	Exporter une sauvegarde dans un fichier
+Glücksspiele um Spielgeld ohne echten Wert	Jeux de hasard avec argent fictif sans valeur
+Grund	Raison
+Größte Zahl, Standard: 100	Plus grand nombre, défaut : 100
+Halten	Rester
+Hauptmenü	Menu principal
+Hebt den Timeout eines Mitglieds auf	Lever l'exclusion d'un membre
+Hebt einen Bann auf	Lever un ban
+Hier entstehen die Tickets	Les tickets sont créés ici
+Hier erscheinen die Meldungen	Les nouveautés arrivent ici
+Hier erscheinen sie	Ils apparaissent ici
+Hier gibt es noch keine Befehle für dich.	Pas encore de commandes pour toi ici.
+Hier landen die Nachrichten	Les messages arrivent ici
+Hier werden gerade keine Bewerbungen angenommen.	Les candidatures sont fermées pour l'instant.
+Hilfe vom Team, Bewerbungen, eigene Befehle und Statistik.	Aide de l'équipe, candidatures, commandes perso et statistiques.
+Holt die tägliche Belohnung ab	Récupérer la récompense quotidienne
+Holt jemanden in dieses Ticket	Ajouter quelqu'un à ce ticket
+Hält eine Nachricht ganz unten im Kanal	Garder un message tout en bas du salon
+Hängt eine Playlist an die Warteschlange an	Ajouter une playlist à la file d'attente
+Höchstens 100 erlaubte Seiten je Server.	100 sites autorisés maximum par serveur.
+Höchstens 1000 Wörter je Server.	1000 mots maximum par serveur.
+Höchstens erlaubte Erwähnungen	Nombre maximum de mentions autorisées
+Höchstzahl, danach Warteliste	Nombre maximum, puis liste d'attente
+Höhen	Aigus
+ID der Gewinnspiel-Nachricht	ID du message du giveaway
+ID der Terminnachricht	ID du message de l'évènement
+ID einer Nachricht in diesem Kanal	ID d'un message de ce salon
+Ich antworte nur noch auf `/ai ask` und Erwähnungen.	Je ne réponds qu'à `/ai ask` et aux mentions.
+Ich darf hier nicht schreiben. Ohne sichtbaren Hinweis nehme ich nicht auf.	Je ne peux pas écrire ici. Je n'enregistre pas sans avis visible.
+Ich gehe wieder, wenn niemand mehr zuhört.	Je partirai quand plus personne n'écoutera.
+Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.	Je ne peux pas rejoindre le salon vocal. Vérifie mes permissions.
+Ich kann den Text nicht lesen, weil der „Message Content Intent“ fehlt. Nimm `/modmail reply`.	Je ne peux pas lire le texte : il manque le « Message Content Intent ». Utilise `/modmail reply`.
+Ich spiele bereits in einem anderen Sprachkanal.	Je joue déjà dans un autre salon vocal.
+Ich spiele gerade in einem anderen Sprachkanal.	Je joue dans un autre salon vocal en ce moment.
+Ich stimme zu	J'accepte
+Im Shop gekauft	Acheté dans la boutique
+Im Sprachkanal	En vocal
+In diesem Kanal gibt es keine feste Nachricht.	Aucun message gardé en bas de ce salon.
+In einem Livestream kannst du nicht spulen.	Impossible d'avancer dans un direct.
+Inhaber	Propriétaire
+Inhalt	Contenu
+Internet & KI	Internet et IA
+Italienisch	Italien
+Ja, auf jeden Fall.	Oui, sans hésiter.
+Januar	Janvier
+Japanisch	Japonais
+Jede Antwort darf nur einmal vorkommen.	Une réponse ne peut pas apparaître deux fois.
+Jetzt läuft	En cours de lecture
+Juli	Juillet
+Juni	Juin
+Kanal für Aufstiege	Salon des passages de niveau
+Kanal für Glückwünsche	Salon des vœux
+Kanal für Vorschläge	Salon des suggestions
+Kanal für die Begrüßung	Salon de bienvenue
+Kanal mit der Schaltfläche	Salon avec le bouton
+Kanal oder Rolle ist ungültig.	Le salon ou le rôle n'est pas valide.
+Kanäle	Salons
+Kanäle ansehen	Voir les salons
+Kanäle und Rollen	Salons et rôles
+Kanäle verwalten	Gérer les salons
+Kanäle, die Zahlen im Namen zeigen	Salons avec des chiffres dans leur nom
+Karte	Tirer
+Karte ziehen	Tirer une carte
+Karten	Cartes
+Kategorie für neue Tickets (optional)	Catégorie des nouveaux tickets (optionnel)
+Kauft Rollen und Dinge für Spielgeld	Acheter rôles et objets avec l'argent fictif
+Kauft etwas	Acheter quelque chose
+Kein Bild mehr.	Plus d'image.
+Kein Filter ist aktiv.	Aucun filtre n'est actif.
+Kein Mindestalter mehr.	Plus d'âge minimum.
+Kein XP in einem Kanal, erneut wählen hebt es auf	Pas d'XP dans un salon ; le rechoisir annule
+Kein aktives Modul braucht eine Einrichtung.	Aucun module actif n'a besoin de réglage.
+Kein beendetes Gewinnspiel mit dieser ID gefunden.	Aucun giveaway terminé avec cet ID.
+Kein laufendes Gewinnspiel mit dieser ID gefunden.	Aucun giveaway en cours avec cet ID.
+Keine Erinnerungen.	Aucun rappel.
+Keine Meldungen	Aucun message
+Keine Reaktionsrollen eingerichtet.	Aucun rôle-réaction configuré.
+Keine Termine geplant.	Aucun évènement prévu.
+Keine laufenden Gewinnspiele.	Aucun giveaway en cours.
+Keine lokale Datei gefunden.	Aucun fichier local trouvé.
+Kicken	Expulser
+Kickt Konten, die zu neu sind	Expulser les comptes trop récents
+Klang	Son
+Kleinbuchstaben, Ziffern, - und _	Minuscules, chiffres, - et _
+Kleine Spiele	Petits jeux
+Klicke auf die Schaltfläche und löse die kurze Aufgabe. Danach siehst du den ganzen Server.	Clique sur le bouton et résous le petit défi. Tu verras alors tout le serveur.
+Konto erstellt	Compte créé
+Konto mindestens so viele Tage alt	Compte d'au moins autant de jours
+Konto zu neu (automatisch)	Compte trop récent (automatique)
+Konvertierung dauerte länger als zwei Minuten.	La conversion a pris plus de deux minutes.
+Kopf	Face
+Kopf oder Zahl	Pile ou face
+Koreanisch	Coréen
+Laufzeit in Minuten	Durée en minutes
+Laufzeit in Stunden (Standard: 24, höchstens 768 = 32 Tage)	Durée en heures (défaut : 24, max 768 = 32 jours)
+Lauter	Plus fort
+Lautstärke, Bass, Höhen und Effekte, ohne Angabe mit Schaltflächen	Volume, basses, aigus, effets ; boutons si vide
+Leer lassen für den laufenden Titel	Laisse vide pour le titre en cours
+Leer lassen für die Rangliste	Laisse vide pour le classement
+Leer lassen zum Abschalten	Laisse vide pour désactiver
+Leer lassen zum Entfernen	Laisse vide pour retirer
+Leer lassen zum Zurücksetzen	Laisse vide pour réinitialiser
+Leer lassen, um sie abzuschalten	Laisse vide pour désactiver
+Leer lassen: Alle dürfen steuern	Vide : tout le monde peut contrôler
+Leer lassen: gegen den Bot	Vide : contre le bot
+Leer: dort, wo geschrieben wurde	Vide : là où le message a été écrit
+Leert die Warteschlange und verlässt den Kanal	Vider la file d'attente et quitter le salon
+Lege zuerst mit `/welcome message` einen Kanal fest.	D'abord un salon avec `/welcome message`.
+Legendär	Légendaire
+Legt Kanal und Text der Begrüßung fest	Définir le salon et le texte de bienvenue
+Legt Termine mit Anmeldung an	Créer des évènements avec inscription
+Legt den Kanal an, der eigene Räume öffnet	Créer le salon qui ouvre des salons perso
+Legt den Protokollkanal fest	Définir le salon des logs
+Legt die Nachricht für diesen Kanal fest	Définir le message de ce salon
+Legt die Rolle für neue Mitglieder fest	Définir le rôle des nouveaux membres
+Legt eine Antwort an	Créer une réponse
+Legt eine Erinnerung an	Créer un rappel
+Legt einen Befehl an oder ändert ihn	Créer ou modifier une commande
+Legt einen Sound mit eigenem Befehl an	Ajouter un son avec sa propre commande
+Legt einen Termin an	Créer un évènement
+Legt einen Zählkanal an	Créer un salon compteur
+Legt fehlende Rollen und Kanäle wieder an	Recréer les rôles et salons manquants
+Legt fest, wer die Musik steuern darf	Choisir qui peut contrôler la musique
+Leiser	Moins fort
+Level	Niveaux
+Level, Umfragen, Termine, Gewinnspiele und Rollen.	Niveaux, sondages, évènements, rôles et plus.
+Levelbelohnung	Récompense de niveau
+Liest Text im Sprachkanal vor	Lire un texte dans le salon vocal
+Liest alle Nachrichten eines Kanals vor	Lire à voix haute les messages d'un salon
+Liest einen Text vor	Lire un texte à voix haute
+Link	lien
+Link oder Name, bei Reddit der Name des Subreddits	Lien ou nom ; pour Reddit, le nom du subreddit
+Links	Liens
+Links einbetten	Intégrer des liens
+Lost neue Gewinner aus	Tirer de nouveaux gagnants
+Länge in Sekunden (Standard und Höchstwert: 60)	Durée en secondes (défaut et max : 60)
+Lässt jemanden trotz Sperre rein	Laisser entrer quelqu'un malgré le verrou
+Läuft, wenn sonst nichts läuft, zum Beispiel ein Radio	Joue quand rien d'autre ne tourne, p. ex. une radio
+Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.	Seuls le créateur de la playlist ou les gestionnaires peuvent la supprimer.
+Löscht alle Zählkanäle	Supprimer tous les salons compteurs
+Löscht deinen Geburtstag	Supprimer ton anniversaire
+Löscht die letzten Nachrichten in diesem Kanal	Supprimer les derniers messages de ce salon
+Löscht eine Antwort	Supprimer une réponse
+Löscht eine Erinnerung	Supprimer un rappel
+Löscht eine Playlist	Supprimer une playlist
+Löscht eine Sicherung	Supprimer une sauvegarde
+Löscht eine geplante Nachricht	Supprimer un message programmé
+Löscht eine oder alle Verwarnungen	Supprimer un ou tous les avertissements
+Löscht einen Befehl	Supprimer une commande
+Löscht einen Sound und seinen Befehl	Supprimer un son et sa commande
+Mai	Mai
+Mehrere Antworten erlauben (Standard: nein)	Autoriser plusieurs réponses (défaut : non)
+Mein Guthaben	Mon solde
+Mein Level	Mon niveau
+Meine Quellen sagen nein.	Mes sources disent non.
+Meine höchste Rolle muss über der des Mitglieds stehen.	Il me faut un rôle plus haut que le sien.
+Meine höchste Rolle muss über dieser Rolle stehen.	Mon rôle le plus haut doit dépasser ce rôle.
+Meldet Neues von Twitch, YouTube, Reddit und RSS	Annoncer les nouveautés Twitch, YouTube, Reddit et RSS
+Meldet dich ab, wer dich erwähnt, bekommt den Grund	Te marquer absent ; qui te mentionne voit la raison
+Meldungen	Actus
+Meldungen aus dem Netz, Übersetzer und KI-Chat.	Nouveautés du web, traducteur et chat IA.
+Meldungen ausschalten	Désactiver les messages
+Meldungen einschalten	Activer les messages
+Mindestalter des Kontos, 0 schaltet ab	Âge minimum du compte, 0 désactive
+Minispiele, Abenteuer, Haustiere, Angeln und Spielgeld.	Mini-jeux, aventure, animaux, pêche et argent fictif.
+Mir fällt gerade keine Antwort ein. Frag noch einmal anders.	Je ne trouve pas de réponse pour l'instant. Essaie de demander autrement.
+Mischen	Mélanger
+Mischt die Warteschlange	Mélanger la file d'attente
+Mit Komma getrennt, * steht für beliebige Zeichen, z. B. *kauf jetzt*	Séparés par des virgules, * = n'importe quels caractères, p. ex. *achète*
+Mit wem	Avec qui
+Mitglieder	Membres
+Mitglieder bannen	Bannir des membres
+Mitglieder kicken	Expulser des membres
+Mitglieder moderieren	Exclure temporairement des membres
+Mitglieder sammeln schon Punkte. Hier legst du fest, wo ich Aufstiege melde. Ohne Kanal melde ich sie dort, wo geschrieben wurde. Rollen als Belohnung gibt es mit `/level reward`.	Les membres gagnent déjà des points. Choisis ici où j'annonce les passages de niveau. Sans salon, je les annonce là où les gens écrivent. Utilise `/level reward` pour des rôles en récompense.
+Mitglieder verschieben	Déplacer des membres
+Mitgliedsdaten fehlen.	Les données du membre manquent.
+Moderation	Modération
+Moderation & Schutz	Modération et protection
+Monat	Mois
+Musik & Sprache	Musique et voix
+Musik hören, Sounds abspielen und eigene Sprachkanäle.	Écoute de la musique, lance des sons et crée tes salons vocaux.
+Musik ist nicht verfügbar.	La musique n'est pas disponible.
+Musik nicht verfügbar. Öffne /menu erneut.	Musique non disponible. Rouvre /menu.
+Musik suchen	Chercher de la musique
+Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.	Le stockage musical est plein. Contacte l'hébergeur du bot.
+Muss dort installiert sein, wo der Bot läuft	Doit être installé là où tourne le bot
+März	Mars
+Nachricht des Bots, die ersetzt wird	Message du bot à remplacer
+Nachricht gestalten	Créer un message
+Nachrichten	Messages
+Nachrichten der letzten Tage löschen	Supprimer les messages des derniers jours
+Nachrichten in Threads senden	Envoyer des messages dans les fils
+Nachrichten senden	Envoyer des messages
+Nachrichten verwalten	Gérer les messages
+Nachrichten-ID oder Emoji ist ungültig.	L'ID du message ou l'émoji n'est pas valide.
+Nachrichtenverlauf anzeigen	Voir les anciens messages
+Name der Playlist	Nom de la playlist
+Name des Befehls	Nom de la commande
+Name des Befehls, z. B. airhorn für /airhorn	Nom de la commande, p. ex. airhorn pour /airhorn
+Name des Sounds	Nom du son
+Name des Sounds, leer lassen zum Abschalten	Nom du son, vide pour désactiver
+Name oder Emoji der Währung	Nom ou émoji de la monnaie
+Name oder Link (Video, Playlist, Livestream …)	Nom ou lien (vidéo, playlist, direct …)
+Neu prüfen	Revérifier
+Neue Mitglieder bekommen keine Rolle mehr.	Plus de rôle pour les nouveaux membres.
+Neue Mitglieder müssen sich als Mensch bestätigen	Les nouveaux doivent prouver qu'ils sont humains
+Neuer Eintrag	Nouvelle entrée
+Neuer Name	Nouveau nom
+Neuer Raum	Nouveau salon
+Neues Guthaben	Nouveau solde
+Neues Level	Nouveau niveau
+Nicht aufnehmen	Ne pas m'enregistrer
+Nicht dabei	Je n'y vais pas
+Nichts	Rien
+Nichts geplant.	Rien de prévu.
+Nichts geändert.	Rien n'a changé.
+Nicknames verwalten	Gérer les pseudos
+Niederländisch	Néerlandais
+Niemand Neues darf rein	Aucun nouveau ne peut entrer
+Niemand darf zweimal hintereinander.	Personne ne peut compter deux fois de suite.
+Nightcore und Slowed gelten nicht für Livestreams	Nightcore et slowed ne s'appliquent pas aux directs
+Nimmt den Sprachkanal auf, nur mit Zustimmung	Enregistrer le salon vocal, avec accord
+Nimmt von jemandem keine Nachrichten mehr an	Ne plus accepter les messages de quelqu'un
+Nimmt wieder Nachrichten an	Accepter de nouveau les messages
+Noch kein Versuch.	Aucun essai pour l'instant.
+Noch keine Abos.	Aucun abonnement pour l'instant.
+Noch keine Einträge.	Aucune entrée pour l'instant.
+Noch keine Playlists. Speichere die Warteschlange mit `/playlist save`.	Aucune playlist. Enregistre la file d'attente avec `/playlist save`.
+Noch keine Regeln hinterlegt.	Aucune règle n'a encore été définie.
+Noch keine Sicherung.	Aucune sauvegarde pour l'instant.
+Noch keine Sounds. Lege einen mit `/manage sound add` an, z. B. `name:airhorn` und eine Datei. Danach gibt es den Befehl `/airhorn`.	Aucun son. Ajoutes-en un avec `/manage sound add`, p. ex. `name:airhorn` et un fichier. La commande `/airhorn` existera alors.
+Noch keine automatischen Antworten.	Aucune réponse automatique pour l'instant.
+Noch keine eigenen Befehle. Lege einen mit `/command add` an.	Pas encore de commandes perso. Crée-en une avec `/command add`.
+Noch leer. Mit `/manage shop add` kommt etwas dazu.	C'est vide. Ajoute quelque chose avec `/manage shop add`.
+Noch niemand. Trag dich mit `/birthday set` ein.	Personne. Ajoute le tien : `/birthday set`.
+November	Novembre
+Nummer aus /queue	Numéro de /queue
+Nummer aus der Liste	Numéro de la liste
+Nummer aus der Liste, leer = alle	Numéro de la liste, vide = tout
+Nur Buchstaben.	Des lettres uniquement.
+Nur Nachrichten dieses Mitglieds (aus den letzten 100)	Seulement les messages de ce membre (parmi les 100 derniers)
+Nur ab diesem Level	À partir de ce niveau
+Nur eine Rolle zur selben Zeit	Un seul rôle à la fois
+Nur für das Team sichtbarer Kanal	Un salon visible par l'équipe seulement
+Nur mit dieser Rolle	Seulement avec ce rôle
+Nur wenn die Nachricht genau so lautet	Seulement si le message est exactement ça
+Nutzer-ID der gebannten Person	ID utilisateur de la personne bannie
+Näher an 21 als die Bank	Approche-toi de 21 plus que le croupier
+Nötige ⭐, Standard: 3	⭐ nécessaires, défaut : 3
+Oder ein Link, z. B. YouTube	Ou un lien, p. ex. YouTube
+Offen	Ouvert
+Oktober	Octobre
+Optionaler Text	Texte optionnel
+Optionaler YouTube- oder Spotify-Link für spätere Wiedergabe	Lien YouTube ou Spotify optionnel pour l'écouter plus tard
+Pause	Pause
+Pause zwischen Nachrichten, 0 schaltet ab	Pause entre les messages, 0 désactive
+Pausiert	En pause
+Pausiert die Wiedergabe	Mettre la lecture en pause
+Plant eine Nachricht	Programmer un message
+Platzhalter wie bei /command	Variables comme dans /command
+Platzhalter: {user}, {level}	Variables : {user}, {level}
+Platzhalter: {user}, {server}, {anzahl}	Variables : {user}, {server}, {count}
+Platzhalter: {user}, {server}, {text}, {zufall:a|b|c}	Variables : {user}, {server}, {text}, {random:a|b|c}
+Polnisch	Polonais
+Portugiesisch	Portugais
+Private Nachrichten an das Team	Messages privés à l'équipe
+Programmieren	Programmation
+Protokoll	Logs
+Protokoll abgeschaltet.	Logs désactivés.
+Protokoll eingerichtet. Für Moderation brauche ich „Audit-Log einsehen“.	Logs en place. Pour la modération, il me faut « Voir les logs du serveur ».
+Protokolliert, was auf dem Server passiert	Garder une trace de ce qui se passe
+Protokollkanal	Salon des logs
+Prüfe die Kartennamen und wähle ein anderes Mitglied.	Vérifie les noms des cartes et choisis un autre membre.
+Prüft, ob der Bot erreichbar ist	Vérifier si le bot est joignable
+Quelle mit `/feed add` abonnieren	Abonne-toi à une source avec `/feed add`
+Quelle: lrclib.net	Source : lrclib.net
+RSS oder Atom	RSS ou Atom
+Raid-Schutz (automatisch)	Protection anti-raid (automatique)
+Raid-Schutz abgeschaltet.	Protection anti-raid désactivée.
+Rangliste	Classement
+Raten	Deviner
+Reaktionen hinzufügen	Ajouter des réactions
+Reaktionsrolle	Rôle-réaction
+Rechte ergänzen	Ajouter les permissions
+Reddit	Reddit
+Regeln	Règles
+Regeln, Filter, Protokoll und Werkzeuge für das Team.	Règles, filtres, logs et outils d'équipe.
+Reicht einen Vorschlag ein	Proposer une suggestion
+Richtet den Bot ein und prüft seine Rechte	Configurer le bot et vérifier ses permissions
+Rolle ab einem Level	Rôle à partir d'un niveau
+Rolle deines Teams	Le rôle de ton équipe
+Rolle für den Tag	Rôle du jour
+Rolle für neue Mitglieder	Rôle des nouveaux membres
+Rolle nach der Bestätigung	Rôle après vérification
+Rolle, die man dafür bekommt	Rôle obtenu en échange
+Rollen	Rôles
+Rollen verwalten	Gérer les rôles
+Rollen wählen	Choisir des rôles
+Rollenauswahl	Choix des rôles
+Rot, Schwarz oder eine Zahl	Rouge, noir ou un nombre
+Russisch	Russe
+Räume sind abgeschaltet.	Les salons perso sont désactivés.
+Sagt einen Termin ab	Annuler un évènement
+Sammelt Karten mit eigenen Figuren	Collectionner des cartes aux persos uniques
+Sammelt beliebte Nachrichten in einem Kanal	Réunir les messages populaires dans un salon
+Sammlung	Collection
+Schaltet Begrüßung und Rolle ab	Désactiver l'accueil et le rôle
+Schaltet das Protokoll ab	Désactiver les logs
+Schaltet das Starboard ein	Activer le starboard
+Schaltet den Schutz ab	Désactiver la protection
+Schaltet die Bestätigung ab	Désactiver la vérification
+Schaltet die Räume ab	Désactiver les salons perso
+Schaltet ein Mitglied vorübergehend stumm	Rendre un membre muet un moment
+Schaltet eine Art von Einträgen ein oder aus	Activer ou désactiver un type d'entrée
+Schaltet einen Filter ab	Désactiver un filtre
+Schaltet es ab	Désactiver
+Schaltfläche jetzt senden in …	Envoyer le bouton maintenant dans …
+Schaltflächen	Boutons
+Schenkt jemandem Spielgeld	Donner de l'argent fictif à quelqu'un
+Schließen	Fermer
+Schließt dieses Ticket	Fermer ce ticket
+Schreib die Stelle als `1:30`, `90`, `+30` oder `-15`.	Écris la position comme `1:30`, `90`, `+30` ou `-15`.
+Schreib die Zeit als `24.12. 18:00` oder `in 2h`.	Écris : `24.12. 18:00` ou `in 2h`.
+Schreib die Zeit als `24.12.2026 18:00` oder `in 2h`.	Écris l'heure comme `24.12.2026 18:00` ou `in 2h`.
+Schreib die Zeit als `30m`, `2h`, `3d` oder `24.12. 18:00`.	Écris l'heure comme `30m`, `2h`, `3d` ou `24.12. 18:00`.
+Schützt vor massenhaften Beitritten	Se protéger des arrivées en masse
+Sehr wahrscheinlich.	Très probable.
+Selten	Rare
+Seltenheit	Rareté
+Sendet Nachrichten zu einer Zeit oder regelmäßig	Envoyer des messages programmés ou réguliers
+Sendet Rollen zum Anklicken in diesen Kanal	Envoyer des rôles cliquables dans ce salon
+Sendet die Bestätigung in einen Kanal	Envoyer la vérification dans un salon
+Sendet die Schaltfläche zum Öffnen	Envoyer le bouton d'ouverture de ticket
+September	Septembre
+Server	Serveur
+Server verwalten	Gérer le serveur
+Serverdaten sind noch nicht geladen.	Données du serveur pas encore chargées.
+Serverinfo	Infos du serveur
+Serverregeln	Règles du serveur
+Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.	Mise sur `red`, `black`, `even`, `odd` ou un nombre de 0 à 36.
+Setzt das Level eines Mitglieds	Définir le niveau d'un membre
+Setzt die Wiedergabe fort	Reprendre la lecture
+Setzt ein Guthaben	Définir un solde
+Sichert Rollen und Kanäle des Servers	Sauvegarder les rôles et salons du serveur
+So viel hast du nicht.	Tu n'as pas autant.
+So viel hast du nicht. `/money daily` und `/money work` helfen.	Tu n'as pas autant. `/money daily` et `/money work` peuvent aider.
+So viele Beitritte …	Ce nombre d'arrivées …
+Sound, wenn ein Mitglied einen Sprachkanal betritt	Son quand un membre rejoint un salon vocal
+Soundboard	Soundboard
+Soundboard: Sounds abspielen	Soundboard : lancer des sons
+Spam	Spam
+Spanisch	Espagnol
+Speichert die Warteschlange als Playlist	Enregistrer la file d'attente en playlist
+Sperrt diesen Kanal für alle ohne Sonderrechte	Verrouiller ce salon sauf permissions spéciales
+Spiele	Jeux
+Spielgeld	Argent fictif
+Spielgeld ohne echten Wert	Argent fictif sans valeur réelle
+Spielt einen Link oder einen Titel aus der Bibliothek	Lire un lien ou un titre de la bibliothèque
+Spielt einen Sound, auch während Musik läuft	Lancer un son, même pendant la musique
+Spielt ähnliche Titel weiter, wenn die Warteschlange leer ist	Enchaîner avec des titres similaires quand la file est vide
+Spitzname geändert.	Pseudo modifié.
+Spotify-Titel sind geschützt. Nutze eine Datei.	Titres Spotify protégés. Utilise un fichier.
+Sprache der Stimme	Langue de la voix
+Sprache ist nicht verfügbar.	La voix n'est pas disponible.
+Sprachkanäle	Salons vocaux
+Sprechen	Parler
+Springt zu einer Stelle im Titel	Aller à une position dans le titre
+Stand	Statut
+Standard: 1	Défaut : 1
+Standard: 100	Défaut : 100
+Standard: 30	Défaut : 30
+Standard: 6	Défaut : 6
+Standard: Schaltflächen	Défaut : boutons
+Standard: du selbst	Défaut : toi
+Startet die Aufnahme (Mitglieder verschieben)	Enregistrer (Déplacer des membres)
+Startet ein Gewinnspiel in diesem Kanal	Lancer un giveaway dans ce salon
+Startet eine Umfrage in diesem Kanal	Lancer un sondage dans ce salon
+Steht in der Nachricht an das Mitglied. Darf leer bleiben.	Inclus dans le message au membre. Peut rester vide.
+Stein, Papier, Schere	Pierre, feuille, ciseaux
+Stellt das Levelsystem ein	Configurer le système de niveaux
+Stellt eine Frage	Poser une question
+Stellt eine Wissensfrage	Poser une question de quiz
+Stimmen	Votes
+Stopp	Stop
+Suchtext oder Link: Video, Playlist, Kanal, Livestream oder Audiodatei	Recherche ou lien : vidéo, playlist, chaîne, direct ou fichier audio
+Tag	Jour
+Tagesgeld abholen	Récupérer l'argent quotidien
+Tauschen	Échanger
+Team, das die Tickets sieht	Équipe qui voit les tickets
+Teilnehmen	Participer
+Termin abgesagt.	Évènement annulé.
+Text	Texte
+Text im Dashboard eintragen	Saisir le texte dans le tableau de bord
+Text über der Schaltfläche	Texte au-dessus du bouton
+Threads verwalten	Gérer les fils
+Ticket öffnen	Ouvrir un ticket
+Tickets	Tickets
+Tickets sind eingerichtet. Ich brauche dafür „Kanäle verwalten“ und „Rollen verwalten“.	Tickets en place. Il me faut « Gérer les salons » et « Gérer les rôles ».
+Tickets sind nicht eingerichtet.	Les tickets ne sont pas configurés.
+Tiere	Animaux
+Titel	Titre
+Titel oder Link	Titre ou lien
+Titel suchen oder Link öffnen	Chercher un titre ou ouvrir un lien
+Trägt deinen Geburtstag ein	Ajouter ton anniversaire
+Tschechisch	Tchèque
+Türkisch	Turc
+Ukrainisch	Ukrainien
+Umfragen erstellen	Créer des sondages
+Unbekannter Befehl.	Commande inconnue.
+Unentschieden!	Égalité !
+Unentschieden, Einsatz zurück	Égalité, mise rendue
+Ungewöhnlich	Peu commune
+Ungültige Zuordnung.	Association non valide.
+Ungültiger Audiolink.	Lien audio non valide.
+Ungültiger Link.	Lien non valide.
+Unter diesem Link gibt es nichts Abspielbares.	Il n'y a rien de lisible à ce lien.
+Unter dieser Adresse liegt kein RSS- oder Atom-Feed.	Aucun flux RSS ou Atom à cette adresse.
+Verabschiedet, wer den Server verlässt	Dire au revoir à qui quitte le serveur
+Verbinden	Connecter
+Verdient stündlich etwas dazu	Gagner un peu toutes les heures
+Vergibt Rollen per Reaktion	Donner des rôles par réaction
+Vergisst das Gespräch in diesem Kanal	Oublier la conversation de ce salon
+Verkauft alle doppelten Karten für Spielgeld	Vendre tous les doublons (argent fictif)
+Verknüpft ein Emoji mit einer Rolle	Lier un émoji à un rôle
+Verknüpfung entfernt. Bereits vergebene Rollen bleiben.	Lien retiré. Les rôles déjà donnés restent.
+Verlass dich nicht darauf.	N'y compte pas.
+Verlauf geschlossener Tickets	Historique des tickets fermés
+Verlauf geschlossener Tickets (optional)	Historique des tickets fermés (optionnel)
+Verstärkt den Bass	Booster les basses
+Verstärkt die Höhen	Booster les aigus
+Verwaltet Gewinnspiele	Gérer les giveaways
+Verwarnt ein Mitglied	Avertir un membre
+Verwarnung gelöscht.	Avertissement supprimé.
+Verwarnungen mit Verlauf	Avertissements avec historique
+Vielleicht	Peut-être
+Vier gewinnt	Puissance 4
+Von	De
+Von diesem Mitglied kommen keine Nachrichten mehr an.	Plus aucun message n'arrivera de ce membre.
+Von wem	De qui
+Vorlesen	Lecture vocale
+Vorlesen ist abgeschaltet.	La lecture vocale est désactivée.
+Vorschläge	Suggestions
+Vorschläge mit Abstimmung	Suggestions avec votes
+Wann	Quand
+Warte 20 Sekunden bis zum nächsten Versuch.	Attends 20 secondes avant le prochain essai.
+Warteschlange	File d'attente
+Warum	Pourquoi
+Was	Quoi
+Was es kostet	Combien ça coûte
+Was gezählt wird	Ce qui est compté
+Was gibt es zu gewinnen?	Qu'y a-t-il à gagner ?
+Was hier geschrieben wird, geht an das Mitglied. Beginnt eine Nachricht mit `//`, bleibt sie im Team. `/modmail close` beendet das Gespräch.	Ce que tu écris ici est envoyé au membre. Les messages commençant par `//` restent dans l'équipe. `/modmail close` termine la conversation.
+Was möchtest du machen? Nur du siehst dieses Menü.	Que veux-tu faire ? Toi seul vois ce menu.
+Was möchtest du wissen?	Que veux-tu savoir ?
+Was passiert	Ce qui se passe
+Was unten stehen soll	Ce qui doit rester en bas
+Was wiederholt wird	Ce qui est répété
+Was willst du wissen?	Que veux-tu savoir ?
+Weiter	Reprendre
+Weitere Rolle	Un autre rôle
+Welche	Lequel
+Welcher Filter	Quel filtre
+Welcher Kanal	Quel salon
+Wem	À qui
+Wen	Qui
+Wer dazukommt	Qui ajouter
+Wer geht	Qui retirer
+Wessen	De qui
+Wessen Level	Le niveau de qui
+Wie schnell man aufsteigt	La vitesse de montée en niveau
+Wie viel	Combien
+Wie viel du setzt	Combien tu mises
+Wie viele Nachrichten (1 bis 100)	Combien de messages (1 à 100)
+Wiederherstellen	Restaurer
+Wiederholen	Répéter
+Wiederholen, zum Beispiel 1d oder 12h	Répétition, par exemple 1d ou 12h
+Wiederholt den Titel oder die Warteschlange	Répéter le titre ou la file d'attente
+Willkommen auf dem Server!	Bienvenue sur le serveur !
+Wird bei jeder Meldung erwähnt	Mentionné à chaque nouveauté
+Wirft ein Mitglied vom Server	Expulser un membre du serveur
+Wirft jemanden aus deinem Raum	Expulser quelqu'un de ton salon
+Wo soll ich neue Mitglieder begrüßen, und welche Rolle bekommen sie? Text, Bild und Abschied stellst du im Dashboard oder mit `/welcome` ein.	Où accueillir les nouveaux, et quel rôle leur donner ? Règle le texte, l'image et l'au revoir dans le tableau de bord ou avec `/welcome`.
+Wofür	Pour quoi
+Wofür möchtest du dich bewerben?	À quoi veux-tu postuler ?
+Woher	D'où
+Woher es kommt	D'où ça vient
+Wohin	Vers où
+Wohin soll ich schreiben, was auf dem Server passiert? Nimm einen Kanal, den nur dein Team sieht.	Où écrire ce qui se passe sur le serveur ? Prends un salon visible par ton équipe seulement.
+Wohin, Standard: Deutsch	Vers quelle langue, défaut : allemand
+Woran	De quoi
+Worauf du setzt	Sur quoi tu mises
+Wort oder Satz	Mot ou phrase
+Worum geht es?	De quoi s'agit-il ?
+Worüber wird abgestimmt?	Sur quoi porte le vote ?
+Wähle ein anderes Mitglied.	Choisis un autre membre.
+Wähle einen Bereich, dann siehst du seine Befehle.	Choisis une section pour voir ses commandes.
+Wähle zuerst dein Team. Danach wählst du einen Kanal für die Schaltfläche, ich sende sie sofort dorthin.	Choisis d'abord ton équipe. Ensuite, choisis un salon pour le bouton et je l'y envoie aussitôt.
+Wähle zuerst die Rolle nach der Bestätigung.	Choisis d'abord le rôle après vérification.
+Wähle, wofür du dich bewerben möchtest. Danach beantwortest du ein paar Fragen.	Choisis à quoi tu veux postuler. Puis réponds à quelques questions.
+Wählt das Modell	Choisir le modèle
+Wählt geheim aus.	Choisis en secret.
+Wörter	Mots
+Würfelt	Lancer des dés
+Würfelt eine Zufallszahl	Tirer un nombre au hasard
+Zahl	Pile
+Zeigt Guthaben und Besitz	Afficher le solde et les biens
+Zeigt Informationen über diesen Server	Afficher les infos de ce serveur
+Zeigt Informationen über ein Mitglied	Afficher les infos d'un membre
+Zeigt alle Abos	Afficher tous les abonnements
+Zeigt alle Antworten	Afficher toutes les réponses
+Zeigt alle Playlists dieses Servers	Afficher les playlists de ce serveur
+Zeigt alle Sounds als Schaltflächen	Afficher tous les sons en boutons
+Zeigt alle Verknüpfungen	Afficher tous les liens
+Zeigt alle eigenen Befehle	Afficher les commandes perso
+Zeigt alle geplanten Nachrichten	Afficher les messages programmés
+Zeigt das Angebot	Afficher les offres
+Zeigt dein Level als Karte	Afficher ton niveau sous forme de carte
+Zeigt deine Erinnerungen	Afficher tes rappels
+Zeigt den Songtext	Afficher les paroles
+Zeigt den laufenden Titel mit Steuerung neu an	Réafficher le titre en cours et ses boutons
+Zeigt die Aktivität der letzten 30 Tage	Afficher l'activité des 30 derniers jours
+Zeigt die Befehle, nach Bereichen geordnet	Afficher les commandes par section
+Zeigt die Besten im Quiz	Afficher les meilleurs au quiz
+Zeigt die Einstellungen	Afficher les réglages
+Zeigt die Reichsten	Afficher les membres les plus riches
+Zeigt die Serverregeln	Afficher les règles du serveur
+Zeigt die Sicherungen	Afficher les sauvegardes
+Zeigt die Titel einer Playlist	Afficher les titres d'une playlist
+Zeigt die Verwarnungen eines Mitglieds	Afficher les avertissements d'un membre
+Zeigt die Warteschlange	Afficher la file d'attente
+Zeigt die aktiven Filter	Afficher les filtres actifs
+Zeigt die aktivsten Mitglieder	Afficher les membres les plus actifs
+Zeigt die größten Sammlungen	Afficher les plus grosses collections
+Zeigt die nächsten Geburtstage	Afficher les prochains anniversaires
+Zeigt die nächsten Termine	Afficher les prochains évènements
+Zeigt dir die Begrüßung, wie sie aussehen wird	Voir à quoi ressemblera la bienvenue
+Zeigt ein zufälliges Meme	Afficher un mème au hasard
+Zeigt eine Karte	Afficher une carte
+Zeigt eine Sammlung	Afficher une collection
+Zeigt laufende Gewinnspiele	Afficher les giveaways en cours
+Zeigt und löscht, was der Bot über dich speichert	Voir et supprimer ce que le bot garde sur toi
+Zeigt, wer wie viele Mitglieder eingeladen hat	Voir qui a invité combien de membres
+Zeigt, wofür du dich bewerben kannst	Voir à quoi tu peux postuler
+Zieht eine Karte, ein Zug je Stunde	Tirer une carte, une fois par heure
+Zu vergebende Rolle	Rôle à donner
+Zum Beispiel 1:30, 90, +30 oder -15	Par exemple 1:30, 90, +30 ou -15
+Zum Beispiel 24.12. 18:00 oder in 2h	Par exemple 24.12. 18:00 ou in 2h
+Zum Beispiel 24.12.2026 18:00 oder in 2h	Par exemple 24.12.2026 18:00 ou in 2h
+Zum Beispiel 30m, 2h, 3d oder 24.12. 18:00	Par exemple 30m, 2h, 3d ou 24.12. 18:00
+Zum Beispiel 🪙 oder Taler	Par exemple 🪙 ou pièces
+Zum Beispiel: Du bist ein Pirat. Leer = normal	Par exemple : Tu es un pirate. Vide = normal
+Zurücksetzen	Réinitialiser
+Zusätzlich hier melden	Signaler aussi ici
+Zusätzlich so viele Minuten stummschalten	Exclure aussi pendant ce nombre de minutes
+Zählkanal angelegt. Er wird alle zehn Minuten aktualisiert.	Salon compteur créé. Il se met à jour toutes les dix minutes.
+Zählkanal: gemeinsam immer eins weiter	Comptage : ensemble, toujours un de plus
+\n\n**YouTube**	\n\n**YouTube**
+\n\nYouTube-Links öffnen sich außerhalb des Sprachkanals.	\n\nLes liens YouTube s'ouvrent hors du salon vocal.
+\n🏆 Erraten!	\n🏆 Trouvé !
+\n💀 Keine Versuche mehr.	\n💀 Plus d'essais.
+`/ai ask` oder den Bot erwähnen – Chat mit Claude	`/ai ask` ou mentionne le bot – discute avec Claude
+`/antiraid`, `/verify` – Schutz vor Raids und Bots	`/antiraid`, `/verify` – protection contre les raids et les bots
+`/apply` – für das Team bewerben	`/apply` – postuler pour rejoindre l'équipe
+`/automod` – automatische Filter	`/automod` – filtres automatiques
+`/backup` – Rollen und Kanäle sichern	`/backup` – sauvegarder rôles et salons
+`/birthday`, `/suggestion`, `/remind`, `/afk` – Gemeinschaft	`/birthday`, `/suggestion`, `/remind`, `/afk` – communauté
+`/cards` – Karten sammeln und tauschen	`/cards` – collectionner, échanger des cartes
+`/command`, `/autoreply` – eigene Befehle und Antworten\n`/embed`, `/schedule`, `/sticky` – gestaltete, geplante und feste Nachrichten	`/command`, `/autoreply` – commandes et réponses perso\n`/embed`, `/schedule`, `/sticky` – messages stylés, programmés et épinglés
+`/counter` – Kanäle, die Zahlen zeigen	`/counter` – salons affichant des chiffres
+`/counting` – Zählkanal	`/counting` – salon de comptage
+`/event create|cancel` – Termine anlegen und absagen	`/event create|cancel` – créer et annuler des évènements
+`/events` – nächste Termine	`/events` – évènements à venir
+`/feed` – Neues von Twitch, YouTube, Reddit und RSS	`/feed` – actus de Twitch, YouTube, Reddit et RSS
+`/game`, `/meme` – Spiele, Quiz und Memes	`/game`, `/meme` – jeux, quiz et mèmes
+`/giveaway start|end|reroll|list` – Gewinnspiele	`/giveaway start|end|reroll|list` – giveaways
+`/invites`, `/activity` – Einladungen und Aktivität	`/invites`, `/activity` – invitations et activité
+`/level` – Levelsystem einstellen	`/level` – configurer les niveaux
+`/logs` – Serverprotokoll	`/logs` – logs du serveur
+`/manage ai channel|persona|model|limit` – KI-Chat einstellen	`/manage ai channel|persona|model|limit` – configurer le chat IA
+`/manage money set|unit` – Guthaben und Währung\n`/manage shop add|remove` – Angebote	`/manage money set|unit` – solde et monnaie\n`/manage shop add|remove` – offres
+`/manage room setup|off` – eigene Räume einrichten\n`/manage tts channel|language` – Vorlesen einstellen	`/manage room setup|off` – configurer les salons perso\n`/manage tts channel|language` – configurer la lecture vocale
+`/manage sound add|remove` – Sounds mit eigenen Befehlen\n`/stay` – im Kanal bleiben\n`/dj` – wer die Musik steuern darf	`/manage sound add|remove` – sons avec leurs commandes\n`/stay` – rester dans le salon\n`/dj` – qui peut contrôler la musique
+`/manage ticket setup` – Schaltfläche für Tickets senden	`/manage ticket setup` – envoyer le bouton des tickets
+`/modmail` – private Nachrichten an das Team beantworten	`/modmail` – répondre aux messages privés à l'équipe
+`/money`, `/shop`, `/casino` – Spielgeld	`/money`, `/shop`, `/casino` – argent fictif
+`/ping` – Erreichbarkeit\n`/serverinfo`, `/userinfo` – Informationen\n`/roll` – Würfel	`/ping` – latence\n`/serverinfo`, `/userinfo` – infos\n`/roll` – dés
+`/poll` – Umfragen	`/poll` – sondages
+`/rank`, `/leaderboard` – Level und Rangliste	`/rank`, `/leaderboard` – niveaux et classement
+`/reactionrole add|remove|list` – Rollen per Reaktion\n`/rolepanel` – Rollen zum Anklicken	`/reactionrole add|remove|list` – rôles par réaction\n`/rolepanel` – rôles cliquables
+`/room`, `/tts`, `/record` – eigene Räume, Vorlesen, Aufnahme	`/room`, `/tts`, `/record` – salons perso, lecture vocale, enregistrement
+`/rules` – Serverregeln	`/rules` – règles du serveur
+`/starboard` – beliebte Nachrichten sammeln\n`/manage birthday|suggestion channel` – Kanäle dafür	`/starboard` – réunir les messages populaires\n`/manage birthday|suggestion channel` – leurs salons
+`/ticket` – Support-Tickets	`/ticket` – tickets de support
+`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – gérer les membres\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – salons et pseudos
+`/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` ou clic droit sur un message – traducteur
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – musique\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – contrôles\n`/autoplay`, `/lyrics` – lecture continue, paroles\n`/volume` – volume, basses, aigus et effets\n`/playlist save|play|show|list|delete` – tes playlists\n`/sound play|list|intro` – soundboard
+`/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – accueil, image, rôle et au revoir
+den Elefanten	l'éléphant
+den Frosch	la grenouille
+den Fuchs	le renard
+den Kraken	la pieuvre
+den Löwen	le lion
+den Pinguin	le manchot
+die Biene	l'abeille
+die Eule	la chouette
+die Schildkröte	la tortue
+die Schnecke	l'escargot
+läuft ohne Meldungen	en marche sans messages
+läuft, gemeldet wird, wo geschrieben wurde	en marche, messages là où les gens écrivent
+noch kein Kanal gewählt	aucun salon choisi
+noch kein Team gewählt	aucune équipe choisie
+rot, schwarz, gerade, ungerade oder 0 bis 36	rouge, noir, pair, impair ou 0 à 36
+yt-dlp braucht zu lange, um diesen Link zu lesen.	yt-dlp met trop de temps à lire ce lien.
+yt-dlp fehlt beim Bot-Host.	yt-dlp est introuvable là où tourne le bot.
+yt-dlp konnte diesen Link nicht laden.	yt-dlp n'a pas pu charger ce lien.
+Ändert den Spitznamen eines Mitglieds	Changer le pseudo d'un membre
+Öffentliche Threads erstellen	Créer des fils publics
+Öffnet dein persönliches Hauptmenü	Ouvrir ton menu principal perso
+Übernehmen	Prendre en charge
+Übernimmt dieses Ticket	Prendre ce ticket en charge
+Übernimmt eine Datei, auch von einem anderen Server	Importer un fichier, même d'un autre serveur
+Überschrift	Titre
+Überschrift oder Text fehlt.	Il manque un titre ou un texte.
+Übersetzen	Traduire
+Übersetzt einen Text	Traduire un texte
+Überspringen	Passer
+Überspringt den aktuellen Titel oder stimmt dafür	Passer le titre en cours ou voter pour
+… in so vielen Sekunden	… en ce nombre de secondes
+← Menü	← Menu
+← Übersicht	← Aperçu
+⏭️ Übersprungen.	⏭️ Passé.
+⏳ Warteliste	⏳ Liste d'attente
+⏳ Wird wiederhergestellt …	⏳ Restauration …
+⏸️ Pausiert.	⏸️ En pause.
+⏹️ Aufnahme beendet.	⏹️ Enregistrement terminé.
+⏹️ Wiedergabe beendet.	⏹️ Lecture terminée.
+⏹️ Wiedergabe beendet. Ich bleibe hier (`/stay an:False` ändert das).	⏹️ Lecture terminée. Je reste ici (`/stay on:False` change ça).
+▶️ Weiter geht's.	▶️ C'est reparti.
+♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ Quand la file est vide, je cherche des titres similaires.
+⚙️ Einrichtung	⚙️ Configuration
+⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ Un salon ou rôle choisi a été supprimé. Choisis à nouveau.
+⚠️ Verwarnt	⚠️ Averti
+✂️ Schere	✂️ Ciseaux
+✅ Angenommen	✅ Acceptée
+✅ Deine Bewerbung ist beim Team. Du bekommst eine Nachricht, sobald es entschieden hat.	✅ L'équipe a ta candidature. Tu recevras un message quand elle aura décidé.
+✅ Die Schaltfläche ist gesendet.	✅ Le bouton a été envoyé.
+✅ Gesendet.	✅ Envoyé.
+✅ Gespeichert.	✅ Enregistré.
+✅ Ich habe alle Rechte, die ich brauche.	✅ J'ai toutes les permissions qu'il me faut.
+✅ Rollen stehen bereit.	✅ Les rôles sont prêts.
+✅ Termin angelegt.	✅ Évènement créé.
+✅ Willkommen! Du hast jetzt Zugriff.	✅ Bienvenue ! Tu as maintenant accès.
+✏️ Nachricht bearbeitet	✏️ Message modifié
+✨ Neu!	✨ Nouveau !
+❌ Abgelehnt	❌ Refusée
+❌ Leider falsch.	❌ Désolé, ce n'est pas ça.
+❔ Befehle	❔ Commandes
+➕ Kanal erstellt	➕ Salon créé
+➕ Raum öffnen	➕ Ouvrir un salon
+➕ Rolle erstellt	➕ Rôle créé
+➖ Kanal gelöscht	➖ Salon supprimé
+➖ Rolle gelöscht	➖ Rôle supprimé
+➡️ Wiederholung aus	➡️ Répétition désactivée
+⭐ Dein Level	⭐ Ton niveau
+🃏 Blackjack	🃏 Blackjack
+🌐 Übersetzung	🌐 Traduction
+🎂 Geburtstage	🎂 Anniversaires
+🎉 Gewinnspiel	🎉 Giveaway
+🎉 {user} ist jetzt Level **{level}**!	🎉 {user} est maintenant niveau **{level}** !
+🎙️ Eure Aufnahme:	🎙️ Ton enregistrement :
+🎚️ Klang	🎚️ Son
+🎫 Support	🎫 Support
+🎭 Rollen geändert	🎭 Rôles modifiés
+🎴 Größte Sammlungen	🎴 Plus grosses collections
+🎴 Sammlung	🎴 Collection
+🏆 Rangliste	🏆 Classement
+👋 Willkommen auf **{server}**, {user}!	👋 Bienvenue sur **{server}**, {user} !
+👋 {user} hat den Server verlassen.	👋 {user} a quitté le serveur.
+👢 Gekickt	👢 Expulsé
+💡 Vorschlag	💡 Suggestion
+💰 Die Reichsten	💰 Les plus riches
+💰 Guthaben	💰 Solde
+📄 Papier	📄 Feuille
+📅 Termine	📅 Évènements
+📈 Aktivität	📈 Activité
+📌 Die Nachricht erscheint gleich und bleibt immer unten.	📌 Le message apparaîtra dans un instant et restera toujours en bas.
+📜 Regeln	📜 Règles
+📝 Bewerbungen	📝 Candidatures
+📤 Verlassen	📤 Parti
+📥 Beigetreten	📥 Arrivé
+📨 Einladung	📨 Invitation
+📨 Einladungen	📨 Invitations
+📰 Abos	📰 Abonnements
+🔁 Warteschlange wird wiederholt	🔁 File d'attente en boucle
+🔂 Titel wird wiederholt	🔂 Titre en boucle
+🔊 Sprachkanal	🔊 Salon vocal
+🔊 Vorgelesen.	🔊 Lu à voix haute.
+🔒 Das Ticket wird geschlossen.	🔒 Le ticket va être fermé.
+🔒 Gespräch beendet.	🔒 Conversation terminée.
+🔒 Kanal gesperrt.	🔒 Salon verrouillé.
+🔓 Kanal wieder frei.	🔓 Salon déverrouillé.
+🔢 Zahl raten	🔢 Devine le nombre
+🔤 Wort raten	🔤 Devine le mot
+🔨 Gebannt	🔨 Banni
+🔴 Aufnahme gestartet. `/record stop` beendet sie, spätestens nach 45 Minuten endet sie von selbst.	🔴 Enregistrement lancé. `/record stop` l'arrête, au bout de 45 minutes il s'arrête tout seul.
+🔴 Live	🔴 En direct
+🕊️ Entbannt	🕊️ Débanni
+🗑️ Die Aufnahme wurde verworfen.	🗑️ L'enregistrement a été jeté.
+🗑️ Nachricht gelöscht	🗑️ Message supprimé
+🚨 Raid erkannt	🚨 Raid détecté
+🛒 Shop	🛒 Boutique
+🛠️ Kanal geändert	🛠️ Salon modifié
+🛠️ Mitglied geändert	🛠️ Membre modifié
+🛠️ Rolle geändert	🛠️ Rôle modifié
+🛠️ Server geändert	🛠️ Serveur modifié
+🛡️ Raid-Schutz ist aktiv.	🛡️ La protection anti-raid est active.
+🧠 Quiz	🧠 Quiz
+🧹 1 Nachricht gelöscht.	🧹 1 message supprimé.
+🧹 Vergessen, wir fangen neu an.	🧹 Oublié, on repart de zéro.
+🪨 Stein	🪨 Pierre
+Gespeichert.	Enregistré.
+Gelöscht.	Supprimé.
+Entfernt.	Retiré.
+Beendet.	Terminé.
+Erledigt.	C'est fait.
+Vielleicht.	Peut-être.
+nichts	rien
+aus	désactivé
+leicht	léger
+mittel	moyen
+stark	fort
+titel	titre
+warteschlange	file d'attente
+hinterlegt	défini
+keine	aucun
+richtig	correct
+kopf	face
+zahl	pile
+\nWeitere: 	\nPlus : 
+Der Auslöser fehlt.	Il manque le déclencheur.
+Server-Werkzeuge	Outils du serveur
+Leicht	Facile
+Mittel	Moyen
+Schwer	Difficile
+Leer lassen: allein spielen	Laisse vide : jouer seul
+Findet gleiche Bilder	Trouver les images identiques
+Räumt ein Feld, ohne eine Mine zu treffen	Dégager un champ sans toucher de mine
+Standard: 4	Défaut : 4
+Schiebt gleiche Zahlen zusammen	Regrouper les nombres identiques
+Welche Zahl, Standard: 512	Quel nombre, défaut : 512
+Errät ein Wort mit fünf Buchstaben in sechs Versuchen	Deviner un mot de cinq lettres en six essais
+Schiffe versenken	Bataille navale
+Wer klickt zuerst?	Qui clique en premier ?
+Wer klickt zuerst	Qui clique en premier
+Kopfrechnen um die Wette	Course de calcul mental
+Kopfrechnen	Calcul mental
+Wie schwer, Standard: Mittel	Quelle difficulté, défaut : moyen
+Errät, was die Emojis bedeuten	Deviner ce que disent les émojis
+Emoji-Rätsel	Devinette en émojis
+Wahrheit oder Pflicht	Action ou vérité
+Würdest du eher …? Alle stimmen ab	Tu préfères …? Tout le monde vote
+Zeigt Siege und die Rangliste	Afficher les victoires et le classement
+Tic-Tac-Toe	Morpion
+Wort raten	Pendu
+Zahl raten	Devine le nombre
+Quiz	Quiz
+Memory	Memory
+Minesweeper	Démineur
+Wortraten	Mot mystère
+Erlebt Abenteuer mit einer eigenen Figur	Partir à l'aventure avec ton personnage
+Erstellt deine Figur oder wechselt die Klasse	Créer ton personnage ou changer de classe
+Was du sein willst	Ce que tu veux être
+Zeigt eine Figur	Afficher un personnage
+Zieht los und erlebt etwas	Partir vivre une aventure
+Kauft Waffen, Rüstung und Tränke	Acheter des armes, armures et potions
+Der Gegner des Tages, alle kämpfen zusammen	Le boss du jour, à combattre tous ensemble
+Fordert jemanden heraus	Défier quelqu'un
+Zeigt die erfahrensten Figuren	Afficher les persos les plus expérimentés
+Krieger	Guerrier
+Magier	Mage
+Waldläufer	Rôdeur
+Heiler	Guérisseur
+Kümmert euch um eigene Haustiere	Prendre soin de tes animaux
+Holt ein Haustier nach Hause	Adopter un animal
+Welches Tier	Quel animal
+Wie es heißen soll	Comment il doit s'appeler
+Zeigt ein Haustier	Afficher un animal
+Füttert dein Haustier	Nourrir ton animal
+Spielt mit deinem Haustier	Jouer avec ton animal
+Lässt dein Haustier schlafen	Laisser dormir ton animal
+Trainiert eine Fähigkeit, einmal in der Stunde	Entraîner une capacité, une fois par heure
+Was trainiert wird	Quoi entraîner
+Besucht ein anderes Haustier	Rendre visite à un autre animal
+Bei wem	Chez qui
+Fordert ein anderes Haustier heraus	Défier un autre animal
+Was gefragt ist	Quelle capacité compte
+Zeigt die erfahrensten Haustiere	Afficher les animaux les plus expérimentés
+Gibt einen neuen Namen	Donner un nouveau nom
+Gibt dein Haustier in gute Hände	Trouver un nouveau foyer à ton animal
+Hund	Chien
+Katze	Chat
+Hase	Lapin
+Hamster	Hamster
+Fuchs	Renard
+Panda	Panda
+Pinguin	Manchot
+Schildkröte	Tortue
+Eule	Chouette
+Frosch	Grenouille
+Drache	Dragon
+Einhorn	Licorne
+Kraft	Force
+Tempo	Vitesse
+Klugheit	Ruse
+Angelt, sammelt und verkauft Fische	Pêcher, collectionner et vendre des poissons
+Wirft die Angel aus	Lancer ta ligne
+Zeigt Fänge, Ausrüstung und Korb	Voir prises, matériel et panier
+Verkauft alles aus dem Korb	Vendre tout le contenu du panier
+Kauft Angeln und Köder	Acheter des cannes et des appâts
+Zeigt die besten Angler	Afficher les meilleurs pêcheurs
+Standard: Verschiedene Arten	Défaut : espèces différentes
+Verschiedene Arten	Espèces différentes
+Alle Fänge	Toutes les prises
+Größter Fang	Plus grosse prise
+`/adventure` – Rollenspiel mit eigener Figur	`/adventure` – jeu de rôle avec ton personnage
+`/pet` – eigene Haustiere	`/pet` – tes animaux
+`/fishing` – angeln und sammeln	`/fishing` – pêche et collection de poissons
+Meine Figur	Mon personnage
+Mein Haustier	Mon animal
+Angel auswerfen	Lancer ta ligne
+Anonyme Beiträge	Messages anonymes
+Legt den Kanal fest und sendet die Schaltfläche	Définit le salon et envoie le bouton
+Hier erscheinen die Beiträge	Les messages apparaissent ici
+Hier gibt dein Team Beiträge frei	Ton équipe valide les messages ici
+Minuten zwischen zwei Beiträgen, Standard: 5	Minutes entre deux messages, défaut : 5
+Nimmt keine Beiträge mehr an	Ne plus accepter de messages
+Sperrt, wer einen Beitrag geschrieben hat	Bloque l'auteur d'un message
+Nummer des Beitrags	Numéro du message
+Hebt eine Sperre wieder auf	Lève un blocage
+Leer lassen für alle Sperren	Laisse vide pour lever tous les blocages
+Bump-Erinnerung	Rappel de bump
+Erinnert zwei Stunden nach jedem Bump	Te le rappelle deux heures après chaque bump
+Wird erinnert	Qui reçoit le rappel
+Hier erscheint die Erinnerung, sonst am Ort des Bumps	Le rappel s'affiche ici, sinon là où a eu lieu le bump
+Bedankt sich nach dem Bump	Dit merci après un bump
+Erinnert nicht mehr	Arrête les rappels
+Feste Regeln für einen Kanal	Règles fixes pour un salon
+Legt die Regeln für einen Kanal fest	Définit les règles d'un salon
+Öffnet unter jeder Nachricht einen Thread	Ouvre un fil sous chaque message
+Reaktionen für jede Nachricht, höchstens fünf	Réactions pour chaque message, cinq maximum
+Nur Bilder und Dateien, Text wird gelöscht	Images et fichiers seuls, texte supprimé
+Veröffentlicht in Ankündigungskanälen	Publie dans les salons d'annonces
+Löscht neue Nachrichten nach dieser Zeit	Supprime les nouveaux messages après ce délai
+Entfernt die Regeln eines Kanals	Retire les règles d'un salon
+Zeigt alle Regeln	Affiche toutes les règles
+Rollen auf Zeit	Rôles temporaires
+Gibt eine Rolle für eine Weile	Donne un rôle pour un moment
+Wer die Rolle bekommt	Qui reçoit le rôle
+Welche Rolle	Quel rôle
+Zum Beispiel 30m, 2h, 3d oder 1w	Par exemple 30m, 2h, 3d ou 1w
+Nimmt eine Rolle auf Zeit sofort zurück	Reprend tout de suite un rôle temporaire
+Wessen Rolle	Le rôle de qui
+Zeigt alle Rollen auf Zeit	Affiche tous les rôles temporaires
+Gibt allen neuen Mitgliedern eine Rolle auf Zeit	Un rôle temporaire pour chaque nouveau
+Wie lange, Standard: 7	Combien de temps, défaut : 7
+Stellt jeden Tag eine Frage	Pose une question chaque jour
+Legt Kanal und Uhrzeit fest	Définit le salon et l'heure
+Hier erscheint die Frage	La question apparaît ici
+Uhrzeit in Deutschland, 0 bis 23	Heure allemande, de 0 à 23
+Wird jedes Mal erwähnt	Est mentionné à chaque fois
+Öffnet einen Thread für die Antworten	Ouvre un fil pour les réponses
+Stellt keine Fragen mehr	Arrête de poser des questions
+Stellt sofort eine Frage	Pose une question tout de suite
+Fügt eine eigene Frage hinzu	Ajoute une question à toi
+Eigene Fragen kommen zuerst dran	Tes propres questions passent en premier
+Zeigt eigene Fragen und den Stand	Affiche tes questions et la progression
+Löscht eine eigene Frage	Supprime une de tes questions
+Schreibt etwas anonym	Publie quelque chose anonymement
+Wer am meisten gebumpt hat und wann es wieder geht	Qui a le plus bumpé et quand le prochain est possible
+Der Server kann gebumpt werden: `/bump`	Le serveur peut être bumpé : `/bump`
+Die Erinnerung ist abgeschaltet.	Le rappel est désactivé.
+🚀 Fleißigste Bumper	🚀 Meilleurs bumpeurs
+✅ Zwei Stunden nach jedem Bump erinnere ich an den nächsten.	✅ Je te rappellerai le prochain bump deux heures après chacun.
+Ich erinnere nicht mehr ans Bumpen.	Je ne rappelle plus à personne de bumper.
+Wähle einen Kanal.	Choisis un salon.
+Ein Kanal steht zweimal in der Liste.	Un salon est indiqué deux fois.
+Die Emojis sind ungültig.	Les émojis ne sont pas valides.
+Wähle für jeden Kanal mindestens eine Regel.	Choisis au moins une règle pour chaque salon.
+Thread unter jeder Nachricht	fil sous chaque message
+nur Bilder und Dateien	images et fichiers uniquement
+Ankündigungen veröffentlichen	publier les annonces
+Für diesen Kanal gelten keine Regeln mehr.	Ce salon n'a plus de règles.
+Für diesen Kanal gibt es keine Regeln.	Il n'y a pas de règles pour ce salon.
+Noch keine Regeln. Lege sie mit `/autochannel set` an.	Aucune règle. Ajoutes-en avec `/autochannel set`.
+⚙️ Kanal-Automatik	⚙️ Automatisation des salons
+Die Pause darf höchstens einen Tag lang sein.	La pause peut durer un jour au maximum.
+Das Team braucht einen eigenen Kanal zum Prüfen.	L'équipe a besoin d'un salon à part pour la validation.
+Wähle zuerst den Kanal für die Beiträge.	Choisis d'abord le salon des messages.
+Für anonyme Beiträge gesperrt	Bloqué pour les messages anonymes
+Anonym schreiben	Écrire anonymement
+Das Team liest den Text vorher und gibt ihn frei. Es sieht nicht, von wem er ist.	L'équipe lit d'abord le texte et le valide. Elle ne voit pas qui l'a écrit.
+Der Text erscheint sofort.	Le texte apparaît tout de suite.
+🤫 Anonym schreiben	🤫 Écrire anonymement
+Dein Beitrag	Ton message
+Schreib nichts, woran man dich erkennt.	N'écris rien qui te trahisse.
+Anonyme Beiträge sind abgeschaltet.	Les messages anonymes sont désactivés.
+Diesen Beitrag gibt es nicht, oder er ist älter als sieben Tage.	Ce message n'existe pas ou date de plus de sept jours.
+So eine Sperre gibt es nicht.	Ce blocage n'existe pas.
+Anonyme Beiträge sind hier nicht eingerichtet.	Messages anonymes non configurés ici.
+Du kannst hier keine anonymen Beiträge mehr schreiben.	Tu ne peux plus écrire anonymement ici.
+Gerade warten zu viele Beiträge auf das Team. Versuch es später.	Trop de messages attendent l'équipe pour l'instant. Réessaie plus tard.
+Darüber ist schon entschieden.	C'est déjà tranché.
+🤫 Anonymer Beitrag	🤫 Message anonyme
+Der Text ist zu kurz.	Le texte est trop court.
+Freigeben	Valider
+Ablehnen und sperren	Refuser et bloquer
+Danke. Dein Beitrag liegt jetzt beim Team, ohne deinen Namen.	Merci. Ton message est maintenant chez l'équipe, sans ton nom.
+Der Bot kann dort gerade nicht schreiben. Sag bitte dem Team Bescheid.	Le bot ne peut pas publier là pour l'instant. Préviens l'équipe.
+Die Stunde muss zwischen 0 und 23 liegen.	L'heure doit être comprise entre 0 et 23.
+Ohne die eingebaute Liste brauchst du eigene Fragen.	Sans la liste intégrée, il te faut tes propres questions.
+Eine Frage ist leer.	Une question est vide.
+💬 Frage des Tages	💬 Question du jour
+Lege zuerst einen Kanal und Fragen fest, zum Beispiel mit `/question setup`.	Définis d'abord un salon et des questions, p. ex. avec `/question setup`.
+Es kommen keine Fragen mehr.	Il n'y aura plus de questions.
+Diese Frage gibt es schon.	Cette question existe déjà.
+Ausgeschaltet.	Désactivé.
+Erlaubt sind 1 bis 365 Tage.	De 1 à 365 jours sont autorisés.
+Schreib die Dauer als `30m`, `2h`, `3d` oder `1w`, höchstens ein Jahr.	Écris la durée comme `30m`, `2h`, `3d` ou `1w`, un an au maximum.
+Es laufen schon zu viele Rollen auf Zeit.	Il y a déjà trop de rôles temporaires.
+Neue Mitglieder bekommen keine Rolle auf Zeit mehr.	Plus de rôle temporaire pour les nouveaux.
+Diese Rolle auf Zeit gibt es nicht.	Ce rôle temporaire n'existe pas.
+Gerade hat niemand eine Rolle auf Zeit.	Aucun rôle temporaire en cours.
+⏳ Rollen auf Zeit	⏳ Rôles temporaires
+Rolle auf Zeit	Rôle temporaire
+Rolle auf Zeit ist abgelaufen	Le rôle temporaire a expiré
+`/autochannel set|off|list` – Kanäle, die sich selbst pflegen	`/autochannel set|off|list` – salons qui se gèrent tout seuls
+`/temprole add|end|list|join` – Rollen auf Zeit	`/temprole add|end|list|join` – rôles temporaires
+`/question` – jeden Tag eine Frage	`/question` – une question chaque jour
+`/confess` – anonym schreiben	`/confess` – écrire anonymement
+`/manage confess setup|off|block|unblock` – anonyme Beiträge	`/manage confess setup|off|block|unblock` – messages anonymes
+`/bumps` – wer am meisten gebumpt hat	`/bumps` – qui a le plus bumpé
+`/manage bumps setup|off` – Erinnerung ans Bumpen	`/manage bumps setup|off` – rappel de bump
+Neu ausgelost.	Nouveau tirage effectué.
+In <#{channel}> gesendet.	Envoyé dans <#{channel}>.
+Das Gewinnspiel läuft in <#{channel}>.	Le giveaway est lancé dans <#{channel}>.
+Das Spiel läuft in <#{channel}>.	La partie est lancée dans <#{channel}>.
+Gestellt in <#{channel}>.	Posée dans <#{channel}>.
+🔊 Vorgelesen in <#{channel}>.	🔊 Lu à voix haute dans <#{channel}>.
+<@{user}> hat jetzt <@&{role}>.	<@{user}> a maintenant <@&{role}>.
+<@{user}> hat <@&{role}> nicht mehr.	<@{user}> n'a plus <@&{role}>.
+\n🎉 **Level {level}!** Du bist wieder ganz gesund.	\n🎉 **Niveau {level} !** Toute ta vie revient.
+Ein Punkt Energie braucht 1 bis 60 Minuten.	Un point d'énergie prend de 1 à 60 minutes.
+Der Gegner des Tages kann 50 bis 300 Prozent stark sein.	Le boss du jour peut avoir une force de 50 à 300 pour cent.
+Abenteuer: {} auf Level {}, {} Gold, {} Siege, {} gewonnene Duelle	Aventure : {} au niveau {}, {} or, {} victoires, {} duels gagnés
+Du hast noch keine Figur. Mit `/adventure start` geht es los.	Tu n'as pas encore de personnage. `/adventure start` pour commencer.
+Das bist du schon. `/adventure hero` zeigt deine Figur.	Tu l'es déjà. `/adventure hero` affiche ton personnage.
+Bring erst deinen Kampf zu Ende.	Termine d'abord ton combat.
+Ein Wechsel der Klasse kostet {NEW_CLASS} Gold, du hast {}.	Changer de classe coûte {NEW_CLASS} or, tu as {}.
+Höchstes Level erreicht	Niveau maximal atteint
+<@{user}> · {} · Level **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} Energie\n⚔️ Angriff {} · 🛡️ Verteidigung {}\n💰 {} Gold · 🧪 {} Tränke\n\n**{}**: {}	<@{user}> · {} · Niveau **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} énergie\n⚔️ Attaque {} · 🛡️ Défense {}\n💰 {} or · 🧪 {} potions\n\n**{}** : {}
+Trank trinken	Boire une potion
+Erkunden	Explorer
+Laden	Boutique
+{}\n{}\n{} Siege · {} Duelle	{}\n{}\n{} victoires · {} duels
+🗺️ Abenteuer	🗺️ Aventure
+Ausrüstung	Équipement
+Der Kampf läuft noch.	Le combat est encore en cours.
+Du bist erschöpft. Neue Energie gibt es <t:{next}:R>.	Tu es épuisé. Nouvelle énergie <t:{next}:R>.
+Du bist {place}.	Tu es {place}.
+📦 Du findest {place} eine Truhe mit **{gold}** Gold.	📦 Tu trouves un coffre avec **{gold}** or {place}.
+🧪 Jemand hat {place} einen Trank vergessen. Er gehört jetzt dir.	🧪 Quelqu'un a laissé une potion {place}. Elle est à toi.
+⛲ Du trinkst {place} aus einer Quelle und bist wieder ganz gesund.	⛲ Tu bois à une source {place} et récupères toute ta vie.
+📜 Du triffst {place} eine alte Abenteurerin. Ihre Geschichten bringen dir **{xp}** XP.{up}	📜 Tu croises une vieille aventurière {place}. Ses récits : **{xp}** XP.{up}
+Dieser Kampf ist schon vorbei.	Ce combat est déjà terminé.
+🏃 Du läufst weg. {name} schaut dir verdutzt nach.	🏃 Tu t'enfuis. {name} a l'air perplexe.
+Deine Fähigkeit braucht noch {} Runden.	Ta capacité demande encore {} tours.
+💫 {skill}: **{damage}** Schaden.	💫 {skill} : **{damage}** dégâts.
+💫 {skill}: **{damage}** Schaden, **{healed}** geheilt.	💫 {skill} : **{damage}** dégâts, **{healed}** soignés.
+🛡️ Du wehrst ab und holst aus.	🛡️ Tu bloques et te prépares à frapper.
+Du hast keinen Trank mehr.	Tu n'as plus de potions.
+🧪 Der Trank wirkt.	🧪 La potion fait effet.
+⚔️ Volltreffer! **{damage}** Schaden.	⚔️ Coup critique ! **{damage}** dégâts.
+⚔️ Du triffst: **{damage}** Schaden.	⚔️ Tu frappes : **{damage}** dégâts.
+\n🏆 {name} ist besiegt! **{xp}** XP und **{gold}** Gold.	\n🏆 {name} est vaincu ! **{xp}** XP et **{gold}** or.
+\n🧪 Dazu ein Trank.	\n🧪 Et une potion.
+\n💢 {name} trifft dich: **{hit}** Schaden.	\n💢 {name} te frappe : **{hit}** dégâts.
+\n😵 Du wachst im Gasthaus auf. **{lost}** Gold sind weg, sonst geht es dir gut.	\n😵 Tu te réveilles à l'auberge. **{lost}** or perdus, sinon tout va bien.
+Gerade brauchst du keinen Trank oder hast keinen.	Tu n'as pas besoin de potion, ou tu n'en as pas.
+{} für **{price}** Gold	{} pour **{price}** or
+schon das Beste	déjà le meilleur
+<@{user}> hat **{}** Gold.\n\n⚔️ Waffe: {}\n🛡️ Rüstung: {}\n🧪 Trank: **{POTION}** Gold ({} von {MAX_POTIONS})\n\n{note}	<@{user}> a **{}** or.\n\n⚔️ Arme : {}\n🛡️ Armure : {}\n🧪 Potion : **{POTION}** or ({} sur {MAX_POTIONS})\n\n{note}
+Waffe	Arme
+Rüstung	Armure
+Trank	Potion
+🏪 Laden	🏪 Boutique
+Dafür reicht dein Gold nicht, oder mehr davon geht nicht.	Tu n'as pas les moyens, ou tu ne peux pas en avoir plus.
+✅ Gekauft.	✅ Acheté.
+🏆 Besiegt von {count} Mitgliedern! Morgen kommt der nächste.	🏆 Vaincu par {count} membres ! Le prochain arrive demain.
+❤️ `{}` {n}/{}\nJede Figur darf heute {STRIKES}-mal angreifen.	❤️ `{}` {n}/{}\nChaque personnage peut attaquer {STRIKES} fois aujourd'hui.
+👑 Gegner des Tages	👑 Boss du jour
+Schaden	dégâts
+Beste Treffer	Meilleurs coups
+Angreifen	Attaquer
+Er ist schon besiegt. Morgen kommt der nächste.	Il est déjà vaincu. Le prochain arrive demain.
+Für heute hast du alles gegeben. Morgen geht es weiter.	Tu as tout donné pour aujourd'hui. Reviens demain.
+⚔️ <@{user}> trifft für **{damage}**.{up}	⚔️ <@{user}> inflige **{damage}** dégâts.{up}
+{text}\nAlle, die dabei waren, bekommen Gold und XP.	{text}\nTous les participants reçoivent de l'or et de l'XP.
+Duelle sind auf diesem Server ausgeschaltet.	Les duels sont désactivés sur ce serveur.
+<@{user}> hat noch keine Figur. `/adventure start` legt eine an.	<@{user}> n'a pas encore de personnage. `/adventure start` en crée un.
+<@{user}> ruht sich noch vom letzten Duell aus, bis <t:{next}:R>.	<@{user}> récupère encore du dernier duel, jusqu'à <t:{next}:R>.
+⚔️ <@{}> gegen <@{}>, beide auf Level {level}.\n🏆 <@{winner}> gewinnt nach {rounds} Runden! Beide lernen etwas dazu.	⚔️ <@{}> contre <@{}>, tous deux au niveau {level}.\n🏆 <@{winner}> gagne après {rounds} rounds ! Les deux apprennent quelque chose.
+{text}\n\n{emoji} **{}** · Level {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}	{text}\n\n{emoji} **{}** · Niveau {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}
+Trank ({})	Potion ({})
+Abwehren	Parer
+Fliehen	Fuir
+⚔️ Kampf	⚔️ Combat
+<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}	<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}
+Weiterziehen	Continuer
+<@{who}> hat noch keine Figur.	<@{who}> n'a pas encore de personnage.
+🗺️ Erfahrenste Figuren	🗺️ Les plus expérimentés
+⚔️ <@{to}>, <@{from}> fordert dich zum Duell! Beide kämpfen auf demselben Level, zu verlieren gibt es nichts.	⚔️ <@{to}>, <@{from}> te défie en duel ! Vous combattez au même niveau et il n'y a rien à perdre.
+Diese Herausforderung ist nicht für dich.	Ce défi n'est pas pour toi.
+Das Duell fällt aus.	Le duel est annulé.
+Diese Herausforderung ist abgelaufen.	Ce défi a expiré.
+Das ist nicht deine Figur. Deine zeigt `/adventure hero`.	Ce n'est pas ton personnage. `/adventure hero` affiche le tien.
+Schildstoß	Coup de bouclier
+trifft hart und halbiert den nächsten Treffer	frappe fort, divise le coup suivant par deux
+Feuerball	Boule de feu
+macht mehr als doppelten Schaden	inflige plus du double de dégâts
+Doppelschuss	Double tir
+schießt zweimal hintereinander	tire deux fois de suite
+Heilendes Licht	Lumière guérisseuse
+macht Schaden und heilt etwas	inflige des dégâts et soigne un peu
+Riesenratte	Rat géant
+Höhlenfledermaus	Chauve-souris des cavernes
+Schattenwolf	Loup des ombres
+Kellerspinne	Araignée de cave
+Wildschwein mit Laune	Sanglier grognon
+Kobold	Gobelin
+Müder Zombie	Zombie fatigué
+Steingolem	Golem de pierre
+Laufender Kaktus	Cactus ambulant
+Wüstenskorpion	Scorpion du désert
+Klappergeist	Fantôme à chaînes
+Brückentroll	Troll des ponts
+Tiefseekrake	Kraken des abysses
+Sumpfschlange	Serpent des marais
+Glutdrache Fauch	Dragon de braise Souffle
+Eismammut Grummel	Mammouth de glace Grognon
+Graf Zahnweh	Comte Mal-de-Dents
+Tintenfürst Oktavius	Seigneur d'encre Octavius
+Rostkoloss XR-7	Colosse de rouille XR-7
+Sturmgeist Böe	Esprit de la tempête Rafale
+Urzeitechse Knirsch	Lézard antique Croc
+im Nebelwald	dans la forêt brumeuse
+in einer alten Mine	dans une vieille mine
+am Fuß des Vulkans	au pied du volcan
+in den Ruinen	dans les ruines
+im verlassenen Turm	dans la tour abandonnée
+am Kristallsee	au bord du lac de cristal
+auf der Hochebene	sur le haut plateau
+im Kanal unter der Stadt	dans les tunnels sous la ville
+Stabiler Ast	Branche solide
+Holzwaffe	Arme en bois
+Bronzewaffe	Arme en bronze
+Eisenwaffe	Arme en fer
+Stahlwaffe	Arme en acier
+Silberwaffe	Arme en argent
+Mondsteinwaffe	Arme en pierre de lune
+Kristallwaffe	Arme en cristal
+Drachenwaffe	Arme de dragon
+Sternenwaffe	Arme des étoiles
+Legendäre Waffe	Arme légendaire
+Alter Pullover	Vieux pull
+Stoffrüstung	Armure en tissu
+Lederrüstung	Armure en cuir
+Nietenrüstung	Armure cloutée
+Kettenhemd	Cotte de mailles
+Eisenrüstung	Armure en fer
+Stahlrüstung	Armure en acier
+Mondsteinrüstung	Armure en pierre de lune
+Drachenrüstung	Armure de dragon
+Sternenrüstung	Armure des étoiles
+Legendäre Rüstung	Armure légendaire
+In <#{c}> antworte ich auf jede Nachricht.	Je réponds à chaque message dans <#{c}>.
+Jedes Mitglied darf {} Fragen am Tag stellen.	{} questions max par membre et par jour.
+Du hast heute schon {limit} Fragen gestellt. Morgen geht es weiter.	Tu as déjà posé {limit} questions aujourd'hui. Réessaie demain.
+offen	ouverte
+angenommen	acceptée
+abgelehnt	refusée
+Bewerbung „{name}“ vom {}: {state}	Candidature « {name} » du {} : {state}
+Du kannst dich <t:{until}:R> wieder bewerben.	Tu pourras postuler à nouveau <t:{until}:R>.
+Bewerbung: {}	Candidature : {}
+Die Rolle ließ sich nicht vergeben. {}	Le rôle n'a pas pu être attribué. {}
+🎉 Deine Bewerbung „{}“ auf **{server}** wurde angenommen.	🎉 Ta candidature « {} » sur **{server}** a été acceptée.
+✅ Angenommen von <@{by}>	✅ Acceptée par <@{by}>
+Deine Bewerbung „{}“ auf **{server}** wurde leider abgelehnt.	Ta candidature « {} » sur **{server}** a été refusée.
+❌ Abgelehnt von <@{by}>	❌ Refusée par <@{by}>
+Die Bewerbung ließ sich nicht senden. {}	La candidature n'a pas pu être envoyée. {}
+<@{0}> · {1}\nKonto seit <t:{2}:D>	<@{0}> · {1}\nCompte depuis le <t:{2}:D>
+Ich brauche dafür „Server verwalten“. {}	Il me faut « Gérer le serveur » pour ça. {}
+🛡️ „{}“ ist aktiv. Wer „Server verwalten“ hat, ist ausgenommen.	🛡️ « {} » est actif. Les membres avec « Gérer le serveur » sont exemptés.
+💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten.	💾 Sauvegarde {n} : {r} rôles et {c} salons. Les messages ne sont pas inclus.
+Übernommen als Sicherung {n}. Mit `/backup restore` legst du alles an.	Importée comme sauvegarde {n}. Utilise `/backup restore` pour tout créer.
+Sicherung von „{}“ vom <t:{}:f>: Ich lege alle Rollen und Kanäle an, deren Namen hier fehlen. Vorhandenes bleibt unverändert, gelöscht wird nichts.	Sauvegarde de « {} » du <t:{}:f> : je crée tous les rôles et salons dont le nom manque ici. Ceux qui existent restent tels quels, rien n'est supprimé.
+{}. „{}“ <t:{}:f> · {} Rollen, {} Kanäle	{}. « {} » <t:{}:f> · {} rôles, {} salons
+✅ {roles} Rollen und {channels} Kanäle angelegt.	✅ {roles} rôles et {channels} salons créés.
+ Einiges ging nicht: {e}	 Certaines choses ont échoué : {e}
+🏓 Pong! ({delay} ms)	🏓 Pong ! ({delay} ms)
+Bumps bei DISBOARD: {n}	Bumps sur DISBOARD : {n}
+Danke fürs Bumpen, <@{user}>! Das war dein {count}. Bump. Der nächste geht <t:{next}:R>.	Merci pour le bump, <@{user}> ! Ça fait {count}. Le prochain sera possible <t:{next}:R>.
+Danke fürs Bumpen! Der nächste geht <t:{next}:R>.	Merci pour le bump ! Le prochain sera possible <t:{next}:R>.
+{ping}⏰ Der Server kann wieder gebumpt werden: `/bump`	{ping}⏰ Le serveur peut de nouveau être bumpé : `/bump`
+Nächster Bump: <t:{at}:R>	Prochain bump : <t:{at}:R>
+Sammelkarten: {} verschiedene, zusammen {}	Cartes à échanger : {} uniques, {} en tout
+Der nächste Zug ist <t:{next}:R> bereit.	Ton prochain tirage sera prêt <t:{next}:R>.
+Davon hast du jetzt {count}.	Tu en as maintenant {count}.
+<@{user}> zieht eine Karte. Noch {left} Züge.	<@{user}> tire une carte. {left} restants.
+<@{who}> hat **{}** von {} Karten.	<@{who}> a **{}** des {} cartes.
+🔄 <@{}>, <@{own}> bietet dir **{}** für dein(e) **{}**.	🔄 <@{}>, <@{own}> te propose **{}** contre ta carte **{}**.
+{n} doppelte Karten verkauft.{}	{n} cartes en double vendues.{}
+✅ Getauscht: <@{}> bekommt **{}**, <@{}> bekommt **{}**.	✅ Échangé : <@{}> reçoit **{}**, <@{}> reçoit **{}**.
+Verwarnung vom {}: {}	Avertissement du {} : {}
+👢 {} wurde gekickt.	👢 {} a été expulsé.
+🔨 {name} wurde gebannt.	🔨 {name} a été banni.
+🕊️ <@{user}> ist nicht mehr gebannt.	🕊️ <@{user}> n'est plus banni.
+🐢 Eine Nachricht alle {s} Sekunden.	🐢 Un message toutes les {s} secondes.
+<@{user}> durch {}\n**Grund:** {reason}\nVerwarnung Nr. {count}	<@{user}> par {}\n**Raison :** {reason}\nAvertissement n° {count}
+⚠️ Du wurdest auf **{server}** verwarnt: {reason}	⚠️ Averti sur **{server}** : {reason}
+⚠️ <@{user}> hat jetzt {count} Verwarnungen.	⚠️ <@{user}> a {count} avertissements.
+{count} Verwarnungen (automatisch)	{count} avertissements (automatique)
+ Automatische Strafe: {}	 Sanction automatique : {}
+{}. <t:{}:d> von {by}: {}	{}. <t:{}:d> par {by} : {}
+<@{}> hat keine Verwarnungen.	<@{}> n'a aucun avertissement.
+**Verwarnungen von <@{}>**\n{t}	**Avertissements de <@{}>**\n{t}
+Höchstens {MAX_RULES} Kanäle je Server.	{MAX_RULES} salons maximum par serveur.
+Nachrichten bleiben höchstens {MAX_MINUTES} Minuten, also eine Woche.	Les messages peuvent rester {MAX_MINUTES} minutes maximum, soit une semaine.
+Reaktionen {}	réactions {}
+löschen nach {} Minuten	supprimer après {} minutes
+Beitrag von {}	Message de {}
+<@{}>, hier sind nur Bilder und Dateien erlaubt. Zum Antworten eignet sich ein Thread.	<@{}>, seules les images et les fichiers sont autorisés ici. Un fil est parfait pour répondre.
+Geburtstag: {day}.{month}.	Anniversaire : {day}/{month}
+Abwesend seit {}: {text}	Absent depuis {} : {text}
+Erinnerung am {}: {}	Rappel du {} : {}
+Vorschlag: {}	Suggestion : {}
+Abgestimmt über {votes} Vorschläge	A voté sur {votes} suggestions
+💤 <@{user}> ist weg: {reason}	💤 <@{user}> est absent : {reason}
+🎂 Gemerkt: {day}. {}	🎂 C'est noté : {day} {}.
+{d}. {month} · <@{u}>	{d} {month} · <@{u}>
+Höchstens {MAX_REMINDERS} Erinnerungen.	{MAX_REMINDERS} rappels maximum.
+⏰ Ich erinnere dich <t:{at}:R>.	⏰ Je te le rappellerai <t:{at}:R>.
+Danke! Dein Vorschlag steht in <#{channel}>.	Merci ! Ta suggestion est dans <#{channel}>.
+💤 <@{}> ist seit <t:{at}:R> weg: {reason}	💤 <@{}> est absent depuis <t:{at}:R> : {reason}
+👋 Willkommen zurück, <@{}>!	👋 Content de te revoir, <@{}> !
+🎂 Alles Gute zum Geburtstag, {names}!	🎂 Joyeux anniversaire, {names} !
+Prüfsumme zum anonymen Beitrag Nr. {number} vom {}, zum Sperren bei Missbrauch	Somme de contrôle du message anonyme n° {number} du {}, contre les abus
+Anonymer Beitrag vom {}, wartet auf das Team	Message anonyme du {}, en attente de l'équipe
+{review} Auf dem Server sieht niemand deinen Namen. Der Bot merkt sich sieben Tage lang eine Prüfsumme, damit das Team Störer sperren kann. Wer den Bot betreibt, könnte sie mit Aufwand dir zuordnen, und Discord kennt dein Konto immer.	{review} Personne sur le serveur ne voit ton nom. Le bot garde une somme de contrôle sept jours pour que l'équipe puisse bloquer les abus. L'hébergeur du bot pourrait remonter jusqu'à toi avec un peu d'effort, et Discord connaît toujours ton compte.
+🤫 Anonymer Beitrag Nr. {number}	🤫 Message anonyme n° {number}
+✅ Anonyme Beiträge erscheinen in <#{channel}>.	✅ Messages anonymes dans <#{channel}>.
+Gesperrt. Mit `/manage confess unblock` und der Nummer {number} hebst du das auf.	Bloqué. Utilise `/manage confess unblock` avec le numéro {number} pour le lever.
+Aufgehobene Sperren: {n}	Blocages levés : {n}
+Warte noch {} Minuten bis zum nächsten Beitrag.	Attends {} min avant le prochain message.
+✅ Freigegeben von <@{by}> als Nr. {number}	✅ Validé par <@{by}> sous le n° {number}
+🚫 Abgelehnt und gesperrt von <@{by}>, Sperre Nr. {number}	🚫 Refusé et bloqué par <@{by}>, blocage n° {number}
+Danke. Dein Beitrag steht in <#{channel}>, ohne deinen Namen.	Merci. Ton message est dans <#{channel}>, sans ton nom.
+`/{name}` ist schon ein Befehl des Bots.	`/{name}` est déjà une commande du bot.
+⏸️ `/{name}` ist aus.	⏸️ `/{name}` est désactivée.
+✅ `/{name}` ist bereit.	✅ `/{name}` est prête.
+🗑️ `/{name}` gelöscht.	🗑️ `/{name}` supprimée.
+`/{name}` ist schon ein Sound.	`/{name}` est déjà un son.
+Höchstens {MAX_COMMANDS} eigene Befehle je Server.	{MAX_COMMANDS} commandes perso maximum par serveur.
+✅ `/{name}` ist bereit. Schaltflächen, erlaubte Rollen und mehr stellst du im Dashboard ein.	✅ `/{name}` est prête. Boutons, rôles autorisés et plus se règlent dans le tableau de bord.
+Höchstens {MAX_REPLIES} Antworten je Server.	{MAX_REPLIES} réponses maximum par serveur.
+✅ Ich antworte jetzt auf „{trigger}“.	✅ Je réponds maintenant à « {trigger} ».
+Höchstens {MAX_PLANNED} geplante Nachrichten.	{MAX_PLANNED} messages programmés maximum.
+🗓️ Nr. {id} kommt <t:{at}:f> in <#{}>.	🗓️ N° {id} : envoi <t:{at}:f> dans <#{}>.
+Dafür brauchst du eine dieser Rollen: {roles}.	Il te faut l'un de ces rôles pour ça : {roles}.
+Diesen Befehl gibt es nur in {all}.	Cette commande ne marche que dans {all}.
+Das geht wieder <t:{ready}:R>.	Tu pourras recommencer <t:{ready}:R>.
+Ich kann die Rolle <@&{role}> nicht ändern. {text}	Impossible de modifier <@&{role}>. {text}
+✅ Du hast jetzt <@&{role}>.	✅ Tu as maintenant <@&{role}>.
+✅ Du hast <@&{role}> nicht mehr.	✅ Tu n'as plus <@&{role}>.
+Höchstens {MAX_LINKS} Schaltflächen je Nachricht.	{MAX_LINKS} boutons maximum par message.
+„{e}“ ist kein Emoji.	« {e} » n'est pas un émoji.
+Höchstens {max} Emojis.	{max} émojis maximum.
+Höchstens {MAX_OWN} eigene Fragen.	{MAX_OWN} questions à toi maximum.
+Frage vom {day:02}.{month:02}.	Question du {day:02}/{month:02}
+Ab jetzt kommt täglich um {hour} Uhr eine Frage in <#{channel}>.	Désormais, une question arrivera dans <#{channel}> chaque jour à {hour}:00, heure allemande.
+Gespeichert als Frage {}.	Enregistrée comme question {}.
+Täglich um {} Uhr in <#{c}>.	Chaque jour à {}:00 (Allemagne) dans <#{c}>.
+Noch offen: {open} eigene, {left} aus der Liste.	Restent à venir : {open} à toi, {left} de la liste.
+Spielgeld: {}, Tagesserie: {}	Pièces : {}, série quotidienne : {}
+Gekauft im Shop: {n}× {name}	Acheté dans la boutique : {n}× {name}
+<@{user}> hat jetzt **{coins}** {}.	<@{user}> a maintenant **{coins}** {}.
+🎁 Du bekommst **{coins}** {}. Serie: {days} Tage.	🎁 Tu reçois **{coins}** {}. Série : {days} jours.
+Die nächste Belohnung gibt es <t:{next}:R>.	Prochaine récompense <t:{next}:R>.
+<@{who}> hat **{}** {}\nBesitz: {items}	<@{who}> a **{}** {}\nPossède : {items}
+💼 {job} und **{coins}** {} verdient.	💼 {job} et gagné **{coins}** {}.
+Du bist müde. Arbeiten geht wieder <t:{next}:R>.	Tu es fatigué. Tu pourras retravailler <t:{next}:R>.
+💸 <@{own}> schenkt <@{}> **{amount}** {}.	💸 <@{own}> donne à <@{}> **{amount}** {}.
+Die Währung heißt jetzt {}.	La monnaie s'appelle désormais {}.
+{} Du hast nichts bezahlt.	{} Tu n'as pas été débité.
+🛍️ Du hast **{}** gekauft.	🛍️ Tu as acheté **{}**.
+Einsatz: {}\nDu: {}\nBank: {} `?`	Mise : {}\nToi : {}\nCroupier : {} `?`
+Verloren (−{})	Perdu (−{})
+Gewonnen (+{})	Gagné (+{})
+Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}	Toi : {}\nCroupier : {}\n\n**{result}** · Solde : {coins}
+Verloren (−{bet})	Perdu (−{bet})
+{shown}\n**{result}** · Guthaben: {} {}	{shown}\n**{result}** · Solde : {} {}
+Termin angelegt: {title} am {at}	Évènement créé : {title} le {at}
+Termin {title} am {at}: {answer}	Évènement {title} le {at} : {answer}
+\n+{} weitere	\n+{} de plus
+❌ Abgesagt: {}	❌ Annulé : {}
+✅ Dabei ({}{max})	✅ J'y vais ({}{max})
+❔ Vielleicht ({})	❔ Peut-être ({})
+🚫 Nicht dabei ({})	🚫 N'y vont pas ({})
+<t:{}:f> · [{}]({link}) · {} dabei	<t:{}:f> · [{}]({link}) · {} participants
+⏰ **{}** beginnt <t:{}:R>. {names}	⏰ **{}** commence <t:{}:R>. {names}
+Höchstens {MAX_FEEDS} Abos je Server.	{MAX_FEEDS} abonnements maximum par serveur.
+✅ Abo {id}: `{}`. Neues erscheint in <#{channel}>, geprüft wird alle fünf Minuten.	✅ Abonnement {id} : `{}`. Les actus arrivent dans <#{channel}>, vérifiées toutes les cinq minutes.
+▶️ Neues Video von **{}**	▶️ Nouvelle vidéo de **{}**
+🔴 **{}** ist jetzt live!	🔴 **{}** est en direct !
+📰 Neues von **{}**	📰 Du nouveau de **{}**
+Ein neuer Wurf braucht 1 bis 60 Minuten.	Un nouveau lancer prend de 1 à 60 minutes.
+Angeln: {} Fänge, {} verschiedene, {} Punkte	Pêche : {} prises, {} différentes, {} points
+Die Fische haben sich verzogen. Der nächste Wurf geht <t:{next}:R>.	Les poissons ont fui. Prochain lancer prêt <t:{next}:R>.
+\n✨ Neu in deiner Sammlung!	\n✨ Nouveau dans ta collection !
+\n📏 Dein bisher größter!	\n📏 Ton plus gros jusqu'ici !
+<@{user}> zieht etwas aus dem Wasser:\n## {}\n{} · {size} cm{state}\n\nNoch {left} Würfe · {} Köder	<@{user}> sort quelque chose de l'eau :\n## {}\n{} · {size} cm{state}\n\n{left} lancers, {} appât
+Noch einmal	Relancer
+Alles verkaufen	Tout vendre
+🎣 Angeln	🎣 Pêche
+Punkte	points
+Dein Korb ist leer.	Ton panier est vide.
+ (+{coins} Punkte)	 (+{coins} points)
+🧺 <@{user}> verkauft {count} Fänge.{gain}	🧺 <@{user}> vend {count} prises.{gain}
+Nächste: {} für **{price}** {unit}	Suivant : {} pour **{price}** {unit}
+Eine bessere gibt es nicht.	Il n'y a pas mieux.
+<@{user}> hat **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** Köder\n{TIN} Köder für **{TIN_PRICE}** {unit}. Jeder Wurf verbraucht einen und lockt Selteneres an.\n\n{note}	<@{user}> a **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** appâts\n{TIN} appâts pour **{TIN_PRICE}** {unit}. Chaque lancer en utilise un et attire des poissons plus rares.\n\n{note}
+Bessere Angel	Meilleure canne
+Köder	Appâts
+Auswerfen	Lancer
+🏪 Angelladen	🏪 Boutique de pêche
+Dafür reicht es gerade nicht, oder mehr davon geht nicht.	Tu n'as pas les moyens pour l'instant, ou tu ne peux pas en avoir plus.
+<@{who}> kennt **{}** von {} Arten, {} Fänge.\n🎣 {} · 🪱 {} Köder · {} Würfe bereit\n🧺 {count} im Korb, wert {coins} {unit}	<@{who}> connaît **{}** des {} espèces, {} prises.\n🎣 {} · 🪱 {} appâts · {} lancers prêts\n🧺 {count} dans le panier, valeur {coins} {unit}
+🐟 Fangbuch	🐟 Carnet de prises
+Fänge	prises
+Arten	espèces
+🎣 Beste Angler	🎣 Meilleurs pêcheurs
+Das ist nicht deine Angel. Wirf mit `/fishing cast` selbst eine aus.	Ce n'est pas ta canne. Utilise `/fishing cast` pour la tienne.
+Stock mit Schnur	Bâton avec une ficelle
+Bambusangel	Canne en bambou
+Glasfaserangel	Canne en fibre de verre
+Karbonangel	Canne en carbone
+Hochseeangel	Canne de haute mer
+Angel des Wasserkönigs	Canne du roi des eaux
+Richtige Antworten im Quiz: {n}	Bonnes réponses au quiz : {n}
+Minispiele: {played} gespielt, {won} gewonnen	Mini-jeux : {played} joués, {won} gagnés
+Hat im Zählkanal zuletzt gezählt	Dernier à compter dans le salon de comptage
+In <#{c}> wird jetzt gezählt. Beginnt mit 1. Niemand darf zweimal hintereinander.	Le comptage commence dans <#{c}>. Commence à 1. Jamais deux fois de suite.
+{} <@{}> ist dran.	{} C'est au tour de <@{}>.
+🏆 {} <@{}> gewinnt!{note}	🏆 {} <@{}> gagne !{note}
+<@{}> gegen <@{}>\n{head}	<@{}> contre <@{}>\n{head}
+```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}	```\n{}\n```\nEssais : {}\nProposé : {used}{end}
+🏆 Richtig, es war **{hint}**! Versuche: {tries}{note}	🏆 Bravo, c'était **{hint}** ! Essais : {tries}{note}
+{hint}\nVersuche: {tries}	{hint}\nEssais : {tries}
+Ich denke an eine Zahl von 1 bis {max}.\n{state}	Je pense à un nombre de 1 à {max}.\n{state}
+**{question}**\n✅ {}\n<@{user}> wusste es!{note}	**{question}**\n✅ {}\n<@{user}> savait !{note}
+**{question}**\nJede Person hat einen Versuch.	**{question}**\nChacun a un seul essai.
+<@{}> gegen <@{}>	<@{}> contre <@{}>
+🏆 <@{}> gewinnt!	🏆 <@{}> gagne !
+{} gegen {}\n{result}	{} contre {}\n{result}
+Du nimmst {}. Jetzt fehlt noch die andere Person.	Tu prends {}. Il manque l'autre personne.
+Schreib eine Zahl von 1 bis {max}.	Écris un nombre de 1 à {max}.
+{n} ist zu klein.	{n} est trop petit.
+{n} ist zu groß.	{n} est trop grand.
+Wort mit fünf Buchstaben	Mot de cinq lettres
+Was ist gemeint?	Qu'est-ce que c'est ?
+ (für heute gibt es kein Spielgeld mehr)	 (plus de pièces de jeux aujourd'hui)
+{}: {} von {} gewonnen	{} : {} gagnés sur {}
+<@{who}> hat noch nichts gespielt.	<@{who}> n'a pas encore joué.
+<@{who}> hat **{won}** von **{played}** Spielen gewonnen.\n\n{lines}	<@{who}> a gagné **{won}** parties sur **{played}**.\n\n{lines}
+Siege	victoires
+🎮 Spiele	🎮 Jeux
+💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**.	💥 <@{}> a tout arrêté à **{reached}**. {why} On reprend à **1**.
+Dieses Feld ist schon offen.	Cette case est déjà ouverte.
+Hier steckt eine Fahne. Nimm sie erst weg.	Il y a un drapeau ici. Retire-le d'abord.
+💥 Verloren!	💥 Perdu !
+🏆 Geschafft!{note}	🏆 Réussi !{note}
+🚩 Du setzt gerade Fahnen.	🚩 Tu poses des drapeaux.
+Tippe auf ein Feld.	Touche une case.
+💣 **Minesweeper** · <@{}>\nMinen: {} · Fahnen: {flags}\n{state}	💣 **Démineur** · <@{}>\nMines : {} · Drapeaux : {flags}\n{state}
+🚩 Fahnen	🚩 Drapeaux
+Aufgeben	Abandonner
+Diese Karte liegt schon offen.	Cette carte est déjà retournée.
+🧩 **Memory** · <@{own}>\nVersuche: {} · Ziel: höchstens {LIMIT}	🧩 **Memory** · <@{own}>\nEssais : {} · Objectif : {LIMIT} maximum
+🧩 **Memory**\n<@{}> {} : {} <@{}>	🧩 **Memory**\n<@{}> {} : {} <@{}>
+🏆 <@{w}> gewinnt!{note}	🏆 <@{w}> gagne !{note}
+Alle Paare gefunden!	Toutes les paires sont trouvées !
+<@{0}> deckt auf. Ein Paar darf man behalten und weitermachen.	<@{0}> joue. Une paire trouvée, on rejoue.
+Mehr Tipps gibt es nicht.	Il n'y a plus d'indices.
+Auflösen darf nur, wer das Rätsel gestartet hat.	Seul l'auteur de la devinette peut la révéler.
+🏆 <@{user}> hat es: **{answer}**{note}	🏆 <@{user}> a trouvé : **{answer}**{note}
+Es war **{answer}**.	C'était **{answer}**.
+Was ist gemeint?\n`{letters}`	Qu'est-ce que c'est ?\n`{letters}`
+Tipp	Indice
+Auflösen	Révéler
+🧐 Emoji-Rätsel	🧐 Devinette en émojis
+🗣️ **Wahrheit** für <@{user}>\n### {text}	🗣️ **Vérité** pour <@{user}>\n### {text}
+🎬 **Pflicht** für <@{user}>\n### {text}	🎬 **Action** pour <@{user}>\n### {text}
+Wer traut sich? Wähle Wahrheit oder Pflicht. Was dir unangenehm ist, lässt du einfach aus.	Qui ose ? Choisis action ou vérité. Passe tout simplement ce qui te met mal à l'aise.
+Wahrheit	Vérité
+Pflicht	Action
+Zufall	Au hasard
+🎭 Wahrheit oder Pflicht	🎭 Action ou vérité
+Weiter geht es nur, wenn die Person klickt, die angefangen hat.	Seule la personne qui a lancé peut continuer.
+Nächste Frage	Question suivante
+🤔 Würdest du eher …	🤔 Tu préfères …
+Du warst zu früh und musst diese Runde aussetzen.	Trop tôt : tu passes ce tour.
+⏱️ Zu früh!	⏱️ Trop tôt !
+⚡ <@{user}> war mit {} ms am schnellsten!{note}	⚡ <@{user}>, le plus rapide : {} ms !{note}
+⚡ **Jetzt!**	⚡ **Maintenant !**
+Klick!	Clique !
+⚡ Gleich wird der Knopf grün. Wer dann zuerst klickt, gewinnt. Wer zu früh klickt, ist raus.	⚡ Le bouton va devenir vert. Le premier clic après ça gagne. Si tu cliques trop tôt, tu es éliminé.
+Warten …	Attends …
+Überspringen darf nur, wer das Spiel gestartet hat.	Seule la personne qui a lancé la partie peut passer.
+Übersprungen: {} = {}	Passé : {} = {}
+Jemand war schneller, es läuft schon die nächste Aufgabe.	Quelqu'un a été plus rapide, le calcul suivant est déjà là.
+❌ Das stimmt nicht. Versuch es noch einmal!	❌ Ce n'est pas ça. Réessaie !
+Schreib eine Zahl.	Écris un nombre.
+✅ <@{user}>: {} = {}	✅ <@{user}> : {} = {}
+Aufgabe {} von {ROUNDS}\n## {}	Calcul {} sur {ROUNDS}\n## {}
+Niemand hat gewonnen.	Personne n'a gagné.
+Gleichstand an der Spitze!{note}	Égalité en tête !{note}
+Antworten	Répondre
+🧮 Kopfrechnen	🧮 Calcul mental
+Der erste Schuss ist gefallen, jetzt bleibt alles, wo es ist.	Le premier tir est parti, tout reste en place.
+🚢 Deine Flotte, nur du siehst sie:\n{picture}	🚢 Ta flotte, visible par toi seul :\n{picture}
+Dorthin hast du schon geschossen.	Tu as déjà tiré là.
+🌊 <@{user}> trifft nur Wasser.	🌊 <@{user}> ne touche que de l'eau.
+💥 <@{user}> versenkt ein Schiff!	💥 <@{user}> coule un navire !
+💥 <@{user}> trifft und darf noch einmal.	💥 <@{user}> touche et peut retirer.
+🏆 <@{}> gewinnt!{note}	🏆 <@{}> gagne !{note}
+🎯 <@{}> schießt.	🎯 C'est à <@{}> de tirer.
+🚢 **Schiffe versenken**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}	🚢 **Bataille**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}
+Meine Flotte	Ma flotte
+Neu aufstellen	Replacer
+In diese Richtung bewegt sich nichts.	Rien ne bouge dans cette direction.
+🏆 {} erreicht!{note}	🏆 Tu as atteint {} !{note}
+Kein Zug mehr möglich.	Plus aucun coup possible.
+Schiebe gleiche Zahlen zusammen, bis {} da steht.	Regroupe les nombres égaux pour obtenir {}.
+🔢 **2048** · <@{}> · Punkte: {}\n```\n{field}\n```{state}	🔢 **2048** · <@{}> · Points : {}\n```\n{field}\n```{state}
+Beenden	Arrêter
+Das Wort braucht genau {LETTERS} Buchstaben.	Il faut un mot de {LETTERS} lettres.
+Dieses Wort hattest du schon.	Tu as déjà essayé ce mot.
+🏆 Erraten!{note}	🏆 Trouvé !{note}
+Es war **{word}**.	C'était **{word}**.
+🟩 richtig · 🟨 andere Stelle · ⬛ nicht im Wort	🟩 juste · 🟨 mal placée · ⬛ absente du mot
+Nicht im Wort: {missing}	Pas dans le mot : {missing}
+<@{}> sucht ein Wort mit {LETTERS} Buchstaben.\n\n{}\n\n{state}	<@{}> cherche un mot de {LETTERS} lettres.\n\n{}\n\n{state}
+Wort eingeben	Entrer un mot
+🟩 Wortraten	🟩 Mot mystère
+Rolle <@&{role}>	Rôle <@&{role}>
+mindestens Level {}	au moins niveau {}
+Konto älter als {} Tage	compte de plus de {} jours
+Dafür fehlt dir etwas. Nötig: {}.	Il te manque quelque chose. Requis : {}.
+Teilnahme am Gewinnspiel „{}“	Inscription au giveaway « {} »
+🎉 Neu ausgelost: {} – **{}**	🎉 Nouveau tirage : {} – **{}**
+`{id}` {prize} – <t:{}:R>, {} dabei	`{id}` {prize} – <t:{}:R>, {} participants
+Gewinnspiel gestartet. Nachrichten-ID: `{}`	Giveaway lancé. ID du message : `{}`
+Ich kann hier nicht schreiben. {}	Je ne peux pas écrire ici. {}
+🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen.	🎉 Tu participes ! ({n} inscrits) Reclique pour te retirer.
+Das Gewinnspiel **{}** endet ohne Teilnehmende.	Le giveaway **{}** se termine sans participants.
+🎉 Glückwunsch {}! Gewonnen: **{}**	🎉 Bravo {} ! Tu as gagné : **{}**
+Endet <t:{}:R>\nGewinner: {}	Se termine <t:{}:R>\nGagnants : {}
+Beendet – gewonnen: {}	Terminé – gagné par : {}
+\nVoraussetzung: {t}	\nCondition : {t}
+\nDoppelte Chance mit <@&{r}>	\nDouble chance avec <@&{r}>
+Das geht nur in <#{only}>.	Ça ne marche que dans <#{only}>.
+Level {}: {} Punkte, {} Nachrichten, {} Minuten im Sprachkanal	Niveau {} : {} points, {} messages, {} minutes en salons vocaux
+<@{user}> ist jetzt Level {level}.	<@{user}> est maintenant niveau {level}.
+**Level {level}** · Platz {}\n{progress} / {} XP · {} Nachrichten · {} Minuten Sprache	**Niveau {level}** · Rang {}\n{progress} / {} XP · {} messages · {} minutes en vocal
+Meldung beim Aufstieg {manage}	Message au passage de niveau {manage}
+{} Nachrichten  ·  {} Minuten Sprache	{} messages  ·  {} minutes en vocal
+Level {level}   #{place}	Niveau {level}   #{place}
+**{name}** · Level {level} · Platz {place}\n{progress} / {next} XP · {details}	**{name}** · Niveau {level} · Rang {place}\n{progress} / {next} XP · {details}
+Ab Level {wanted} gibt es <@&{}>.	Dès le niveau {wanted}, tu reçois <@&{}>.
+Keine Rolle mehr für Level {wanted}.	Plus de rôle pour le niveau {wanted}.
+In <#{c}> gibt es wieder XP.	L'XP est de nouveau active dans <#{c}>.
+In <#{c}> gibt es kein XP mehr.	Il n'y a plus d'XP dans <#{c}>.
+Es gibt jetzt {} % der üblichen Punkte.	Les membres gagnent {} % des points normaux.
+Level {n}: <@&{r}>	Niveau {n} : <@&{r}>
+**Belohnungen**\n{}\n**Ohne XP:** {}\n**Tempo:** {} %	**Récompenses**\n{}\n**Sans XP :** {}\n**Vitesse :** {} %
+**Kanal:** {channel}\n{}	**Salon :** {channel}\n{}
+Von <@{}> in <#{channel}>\n{}	Par <@{}> dans <#{channel}>\n{}
+Ältere Nachricht in <#{channel}>, Inhalt nicht bekannt.	Ancien message dans <#{channel}>, contenu inconnu.
+{} Nachrichten in <#{channel}>	{} messages dans <#{channel}>
+Von <@{}> in <#{}> · [Zur Nachricht]({})\n**Vorher:** {}\n**Jetzt:** {}	Par <@{}> dans <#{}> · [Voir le message]({})\n**Avant :** {}\n**Après :** {}
+<@{}> ({})\nKonto erstellt <t:{created}:R>	<@{}> ({})\nCompte créé <t:{created}:R>
+<@{}> kam in <#{c}>	<@{}> a rejoint <#{c}>
+<@{}> verließ <#{c}>	<@{}> a quitté <#{c}>
+<@{}> wechselte von <#{a}> zu <#{b}>	<@{}> est passé de <#{a}> à <#{b}>
+{target}durch <@{}>	{target}par <@{}>
+\n**Grund:** {}	\n**Raison :** {}
+**{}**\n{} Mitglieder · {} Kanäle	**{}**\n{} membres · {} salons
+Server-ID {guild}	ID du serveur {guild}
+Hallo {name}	Salut {name}
+Discord antwortet mit {} (Code {}): {}	Discord répond {} (code {}) : {}
+Mir fehlen Rechte. Nötig sind: {bot_needs}.	Permissions manquantes : {bot_needs}.
+/{command} durch {}	/{command} par {}
+🔇 <@{user}> ist bis <t:{until}:f> stummgeschaltet.	🔇 <@{user}> est exclu jusqu'au <t:{until}:f>.
+<@{user}> hat keinen Timeout.	<@{user}> n'est pas exclu.
+🔊 Der Timeout von <@{user}> ist aufgehoben.	🔊 L'exclusion de <@{user}> a été levée.
+Keine löschbaren Nachrichten gefunden. {hint}	Aucun message à supprimer. {hint}
+🧹 {n} Nachrichten gelöscht.	🧹 {n} messages supprimés.
+{text} Mehr passende gab es nicht. {hint}	{text} Il n'y en avait plus d'autres correspondants. {hint}
+Offenes Gespräch mit dem Team	Conversation ouverte avec l'équipe
+Für private Nachrichten an das Team gesperrt	Bloqué pour les messages privés à l'équipe
+**An das Mitglied:** {answer}	**Au membre :** {answer}
+Das Team von **{}** hat das Gespräch beendet. Schreib mir einfach wieder, wenn noch etwas ist.	L'équipe de **{}** a terminé la conversation. Réécris-moi s'il y a autre chose.
+**Team {}:** {text}	**Équipe {} :** {text}
+Das Mitglied nimmt keine Direktnachrichten an. {}	Ce membre refuse les messages privés. {}
+Du schreibst jetzt an **{}**.	Tu écris maintenant à **{}**.
+✅ Gesendet an **{}**.	✅ Envoyé à **{}**.
+{ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> a écrit à l'équipe.
+✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ L'équipe de **{}** a ton message. Sa réponse arrivera ici.
+Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	Seuls <@&{role}> et les gestionnaires contrôlent la musique. Tout le monde peut ajouter des titres, `/skip` lance un vote.
+Der nächste Titel wird geladen, {n} warten.	Le titre suivant charge, {n} en attente.
+🔀 {n} Titel gemischt.	🔀 {n} titres mélangés.
+🗑️ {title} entfernt.	🗑️ {title} retiré.
+… und {hidden} weitere	… et {hidden} de plus
+🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart.	🏠 Je reste dans <#{channel}>, même après un redémarrage.
+Zu `{}` gibt es keinen Songtext.	Aucune parole pour `{}`.
+🗳️ {count} von {needed} Stimmen zum Überspringen.	🗳️ {count} votes sur {needed} pour passer.
+Die Warteschlange ist voll (höchstens {MAX_QUEUE} Titel).	La file d'attente est pleine ({MAX_QUEUE} titres maximum).
+▶️ Spiele {title}{note}	▶️ Lecture de {title}{note}
+➕ {title} – Platz {}{note}	➕ {title} – position {}{note}
+Der Titel ist nur {} lang.	Le titre ne dure que {}.
+⏩ Weiter bei {} von {}.	⏩ Reprise à {} sur {}.
+🔊 {} % · Bass {}	🔊 {} % · Basses {}
+ · Höhen {}	 · Aigus {}
+ · Effekt {}	 · Effet {}
+{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server.	{label} manque sur ce serveur. Choisis « Associer le fichier » et envoie ton fichier avec `/upload`. Ce lien marchera alors pour tout le serveur.
+Sound beim Betreten: {name}	Son à l'arrivée : {name}
+Playlist „{name}“ mit {} Titeln	Playlist « {name} » avec {} titres
+Höchstens {MAX_PLAYLISTS} Playlists je Server.	{MAX_PLAYLISTS} playlists max par serveur.
+⚠️ {} konnte nicht abgespielt werden (Link nicht erreichbar oder Format nicht unterstützt).	⚠️ Impossible de lire {} (lien injoignable ou format non pris en charge).
+\nAls Nächstes: {t}	\nÀ suivre : {t}
+{} · von <@{user}>	{} · par <@{user}>
+`{name}` – {} Titel, von {}	`{name}` – {} titres, par {}
+💾 `{name}` mit {n} Titeln gespeichert.	💾 `{name}` enregistrée avec {n} titres.
+🗑️ `{name}` gelöscht.	🗑️ `{name}` supprimée.
+**{name}** · {} Titel	**{name}** · {} titres
+… und {} weitere	… et {} de plus
+▶️ `{name}` mit {count} Titeln folgt.	▶️ `{name}` ({count} titres) arrive ensuite.
+🔇 Kein Sound mehr für <@{member}>.	🔇 Plus de son pour <@{member}>.
+🔊 `{name}` läuft, wenn <@{member}> einen Sprachkanal betritt.	🔊 `{name}` se lance quand <@{member}> rejoint un salon vocal.
+🔊 Gespeichert. Abspielen mit </{name}:{}>.	🔊 Enregistré. Lance-le avec </{name}:{}>.
+🔊 Gespeichert. Discord hat den eigenen Befehl abgelehnt, `/sound play name:{name}` geht.	🔊 Enregistré. Discord a refusé sa commande dédiée, `/sound play name:{name}` fonctionne.
+`{name}` gibt es schon. Lösche den Sound zuerst mit `/manage sound remove`.	`{name}` existe déjà. Supprime d'abord le son avec `/manage sound remove`.
+Höchstens {MAX_SOUNDS} Sounds je Server.	{MAX_SOUNDS} sons maximum par serveur.
+**Soundboard** · {} Sounds	**Soundboard** · {} sons
+Die Datei ist zu groß (höchstens {} MiB).	Le fichier est trop gros ({} Mio maximum).
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**Volume :** {} %\n**Basses :** {bass}\n**Aigus :** {treble}\n**Effet :** {effect}\n\nS'applique aussitôt à tout le salon et est enregistré.
+Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	Réservé pendant cinq minutes · `{id}`\nUtilise {cmd} ici et choisis seulement **fichier**. J'associerai ton envoi à ce lien.
+Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	Utilise {cmd} et choisis ton fichier audio ou vidéo sous **fichier**. Tu peux aussi associer un lien YouTube ou Spotify avec **lien**.
+{action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\nJusqu'à 25 Mio. Le fichier reste disponible sur ce serveur. Rejoins d'abord un salon vocal pour que je le lise tout de suite.
+{title} gespeichert. Suche in /menu nach `{name}`, sobald du im Sprachkanal bist.	{title} enregistré. Cherche `{name}` dans /menu une fois dans un salon vocal.
+Die Adresse antwortet mit Fehler {}.	L'adresse répond avec l'erreur {}.
+\n🎉 {} ist jetzt Level **{level}**!	\n🎉 {} est maintenant niveau **{level}** !
+💤 {} schläft noch bis <t:{until}:R>.	💤 {} dort jusqu'à <t:{until}:R>.
+Von satt bis hungrig sind 12 bis 336 Stunden möglich.	De rassasié à affamé : de 12 à 336 heures.
+Haustier: {} ({}), Level {}, {} gewonnene Wettbewerbe	Animal : {} ({}), niv. {}, {} concours gagnés
+Du hast noch kein Haustier. Mit `/pet adopt` zieht eins bei dir ein.	Tu n'as pas encore d'animal. `/pet adopt` pour en adopter un.
+Der Name braucht Buchstaben oder Zahlen.	Le nom doit avoir des lettres ou chiffres.
+Bei dir wohnt schon {}. Mit `/pet release` gibst du es in gute Hände.	{} vit déjà avec toi. `/pet release` lui trouve un nouveau foyer.
+Dieses Tier gibt es nicht.	Cet animal n'existe pas.
+🏡 {} zieht ein!	🏡 {} emménage !
+💤 schläft bis <t:{0}:R>	💤 dort jusqu'à <t:{0}:R>
+😍 rundum glücklich	😍 aux anges
+😊 zufrieden	😊 content
+😐 könnte Zuwendung brauchen	😐 aurait besoin de soins
+🥺 vermisst dich	🥺 tu lui manques
+{note}\n\nGehört <@{user}> · {} · Level **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} Siege · eingezogen <t:{}:R>	{note}\n\nVit avec <@{user}> · {} · Niveau **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} victoires · arrivé <t:{}:R>
+satt	nourri
+Laune	humeur
+ausgeruht	reposé
+🍖 Füttern	🍖 Nourrir
+🎾 Spielen	🎾 Jouer
+💤 Schlafen	💤 Dormir
+Nachsehen	Vérifier
+{} ist satt.	{} n'a plus faim.
+🍖 {} schmatzt zufrieden.{up}	🍖 {} se régale.{up}
+{} ist zu müde zum Spielen. Etwas Schlaf hilft.	{} est trop fatigué pour jouer. Dodo !
+{} hat gerade genug gespielt.	{} a assez joué pour l'instant.
+🎾 {} tobt mit dir herum.{up}	🎾 {} gambade avec toi.{up}
+{} ist hellwach.	{} est bien réveillé.
+💤 {} rollt sich zusammen und schläft ein.	💤 {} se roule en boule et s'endort.
+Diese Übung gibt es nicht.	Cet exercice n'existe pas.
+{} braucht eine Pause. Training geht wieder <t:{next}:R>.	{} a besoin d'une pause. Nouvel entraînement possible <t:{next}:R>.
+{} ist zu müde oder zu hungrig zum Trainieren.	{} a trop sommeil ou faim pour s'entraîner.
+Darin ist {} schon perfekt.	{} est déjà parfait à ça.
+{emoji} Training: {} +{more}{up}	{emoji} Entraînement : {} +{more}{up}
+Der nächste Besuch geht <t:{next}:R>.	Prochaine visite possible <t:{next}:R>.
+🏡 {guest} besucht {host}. Beide haben bessere Laune!{up}	🏡 {guest} rend visite à {host}. Les deux sont de meilleure humeur !{up}
+Wettbewerbe sind auf diesem Server ausgeschaltet.	Les concours sont désactivés sur ce serveur.
+{} verschnauft noch bis <t:{next}:R>.	{} se repose jusqu'à <t:{next}:R>.
+<@{user}> hat noch kein Haustier.	<@{user}> n'a pas encore d'animal.
+Willst du {} wirklich abgeben? Level und Fähigkeiten sind dann weg.	Tu veux vraiment abandonner {} ? Son niveau et ses capacités seront perdus.
+Ja, in gute Hände geben	Oui, lui trouver un nouveau foyer
+🐾 Erfahrenste Haustiere	🐾 Animaux les plus expérimentés
+{emoji} <@{to}>, <@{from}> fordert dein Haustier heraus: **{}**!	{emoji} <@{to}>, <@{from}> défie ton animal : **{}** !
+Der Wettbewerb fällt aus.	Le concours est annulé.
+Das ist nicht dein Haustier. Deins zeigt `/pet show`.	Pas ton animal. `/pet show` montre le tien.
+👋 {name} hat ein schönes neues Zuhause gefunden.	👋 {name} a trouvé un super nouveau foyer.
+Tauziehen	Tir à la corde
+Wettrennen	Course
+Rätselrunde	Tour d'énigmes
+Antwort {i}	Réponse {i}
+Umfrage nicht erstellt. {}	Sondage non créé. {}
+KI-Chat	Chat IA
+Übersetzer	Traducteur
+🔒 **Bevor es losgeht**\nDeine Fragen und dein Anzeigename gehen an Anthropic in den USA, den Anbieter des KI-Chats. Dort werden sie verarbeitet und in der Regel nach spätestens 30 Tagen gelöscht. Ich selbst merke mir nur die letzten Nachrichten im Kanal, höchstens einen Tag lang.\nSchreib nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **Avant de commencer**\nTes questions et ton nom affiché sont envoyés à Anthropic aux États-Unis, le fournisseur du chat IA. Ils y sont traités et en général supprimés après 30 jours au plus tard. Je ne retiens que les derniers messages du salon, un jour au maximum.\nN'écris rien de confidentiel. Si tu as moins de 16 ans, il te faut l'accord de tes parents.\nTu peux retirer ton accord à tout moment avec `/privacy`.
+🔒 **Bevor es losgeht**\nDer Text geht an den Dienst MyMemory in Italien, der ihn übersetzt und dabei auch speichern kann. Dein Name geht nicht mit.\nÜbersetze nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **Avant de commencer**\nLe texte est envoyé au service MyMemory en Italie, qui le traduit et peut aussi le conserver. Ton nom n'est pas transmis.\nNe traduis rien de confidentiel. Si tu as moins de 16 ans, il te faut l'accord de tes parents.\nTu peux retirer ton accord à tout moment avec `/privacy`.
+Zustimmung für {}: seit {}	Accord pour {} : depuis le {}
+Server verlassen: bemerkt am {}	A quitté le serveur : constaté le {}
+{day:02}.{month:02}.{year}	{day:02}/{month:02}/{year}
+Erlaubt sind 1 bis {MAX_DAYS} Tage nach dem Austritt.	De 1 à {MAX_DAYS} jours après le départ sont autorisés.
+Verwarnungen können 1 bis {MAX_WARNINGS} Tage gelten.	Avertissements : de 1 à {MAX_WARNINGS} jours.
+Einverstanden	J'accepte
+Nein	Non
+Datenschutzerklärung	Politique de confidentialité
+Diese Frage geht an jemand anderen.	Cette question s'adresse à quelqu'un d'autre.
+✅ Danke! Frag jetzt einfach noch einmal.	✅ Merci ! Tu peux redemander.
+In Ordnung, es wurde nichts verschickt.	D'accord, rien n'a été envoyé.
+Gespeichert über das Discord-Konto {user} auf dem Server „{server}“, Stand {}.	Données sur le compte Discord {user} sur le serveur « {server} », au {}.
+meine-daten.txt	mes-donnees.txt
+Auf diesem Server ist nichts über dich gespeichert.	Rien n'est enregistré sur toi sur ce serveur.
+Als Datei	En fichier
+Zustimmung zurückziehen	Retirer mon accord
+Löschen	Supprimer
+\nVerlässt du den Server, wird alles nach {days} Tagen gelöscht. Nachrichten in den Kanälen speichert Discord, nicht ich.	\nSi tu quittes le serveur, tout est supprimé après {days} jours. Les messages des salons sont conservés par Discord, pas par moi.
+🔒 Deine Daten	🔒 Tes données
+**Wirklich alles löschen?**\nLevel, Spielgeld, Karten, Geburtstag, Erinnerungen, Bewerbungen und alles andere hier ist danach weg, auch deine Teilnahmen an Gewinnspielen und Terminen. Das lässt sich nicht rückgängig machen.\nVerwarnungen sowie offene Tickets und Gespräche mit dem Team bleiben. Darüber entscheidet die Serverleitung.	**Vraiment tout supprimer ?**\nNiveaux, pièces, cartes, anniversaire, rappels, candidatures et tout le reste ici disparaîtront, y compris tes inscriptions aux giveaways et évènements. C'est irréversible.\nLes avertissements ainsi que les tickets et conversations ouverts avec l'équipe restent. L'équipe du serveur en décide.
+Endgültig löschen	Supprimer pour de bon
+Abbrechen	Annuler
+Fertig. Blende die übrigen Kanäle für `@everyone` aus und gib sie für <@&{}> frei.	C'est fait. Cache les autres salons à `@everyone` et autorise-les pour <@&{}>.
+Konten unter {n} Tagen werden gekickt.	Comptes de moins de {n} jours : expulsés.
+ab {n} Beitritten in {s} Sekunden → {}	à partir de {n} arrivées en {s} secondes → {}
+**Raid-Schutz:** {raid}\n**Mindestalter:** {} Tage	**Protection anti-raid :** {raid}\n**Âge minimum :** {} jours
+{} Beitritte in {} Sekunden. Neue Mitglieder bekommen zehn Minuten lang: {}.	{} arrivées en {} secondes. Pendant dix minutes, les nouveaux reçoivent : {}.
+Klicke auf **{}**.	Clique sur **{}**.
+Ich kann auf diese Nachricht nicht reagieren. {}	Je ne peux pas réagir à ce message. {}
+{emoji} vergibt jetzt <@&{}>.	{emoji} donne maintenant <@&{}>.
+🔴 **Aufnahme in <#{}> läuft** seit <t:{}:R>.\nAufgenommen wird nur, wer hier zustimmt. Wer die Zustimmung zurücknimmt, ist ab dann nicht mehr zu hören.\nZugestimmt: {}	🔴 **Enregistrement dans <#{}>** depuis <t:{}:R>.\nSeules les personnes qui acceptent ici sont enregistrées. Qui retire son accord n'est plus entendu à partir de là.\nOnt accepté : {}
+🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst.	🔴 <@{user}>, un enregistrement tourne dans <#{}>. Tu n'es enregistré que si tu acceptes ci-dessus.
+⏹️ Aufnahme in <#{}> beendet.	⏹️ Enregistrement dans <#{}> terminé.
+Ich lese vor, was in <#{c}> steht, sobald die schreibende Person in einem Sprachkanal ist.	Je lis ce qui est écrit dans <#{c}> tant que l'auteur est dans un salon vocal.
+Fertig: Wer <#{id}> betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist.	C'est fait : qui entre dans <#{id}> a son propre salon. Il disparaît quand il est vide.
+Die Rolle „{}“ darfst du nicht vergeben. Sie steht nicht unter deiner eigenen, darf mehr als du, oder dir fehlt „Rollen verwalten“.	Tu ne peux pas donner le rôle « {} ». Il n'est pas sous le tien, a plus de permissions que toi, ou il te manque « Gérer les rôles ».
+Die Rolle „{}“ kann ich nicht vergeben. Meine höchste Rolle muss darüber stehen.	Je ne peux pas donner le rôle « {} ». Mon rôle le plus haut doit être au-dessus.
+Der Text darf höchstens {max} Zeichen haben.	Le texte peut avoir {max} caractères maximum.
+Dafür fehlt dir auf diesem Server: {names}.	Il te manque cette permission sur le serveur : {names}.
+Team {r}	équipe {r}
+läuft, Meldungen in {c}	en marche, messages dans {c}
+{count} Abos	{count} abonnements
+⚠️ Mir fehlt: {}.	⚠️ Il me manque : {}.
+⚠️ In <#{channel}> fehlt mir: {}.	⚠️ Dans <#{channel}>, il me manque : {}.
+ und {} weitere	 et {} de plus
+ℹ️ Diese Rollen kann ich nicht vergeben: {names}. Zieh dafür meine Rolle in den Servereinstellungen unter „Rollen“ darüber.	ℹ️ Rôles impossibles à donner : {names}. Place mon rôle au-dessus dans « Rôles ».
+**Rechte**\n{}\n\n**Module**\n{state}	**Permissions**\n{}\n\n**Modules**\n{state}
+Weiter: {name}	Suivant : {name}
+\n⚠️ In <#{channel}> fehlt mir: {}.	\n⚠️ Dans <#{channel}>, il me manque : {}.
+⚙️ {} ({} von {})	⚙️ {} ({} sur {})
+Eingeladene Mitglieder: {came}, davon wieder gegangen: {left}	Membres invités : {came}, dont repartis : {left}
+Eingeladen vom Discord-Konto {by}	Invité par le compte Discord {by}
+<@{}> hat **{kept}** Mitglieder gebracht ({all} kamen, {left} gingen wieder).	<@{}> a amené **{kept}** membres ({all} venus, {left} repartis).
+**{}** Nachrichten · **{}** Stunden Sprache · **+{}** / **−{}** Mitglieder\n```\n{}\n```	**{}** messages · **{}** heures en vocal · **+{}** / **−{}** membres\n```\n{}\n```
+👥 Mitglieder: {}	👥 Membres : {}
+💬 Kanäle: {}	💬 Salons : {}
+🎭 Rollen: {}	🎭 Rôles : {}
+🚀 Boosts: {}	🚀 Boosts : {}
+🔊 Im Sprachkanal: {}	🔊 En vocal : {}
+{} Zählkanäle gelöscht.	{} salons compteurs supprimés.
+<@{}> kam über eine Einladung von <@{by}>.	<@{}> est arrivé grâce à <@{by}>.
+Höchstens {MAX} feste Nachrichten je Server.	{MAX} messages gardés en bas max par serveur.
+Rolle <@&{}> auf Zeit, bis {}	Rôle <@&{}> temporaire, jusqu'au {}
+<@{user}> hat <@&{role}> schon dauerhaft.	<@{user}> a déjà <@&{role}> pour de bon.
+⏳ <@{user}> hat <@&{role}> bis <t:{until}:f>.	⏳ <@{user}> a <@&{role}> jusqu'au <t:{until}:f>.
+Neue Mitglieder bekommen <@&{}> für {days} Tage.	Nouveaux : <@&{}> pendant {days} jours.
+<@{user}> hat <@&{}> nicht mehr.	<@{user}> n'a plus <@&{}>.
+\n\nNeue Mitglieder: <@&{role}> für {days} Tage	\n\nNouveaux : <@&{role}> pour {days} jours
+Offenes Ticket Nr. {} vom {}	A ouvert le ticket n° {} du {}
+Kümmert sich um Ticket Nr. {}	S'occupe du ticket n° {}
+🙋 <@{}> kümmert sich darum.	🙋 <@{}> s'en occupe.
+➕ <@{}> ist jetzt dabei.	➕ <@{}> a rejoint.
+➖ <@{}> ist nicht mehr dabei.	➖ <@{}> ne participe plus.
+Du hast schon {MAX_OPEN} offene Tickets.	Tu as déjà {MAX_OPEN} tickets ouverts.
+Dein Ticket: <#{channel}>	Ton ticket : <#{channel}>
+Das Ticket konnte nicht erstellt werden. {}	Le ticket n'a pas pu être créé. {}
+Ticket {number:04}	Ticket {number:04}
+Von <@{}>, geöffnet <t:{}:f>\nBearbeitet: {claimed}\nGeschlossen: <@{by}>	Par <@{}>, ouvert <t:{}:f>\nPris en charge par : {claimed}\nFermé par : <@{by}>
+Ticket {:04}	Ticket {:04}
+Das Protokoll konnte nicht gespeichert werden, das Ticket bleibt offen. {}	La transcription n'a pas pu être enregistrée, le ticket reste ouvert. {}
+ [Datei: {}]	 [Fichier : {}]
+Neue Mitglieder bekommen jetzt <@&{}>.	Les nouveaux reçoivent désormais <@&{}>.
+**Rolle:** {role}\n**Begrüßung:** {channel}	**Rôle :** {role}\n**Bienvenue :** {channel}
+Was hat dich heute zum Lächeln gebracht?	Qu'est-ce qui t'a fait sourire aujourd'hui ?
+Welches Lied läuft bei dir gerade ständig?	Quelle chanson tourne en boucle chez toi ?
+Was ist dein liebstes Frühstück?	C'est quoi ton petit-déj préféré ?
+Berge oder Meer?	Montagne ou mer ?
+Welches Spiel hast du am längsten gespielt?	À quel jeu as-tu joué le plus longtemps ?
+Bist du eher Frühaufsteher oder Nachteule?	Plutôt du matin ou couche-tard ?
+Welches Gericht kannst du am besten kochen?	Quel plat cuisines-tu le mieux ?
+Was war dein erstes Videospiel?	C'était quoi ton premier jeu vidéo ?
+Welchen Film kannst du immer wieder sehen?	Quel film peux-tu revoir encore et encore ?
+Was würdest du mit einem freien Tag anfangen?	Que ferais-tu d'un jour de congé ?
+Welches Tier wärst du gern für einen Tag?	Quel animal serais-tu pendant un jour ?
+Süß oder salzig?	Sucré ou salé ?
+Welche Superkraft hättest du gern?	Quel super-pouvoir aimerais-tu avoir ?
+Welches Buch hat dich zuletzt gefesselt?	Quel livre n'as-tu pas pu lâcher récemment ?
+Was hast du diese Woche gelernt?	Qu'as-tu appris cette semaine ?
+Kaffee, Tee oder etwas anderes?	Café, thé ou autre chose ?
+Welche Jahreszeit magst du am liebsten?	Quelle saison préfères-tu ?
+Welches Emoji benutzt du am häufigsten?	Quel émoji utilises-tu le plus ?
+Wohin würdest du morgen reisen, wenn es nichts kostet?	Où partirais-tu demain si c'était gratuit ?
+Was ist die beste Pizza?	C'est quoi la meilleure pizza ?
+Welches Hobby möchtest du gern anfangen?	Quel loisir aimerais-tu commencer ?
+Was war dein Lieblingsfach in der Schule?	C'était quoi ta matière préférée à l'école ?
+Welche Serie empfiehlst du allen?	Quelle série recommandes-tu à tout le monde ?
+Was liegt immer auf deinem Schreibtisch?	Qu'y a-t-il toujours sur ton bureau ?
+Welches Geräusch magst du besonders?	Quel son aimes-tu particulièrement ?
+Was kannst du richtig gut?	En quoi es-tu vraiment doué ?
+Hund, Katze oder ein anderes Haustier?	Chien, chat ou un autre animal ?
+Welches Essen magst du überhaupt nicht?	Quel aliment n'aimes-tu pas du tout ?
+Was war das beste Geschenk, das du je bekommen hast?	Quel a été ton plus beau cadeau ?
+Welche App öffnest du morgens zuerst?	Quelle appli ouvres-tu en premier le matin ?
+Was würdest du auf eine einsame Insel mitnehmen?	Qu'emporterais-tu sur une île déserte ?
+Welche Figur aus einem Film wärst du gern?	Quel personnage de film aimerais-tu être ?
+Was ist deine liebste Kindheitserinnerung?	Quel est ton souvenir d'enfance préféré ?
+Sommerregen oder Schneefall?	Pluie d'été ou chute de neige ?
+Welches Instrument würdest du gern spielen können?	De quel instrument aimerais-tu savoir jouer ?
+Was machst du, um dich zu entspannen?	Qu'est-ce que tu fais pour te détendre ?
+Welches Spiel hat die beste Musik?	Quel jeu a la meilleure musique ?
+Was war dein erstes Konzert?	C'était quoi ton premier concert ?
+Welche Eissorte ist die beste?	Quel est le meilleur parfum de glace ?
+Was steht ganz oben auf deiner Wunschliste?	Qu'y a-t-il en haut de ta liste de souhaits ?
+Welche Sprache würdest du gern sprechen?	Quelle langue aimerais-tu parler ?
+Lieber zu heiß oder zu kalt?	Plutôt avoir trop chaud ou trop froid ?
+Was hat dich zuletzt überrascht?	Qu'est-ce qui t'a surpris récemment ?
+Welches Brettspiel holst du immer wieder heraus?	À quel jeu de société reviens-tu toujours ?
+Was gehört auf ein perfektes Sandwich?	Que met-on dans un sandwich parfait ?
+Wenn du eine Zeitmaschine hättest: Vergangenheit oder Zukunft?	Machine temporelle : passé ou futur ?
+Welche Farbe passt am besten zu dir?	Quelle couleur te va le mieux ?
+Was ist dein bester Trick gegen Langeweile?	Ta meilleure astuce contre l'ennui ?
+Welchen Ort in deiner Stadt sollte jeder kennen?	Quel endroit de ta ville faut-il connaître ?
+Was war dein erster Spitzname?	C'était quoi ton premier surnom ?
+Welches Spiel wartet noch ungespielt auf dich?	Quel jeu attend toujours que tu y joues ?
+Was sammelst du oder hast du früher gesammelt?	Que collectionnes-tu ou as-tu collectionné ?
+Welches Getränk passt zu einem Spieleabend?	Quelle boisson pour une soirée jeux ?
+Was würdest du deinem jüngeren Ich raten?	Que dirais-tu à ton toi plus jeune ?
+Welches Wort klingt für dich besonders schön?	Quel mot sonne particulièrement bien pour toi ?
+Comic, Manga oder Roman?	BD, manga ou roman ?
+Was ist das Verrückteste, das du je gegessen hast?	Quel est le truc le plus fou que tu aies mangé ?
+Welche Erfindung fehlt der Welt noch?	Quelle invention manque encore au monde ?
+Wofür bist du heute dankbar?	De quoi es-tu reconnaissant aujourd'hui ?
+Welchen Beruf wolltest du als Kind haben?	Quel métier voulais-tu faire enfant ?
+Was ist dein liebster Feiertag?	Quelle est ta fête préférée ?
+Großstadt oder Dorf?	Grande ville ou village ?
+Welcher Geruch erinnert dich an früher?	Quelle odeur te rappelle le passé ?
+Was hast du zuletzt selbst gebaut oder gebastelt?	Qu'as-tu construit ou bricolé récemment ?
+Welches Tier findest du am lustigsten?	Quel animal trouves-tu le plus drôle ?
+Was wäre der Titel deiner Biografie?	Quel serait le titre de ta biographie ?
+Pommes mit Ketchup, Mayo oder beidem?	Frites ketchup, mayo ou les deux ?
+Welche Figur aus einem Spiel hättest du gern als Nachbarn?	Quel perso de jeu voudrais-tu comme voisin ?
+Was würdest du in einem Freizeitpark zuerst fahren?	Quel serait ton premier manège au parc ?
+Welcher Film hat dich zum Weinen gebracht?	Quel film t'a fait pleurer ?
+Was ist dein liebster Witz?	Quelle est ta blague préférée ?
+Lieber fliegen oder unsichtbar sein?	Plutôt voler ou être invisible ?
+Welche kleine Sache macht jeden Tag besser?	Quelle petite chose embellit chaque journée ?
+Was hast du zuletzt zum ersten Mal gemacht?	Une première fois que tu as vécue récemment ?
+Welches Lied singst du heimlich mit?	Quelle chanson chantes-tu en secret ?
+Was ist dein liebstes Möbelstück?	Quel est ton meuble préféré ?
+Welche drei Dinge nimmst du immer mit?	Quelles trois choses emportes-tu toujours ?
+Zug, Auto oder Fahrrad?	Train, voiture ou vélo ?
+Was würdest du mit 100 Euro heute noch kaufen?	Qu'achèterais-tu aujourd'hui avec 100 euros ?
+Welchen Planeten würdest du gern besuchen?	Quelle planète aimerais-tu visiter ?
+Was ist das schönste Naturerlebnis, das du hattest?	Quel est ton plus beau moment dans la nature ?
+Welche Süßigkeit hast du als Kind geliebt?	Quels bonbons adorais-tu enfant ?
+Was ist dein Lieblingssport zum Zuschauen?	Quel sport préfères-tu regarder ?
+Welche Regel würdest du für einen Tag einführen?	Quelle règle imposerais-tu pendant un jour ?
+Was würdest du gern einmal live sehen?	Qu'aimerais-tu voir en vrai un jour ?
+Wie sieht dein perfekter Sonntag aus?	À quoi ressemble ton dimanche parfait ?
+Welches Spielzeug hättest du gern noch?	Quel jouet voudrais-tu encore avoir ?
+Buch zuerst oder Film zuerst?	Le livre d'abord ou le film d'abord ?
+Welcher Rat hat dir wirklich geholfen?	Quel conseil t'a vraiment aidé ?
+Welches Essen könntest du jeden Tag essen?	Quel plat pourrais-tu manger tous les jours ?
+Was ist dein unnützestes Wissen?	Quel est ton savoir le plus inutile ?
+Welche Geschichte erzählst du am liebsten?	Quelle histoire aimes-tu le plus raconter ?
+Was machst du an Regentagen?	Que fais-tu les jours de pluie ?
+Welcher Bösewicht ist richtig gut geschrieben?	Quel méchant est vraiment bien écrit ?
+Was fehlt in deiner Küche nie?	Qu'y a-t-il toujours dans ta cuisine ?
+Welches Spiel würdest du gern noch einmal zum ersten Mal erleben?	Quel jeu voudrais-tu redécouvrir à zéro ?
+Allein spielen oder im Team?	Jouer seul ou en équipe ?
+Was war dein letztes Foto?	C'était quoi ta dernière photo ?
+Welches Fabelwesen wäre dein Begleiter?	Quelle créature mythique t'accompagnerait ?
+Was würdest du in eine Zeitkapsel legen?	Que mettrais-tu dans une capsule temporelle ?
+Welche Stadt hat dich am meisten beeindruckt?	Quelle ville t'a le plus impressionné ?
+Warme Socken oder barfuß?	Chaussettes chaudes ou pieds nus ?
+Worauf freust du dich gerade am meisten?	Qu'attends-tu avec le plus d'impatience ?
+Welche Fähigkeit hättest du gern über Nacht?	Quel talent voudrais-tu avoir dès demain ?
+Was ist dein liebstes Museum oder Ausflugsziel?	Quel est ton musée ou ta sortie préférée ?
+Was hörst du beim Arbeiten oder Lernen?	Qu'écoutes-tu en bossant ou en révisant ?
+Welche Marmelade gehört aufs Brötchen?	Quelle confiture va sur un petit pain ?
+Wer aus einer Serie wäre dein bester Freund?	Quel perso de série serait ton meilleur ami ?
+Was hast du dir zuletzt gegönnt?	Quel petit plaisir t'es-tu offert récemment ?
+Welches Rezept sollte jeder kennen?	Quelle recette faut-il absolument connaître ?
+Welcher Ton nervt dich am meisten?	Quel bruit t'énerve le plus ?
+Was wäre dein Name als Superheld?	Quel serait ton nom de super-héros ?
+Welche Aufgabe im Haushalt magst du sogar?	Quelle corvée aimes-tu bien, en vrai ?
+Lieber ein Jahr ohne Musik oder ohne Filme?	Plutôt un an sans musique ou sans films ?
+Welches Wetter ist dein Lieblingswetter?	Quel temps préfères-tu ?
+Was hat dich diese Woche stolz gemacht?	Qu'est-ce qui t'a rendu fier cette semaine ?
+Welche Frage möchtest du gern öfter gestellt bekommen?	Quelle question voudrais-tu qu'on te pose plus ?
+Wenn du ein Café eröffnen würdest, wie hieße es?	Si tu ouvrais un café, quel serait son nom ?
+Was war dein weitester Weg von zu Hause weg?	Jusqu'où es-tu allé loin de chez toi ?
+Welche Pflanze passt zu dir?	Quelle plante te correspond ?
+Was ist das älteste Ding, das du besitzt?	Quel est l'objet le plus vieux que tu aies ?
+Welches Dessert sagst du nie ab?	Quel dessert ne refuses-tu jamais ?
+Wen würdest du gern einmal zum Essen treffen?	Avec qui aimerais-tu dîner un jour ?
+Was hättest du gern schon früher gewusst?	Qu'aurais-tu aimé savoir plus tôt ?
+Welches Bild hast du als Hintergrund?	Quelle image as-tu en fond d'écran ?
+Was machst du in den letzten zehn Minuten vor dem Schlafen?	Que fais-tu les dix minutes avant de dormir ?
+Welches Geheimnis der Natur fasziniert dich?	Quel mystère de la nature te fascine ?
+Eine Woche ohne Handy: leicht oder schwer?	Une semaine sans téléphone : facile ou dur ?
+Wem würdest du heute gern Danke sagen?	Qui aimerais-tu remercier aujourd'hui ?
+Was ist dein Tipp für gute Laune?	Quel est ton secret pour la bonne humeur ?
+Alter Stiefel	Vieille botte
+Seegras	Algue
+Leere Dose	Boîte de conserve vide
+Rotauge	Gardon
+Brasse	Brème
+Ukelei	Ablette
+Gründling	Goujon
+Barsch	Perche
+Garnele	Crevette
+Miesmuschel	Moule
+Hering	Hareng
+Sprotte	Sprat
+Makrele	Maquereau
+Forelle	Truite
+Schleie	Tanche
+Karpfen	Carpe
+Strandkrabbe	Crabe vert
+Dorsch	Cabillaud
+Scholle	Carrelet
+Clownfisch	Poisson-clown
+Zander	Sandre
+Ohrenqualle	Méduse lune
+Quappe	Lotte de rivière
+Hecht	Brochet
+Lachs	Saumon
+Krake	Pieuvre
+Hummer	Homard
+Kugelfisch	Poisson-globe
+Wels	Silure
+Kalmar	Calmar
+Seewolf	Poisson-loup
+Rochen	Raie
+Stör	Esturgeon
+Schwertfisch	Espadon
+Katzenhai	Roussette
+Mondfisch	Poisson-lune
+Thunfisch	Thon
+Flaschenpost	Bouteille à la mer
+Quastenflosser	Cœlacanthe
+Seeschlange Nessa	Serpent de mer Nessa
+Goldener Wunschfisch	Poisson doré des vœux
+Krone des Wasserkönigs	Couronne du roi des eaux
+Sternenwal	Baleine des étoiles
+Kommt immer an. Irgendwann.	Arrive toujours. Un jour ou l'autre.
+Hat Augen, sieht aber nichts.	A des yeux mais ne voit rien.
+Ihr Partner verschwand in der Waschmaschine.	Son âme sœur a disparu dans la machine.
+Trägt das Zehnfache ihres Gewichts, beschwert sich nie.	Porte dix fois son poids et ne râle jamais.
+Außen hart, innen weich.	Dur dehors, moelleux dedans.
+Singt nachts, wenn alle schlafen wollen.	Chante la nuit quand tout le monde dort.
+Nimmt alles auf, vor allem Gerüchte.	Absorbe tout, surtout les potins.
+Kennt kein Wochenende.	N'a jamais entendu parler du week-end.
+Vergraben und vergessen.	Enterré et oublié.
+Träumt vom Fliegen.	Rêve de voler.
+Bewegt sich seit 4000 Jahren nicht.	N'a pas bougé depuis 4000 ans.
+Taucht nach jedem Regen auf.	Surgit après chaque pluie.
+Findet jedes Kabel.	Trouve tous les câbles.
+Bleibt cool, bis die Sonne kommt.	Reste cool jusqu'à ce que le soleil sorte.
+Vergisst alles, auch diesen Text.	Oublie tout, même ce texte.
+Knarzt, wenn man ihn etwas fragt.	Grince quand on lui demande quelque chose.
+Verzieht immer das Gesicht.	Fait toujours la grimace.
+Arbeitet nur abends.	Ne travaille que le soir.
+Umarmungen nur auf eigene Gefahr.	Câlin à tes risques et périls.
+Findet jeden Fehler, wenn man ihn anschaut.	Trouve tous les bugs rien qu'à les regarder.
+Braucht nichts und niemanden.	N'a besoin de rien ni de personne.
+Der Müll von heute ist sein Abendessen.	Les déchets du jour sont son dîner.
+Schreibt acht Nachrichten gleichzeitig.	Écrit huit messages à la fois.
+Hat jeden Winter eine neue Nase.	A un nouveau nez chaque hiver.
+Online ab 23 Uhr.	En ligne à partir de 23 h.
+Tanzt den Weg zum Honig.	Indique en dansant le chemin du miel.
+Zieht Ärger an.	Attire les ennuis.
+Geht nie geradeaus.	Ne marche jamais droit.
+Hebt bei jeder Gelegenheit ab.	Décolle à la moindre occasion.
+Antwortet innerhalb von drei Werktagen.	Répond sous trois jours ouvrés.
+War schon hier, bevor du geklickt hast.	Était là avant que tu cliques.
+Kommt immer erst nach dem Blitz.	Arrive toujours après l'éclair.
+Übt für das große Mondkonzert.	Répète pour le grand concert de la lune.
+Zählt elektrische Schafe.	Compte les moutons électriques.
+Braucht drei Spiegel.	Il lui faut trois miroirs.
+Hat das Passwort zum Turm vergessen.	A oublié le mot de passe de la tour.
+Lächelt freundlicher, als man denkt.	Sourit plus gentiment qu'on ne croit.
+Findet jedes Kleeblatt, nur keinen Parkplatz.	Trouve les trèfles à quatre feuilles, pas les places de parking.
+Kennt alle Geheimnisse und sagt keins.	Connaît tous les secrets et n'en dit aucun.
+Grillt Marshmallows für das ganze Dorf.	Grille des chamallows pour tout le village.
+Es gibt ihn wirklich, frag Einhornbert.	Il existe vraiment, demande à Einhornbert.
+Hält sich für unauffällig.	Croit que personne ne le remarque.
+Ist schnell auf hundertachtzig. Tausend.	S'emporte vite. À 1800 degrés.
+Sammelt versunkene Handys.	Collectionne les téléphones coulés.
+Kommt an nichts im obersten Regal.	N'atteint rien sur l'étagère du haut.
+Verschluckt Galaxien, spuckt Glitzer.	Avale des galaxies, recrache des paillettes.
+Ihr gehört jeder Wasserfall.	Chaque cascade lui appartient.
+Hat diese Karte schon morgen gezogen.	A déjà tiré cette carte demain.
+Welches Spiel hast du am längsten am Stück gespielt?	À quel jeu as-tu joué le plus longtemps d'une traite ?
+Was war dein peinlichster Moment in der Schule?	Ton moment le plus gênant à l'école ?
+Welches Lied hörst du heimlich gern?	Quelle chanson aimes-tu en secret ?
+Wovor hattest du als Kind Angst?	De quoi avais-tu peur enfant ?
+Welche App benutzt du viel zu oft?	Quelle appli utilises-tu beaucoup trop ?
+Was ist das Seltsamste, das du je gegessen hast?	Quel est le truc le plus bizarre que tu aies mangé ?
+Welche Ausrede benutzt du am häufigsten?	Quelle excuse utilises-tu le plus ?
+Was kannst du richtig schlecht?	En quoi es-tu vraiment nul ?
+Worauf bist du stolz, erzählst es aber selten?	De quoi es-tu fier sans trop en parler ?
+Welche Superkraft hättest du gern und wofür?	Quel super-pouvoir, et pour quoi faire ?
+Was war dein lustigster Vertipper?	Ta faute de frappe la plus drôle ?
+Welchen Film kannst du mitsprechen?	Quel film connais-tu par cœur ?
+Was sammelst du oder hast du einmal gesammelt?	Que collectionnes-tu, ou qu'as-tu collectionné ?
+Mit wem aus diesem Server würdest du auf eine Insel fahren?	Qui de ce serveur emmènerais-tu sur une île ?
+Was hast du zuletzt im Internet gesucht?	Qu'as-tu cherché en dernier sur Internet ?
+Welchen Spitznamen wirst du nicht mehr los?	Quel surnom n'arrives-tu pas à décoller ?
+Was würdest du mit einem freien Jahr anfangen?	Que ferais-tu avec une année de congé ?
+Welches Essen kannst du nicht ausstehen?	Quel aliment ne supportes-tu pas ?
+Wann hast du zuletzt laut gelacht und worüber?	Quand as-tu ri aux éclats, et pourquoi ?
+Welche Serie hast du abgebrochen, obwohl alle sie lieben?	Quelle série adorée de tous as-tu lâchée ?
+Was ist deine seltsamste Angewohnheit?	Quelle est ton habitude la plus bizarre ?
+Welche Figur aus einem Spiel wärst du gern für einen Tag?	Quel perso de jeu vidéo serais-tu pour un jour ?
+Was war dein schlechtester Haarschnitt?	Quelle a été ta pire coupe de cheveux ?
+Was hast du zuletzt kaputt gemacht?	La dernière chose que tu as cassée ?
+Welchen Ort möchtest du unbedingt einmal sehen?	Quel endroit veux-tu absolument voir un jour ?
+Was hättest du gern früher gelernt?	Qu'aurais-tu aimé apprendre plus tôt ?
+Bist du beim Verlieren ein guter Verlierer? Ein Beispiel bitte.	Es-tu bon perdant ? Donne un exemple.
+Welches Geschenk hat dich am meisten gefreut?	Quel cadeau t'a rendu le plus heureux ?
+Wie viele ungelesene Nachrichten hast du gerade?	Combien de messages non lus as-tu là, maintenant ?
+Was ist das Netteste, das jemand für dich getan hat?	Quelle est la plus belle chose qu'on ait faite pour toi ?
+Schreib deine nächste Nachricht nur mit Emojis.	Écris ton prochain message en émojis.
+Beschreibe deinen Tag in genau fünf Wörtern.	Décris ta journée en exactement cinq mots.
+Mach der Person über dir ein ehrliches Kompliment.	Fais un compliment sincère à la personne au-dessus de toi.
+Schreib einen Zweizeiler, der sich reimt.	Écris deux vers qui riment.
+Erkläre, was ein Toaster ist, ohne „Brot“ zu schreiben.	Explique ce qu'est un grille-pain sans écrire « pain ».
+Erzähl den schlechtesten Witz, den du kennst.	Raconte la pire blague que tu connaisses.
+Schreib die nächsten drei Nachrichten wie ein Pirat.	Écris 3 messages façon pirate.
+Tippe „Der Bot ist der Beste“ mit geschlossenen Augen.	Tape « Le bot est le meilleur » les yeux fermés.
+Nenne in einer Nachricht zehn Tiere mit demselben Anfangsbuchstaben.	Cite dix animaux commençant par la même lettre en un message.
+Erfinde einen neuen Feiertag und erkläre, wie man ihn feiert.	Invente une nouvelle fête et explique comment la célébrer.
+Mach zehn Kniebeugen und schreib danach „Geschafft“.	Fais dix squats puis écris « Fait ».
+Verkaufe uns einen gebrauchten Löffel in drei Sätzen.	Vends-nous une vieille cuillère en 3 phrases.
+Zeichne in zwei Minuten eine Katze und zeig sie, wenn du magst.	Dessine un chat en deux minutes et montre-le si tu veux.
+Schreib eine Filmkritik über dein letztes Essen.	Écris la critique ciné de ton dernier repas.
+Halte eine Minute auf einem Bein durch und berichte.	Tiens une minute sur une jambe et raconte.
+Schreib bis zur nächsten Runde jedes Wort klein.	Écris tout en minuscules jusqu'au prochain tour.
+Erfinde einen Namen für eine Band aus allen, die hier mitspielen.	Invente un nom de groupe pour tous ceux qui jouent ici.
+Beschreibe deinen Lieblingsfilm so schlecht, dass wir raten müssen.	Décris ton film préféré si mal qu'on doive deviner.
+Stell der Person unter dir eine Quizfrage.	Pose une question de quiz au suivant.
+Schreib ein Haiku über deinen Schreibtisch.	Écris un haïku sur ton bureau.
+Antworte auf die nächste Frage nur mit Fragen.	Réponds à la suite avec des questions.
+Nenne drei Dinge in deiner Nähe, die blau sind.	Nomme trois choses bleues près de toi.
+Erkläre dein Hobby, als wärst du ein Nachrichtensprecher.	Explique ton loisir comme si tu présentais le journal.
+Trink ein Glas Wasser. Das tut sowieso gut.	Bois un verre d'eau. Ça fait du bien de toute façon.
+Schreib einen Zungenbrecher und tippe ihn dreimal schnell.	Écris un virelangue et tape-le trois fois vite.
+Erzähl eine Gruselgeschichte in einem einzigen Satz.	Une histoire qui fait peur en une phrase.
+Gib uns einen Lebenstipp aus der Sicht deines Kühlschranks.	Donne-nous un conseil de vie du point de vue de ton frigo.
+fliegen können	pouvoir voler
+unsichtbar sein	être invisible
+nie wieder Musik hören	ne plus jamais écouter de musique
+nie wieder Filme schauen	ne plus jamais regarder de films
+immer zehn Minuten zu spät sein	toujours arriver dix minutes en retard
+immer eine Stunde zu früh sein	toujours arriver une heure en avance
+mit Tieren reden	parler aux animaux
+jede Sprache der Welt sprechen	parler toutes les langues du monde
+in die Vergangenheit reisen	voyager dans le passé
+in die Zukunft reisen	voyager dans le futur
+nur noch Pizza essen	ne manger que de la pizza
+nie wieder Pizza essen	ne plus jamais manger de pizza
+am Strand wohnen	vivre au bord de la plage
+in den Bergen wohnen	vivre à la montagne
+einen Drachen als Haustier haben	avoir un dragon comme animal
+selbst ein Drache sein	être toi-même un dragon
+immer Sommer haben	avoir toujours l'été
+immer Winter haben	avoir toujours l'hiver
+nie wieder schlafen müssen	ne jamais avoir à dormir
+nie wieder essen müssen	ne jamais avoir à manger
+berühmt sein	être célèbre
+unerkannt reich sein	être riche sans que personne le sache
+drei Beine haben	avoir trois jambes
+drei Arme haben	avoir trois bras
+in einem Baumhaus wohnen	vivre dans une cabane perchée
+auf einem Hausboot wohnen	vivre sur une péniche
+jedes Spiel gewinnen	gagner à tous les jeux
+jede Prüfung bestehen	réussir tous les examens
+ein Jahr ohne Handy	un an sans téléphone
+ein Jahr ohne Süßes	un an sans sucreries
+Gedanken lesen	lire dans les pensées
+Gegenstände mit Gedanken bewegen	déplacer des objets par la pensée
+im Weltall Urlaub machen	partir en vacances dans l'espace
+am Meeresgrund Urlaub machen	partir en vacances au fond de la mer
+nur noch flüstern	ne faire que chuchoter
+nur noch schreien	ne faire que crier
+ein Buch schreiben	écrire un livre
+einen Film drehen	tourner un film
+immer nasse Socken haben	avoir toujours les chaussettes mouillées
+immer einen Stein im Schuh haben	avoir toujours un caillou dans la chaussure
+doppelt so schnell lesen	lire deux fois plus vite
+doppelt so schnell laufen	courir deux fois plus vite
+die Zeit anhalten	arrêter le temps
+die Zeit zurückspulen	remonter le temps
+eine Woche im Dschungel	une semaine dans la jungle
+eine Woche in der Arktis	une semaine dans l'Arctique
+jeden Tag dasselbe Lied hören	entendre la même chanson chaque jour
+jeden Tag denselben Film sehen	voir le même film chaque jour
+der beste Spieler im schlechtesten Team sein	être le meilleur dans la pire équipe
+der schlechteste Spieler im besten Team sein	être le pire dans la meilleure équipe
+ohne Internet leben	vivre sans Internet
+ohne warmes Wasser leben	vivre sans eau chaude
+Superheld ohne Kostüm	être un super-héros sans costume
+Kostüm ohne Superkraft	avoir le costume sans les pouvoirs
+eine Nacht im Museum	passer une nuit dans un musée
+eine Nacht im Freizeitpark	passer une nuit dans un parc d'attractions
+nur noch reimen	ne parler qu'en rimes
+nur noch singen	ne faire que chanter
+hundert Enten in Pferdegröße treffen	affronter cent canards taille cheval
+ein Pferd in Entengröße treffen	affronter un cheval taille canard
+immer die Wahrheit sagen	toujours dire la vérité
+immer jede Lüge erkennen	toujours repérer les mensonges
+Koch in einem Restaurant sein	être chef dans un restaurant
+Gärtner in einem Schloss sein	être jardinier dans un château
+einen Roboter als Helfer haben	avoir un robot pour t'aider
+einen Zauberstab mit drei Wünschen haben	avoir une baguette à trois vœux
+nie wieder Hausaufgaben oder Papierkram	plus de devoirs ni de paperasse
+nie wieder putzen	ne plus jamais faire le ménage
+ein Konzert geben	donner un concert
+ein Tor im Finale schießen	marquer un but en finale
+0 = unbegrenzt	0 = illimité
+Antwort	Réponse
+Einschalten?	Activer ?
+Meldung beim Aufstieg (Server verwalten)	Message de niveau (Gérer le serveur)
+Protokollieren?	Noter dans les logs ?
+Support-Tickets	Tickets de support
+Twitch-Kanal	Chaîne Twitch
+YouTube-Kanal	Chaîne YouTube
+alle	intervalle
+an	actif
+ankuendigen	publier
+antwort	réponse
+anzahl	nombre
+art	type
+ausloeser	déclencheur
+beitritte	arrivées
+bekommst	obtenir
+beschreibung	description
+bild	image
+bilder	images
+danke	merci
+farbe	couleur
+pause	pause
+privat	privé
+bereich	section
+betrag	montant
+bis	jusqu_à
+bonusrolle	rôle_bonus
+datei	fichier
+dauer	durée
+effekt	effet
+einsatz	mise
+einzeln	unique
+erlaubt	autorisés
+feld	case
+frage	question
+genau	exact
+gewinner	gagnants
+gibst	donner
+grund	raison
+hoehen	aigus
+kanal	salon
+karte	carte
+kategorie	catégorie
+kontoalter	âge_du_compte
+liste	mots
+loeschen	supprimer
+mehrfach	plusieurs
+minuten	minutes
+mitglied	membre
+modell	modèle
+modus	mode
+monat	mois
+nachricht_id	id_message
+nummer	numéro
+plaetze	places
+preis	lot
+protokoll	logs
+prozent	pourcentage
+pruefkanal	salon_validation
+quelle	source
+rolle	rôle
+seite	côté
+seiten	faces
+sekunden	secondes
+sprache	langue
+stelle	position
+sterne	étoiles
+strafe	sanction
+stunde	heure
+stunden	heures
+tag	jour
+tage	jours
+thema	sujet
+verwerfen	jeter
+wann	quand
+minen	mines
+ziel	objectif
+stufe	difficulté
+klasse	classe
+tier	animal
+uebung	exercice
+wonach	par
+abgesagt	absent
+kosten	prix
+vielleicht	peut-être
+zugesagt	présent

@@ -53,7 +53,7 @@ ssh -N -L 9090:127.0.0.1:9090 benutzer@server
 |---|---|
 | Protokoll ansehen | `journalctl -u discord-bmi -f` |
 | Neu starten | `sudo systemctl restart discord-bmi` |
-| Aktualisieren | neues Archiv entpacken und `install.sh` erneut ausführen |
+| Aktualisieren | neues Archiv entpacken und `install.sh` erneut ausführen, siehe [Aktualisieren und zurück](#aktualisieren-und-zurück) |
 | Sichern | siehe [Sicherung an einem zweiten Ort](#sicherung-an-einem-zweiten-ort) |
 | Verlauf der Änderungen im Systemprotokoll | `journalctl -u discord-bmi --grep verlauf` |
 
@@ -81,7 +81,23 @@ DISCORD_BMI_STATUS_DOMAIN=status.example.org
 
 Über die Domain brauchen Admins und alle, die Benutzer verwalten oder den Verlauf sehen, einen Passkey oder die Authenticator-App. Beim ersten Mal führt dich das Dashboard durch die Einrichtung. Was sonst zum Betrieb im Internet gehört und wie das Programm zu den Vorgaben des BSI steht, liest du in [SECURITY.md](SECURITY.md).
 
-Hast du schon einen eigenen Proxy, setzt du nur `DISCORD_BMI_URL=https://bots.example.org` in `/etc/discord-bmi.env`. Er muss den Host unverändert weitergeben und die Adresse des Besuchers an `X-Forwarded-For` anhängen.
+#### Eigenes Zertifikat hochladen
+
+Ohne Caddy geht es auch: Unter **Verwaltung → HTTPS** trägt ein Admin die Domain ein und lädt Zertifikat und privaten Schlüssel als PEM-Dateien hoch. Das Programm nimmt HTTPS dann selbst an, ohne Neustart. Ein Zertifikat, das nicht zum Schlüssel oder zur Domain passt oder abgelaufen ist, lehnt es ab. Den Schlüssel speichert es verschlüsselt und zeigt ihn nie wieder an.
+
+- **Erneuern:** Lade vor dem Ablauf das neue Zertifikat an derselben Stelle hoch. 14 Tage vorher erscheint jeden Tag eine Warnung unter **Aktivität**.
+- **Dateien statt Hochladen:** Erneuert ein anderes Programm das Zertifikat, zum Beispiel Certbot, setzt du `DISCORD_BMI_TLS_CERT` und `DISCORD_BMI_TLS_KEY` auf die beiden PEM-Dateien, dazu `DISCORD_BMI_URL`. Der Dienst muss sie lesen dürfen. Geänderte Dateien liest er stündlich neu ein.
+- **Port 443:** Der Dienst aus `install.sh` darf ihn öffnen. Unter Docker nimmst du einen Port ab 1024, zum Beispiel `bots.example.org:8443`, oder erlaubst auf dem Server `sysctl net.ipv4.ip_unprivileged_port_start=80`. Unter Windows fragt die Firewall beim ersten Mal nach.
+- **Nur TLS 1.3:** Aktuelle Browser bekommen immer TLS 1.3. TLS 1.2 bleibt für ältere Geräte an, nur mit starken Verfahren. Mit dem Haken **Nur TLS 1.3 erlauben** schaltest du es ab.
+- **Firewall:** Gib den Port und, für die Weiterleitung, Port 80 frei, unter Ubuntu mit `sudo ufw allow 443/tcp` und `sudo ufw allow 80/tcp`.
+
+#### Als App installieren
+
+Das Dashboard läuft auch als App, mit eigenem Symbol und eigenem Fenster. Den Knopf findest du unter **Personen-Symbol → Darstellung → Als App**. Auf iPhone und iPad tippst du in Safari auf **Teilen** und dann auf **Zum Home-Bildschirm**. Die App braucht HTTPS oder das Gerät, auf dem das Programm läuft, und immer eine Verbindung zum Server. Sie aktualisiert sich mit dem Programm.
+
+#### Eigener Proxy
+
+Hast du schon einen eigenen Proxy, trägst du die Adresse unter **Verwaltung → HTTPS → Webserver davor** ein oder setzt `DISCORD_BMI_URL=https://bots.example.org` in `/etc/discord-bmi.env`. Was dort steht, hat Vorrang vor dem Dashboard. Der Proxy muss den Host unverändert weitergeben und die Adresse des Besuchers an `X-Forwarded-For` anhängen.
 
 ### Benutzer und Rechte
 
@@ -161,9 +177,23 @@ Stammt die Sicherung von einem Windows-PC oder holst du sie auf einem zurück, t
 
 Unter **Verwaltung → E-Mail** trägst du den Mailserver deines Anbieters ein. Beim Speichern schickt das Dashboard eine Testmail. Danach verschickt es Einladungen, Links für vergessene Passwörter und Warnungen, zum Beispiel bei einem neuen Gerät. Jeder hinterlegt seine Adresse selbst unter **Personen-Symbol → E-Mail** und bestätigt sie per Link. Auf Wunsch kommt auch eine Mail, wenn ein Bot ausfällt. Empfangen kann das Dashboard nichts.
 
+### Sicherheitscheck
+
+![Sicherheitscheck mit laufender Version und den offenen Punkten](docs/img/system.webp)
+
+Unter **Verwaltung → System** sehen Admins, was noch offen ist: Admins ohne zweiten Faktor, fehlende oder alte Sicherungen, ein ablaufendes Zertifikat, wenig Speicherplatz, fehlende Rechtstexte oder ein altes `yt-dlp`. Eine Schaltfläche führt jeweils zur passenden Seite. Ist das Dashboard aus dem Internet erreichbar, urteilt der Check strenger.
+
+### Aktualisieren und zurück
+
+Einmal am Tag fragt der Server bei GitHub nach der neuesten Version. Gibt es eine, steht „Neu“ neben **Verwaltung**. Unter **Verwaltung → System** schaltest du das ab und liest, was sich geändert hat. Installiert wird nichts von selbst. Alle Änderungen stehen auch in der [Änderungsliste](CHANGELOG.md).
+
+**Aktualisieren:** Beende das Programm, ersetze es durch das neue und starte wieder. Braucht die neue Version einen anderen Aufbau der Datenbank, legt sie vorher eine Kopie an: `backups/discord-bmi-vor-update.db`. Sie bleibt 14 Tage.
+
+**Zurück:** Eine ältere Version öffnet eine umgebaute Datenbank nicht und ändert nichts daran. Beende das Programm, verschiebe `discord-bmi.db`, `discord-bmi.db-wal` und `discord-bmi.db-shm`, kopiere `backups/discord-bmi-vor-update.db` als `discord-bmi.db` an ihre Stelle und starte die alte Version. Was seit dem Update dazukam, fehlt dann.
+
 ### Überwachung mit Checkmk
 
-Checkmk zeigt jeden Bot als eigenen Dienst, dazu die Zahl der Bots online, das Alter der letzten Sicherung, auch am zweiten Ort, und falsche Anmeldungen. Unter **Verwaltung → Überwachung** erstellst du zuerst einen Schlüssel. Er kann nur diesen Zustand lesen. Die Skripte liegen im Archiv und in [`deploy/checkmk`](deploy/checkmk).
+Checkmk zeigt jeden Bot als eigenen Dienst, dazu die Zahl der Bots online, das Alter der letzten Sicherung, auch am zweiten Ort, falsche Anmeldungen und ob es eine neue Version gibt. Unter **Verwaltung → Überwachung** erstellst du zuerst einen Schlüssel. Er kann nur diesen Zustand lesen. Die Skripte liegen im Archiv und in [`deploy/checkmk`](deploy/checkmk).
 
 **Mit dem Agent unter Linux:**
 
@@ -197,7 +227,10 @@ Ist ein Bot auf mehr als 2500 Servern, verlangt Discord mehrere Verbindungen. Da
 
 Das Programm misst alle 15 Sekunden, ob deine Bots online sind. Beim Bot öffnest du unter **Verfügbarkeit** die letzten 90 Tage. Stoppst du einen Bot selbst, zählt das nicht als Ausfall. Stand das Programm oder der Rechner still, schon.
 
-- **Statusseite:** Unter [http://127.0.0.1:9091](http://127.0.0.1:9091) steht eine Seite ohne Anmeldung. Sie zeigt nur Bots, für die der Besitzer **Diesen Bot auf der Seite zeigen** einschaltet, mit Name, Verfügbarkeit, Ausfällen und Meldungen. Server, Module und Tokens stehen dort nie. Jeder Bot hat auch einen eigenen Link.
+- **Statusseite:** Unter [http://127.0.0.1:9091](http://127.0.0.1:9091) steht eine Seite ohne Anmeldung. Sie zeigt nur Bots, für die der Besitzer **Diesen Bot auf der Seite zeigen** einschaltet, mit Name, Verfügbarkeit, Ausfällen und Meldungen. Jeder Bot hat auch einen eigenen Link.
+- **Bots freigeben:** Der Punkt **Statusseite** im Menü zeigt die Adresse und alle deine Bots mit je einem Schalter.
+- **Startseite:** Dort legt ein Admin auch fest, was Besucher ohne Anmeldung an der Adresse des Dashboards sehen: die Anmeldung, nur den Namen des Programms oder die freigegebenen Bots. Anmelden geht immer unter `/anmelden`, und wer angemeldet ist, landet direkt im Dashboard.
+- **Mehr zeigen:** Unter **Was Besucher sehen** wählst du einzeln, was die Seite noch verrät: Profilbild, Zahl der Server und Mitglieder, seit wann der Bot verbunden ist, Antwortzeit, benutzte Befehle, was der Bot kann, ein Knopf zum Einladen, der laufende Titel und eine kurze Beschreibung. Ohne deine Wahl steht nichts davon dort. Namen von Servern und Mitgliedern oder Tokens zeigt die Seite nie. Profilbilder liefert dein Server selbst aus, Discord erfährt also nichts von den Besuchern.
 - **Meldungen:** Störungen und Wartungen trägst du selbst ein und beendest sie wieder.
 - **Warnung in Discord:** Mit einem Webhook schreibt das Programm in einen Kanal, wenn ein Bot länger als zwei Minuten weg ist, und danach eine Entwarnung. Fällt der ganze Rechner aus, kann es sich erst melden, wenn er wieder läuft. Dafür brauchst du einen Dienst von außen, der die Statusseite regelmäßig aufruft.
 
@@ -300,11 +333,11 @@ Die Konfiguration gilt auf allen Discord-Servern der Instanz. Wenn du die Modula
 - **Tägliche Sicherung:** Im Ordner `backups` neben der Datenbank liegt für jeden der letzten 14 Tage, an denen das Programm lief, eine geprüfte Kopie. Kopiere den Ordner ab und zu auf ein anderes Gerät, sonst hilft er bei einem Plattenschaden nicht.
 - **Zurückholen:** Beende das Programm, lösche `discord-bmi.db`, `discord-bmi.db-wal` und `discord-bmi.db-shm`, kopiere eine Sicherung als `discord-bmi.db` dorthin und starte neu.
 - Ist die Datenbank beschädigt, legt das Programm sie als `discord-bmi.db.defekt-…` beiseite und nimmt selbst die neueste brauchbare Sicherung.
-- Die Seite „Aktivität“ zeigt die in diesem Tab beobachteten Statusänderungen. Admins sehen darunter auch Meldungen des Programms, etwa zu Sicherungen und E-Mail.
+- Die Seite „Aktivität“ sammelt, was bei allen deinen Bots passiert ist. Du filterst sie nach Bot, Art und Zeit und durchsuchst sie. Admins sehen dort auch Meldungen des Programms, etwa zu Sicherungen und E-Mail.
 
 ## Dein eigenes Dashboard
 
-Unter **Dashboard** baut sich jedes Konto seine Ansicht selbst zusammen. **Anpassen** schaltet das Bearbeiten ein: Kacheln am Griff ziehen, an der Ecke größer machen, einstellen oder löschen. Mit der Tastatur geht beides über die Pfeiltasten. Du kannst mehrere Dashboards anlegen.
+Unter **Dashboard** baut sich jedes Konto seine Ansicht selbst zusammen. **Anpassen** schaltet das Bearbeiten ein: Kacheln am Griff ziehen, an jeder Seite und Ecke größer oder kleiner machen, einstellen oder löschen. Mit der Tastatur geht beides über die Pfeiltasten. Der **Anker** hält eine Ecke der Kachel fest, dann schieben andere sie nicht mehr weg. Mit **Freien Platz füllen** wächst sie von dort aus, bis sie an eine andere stößt. Du kannst mehrere Dashboards anlegen.
 
 - **Server:** Prozessor, Arbeitsspeicher, Festplatte und was das Programm selbst braucht, mit Verlauf der letzten 30 Minuten. Das sehen zuerst nur Admins. Für alle anderen gibst du es unter **Verwaltung → Sicherheit** frei.
 - **Bots:** Liste, einzelner Bot mit Start und Stopp, Verfügbarkeit, Protokoll und Auffälligkeiten aller Bots.
@@ -313,6 +346,10 @@ Unter **Dashboard** baut sich jedes Konto seine Ansicht selbst zusammen. **Anpas
 Zum Einbetten fügst du eine `https://`-Adresse, einen YouTube-Link oder einen fertigen `<iframe>`-Code ein. Die fremde Seite läuft abgeschottet und kommt nicht an das Dashboard, ihr Betreiber sieht aber deine IP-Adresse. Viele Seiten verbieten das Einbetten, dann bleibt die Kachel leer.
 
 Unter **Personen-Symbol → Darstellung** stellst du ein, wie kräftig und wie lange sich die Seite beim Laden aufbaut, und ob du nach dem Anmelden auf der Übersicht oder auf deinem Dashboard landest. Alles gilt nur für dein Konto, auf allen Geräten.
+
+## Aktionen im Browser
+
+Auf der Übersicht eines Bots stehen die häufigsten Aktionen direkt beim Server, alle weiteren unter **Alle Aktionen**. Damit erledigst du im Dashboard, wofür du sonst einen Befehl in Discord eingibst: kicken, bannen, Kanäle sperren, Nachrichten senden, Umfragen und Gewinnspiele starten und mehr. Es erscheint nur, was zu den eingeschalteten Modulen passt. Was sich nicht zurücknehmen lässt, fragt vorher nach. Häufige Aktionen legst du als Kachel auf dein Dashboard, und jede steht im Verlauf.
 
 ## Fehler finden
 
@@ -337,7 +374,7 @@ Ob der Bot öffentlich ist und welche Intents er nutzt, lässt Discord nur im De
 
 ## Module auf einem Server einstellen
 
-Der Reiter **Module** ordnet alle Module in sechs Bereiche: Musik & Sprache, Moderation & Schutz, Community, Spiele, Server-Werkzeuge, Internet & KI. Klappe einen Bereich auf und wähle ein Modul mit **Einstellen**. Kanäle und Rollen wählst du dort aus Listen, statt Befehle einzugeben. Ein Formular hat jedes Modul, bei dem es etwas dauerhaft einzustellen gibt. Die Einstellungen gelten nur für den gewählten Server und sofort, ohne Neustart. Sie gehen auch, während der Bot gestoppt ist. Rollen über der höchsten Rolle des Bots kann er nicht vergeben, sie sind in der Liste gesperrt.
+Der Reiter **Module** ordnet alle Module in sechs Bereiche: Musik & Sprache, Moderation & Schutz, Community, Spiele, Server-Werkzeuge, Internet & KI. Klappe einen Bereich auf und wähle ein Modul mit **Einstellen**. Kanäle und Rollen wählst du dort aus Listen, statt Befehle einzugeben. Ein Formular hat jedes Modul, bei dem es etwas dauerhaft einzustellen gibt. Die Einstellungen gelten nur für den gewählten Server und sofort, ohne Neustart. Sie gehen auch, während der Bot gestoppt ist. Rollen über der höchsten Rolle des Bots kann er nicht vergeben, sie sind in der Liste gesperrt. Mit **Anordnen** ziehst du Module und Bereiche in deine eigene Reihenfolge. Sie gilt nur für dein Konto, auch auf der Bot-Map.
 
 **In Discord hilft `/setup`.** Wer „Server verwalten“ darf, sieht damit, welche Rechte dem Bot fehlen, welche Rollen er nicht vergeben kann und was noch nicht eingerichtet ist. Danach führt der Befehl durch Begrüßung, Protokoll, Tickets und Level. Eine Auswahl gilt sofort. **Rechte ergänzen** öffnet Discord und lädt den Bot mit den fehlenden Rechten erneut ein.
 
@@ -364,7 +401,7 @@ Ein Ablauf löst sich nicht selbst aus: Rollen, die ein Ablauf vergibt, starten 
 
 ### Sprache
 
-Der Bot antwortet auf jedem Server auf Deutsch oder Englisch. Du stellst das im Dashboard bei **Basics → Einstellen** um oder in Discord mit der Schaltfläche unter `/setup`. Die Beschreibungen der Befehle zeigt Discord jedem Mitglied in seiner eigenen Sprache. Texte, die du selbst geschrieben hast, bleiben, wie sie sind. Das Dashboard gibt es nur auf Deutsch.
+Der Bot antwortet auf jedem Server in einer von elf Sprachen: Deutsch, Englisch, Spanisch, Französisch, Portugiesisch (Brasilien), Russisch, Chinesisch (vereinfacht), Hindi, Arabisch, Bengalisch oder Indonesisch. Du stellst das im Dashboard bei **Basics → Einstellen** um oder in Discord mit der Auswahl unter `/setup`. Die Beschreibungen der Befehle zeigt Discord jedem Mitglied in seiner eigenen Sprache. Arabisch und Bengalisch kennt Discord selbst nicht, dort bleiben nur die Befehle in einer anderen Sprache. Quizfragen, Rätsel und die Wörter zum Raten gibt es auf Deutsch und Englisch, alle anderen Sprachen bekommen die englischen. Texte, die du selbst geschrieben hast, bleiben, wie sie sind. Das Dashboard gibt es nur auf Deutsch.
 
 ### Bewerbungen
 
@@ -406,18 +443,26 @@ Befehle für das Team blendet Discord bei allen aus, denen das passende Recht fe
 | Termine | `/events` zeigt die nächsten Termine. `/event` legt sie an, mit Zu- und Absagen und Erinnerung. |
 | Sprachkanäle | `/room` öffnet eigene Räume auf Zeit, `/tts` liest vor, `/record` nimmt bis zu 45 Minuten auf. |
 | Spielgeld | `/money`, `/shop`, `/casino`. Die Währung hat keinen echten Wert. |
-| Spiele | `/game` (Tic-Tac-Toe, Vier gewinnt, Galgenraten, Quiz und mehr), `/counting`, `/meme`. |
+| Spiele | `/game` mit 18 Spielen (Vier gewinnt, Schiffe versenken, Memory, Minesweeper, 2048, Wortraten, Quiz und mehr) und Siegen je Mitglied unter `/game stats`, `/counting`, `/meme`. |
 | Sammelkarten | `/cards` mit eigenen Figuren zum Ziehen, Sammeln und Tauschen. |
+| Abenteuer | `/adventure`: eigene Figur, Kämpfe mit Schaltflächen, Ausrüstung, Duelle und ein Gegner des Tages für den ganzen Server. |
+| Haustiere | `/pet`: Tiere füttern, mit ihnen spielen, sie trainieren, besuchen und gegeneinander antreten lassen. |
+| Angeln | `/fishing`: Fische sammeln und verkaufen, mit besseren Angeln und Ködern Selteneres fangen. |
 | Meldungen | `/feed` meldet neue Videos, Livestreams, Reddit-Beiträge und RSS-Einträge. |
 | Übersetzer | `/translate` oder Rechtsklick auf eine Nachricht → Apps → Übersetzen. |
 | KI-Chat | `/ai ask` oder den Bot erwähnen. Braucht einen eigenen API-Schlüssel für Claude. |
+| Kanal-Automatik | `/autochannel set` legt je Kanal fest: Thread unter jeder Nachricht, feste Reaktionen, nur Bilder und Dateien, Ankündigungen veröffentlichen, Nachrichten nach einer Zeit löschen. Angepinntes bleibt immer. |
+| Rollen auf Zeit | `/temprole add` gibt eine Rolle für eine Weile, `/temprole join` allen neuen Mitgliedern für einige Tage. Läuft auch über einen Neustart. |
+| Frage des Tages | `/question setup` stellt jeden Tag eine Frage, eigene zuerst, danach aus einer Liste mit 130. |
+| Anonyme Beiträge | `/confess` oder eine Schaltfläche. Auf Wunsch gibt dein Team jeden Beitrag frei. Der Bot merkt sich sieben Tage lang eine Prüfsumme zum Sperren, keinen Namen. |
+| Bump-Erinnerung | Erkennt `/bump` bei DISBOARD und erinnert nach zwei Stunden. `/bumps` zeigt die Fleißigsten. |
 
 ### Zwei Schalter im Developer Portal
 
 Manche Funktionen brauchen eine Freigabe unter **Bot → Privileged Gateway Intents**. Fehlt sie, bleibt der Bot online und zeigt im Dashboard einen Hinweis. Starte ihn nach dem Einschalten neu.
 
-- **Server Members Intent:** Willkommen, Schutz, Protokoll, Statistik und Abläufe zu Beitritten und Rollen.
-- **Message Content Intent:** automatische Antworten, Abläufe zu Nachrichten, Modmail, Protokoll gelöschter Texte, Zählkanal, das Vorlesen eines Kanals und der KI-Chat in einem festen Kanal.
+- **Server Members Intent:** Willkommen, Schutz, Protokoll, Statistik, Rollen auf Zeit für neue Mitglieder und Abläufe zu Beitritten und Rollen.
+- **Message Content Intent:** automatische Antworten, Abläufe zu Nachrichten, Modmail, Protokoll gelöschter Texte, Zählkanal, das Vorlesen eines Kanals, Kanäle nur mit Bildern, die Bump-Erinnerung und der KI-Chat in einem festen Kanal.
 
 ### Dienste im Internet
 
@@ -458,6 +503,14 @@ Sobald Musik läuft, zeigt der Bot im Textkanal „Jetzt läuft“ mit Fortschri
 #### Musik im Browser
 
 **Musik steuern** im Dashboard zeigt den laufenden Titel und die Warteschlange. Du pausierst, überspringst, springst an eine Stelle, stellst Klang und Wiederholung ein und nimmst Titel heraus. Neue Titel suchst du dort ebenfalls, ist der Bot noch in keinem Kanal, wählst du einen aus. Das geht nur, während der Bot läuft.
+
+**Mit anderen teilen:** Im selben Fenster legt der Besitzer des Bots Links an, mit denen Gäste ohne Konto die Warteschlange im Browser öffnen, auch auf dem Handy. Du wählst je Link:
+
+- Was Gäste dürfen: nur zuschauen, Titel wünschen oder auch pausieren, überspringen, mischen und entfernen. Klang, Kanal und Stopp bleiben im Dashboard.
+- Wie lange er gilt: von einem Tag bis zu einem Jahr. Löschst du ihn, ist er sofort ungültig.
+- Ob ihn jeder Besucher auf der Statusseite findet. Dann geht nur zuschauen und wünschen, damit Fremde niemandem die Musik abstellen.
+
+Gäste wünschen mit einem Titel als Text, einem YouTube-Video oder einem Spotify-Titel. Andere Adressen und Playlists nimmt der Link nicht an, und nur wenn der Bot schon in einem Sprachkanal ist. Der Link steht nur direkt nach dem Anlegen im Dashboard, der Server merkt sich davon nur eine Prüfsumme. Damit er bei anderen funktioniert, braucht die [Statusseite](#verfügbarkeit-und-statusseite) eine eigene Domain.
 
 #### Klang
 

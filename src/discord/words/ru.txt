@@ -1,0 +1,2450 @@
+ Die Direktnachricht kam nicht an.	 Личное сообщение не дошло.
+ Die automatische Strafe wurde ausgeführt.	 Автоматическое наказание применено.
+ · weitere Titel der Liste folgen automatisch	 · остальные из списка подтянутся сами
+ ⚠️ nicht erreichbar	 ⚠️ недоступно
+(Server verwalten)	(Управлять сервером)
+(ohne Text)	(без текста)
+**Bibliothek** · Zum Abspielen eine Nummer wählen	**Библиотека** · Выбери номер для запуска
+**Nur für das Team**\n	**Только для команды**\n
+0 bis 200, Standard: 100 (Originalqualität)	0–200, по умолчанию: 100 (оригинал)
+Ab diesem Level	С этого уровня
+Ab so vielen	Начиная с
+Ab welcher Sekunde (Standard: 0)	С какой секунды (по умолчанию: 0)
+Ablehnen	Отклонить
+Abonniert eine Quelle	Подписаться на источник
+Adresse nicht erlaubt	Адрес не разрешён
+Alle Befehle dieses Bereichs	Все команды этого раздела
+Alle dürfen wieder rein	Снова могут заходить все
+Alle im Sprachkanal dürfen die Musik steuern.	Управлять музыкой могут все в голосовом канале.
+Alles spricht dafür.	Всё указывает на это.
+An welches Team geht deine Nachricht?	Для какой команды твоё сообщение?
+Angebote im Shop	Товары в магазине
+Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.	Закреплённые и старше 14 дней остаются.
+Annehmen	Принять
+Antwort gelöscht.	Ответ удалён.
+Antwortet automatisch auf Wörter	Автоответ на слова
+Antwortet dem Mitglied in diesem Thread	Ответить участнику в этой ветке
+Antwortet in einem Kanal auf alles	Отвечать на всё в одном канале
+Anzahl (Standard: 1)	Количество (по умолчанию: 1)
+Anzahl der Seiten (Standard: 6)	Число граней (по умолчанию: 6)
+April	Апрель
+Arabisch	Арабский
+Audio	Аудио
+Audio- oder Videodatei, maximal 25 MiB	Аудио- или видеофайл, до 25 МиБ
+Audit-Log einsehen	Просмотр журнала аудита
+Auf YouTube suchen	Искать на YouTube
+Auf diesem Bot ist noch kein Modul aktiv.	У этого бота ещё нет активных модулей.
+Auf keinen Fall.	Ни за что.
+Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	На общих серверах сейчас ни одна команда не принимает сообщения.
+Aufnahme löschen statt senden	Удалить запись вместо отправки
+August	Август
+Auswahlmenü	Выпадающее меню
+Automatische Rolle	Автоматическая роль
+Autoplay ist aus.	Автовоспроизведение выключено.
+Bannen	Бан
+Bannt ein Mitglied	Забанить участника
+Bass	Басы
+Beantwortet jede Frage	Отвечает на любой вопрос
+Beende zuerst die Musik mit `/stop`.	Сначала останови музыку через `/stop`.
+Beendet das Gespräch in diesem Thread	Закончить разговор в этой ветке
+Beendet ein Abo	Отменить подписку
+Beendet ein Gewinnspiel sofort	Сразу завершить розыгрыш
+Beendet sie und sendet die Datei	Закончить и отправить файл
+Beendet – keine Teilnehmenden	Завершено – участников нет
+Begrenzt deinen Raum	Ограничить твою комнату
+Begrüßt neue Mitglieder und gibt ihnen eine Rolle	Приветствовать новичков и выдавать роль
+Begrüßt zusätzlich per Direktnachricht	Приветствовать ещё и в ЛС
+Begrüßung	Приветствие
+Begrüßung und Rolle sind abgeschaltet.	Приветствие и роль отключены.
+Beigetreten	Присоединились
+Beitritte und Austritte	Входы и выходы
+Beleidigungen	Оскорбления
+Benennt deinen Raum um	Переименовать твою комнату
+Beschreibung	Описание
+Besitzen	Владение
+Bessere Modelle kosten mehr	Модели получше стоят дороже
+Bestraft ab einer Anzahl von Verwarnungen automatisch	Автонаказание после нескольких предупреждений
+Bestraft alle, wenn zu viele auf einmal beitreten	Наказывать всех при массовом заходе
+Bestätigen	Подтвердить
+Bestätigt	Подтверждено
+Bestätigung abgeschaltet.	Верификация отключена.
+Betroffenes Mitglied	Затронутый участник
+Bewerben	Подать заявку
+Bewerbung ablehnen	Отклонить заявку
+Bewerbung angenommen	Заявка принята
+Bietet einen Tausch an	Предложить обмен
+Bietet etwas an	Предложить что-нибудь
+Bild senden?	Отправить картинку?
+Bildadresse (https)	Адрес картинки (https)
+Bist du ein Mensch?	Ты человек?
+Bitte Audio oder Video hochladen, z. B. MP3, WAV, FLAC, MP4 oder WebM.	Загрузи аудио или видео, например MP3, WAV, FLAC, MP4 или WebM.
+Bitte eine Datei auswählen.	Выбери файл.
+Bitte eine Discord-Datei bis 25 MiB auswählen.	Выбери файл Discord размером до 25 МиБ.
+Bitte eine Frage angeben.	Напиши вопрос.
+Bitte einen einzelnen YouTube- oder Spotify-Link angeben.	Укажи одну ссылку YouTube или Spotify.
+Bitte mindestens zwei Antworten angeben.	Укажи хотя бы два варианта ответа.
+Bitte noch einmal.	Попробуй ещё раз.
+Bitte nutze einen einzelnen Spotify-Titel als https://open.spotify.com/track/…	Нужен один трек Spotify, например https://open.spotify.com/track/…
+Bitte verlinke ein einzelnes YouTube-Video, keine Playlist.	Дай ссылку на одно видео YouTube, не на плейлист.
+Bitte verlinke eine einzelne Audio- oder Videodatei, z. B. MP3, FLAC oder MP4.	Дай ссылку на один аудио- или видеофайл, например MP3, FLAC или MP4.
+Blockiert Beleidigungen nach Discords Wortlisten	Блокировать оскорбления по спискам Discord
+Blockiert Einladungen zu anderen Servern	Блокировать приглашения на другие серверы
+Blockiert Links	Блокировать ссылки
+Blockiert Nachrichten mit vielen Erwähnungen	Блокировать сообщения с кучей упоминаний
+Blockiert Wörter	Блокировать слова
+Blockiert, was Discord als Spam erkennt	Блокировать то, что Discord считает спамом
+Boosts	Бусты
+Bremst den Kanal	Замедлить канал
+Buchstabe oder ganzes Wort	Буква или всё слово
+Chattet mit Claude	Пообщаться с Claude
+Chinesisch	Китайский
+Claude Haiku 5.5 (am günstigsten)	Claude Haiku 5.5 (самая дешёвая)
+Claude Opus 5.6 (am besten)	Claude Opus 5.6 (лучшая)
+Claude Sonnet 5.6 (günstiger)	Claude Sonnet 5.6 (дешевле)
+Claude ist gerade überlastet. Versuch es gleich noch einmal.	Claude сейчас перегружен. Попробуй чуть позже.
+Community	Сообщество
+Da ist kein Platz.	Там нет места.
+Dabei	Иду
+Dafür brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	Нужно право «Управлять сервером» или «Управлять выражениями».
+Dafür brauchst du „Events verwalten“.	Нужно право «Управлять событиями».
+Dafür brauchst du „Kanäle verwalten“.	Нужно право «Управлять каналами».
+Dafür brauchst du „Mitglieder moderieren“ oder die Rolle des Teams.	Нужно право «Модерировать участников» или роль команды.
+Dafür brauchst du „Mitglieder verschieben“.	Нужно право «Перемещать участников».
+Dafür brauchst du „Nachrichten verwalten“.	Нужно право «Управлять сообщениями».
+Dafür brauchst du „Rollen verwalten“.	Нужно право «Управлять ролями».
+Dafür brauchst du „Server verwalten“.	Нужно право «Управлять сервером».
+Dafür fehlt dir das nötige Recht.	У тебя нет на это прав.
+Dafür muss das Modul „Spielgeld“ aktiv sein.	Для этого должен быть включён модуль «Экономика».
+Dafür reicht dein Guthaben nicht.	На это не хватает баланса.
+Darauf kannst du wetten.	На это можно ставить.
+Darin gibt es nichts vorzulesen.	Там нечего читать вслух.
+Darin steht kein Text.	Там нет текста.
+Darüber entscheidet das Team.	Это решает команда.
+Darüber wurde schon entschieden.	По этому уже принято решение.
+Das Gewinnspiel wird jetzt ausgelost.	Сейчас выбирают победителей.
+Das Guthaben des API-Kontos ist aufgebraucht.	На аккаунте API закончились средства.
+Das Mindestalter darf höchstens 365 Tage sein.	Минимальный возраст – не больше 365 дней.
+Das Mitglied ist ungültig.	Участник указан неверно.
+Das Team hat gerade sehr viele Gespräche. Versuche es später.	У команды сейчас много разговоров. Попробуй позже.
+Das Team hat gerade zu viele offene Bewerbungen.	У команды сейчас слишком много открытых заявок.
+Das bleibt besser ein Geheimnis.	Пусть лучше это останется тайной.
+Das darf nur das Team.	Это может только команда.
+Das darf nur die DJ-Rolle.	Это может только роль DJ.
+Das dürfen nur Administratoren.	Это могут только администраторы.
+Das dürfen nur Personen im aufgenommenen Kanal.	Это могут только те, кто в записываемом канале.
+Das entscheidet das Team.	Это решает команда.
+Das geht nicht bei Inhabern und Administratoren.	С владельцами и администраторами это не работает.
+Das geht nur im Thread eines Gesprächs.	Это работает только в ветке разговора.
+Das geht nur in deinem eigenen Raum.	Это работает только в твоей комнате.
+Das geht nur in einem Ticket.	Это работает только в тикете.
+Das geht weder bei dir selbst noch bei mir.	Это не сработает ни с тобой, ни со мной.
+Das gibt es hier nicht. Schau in `/shop list`.	Здесь такого нет. Загляни в `/shop list`.
+Das gibt es nicht.	Такого не существует.
+Das ist nicht dein Spiel. Starte mit `/casino blackjack`.	Это не твоя игра. Начни свою через `/casino blackjack`.
+Das kostenlose Kontingent des Übersetzers ist für heute aufgebraucht.	Бесплатный лимит переводчика на сегодня исчерпан.
+Das war die falsche Zahl.	Это было неверное число.
+Das war falsch. Versuche es in 20 Sekunden noch einmal.	Неверно. Попробуй снова через 20 секунд.
+Das war zu schnell. Warte eine Minute.	Слишком быстро. Подожди минуту.
+Das wurde schon geraten.	Это уже называли.
+Datei aus /backup export	Файл из /backup export
+Datei hinzufügen	Добавить файл
+Datei nicht mehr vorhanden. Bitte erneut suchen.	Файла больше нет. Поищи ещё раз.
+Datei zuordnen	Привязать файл
+Dateien anhängen	Прикреплять файлы
+Datum	Дата
+Dauer in Minuten (höchstens 40320 = 28 Tage)	Длительность в минутах (до 40320 = 28 дн.)
+Dazu kann ich nichts sagen.	Об этом я ничего не могу сказать.
+Dein Geburtstag ist gelöscht.	Твой день рождения удалён.
+Dein Sprachkanal hat sich geändert.	Твой голосовой канал сменился.
+Dein Tipp	Твоя догадка
+Dein Vorschlag	Твоё предложение
+Deine Antwort	Твой ответ
+Deine Bewerbung liegt schon beim Team.	Твоя заявка уже у команды.
+Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	Сообщение доставить не удалось. Попробуй позже.
+Deine höchste Rolle muss über der des Mitglieds stehen.	Твоя роль должна быть выше роли участника.
+Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	Ключ API отклонён. Оператору нужно проверить его в панели управления.
+Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	Интервал – не меньше десяти минут, например `12h`.
+Der Bot bleibt dauerhaft in deinem Sprachkanal	Бот всегда остаётся в твоём голосовом канале
+Der Dienst hat unverständlich geantwortet.	Не могу прочитать ответ сервиса.
+Der Dienst ist gerade nicht erreichbar.	Сервис сейчас недоступен.
+Der Download hat zu lange gedauert.	Скачивание заняло слишком много времени.
+Der Kanal ist nicht mehr gebremst.	Медленный режим выключен.
+Der Kanal ist ungültig.	Канал указан неверно.
+Der Link führt aus der Musikbibliothek heraus.	Ссылка ведёт за пределы медиатеки.
+Der Link ist ungültig.	Ссылка недействительна.
+Der Musikordner ist nicht beschreibbar.	В папку с музыкой нельзя записывать.
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten (höchstens 32 Zeichen).	В названии только строчные буквы, цифры, - и _ (не более 32 символов).
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten.	В названии только строчные буквы, цифры, - и _.
+Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).	Нет названия или магазин заполнен (не более 25 товаров).
+Der Tausch wurde abgelehnt.	Обмен отклонён.
+Der Titel ist bereits zu Ende.	Этот трек уже закончился.
+Der Zählkanal ist abgeschaltet.	Канал для счёта отключён.
+Der Übersetzer konnte diesen Text nicht übersetzen.	Переводчик не смог перевести этот текст.
+Deutsch	Немецкий
+Dezember	Декабрь
+Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.	Запрос отклонён. Подробности в логе программы.
+Die Antwort ist zu groß.	Ответ слишком большой.
+Die Anzeige erscheint gleich unten im Kanal.	Панель сейчас появится внизу канала.
+Die Aufnahme ließ sich nicht senden. Ich brauche hier das Recht „Dateien anhängen“.	Не удалось отправить запись. Мне здесь нужно право «Прикреплять файлы».
+Die Aufnahme ließ sich nicht umwandeln.	Не удалось преобразовать запись.
+Die Aufnahme lässt sich nicht speichern.	Запись нельзя сохранить.
+Die Aufnahme war leer: Niemand, der zugestimmt hat, war zu hören.	Запись пустая: не слышно никого из тех, кто дал согласие.
+Die Begrüßung bekommt ein Bild.	К приветствию добавится картинка.
+Die Bestätigung ist abgeschaltet.	Верификация отключена.
+Die Datei in der Musikbibliothek ist leer.	Файл в медиатеке пуст.
+Die Datei ist in der Musikbibliothek nicht erreichbar.	Файл в медиатеке недоступен.
+Die Dauer ist ungültig.	Неверная длительность.
+Die Musik steuert hier nur die DJ-Rolle. Mit `/skip` kannst du abstimmen.	Музыкой здесь управляет только роль DJ. Голосовать можно через `/skip`.
+Die Musikbibliothek liefert die Datei gerade nicht aus.	Медиатека сейчас не отдаёт файл.
+Die Musikbibliothek verweigert den Zugriff auf diese Datei.	Медиатека запрещает доступ к этому файлу.
+Die Nachricht verschwindet gleich.	Сообщение сейчас исчезнет.
+Die Nutzer-ID ist ungültig.	Неверный ID пользователя.
+Die Rolle ist ungültig.	Роль указана неверно.
+Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	На компьютере бота нет синтеза речи.
+Die Sprachausgabe war leer.	Синтез речи ничего не выдал.
+Die Sterne schweigen.	Звёзды молчат.
+Die Warteschlange ist leer. Starte zuerst etwas mit `/play`.	Очередь пуста. Сначала включи что-нибудь через `/play`.
+Die lokale Datei konnte nicht konvertiert werden.	Не удалось преобразовать локальный файл.
+Diese Adresse ist nicht erlaubt.	Этот адрес не разрешён.
+Diese Art von Einträgen gibt es nicht.	Такого типа записи не существует.
+Diese Art von Quelle gibt es nicht.	Такого типа источника не существует.
+Diese Aufnahme ist schon beendet.	Эта запись уже закончилась.
+Diese Auswahl gilt nicht mehr.	Этот выбор больше не действует.
+Diese Auswahl ist ungültig.	Этот выбор недействителен.
+Diese Bewerbung gibt es nicht mehr.	Этой заявки больше нет.
+Diese Datei gibt es in der Musikbibliothek nicht.	Этого файла нет в медиатеке.
+Diese Datei ist keine gültige Sicherung.	Этот файл не похож на резервную копию.
+Diese Datei ist nicht abspielbar.	Этот файл нельзя воспроизвести.
+Diese Funktion ist deaktiviert. Öffne /menu erneut.	Эта функция отключена. Открой /menu заново.
+Diese Karte gibst du	Карта, которую отдаёшь
+Diese Karte gibt es nicht.	Такой карты не существует.
+Diese Karte willst du	Карта, которую хочешь
+Diese Kategorie gibt es nicht mehr.	Этой категории больше нет.
+Diese Nachricht ist auf diesem Server nicht erlaubt.	Такое сообщение на этом сервере запрещено.
+Diese Nummer gibt es nicht.	Такого номера не существует.
+Diese Nummer gibt es nicht. Schau in `/queue` nach.	Такого номера нет. Загляни в `/queue`.
+Diese Person ist nicht auf dem Server.	Этого человека нет на сервере.
+Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.	Этот плейлист чужой. Выбери другое название.
+Diese Playlist gibt es nicht.	Такого плейлиста не существует.
+Diese Rolle gibt es nicht mehr.	Этой роли больше нет.
+Diese Rolle hast du schon.	У тебя уже есть эта роль.
+Diese Rolle kann nicht vergeben werden.	Эту роль нельзя выдать.
+Diese Runde ist schon vorbei.	Этот раунд уже закончился.
+Diese Sicherung gibt es nicht mehr.	Этой резервной копии больше нет.
+Diese Sicherung gibt es nicht.	Такой резервной копии не существует.
+Diese Sprache gibt es nicht.	Такого языка не существует.
+Diese Stelle ist gerade nicht erreichbar.	К этому месту сейчас не перейти.
+Diese Strafe gibt es nicht.	Такого наказания не существует.
+Diese Verknüpfung gibt es nicht.	Такой ссылки не существует.
+Diese Verwarnung gibt es nicht.	Такого предупреждения не существует.
+Diese Zahl gibt es nicht.	Такого номера не существует.
+Diesen Auslöser gibt es nicht.	Такого триггера не существует.
+Diesen Befehl gibt es nicht.	Такой команды не существует.
+Diesen Filter gibt es nicht.	Такого фильтра не существует.
+Diesen Sound gibt es nicht mehr.	Этого звука больше нет.
+Diesen Sound gibt es nicht.	Такого звука не существует.
+Diesen Sprachkanal gibt es nicht mehr.	Этого голосового канала больше нет.
+Diesen Tag gibt es nicht.	Такого дня не существует.
+Diesen Termin gibt es nicht mehr.	Этого события больше нет.
+Diesen Termin gibt es nicht oder er gehört dir nicht.	Такого события нет, или оно не твоё.
+Diesen Textkanal gibt es nicht mehr.	Этого текстового канала больше нет.
+Diesen YouTube-Kanal finde ich nicht.	Не могу найти этот канал YouTube.
+Dieser Befehl funktioniert nur auf einem Server.	Эта команда работает только на сервере.
+Dieser Filter war nicht aktiv.	Этот фильтр не был включён.
+Dieser Kanal gehört nicht zu diesem Server.	Этот канал не с этого сервера.
+Dieser Link ist in der Musikbibliothek nicht erlaubt.	Эта ссылка запрещена в медиатеке.
+Dieser Link ist schon belegt. Nutze /play.	Эта ссылка уже занята. Используй /play.
+Dieser Vorschlag ist zu alt.	Это предложение слишком старое.
+Dieses Angebot ist abgelaufen.	Это предложение уже истекло.
+Dieses Angebot ist nicht für dich.	Это предложение не для тебя.
+Dieses Gewinnspiel ist beendet.	Этот розыгрыш уже завершён.
+Dieses Mitglied ist nicht in deinem Raum.	Этого участника нет в твоей комнате.
+Dieses Mitglied kann wieder schreiben.	Этот участник снова может писать.
+Dieses Modul ist nicht aktiv.	Этот модуль не включён.
+Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	Эта игра окончена. Начни новую через `/game`.
+Dieses Subreddit ist gerade nicht erreichbar.	Этот сабреддит сейчас недоступен.
+Dieses Team nimmt gerade keine Nachrichten an.	Эта команда сейчас не принимает сообщения.
+Dieses Ticket ist schon geschlossen.	Этот тикет уже закрыт.
+Direkt zu einem Bereich	Сразу к разделу
+Discord ist nicht erreichbar.	Discord недоступен.
+Discord-Datei nicht verfügbar. Bitte erneut hochladen.	Файл из Discord недоступен. Загрузи его снова.
+Doppelte Gewinnchance	Удвоить шанс на выигрыш
+Drei gleiche gewinnen	Три одинаковых – победа
+Drei in einer Reihe	Три в ряд
+Du bist noch nicht dran.	Сейчас не твой ход.
+Du brauchst Hilfe? Öffne ein Ticket. Nur du und das Team sehen es.	Нужна помощь? Открой тикет. Его видите только ты и команда.
+Du darfst diese Rolle nicht vergeben.	Тебе нельзя выдавать эту роль.
+Du darfst hier keine Umfragen erstellen.	Тебе здесь нельзя создавать опросы.
+Du hast Hunde ausgeführt	Ты выгуливаешь собак
+Du hast Kisten geschleppt	Ты таскаешь ящики
+Du hast Nachhilfe gegeben	Ты даёшь частные уроки
+Du hast Pizza ausgeliefert	Ты развозишь пиццу
+Du hast diese Rolle schon.	У тебя уже есть эта роль.
+Du hast ein Fahrrad geflickt	Ты латаешь велосипед
+Du hast ein Konzert gemischt	Ты сводишь звук на концерте
+Du hast ein Logo entworfen	Ты рисуешь логотип
+Du hast einen Garten umgegraben	Ты перекапываешь сад
+Du hast einen Server repariert	Ты чинишь сервер
+Du hast im Café ausgeholfen	Ты помогаешь в кафе
+Du hast keine doppelten Karten.	У тебя нет повторных карт.
+Du hast schon gewählt.	Выбор уже сделан.
+Du hattest schon deinen Versuch.	Твоя попытка уже использована.
+Du musst in einem Sprachkanal sein.	Нужно быть в голосовом канале.
+Du nimmst nicht mehr teil.	Ты больше не участвуешь.
+Du spielst hier nicht mit.	Ты не участвуешь в этой игре.
+Effekt	Эффект
+Eher nicht.	Скорее нет.
+Eigene Audio- oder Videodatei, maximal 25 MiB	Твой аудио- или видеофайл, до 25 МиБ
+Eigene Befehle für diesen Server	Свои команды для этого сервера
+Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	Сохрани свой файл для этого сервера и включай его в голосовом канале
+Eigene Playlists speichern und abspielen	Сохраняй и слушай свои плейлисты
+Eigene Räume	Личные комнаты
+Eigene Sprachkanäle auf Zeit	Твои временные голосовые каналы
+Bekommt, wer den Befehl nutzt	Выдаётся тому, кто использует команду
+Bildadresse mit https://	Адрес картинки, начиная с https://
+Dein Text	Твой текст
+Der Link einer Schaltfläche muss mit https:// beginnen.	Ссылка кнопки должна начинаться с https://.
+Die Bildadresse muss mit https:// beginnen.	Адрес картинки должен начинаться с https://.
+Die Farbe muss wie `#5865f2` aussehen.	Цвет должен выглядеть как `#5865f2`.
+Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `1d`.	Не понимаю кулдаун. Напиши, например, `30s` или `5m`, но не больше `1d`.
+Dieser Befehl ist ausgeschaltet.	Эта команда отключена.
+Eigener Befehl	Своя команда
+Eigener Befehl dieses Servers	Своя команда этого сервера
+Eine Schaltfläche braucht eine Beschriftung.	Кнопке нужна подпись.
+Nur wer den Befehl nutzt, sieht die Antwort	Ответ видит только тот, кто вызвал команду
+Schaltet einen Befehl aus oder wieder ein	Отключает или снова включает команду
+Steht in Discord unter dem Namen	Показывается под названием в Discord
+Um wen es geht	О ком речь
+Wartezeit je Mitglied, z. B. 30s oder 5m	Кулдаун на участника, напр. 30s или 5m
+Zum Beispiel #5865f2	Например #5865f2
+Überschrift, macht daraus eine Karte	Заголовок, делает из этого карточку
+Eigener Sound vom Soundboard	Свой звук из звуковой панели
+Ein * allein würde alle Links erlauben.	Одна * разрешила бы любую ссылку.
+Ein * allein würde alles blockieren.	Одна * заблокировала бы всё.
+Ein Upload läuft. Versuche es gleich erneut.	Идёт загрузка. Попробуй чуть позже.
+Eine Stunde stummschalten	Тайм-аут на час
+Eine der Karten fehlt in der Sammlung.	Одной из карт нет в коллекции.
+Eine der Karten ist nicht mehr da.	Одна из карт больше недоступна.
+Einen Moment, ich antworte gerade noch.	Секунду, я ещё отвечаю.
+Einladungen	Приглашения
+Einsatz zurück	Ставка возвращена
+Einstellungen für das Team	Настройки для команды
+Einziger Kanal, den Neue sehen	Единственный канал, который видят новички
+Emoji der Reaktion	Эмодзи реакции
+Englisch	Английский
+Entfernt ein Angebot	Убрать товар
+Entfernt eine Verknüpfung	Убрать привязку
+Entfernt einen Titel aus der Warteschlange	Убрать трек из очереди
+Entfernt jemanden aus diesem Ticket	Убрать кого-то из этого тикета
+Entfernt sie aus diesem Kanal	Убрать из этого канала
+Entscheidung	Решение
+Episch	Эпическая
+Erinnert dich an etwas	Напомнить тебе о чём-нибудь
+Erlaubt sind 1 bis 100 Sterne.	Можно от 1 до 100 звёзд.
+Erlaubt sind 3 bis 100 Beitritte in 5 bis 600 Sekunden.	Можно от 3 до 100 заходов за 5–600 секунд.
+Erlaubt sind höchstens 20 Verwarnungen.	Можно не больше 20 предупреждений.
+Erlaubte Seiten, mit Komma getrennt	Разрешённые сайты, через запятую
+Erledigt, das Mitglied weiß Bescheid.	Готово, участнику сообщили.
+Erledigt. Eine Direktnachricht nimmt das Mitglied nicht an.	Готово. Участник не принимает личные сообщения.
+Errät eine Zahl	Угадать число
+Errät gemeinsam ein Wort	Угадывать слово вместе
+Erscheint im Audit-Log	Отображается в журнале аудита
+Erscheint im Audit-Log des Servers	Отображается в журнале аудита сервера
+Erste Rolle	Первая роль
+Erstellt	Создано
+Erstellt eine Sicherung	Создать резервную копию
+Erwähnungen	Упоминания
+Es fehlt noch ein Text.	Не хватает текста.
+Es gibt keine weiteren Teilnehmenden.	Других участников нет.
+Es gibt nichts zu mischen.	Перемешивать нечего.
+Es gibt noch keinen Kanal für Vorschläge (`/manage suggestion channel`).	Ещё нет канала для предложений (`/manage suggestion channel`).
+Es gibt schon einen Kanal dafür. Mit `/manage room off` entfernst du ihn.	Канал для этого уже есть. Убери его через `/manage room off`.
+Es laufen bereits zu viele Gewinnspiele.	Уже идёт слишком много розыгрышей.
+Es läuft gerade nichts.	Сейчас ничего не играет.
+Es läuft keine Aufnahme.	Запись не идёт.
+Es läuft nichts. Gib einen Titel an.	Ничего не играет. Укажи название.
+Es läuft schon eine Aufnahme.	Запись уже идёт.
+Es sind noch keine Regeln hinterlegt.	Правила ещё не заданы.
+Es sind zu viele Reaktionsrollen eingerichtet.	Настроено слишком много ролей за реакции.
+Es warten schon zu viele Texte.	В очереди уже слишком много текстов.
+Es wird gerade ein anderer Titel geladen. Versuche es gleich noch einmal.	Сейчас загружается другой трек. Попробуй чуть позже.
+Externe Emojis verwenden	Использовать внешние эмодзи
+FFmpeg fehlt. Bitte beim Bot-Host installieren.	Нет FFmpeg. Установи его там, где работает бот.
+FFmpeg ist beschäftigt. Versuche es gleich noch einmal.	FFmpeg занят. Попробуй чуть позже.
+FFmpeg konnte keine abspielbare Tonspur erzeugen.	FFmpeg не смог создать воспроизводимую аудиодорожку.
+Farbe, z. B. #5865f2	Цвет, например #5865f2
+Februar	Февраль
+Filter abgeschaltet.	Фильтр отключён.
+Filtert Nachrichten automatisch	Автофильтр сообщений
+Frag später noch einmal.	Спроси позже.
+Fragen je Mitglied und Tag	Вопросов на участника в день
+Französisch	Французский
+Fußzeile	Нижний колонтитул
+Fügt der Begrüßung ein Bild hinzu	Добавить картинку к приветствию
+Für andere brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	Для других нужно «Управлять сервером» или «Управлять выражениями».
+Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn im Dashboard ein.	У ИИ-чата ещё нет ключа API. Оператор может добавить его в панели управления.
+Geburtstage	Дни рождения
+Gegen wen	Против кого
+Gemischt	Вперемешку
+Gerade gibt es keine passenden Memes.	Подходящих мемов сейчас нет.
+Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.	Слишком много запросов или достигнут лимит расходов. Попробуй позже.
+Gespeichert. Fehlt die Stimme auf dem Rechner des Bots, spricht die Standardstimme.	Сохранено. Если на компьютере бота нет этого голоса, прозвучит стандартный.
+Gespeichert. Glückwünsche kommen um 9 Uhr.	Сохранено. Поздравления приходят в 9 утра по немецкому времени.
+Gespeichert. Mit `/welcome test` siehst du die Begrüßung vorab.	Сохранено. `/welcome test` покажет, как выглядит приветствие.
+Gestaltet eine Nachricht mit Rahmen, Farbe und Bild	Оформить сообщение с рамкой, цветом и картинкой
+Gewöhnlich	Обычная
+Gib `wann` oder `alle` an.	Укажи `when` или `every`.
+Gib den Kanal als `@name` oder Link an.	Укажи канал как `@name` или ссылкой.
+Gib den Namen des Subreddits an.	Укажи название сабреддита.
+Gib den Twitch-Namen oder Link an.	Укажи имя или ссылку Twitch.
+Gib einen Link oder Namen mit höchstens 300 Zeichen an.	Укажи ссылку или название до 300 символов.
+Gib einen Namen an.	Укажи название.
+Gib einen Suchtext mit 1 bis 100 Zeichen ein.	Введи запрос от 1 до 100 символов.
+Gib entweder eine **datei** oder einen **link** an.	Прикрепи **файл** или дай **ссылку**.
+Gib mindestens ein Wort an.	Укажи хотя бы одно слово.
+Gibt dem Bot eine Rolle	Задать боту характер
+Gibt diesen Kanal wieder frei	Открыть этот канал снова
+Gibt eine Sicherung als Datei aus	Выгрузить резервную копию файлом
+Glücksspiele um Spielgeld ohne echten Wert	Азартные игры на ненастоящие деньги
+Grund	Причина
+Größte Zahl, Standard: 100	Максимальное число, по умолчанию: 100
+Halten	Хватит
+Hauptmenü	Главное меню
+Hebt den Timeout eines Mitglieds auf	Снять тайм-аут с участника
+Hebt einen Bann auf	Снять бан
+Hier entstehen die Tickets	Здесь создаются тикеты
+Hier erscheinen die Meldungen	Здесь появляются обновления
+Hier erscheinen sie	Они появляются здесь
+Hier gibt es noch keine Befehle für dich.	Здесь для тебя пока нет команд.
+Hier landen die Nachrichten	Сюда попадают сообщения
+Hier werden gerade keine Bewerbungen angenommen.	Приём заявок сейчас закрыт.
+Hilfe vom Team, Bewerbungen, eigene Befehle und Statistik.	Помощь команды, заявки, свои команды и статистика.
+Holt die tägliche Belohnung ab	Забрать ежедневную награду
+Holt jemanden in dieses Ticket	Добавить кого-то в этот тикет
+Hält eine Nachricht ganz unten im Kanal	Держать сообщение в самом низу канала
+Hängt eine Playlist an die Warteschlange an	Добавить плейлист в очередь
+Höchstens 100 erlaubte Seiten je Server.	Не более 100 разрешённых сайтов на сервер.
+Höchstens 1000 Wörter je Server.	Не более 1000 слов на сервер.
+Höchstens erlaubte Erwähnungen	Максимальное число упоминаний
+Höchstzahl, danach Warteliste	Максимум участников, дальше – лист ожидания
+Höhen	Высокие
+ID der Gewinnspiel-Nachricht	ID сообщения розыгрыша
+ID der Terminnachricht	ID сообщения события
+ID einer Nachricht in diesem Kanal	ID сообщения в этом канале
+Ich antworte nur noch auf `/ai ask` und Erwähnungen.	Отвечаю только на `/ai ask` и упоминания.
+Ich darf hier nicht schreiben. Ohne sichtbaren Hinweis nehme ich nicht auf.	Мне нельзя здесь писать. Без видимого предупреждения я не записываю.
+Ich gehe wieder, wenn niemand mehr zuhört.	Я выйду, когда никто уже не будет слушать.
+Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.	Не могу зайти в голосовой канал. Проверь мои права.
+Ich kann den Text nicht lesen, weil der „Message Content Intent“ fehlt. Nimm `/modmail reply`.	Не могу прочитать текст: нет «Message Content Intent». Используй `/modmail reply`.
+Ich spiele bereits in einem anderen Sprachkanal.	Я уже играю в другом голосовом канале.
+Ich spiele gerade in einem anderen Sprachkanal.	Сейчас я играю в другом голосовом канале.
+Ich stimme zu	Я согласен
+Im Shop gekauft	Куплено в магазине
+Im Sprachkanal	В голосовом
+In diesem Kanal gibt es keine feste Nachricht.	Здесь нет сообщения, закреплённого внизу.
+In einem Livestream kannst du nicht spulen.	В прямом эфире перематывать нельзя.
+Inhaber	Владелец
+Inhalt	Содержимое
+Internet & KI	Интернет и ИИ
+Italienisch	Итальянский
+Ja, auf jeden Fall.	Да, определённо.
+Januar	Январь
+Japanisch	Японский
+Jede Antwort darf nur einmal vorkommen.	Каждый вариант ответа – только один раз.
+Jetzt läuft	Сейчас играет
+Juli	Июль
+Juni	Июнь
+Kanal für Aufstiege	Канал для новых уровней
+Kanal für Glückwünsche	Канал для поздравлений
+Kanal für Vorschläge	Канал для предложений
+Kanal für die Begrüßung	Канал для приветствия
+Kanal mit der Schaltfläche	Канал с кнопкой
+Kanal oder Rolle ist ungültig.	Канал или роль указаны неверно.
+Kanäle	Каналы
+Kanäle ansehen	Просмотр каналов
+Kanäle und Rollen	Каналы и роли
+Kanäle verwalten	Управлять каналами
+Kanäle, die Zahlen im Namen zeigen	Каналы с цифрами в названии
+Karte	Ещё
+Karte ziehen	Взять карту
+Karten	Карты
+Kategorie für neue Tickets (optional)	Категория для новых тикетов (необязательно)
+Kauft Rollen und Dinge für Spielgeld	Покупай роли и вещи на игровые деньги
+Kauft etwas	Купить что-нибудь
+Kein Bild mehr.	Картинки больше нет.
+Kein Filter ist aktiv.	Нет активных фильтров.
+Kein Mindestalter mehr.	Минимального возраста больше нет.
+Kein XP in einem Kanal, erneut wählen hebt es auf	Без XP в канале; выбери снова, чтобы вернуть
+Kein aktives Modul braucht eine Einrichtung.	Ни один активный модуль не требует настройки.
+Kein beendetes Gewinnspiel mit dieser ID gefunden.	Завершённый розыгрыш с таким ID не найден.
+Kein laufendes Gewinnspiel mit dieser ID gefunden.	Идущий розыгрыш с таким ID не найден.
+Keine Erinnerungen.	Напоминаний нет.
+Keine Meldungen	Без сообщений
+Keine Reaktionsrollen eingerichtet.	Роли за реакции не настроены.
+Keine Termine geplant.	Событий не запланировано.
+Keine laufenden Gewinnspiele.	Сейчас розыгрышей нет.
+Keine lokale Datei gefunden.	Локальный файл не найден.
+Kicken	Кик
+Kickt Konten, die zu neu sind	Кикать слишком новые аккаунты
+Klang	Звучание
+Kleinbuchstaben, Ziffern, - und _	Строчные буквы, цифры, - и _
+Kleine Spiele	Мини-игры
+Klicke auf die Schaltfläche und löse die kurze Aufgabe. Danach siehst du den ganzen Server.	Нажми кнопку и реши короткое задание. Потом увидишь весь сервер.
+Konto erstellt	Аккаунт создан
+Konto mindestens so viele Tage alt	Возраст аккаунта – минимум дней
+Konto zu neu (automatisch)	Аккаунт слишком новый (автоматически)
+Konvertierung dauerte länger als zwei Minuten.	Преобразование длилось дольше двух минут.
+Kopf	Орёл
+Kopf oder Zahl	Орёл или решка
+Koreanisch	Корейский
+Laufzeit in Minuten	Длительность в минутах
+Laufzeit in Stunden (Standard: 24, höchstens 768 = 32 Tage)	Длительность в часах (по умолчанию: 24, макс. 768 = 32 дня)
+Lauter	Громче
+Lautstärke, Bass, Höhen und Effekte, ohne Angabe mit Schaltflächen	Громкость, басы, высокие и эффекты; если пусто – кнопки
+Leer lassen für den laufenden Titel	Пусто – текущий трек
+Leer lassen für die Rangliste	Пусто – таблица лидеров
+Leer lassen zum Abschalten	Пусто – отключить
+Leer lassen zum Entfernen	Пусто – убрать
+Leer lassen zum Zurücksetzen	Пусто – сбросить
+Leer lassen, um sie abzuschalten	Пусто – выключить
+Leer lassen: Alle dürfen steuern	Пусто: управлять могут все
+Leer lassen: gegen den Bot	Пусто: против бота
+Leer: dort, wo geschrieben wurde	Пусто: там, где написано сообщение
+Leert die Warteschlange und verlässt den Kanal	Очистить очередь и выйти из канала
+Lege zuerst mit `/welcome message` einen Kanal fest.	Сначала задай канал через `/welcome message`.
+Legendär	Легендарная
+Legt Kanal und Text der Begrüßung fest	Задать канал и текст приветствия
+Legt Termine mit Anmeldung an	Создавать события с записью участников
+Legt den Kanal an, der eigene Räume öffnet	Создать канал, открывающий личные комнаты
+Legt den Protokollkanal fest	Задать канал журнала
+Legt die Nachricht für diesen Kanal fest	Задать сообщение для этого канала
+Legt die Rolle für neue Mitglieder fest	Задать роль для новичков
+Legt eine Antwort an	Создать автоответ
+Legt eine Erinnerung an	Создать напоминание
+Legt einen Befehl an oder ändert ihn	Создать или изменить команду
+Legt einen Sound mit eigenem Befehl an	Добавить звук с отдельной командой
+Legt einen Termin an	Создать событие
+Legt einen Zählkanal an	Создать канал-счётчик
+Legt fehlende Rollen und Kanäle wieder an	Воссоздать недостающие роли и каналы
+Legt fest, wer die Musik steuern darf	Задать, кто может управлять музыкой
+Leiser	Тише
+Level	Уровни
+Level, Umfragen, Termine, Gewinnspiele und Rollen.	Уровни, опросы, события, розыгрыши и роли.
+Levelbelohnung	Награда за уровень
+Liest Text im Sprachkanal vor	Читать текст вслух в голосовом канале
+Liest alle Nachrichten eines Kanals vor	Читать вслух все сообщения канала
+Liest einen Text vor	Прочитать текст вслух
+Link	ссылка
+Link oder Name, bei Reddit der Name des Subreddits	Ссылка или название, для Reddit – название сабреддита
+Links	Ссылки
+Links einbetten	Встраивать ссылки
+Lost neue Gewinner aus	Выбрать новых победителей
+Länge in Sekunden (Standard und Höchstwert: 60)	Длина в секундах (по умолч. и макс.: 60)
+Lässt jemanden trotz Sperre rein	Впустить кого-то несмотря на замок
+Läuft, wenn sonst nichts läuft, zum Beispiel ein Radio	Играет, когда нет ничего другого, например радиостанция
+Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.	Удалить плейлист могут только его автор и управляющие сервером.
+Löscht alle Zählkanäle	Удалить все каналы-счётчики
+Löscht deinen Geburtstag	Удалить свой день рождения
+Löscht die letzten Nachrichten in diesem Kanal	Удалить последние сообщения в этом канале
+Löscht eine Antwort	Удалить автоответ
+Löscht eine Erinnerung	Удалить напоминание
+Löscht eine Playlist	Удалить плейлист
+Löscht eine Sicherung	Удалить резервную копию
+Löscht eine geplante Nachricht	Удалить запланированное сообщение
+Löscht eine oder alle Verwarnungen	Удалить одно или все предупреждения
+Löscht einen Befehl	Удалить команду
+Löscht einen Sound und seinen Befehl	Удалить звук и его команду
+Mai	Май
+Mehrere Antworten erlauben (Standard: nein)	Несколько ответов (по умолчанию: нет)
+Mein Guthaben	Мой баланс
+Mein Level	Мой уровень
+Meine Quellen sagen nein.	Мои источники говорят: нет.
+Meine höchste Rolle muss über der des Mitglieds stehen.	Моя роль должна быть выше роли участника.
+Meine höchste Rolle muss über dieser Rolle stehen.	Моя высшая роль должна быть выше этой роли.
+Meldet Neues von Twitch, YouTube, Reddit und RSS	Сообщать новости из Twitch, YouTube, Reddit и RSS
+Meldet dich ab, wer dich erwähnt, bekommt den Grund	Отметь, что тебя нет: кто упомянет тебя, увидит причину
+Meldungen	Обновления
+Meldungen aus dem Netz, Übersetzer und KI-Chat.	Обновления из интернета, переводчик и ИИ-чат.
+Meldungen ausschalten	Отключить сообщения
+Meldungen einschalten	Включить сообщения
+Mindestalter des Kontos, 0 schaltet ab	Минимальный возраст аккаунта, 0 – отключить
+Minispiele, Abenteuer, Haustiere, Angeln und Spielgeld.	Мини-игры, приключения, питомцы, рыбалка и игровые деньги.
+Mir fällt gerade keine Antwort ein. Frag noch einmal anders.	Ничего не приходит в голову. Попробуй спросить иначе.
+Mischen	Перемешать
+Mischt die Warteschlange	Перемешать очередь
+Mit Komma getrennt, * steht für beliebige Zeichen, z. B. *kauf jetzt*	Через запятую, * – любые символы, например *купи сейчас*
+Mit wem	С кем
+Mitglieder	Участники
+Mitglieder bannen	Банить участников
+Mitglieder kicken	Выгонять участников
+Mitglieder moderieren	Модерировать участников
+Mitglieder sammeln schon Punkte. Hier legst du fest, wo ich Aufstiege melde. Ohne Kanal melde ich sie dort, wo geschrieben wurde. Rollen als Belohnung gibt es mit `/level reward`.	Участники уже копят очки. Здесь задай, где объявлять о новых уровнях. Без канала объявляю там, где пишут. Роли в награду: `/level reward`.
+Mitglieder verschieben	Перемещать участников
+Mitgliedsdaten fehlen.	Нет данных участника.
+Moderation	Модерация
+Moderation & Schutz	Модерация и защита
+Monat	Месяц
+Musik & Sprache	Музыка и голос
+Musik hören, Sounds abspielen und eigene Sprachkanäle.	Слушай музыку, включай звуки и заводи свои голосовые каналы.
+Musik ist nicht verfügbar.	Музыка недоступна.
+Musik nicht verfügbar. Öffne /menu erneut.	Музыка недоступна. Открой /menu заново.
+Musik suchen	Найти музыку
+Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.	Хранилище музыки заполнено. Обратись к оператору бота.
+Muss dort installiert sein, wo der Bot läuft	Должен быть установлен там, где работает бот
+März	Март
+Nachricht des Bots, die ersetzt wird	Сообщение бота, которое заменить
+Nachricht gestalten	Оформить сообщение
+Nachrichten	Сообщения
+Nachrichten der letzten Tage löschen	Удалить сообщения за последние дни
+Nachrichten in Threads senden	Отправлять сообщения в ветках
+Nachrichten senden	Отправлять сообщения
+Nachrichten verwalten	Управлять сообщениями
+Nachrichten-ID oder Emoji ist ungültig.	Неверный ID сообщения или эмодзи.
+Nachrichtenverlauf anzeigen	Читать историю сообщений
+Name der Playlist	Название плейлиста
+Name des Befehls	Название команды
+Name des Befehls, z. B. airhorn für /airhorn	Название команды, например airhorn для /airhorn
+Name des Sounds	Название звука
+Name des Sounds, leer lassen zum Abschalten	Название звука, пусто – отключить
+Name oder Emoji der Währung	Название или эмодзи валюты
+Name oder Link (Video, Playlist, Livestream …)	Название или ссылка (видео, плейлист …)
+Neu prüfen	Проверить снова
+Neue Mitglieder bekommen keine Rolle mehr.	Новички больше не получают роль.
+Neue Mitglieder müssen sich als Mensch bestätigen	Новичкам нужно подтвердить, что они люди
+Neuer Eintrag	Новая запись
+Neuer Name	Новое название
+Neuer Raum	Новая комната
+Neues Guthaben	Новый баланс
+Neues Level	Новый уровень
+Nicht aufnehmen	Не записывать меня
+Nicht dabei	Не иду
+Nichts	Ничего
+Nichts geplant.	Ничего не запланировано.
+Nichts geändert.	Ничего не изменилось.
+Nicknames verwalten	Управлять никнеймами
+Niederländisch	Нидерландский
+Niemand Neues darf rein	Новые не заходят
+Niemand darf zweimal hintereinander.	Никто не может считать два раза подряд.
+Nightcore und Slowed gelten nicht für Livestreams	Nightcore и slowed не действуют на прямые эфиры
+Nimmt den Sprachkanal auf, nur mit Zustimmung	Записать голосовой канал, только с согласия
+Nimmt von jemandem keine Nachrichten mehr an	Перестать принимать чьи-то сообщения
+Nimmt wieder Nachrichten an	Снова принимать сообщения
+Noch kein Versuch.	Попыток ещё нет.
+Noch keine Abos.	Подписок пока нет.
+Noch keine Einträge.	Записей пока нет.
+Noch keine Playlists. Speichere die Warteschlange mit `/playlist save`.	Плейлистов пока нет. Сохрани очередь через `/playlist save`.
+Noch keine Regeln hinterlegt.	Правила ещё не заданы.
+Noch keine Sicherung.	Резервных копий пока нет.
+Noch keine Sounds. Lege einen mit `/manage sound add` an, z. B. `name:airhorn` und eine Datei. Danach gibt es den Befehl `/airhorn`.	Звуков пока нет. Добавь через `/manage sound add`, например `name:airhorn` и файл. Тогда появится команда `/airhorn`.
+Noch keine automatischen Antworten.	Автоответов пока нет.
+Noch keine eigenen Befehle. Lege einen mit `/command add` an.	Своих команд пока нет. Создай через `/command add`.
+Noch leer. Mit `/manage shop add` kommt etwas dazu.	Пока пусто. Добавь что-нибудь через `/manage shop add`.
+Noch niemand. Trag dich mit `/birthday set` ein.	Пока никого. Добавь свой: `/birthday set`.
+November	Ноябрь
+Nummer aus /queue	Номер из /queue
+Nummer aus der Liste	Номер из списка
+Nummer aus der Liste, leer = alle	Номер из списка, пусто = все
+Nur Buchstaben.	Только буквы.
+Nur Nachrichten dieses Mitglieds (aus den letzten 100)	Только сообщения этого участника (из последних 100)
+Nur ab diesem Level	Только с этого уровня
+Nur eine Rolle zur selben Zeit	Только одна роль за раз
+Nur für das Team sichtbarer Kanal	Канал, который видит только команда
+Nur mit dieser Rolle	Только с этой ролью
+Nur wenn die Nachricht genau so lautet	Только если сообщение в точности такое
+Nutzer-ID der gebannten Person	ID забаненного пользователя
+Näher an 21 als die Bank	Набери ближе к 21, чем дилер
+Nötige ⭐, Standard: 3	Сколько ⭐ нужно, по умолчанию: 3
+Oder ein Link, z. B. YouTube	Или ссылка, например на YouTube
+Offen	Открыто
+Oktober	Октябрь
+Optionaler Text	Текст (необязательно)
+Optionaler YouTube- oder Spotify-Link für spätere Wiedergabe	Ссылка YouTube или Spotify, чтобы послушать позже (необязательно)
+Pause	Пауза
+Pause zwischen Nachrichten, 0 schaltet ab	Пауза между сообщениями, 0 – отключить
+Pausiert	На паузе
+Pausiert die Wiedergabe	Поставить на паузу
+Plant eine Nachricht	Запланировать сообщение
+Platzhalter wie bei /command	Подстановки как в /command
+Platzhalter: {user}, {level}	Подстановки: {user}, {level}
+Platzhalter: {user}, {server}, {anzahl}	Подстановки: {user}, {server}, {count}
+Platzhalter: {user}, {server}, {text}, {zufall:a|b|c}	Подстановки: {user}, {server}, {text}, {random:a|b|c}
+Polnisch	Польский
+Portugiesisch	Португальский
+Private Nachrichten an das Team	Личные сообщения команде
+Programmieren	Программирование
+Protokoll	Журнал
+Protokoll abgeschaltet.	Журнал отключён.
+Protokoll eingerichtet. Für Moderation brauche ich „Audit-Log einsehen“.	Журнал настроен. Для модерации мне нужен «Просмотр журнала аудита».
+Protokolliert, was auf dem Server passiert	Записывать, что происходит на сервере
+Protokollkanal	Канал журнала
+Prüfe die Kartennamen und wähle ein anderes Mitglied.	Проверь названия карт и выбери другого участника.
+Prüft, ob der Bot erreichbar ist	Проверить, доступен ли бот
+Quelle mit `/feed add` abonnieren	Подпишись на источник через `/feed add`
+Quelle: lrclib.net	Источник: lrclib.net
+RSS oder Atom	RSS или Atom
+Raid-Schutz (automatisch)	Защита от рейдов (автоматически)
+Raid-Schutz abgeschaltet.	Защита от рейдов отключена.
+Rangliste	Таблица лидеров
+Raten	Угадайка
+Reaktionen hinzufügen	Добавлять реакции
+Reaktionsrolle	Роль за реакцию
+Rechte ergänzen	Добавить права
+Reddit	Reddit
+Regeln	Правила
+Regeln, Filter, Protokoll und Werkzeuge für das Team.	Правила, фильтры, журнал и всё для команды.
+Reicht einen Vorschlag ein	Отправить предложение
+Richtet den Bot ein und prüft seine Rechte	Настроить бота и проверить его права
+Rolle ab einem Level	Роль начиная с уровня
+Rolle deines Teams	Роль твоей команды
+Rolle für den Tag	Роль на день
+Rolle für neue Mitglieder	Роль для новичков
+Rolle nach der Bestätigung	Роль после верификации
+Rolle, die man dafür bekommt	Роль, которую за это дают
+Rollen	Роли
+Rollen verwalten	Управлять ролями
+Rollen wählen	Выбрать роли
+Rollenauswahl	Выбор ролей
+Rot, Schwarz oder eine Zahl	Красное, чёрное или число
+Russisch	Русский
+Räume sind abgeschaltet.	Комнаты отключены.
+Sagt einen Termin ab	Отменить событие
+Sammelt Karten mit eigenen Figuren	Собирай карты с уникальными персонажами
+Sammelt beliebte Nachrichten in einem Kanal	Собирать популярные сообщения в одном канале
+Sammlung	Коллекция
+Schaltet Begrüßung und Rolle ab	Отключить приветствие и роль
+Schaltet das Protokoll ab	Отключить журнал
+Schaltet das Starboard ein	Включить доску звёзд
+Schaltet den Schutz ab	Отключить защиту
+Schaltet die Bestätigung ab	Отключить верификацию
+Schaltet die Räume ab	Отключить комнаты
+Schaltet ein Mitglied vorübergehend stumm	Заглушить участника на время
+Schaltet eine Art von Einträgen ein oder aus	Включить или отключить тип записей
+Schaltet einen Filter ab	Отключить фильтр
+Schaltet es ab	Отключить
+Schaltfläche jetzt senden in …	Отправить кнопку прямо сейчас в …
+Schaltflächen	Кнопки
+Schenkt jemandem Spielgeld	Дать кому-то игровые деньги
+Schließen	Закрыть
+Schließt dieses Ticket	Закрыть этот тикет
+Schreib die Stelle als `1:30`, `90`, `+30` oder `-15`.	Напиши позицию как `1:30`, `90`, `+30` или `-15`.
+Schreib die Zeit als `24.12. 18:00` oder `in 2h`.	Напиши время как `24.12. 18:00` или `in 2h`.
+Schreib die Zeit als `24.12.2026 18:00` oder `in 2h`.	Напиши время как `24.12.2026 18:00` или `in 2h`.
+Schreib die Zeit als `30m`, `2h`, `3d` oder `24.12. 18:00`.	Напиши время как `30m`, `2h`, `3d` или `24.12. 18:00`.
+Schützt vor massenhaften Beitritten	Защита от массовых заходов
+Sehr wahrscheinlich.	Очень вероятно.
+Selten	Редкая
+Seltenheit	Редкость
+Sendet Nachrichten zu einer Zeit oder regelmäßig	Отправлять сообщения по времени или регулярно
+Sendet Rollen zum Anklicken in diesen Kanal	Отправить в этот канал роли по клику
+Sendet die Bestätigung in einen Kanal	Отправить верификацию в канал
+Sendet die Schaltfläche zum Öffnen	Отправить кнопку для открытия тикетов
+September	Сентябрь
+Server	Сервер
+Server verwalten	Управлять сервером
+Serverdaten sind noch nicht geladen.	Данные сервера ещё не загрузились.
+Serverinfo	О сервере
+Serverregeln	Правила сервера
+Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.	Ставь на `red`, `black`, `even`, `odd` или число от 0 до 36.
+Setzt das Level eines Mitglieds	Задать уровень участника
+Setzt die Wiedergabe fort	Продолжить воспроизведение
+Setzt ein Guthaben	Задать баланс
+Sichert Rollen und Kanäle des Servers	Сохранить копию ролей и каналов сервера
+So viel hast du nicht.	У тебя столько нет.
+So viel hast du nicht. `/money daily` und `/money work` helfen.	У тебя столько нет. Помогут `/money daily` и `/money work`.
+So viele Beitritte …	Столько заходов …
+Sound, wenn ein Mitglied einen Sprachkanal betritt	Звук при входе участника в голосовой канал
+Soundboard	Звуковая панель
+Soundboard: Sounds abspielen	Звуковая панель: включай звуки
+Spam	Спам
+Spanisch	Испанский
+Speichert die Warteschlange als Playlist	Сохранить очередь как плейлист
+Sperrt diesen Kanal für alle ohne Sonderrechte	Закрыть канал для всех без особых прав
+Spiele	Игры
+Spielgeld	Игровые деньги
+Spielgeld ohne echten Wert	Игровые деньги без реальной ценности
+Spielt einen Link oder einen Titel aus der Bibliothek	Включить ссылку или трек из библиотеки
+Spielt einen Sound, auch während Musik läuft	Включить звук, даже во время музыки
+Spielt ähnliche Titel weiter, wenn die Warteschlange leer ist	Играть похожее, когда очередь пуста
+Spitzname geändert.	Никнейм изменён.
+Spotify-Titel sind geschützt. Nutze eine Datei.	Треки Spotify защищены. Используй файл.
+Sprache der Stimme	Язык голоса
+Sprache ist nicht verfügbar.	Голос недоступен.
+Sprachkanäle	Голосовые каналы
+Sprechen	Говорить
+Springt zu einer Stelle im Titel	Перейти к месту в треке
+Stand	Статус
+Standard: 1	По умолчанию: 1
+Standard: 100	По умолчанию: 100
+Standard: 30	По умолчанию: 30
+Standard: 6	По умолчанию: 6
+Standard: Schaltflächen	По умолчанию: кнопки
+Standard: du selbst	По умолчанию: ты
+Startet die Aufnahme (Mitglieder verschieben)	Начать запись (право «Перемещать участников»)
+Startet ein Gewinnspiel in diesem Kanal	Начать розыгрыш в этом канале
+Startet eine Umfrage in diesem Kanal	Начать опрос в этом канале
+Steht in der Nachricht an das Mitglied. Darf leer bleiben.	Добавляется в сообщение участнику. Можно оставить пустым.
+Stein, Papier, Schere	Камень, ножницы, бумага
+Stellt das Levelsystem ein	Настроить систему уровней
+Stellt eine Frage	Задать вопрос
+Stellt eine Wissensfrage	Задать вопрос викторины
+Stimmen	Голоса
+Stopp	Стоп
+Suchtext oder Link: Video, Playlist, Kanal, Livestream oder Audiodatei	Запрос или ссылка: видео, плейлист, канал, стрим или аудиофайл
+Tag	День
+Tagesgeld abholen	Забрать деньги за день
+Tauschen	Обмен
+Team, das die Tickets sieht	Команда, которая видит тикеты
+Teilnehmen	Участвовать
+Termin abgesagt.	Событие отменено.
+Text	Текст
+Text im Dashboard eintragen	Введи текст в панели управления
+Text über der Schaltfläche	Текст над кнопкой
+Threads verwalten	Управлять ветками
+Ticket öffnen	Открыть тикет
+Tickets	Тикеты
+Tickets sind eingerichtet. Ich brauche dafür „Kanäle verwalten“ und „Rollen verwalten“.	Тикеты настроены. Для этого мне нужны «Управлять каналами» и «Управлять ролями».
+Tickets sind nicht eingerichtet.	Тикеты не настроены.
+Tiere	Животные
+Titel	Название
+Titel oder Link	Название или ссылка
+Titel suchen oder Link öffnen	Найти трек или открыть ссылку
+Trägt deinen Geburtstag ein	Добавить свой день рождения
+Tschechisch	Чешский
+Türkisch	Турецкий
+Ukrainisch	Украинский
+Umfragen erstellen	Создавать опросы
+Unbekannter Befehl.	Неизвестная команда.
+Unentschieden!	Ничья!
+Unentschieden, Einsatz zurück	Ничья, ставка возвращена
+Ungewöhnlich	Необычная
+Ungültige Zuordnung.	Неверная привязка.
+Ungültiger Audiolink.	Неверная ссылка на аудио.
+Ungültiger Link.	Неверная ссылка.
+Unter diesem Link gibt es nichts Abspielbares.	По этой ссылке нечего воспроизвести.
+Unter dieser Adresse liegt kein RSS- oder Atom-Feed.	По этому адресу нет ленты RSS или Atom.
+Verabschiedet, wer den Server verlässt	Прощаться с теми, кто уходит с сервера
+Verbinden	Подключаться
+Verdient stündlich etwas dazu	Зарабатывай понемногу каждый час
+Vergibt Rollen per Reaktion	Выдавать роли за реакции
+Vergisst das Gespräch in diesem Kanal	Забыть разговор в этом канале
+Verkauft alle doppelten Karten für Spielgeld	Продать все повторные карты за игровые деньги
+Verknüpft ein Emoji mit einer Rolle	Привязать эмодзи к роли
+Verknüpfung entfernt. Bereits vergebene Rollen bleiben.	Привязка удалена. Выданные роли остаются.
+Verlass dich nicht darauf.	Не рассчитывай на это.
+Verlauf geschlossener Tickets	История закрытых тикетов
+Verlauf geschlossener Tickets (optional)	История закрытых тикетов (необязательно)
+Verstärkt den Bass	Усилить басы
+Verstärkt die Höhen	Усилить высокие
+Verwaltet Gewinnspiele	Управлять розыгрышами
+Verwarnt ein Mitglied	Выдать предупреждение участнику
+Verwarnung gelöscht.	Предупреждение удалено.
+Verwarnungen mit Verlauf	Предупреждения с историей
+Vielleicht	Может быть
+Vier gewinnt	Четыре в ряд
+Von	От
+Von diesem Mitglied kommen keine Nachrichten mehr an.	От этого участника сообщения больше не придут.
+Von wem	От кого
+Vorlesen	Читать вслух
+Vorlesen ist abgeschaltet.	Чтение вслух отключено.
+Vorschläge	Предложения
+Vorschläge mit Abstimmung	Предложения с голосованием
+Wann	Когда
+Warte 20 Sekunden bis zum nächsten Versuch.	Подожди 20 секунд до следующей попытки.
+Warteschlange	Очередь
+Warum	Почему
+Was	Что
+Was es kostet	Сколько стоит
+Was gezählt wird	Что считать
+Was gibt es zu gewinnen?	Что можно выиграть?
+Was hier geschrieben wird, geht an das Mitglied. Beginnt eine Nachricht mit `//`, bleibt sie im Team. `/modmail close` beendet das Gespräch.	Всё написанное здесь уходит участнику. Сообщения, начинающиеся с `//`, остаются в команде. `/modmail close` закрывает разговор.
+Was möchtest du machen? Nur du siehst dieses Menü.	Что хочешь сделать? Это меню видишь только ты.
+Was möchtest du wissen?	Что хочешь узнать?
+Was passiert	Что происходит
+Was unten stehen soll	Что должно быть внизу
+Was wiederholt wird	Что повторять
+Was willst du wissen?	Что хочешь узнать?
+Weiter	Продолжить
+Weitere Rolle	Ещё одна роль
+Welche	Какой
+Welcher Filter	Какой фильтр
+Welcher Kanal	Какой канал
+Wem	Кому
+Wen	Кого
+Wer dazukommt	Кто присоединяется
+Wer geht	Кто уходит
+Wessen	Чей
+Wessen Level	Чей уровень
+Wie schnell man aufsteigt	Как быстро растут уровни
+Wie viel	Сколько
+Wie viel du setzt	Сколько ставишь
+Wie viele Nachrichten (1 bis 100)	Сколько сообщений (1–100)
+Wiederherstellen	Восстановить
+Wiederholen	Повтор
+Wiederholen, zum Beispiel 1d oder 12h	Повторять, например 1d или 12h
+Wiederholt den Titel oder die Warteschlange	Повторять трек или очередь
+Willkommen auf dem Server!	Добро пожаловать на сервер!
+Wird bei jeder Meldung erwähnt	Упоминать при каждом обновлении
+Wirft ein Mitglied vom Server	Выгнать участника с сервера
+Wirft jemanden aus deinem Raum	Выгнать кого-то из твоей комнаты
+Wo soll ich neue Mitglieder begrüßen, und welche Rolle bekommen sie? Text, Bild und Abschied stellst du im Dashboard oder mit `/welcome` ein.	Где приветствовать новичков и какую роль им давать? Текст, картинку и прощание задай в панели управления или через `/welcome`.
+Wofür	Для чего
+Wofür möchtest du dich bewerben?	Куда хочешь подать заявку?
+Woher	Откуда
+Woher es kommt	Откуда это
+Wohin	Куда
+Wohin soll ich schreiben, was auf dem Server passiert? Nimm einen Kanal, den nur dein Team sieht.	Где писать о том, что происходит на сервере? Выбери канал, который видит только команда.
+Wohin, Standard: Deutsch	На какой язык, по умолчанию: немецкий
+Woran	Из-за чего
+Worauf du setzt	На что ставишь
+Wort oder Satz	Слово или фраза
+Worum geht es?	О чём речь?
+Worüber wird abgestimmt?	О чём голосование?
+Wähle ein anderes Mitglied.	Выбери другого участника.
+Wähle einen Bereich, dann siehst du seine Befehle.	Выбери раздел, чтобы увидеть его команды.
+Wähle zuerst dein Team. Danach wählst du einen Kanal für die Schaltfläche, ich sende sie sofort dorthin.	Сначала выбери команду. Потом выбери канал для кнопки, и я сразу отправлю её туда.
+Wähle zuerst die Rolle nach der Bestätigung.	Сначала выбери роль после верификации.
+Wähle, wofür du dich bewerben möchtest. Danach beantwortest du ein paar Fragen.	Выбери, куда подать заявку. Потом ответишь на несколько вопросов.
+Wählt das Modell	Выбрать модель
+Wählt geheim aus.	Выбери тайно.
+Wörter	Слова
+Würfelt	Бросить кубик
+Würfelt eine Zufallszahl	Выбросить случайное число
+Zahl	Решка
+Zeigt Guthaben und Besitz	Показать баланс и имущество
+Zeigt Informationen über diesen Server	Показать информацию об этом сервере
+Zeigt Informationen über ein Mitglied	Показать информацию об участнике
+Zeigt alle Abos	Показать все подписки
+Zeigt alle Antworten	Показать все автоответы
+Zeigt alle Playlists dieses Servers	Показать все плейлисты этого сервера
+Zeigt alle Sounds als Schaltflächen	Показать все звуки кнопками
+Zeigt alle Verknüpfungen	Показать все привязки
+Zeigt alle eigenen Befehle	Показать все свои команды
+Zeigt alle geplanten Nachrichten	Показать все запланированные сообщения
+Zeigt das Angebot	Показать товары
+Zeigt dein Level als Karte	Показать твой уровень карточкой
+Zeigt deine Erinnerungen	Показать твои напоминания
+Zeigt den Songtext	Показать текст песни
+Zeigt den laufenden Titel mit Steuerung neu an	Снова показать текущий трек с управлением
+Zeigt die Aktivität der letzten 30 Tage	Показать активность за последние 30 дней
+Zeigt die Befehle, nach Bereichen geordnet	Показать команды по разделам
+Zeigt die Besten im Quiz	Показать лучших в викторине
+Zeigt die Einstellungen	Показать настройки
+Zeigt die Reichsten	Показать самых богатых участников
+Zeigt die Serverregeln	Показать правила сервера
+Zeigt die Sicherungen	Показать резервные копии
+Zeigt die Titel einer Playlist	Показать треки плейлиста
+Zeigt die Verwarnungen eines Mitglieds	Показать предупреждения участника
+Zeigt die Warteschlange	Показать очередь
+Zeigt die aktiven Filter	Показать активные фильтры
+Zeigt die aktivsten Mitglieder	Показать самых активных участников
+Zeigt die größten Sammlungen	Показать самые большие коллекции
+Zeigt die nächsten Geburtstage	Показать ближайшие дни рождения
+Zeigt die nächsten Termine	Показать ближайшие события
+Zeigt dir die Begrüßung, wie sie aussehen wird	Показать, как будет выглядеть приветствие
+Zeigt ein zufälliges Meme	Показать случайный мем
+Zeigt eine Karte	Показать карту
+Zeigt eine Sammlung	Показать коллекцию
+Zeigt laufende Gewinnspiele	Показать идущие розыгрыши
+Zeigt und löscht, was der Bot über dich speichert	Посмотреть и удалить данные о себе в боте
+Zeigt, wer wie viele Mitglieder eingeladen hat	Показать, кто сколько участников пригласил
+Zeigt, wofür du dich bewerben kannst	Показать, куда можно подать заявку
+Zieht eine Karte, ein Zug je Stunde	Вытянуть карту, раз в час
+Zu vergebende Rolle	Выдаваемая роль
+Zum Beispiel 1:30, 90, +30 oder -15	Например 1:30, 90, +30 или -15
+Zum Beispiel 24.12. 18:00 oder in 2h	Например 24.12. 18:00 или in 2h
+Zum Beispiel 24.12.2026 18:00 oder in 2h	Например 24.12.2026 18:00 или in 2h
+Zum Beispiel 30m, 2h, 3d oder 24.12. 18:00	Например 30m, 2h, 3d или 24.12. 18:00
+Zum Beispiel 🪙 oder Taler	Например 🪙 или монеты
+Zum Beispiel: Du bist ein Pirat. Leer = normal	Например: ты пират. Пусто = обычный
+Zurücksetzen	Сбросить
+Zusätzlich hier melden	Дублировать сюда
+Zusätzlich so viele Minuten stummschalten	Ещё и тайм-аут на столько минут
+Zählkanal angelegt. Er wird alle zehn Minuten aktualisiert.	Канал-счётчик создан. Он обновляется каждые десять минут.
+Zählkanal: gemeinsam immer eins weiter	Канал для счёта: вместе, всегда на 1 больше
+\n\n**YouTube**	\n\n**YouTube**
+\n\nYouTube-Links öffnen sich außerhalb des Sprachkanals.	\n\nСсылки YouTube открываются вне голосового канала.
+\n🏆 Erraten!	\n🏆 Угадано!
+\n💀 Keine Versuche mehr.	\n💀 Попыток не осталось.
+`/ai ask` oder den Bot erwähnen – Chat mit Claude	`/ai ask` или упомяни бота – пообщайся с Claude
+`/antiraid`, `/verify` – Schutz vor Raids und Bots	`/antiraid`, `/verify` – защита от рейдов и ботов
+`/apply` – für das Team bewerben	`/apply` – подать заявку в команду
+`/automod` – automatische Filter	`/automod` – автофильтры
+`/backup` – Rollen und Kanäle sichern	`/backup` – копии ролей и каналов
+`/birthday`, `/suggestion`, `/remind`, `/afk` – Gemeinschaft	`/birthday`, `/suggestion`, `/remind`, `/afk` – сообщество
+`/cards` – Karten sammeln und tauschen	`/cards` – собирай карты и меняйся
+`/command`, `/autoreply` – eigene Befehle und Antworten\n`/embed`, `/schedule`, `/sticky` – gestaltete, geplante und feste Nachrichten	`/command`, `/autoreply` – свои команды и автоответы\n`/embed`, `/schedule`, `/sticky` – оформленные, запланированные и закреплённые внизу сообщения
+`/counter` – Kanäle, die Zahlen zeigen	`/counter` – каналы с цифрами
+`/counting` – Zählkanal	`/counting` – канал для счёта
+`/event create|cancel` – Termine anlegen und absagen	`/event create|cancel` – создать и отменить события
+`/events` – nächste Termine	`/events` – ближайшие события
+`/feed` – Neues von Twitch, YouTube, Reddit und RSS	`/feed` – новости из Twitch, YouTube, Reddit и RSS
+`/game`, `/meme` – Spiele, Quiz und Memes	`/game`, `/meme` – игры, викторина и мемы
+`/giveaway start|end|reroll|list` – Gewinnspiele	`/giveaway start|end|reroll|list` – розыгрыши
+`/invites`, `/activity` – Einladungen und Aktivität	`/invites`, `/activity` – приглашения и активность
+`/level` – Levelsystem einstellen	`/level` – настроить уровни
+`/logs` – Serverprotokoll	`/logs` – журнал сервера
+`/manage ai channel|persona|model|limit` – KI-Chat einstellen	`/manage ai channel|persona|model|limit` – настроить ИИ-чат
+`/manage money set|unit` – Guthaben und Währung\n`/manage shop add|remove` – Angebote	`/manage money set|unit` – баланс и валюта\n`/manage shop add|remove` – товары
+`/manage room setup|off` – eigene Räume einrichten\n`/manage tts channel|language` – Vorlesen einstellen	`/manage room setup|off` – настроить личные комнаты\n`/manage tts channel|language` – настроить чтение вслух
+`/manage sound add|remove` – Sounds mit eigenen Befehlen\n`/stay` – im Kanal bleiben\n`/dj` – wer die Musik steuern darf	`/manage sound add|remove` – звуки с отдельными командами\n`/stay` – остаться в канале\n`/dj` – кто управляет музыкой
+`/manage ticket setup` – Schaltfläche für Tickets senden	`/manage ticket setup` – отправить кнопку для тикетов
+`/modmail` – private Nachrichten an das Team beantworten	`/modmail` – ответить на личные сообщения команде
+`/money`, `/shop`, `/casino` – Spielgeld	`/money`, `/shop`, `/casino` – игровые деньги
+`/ping` – Erreichbarkeit\n`/serverinfo`, `/userinfo` – Informationen\n`/roll` – Würfel	`/ping` – задержка\n`/serverinfo`, `/userinfo` – информация\n`/roll` – кубики
+`/poll` – Umfragen	`/poll` – опросы
+`/rank`, `/leaderboard` – Level und Rangliste	`/rank`, `/leaderboard` – уровни и таблица лидеров
+`/reactionrole add|remove|list` – Rollen per Reaktion\n`/rolepanel` – Rollen zum Anklicken	`/reactionrole add|remove|list` – роли за реакции\n`/rolepanel` – роли по клику
+`/room`, `/tts`, `/record` – eigene Räume, Vorlesen, Aufnahme	`/room`, `/tts`, `/record` – свои комнаты, чтение вслух, запись
+`/rules` – Serverregeln	`/rules` – правила сервера
+`/starboard` – beliebte Nachrichten sammeln\n`/manage birthday|suggestion channel` – Kanäle dafür	`/starboard` – собирать популярные сообщения\n`/manage birthday|suggestion channel` – каналы для них
+`/ticket` – Support-Tickets	`/ticket` – тикеты поддержки
+`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – управление участниками\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – каналы и имена
+`/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` или правый клик по сообщению – переводчик
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – музыка\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – управление\n`/autoplay`, `/lyrics` – автовоспроизведение, тексты\n`/volume` – громкость, басы, высокие и эффекты\n`/playlist save|play|show|list|delete` – твои плейлисты\n`/sound play|list|intro` – звуковая панель
+`/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – приветствие, картинка, роль и прощание
+den Elefanten	слона
+den Frosch	лягушку
+den Fuchs	лису
+den Kraken	осьминога
+den Löwen	льва
+den Pinguin	пингвина
+die Biene	пчелу
+die Eule	сову
+die Schildkröte	черепаху
+die Schnecke	улитку
+läuft ohne Meldungen	работает без сообщений
+läuft, gemeldet wird, wo geschrieben wurde	работает, сообщения – там, где пишут
+noch kein Kanal gewählt	канал ещё не выбран
+noch kein Team gewählt	команда ещё не выбрана
+rot, schwarz, gerade, ungerade oder 0 bis 36	красное, чёрное, чёт, нечет или 0–36
+yt-dlp braucht zu lange, um diesen Link zu lesen.	yt-dlp слишком долго читает эту ссылку.
+yt-dlp fehlt beim Bot-Host.	Там, где работает бот, нет yt-dlp.
+yt-dlp konnte diesen Link nicht laden.	yt-dlp не смог загрузить эту ссылку.
+Ändert den Spitznamen eines Mitglieds	Изменить никнейм участника
+Öffentliche Threads erstellen	Создавать публичные ветки
+Öffnet dein persönliches Hauptmenü	Открыть своё личное главное меню
+Übernehmen	Взять
+Übernimmt dieses Ticket	Взять этот тикет на себя
+Übernimmt eine Datei, auch von einem anderen Server	Импортировать файл, даже с другого сервера
+Überschrift	Заголовок
+Überschrift oder Text fehlt.	Не хватает заголовка или текста.
+Übersetzen	Перевести
+Übersetzt einen Text	Перевести текст
+Überspringen	Пропустить
+Überspringt den aktuellen Titel oder stimmt dafür	Пропустить текущий трек или проголосовать
+… in so vielen Sekunden	… за столько секунд
+← Menü	← Меню
+← Übersicht	← Обзор
+⏭️ Übersprungen.	⏭️ Пропущено.
+⏳ Warteliste	⏳ Лист ожидания
+⏳ Wird wiederhergestellt …	⏳ Восстанавливаю …
+⏸️ Pausiert.	⏸️ Пауза.
+⏹️ Aufnahme beendet.	⏹️ Запись завершена.
+⏹️ Wiedergabe beendet.	⏹️ Воспроизведение окончено.
+⏹️ Wiedergabe beendet. Ich bleibe hier (`/stay an:False` ändert das).	⏹️ Воспроизведение окончено. Я остаюсь здесь (изменить: `/stay on:False`).
+▶️ Weiter geht's.	▶️ Поехали дальше.
+♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ Когда очередь пуста, я подбираю похожие треки.
+⚙️ Einrichtung	⚙️ Настройка
+⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ Выбранный канал или роль удалены. Выбери заново.
+⚠️ Verwarnt	⚠️ Предупреждение
+✂️ Schere	✂️ Ножницы
+✅ Angenommen	✅ Принято
+✅ Deine Bewerbung ist beim Team. Du bekommst eine Nachricht, sobald es entschieden hat.	✅ Твоя заявка у команды. Ты получишь сообщение, когда она примет решение.
+✅ Die Schaltfläche ist gesendet.	✅ Кнопка отправлена.
+✅ Gesendet.	✅ Отправлено.
+✅ Gespeichert.	✅ Сохранено.
+✅ Ich habe alle Rechte, die ich brauche.	✅ У меня есть все нужные права.
+✅ Rollen stehen bereit.	✅ Роли готовы.
+✅ Termin angelegt.	✅ Событие создано.
+✅ Willkommen! Du hast jetzt Zugriff.	✅ Добро пожаловать! Доступ открыт.
+✏️ Nachricht bearbeitet	✏️ Сообщение изменено
+✨ Neu!	✨ Новое!
+❌ Abgelehnt	❌ Отклонено
+❌ Leider falsch.	❌ Увы, это неверно.
+❔ Befehle	❔ Команды
+➕ Kanal erstellt	➕ Канал создан
+➕ Raum öffnen	➕ Открыть комнату
+➕ Rolle erstellt	➕ Роль создана
+➖ Kanal gelöscht	➖ Канал удалён
+➖ Rolle gelöscht	➖ Роль удалена
+➡️ Wiederholung aus	➡️ Повтор выключен
+⭐ Dein Level	⭐ Твой уровень
+🃏 Blackjack	🃏 Блэкджек
+🌐 Übersetzung	🌐 Перевод
+🎂 Geburtstage	🎂 Дни рождения
+🎉 Gewinnspiel	🎉 Розыгрыш
+🎉 {user} ist jetzt Level **{level}**!	🎉 {user} теперь на уровне **{level}**!
+🎙️ Eure Aufnahme:	🎙️ Твоя запись:
+🎚️ Klang	🎚️ Звучание
+🎫 Support	🎫 Поддержка
+🎭 Rollen geändert	🎭 Роли изменены
+🎴 Größte Sammlungen	🎴 Самые большие коллекции
+🎴 Sammlung	🎴 Коллекция
+🏆 Rangliste	🏆 Таблица лидеров
+👋 Willkommen auf **{server}**, {user}!	👋 Добро пожаловать на **{server}**, {user}!
+👋 {user} hat den Server verlassen.	👋 {user} покидает сервер.
+👢 Gekickt	👢 Кик
+💡 Vorschlag	💡 Предложение
+💰 Die Reichsten	💰 Самые богатые
+💰 Guthaben	💰 Баланс
+📄 Papier	📄 Бумага
+📅 Termine	📅 События
+📈 Aktivität	📈 Активность
+📌 Die Nachricht erscheint gleich und bleibt immer unten.	📌 Сообщение сейчас появится и всегда будет внизу.
+📜 Regeln	📜 Правила
+📝 Bewerbungen	📝 Заявки
+📤 Verlassen	📤 Уход
+📥 Beigetreten	📥 Новый участник
+📨 Einladung	📨 Приглашение
+📨 Einladungen	📨 Приглашения
+📰 Abos	📰 Подписки
+🔁 Warteschlange wird wiederholt	🔁 Повтор очереди
+🔂 Titel wird wiederholt	🔂 Повтор трека
+🔊 Sprachkanal	🔊 Голосовой канал
+🔊 Vorgelesen.	🔊 Прочитано вслух.
+🔒 Das Ticket wird geschlossen.	🔒 Тикет закрывается.
+🔒 Gespräch beendet.	🔒 Разговор завершён.
+🔒 Kanal gesperrt.	🔒 Канал закрыт.
+🔓 Kanal wieder frei.	🔓 Канал открыт.
+🔢 Zahl raten	🔢 Угадай число
+🔤 Wort raten	🔤 Угадай слово
+🔨 Gebannt	🔨 Бан
+🔴 Aufnahme gestartet. `/record stop` beendet sie, spätestens nach 45 Minuten endet sie von selbst.	🔴 Запись началась. `/record stop` остановит её, а через 45 минут она закончится сама.
+🔴 Live	🔴 Эфир
+🕊️ Entbannt	🕊️ Разбан
+🗑️ Die Aufnahme wurde verworfen.	🗑️ Запись удалена.
+🗑️ Nachricht gelöscht	🗑️ Сообщение удалено
+🚨 Raid erkannt	🚨 Обнаружен рейд
+🛒 Shop	🛒 Магазин
+🛠️ Kanal geändert	🛠️ Канал изменён
+🛠️ Mitglied geändert	🛠️ Участник изменён
+🛠️ Rolle geändert	🛠️ Роль изменена
+🛠️ Server geändert	🛠️ Сервер изменён
+🛡️ Raid-Schutz ist aktiv.	🛡️ Защита от рейдов активна.
+🧠 Quiz	🧠 Викторина
+🧹 1 Nachricht gelöscht.	🧹 Удалено 1 сообщение.
+🧹 Vergessen, wir fangen neu an.	🧹 Всё забыто, начнём заново.
+🪨 Stein	🪨 Камень
+Gespeichert.	Сохранено.
+Gelöscht.	Удалено.
+Entfernt.	Убрано.
+Beendet.	Завершено.
+Erledigt.	Готово.
+Vielleicht.	Может быть.
+nichts	ничего
+aus	выключено
+leicht	слабо
+mittel	средне
+stark	сильно
+titel	трек
+warteschlange	очередь
+hinterlegt	задано
+keine	нет
+richtig	верно
+kopf	орёл
+zahl	решка
+\nWeitere: 	\nЕщё: 
+Der Auslöser fehlt.	Не хватает триггера.
+Server-Werkzeuge	Инструменты сервера
+Leicht	Легко
+Mittel	Средне
+Schwer	Сложно
+Leer lassen: allein spielen	Пусто – играть в одиночку
+Findet gleiche Bilder	Найти одинаковые картинки
+Räumt ein Feld, ohne eine Mine zu treffen	Расчисти поле и не попади на мину
+Standard: 4	По умолчанию: 4
+Schiebt gleiche Zahlen zusammen	Сдвигай одинаковые числа вместе
+Welche Zahl, Standard: 512	Какое число, по умолчанию: 512
+Errät ein Wort mit fünf Buchstaben in sechs Versuchen	Угадай слово из пяти букв за шесть попыток
+Schiffe versenken	Морской бой
+Wer klickt zuerst?	Кто кликнет первым?
+Wer klickt zuerst	Кто кликнет первым
+Kopfrechnen um die Wette	Гонка по устному счёту
+Kopfrechnen	Устный счёт
+Wie schwer, Standard: Mittel	Сложность, по умолчанию: средне
+Errät, was die Emojis bedeuten	Угадай, что значат эмодзи
+Emoji-Rätsel	Эмодзи-загадка
+Wahrheit oder Pflicht	Правда или действие
+Würdest du eher …? Alle stimmen ab	Что выберешь …? Голосуют все
+Zeigt Siege und die Rangliste	Показать победы и таблицу лидеров
+Tic-Tac-Toe	Крестики-нолики
+Wort raten	Виселица
+Zahl raten	Угадай число
+Quiz	Викторина
+Memory	Мемори
+Minesweeper	Сапёр
+Wortraten	Угадай слово
+Erlebt Abenteuer mit einer eigenen Figur	Ходить в приключения со своим персонажем
+Erstellt deine Figur oder wechselt die Klasse	Создать персонажа или сменить его класс
+Was du sein willst	Кем хочешь быть
+Zeigt eine Figur	Показать персонажа
+Zieht los und erlebt etwas	Отправиться в путь и что-то пережить
+Kauft Waffen, Rüstung und Tränke	Купить оружие, доспехи и зелья
+Der Gegner des Tages, alle kämpfen zusammen	Босс дня, все сражаются вместе
+Fordert jemanden heraus	Бросить кому-то вызов
+Zeigt die erfahrensten Figuren	Показать самых опытных персонажей
+Krieger	Воин
+Magier	Маг
+Waldläufer	Следопыт
+Heiler	Целитель
+Kümmert euch um eigene Haustiere	Ухаживать за своими питомцами
+Holt ein Haustier nach Hause	Взять питомца домой
+Welches Tier	Какой питомец
+Wie es heißen soll	Как его назвать
+Zeigt ein Haustier	Показать питомца
+Füttert dein Haustier	Покормить питомца
+Spielt mit deinem Haustier	Поиграть с питомцем
+Lässt dein Haustier schlafen	Уложить питомца спать
+Trainiert eine Fähigkeit, einmal in der Stunde	Тренировать навык, раз в час
+Was trainiert wird	Что тренировать
+Besucht ein anderes Haustier	Навестить чужого питомца
+Bei wem	Чей питомец
+Fordert ein anderes Haustier heraus	Бросить вызов другому питомцу
+Was gefragt ist	Какой навык решает
+Zeigt die erfahrensten Haustiere	Показать самых опытных питомцев
+Gibt einen neuen Namen	Дать новое имя
+Gibt dein Haustier in gute Hände	Найти питомцу новый дом
+Hund	Собака
+Katze	Кошка
+Hase	Кролик
+Hamster	Хомяк
+Fuchs	Лиса
+Panda	Панда
+Pinguin	Пингвин
+Schildkröte	Черепаха
+Eule	Сова
+Frosch	Лягушка
+Drache	Дракон
+Einhorn	Единорог
+Kraft	Сила
+Tempo	Скорость
+Klugheit	Смекалка
+Angelt, sammelt und verkauft Fische	Лови, собирай и продавай рыбу
+Wirft die Angel aus	Забросить удочку
+Zeigt Fänge, Ausrüstung und Korb	Показать улов, снасти и садок
+Verkauft alles aus dem Korb	Продать всё из садка
+Kauft Angeln und Köder	Купить удочки и наживку
+Zeigt die besten Angler	Показать лучших рыбаков
+Standard: Verschiedene Arten	По умолчанию: разные виды
+Verschiedene Arten	Разные виды
+Alle Fänge	Весь улов
+Größter Fang	Самая крупная рыба
+`/adventure` – Rollenspiel mit eigener Figur	`/adventure` – ролевая игра со своим персонажем
+`/pet` – eigene Haustiere	`/pet` – твои питомцы
+`/fishing` – angeln und sammeln	`/fishing` – лови и собирай рыбу
+Meine Figur	Мой персонаж
+Mein Haustier	Мой питомец
+Angel auswerfen	Забросить удочку
+Anonyme Beiträge	Анонимные посты
+Legt den Kanal fest und sendet die Schaltfläche	Задаёт канал и отправляет кнопку
+Hier erscheinen die Beiträge	Здесь появляются посты
+Hier gibt dein Team Beiträge frei	Здесь твоя команда одобряет посты
+Minuten zwischen zwei Beiträgen, Standard: 5	Минут между постами, по умолчанию: 5
+Nimmt keine Beiträge mehr an	Прекращает приём постов
+Sperrt, wer einen Beitrag geschrieben hat	Блокирует автора поста
+Nummer des Beitrags	Номер поста
+Hebt eine Sperre wieder auf	Снимает блокировку
+Leer lassen für alle Sperren	Пусто – снять все блокировки
+Bump-Erinnerung	Напоминание о бампе
+Erinnert zwei Stunden nach jedem Bump	Напоминает через два часа после бампа
+Wird erinnert	Кому напоминать
+Hier erscheint die Erinnerung, sonst am Ort des Bumps	Напоминание появится здесь, иначе – там, где был бамп
+Bedankt sich nach dem Bump	Благодарит после бампа
+Erinnert nicht mehr	Больше не напоминает
+Feste Regeln für einen Kanal	Постоянные правила для канала
+Legt die Regeln für einen Kanal fest	Задаёт правила для канала
+Öffnet unter jeder Nachricht einen Thread	Открывает ветку под каждым сообщением
+Reaktionen für jede Nachricht, höchstens fünf	Реакции на каждое сообщение, не более пяти
+Nur Bilder und Dateien, Text wird gelöscht	Только картинки и файлы, текст удаляется
+Veröffentlicht in Ankündigungskanälen	Публикует в каналах объявлений
+Löscht neue Nachrichten nach dieser Zeit	Удаляет новые сообщения через это время
+Entfernt die Regeln eines Kanals	Убирает правила канала
+Zeigt alle Regeln	Показывает все правила
+Rollen auf Zeit	Временные роли
+Gibt eine Rolle für eine Weile	Выдаёт роль на время
+Wer die Rolle bekommt	Кто получит роль
+Welche Rolle	Какая роль
+Zum Beispiel 30m, 2h, 3d oder 1w	Например 30m, 2h, 3d или 1w
+Nimmt eine Rolle auf Zeit sofort zurück	Сразу забирает временную роль
+Wessen Rolle	Чья роль
+Zeigt alle Rollen auf Zeit	Показывает все временные роли
+Gibt allen neuen Mitgliedern eine Rolle auf Zeit	Выдаёт каждому новичку временную роль
+Wie lange, Standard: 7	На сколько, по умолчанию: 7
+Stellt jeden Tag eine Frage	Задаёт вопрос каждый день
+Legt Kanal und Uhrzeit fest	Задаёт канал и время
+Hier erscheint die Frage	Здесь появляется вопрос
+Uhrzeit in Deutschland, 0 bis 23	Час по немецкому времени, 0–23
+Wird jedes Mal erwähnt	Упоминается каждый раз
+Öffnet einen Thread für die Antworten	Открывает ветку для ответов
+Stellt keine Fragen mehr	Перестаёт задавать вопросы
+Stellt sofort eine Frage	Задаёт вопрос прямо сейчас
+Fügt eine eigene Frage hinzu	Добавляет твой собственный вопрос
+Eigene Fragen kommen zuerst dran	Сначала идут ваши вопросы
+Zeigt eigene Fragen und den Stand	Показывает твои вопросы и прогресс
+Löscht eine eigene Frage	Удаляет один из твоих вопросов
+Schreibt etwas anonym	Публикует что-то анонимно
+Wer am meisten gebumpt hat und wann es wieder geht	Кто больше всех бампал и когда можно снова
+Der Server kann gebumpt werden: `/bump`	Сервер снова можно бампнуть: `/bump`
+Die Erinnerung ist abgeschaltet.	Напоминание отключено.
+🚀 Fleißigste Bumper	🚀 Лучшие бамперы
+✅ Zwei Stunden nach jedem Bump erinnere ich an den nächsten.	✅ Напомню о следующем бампе через два часа после каждого.
+Ich erinnere nicht mehr ans Bumpen.	Я больше никому не напоминаю о бампе.
+Wähle einen Kanal.	Выбери канал.
+Ein Kanal steht zweimal in der Liste.	Один канал указан дважды.
+Die Emojis sind ungültig.	Неверные эмодзи.
+Wähle für jeden Kanal mindestens eine Regel.	Выбери хотя бы одно правило каждому каналу.
+Thread unter jeder Nachricht	ветка под каждым сообщением
+nur Bilder und Dateien	только картинки и файлы
+Ankündigungen veröffentlichen	публиковать объявления
+Für diesen Kanal gelten keine Regeln mehr.	У этого канала больше нет правил.
+Für diesen Kanal gibt es keine Regeln.	Для этого канала нет правил.
+Noch keine Regeln. Lege sie mit `/autochannel set` an.	Правил пока нет. Добавь через `/autochannel set`.
+⚙️ Kanal-Automatik	⚙️ Автоматизация каналов
+Die Pause darf höchstens einen Tag lang sein.	Пауза может быть не больше суток.
+Das Team braucht einen eigenen Kanal zum Prüfen.	Команде нужен отдельный канал для проверки.
+Wähle zuerst den Kanal für die Beiträge.	Сначала выбери канал для постов.
+Für anonyme Beiträge gesperrt	Блокировка анонимных постов
+Anonym schreiben	Написать анонимно
+Das Team liest den Text vorher und gibt ihn frei. Es sieht nicht, von wem er ist.	Команда сначала читает текст и одобряет его. Она не видит, кто его написал.
+Der Text erscheint sofort.	Текст появляется сразу.
+🤫 Anonym schreiben	🤫 Написать анонимно
+Dein Beitrag	Твой пост
+Schreib nichts, woran man dich erkennt.	Не пиши ничего, что тебя выдаст.
+Anonyme Beiträge sind abgeschaltet.	Анонимные посты выключены.
+Diesen Beitrag gibt es nicht, oder er ist älter als sieben Tage.	Такого поста нет, или ему больше семи дней.
+So eine Sperre gibt es nicht.	Такой блокировки нет.
+Anonyme Beiträge sind hier nicht eingerichtet.	Анонимные посты здесь не настроены.
+Du kannst hier keine anonymen Beiträge mehr schreiben.	Тебе здесь больше нельзя писать анонимно.
+Gerade warten zu viele Beiträge auf das Team. Versuch es später.	Сейчас слишком много постов ждёт команду. Попробуй позже.
+Darüber ist schon entschieden.	По этому уже принято решение.
+🤫 Anonymer Beitrag	🤫 Анонимный пост
+Der Text ist zu kurz.	Текст слишком короткий.
+Freigeben	Одобрить
+Ablehnen und sperren	Отклонить и блок
+Danke. Dein Beitrag liegt jetzt beim Team, ohne deinen Namen.	Спасибо. Твой пост теперь у команды, без твоего имени.
+Der Bot kann dort gerade nicht schreiben. Sag bitte dem Team Bescheid.	Бот сейчас не может туда писать. Сообщи, пожалуйста, команде.
+Die Stunde muss zwischen 0 und 23 liegen.	Час должен быть от 0 до 23.
+Ohne die eingebaute Liste brauchst du eigene Fragen.	Без встроенного списка нужны свои вопросы.
+Eine Frage ist leer.	Вопрос пустой.
+💬 Frage des Tages	💬 Вопрос дня
+Lege zuerst einen Kanal und Fragen fest, zum Beispiel mit `/question setup`.	Сначала задай канал и вопросы, например через `/question setup`.
+Es kommen keine Fragen mehr.	Вопросов больше не будет.
+Diese Frage gibt es schon.	Такой вопрос уже есть.
+Ausgeschaltet.	Выключено.
+Erlaubt sind 1 bis 365 Tage.	Можно от 1 до 365 дней.
+Schreib die Dauer als `30m`, `2h`, `3d` oder `1w`, höchstens ein Jahr.	Напиши срок как `30m`, `2h`, `3d` или `1w`, не больше года.
+Es laufen schon zu viele Rollen auf Zeit.	Временных ролей уже слишком много.
+Neue Mitglieder bekommen keine Rolle auf Zeit mehr.	Новички больше не получают временную роль.
+Diese Rolle auf Zeit gibt es nicht.	Такой временной роли нет.
+Gerade hat niemand eine Rolle auf Zeit.	Сейчас ни у кого нет временной роли.
+⏳ Rollen auf Zeit	⏳ Временные роли
+Rolle auf Zeit	Временная роль
+Rolle auf Zeit ist abgelaufen	Срок временной роли истёк
+`/autochannel set|off|list` – Kanäle, die sich selbst pflegen	`/autochannel set|off|list` – каналы, которые следят за собой сами
+`/temprole add|end|list|join` – Rollen auf Zeit	`/temprole add|end|list|join` – временные роли
+`/question` – jeden Tag eine Frage	`/question` – вопрос каждый день
+`/confess` – anonym schreiben	`/confess` – написать анонимно
+`/manage confess setup|off|block|unblock` – anonyme Beiträge	`/manage confess setup|off|block|unblock` – анонимные посты
+`/bumps` – wer am meisten gebumpt hat	`/bumps` – кто больше всех бампал
+`/manage bumps setup|off` – Erinnerung ans Bumpen	`/manage bumps setup|off` – про бампы
+Neu ausgelost.	Переиграно.
+In <#{channel}> gesendet.	Отправлено в <#{channel}>.
+Das Gewinnspiel läuft in <#{channel}>.	Розыгрыш идёт в <#{channel}>.
+Das Spiel läuft in <#{channel}>.	Игра идёт в <#{channel}>.
+Gestellt in <#{channel}>.	Вопрос задан в <#{channel}>.
+🔊 Vorgelesen in <#{channel}>.	🔊 Прочитано вслух в <#{channel}>.
+<@{user}> hat jetzt <@&{role}>.	У <@{user}> теперь есть <@&{role}>.
+<@{user}> hat <@&{role}> nicht mehr.	У <@{user}> больше нет <@&{role}>.
+\n🎉 **Level {level}!** Du bist wieder ganz gesund.	\n🎉 **Уровень {level}!** Ты снова здоров.
+Ein Punkt Energie braucht 1 bis 60 Minuten.	Единица энергии копится 1–60 минут.
+Der Gegner des Tages kann 50 bis 300 Prozent stark sein.	Сила босса дня – от 50 до 300 процентов.
+Abenteuer: {} auf Level {}, {} Gold, {} Siege, {} gewonnene Duelle	Приключение: {}, уровень {}, золото: {}, побед: {}, выиграно дуэлей: {}
+Du hast noch keine Figur. Mit `/adventure start` geht es los.	У тебя ещё нет персонажа. Начни с `/adventure start`.
+Das bist du schon. `/adventure hero` zeigt deine Figur.	Ты уже этого класса. `/adventure hero` покажет персонажа.
+Bring erst deinen Kampf zu Ende.	Сначала закончи бой.
+Ein Wechsel der Klasse kostet {NEW_CLASS} Gold, du hast {}.	Смена класса стоит {NEW_CLASS} золота, у тебя {}.
+Höchstes Level erreicht	Максимальный уровень
+<@{user}> · {} · Level **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} Energie\n⚔️ Angriff {} · 🛡️ Verteidigung {}\n💰 {} Gold · 🧪 {} Tränke\n\n**{}**: {}	<@{user}> · {} · Уровень **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ Энергия: {energy}/{ENERGY}\n⚔️ Атака {} · 🛡️ Защита {}\n💰 Золото: {} · 🧪 Зелья: {}\n\n**{}**: {}
+Trank trinken	Выпить зелье
+Erkunden	Исследовать
+Laden	Лавка
+{}\n{}\n{} Siege · {} Duelle	{}\n{}\nПобед: {} · Дуэлей: {}
+🗺️ Abenteuer	🗺️ Приключение
+Ausrüstung	Снаряжение
+Der Kampf läuft noch.	Бой ещё идёт.
+Du bist erschöpft. Neue Energie gibt es <t:{next}:R>.	Силы на исходе. Новая энергия появится <t:{next}:R>.
+Du bist {place}.	Ты сейчас {place}.
+📦 Du findest {place} eine Truhe mit **{gold}** Gold.	📦 Ты находишь сундук {place}. Внутри золото: **{gold}**.
+🧪 Jemand hat {place} einen Trank vergessen. Er gehört jetzt dir.	🧪 Кто-то оставил зелье {place}. Теперь оно твоё.
+⛲ Du trinkst {place} aus einer Quelle und bist wieder ganz gesund.	⛲ Ты пьёшь из источника {place}, и здоровье полностью восстановлено.
+📜 Du triffst {place} eine alte Abenteurerin. Ihre Geschichten bringen dir **{xp}** XP.{up}	📜 Старая искательница приключений {place} даёт тебе урок: **{xp}** XP.{up}
+Dieser Kampf ist schon vorbei.	Этот бой уже окончен.
+🏃 Du läufst weg. {name} schaut dir verdutzt nach.	🏃 Ты убегаешь. {name} в недоумении.
+Deine Fähigkeit braucht noch {} Runden.	Навыку нужно ещё ходов: {}.
+💫 {skill}: **{damage}** Schaden.	💫 {skill}: урон **{damage}**.
+💫 {skill}: **{damage}** Schaden, **{healed}** geheilt.	💫 {skill}: урон **{damage}**, лечение **{healed}**.
+🛡️ Du wehrst ab und holst aus.	🛡️ Ты ставишь блок и готовишь удар.
+Du hast keinen Trank mehr.	Зелий не осталось.
+🧪 Der Trank wirkt.	🧪 Зелье действует.
+⚔️ Volltreffer! **{damage}** Schaden.	⚔️ Критический удар! Урон: **{damage}**.
+⚔️ Du triffst: **{damage}** Schaden.	⚔️ Ты бьёшь: урон **{damage}**.
+\n🏆 {name} ist besiegt! **{xp}** XP und **{gold}** Gold.	\n🏆 Победа! Противник {name} повержен. **{xp}** XP и **{gold}** золота.
+\n🧪 Dazu ein Trank.	\n🧪 И ещё зелье.
+\n💢 {name} trifft dich: **{hit}** Schaden.	\n💢 {name} бьёт тебя: урон **{hit}**.
+\n😵 Du wachst im Gasthaus auf. **{lost}** Gold sind weg, sonst geht es dir gut.	\n😵 Ты приходишь в себя в трактире. Потеряно золота: **{lost}**, и только.
+Gerade brauchst du keinen Trank oder hast keinen.	Зелье сейчас не нужно, или у тебя его нет.
+{} für **{price}** Gold	{}: цена **{price}** золота
+schon das Beste	уже лучшее
+<@{user}> hat **{}** Gold.\n\n⚔️ Waffe: {}\n🛡️ Rüstung: {}\n🧪 Trank: **{POTION}** Gold ({} von {MAX_POTIONS})\n\n{note}	У <@{user}> золота: **{}**.\n\n⚔️ Оружие: {}\n🛡️ Доспехи: {}\n🧪 Зелье: **{POTION}** золота ({} из {MAX_POTIONS})\n\n{note}
+Waffe	Оружие
+Rüstung	Доспехи
+Trank	Зелье
+🏪 Laden	🏪 Лавка
+Dafür reicht dein Gold nicht, oder mehr davon geht nicht.	Тебе это не по карману, или больше взять нельзя.
+✅ Gekauft.	✅ Куплено.
+🏆 Besiegt von {count} Mitgliedern! Morgen kommt der nächste.	🏆 Босс повержен! Участников: {count}. Следующий появится завтра.
+❤️ `{}` {n}/{}\nJede Figur darf heute {STRIKES}-mal angreifen.	❤️ `{}` {n}/{}\nКаждый персонаж сегодня может атаковать {STRIKES} раза.
+👑 Gegner des Tages	👑 Босс дня
+Schaden	урон
+Beste Treffer	Лучшие удары
+Angreifen	Атаковать
+Er ist schon besiegt. Morgen kommt der nächste.	Победа уже одержана. Следующий босс появится завтра.
+Für heute hast du alles gegeben. Morgen geht es weiter.	На сегодня силы отданы сполна. Продолжим завтра.
+⚔️ <@{user}> trifft für **{damage}**.{up}	⚔️ <@{user}> бьёт: урон **{damage}**.{up}
+{text}\nAlle, die dabei waren, bekommen Gold und XP.	{text}\nВсе участники получают золото и XP.
+Duelle sind auf diesem Server ausgeschaltet.	Дуэли на этом сервере отключены.
+<@{user}> hat noch keine Figur. `/adventure start` legt eine an.	У <@{user}> ещё нет персонажа. Создать: `/adventure start`.
+<@{user}> ruht sich noch vom letzten Duell aus, bis <t:{next}:R>.	<@{user}> ещё отдыхает после прошлой дуэли, до <t:{next}:R>.
+⚔️ <@{}> gegen <@{}>, beide auf Level {level}.\n🏆 <@{winner}> gewinnt nach {rounds} Runden! Beide lernen etwas dazu.	⚔️ <@{}> против <@{}>, оба на уровне {level}.\n🏆 <@{winner}> побеждает после раундов: {rounds}! Оба кое-чему учатся.
+{text}\n\n{emoji} **{}** · Level {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}	{text}\n\n{emoji} **{}** · Уровень {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}
+Trank ({})	Зелье ({})
+Abwehren	Блок
+Fliehen	Бежать
+⚔️ Kampf	⚔️ Бой
+<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}	<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}
+Weiterziehen	Идти дальше
+<@{who}> hat noch keine Figur.	У <@{who}> ещё нет персонажа.
+🗺️ Erfahrenste Figuren	🗺️ Самые опытные
+⚔️ <@{to}>, <@{from}> fordert dich zum Duell! Beide kämpfen auf demselben Level, zu verlieren gibt es nichts.	⚔️ <@{to}>, <@{from}> вызывает тебя на дуэль! Уровень у обоих будет одинаковый, терять нечего.
+Diese Herausforderung ist nicht für dich.	Этот вызов не для тебя.
+Das Duell fällt aus.	Дуэль отменена.
+Diese Herausforderung ist abgelaufen.	Вызов уже не действует.
+Das ist nicht deine Figur. Deine zeigt `/adventure hero`.	Это не твой персонаж. `/adventure hero` покажет твоего.
+Schildstoß	Удар щитом
+trifft hart und halbiert den nächsten Treffer	бьёт сильно и ослабляет следующий удар вдвое
+Feuerball	Огненный шар
+macht mehr als doppelten Schaden	наносит больше двойного урона
+Doppelschuss	Двойной выстрел
+schießt zweimal hintereinander	стреляет дважды подряд
+Heilendes Licht	Целительный свет
+macht Schaden und heilt etwas	наносит урон и немного лечит
+Riesenratte	Гигантская крыса
+Höhlenfledermaus	Пещерная летучая мышь
+Schattenwolf	Теневой волк
+Kellerspinne	Подвальный паук
+Wildschwein mit Laune	Кабан не в духе
+Kobold	Гоблин
+Müder Zombie	Усталый зомби
+Steingolem	Каменный голем
+Laufender Kaktus	Ходячий кактус
+Wüstenskorpion	Пустынный скорпион
+Klappergeist	Гремящий призрак
+Brückentroll	Мостовой тролль
+Tiefseekrake	Глубоководный кракен
+Sumpfschlange	Болотная змея
+Glutdrache Fauch	Угольный дракон Пых
+Eismammut Grummel	Ледяной мамонт Ворчун
+Graf Zahnweh	Граф Зубная Боль
+Tintenfürst Oktavius	Чернильный лорд Октавиус
+Rostkoloss XR-7	Ржавый колосс XR-7
+Sturmgeist Böe	Дух бури Шквал
+Urzeitechse Knirsch	Древний ящер Хрусь
+im Nebelwald	в туманном лесу
+in einer alten Mine	в старой шахте
+am Fuß des Vulkans	у подножия вулкана
+in den Ruinen	в руинах
+im verlassenen Turm	в заброшенной башне
+am Kristallsee	у хрустального озера
+auf der Hochebene	на высокогорной равнине
+im Kanal unter der Stadt	в туннелях под городом
+Stabiler Ast	Крепкая ветка
+Holzwaffe	Деревянное оружие
+Bronzewaffe	Бронзовое оружие
+Eisenwaffe	Железное оружие
+Stahlwaffe	Стальное оружие
+Silberwaffe	Серебряное оружие
+Mondsteinwaffe	Оружие из лунного камня
+Kristallwaffe	Хрустальное оружие
+Drachenwaffe	Драконье оружие
+Sternenwaffe	Звёздное оружие
+Legendäre Waffe	Легендарное оружие
+Alter Pullover	Старый свитер
+Stoffrüstung	Тканевый доспех
+Lederrüstung	Кожаный доспех
+Nietenrüstung	Клёпаный доспех
+Kettenhemd	Кольчуга
+Eisenrüstung	Железный доспех
+Stahlrüstung	Стальной доспех
+Mondsteinrüstung	Доспех из лунного камня
+Drachenrüstung	Драконий доспех
+Sternenrüstung	Звёздный доспех
+Legendäre Rüstung	Легендарный доспех
+In <#{c}> antworte ich auf jede Nachricht.	Я отвечаю на каждое сообщение в <#{c}>.
+Jedes Mitglied darf {} Fragen am Tag stellen.	Вопросов в день на участника: {}.
+Du hast heute schon {limit} Fragen gestellt. Morgen geht es weiter.	Сегодня вопросов уже задано: {limit}. Попробуй завтра.
+offen	открыта
+angenommen	принята
+abgelehnt	отклонена
+Bewerbung „{name}“ vom {}: {state}	Заявка «{name}» от {}: {state}
+Du kannst dich <t:{until}:R> wieder bewerben.	Подать заявку снова можно <t:{until}:R>.
+Bewerbung: {}	Заявка: {}
+Die Rolle ließ sich nicht vergeben. {}	Не удалось выдать роль. {}
+🎉 Deine Bewerbung „{}“ auf **{server}** wurde angenommen.	🎉 Твою заявку «{}» на **{server}** приняли.
+✅ Angenommen von <@{by}>	✅ Принято: <@{by}>
+Deine Bewerbung „{}“ auf **{server}** wurde leider abgelehnt.	Твою заявку «{}» на **{server}** отклонили.
+❌ Abgelehnt von <@{by}>	❌ Отклонено: <@{by}>
+Die Bewerbung ließ sich nicht senden. {}	Не удалось отправить заявку. {}
+<@{0}> · {1}\nKonto seit <t:{2}:D>	<@{0}> · {1}\nАккаунт с <t:{2}:D>
+Ich brauche dafür „Server verwalten“. {}	Нужно право «Управлять сервером». {}
+🛡️ „{}“ ist aktiv. Wer „Server verwalten“ hat, ist ausgenommen.	🛡️ «{}» активно. Тех, у кого есть «Управлять сервером», это не касается.
+💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten.	💾 Копия {n}: ролей {r}, каналов {c}. Сообщения не входят.
+Übernommen als Sicherung {n}. Mit `/backup restore` legst du alles an.	Импортировано как копия {n}. Создать всё: `/backup restore`.
+Sicherung von „{}“ vom <t:{}:f>: Ich lege alle Rollen und Kanäle an, deren Namen hier fehlen. Vorhandenes bleibt unverändert, gelöscht wird nichts.	Копия «{}» от <t:{}:f>: я создам все роли и каналы, названий которых здесь нет. Существующие останутся как есть, ничего не удаляется.
+{}. „{}“ <t:{}:f> · {} Rollen, {} Kanäle	{}. «{}» <t:{}:f> · ролей: {}, каналов: {}
+✅ {roles} Rollen und {channels} Kanäle angelegt.	✅ Создано ролей: {roles}, каналов: {channels}.
+ Einiges ging nicht: {e}	 Кое-что не получилось: {e}
+🏓 Pong! ({delay} ms)	🏓 Понг! ({delay} мс)
+Bumps bei DISBOARD: {n}	Бампы на DISBOARD: {n}
+Danke fürs Bumpen, <@{user}>! Das war dein {count}. Bump. Der nächste geht <t:{next}:R>.	Спасибо за бамп, <@{user}>! Всего бампов: {count}. Следующий – <t:{next}:R>.
+Danke fürs Bumpen! Der nächste geht <t:{next}:R>.	Спасибо за бамп! Следующий можно сделать <t:{next}:R>.
+{ping}⏰ Der Server kann wieder gebumpt werden: `/bump`	{ping}⏰ Сервер снова можно бампнуть: `/bump`
+Nächster Bump: <t:{at}:R>	Следующий бамп: <t:{at}:R>
+Sammelkarten: {} verschiedene, zusammen {}	Коллекционные карты: разных {}, всего {}
+Der nächste Zug ist <t:{next}:R> bereit.	Следующую карту можно вытянуть <t:{next}:R>.
+Davon hast du jetzt {count}.	Теперь таких у тебя: {count}.
+<@{user}> zieht eine Karte. Noch {left} Züge.	<@{user}> тянет карту. Осталось: {left}.
+<@{who}> hat **{}** von {} Karten.	У <@{who}> собрано **{}** из {} карт.
+🔄 <@{}>, <@{own}> bietet dir **{}** für dein(e) **{}**.	🔄 <@{}>, <@{own}> предлагает тебе **{}** за твою карту **{}**.
+{n} doppelte Karten verkauft.{}	Продано повторных карт: {n}.{}
+✅ Getauscht: <@{}> bekommt **{}**, <@{}> bekommt **{}**.	✅ Обмен: <@{}> получает **{}**, <@{}> получает **{}**.
+Verwarnung vom {}: {}	Предупреждение от {}: {}
+👢 {} wurde gekickt.	👢 {}: кик.
+🔨 {name} wurde gebannt.	🔨 {name}: бан.
+🕊️ <@{user}> ist nicht mehr gebannt.	🕊️ С <@{user}> снят бан.
+🐢 Eine Nachricht alle {s} Sekunden.	🐢 Одно сообщение в {s} с.
+<@{user}> durch {}\n**Grund:** {reason}\nVerwarnung Nr. {count}	<@{user}>, выдал {}\n**Причина:** {reason}\nПредупреждение № {count}
+⚠️ Du wurdest auf **{server}** verwarnt: {reason}	⚠️ Предупреждение на **{server}**: {reason}
+⚠️ <@{user}> hat jetzt {count} Verwarnungen.	⚠️ Предупреждений у <@{user}>: {count}.
+{count} Verwarnungen (automatisch)	Предупреждений: {count} (автоматически)
+ Automatische Strafe: {}	 Автонаказание: {}
+{}. <t:{}:d> von {by}: {}	{}. <t:{}:d>, {by}: {}
+<@{}> hat keine Verwarnungen.	У <@{}> нет предупреждений.
+**Verwarnungen von <@{}>**\n{t}	**Предупреждения <@{}>**\n{t}
+Höchstens {MAX_RULES} Kanäle je Server.	Не более {MAX_RULES} каналов на сервер.
+Nachrichten bleiben höchstens {MAX_MINUTES} Minuten, also eine Woche.	Сообщения могут жить не дольше {MAX_MINUTES} минут, то есть неделю.
+Reaktionen {}	реакции {}
+löschen nach {} Minuten	удалять через {} мин.
+Beitrag von {}	Пост от {}
+<@{}>, hier sind nur Bilder und Dateien erlaubt. Zum Antworten eignet sich ein Thread.	<@{}>, здесь можно только картинки и файлы. Для ответов удобна ветка.
+Geburtstag: {day}.{month}.	День рождения: {day}.{month}
+Abwesend seit {}: {text}	Нет на месте с {}: {text}
+Erinnerung am {}: {}	Напоминание на {}: {}
+Vorschlag: {}	Предложение: {}
+Abgestimmt über {votes} Vorschläge	Голоса отданы за предложения: {votes}
+💤 <@{user}> ist weg: {reason}	💤 <@{user}> не на месте: {reason}
+🎂 Gemerkt: {day}. {}	🎂 Записано: {day}, {}.
+{d}. {month} · <@{u}>	{d}, {month} · <@{u}>
+Höchstens {MAX_REMINDERS} Erinnerungen.	Не более {MAX_REMINDERS} напоминаний.
+⏰ Ich erinnere dich <t:{at}:R>.	⏰ Напомню тебе <t:{at}:R>.
+Danke! Dein Vorschlag steht in <#{channel}>.	Спасибо! Твоё предложение в <#{channel}>.
+💤 <@{}> ist seit <t:{at}:R> weg: {reason}	💤 <@{}> не на месте с <t:{at}:R>: {reason}
+👋 Willkommen zurück, <@{}>!	👋 С возвращением, <@{}>!
+🎂 Alles Gute zum Geburtstag, {names}!	🎂 С днём рождения, {names}!
+Prüfsumme zum anonymen Beitrag Nr. {number} vom {}, zum Sperren bei Missbrauch	Контрольная сумма анонимного поста № {number} от {}, против нарушителей
+Anonymer Beitrag vom {}, wartet auf das Team	Анонимный пост от {}, ждёт команду
+{review} Auf dem Server sieht niemand deinen Namen. Der Bot merkt sich sieben Tage lang eine Prüfsumme, damit das Team Störer sperren kann. Wer den Bot betreibt, könnte sie mit Aufwand dir zuordnen, und Discord kennt dein Konto immer.	{review} Никто на сервере не видит твоё имя. Бот семь дней хранит контрольную сумму, чтобы команда могла блокировать нарушителей. Тот, кто запускает бота, мог бы с некоторыми усилиями тебя вычислить, а Discord всегда знает твой аккаунт.
+🤫 Anonymer Beitrag Nr. {number}	🤫 Анонимный пост № {number}
+✅ Anonyme Beiträge erscheinen in <#{channel}>.	✅ Анонимные посты появляются в <#{channel}>.
+Gesperrt. Mit `/manage confess unblock` und der Nummer {number} hebst du das auf.	Заблокировано. Снять: `/manage confess unblock` с номером {number}.
+Aufgehobene Sperren: {n}	Снято блокировок: {n}
+Warte noch {} Minuten bis zum nächsten Beitrag.	Подожди ещё {} мин. до следующего поста.
+✅ Freigegeben von <@{by}> als Nr. {number}	✅ Одобрено: <@{by}>, № {number}
+🚫 Abgelehnt und gesperrt von <@{by}>, Sperre Nr. {number}	🚫 Отклонено с блокировкой: <@{by}>, блокировка № {number}
+Danke. Dein Beitrag steht in <#{channel}>, ohne deinen Namen.	Спасибо. Твой пост в <#{channel}>, без твоего имени.
+`/{name}` ist schon ein Befehl des Bots.	`/{name}` – это уже команда бота.
+⏸️ `/{name}` ist aus.	⏸️ `/{name}` отключена.
+✅ `/{name}` ist bereit.	✅ `/{name}` готова.
+🗑️ `/{name}` gelöscht.	🗑️ `/{name}` удалена.
+`/{name}` ist schon ein Sound.	`/{name}` – это уже звук.
+Höchstens {MAX_COMMANDS} eigene Befehle je Server.	Не более {MAX_COMMANDS} своих команд на сервер.
+✅ `/{name}` ist bereit. Schaltflächen, erlaubte Rollen und mehr stellst du im Dashboard ein.	✅ `/{name}` готова. Кнопки, разрешённые роли и прочее – в панели управления.
+Höchstens {MAX_REPLIES} Antworten je Server.	Не более {MAX_REPLIES} автоответов на сервер.
+✅ Ich antworte jetzt auf „{trigger}“.	✅ Теперь я отвечаю на «{trigger}».
+Höchstens {MAX_PLANNED} geplante Nachrichten.	Не более {MAX_PLANNED} отложенных сообщений.
+🗓️ Nr. {id} kommt <t:{at}:f> in <#{}>.	🗓️ № {id} отправится <t:{at}:f> в <#{}>.
+Dafür brauchst du eine dieser Rollen: {roles}.	Для этого нужна одна из ролей: {roles}.
+Diesen Befehl gibt es nur in {all}.	Эта команда работает только в {all}.
+Das geht wieder <t:{ready}:R>.	Повторить можно <t:{ready}:R>.
+Ich kann die Rolle <@&{role}> nicht ändern. {text}	Не могу изменить роль <@&{role}>. {text}
+✅ Du hast jetzt <@&{role}>.	✅ Теперь у тебя есть <@&{role}>.
+✅ Du hast <@&{role}> nicht mehr.	✅ У тебя больше нет <@&{role}>.
+Höchstens {MAX_LINKS} Schaltflächen je Nachricht.	Не более {MAX_LINKS} кнопок на сообщение.
+„{e}“ ist kein Emoji.	«{e}» – это не эмодзи.
+Höchstens {max} Emojis.	Не более {max} эмодзи.
+Höchstens {MAX_OWN} eigene Fragen.	Не более {MAX_OWN} своих вопросов.
+Frage vom {day:02}.{month:02}.	Вопрос на {day:02}.{month:02}
+Ab jetzt kommt täglich um {hour} Uhr eine Frage in <#{channel}>.	Теперь в <#{channel}> каждый день в {hour}:00 по немецкому времени будет вопрос.
+Gespeichert als Frage {}.	Сохранено как вопрос {}.
+Täglich um {} Uhr in <#{c}>.	Каждый день в {}:00 (Германия) в <#{c}>.
+Noch offen: {open} eigene, {left} aus der Liste.	Впереди: своих вопросов {open}, из списка {left}.
+Spielgeld: {}, Tagesserie: {}	Монеты: {}, дней подряд: {}
+Gekauft im Shop: {n}× {name}	Куплено в магазине: {n}× {name}
+<@{user}> hat jetzt **{coins}** {}.	У <@{user}> теперь **{coins}** {}.
+🎁 Du bekommst **{coins}** {}. Serie: {days} Tage.	🎁 Ты получаешь **{coins}** {}. Дней подряд: {days}.
+Die nächste Belohnung gibt es <t:{next}:R>.	Следующая награда будет готова <t:{next}:R>.
+<@{who}> hat **{}** {}\nBesitz: {items}	У <@{who}> **{}** {}\nИмущество: {items}
+💼 {job} und **{coins}** {} verdient.	💼 {job} и получаешь **{coins}** {}.
+Du bist müde. Arbeiten geht wieder <t:{next}:R>.	Силы на исходе. Снова поработать можно <t:{next}:R>.
+💸 <@{own}> schenkt <@{}> **{amount}** {}.	💸 <@{own}> отдаёт <@{}> **{amount}** {}.
+Die Währung heißt jetzt {}.	Валюта теперь называется {}.
+{} Du hast nichts bezahlt.	{} Деньги не списаны.
+🛍️ Du hast **{}** gekauft.	🛍️ Ты покупаешь **{}**.
+Einsatz: {}\nDu: {}\nBank: {} `?`	Ставка: {}\nТы: {}\nДилер: {} `?`
+Verloren (−{})	Проигрыш (−{})
+Gewonnen (+{})	Выигрыш (+{})
+Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}	Ты: {}\nДилер: {}\n\n**{result}** · Баланс: {coins}
+Verloren (−{bet})	Проигрыш (−{bet})
+{shown}\n**{result}** · Guthaben: {} {}	{shown}\n**{result}** · Баланс: {} {}
+Termin angelegt: {title} am {at}	Событие создано: {title}, {at}
+Termin {title} am {at}: {answer}	Событие {title}, {at}: {answer}
+\n+{} weitere	\n+ ещё {}
+❌ Abgesagt: {}	❌ Отменено: {}
+✅ Dabei ({}{max})	✅ Идут ({}{max})
+❔ Vielleicht ({})	❔ Может быть ({})
+🚫 Nicht dabei ({})	🚫 Не идут ({})
+<t:{}:f> · [{}]({link}) · {} dabei	<t:{}:f> · [{}]({link}) · идут: {}
+⏰ **{}** beginnt <t:{}:R>. {names}	⏰ **{}** начнётся <t:{}:R>. {names}
+Höchstens {MAX_FEEDS} Abos je Server.	Не более {MAX_FEEDS} подписок на сервер.
+✅ Abo {id}: `{}`. Neues erscheint in <#{channel}>, geprüft wird alle fünf Minuten.	✅ Подписка {id}: `{}`. Новости – в <#{channel}>, проверка каждые пять минут.
+▶️ Neues Video von **{}**	▶️ Новое видео от **{}**
+🔴 **{}** ist jetzt live!	🔴 **{}** сейчас в эфире!
+📰 Neues von **{}**	📰 Новости от **{}**
+Ein neuer Wurf braucht 1 bis 60 Minuten.	Новый заброс готовится от 1 до 60 минут.
+Angeln: {} Fänge, {} verschiedene, {} Punkte	Рыбалка: уловов {}, разных {}, очков {}
+Die Fische haben sich verzogen. Der nächste Wurf geht <t:{next}:R>.	Рыба разбежалась. Следующий заброс – <t:{next}:R>.
+\n✨ Neu in deiner Sammlung!	\n✨ Новинка в твоей коллекции!
+\n📏 Dein bisher größter!	\n📏 Твоя самая крупная!
+<@{user}> zieht etwas aus dem Wasser:\n## {}\n{} · {size} cm{state}\n\nNoch {left} Würfe · {} Köder	<@{user}> вытаскивает из воды:\n## {}\n{} · {size} см{state}\n\nЗабросов: {left} · Наживки: {}
+Noch einmal	Ещё раз
+Alles verkaufen	Продать всё
+🎣 Angeln	🎣 Рыбалка
+Punkte	очки
+Dein Korb ist leer.	Твой садок пуст.
+ (+{coins} Punkte)	 (очки: +{coins})
+🧺 <@{user}> verkauft {count} Fänge.{gain}	🧺 <@{user}> продаёт улов: {count} шт.{gain}
+Nächste: {} für **{price}** {unit}	Дальше: {} за **{price}** {unit}
+Eine bessere gibt es nicht.	Лучше уже не бывает.
+<@{user}> hat **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** Köder\n{TIN} Köder für **{TIN_PRICE}** {unit}. Jeder Wurf verbraucht einen und lockt Selteneres an.\n\n{note}	У <@{user}> **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 Наживка: **{bait}**\n{TIN} наживок за **{TIN_PRICE}** {unit}. Каждый заброс тратит одну и приманивает редкую рыбу.\n\n{note}
+Bessere Angel	Удочка получше
+Köder	Наживка
+Auswerfen	Забросить
+🏪 Angelladen	🏪 Рыболовная лавка
+Dafür reicht es gerade nicht, oder mehr davon geht nicht.	Сейчас это тебе не по карману, или больше взять нельзя.
+<@{who}> kennt **{}** von {} Arten, {} Fänge.\n🎣 {} · 🪱 {} Köder · {} Würfe bereit\n🧺 {count} im Korb, wert {coins} {unit}	<@{who}>: видов **{}** из {}, уловов: {}.\n🎣 {} · 🪱 Наживки: {} · Забросов: {}\n🧺 В садке: {count}, цена: {coins} {unit}
+🐟 Fangbuch	🐟 Книга уловов
+Fänge	уловы
+Arten	виды
+🎣 Beste Angler	🎣 Лучшие рыбаки
+Das ist nicht deine Angel. Wirf mit `/fishing cast` selbst eine aus.	Это не твоя удочка. Свою забрось через `/fishing cast`.
+Stock mit Schnur	Палка с леской
+Bambusangel	Бамбуковая удочка
+Glasfaserangel	Стеклопластиковая удочка
+Karbonangel	Карбоновая удочка
+Hochseeangel	Морская удочка
+Angel des Wasserkönigs	Удочка водяного царя
+Richtige Antworten im Quiz: {n}	Верных ответов в викторине: {n}
+Minispiele: {played} gespielt, {won} gewonnen	Мини-игры: сыграно {played}, побед {won}
+Hat im Zählkanal zuletzt gezählt	Последнее число в канале для счёта – твоё
+In <#{c}> wird jetzt gezählt. Beginnt mit 1. Niemand darf zweimal hintereinander.	Счёт начинается в <#{c}>. Начните с 1. Никто не считает дважды подряд.
+{} <@{}> ist dran.	{} Ход <@{}>.
+🏆 {} <@{}> gewinnt!{note}	🏆 {} <@{}> побеждает!{note}
+<@{}> gegen <@{}>\n{head}	<@{}> против <@{}>\n{head}
+```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}	```\n{}\n```\nПопытки: {}\nНазвано: {used}{end}
+🏆 Richtig, es war **{hint}**! Versuche: {tries}{note}	🏆 Верно, это **{hint}**! Попыток: {tries}{note}
+{hint}\nVersuche: {tries}	{hint}\nПопытки: {tries}
+Ich denke an eine Zahl von 1 bis {max}.\n{state}	Я загадываю число от 1 до {max}.\n{state}
+**{question}**\n✅ {}\n<@{user}> wusste es!{note}	**{question}**\n✅ {}\n<@{user}> в курсе!{note}
+**{question}**\nJede Person hat einen Versuch.	**{question}**\nУ каждого одна попытка.
+<@{}> gegen <@{}>	<@{}> против <@{}>
+🏆 <@{}> gewinnt!	🏆 <@{}> побеждает!
+{} gegen {}\n{result}	{} против {}\n{result}
+Du nimmst {}. Jetzt fehlt noch die andere Person.	Ты берёшь: {}. Теперь не хватает соперника.
+Schreib eine Zahl von 1 bis {max}.	Напиши число от 1 до {max}.
+{n} ist zu klein.	{n} – слишком мало.
+{n} ist zu groß.	{n} – слишком много.
+Wort mit fünf Buchstaben	Слово из пяти букв
+Was ist gemeint?	Что это?
+ (für heute gibt es kein Spielgeld mehr)	 (монеты за игры на сегодня закончились)
+{}: {} von {} gewonnen	{}: побед {} из {}
+<@{who}> hat noch nichts gespielt.	У <@{who}> пока нет игр.
+<@{who}> hat **{won}** von **{played}** Spielen gewonnen.\n\n{lines}	<@{who}>: побед **{won}**, игр **{played}**.\n\n{lines}
+Siege	победы
+🎮 Spiele	🎮 Игры
+💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**.	💥 <@{}> обрывает счёт на **{reached}**. {why} Продолжаем с **1**.
+Dieses Feld ist schon offen.	Это поле уже открыто.
+Hier steckt eine Fahne. Nimm sie erst weg.	Здесь стоит флаг. Сначала убери его.
+💥 Verloren!	💥 Поражение!
+🏆 Geschafft!{note}	🏆 Получилось!{note}
+🚩 Du setzt gerade Fahnen.	🚩 Ты расставляешь флаги.
+Tippe auf ein Feld.	Нажми на поле.
+💣 **Minesweeper** · <@{}>\nMinen: {} · Fahnen: {flags}\n{state}	💣 **Сапёр** · <@{}>\nМин: {} · Флагов: {flags}\n{state}
+🚩 Fahnen	🚩 Флаги
+Aufgeben	Сдаться
+Diese Karte liegt schon offen.	Эта карта уже открыта.
+🧩 **Memory** · <@{own}>\nVersuche: {} · Ziel: höchstens {LIMIT}	🧩 **Мемори** · <@{own}>\nХоды: {} · Цель: не больше {LIMIT}
+🧩 **Memory**\n<@{}> {} : {} <@{}>	🧩 **Мемори**\n<@{}> {} : {} <@{}>
+🏆 <@{w}> gewinnt!{note}	🏆 <@{w}> побеждает!{note}
+Alle Paare gefunden!	Все пары найдены!
+<@{0}> deckt auf. Ein Paar darf man behalten und weitermachen.	<@{0}> открывает карты. Пара – ещё ход.
+Mehr Tipps gibt es nicht.	Подсказок больше нет.
+Auflösen darf nur, wer das Rätsel gestartet hat.	Открыть ответ может только тот, кто начал загадку.
+🏆 <@{user}> hat es: **{answer}**{note}	🏆 <@{user}> угадывает: **{answer}**{note}
+Es war **{answer}**.	Это **{answer}**.
+Was ist gemeint?\n`{letters}`	Что это?\n`{letters}`
+Tipp	Подсказка
+Auflösen	Ответ
+🧐 Emoji-Rätsel	🧐 Эмодзи-загадка
+🗣️ **Wahrheit** für <@{user}>\n### {text}	🗣️ **Правда** для <@{user}>\n### {text}
+🎬 **Pflicht** für <@{user}>\n### {text}	🎬 **Действие** для <@{user}>\n### {text}
+Wer traut sich? Wähle Wahrheit oder Pflicht. Was dir unangenehm ist, lässt du einfach aus.	Кто смелый? Выбирай правду или действие. Что не по душе, просто пропусти.
+Wahrheit	Правда
+Pflicht	Действие
+Zufall	Наугад
+🎭 Wahrheit oder Pflicht	🎭 Правда или действие
+Weiter geht es nur, wenn die Person klickt, die angefangen hat.	Дальше может нажать только тот, кто начал.
+Nächste Frage	Следующий вопрос
+🤔 Würdest du eher …	🤔 Что выберешь …
+Du warst zu früh und musst diese Runde aussetzen.	Слишком рано, этот раунд ты пропускаешь.
+⏱️ Zu früh!	⏱️ Слишком рано!
+⚡ <@{user}> war mit {} ms am schnellsten!{note}	⚡ Быстрее всех <@{user}>: {} мс!{note}
+⚡ **Jetzt!**	⚡ **Жми!**
+Klick!	Клик!
+⚡ Gleich wird der Knopf grün. Wer dann zuerst klickt, gewinnt. Wer zu früh klickt, ist raus.	⚡ Кнопка скоро станет зелёной. Побеждает первый клик после этого. Поспешишь – вылетаешь.
+Warten …	Ждём …
+Überspringen darf nur, wer das Spiel gestartet hat.	Пропускать может только тот, кто начал игру.
+Übersprungen: {} = {}	Пропущено: {} = {}
+Jemand war schneller, es läuft schon die nächste Aufgabe.	Кто-то оказался быстрее, уже новое задание.
+❌ Das stimmt nicht. Versuch es noch einmal!	❌ Неверно. Попробуй ещё!
+Schreib eine Zahl.	Напиши число.
+✅ <@{user}>: {} = {}	✅ <@{user}>: {} = {}
+Aufgabe {} von {ROUNDS}\n## {}	Задание {} из {ROUNDS}\n## {}
+Niemand hat gewonnen.	Никто не победил.
+Gleichstand an der Spitze!{note}	Ничья в лидерах!{note}
+Antworten	Ответить
+🧮 Kopfrechnen	🧮 Устный счёт
+Der erste Schuss ist gefallen, jetzt bleibt alles, wo es ist.	Первый выстрел уже сделан, всё остаётся на местах.
+🚢 Deine Flotte, nur du siehst sie:\n{picture}	🚢 Твой флот, его видишь только ты:\n{picture}
+Dorthin hast du schon geschossen.	Туда уже был выстрел.
+🌊 <@{user}> trifft nur Wasser.	🌊 <@{user}> попадает только в воду.
+💥 <@{user}> versenkt ein Schiff!	💥 <@{user}> топит корабль!
+💥 <@{user}> trifft und darf noch einmal.	💥 <@{user}> попадает и стреляет ещё раз.
+🏆 <@{}> gewinnt!{note}	🏆 <@{}> побеждает!{note}
+🎯 <@{}> schießt.	🎯 Стреляет <@{}>.
+🚢 **Schiffe versenken**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}	🚢 **Мор. бой**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}
+Meine Flotte	Мой флот
+Neu aufstellen	Переставить
+In diese Richtung bewegt sich nichts.	В эту сторону ничего не двигается.
+🏆 {} erreicht!{note}	🏆 Число {} собрано!{note}
+Kein Zug mehr möglich.	Ходов не осталось.
+Schiebe gleiche Zahlen zusammen, bis {} da steht.	Сдвигай равные числа, пока не выйдет {}.
+🔢 **2048** · <@{}> · Punkte: {}\n```\n{field}\n```{state}	🔢 **2048** · <@{}> · Очки: {}\n```\n{field}\n```{state}
+Beenden	Стоп
+Das Wort braucht genau {LETTERS} Buchstaben.	В слове должно быть ровно {LETTERS} букв.
+Dieses Wort hattest du schon.	Это слово уже было.
+🏆 Erraten!{note}	🏆 Угадано!{note}
+Es war **{word}**.	Это было слово **{word}**.
+🟩 richtig · 🟨 andere Stelle · ⬛ nicht im Wort	🟩 верно · 🟨 другое место · ⬛ нет в слове
+Nicht im Wort: {missing}	Нет в слове: {missing}
+<@{}> sucht ein Wort mit {LETTERS} Buchstaben.\n\n{}\n\n{state}	<@{}> ищет слово из {LETTERS} букв.\n\n{}\n\n{state}
+Wort eingeben	Ввести слово
+🟩 Wortraten	🟩 Угадай слово
+Rolle <@&{role}>	роль <@&{role}>
+mindestens Level {}	уровень не ниже {}
+Konto älter als {} Tage	аккаунт старше (дней): {}
+Dafür fehlt dir etwas. Nötig: {}.	Для этого кое-чего не хватает. Нужно: {}.
+Teilnahme am Gewinnspiel „{}“	Участие в розыгрыше «{}»
+🎉 Neu ausgelost: {} – **{}**	🎉 Переиграно: {} – **{}**
+`{id}` {prize} – <t:{}:R>, {} dabei	`{id}` {prize} – <t:{}:R>, участников: {}
+Gewinnspiel gestartet. Nachrichten-ID: `{}`	Розыгрыш запущен. ID сообщения: `{}`
+Ich kann hier nicht schreiben. {}	Не могу здесь писать. {}
+🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen.	🎉 Ты в игре! (участников: {n}) Нажми ещё раз, чтобы выйти.
+Das Gewinnspiel **{}** endet ohne Teilnehmende.	Розыгрыш **{}** завершён без участников.
+🎉 Glückwunsch {}! Gewonnen: **{}**	🎉 Поздравляем, {}! Твой приз: **{}**
+Endet <t:{}:R>\nGewinner: {}	Конец <t:{}:R>\nПобедителей: {}
+Beendet – gewonnen: {}	Завершён – победители: {}
+\nVoraussetzung: {t}	\nУсловие: {t}
+\nDoppelte Chance mit <@&{r}>	\nДвойной шанс с ролью <@&{r}>
+Das geht nur in <#{only}>.	Это работает только в <#{only}>.
+Level {}: {} Punkte, {} Nachrichten, {} Minuten im Sprachkanal	Уровень {}: очков {}, сообщений {}, минут в голосовых каналах: {}
+<@{user}> ist jetzt Level {level}.	<@{user}> теперь на уровне {level}.
+**Level {level}** · Platz {}\n{progress} / {} XP · {} Nachrichten · {} Minuten Sprache	**Уровень {level}** · Место {}\n{progress} / {} XP · сообщений: {} · минут в голосе: {}
+Meldung beim Aufstieg {manage}	Сообщение о новом уровне {manage}
+{} Nachrichten  ·  {} Minuten Sprache	Сообщений: {}  ·  минут в голосе: {}
+Level {level}   #{place}	Уровень {level}   #{place}
+**{name}** · Level {level} · Platz {place}\n{progress} / {next} XP · {details}	**{name}** · Уровень {level} · Место {place}\n{progress} / {next} XP · {details}
+Ab Level {wanted} gibt es <@&{}>.	С уровня {wanted} выдаётся <@&{}>.
+Keine Rolle mehr für Level {wanted}.	Для уровня {wanted} роли больше нет.
+In <#{c}> gibt es wieder XP.	В <#{c}> снова начисляется XP.
+In <#{c}> gibt es kein XP mehr.	В <#{c}> XP больше не начисляется.
+Es gibt jetzt {} % der üblichen Punkte.	Теперь участники получают {} % обычных очков.
+Level {n}: <@&{r}>	Уровень {n}: <@&{r}>
+**Belohnungen**\n{}\n**Ohne XP:** {}\n**Tempo:** {} %	**Награды**\n{}\n**Без XP:** {}\n**Скорость:** {} %
+**Kanal:** {channel}\n{}	**Канал:** {channel}\n{}
+Von <@{}> in <#{channel}>\n{}	Автор: <@{}> в <#{channel}>\n{}
+Ältere Nachricht in <#{channel}>, Inhalt nicht bekannt.	Старое сообщение в <#{channel}>, содержимое неизвестно.
+{} Nachrichten in <#{channel}>	Сообщений в <#{channel}>: {}
+Von <@{}> in <#{}> · [Zur Nachricht]({})\n**Vorher:** {}\n**Jetzt:** {}	Автор: <@{}> в <#{}> · [К сообщению]({})\n**Было:** {}\n**Стало:** {}
+<@{}> ({})\nKonto erstellt <t:{created}:R>	<@{}> ({})\nАккаунт создан <t:{created}:R>
+<@{}> kam in <#{c}>	<@{}> заходит в <#{c}>
+<@{}> verließ <#{c}>	<@{}> выходит из <#{c}>
+<@{}> wechselte von <#{a}> zu <#{b}>	<@{}>: из <#{a}> в <#{b}>
+{target}durch <@{}>	{target}автор: <@{}>
+\n**Grund:** {}	\n**Причина:** {}
+**{}**\n{} Mitglieder · {} Kanäle	**{}**\nУчастников: {} · Каналов: {}
+Server-ID {guild}	ID сервера {guild}
+Hallo {name}	Привет, {name}
+Discord antwortet mit {} (Code {}): {}	Discord отвечает: {} (код {}): {}
+Mir fehlen Rechte. Nötig sind: {bot_needs}.	Мне не хватает прав. Нужно: {bot_needs}.
+/{command} durch {}	/{command} – {}
+🔇 <@{user}> ist bis <t:{until}:f> stummgeschaltet.	🔇 <@{user}> в муте до <t:{until}:f>.
+<@{user}> hat keinen Timeout.	У <@{user}> нет тайм-аута.
+🔊 Der Timeout von <@{user}> ist aufgehoben.	🔊 С <@{user}> снят тайм-аут.
+Keine löschbaren Nachrichten gefunden. {hint}	Сообщений для удаления не найдено. {hint}
+🧹 {n} Nachrichten gelöscht.	🧹 Удалено сообщений: {n}.
+{text} Mehr passende gab es nicht. {hint}	{text} Больше подходящих не нашлось. {hint}
+Offenes Gespräch mit dem Team	Открытый разговор с командой
+Für private Nachrichten an das Team gesperrt	Блокировка личных сообщений команде
+**An das Mitglied:** {answer}	**Участнику:** {answer}
+Das Team von **{}** hat das Gespräch beendet. Schreib mir einfach wieder, wenn noch etwas ist.	Команда **{}** завершает разговор. Если что-то ещё понадобится, просто напиши мне снова.
+**Team {}:** {text}	**Команда {}:** {text}
+Das Mitglied nimmt keine Direktnachrichten an. {}	Участник не принимает личные сообщения. {}
+Du schreibst jetzt an **{}**.	Теперь ты пишешь в **{}**.
+✅ Gesendet an **{}**.	✅ Отправлено в **{}**.
+{ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> пишет команде.
+✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ Команда **{}** получила твоё сообщение. Ответ придёт сюда.
+Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	Музыкой теперь управляют только <@&{role}> и управляющие сервером. Добавлять треки могут все, `/skip` запускает голосование.
+Der nächste Titel wird geladen, {n} warten.	Загружается следующий трек, в очереди: {n}.
+🔀 {n} Titel gemischt.	🔀 Перемешано треков: {n}.
+🗑️ {title} entfernt.	🗑️ {title} – убрано.
+… und {hidden} weitere	… и ещё {hidden}
+🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart.	🏠 Я остаюсь в <#{channel}>, даже после перезапуска.
+Zu `{}` gibt es keinen Songtext.	Нет текста песни для `{}`.
+🗳️ {count} von {needed} Stimmen zum Überspringen.	🗳️ Голосов за пропуск: {count} из {needed}.
+Die Warteschlange ist voll (höchstens {MAX_QUEUE} Titel).	Очередь заполнена (не более {MAX_QUEUE} треков).
+▶️ Spiele {title}{note}	▶️ Играет {title}{note}
+➕ {title} – Platz {}{note}	➕ {title} – позиция {}{note}
+Der Titel ist nur {} lang.	Длина трека всего {}.
+⏩ Weiter bei {} von {}.	⏩ Продолжаю с {} из {}.
+🔊 {} % · Bass {}	🔊 {} % · Басы {}
+ · Höhen {}	 · Высокие {}
+ · Effekt {}	 · Эффект {}
+{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server.	{label}: на этом сервере файла нет. Выбери «Привязать файл» и отправь свой через `/upload`. После этого ссылка работает у всех на сервере.
+Sound beim Betreten: {name}	Звук при входе: {name}
+Playlist „{name}“ mit {} Titeln	Плейлист «{name}», треков: {}
+Höchstens {MAX_PLAYLISTS} Playlists je Server.	Не более {MAX_PLAYLISTS} плейлистов.
+⚠️ {} konnte nicht abgespielt werden (Link nicht erreichbar oder Format nicht unterstützt).	⚠️ {}: не воспроизводится (ссылка недоступна или формат не поддерживается).
+\nAls Nächstes: {t}	\nДалее: {t}
+{} · von <@{user}>	{} · от <@{user}>
+`{name}` – {} Titel, von {}	`{name}` – треков: {}, автор: {}
+💾 `{name}` mit {n} Titeln gespeichert.	💾 `{name}` сохранён, треков: {n}.
+🗑️ `{name}` gelöscht.	🗑️ `{name}` удалён.
+**{name}** · {} Titel	**{name}** · треков: {}
+… und {} weitere	… и ещё {}
+▶️ `{name}` mit {count} Titeln folgt.	▶️ Дальше `{name}`, треков: {count}.
+🔇 Kein Sound mehr für <@{member}>.	🔇 Звука для <@{member}> больше нет.
+🔊 `{name}` läuft, wenn <@{member}> einen Sprachkanal betritt.	🔊 `{name}` играет, когда <@{member}> заходит в голосовой канал.
+🔊 Gespeichert. Abspielen mit </{name}:{}>.	🔊 Сохранено. Включить: </{name}:{}>.
+🔊 Gespeichert. Discord hat den eigenen Befehl abgelehnt, `/sound play name:{name}` geht.	🔊 Сохранено. Discord отклоняет отдельную команду, но `/sound play name:{name}` работает.
+`{name}` gibt es schon. Lösche den Sound zuerst mit `/manage sound remove`.	`{name}` уже есть. Сначала удали звук через `/manage sound remove`.
+Höchstens {MAX_SOUNDS} Sounds je Server.	Не более {MAX_SOUNDS} звуков на сервер.
+**Soundboard** · {} Sounds	**Звуковая панель** · звуков: {}
+Die Datei ist zu groß (höchstens {} MiB).	Файл слишком большой (не более {} МиБ).
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**Громкость:** {} %\n**Басы:** {bass}\n**Высокие:** {treble}\n**Эффект:** {effect}\n\nСразу действует для всех в канале и сохраняется.
+Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	Бронь на пять минут · `{id}`\nИспользуй здесь {cmd} и выбери только **file**. Я привяжу твою загрузку к этой ссылке.
+Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	Используй {cmd} и выбери свой аудио- или видеофайл в **file**. Ещё можно привязать ссылку YouTube или Spotify через **link**.
+{action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\nДо 25 МиБ. Файл останется доступен для этого сервера. Сначала зайди в голосовой канал, чтобы я сразу включил его.
+{title} gespeichert. Suche in /menu nach `{name}`, sobald du im Sprachkanal bist.	{title} – сохранено. Ищи `{name}` в /menu, когда зайдёшь в голосовой канал.
+Die Adresse antwortet mit Fehler {}.	Адрес отвечает ошибкой {}.
+\n🎉 {} ist jetzt Level **{level}**!	\n🎉 {} теперь на уровне **{level}**!
+💤 {} schläft noch bis <t:{until}:R>.	💤 {} спит до <t:{until}:R>.
+Von satt bis hungrig sind 12 bis 336 Stunden möglich.	От сытости до голода – от 12 до 336 часов.
+Haustier: {} ({}), Level {}, {} gewonnene Wettbewerbe	Питомец: {} ({}), уровень {}, побед: {}
+Du hast noch kein Haustier. Mit `/pet adopt` zieht eins bei dir ein.	У тебя ещё нет питомца. `/pet adopt` приведёт его домой.
+Der Name braucht Buchstaben oder Zahlen.	В имени нужны буквы или цифры.
+Bei dir wohnt schon {}. Mit `/pet release` gibst du es in gute Hände.	{} уже живёт у тебя. `/pet release` найдёт ему новый дом.
+Dieses Tier gibt es nicht.	Такого питомца нет.
+🏡 {} zieht ein!	🏡 Новоселье: {}!
+💤 schläft bis <t:{0}:R>	💤 спит до <t:{0}:R>
+😍 rundum glücklich	😍 полное счастье
+😊 zufrieden	😊 всё хорошо
+😐 könnte Zuwendung brauchen	😐 не хватает заботы
+🥺 vermisst dich	🥺 скучает по тебе
+{note}\n\nGehört <@{user}> · {} · Level **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} Siege · eingezogen <t:{}:R>	{note}\n\nХозяин: <@{user}> · {} · Уровень **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 Побед: {} · новосёл с <t:{}:R>
+satt	сытость
+Laune	настроение
+ausgeruht	бодрость
+🍖 Füttern	🍖 Кормить
+🎾 Spielen	🎾 Играть
+💤 Schlafen	💤 Спать
+Nachsehen	Проверить
+{} ist satt.	{}: голода нет.
+🍖 {} schmatzt zufrieden.{up}	🍖 {} радостно чавкает.{up}
+{} ist zu müde zum Spielen. Etwas Schlaf hilft.	{}: нет сил на игры. Поможет сон.
+{} hat gerade genug gespielt.	{}: на сегодня игр хватит.
+🎾 {} tobt mit dir herum.{up}	🎾 {} резвится с тобой.{up}
+{} ist hellwach.	{}: сна ни в одном глазу.
+💤 {} rollt sich zusammen und schläft ein.	💤 {} сворачивается клубком и засыпает.
+Diese Übung gibt es nicht.	Такого упражнения нет.
+{} braucht eine Pause. Training geht wieder <t:{next}:R>.	{}: нужен отдых. Тренировка снова возможна <t:{next}:R>.
+{} ist zu müde oder zu hungrig zum Trainieren.	{}: усталость или голод мешают тренировке.
+Darin ist {} schon perfekt.	{}: этот навык уже доведён до идеала.
+{emoji} Training: {} +{more}{up}	{emoji} Тренировка: {} +{more}{up}
+Der nächste Besuch geht <t:{next}:R>.	Следующий визит возможен <t:{next}:R>.
+🏡 {guest} besucht {host}. Beide haben bessere Laune!{up}	🏡 {guest} в гостях у {host}. Настроение растёт у обоих!{up}
+Wettbewerbe sind auf diesem Server ausgeschaltet.	Состязания на этом сервере отключены.
+{} verschnauft noch bis <t:{next}:R>.	{}: отдых до <t:{next}:R>.
+<@{user}> hat noch kein Haustier.	У <@{user}> ещё нет питомца.
+Willst du {} wirklich abgeben? Level und Fähigkeiten sind dann weg.	Точно отдать питомца {}? Уровень и навыки пропадут.
+Ja, in gute Hände geben	Да, найти новый дом
+🐾 Erfahrenste Haustiere	🐾 Самые опытные питомцы
+{emoji} <@{to}>, <@{from}> fordert dein Haustier heraus: **{}**!	{emoji} <@{to}>, <@{from}> вызывает твоего питомца: **{}**!
+Der Wettbewerb fällt aus.	Состязание отменено.
+Das ist nicht dein Haustier. Deins zeigt `/pet show`.	Не твой питомец. Твоего покажет `/pet show`.
+👋 {name} hat ein schönes neues Zuhause gefunden.	👋 {name} теперь в новом уютном доме.
+Tauziehen	Перетягивание каната
+Wettrennen	Забег
+Rätselrunde	Раунд загадок
+Antwort {i}	Ответ {i}
+Umfrage nicht erstellt. {}	Опрос не создан. {}
+KI-Chat	ИИ-чат
+Übersetzer	Переводчик
+🔒 **Bevor es losgeht**\nDeine Fragen und dein Anzeigename gehen an Anthropic in den USA, den Anbieter des KI-Chats. Dort werden sie verarbeitet und in der Regel nach spätestens 30 Tagen gelöscht. Ich selbst merke mir nur die letzten Nachrichten im Kanal, höchstens einen Tag lang.\nSchreib nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **Прежде чем начать**\nТвои вопросы и отображаемое имя отправляются в Anthropic в США, поставщику ИИ-чата. Там они обрабатываются и обычно удаляются не позже чем через 30 дней. Я помню только последние сообщения канала, не дольше суток.\nНе пиши ничего конфиденциального. Если тебе нет 16, нужно разрешение родителей.\nОтозвать согласие можно в любой момент через `/privacy`.
+🔒 **Bevor es losgeht**\nDer Text geht an den Dienst MyMemory in Italien, der ihn übersetzt und dabei auch speichern kann. Dein Name geht nicht mit.\nÜbersetze nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **Прежде чем начать**\nТекст отправляется в сервис MyMemory в Италии, который переводит его и может сохранить. Твоё имя не передаётся.\nНе переводи ничего конфиденциального. Если тебе нет 16, нужно разрешение родителей.\nОтозвать согласие можно в любой момент через `/privacy`.
+Zustimmung für {}: seit {}	Согласие ({}): с {}
+Server verlassen: bemerkt am {}	Уход с сервера замечен: {}
+{day:02}.{month:02}.{year}	{day:02}.{month:02}.{year}
+Erlaubt sind 1 bis {MAX_DAYS} Tage nach dem Austritt.	Можно от 1 до {MAX_DAYS} дней после ухода.
+Verwarnungen können 1 bis {MAX_WARNINGS} Tage gelten.	Срок предупреждений: 1–{MAX_WARNINGS} дн.
+Einverstanden	Я согласен
+Nein	Нет
+Datenschutzerklärung	Политика конфиденциальности
+Diese Frage geht an jemand anderen.	Этот вопрос не для тебя.
+✅ Danke! Frag jetzt einfach noch einmal.	✅ Спасибо! Теперь просто спроси ещё раз.
+In Ordnung, es wurde nichts verschickt.	Хорошо, ничего не отправлено.
+Gespeichert über das Discord-Konto {user} auf dem Server „{server}“, Stand {}.	Данные аккаунта Discord {user} на сервере «{server}», по состоянию на {}.
+meine-daten.txt	moi-dannye.txt
+Auf diesem Server ist nichts über dich gespeichert.	На этом сервере о тебе ничего не хранится.
+Als Datei	Файлом
+Zustimmung zurückziehen	Отозвать согласие
+Löschen	Удалить
+\nVerlässt du den Server, wird alles nach {days} Tagen gelöscht. Nachrichten in den Kanälen speichert Discord, nicht ich.	\nЕсли уйдёшь с сервера, через {days} дн. всё удалится. Сообщения в каналах хранит Discord, а не я.
+🔒 Deine Daten	🔒 Твои данные
+**Wirklich alles löschen?**\nLevel, Spielgeld, Karten, Geburtstag, Erinnerungen, Bewerbungen und alles andere hier ist danach weg, auch deine Teilnahmen an Gewinnspielen und Terminen. Das lässt sich nicht rückgängig machen.\nVerwarnungen sowie offene Tickets und Gespräche mit dem Team bleiben. Darüber entscheidet die Serverleitung.	**Точно удалить всё?**\nУровни, монеты, карты, день рождения, напоминания, заявки и всё остальное здесь исчезнет, включая участие в розыгрышах и событиях. Это не отменить.\nПредупреждения, открытые тикеты и разговоры с командой останутся. О них решает персонал сервера.
+Endgültig löschen	Удалить навсегда
+Abbrechen	Отмена
+Fertig. Blende die übrigen Kanäle für `@everyone` aus und gib sie für <@&{}> frei.	Готово. Скрой остальные каналы от `@everyone` и открой их для <@&{}>.
+Konten unter {n} Tagen werden gekickt.	Аккаунты младше {n} дн. получают кик.
+ab {n} Beitritten in {s} Sekunden → {}	от {n} заходов за {s} с → {}
+**Raid-Schutz:** {raid}\n**Mindestalter:** {} Tage	**Защита от рейдов:** {raid}\n**Минимальный возраст (дни):** {}
+{} Beitritte in {} Sekunden. Neue Mitglieder bekommen zehn Minuten lang: {}.	Заходов: {} за {} с. Десять минут новички получают: {}.
+Klicke auf **{}**.	Нажми на **{}**.
+Ich kann auf diese Nachricht nicht reagieren. {}	Не могу поставить здесь реакцию. {}
+{emoji} vergibt jetzt <@&{}>.	{emoji} теперь выдаёт <@&{}>.
+🔴 **Aufnahme in <#{}> läuft** seit <t:{}:R>.\nAufgenommen wird nur, wer hier zustimmt. Wer die Zustimmung zurücknimmt, ist ab dann nicht mehr zu hören.\nZugestimmt: {}	🔴 **Запись в <#{}>** с <t:{}:R>.\nЗаписываются только те, кто здесь согласится. Кто отзовёт согласие, с этого момента не слышен.\nСогласились: {}
+🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst.	🔴 <@{user}>, в <#{}> идёт запись. Тебя запишут, только если нажмёшь согласие выше.
+⏹️ Aufnahme in <#{}> beendet.	⏹️ Запись в <#{}> завершена.
+Ich lese vor, was in <#{c}> steht, sobald die schreibende Person in einem Sprachkanal ist.	Читаю вслух то, что пишут в <#{c}>, пока автор сидит в голосовом канале.
+Fertig: Wer <#{id}> betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist.	Готово: кто зайдёт в <#{id}>, получит свою комнату. Когда она опустеет, она исчезнет.
+Die Rolle „{}“ darfst du nicht vergeben. Sie steht nicht unter deiner eigenen, darf mehr als du, oder dir fehlt „Rollen verwalten“.	Ты не можешь выдать роль «{}»: она не ниже твоей, прав у неё больше, чем у тебя, или нет «Управлять ролями».
+Die Rolle „{}“ kann ich nicht vergeben. Meine höchste Rolle muss darüber stehen.	Я не могу выдать роль «{}». Моя высшая роль должна быть выше неё.
+Der Text darf höchstens {max} Zeichen haben.	В тексте может быть не больше {max} символов.
+Dafür fehlt dir auf diesem Server: {names}.	У тебя нет этого права на сервере: {names}.
+Team {r}	команда {r}
+läuft, Meldungen in {c}	работает, сообщения в {c}
+{count} Abos	подписок: {count}
+⚠️ Mir fehlt: {}.	⚠️ Мне не хватает: {}.
+⚠️ In <#{channel}> fehlt mir: {}.	⚠️ В <#{channel}> мне не хватает: {}.
+ und {} weitere	 и ещё {}
+ℹ️ Diese Rollen kann ich nicht vergeben: {names}. Zieh dafür meine Rolle in den Servereinstellungen unter „Rollen“ darüber.	ℹ️ Не могу выдать роли: {names}. Подними мою роль выше них в настройках сервера, раздел «Роли».
+**Rechte**\n{}\n\n**Module**\n{state}	**Права**\n{}\n\n**Модули**\n{state}
+Weiter: {name}	Дальше: {name}
+\n⚠️ In <#{channel}> fehlt mir: {}.	\n⚠️ В <#{channel}> мне не хватает: {}.
+⚙️ {} ({} von {})	⚙️ {} ({} из {})
+Eingeladene Mitglieder: {came}, davon wieder gegangen: {left}	Приглашено участников: {came}, из них ушли: {left}
+Eingeladen vom Discord-Konto {by}	Приглашение от аккаунта Discord {by}
+<@{}> hat **{kept}** Mitglieder gebracht ({all} kamen, {left} gingen wieder).	<@{}>: приведено участников **{kept}** (всего пришло {all}, ушло {left}).
+**{}** Nachrichten · **{}** Stunden Sprache · **+{}** / **−{}** Mitglieder\n```\n{}\n```	Сообщений: **{}** · часов в голосе: **{}** · люди: **+{}** / **−{}**\n```\n{}\n```
+👥 Mitglieder: {}	👥 Участников: {}
+💬 Kanäle: {}	💬 Каналов: {}
+🎭 Rollen: {}	🎭 Ролей: {}
+🚀 Boosts: {}	🚀 Бустов: {}
+🔊 Im Sprachkanal: {}	🔊 В голосовых: {}
+{} Zählkanäle gelöscht.	Удалено каналов-счётчиков: {}.
+<@{}> kam über eine Einladung von <@{by}>.	<@{}> приходит по приглашению от <@{by}>.
+Höchstens {MAX} feste Nachrichten je Server.	Сообщений внизу: не более {MAX} на сервер.
+Rolle <@&{}> auf Zeit, bis {}	Роль <@&{}> на время, до {}
+<@{user}> hat <@&{role}> schon dauerhaft.	У <@{user}> уже есть <@&{role}> навсегда.
+⏳ <@{user}> hat <@&{role}> bis <t:{until}:f>.	⏳ У <@{user}> есть <@&{role}> до <t:{until}:f>.
+Neue Mitglieder bekommen <@&{}> für {days} Tage.	Новички получают <@&{}> на {days} дн.
+<@{user}> hat <@&{}> nicht mehr.	У <@{user}> больше нет <@&{}>.
+\n\nNeue Mitglieder: <@&{role}> für {days} Tage	\n\nНовичкам: <@&{role}> на {days} дн.
+Offenes Ticket Nr. {} vom {}	Открытый тикет № {} от {}
+Kümmert sich um Ticket Nr. {}	Ведёт тикет № {}
+🙋 <@{}> kümmert sich darum.	🙋 <@{}> берётся за дело.
+➕ <@{}> ist jetzt dabei.	➕ <@{}> теперь здесь.
+➖ <@{}> ist nicht mehr dabei.	➖ <@{}> больше не участвует.
+Du hast schon {MAX_OPEN} offene Tickets.	У тебя уже открыто тикетов: {MAX_OPEN}.
+Dein Ticket: <#{channel}>	Твой тикет: <#{channel}>
+Das Ticket konnte nicht erstellt werden. {}	Не удалось создать тикет. {}
+Ticket {number:04}	Тикет {number:04}
+Von <@{}>, geöffnet <t:{}:f>\nBearbeitet: {claimed}\nGeschlossen: <@{by}>	Автор: <@{}>, открыт <t:{}:f>\nЗанимался: {claimed}\nЗакрыл: <@{by}>
+Ticket {:04}	Тикет {:04}
+Das Protokoll konnte nicht gespeichert werden, das Ticket bleibt offen. {}	Не удалось сохранить историю, тикет остаётся открытым. {}
+ [Datei: {}]	 [Файл: {}]
+Neue Mitglieder bekommen jetzt <@&{}>.	Новички теперь получают <@&{}>.
+**Rolle:** {role}\n**Begrüßung:** {channel}	**Роль:** {role}\n**Приветствие:** {channel}
+Was hat dich heute zum Lächeln gebracht?	Что сегодня вызвало у тебя улыбку?
+Welches Lied läuft bei dir gerade ständig?	Какая песня у тебя сейчас на повторе?
+Was ist dein liebstes Frühstück?	Какой твой любимый завтрак?
+Berge oder Meer?	Горы или море?
+Welches Spiel hast du am längsten gespielt?	В какую игру ты играешь дольше всего?
+Bist du eher Frühaufsteher oder Nachteule?	Ты жаворонок или сова?
+Welches Gericht kannst du am besten kochen?	Какое блюдо у тебя получается лучше всего?
+Was war dein erstes Videospiel?	Какая у тебя была первая видеоигра?
+Welchen Film kannst du immer wieder sehen?	Какой фильм можешь смотреть снова и снова?
+Was würdest du mit einem freien Tag anfangen?	Что будешь делать в свободный день?
+Welches Tier wärst du gern für einen Tag?	Каким животным хочется побыть денёк?
+Süß oder salzig?	Сладкое или солёное?
+Welche Superkraft hättest du gern?	Какую суперсилу хочешь?
+Welches Buch hat dich zuletzt gefesselt?	Какая книга тебя недавно затянула?
+Was hast du diese Woche gelernt?	Что нового принесла тебе эта неделя?
+Kaffee, Tee oder etwas anderes?	Кофе, чай или что-то другое?
+Welche Jahreszeit magst du am liebsten?	Какое время года тебе нравится больше всего?
+Welches Emoji benutzt du am häufigsten?	Каким эмодзи пользуешься чаще всего?
+Wohin würdest du morgen reisen, wenn es nichts kostet?	Куда поедешь завтра, если всё бесплатно?
+Was ist die beste Pizza?	Какая пицца самая лучшая?
+Welches Hobby möchtest du gern anfangen?	Какое хобби хочется начать?
+Was war dein Lieblingsfach in der Schule?	Какой у тебя был любимый предмет в школе?
+Welche Serie empfiehlst du allen?	Какой сериал ты советуешь всем?
+Was liegt immer auf deinem Schreibtisch?	Что всегда лежит у тебя на столе?
+Welches Geräusch magst du besonders?	Какой звук тебе особенно нравится?
+Was kannst du richtig gut?	Что у тебя получается по-настоящему хорошо?
+Hund, Katze oder ein anderes Haustier?	Собака, кошка или другой питомец?
+Welches Essen magst du überhaupt nicht?	Какую еду ты совсем не любишь?
+Was war das beste Geschenk, das du je bekommen hast?	Какой подарок был у тебя самым лучшим?
+Welche App öffnest du morgens zuerst?	Какое приложение открываешь утром первым?
+Was würdest du auf eine einsame Insel mitnehmen?	Что возьмёшь на необитаемый остров?
+Welche Figur aus einem Film wärst du gern?	Кем из героев фильмов хочется быть?
+Was ist deine liebste Kindheitserinnerung?	Какое у тебя любимое воспоминание детства?
+Sommerregen oder Schneefall?	Летний дождь или снегопад?
+Welches Instrument würdest du gern spielen können?	На каком инструменте хочется уметь играть?
+Was machst du, um dich zu entspannen?	Как ты расслабляешься?
+Welches Spiel hat die beste Musik?	В какой игре самая лучшая музыка?
+Was war dein erstes Konzert?	Какой концерт был у тебя первым?
+Welche Eissorte ist die beste?	Какой вкус мороженого лучший?
+Was steht ganz oben auf deiner Wunschliste?	Что на первом месте в твоём списке желаний?
+Welche Sprache würdest du gern sprechen?	На каком языке хочется говорить?
+Lieber zu heiß oder zu kalt?	Что лучше: когда слишком жарко или холодно?
+Was hat dich zuletzt überrascht?	Что тебя недавно удивило?
+Welches Brettspiel holst du immer wieder heraus?	К какой настолке ты всё время возвращаешься?
+Was gehört auf ein perfektes Sandwich?	Что должно быть в идеальном бутерброде?
+Wenn du eine Zeitmaschine hättest: Vergangenheit oder Zukunft?	С машиной времени: в прошлое или будущее?
+Welche Farbe passt am besten zu dir?	Какой цвет тебе идёт больше всего?
+Was ist dein bester Trick gegen Langeweile?	Какой у тебя лучший способ от скуки?
+Welchen Ort in deiner Stadt sollte jeder kennen?	Какое место в твоём городе должны знать все?
+Was war dein erster Spitzname?	Какое у тебя было первое прозвище?
+Welches Spiel wartet noch ungespielt auf dich?	Какая игра всё ещё ждёт своей очереди?
+Was sammelst du oder hast du früher gesammelt?	Что ты коллекционируешь сейчас или в детстве?
+Welches Getränk passt zu einem Spieleabend?	Какой напиток подходит для игрового вечера?
+Was würdest du deinem jüngeren Ich raten?	Что посоветуешь себе в юности?
+Welches Wort klingt für dich besonders schön?	Какое слово звучит для тебя особенно красиво?
+Comic, Manga oder Roman?	Комикс, манга или роман?
+Was ist das Verrückteste, das du je gegessen hast?	Какая самая странная еда побывала у тебя во рту?
+Welche Erfindung fehlt der Welt noch?	Какого изобретения миру всё ещё не хватает?
+Wofür bist du heute dankbar?	Что сегодня вызывает у тебя благодарность?
+Welchen Beruf wolltest du als Kind haben?	Какая у тебя в детстве была работа мечты?
+Was ist dein liebster Feiertag?	Какой твой любимый праздник?
+Großstadt oder Dorf?	Большой город или деревня?
+Welcher Geruch erinnert dich an früher?	Какой запах напоминает тебе о прошлом?
+Was hast du zuletzt selbst gebaut oder gebastelt?	Какая у тебя последняя самоделка?
+Welches Tier findest du am lustigsten?	Какое животное кажется тебе самым смешным?
+Was wäre der Titel deiner Biografie?	Как будет называться твоя биография?
+Pommes mit Ketchup, Mayo oder beidem?	Картошка фри: кетчуп, майонез или оба?
+Welche Figur aus einem Spiel hättest du gern als Nachbarn?	Какого персонажа игры хочется в соседи?
+Was würdest du in einem Freizeitpark zuerst fahren?	На чём прокатишься в парке первым делом?
+Welcher Film hat dich zum Weinen gebracht?	Над каким фильмом тебе довелось плакать?
+Was ist dein liebster Witz?	Какой твой любимый анекдот?
+Lieber fliegen oder unsichtbar sein?	Что лучше: летать или быть невидимкой?
+Welche kleine Sache macht jeden Tag besser?	Какая мелочь делает каждый день лучше?
+Was hast du zuletzt zum ersten Mal gemacht?	Что у тебя недавно случилось впервые?
+Welches Lied singst du heimlich mit?	Какую песню ты тайком подпеваешь?
+Was ist dein liebstes Möbelstück?	Какой твой любимый предмет мебели?
+Welche drei Dinge nimmst du immer mit?	Какие три вещи у тебя всегда с собой?
+Zug, Auto oder Fahrrad?	Поезд, машина или велосипед?
+Was würdest du mit 100 Euro heute noch kaufen?	Что купишь сегодня на 100 евро?
+Welchen Planeten würdest du gern besuchen?	На какую планету хочется слетать?
+Was ist das schönste Naturerlebnis, das du hattest?	Самое красивое, что тебе довелось видеть в природе?
+Welche Süßigkeit hast du als Kind geliebt?	Какие сладости у тебя любимые с детства?
+Was ist dein Lieblingssport zum Zuschauen?	Какой спорт тебе нравится смотреть?
+Welche Regel würdest du für einen Tag einführen?	Какое правило ты введёшь на один день?
+Was würdest du gern einmal live sehen?	Что хочется однажды увидеть вживую?
+Wie sieht dein perfekter Sonntag aus?	Как выглядит твоё идеальное воскресенье?
+Welches Spielzeug hättest du gern noch?	Какую игрушку хочется вернуть?
+Buch zuerst oder Film zuerst?	Сначала книга или сначала фильм?
+Welcher Rat hat dir wirklich geholfen?	Какой совет тебе по-настоящему помог?
+Welches Essen könntest du jeden Tag essen?	Какую еду можешь есть каждый день?
+Was ist dein unnützestes Wissen?	Какое у тебя самое бесполезное знание?
+Welche Geschichte erzählst du am liebsten?	Какую историю ты рассказываешь охотнее всего?
+Was machst du an Regentagen?	Что ты делаешь в дождливые дни?
+Welcher Bösewicht ist richtig gut geschrieben?	Какой злодей прописан по-настоящему круто?
+Was fehlt in deiner Küche nie?	Что всегда есть у тебя на кухне?
+Welches Spiel würdest du gern noch einmal zum ersten Mal erleben?	В какую игру хочется сыграть снова впервые?
+Allein spielen oder im Team?	Играть в одиночку или в команде?
+Was war dein letztes Foto?	Какое у тебя последнее фото?
+Welches Fabelwesen wäre dein Begleiter?	Какое мифическое существо будет твоим спутником?
+Was würdest du in eine Zeitkapsel legen?	Что положишь в капсулу времени?
+Welche Stadt hat dich am meisten beeindruckt?	Какой город впечатлил тебя больше всего?
+Warme Socken oder barfuß?	Тёплые носки или босиком?
+Worauf freust du dich gerade am meisten?	Чего ты сейчас ждёшь больше всего?
+Welche Fähigkeit hättest du gern über Nacht?	Какой навык хочется освоить за одну ночь?
+Was ist dein liebstes Museum oder Ausflugsziel?	Твой любимый музей или поездка на день?
+Was hörst du beim Arbeiten oder Lernen?	Что слушаешь, когда работаешь или учишься?
+Welche Marmelade gehört aufs Brötchen?	Какое варенье должно быть на булочке?
+Wer aus einer Serie wäre dein bester Freund?	Кто из сериала стал бы твоим лучшим другом?
+Was hast du dir zuletzt gegönnt?	Какая у тебя была последняя радость для себя?
+Welches Rezept sollte jeder kennen?	Какой рецепт должны знать все?
+Welcher Ton nervt dich am meisten?	Какой звук раздражает тебя больше всего?
+Was wäre dein Name als Superheld?	Как тебя будут звать в роли супергероя?
+Welche Aufgabe im Haushalt magst du sogar?	Какое дело по дому тебе даже нравится?
+Lieber ein Jahr ohne Musik oder ohne Filme?	Что лучше: год без музыки или без фильмов?
+Welches Wetter ist dein Lieblingswetter?	Какую погоду ты любишь больше всего?
+Was hat dich diese Woche stolz gemacht?	Чем ты гордишься на этой неделе?
+Welche Frage möchtest du gern öfter gestellt bekommen?	Какой вопрос хочется слышать почаще?
+Wenn du ein Café eröffnen würdest, wie hieße es?	Как будет называться твоё кафе?
+Was war dein weitester Weg von zu Hause weg?	Как далеко от дома тебе доводилось быть?
+Welche Pflanze passt zu dir?	Какое растение тебе подходит?
+Was ist das älteste Ding, das du besitzt?	Какая самая старая вещь у тебя есть?
+Welches Dessert sagst du nie ab?	От какого десерта ты никогда не откажешься?
+Wen würdest du gern einmal zum Essen treffen?	С кем хочется однажды поужинать?
+Was hättest du gern schon früher gewusst?	Что стоило узнать пораньше?
+Welches Bild hast du als Hintergrund?	Какая картинка у тебя на обоях?
+Was machst du in den letzten zehn Minuten vor dem Schlafen?	Что ты делаешь в последние десять минут перед сном?
+Welches Geheimnis der Natur fasziniert dich?	Какая загадка природы тебя завораживает?
+Eine Woche ohne Handy: leicht oder schwer?	Неделя без телефона: легко или сложно?
+Wem würdest du heute gern Danke sagen?	Кому хочется сегодня сказать спасибо?
+Was ist dein Tipp für gute Laune?	Какой твой рецепт хорошего настроения?
+Alter Stiefel	Старый сапог
+Seegras	Водоросли
+Leere Dose	Пустая банка
+Rotauge	Плотва
+Brasse	Лещ
+Ukelei	Уклейка
+Gründling	Пескарь
+Barsch	Окунь
+Garnele	Креветка
+Miesmuschel	Мидия
+Hering	Сельдь
+Sprotte	Шпрот
+Makrele	Скумбрия
+Forelle	Форель
+Schleie	Линь
+Karpfen	Карп
+Strandkrabbe	Береговой краб
+Dorsch	Треска
+Scholle	Камбала
+Clownfisch	Рыба-клоун
+Zander	Судак
+Ohrenqualle	Ушастая медуза
+Quappe	Налим
+Hecht	Щука
+Lachs	Лосось
+Krake	Осьминог
+Hummer	Омар
+Kugelfisch	Рыба-ёж
+Wels	Сом
+Kalmar	Кальмар
+Seewolf	Зубатка
+Rochen	Скат
+Stör	Осётр
+Schwertfisch	Меч-рыба
+Katzenhai	Кошачья акула
+Mondfisch	Луна-рыба
+Thunfisch	Тунец
+Flaschenpost	Послание в бутылке
+Quastenflosser	Латимерия
+Seeschlange Nessa	Морская змея Несса
+Goldener Wunschfisch	Золотая рыбка желаний
+Krone des Wasserkönigs	Корона водяного царя
+Sternenwal	Звёздный кит
+Kommt immer an. Irgendwann.	Всегда доходит. Когда-нибудь.
+Hat Augen, sieht aber nichts.	Глаза есть, а ничего не видит.
+Ihr Partner verschwand in der Waschmaschine.	Её пара пропала в стиральной машине.
+Trägt das Zehnfache ihres Gewichts, beschwert sich nie.	Носит в десять раз больше своего веса и не ноет.
+Außen hart, innen weich.	Снаружи твёрдый, внутри мягкий.
+Singt nachts, wenn alle schlafen wollen.	Поёт по ночам, когда все хотят спать.
+Nimmt alles auf, vor allem Gerüchte.	Впитывает всё, особенно сплетни.
+Kennt kein Wochenende.	О выходных ни разу не слышно.
+Vergraben und vergessen.	Закопано и забыто.
+Träumt vom Fliegen.	Мечтает летать.
+Bewegt sich seit 4000 Jahren nicht.	Не двигается уже 4000 лет.
+Taucht nach jedem Regen auf.	Вылезает после каждого дождя.
+Findet jedes Kabel.	Находит любой кабель.
+Bleibt cool, bis die Sonne kommt.	Не горячится, пока не выйдет солнце.
+Vergisst alles, auch diesen Text.	Забывает всё, даже этот текст.
+Knarzt, wenn man ihn etwas fragt.	Скрипит, когда его о чём-то спрашиваешь.
+Verzieht immer das Gesicht.	Вечно корчит рожи.
+Arbeitet nur abends.	Работает только по вечерам.
+Umarmungen nur auf eigene Gefahr.	Обнимать на свой страх и риск.
+Findet jeden Fehler, wenn man ihn anschaut.	Находит любой баг, стоит на него посмотреть.
+Braucht nichts und niemanden.	Ничего и никого не нужно.
+Der Müll von heute ist sein Abendessen.	Сегодняшний мусор – его ужин.
+Schreibt acht Nachrichten gleichzeitig.	Пишет по восемь сообщений сразу.
+Hat jeden Winter eine neue Nase.	Каждую зиму получает новый нос.
+Online ab 23 Uhr.	В сети с 23:00.
+Tanzt den Weg zum Honig.	Танцем показывает дорогу к мёду.
+Zieht Ärger an.	Притягивает неприятности.
+Geht nie geradeaus.	Никогда не ходит прямо.
+Hebt bei jeder Gelegenheit ab.	Взлетает при любом удобном случае.
+Antwortet innerhalb von drei Werktagen.	Отвечает в течение трёх рабочих дней.
+War schon hier, bevor du geklickt hast.	Здесь ещё до твоего клика.
+Kommt immer erst nach dem Blitz.	Всегда приходит только после молнии.
+Übt für das große Mondkonzert.	Репетирует большой лунный концерт.
+Zählt elektrische Schafe.	Считает электроовец.
+Braucht drei Spiegel.	Нужно три зеркала.
+Hat das Passwort zum Turm vergessen.	Пароль от башни забыт.
+Lächelt freundlicher, als man denkt.	Улыбается добрее, чем кажется.
+Findet jedes Kleeblatt, nur keinen Parkplatz.	Находит любой клевер-четырёхлистник, но не парковку.
+Kennt alle Geheimnisse und sagt keins.	Знает все секреты и не выдаёт ни одного.
+Grillt Marshmallows für das ganze Dorf.	Жарит зефир на всю деревню.
+Es gibt ihn wirklich, frag Einhornbert.	Он правда существует, спроси Айнхорнберта.
+Hält sich für unauffällig.	Думает, что его никто не замечает.
+Ist schnell auf hundertachtzig. Tausend.	Быстро закипает. При 1800 градусах.
+Sammelt versunkene Handys.	Собирает утонувшие телефоны.
+Kommt an nichts im obersten Regal.	Не достаёт до верхней полки.
+Verschluckt Galaxien, spuckt Glitzer.	Глотает галактики, выплёвывает блёстки.
+Ihr gehört jeder Wasserfall.	Все водопады – её.
+Hat diese Karte schon morgen gezogen.	Эту карту уже вытянули завтра.
+Welches Spiel hast du am längsten am Stück gespielt?	В какую игру ты играешь дольше всего подряд?
+Was war dein peinlichster Moment in der Schule?	Какой самый неловкий момент был у тебя в школе?
+Welches Lied hörst du heimlich gern?	Какую песню ты тайком любишь?
+Wovor hattest du als Kind Angst?	Какой у тебя был главный детский страх?
+Welche App benutzt du viel zu oft?	Каким приложением пользуешься слишком часто?
+Was ist das Seltsamste, das du je gegessen hast?	Какая у тебя была самая странная еда?
+Welche Ausrede benutzt du am häufigsten?	Какую отмазку используешь чаще всего?
+Was kannst du richtig schlecht?	Что у тебя получается совсем плохо?
+Worauf bist du stolz, erzählst es aber selten?	Чем ты гордишься, но редко об этом говоришь?
+Welche Superkraft hättest du gern und wofür?	Какую суперсилу хочешь и зачем?
+Was war dein lustigster Vertipper?	Какая у тебя была самая смешная опечатка?
+Welchen Film kannst du mitsprechen?	Какой фильм ты знаешь наизусть?
+Was sammelst du oder hast du einmal gesammelt?	Какая у тебя коллекция, сейчас или раньше?
+Mit wem aus diesem Server würdest du auf eine Insel fahren?	Кого с этого сервера возьмёшь на остров?
+Was hast du zuletzt im Internet gesucht?	Какой у тебя последний запрос в интернете?
+Welchen Spitznamen wirst du nicht mehr los?	Какое прозвище никак от тебя не отлипнет?
+Was würdest du mit einem freien Jahr anfangen?	Что будешь делать, если дадут свободный год?
+Welches Essen kannst du nicht ausstehen?	Какую еду ты терпеть не можешь?
+Wann hast du zuletzt laut gelacht und worüber?	Когда и над чем был твой последний громкий смех?
+Welche Serie hast du abgebrochen, obwohl alle sie lieben?	Какой сериал все обожают, а тебе не зашёл?
+Was ist deine seltsamste Angewohnheit?	Какая у тебя самая странная привычка?
+Welche Figur aus einem Spiel wärst du gern für einen Tag?	Каким персонажем видеоигры побыть денёк?
+Was war dein schlechtester Haarschnitt?	Какая у тебя была худшая стрижка?
+Was hast du zuletzt kaputt gemacht?	Что в последний раз сломалось у тебя в руках?
+Welchen Ort möchtest du unbedingt einmal sehen?	Какое место тебе очень хочется увидеть?
+Was hättest du gern früher gelernt?	Чему стоило научиться пораньше?
+Bist du beim Verlieren ein guter Verlierer? Ein Beispiel bitte.	Умеешь проигрывать? Приведи пример.
+Welches Geschenk hat dich am meisten gefreut?	Какой подарок радует тебя больше всего?
+Wie viele ungelesene Nachrichten hast du gerade?	Сколько у тебя сейчас непрочитанных сообщений?
+Was ist das Netteste, das jemand für dich getan hat?	Что самое приятное для тебя делали другие?
+Schreib deine nächste Nachricht nur mit Emojis.	Напиши следующее сообщение только эмодзи.
+Beschreibe deinen Tag in genau fünf Wörtern.	Опиши свой день ровно пятью словами.
+Mach der Person über dir ein ehrliches Kompliment.	Сделай честный комплимент тому, кто выше.
+Schreib einen Zweizeiler, der sich reimt.	Напиши две строчки в рифму.
+Erkläre, was ein Toaster ist, ohne „Brot“ zu schreiben.	Объясни, что такое тостер, без слова «хлеб».
+Erzähl den schlechtesten Witz, den du kennst.	Расскажи самый плохой анекдот, какой знаешь.
+Schreib die nächsten drei Nachrichten wie ein Pirat.	Напиши три следующих сообщения как пират.
+Tippe „Der Bot ist der Beste“ mit geschlossenen Augen.	Напечатай «Бот лучше всех» с закрытыми глазами.
+Nenne in einer Nachricht zehn Tiere mit demselben Anfangsbuchstaben.	Назови десять животных на одну букву в одном сообщении.
+Erfinde einen neuen Feiertag und erkläre, wie man ihn feiert.	Придумай новый праздник и объясни, как его отмечать.
+Mach zehn Kniebeugen und schreib danach „Geschafft“.	Сделай десять приседаний и напиши «Готово».
+Verkaufe uns einen gebrauchten Löffel in drei Sätzen.	Продай нам б/у ложку в трёх предложениях.
+Zeichne in zwei Minuten eine Katze und zeig sie, wenn du magst.	Нарисуй кота за две минуты и покажи, если хочешь.
+Schreib eine Filmkritik über dein letztes Essen.	Напиши кинорецензию на свой последний обед.
+Halte eine Minute auf einem Bein durch und berichte.	Постой минуту на одной ноге и расскажи, как прошло.
+Schreib bis zur nächsten Runde jedes Wort klein.	Пиши всё с маленькой буквы до следующего раунда.
+Erfinde einen Namen für eine Band aus allen, die hier mitspielen.	Придумай название группы из всех, кто здесь играет.
+Beschreibe deinen Lieblingsfilm so schlecht, dass wir raten müssen.	Опиши любимый фильм так плохо, чтобы пришлось угадывать.
+Stell der Person unter dir eine Quizfrage.	Задай вопрос викторины тому, кто ниже.
+Schreib ein Haiku über deinen Schreibtisch.	Напиши хайку о своём столе.
+Antworte auf die nächste Frage nur mit Fragen.	Отвечай на следующий вопрос только вопросами.
+Nenne drei Dinge in deiner Nähe, die blau sind.	Назови три синие вещи рядом с тобой.
+Erkläre dein Hobby, als wärst du ein Nachrichtensprecher.	Расскажи о своём хобби как диктор новостей.
+Trink ein Glas Wasser. Das tut sowieso gut.	Выпей стакан воды. Тебе это всё равно на пользу.
+Schreib einen Zungenbrecher und tippe ihn dreimal schnell.	Придумай скороговорку и быстро напиши её три раза.
+Erzähl eine Gruselgeschichte in einem einzigen Satz.	Расскажи страшную историю одним предложением.
+Gib uns einen Lebenstipp aus der Sicht deines Kühlschranks.	Дай жизненный совет от лица своего холодильника.
+fliegen können	уметь летать
+unsichtbar sein	быть невидимкой
+nie wieder Musik hören	больше никогда не слушать музыку
+nie wieder Filme schauen	больше никогда не смотреть фильмы
+immer zehn Minuten zu spät sein	всегда опаздывать на десять минут
+immer eine Stunde zu früh sein	всегда приходить на час раньше
+mit Tieren reden	говорить с животными
+jede Sprache der Welt sprechen	говорить на всех языках мира
+in die Vergangenheit reisen	отправиться в прошлое
+in die Zukunft reisen	отправиться в будущее
+nur noch Pizza essen	есть только пиццу
+nie wieder Pizza essen	больше никогда не есть пиццу
+am Strand wohnen	жить у моря
+in den Bergen wohnen	жить в горах
+einen Drachen als Haustier haben	иметь ручного дракона
+selbst ein Drache sein	самому быть драконом
+immer Sommer haben	жить в вечном лете
+immer Winter haben	жить в вечной зиме
+nie wieder schlafen müssen	никогда не нуждаться во сне
+nie wieder essen müssen	никогда не нуждаться в еде
+berühmt sein	быть знаменитостью
+unerkannt reich sein	быть богачом, о котором никто не знает
+drei Beine haben	иметь три ноги
+drei Arme haben	иметь три руки
+in einem Baumhaus wohnen	жить в домике на дереве
+auf einem Hausboot wohnen	жить в плавучем доме
+jedes Spiel gewinnen	выигрывать в любой игре
+jede Prüfung bestehen	сдавать любой экзамен
+ein Jahr ohne Handy	год без телефона
+ein Jahr ohne Süßes	год без сладкого
+Gedanken lesen	читать мысли
+Gegenstände mit Gedanken bewegen	двигать предметы силой мысли
+im Weltall Urlaub machen	провести отпуск в космосе
+am Meeresgrund Urlaub machen	провести отпуск на дне моря
+nur noch flüstern	говорить только шёпотом
+nur noch schreien	только кричать
+ein Buch schreiben	написать книгу
+einen Film drehen	снять фильм
+immer nasse Socken haben	всегда ходить в мокрых носках
+immer einen Stein im Schuh haben	всегда с камешком в ботинке
+doppelt so schnell lesen	читать вдвое быстрее
+doppelt so schnell laufen	бегать вдвое быстрее
+die Zeit anhalten	останавливать время
+die Zeit zurückspulen	отматывать время назад
+eine Woche im Dschungel	неделя в джунглях
+eine Woche in der Arktis	неделя в Арктике
+jeden Tag dasselbe Lied hören	каждый день слушать одну и ту же песню
+jeden Tag denselben Film sehen	каждый день смотреть один и тот же фильм
+der beste Spieler im schlechtesten Team sein	лучший игрок в худшей команде
+der schlechteste Spieler im besten Team sein	худший игрок в лучшей команде
+ohne Internet leben	жить без интернета
+ohne warmes Wasser leben	жить без горячей воды
+Superheld ohne Kostüm	быть супергероем без костюма
+Kostüm ohne Superkraft	иметь костюм, но без суперсил
+eine Nacht im Museum	ночь в музее
+eine Nacht im Freizeitpark	ночь в парке аттракционов
+nur noch reimen	говорить только в рифму
+nur noch singen	только петь
+hundert Enten in Pferdegröße treffen	встретить сотню уток размером с лошадь
+ein Pferd in Entengröße treffen	встретить одну лошадь размером с утку
+immer die Wahrheit sagen	всегда говорить правду
+immer jede Lüge erkennen	всегда распознавать любую ложь
+Koch in einem Restaurant sein	быть шеф-поваром в ресторане
+Gärtner in einem Schloss sein	быть садовником в замке
+einen Roboter als Helfer haben	иметь робота-помощника
+einen Zauberstab mit drei Wünschen haben	иметь волшебную палочку на три желания
+nie wieder Hausaufgaben oder Papierkram	никакой домашки и бумажной работы
+nie wieder putzen	никакой уборки
+ein Konzert geben	дать концерт
+ein Tor im Finale schießen	забить гол в финале
+0 = unbegrenzt	0 = без ограничений
+Antwort	Ответ
+Einschalten?	Включить?
+Meldung beim Aufstieg (Server verwalten)	Сообщение о новом уровне (Управлять сервером)
+Protokollieren?	Записывать?
+Support-Tickets	Тикеты поддержки
+Twitch-Kanal	Канал Twitch
+YouTube-Kanal	Канал YouTube
+alle	каждые
+an	включить
+ankuendigen	публиковать
+antwort	ответ
+anzahl	количество
+art	тип
+ausloeser	триггер
+beitritte	заходы
+bekommst	получаешь
+beschreibung	описание
+bild	изображение
+bilder	картинки
+danke	благодарность
+farbe	цвет
+pause	пауза
+privat	приватно
+bereich	раздел
+betrag	сумма
+bis	не_больше
+bonusrolle	бонусная_роль
+datei	файл
+dauer	длительность
+effekt	эффект
+einsatz	ставка
+einzeln	по_одной
+erlaubt	разрешённые
+feld	поле
+frage	вопрос
+genau	точно
+gewinner	победители
+gibst	отдаёшь
+grund	причина
+hoehen	высокие
+kanal	канал
+karte	карта
+kategorie	категория
+kontoalter	возраст_аккаунта
+liste	слова
+loeschen	удалить
+mehrfach	несколько
+minuten	минуты
+mitglied	участник
+modell	модель
+modus	режим
+monat	месяц
+nachricht_id	id_сообщения
+nummer	номер
+plaetze	места
+preis	приз
+protokoll	журнал
+prozent	проценты
+pruefkanal	канал_проверки
+quelle	источник
+rolle	роль
+seite	сторона
+seiten	грани
+sekunden	секунды
+sprache	язык
+stelle	позиция
+sterne	звёзды
+strafe	наказание
+stunde	час
+stunden	часы
+tag	день
+tage	дни
+thema	тема
+verwerfen	выбросить
+wann	когда
+minen	мины
+ziel	цель
+stufe	сложность
+klasse	класс
+tier	питомец
+uebung	упражнение
+wonach	критерий
+abgesagt	не участвую
+kosten	цена
+vielleicht	возможно
+zugesagt	участвую

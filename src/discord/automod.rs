@@ -16,6 +16,7 @@ use super::{
     kit::{allowed, channel, channel_arg, choices, number, text},
     reply,
     settings::Places,
+    setup::lacking,
     shorten, slash, str_arg, sub_args, subcommand,
 };
 
@@ -223,6 +224,16 @@ fn check(form: Form, places: &Places) -> Result<Form, String> {
 pub async fn apply(http: &Http, guild: GuildId, form: Form, places: &Places) -> Result<(), String> {
     let form = check(form, places)?;
     let rules = guild.automod_rules(http).await.map_err(|e| failed(&e))?;
+    let is_known = |kind: &str, filter: &Filter| {
+        let mut own = rules.iter().filter(|r| r.enabled && is_own(&r.name, kind));
+        own.any(|r| Filter::read(r, kind) == *filter)
+    };
+    if form
+        .iter()
+        .any(|(kind, f)| f.timeout > 0 && !is_known(kind, f))
+    {
+        places.may(Permissions::MODERATE_MEMBERS)?;
+    }
     for (_, kind) in KINDS {
         let old = rules.iter().find(|r| is_own(&r.name, kind));
         let done = match (form.get(kind), old) {
@@ -356,8 +367,13 @@ pub async fn command(
         }
         kind => {
             let filter = Filter::from_options(&options).clean(kind);
-            let done = set(&ctx.http, guild, kind, &filter).await;
-            done.unwrap_or_else(|e| e)
+            match filter.timeout > 0 && !allowed(cmd, Permissions::MODERATE_MEMBERS) {
+                true => lacking(Permissions::MODERATE_MEMBERS),
+                false => {
+                    let done = set(&ctx.http, guild, kind, &filter).await;
+                    done.unwrap_or_else(|e| e)
+                }
+            }
         }
     };
     finish(ctx, cmd, text).await

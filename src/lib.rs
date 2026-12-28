@@ -1,5 +1,9 @@
+#[macro_use]
+extern crate say;
+
 pub mod auth;
 pub mod discord;
+pub mod door;
 pub mod fleet;
 pub mod journal;
 pub mod legal;
@@ -7,9 +11,11 @@ pub mod mail;
 pub mod manager;
 pub mod offsite;
 mod qr;
+pub mod release;
 pub mod secret;
 pub mod state;
 pub mod system;
+pub mod tls;
 pub mod uptime;
 pub mod web;
 

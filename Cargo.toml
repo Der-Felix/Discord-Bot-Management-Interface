@@ -1,10 +1,12 @@
 [package]
 name = "bot-manager"
-version = "0.11.0"
+version = "0.12.0"
 edition = "2021"
 description = "Lokale Weboberflaeche zum Verwalten mehrerer Discord-Bots"
 
 [dependencies]
+# Eigenes Makro fuer Texte in allen Sprachen, ohne weitere Abhaengigkeiten.
+say = { path = "crates/say", version = "0.1.0" }
 axum = "0.8"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "time", "signal", "fs", "process", "io-util"] }
 futures = "0.3"
@@ -33,6 +35,11 @@ sha1 = "0.10"
 # Signaturen der Passkeys, base64 fuer deren Austausch mit dem Browser.
 ring = "0.17"
 base64 = "0.23"
+# Eigener Zugang ueber HTTPS mit hochgeladenem Zertifikat.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["service", "tokio"] }
 # Mails ueber den eigenen Mailserver, nur mit geprueftem Zertifikat.
 lettre = { version = "0.11.27", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls", "ring", "rustls-native-certs"] }
 
@@ -55,9 +62,7 @@ libc = "0.2"
 tower = { version = "0.5", features = ["util"] }
 # Gateway des nachgemachten Discord.
 tokio-tungstenite = "0.21"
-# Nachgemachter Mailserver mit eigenen Zertifikaten.
-rustls = { version = "0.23", default-features = false }
-tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+# Eigene Zertifikate fuer nachgemachte Mailserver und den Zugang ueber HTTPS.
 rcgen = { version = "0.14", default-features = false, features = ["ring", "crypto"] }
 
 # Unoptimiert braucht jede Passwortpruefung in den Tests fast eine Sekunde.

@@ -11,7 +11,7 @@ use serenity::all::{
 use super::{
     describe,
     kit::{self, allowed, now, text, Guilds},
-    reply, slash, str_arg, sub_args, subcommand,
+    reply, slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::Bot;
 
@@ -82,28 +82,36 @@ pub async fn command(
         return reply(ctx, cmd, text, true).await;
     }
     let (sub, options) = sub_args(cmd.data.options());
-    let text = bot.store().sticky.with(guild, |all| {
+    let wanted = (sub != "off").then(|| str_arg(&options, "text"));
+    let done = put(&bot.store(), guild, cmd.channel_id, wanted);
+    reply(ctx, cmd, done.unwrap_or_else(|text| text), true).await
+}
+
+/// Legt die Nachricht eines Kanals fest, ohne Text entfernt sie sie.
+pub fn put(
+    store: &Store,
+    guild: GuildId,
+    channel: ChannelId,
+    text: Option<&str>,
+) -> Result<String, String> {
+    store.sticky.with(guild, |all| {
         let mut new: BTreeMap<_, _> = texts(all).collect();
-        if sub == "off" {
-            return match new.remove(&cmd.channel_id) {
-                Some(_) => {
-                    replace(all, new);
-                    tr("Die Nachricht verschwindet gleich.").to_owned()
-                }
-                None => tr("In diesem Kanal gibt es keine feste Nachricht.").into(),
-            };
-        }
-        new.insert(cmd.channel_id, str_arg(&options, "text").into());
+        let Some(text) = text else {
+            let gone = new.remove(&channel);
+            gone.ok_or(tr("In diesem Kanal gibt es keine feste Nachricht."))?;
+            replace(all, new);
+            return Ok(tr("Die Nachricht verschwindet gleich.").into());
+        };
+        new.insert(channel, text.into());
         if new.len() > MAX {
-            return say!(
+            return Err(say!(
                 "Höchstens {MAX} feste Nachrichten je Server."
                     | "At most {MAX} sticky messages per server."
-            );
+            ));
         }
         replace(all, new);
-        tr("📌 Die Nachricht erscheint gleich und bleibt immer unten.").into()
-    });
-    reply(ctx, cmd, text, true).await
+        Ok(tr("📌 Die Nachricht erscheint gleich und bleibt immer unten.").into())
+    })
 }
 
 pub fn on_message(bot: &Bot, guild: GuildId, channel: ChannelId) {

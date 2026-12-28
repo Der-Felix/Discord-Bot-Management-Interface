@@ -55,6 +55,7 @@ function deviceName() {
 // Reiter eines Bereichs. `show` zeigt den Teil mit demselben Namen und lädt ihn.
 function tabsOf(root, show) {
   const buttons = Array.from(root.querySelectorAll("[role=tab]"));
+  const upright = root.querySelector("[role=tablist]")?.getAttribute("aria-orientation") === "vertical";
   function choose(name) {
     for (const button of buttons) {
       const on = button.dataset.tab === name;
@@ -68,8 +69,9 @@ function tabsOf(root, show) {
   for (const button of buttons) {
     button.onclick = () => choose(button.dataset.tab);
     button.onkeydown = (event) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      const step = { ArrowRight: 1, ArrowLeft: -1, ...(upright && { ArrowDown: 1, ArrowUp: -1 }) }[event.key];
       if (!step) return;
+      event.preventDefault();
       const usable = buttons.filter((other) => !other.hidden);
       const next = usable[(usable.indexOf(button) + step + usable.length) % usable.length];
       next.focus();
@@ -135,9 +137,11 @@ const passwordForm = $("#passwordForm");
 function unlock(session) {
   me = session;
   const link = ticket();
+  if (location.pathname !== "/") history.replaceState(null, "", "/" + location.hash);
   // Der Link ist verbraucht.
   if (link) history.replaceState(null, "", "#home");
   for (const item of document.querySelectorAll(".manage-link")) item.hidden = !canManage();
+  showFresh(me.newer);
   document.body.classList.toggle("noCreate", !canCreate());
   document.body.classList.toggle("guest", !!me.guest);
   if (me.guest) {
@@ -460,16 +464,14 @@ async function fetchProof(data) {
 }
 
 // Eigenes Konto
-const accountError = $("#login > .err");
+const accountError = $("#login .err");
+function showOwn() {
+  $("#ownName").value = $("#loginTitle").textContent = me.name;
+  $("#ownFace").textContent = me.name.slice(0, 1).toUpperCase();
+  $("#ownRole").textContent = me.admin ? "Admin" : me.bots ? "Bis zu " + countOf(me.bots, "eigener Bot", "eigene Bots") : "Sieht freigegebene Bots";
+}
 const accountParts = {
-  self() {
-    $("#ownName").value = me.name;
-    $("#ownRole").textContent = me.admin
-      ? "Du bist Admin und siehst alle Bots."
-      : me.bots
-        ? "Du darfst " + countOf(me.bots, "eigenen Bot", "eigene Bots") + " anlegen."
-        : "Du siehst die Bots, die dir jemand freigibt.";
-  },
+  self: showOwn,
   look: showLook,
   outside: showOutside,
   safety() {
@@ -486,13 +488,14 @@ const accountParts = {
 };
 const chooseAccount = tabsOf(login, (name) => {
   accountError.textContent = "";
+  $(".accountMain").scrollTop = 0;
   accountParts[name]();
 });
 $("#account").onclick = () => {
   if (me.guest) return leave("/logout");
+  showOwn();
   chooseAccount("self");
   login.showModal();
-  login.scrollTop = 0;
 };
 $("#ownData").onclick = () =>
   own(async () => {
@@ -539,6 +542,8 @@ async function showKeys() {
   state.textContent = canPasskey(me)
     ? "Damit meldest du dich mit Fingerabdruck, Gesicht oder PIN an. Ein Passkey lässt sich nicht erraten und nicht auf falschen Seiten eingeben."
     : "Passkeys gehen über deine eigene Domain mit HTTPS oder auf dem Gerät selbst unter http://localhost:9090.";
+  $("#safeKeys").textContent = all.length ? all.length + " eingerichtet" : "Keine";
+  $("#safeKeys").className = all.length ? "good" : "";
   list.replaceChildren(
     ...all.map((key) =>
       personRow(
@@ -610,7 +615,16 @@ function showLook() {
   start.value = look.start;
   $("#lookCalm").hidden = !calm.matches;
   describeLook();
+  showTheme();
 }
+function showTheme() {
+  for (const el of $("#lookTheme").children) el.setAttribute("aria-pressed", el.dataset.themeChoice === document.documentElement.dataset.theme);
+}
+for (const el of $("#lookTheme").children)
+  el.onclick = () => {
+    if (el.dataset.themeChoice !== document.documentElement.dataset.theme) $("#theme").click();
+    showTheme();
+  };
 function saveLook(look) {
   return own(async () => {
     await saveTaste("look", look);
@@ -635,6 +649,43 @@ $("#lookShow").onclick = async () => {
     $("#lookShow").focus();
   });
 };
+
+// Das Dashboard als App. Der Browser meldet sich, wenn er es installieren kann.
+let installer = null;
+const asApp = matchMedia("(display-mode: standalone)");
+function showApp() {
+  const apple = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  $("#appInstall").hidden = !installer;
+  $("#appNote").textContent =
+    asApp.matches || navigator.standalone
+      ? "Du benutzt gerade die App."
+      : installer
+        ? "Mit eigenem Symbol und eigenem Fenster, auf dem Handy und am Computer."
+        : !isSecureContext
+          ? "Dafür muss das Dashboard über HTTPS laufen."
+          : apple
+            ? "Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“."
+            : "Wähle im Menü deines Browsers „Installieren“ oder „Zum Startbildschirm hinzufügen“. Nicht jeder Browser kann das.";
+}
+addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installer = event;
+  showApp();
+});
+addEventListener("appinstalled", () => {
+  installer = null;
+  showApp();
+  message("Die App ist installiert.");
+});
+asApp.addEventListener("change", showApp);
+$("#appInstall").onclick = async () => {
+  const asked = installer;
+  // Jede Anfrage geht nur einmal. Lehnt jemand ab, meldet sich der Browser später wieder.
+  installer = null;
+  await asked?.prompt();
+  showApp();
+};
+showApp();
 
 // Was Besucher ohne Anmeldung sehen, gezeigt in einem abgeschotteten Rahmen.
 const outside = $("#outside");
@@ -685,6 +736,7 @@ function openOutside(title, url) {
   $("#outsideView").replaceChildren(frame);
   $("#outsideSize").hidden = false;
   outside.showModal();
+  fitOutside();
 }
 // Einen Feed zeigen Browser nur als Quelltext, deshalb liest ihn das Dashboard vor.
 async function openFeed(feed) {
@@ -732,10 +784,24 @@ async function copyAddress(text) {
 }
 for (const button of document.querySelectorAll("#outsideSize button"))
   button.onclick = () => {
-    const phone = button.dataset.size === "phone";
-    outside.classList.toggle("phone", phone);
+    outside.dataset.size = button.dataset.size;
+    fitOutside();
     for (const other of document.querySelectorAll("#outsideSize button")) other.setAttribute("aria-pressed", other === button);
   };
+// Passt ein Gerät nicht ins Fenster, wird es verkleinert gezeigt, die Seite sieht trotzdem seine echte Breite.
+const outsideSizes = { phone: [390, 844], tablet: [820, 1180] };
+function fitOutside() {
+  const view = $("#outsideView"),
+    frame = view.querySelector("iframe"),
+    size = outsideSizes[outside.dataset.size];
+  if (!frame) return;
+  if (!size) return Object.assign(frame.style, { width: "", height: "", transform: "", margin: "" });
+  const room = [view.clientWidth - 32, view.clientHeight - 32],
+    k = Math.min(1, room[0] / size[0], room[1] / size[1]);
+  Object.assign(frame.style, { width: size[0] + "px", height: size[1] + "px", transform: `scale(${k})` });
+  frame.style.margin = `0 ${size[0] * (k - 1)}px ${size[1] * (k - 1)}px 0`;
+}
+new ResizeObserver(fitOutside).observe($("#outsideView"));
 outside.onclose = () => $("#outsideView").replaceChildren();
 
 const contactForm = $("#contactForm");
@@ -804,6 +870,8 @@ async function showSecond() {
     $("#secondState").textContent = e.message;
     return;
   }
+  $("#safeSecond").textContent = state.active ? "Eingeschaltet" : "Aus";
+  $("#safeSecond").className = state.active ? "good" : "";
   $("#secondState").textContent = state.active
     ? "Eingeschaltet. Du hast noch " + countOf(state.spares, "Ersatzcode", "Ersatzcodes") + "."
     : "Zum Passwort brauchst du dann zusätzlich einen Code von deinem Handy. Ein erratenes oder gestohlenes Passwort reicht damit nicht mehr.";
@@ -934,6 +1002,7 @@ $("#saveName").onclick = () => {
   own(async () => {
     await api("/name", "PUT", { name });
     me.name = name;
+    showOwn();
   }, "Du meldest dich ab jetzt mit „" + name + "“ an.");
 };
 $("#signOut").onclick = () => leave("/logout");
@@ -956,6 +1025,16 @@ passwordForm.onsubmit = async (e) => {
   button.disabled = false;
 };
 
+// Jedes Feld steht mit seiner Erklärung zusammen, damit die Spalten nichts auseinanderreißen.
+for (const label of document.querySelectorAll("#people form > label, #doorForm .when label:not(.check)")) {
+  const box = document.createElement("div");
+  box.className = "field";
+  label.before(box);
+  let next = label.nextElementSibling ?? box.nextElementSibling;
+  box.append(label);
+  while ((next = box.nextElementSibling)?.tagName === "SMALL") box.append(next);
+}
+
 // Verwaltung. Was jemand nicht darf, zeigt die Seite gar nicht erst, geprüft wird auf dem Server.
 const people = $("#people");
 const adminError = people.querySelector(".err");
@@ -971,10 +1050,12 @@ const adminParts = {
   rules: { allowed: () => me.admin, load: loadUsers },
   mailer: { allowed: () => me.admin, load: loadMailer },
   discord: { allowed: () => me.admin, load: loadDiscord },
+  door: { allowed: () => me.admin, load: loadDoor },
   offsite: { allowed: () => me.admin, load: loadOffsite },
   feeds: { allowed: () => me.admin, load: loadFeeds },
   legal: { allowed: () => me.admin, load: loadLegal },
   watchers: { allowed: () => me.admin, load: loadWatchers },
+  safety: { allowed: () => me.admin, load: loadSafety },
   entries: { allowed: () => me.history, load: loadHistory },
 };
 async function reloadAdmin() {
@@ -992,7 +1073,7 @@ const chooseAdmin = tabsOf(people, (name) => {
 function openAdmin() {
   for (const button of people.querySelectorAll("[role=tab]")) button.hidden = !adminParts[button.dataset.tab].allowed();
   for (const button of people.querySelectorAll("#addGroup")) button.hidden = !me.admin;
-  const first = Object.keys(adminParts).find((name) => adminParts[name].allowed());
+  const first = me.newer ? "safety" : Object.keys(adminParts).find((name) => adminParts[name].allowed());
   chooseAdmin(adminTab && adminParts[adminTab].allowed() ? adminTab : first);
 }
 async function act(action, done) {
@@ -1728,6 +1809,105 @@ $("#discordOff").onclick = () =>
     "Ausschalten",
     () => act(() => api("/discord", "DELETE"), "Anmeldung mit Discord ausgeschaltet."),
   );
+// Zugang von außen und Zertifikat
+const doorForm = $("#doorForm");
+function showDoorMode() {
+  const mode = doorForm.elements.mode.value;
+  for (const part of doorForm.querySelectorAll(".when")) part.hidden = !part.dataset.for.split(" ").includes(mode);
+  doorForm.elements.address.required = mode !== "off";
+}
+function drawDoor(saved) {
+  const { mode, address, status, port, redirect, strict } = doorForm.elements,
+    state = $("#doorState"),
+    box = $("#doorCertificate"),
+    found = saved.certificate;
+  doorForm.reset();
+  mode.value = saved.mode;
+  address.value = saved.address;
+  status.value = saved.status;
+  port.value = saved.port;
+  redirect.checked = saved.redirect;
+  strict.checked = saved.strict;
+  address.disabled = saved.fixed;
+  status.disabled = saved.fixed_status;
+  doorForm.querySelector("[value=off]").disabled = saved.fixed;
+  $("#doorFiles").hidden = saved.files;
+  $("#doorForget").hidden = !found || saved.files;
+  const link = make("a", "", "https://" + saved.address);
+  link.href = "https://" + saved.address;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  state.className = "doorState " + (saved.problem ? "bad" : saved.mode === "off" ? "" : "good");
+  state.replaceChildren(
+    ...(saved.problem
+      ? ["Der Zugang geht gerade nicht: " + saved.problem]
+      : saved.mode === "off"
+        ? ["Das Dashboard ist nur auf diesem Server erreichbar."]
+        : ["Eingeschaltet unter ", link, saved.fixed ? ". Die Adresse steht in der Konfiguration des Servers." : "."]),
+  );
+  box.hidden = !found;
+  if (found) {
+    const days = Math.floor((found.until - Date.now() / 1000) / 86400),
+      facts = make("dl");
+    for (const [name, value] of [
+      ["Gültig bis", new Date(found.until * 1000).toLocaleDateString("de-DE", { dateStyle: "long" })],
+      ["Noch", days < 1 ? "weniger als einen Tag" : days === 1 ? "1 Tag" : days + " Tage"],
+      ["Herkunft", saved.files ? "Dateien auf dem Server" : "Hier hochgeladen"],
+      ["SHA-256", found.print],
+    ])
+      facts.append(make("dt", "", name), make("dd", name === "SHA-256" ? "print" : "", value));
+    const notes = [
+      days < 14 && "Es läuft bald ab. Lade rechtzeitig ein neues hoch, der Wechsel geht ohne Neustart.",
+      found.own && "Es ist selbst ausgestellt. Browser warnen Besucher davor.",
+      found.lonely && "Vermutlich fehlt das Zwischenzertifikat. Manche Geräte trauen der Seite dann nicht. Nimm die Datei mit der ganzen Kette.",
+    ].filter(Boolean);
+    box.classList.toggle("warn", notes.length > 0);
+    box.replaceChildren(make("b", "", "Zertifikat"), facts, ...notes.map((text) => make("p", "", text)));
+  }
+  showDoorMode();
+}
+async function loadDoor() {
+  drawDoor(await api("/door"));
+}
+doorForm.addEventListener("change", (event) => event.target.name === "mode" && showDoorMode());
+doorForm.onsubmit = async (event) => {
+  event.preventDefault();
+  const { mode, address, status, port, redirect, strict, chain, key } = doorForm.elements,
+    button = doorForm.querySelector("[type=submit]");
+  adminError.textContent = "";
+  button.disabled = true;
+  try {
+    const data = {
+      mode: mode.value,
+      address: address.value.trim(),
+      status: status.value.trim(),
+      port: Number(port.value) || 443,
+      redirect: redirect.checked,
+      strict: strict.checked,
+    };
+    if (data.mode === "own")
+      for (const [name, field] of [["chain", chain], ["key", key]]) {
+        const file = field.files[0];
+        if (!file) continue;
+        if (file.size > 65536) throw new Error("„" + file.name + "“ ist zu groß für ein Zertifikat.");
+        data[name] = await file.text();
+      }
+    drawDoor(await api("/door", "PUT", data));
+    message(data.mode === "off" ? "Der Zugang von außen ist aus." : "Gespeichert.");
+  } catch (e) {
+    adminError.textContent = e.message;
+    adminError.scrollIntoView({ block: "center" });
+  } finally {
+    button.disabled = false;
+  }
+};
+$("#doorForget").onclick = () =>
+  ask(
+    "Zertifikat löschen?",
+    "Zertifikat und Schlüssel verschwinden von diesem Server. Läuft der Zugang darüber, ist das Dashboard danach nur noch auf dem Server selbst erreichbar.",
+    "Löschen",
+    () => act(() => api("/door", "DELETE"), "Zertifikat gelöscht."),
+  );
 // Verschlüsselte Sicherung an einem zweiten Ort
 const offsiteForm = $("#offsiteForm");
 async function loadOffsite() {
@@ -1837,6 +2017,63 @@ $("#makeDraft").onclick = () => {
   };
   if (!imprint.value.trim() && !privacy.value.trim()) return make();
   ask("Texte durch den Entwurf ersetzen?", "Was gerade in den beiden Feldern steht, geht dabei verloren.", "Ersetzen", make);
+};
+// System: welche Version läuft und was vor dem Betrieb im Internet noch fehlt.
+function showFresh(version) {
+  me.newer = version;
+  const mark = $(".manage-link .fresh");
+  mark.hidden = !version;
+  mark.title = version ? "Version " + version + " ist erschienen" : "";
+}
+const safetyHelp = {
+  door: "HTTPS öffnen",
+  accounts: "Konten öffnen",
+  offsite: "Sicherung öffnen",
+  mailer: "E-Mail öffnen",
+  legal: "Rechtliches öffnen",
+  discord: "Discord öffnen",
+  entries: "Verlauf öffnen",
+};
+async function loadSafety() {
+  const { release, checks, changes } = await api("/safety", "GET", undefined, 60000);
+  const newer = release?.link ? release.latest : null;
+  showFresh(release?.on ? newer : null);
+  $("#releaseTitle").textContent = newer ? "Version " + newer + " ist erschienen" : "Version " + (release?.own || changes[0].version);
+  $("#releaseText").textContent = !release
+    ? ""
+    : newer
+      ? "Hier läuft " + release.own + (release.day ? ", die neue ist vom " + release.day.split("-").reverse().join(".") : "") + ". Beim Update sichert das Programm vorher deinen Stand."
+      : release.checked
+        ? "Es ist keine neuere bekannt, zuletzt nachgesehen " + momentOf(release.checked) + "."
+        : "Noch nicht nachgesehen, ob es eine neuere gibt.";
+  const link = $("#releaseLink");
+  link.hidden = !newer;
+  if (newer) link.href = release.link;
+  $("#releaseLook").disabled = $("#releaseOn").disabled = !release;
+  $("#releaseOn").checked = !!release?.on;
+  const open = checks.filter((check) => check.state !== "good").length;
+  $("#safetyList").replaceChildren(
+    make("p", "result", !open ? "Alles in Ordnung." : countOf(open, "Punkt ist", "Punkte sind") + " noch offen."),
+    ...checks.map((check) => {
+      const row = finding({ ...check, help: null }, {});
+      const label = safetyHelp[check.help];
+      if (label) row.append(button("", label, () => chooseAdmin(check.help)));
+      return row;
+    }),
+  );
+  $("#changes > div").replaceChildren(
+    ...changes.flatMap(({ version, items }) => [make("h4", "", "Version " + version), make("ul", "", ...items.map((item) => make("li", "", item)))]),
+  );
+}
+$("#releaseLook").onclick = async () => {
+  const look = $("#releaseLook");
+  look.disabled = true;
+  await act(() => api("/safety", "POST", undefined, 30000), "Nachgesehen.");
+  look.disabled = false;
+};
+$("#releaseOn").onchange = (event) => {
+  const on = event.target.checked;
+  act(() => api("/safety", "PUT", { on }), on ? "Der Server sieht jeden Tag nach." : "Der Server sieht nicht mehr nach.");
 };
 async function loadWatchers() {
   const all = await api("/watchers");

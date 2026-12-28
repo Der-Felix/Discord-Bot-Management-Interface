@@ -25,10 +25,21 @@ async fn dashboard_is_self_contained() {
         ("/account.js", "text/javascript", "/confirm/passkey"),
         ("/bot.js", "text/javascript", "renderBot"),
         ("/board.js", "text/javascript", "/tastes/boards"),
+        ("/controls.js", "text/javascript", "openCalendar"),
+        ("/map.js", "text/javascript", "renderMaps"),
+        ("/actions.js", "text/javascript", "Aktionen"),
         ("/theme.js", "text/javascript", "bmi.theme"),
         ("/icon.svg", "image/svg+xml", "<svg"),
         ("/favicon.ico", "image/x-icon", "\0\0\x01\0"),
         ("/touch-icon.png", "image/png", "PNG"),
+        (
+            "/app.webmanifest",
+            "application/manifest+json",
+            "standalone",
+        ),
+        ("/app-192.png", "image/png", "PNG"),
+        ("/app-512.png", "image/png", "PNG"),
+        ("/app-mask.png", "image/png", "PNG"),
         ("/space-grotesk.woff2", "font/woff2", "wOF2"),
         ("/inter.woff2", "font/woff2", "wOF2"),
     ] {
@@ -70,7 +81,7 @@ fn guide_lists_every_module_and_only_existing_files() {
     let page = include_str!("../docs/index.html");
     let commands = quoted("const commands = {");
     let presets = quoted("const presets = {");
-    assert_eq!((commands.len(), presets.len()), (27, 56));
+    assert_eq!((commands.len(), presets.len()), (35, 72));
     for text in commands.into_iter().chain(presets) {
         assert!(page.contains(&format!(">{text}<")), "fehlt: {text}");
     }

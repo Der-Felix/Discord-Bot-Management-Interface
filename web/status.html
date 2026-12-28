@@ -18,7 +18,8 @@
       <header>
         <img src="/icon.svg" width="36" height="36" alt="" />
         <h1>Bot-Status</h1>
-        <button type="button" id="theme" aria-label="Hellen Modus aktivieren" title="Hellen Modus aktivieren">
+        <!-- enter -->
+        <button type="button" id="theme" aria-label="Hellen Modus aktivieren">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <g class="sun">
               <circle cx="12" cy="12" r="4" />
@@ -28,8 +29,21 @@
           </svg>
         </button>
       </header>
-      <p id="summary" role="status">Wird geladen …</p>
+      <div class="hero">
+        <p id="summary" role="status">Wird geladen …</p>
+        <dl class="figures" id="figures" hidden></dl>
+      </div>
+      <div id="notes" hidden></div>
+      <div class="tools" id="tools" hidden>
+        <input type="search" id="query" placeholder="Bot suchen …" aria-label="Bot suchen" autocomplete="off" />
+        <div id="states" role="group" aria-label="Zustand">
+          <button type="button" data-show="" aria-pressed="true">Alle</button>
+          <button type="button" data-show="online" aria-pressed="false">Online</button>
+          <button type="button" data-show="trouble" aria-pressed="false">Auffällig</button>
+        </div>
+      </div>
       <div id="bots"></div>
+      <div id="tip" role="tooltip" hidden></div>
       <p id="feeds" hidden></p>
       <footer>
         <span id="updated"></span>

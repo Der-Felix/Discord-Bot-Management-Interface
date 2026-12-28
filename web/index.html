@@ -7,12 +7,18 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/touch-icon.png" />
+    <link rel="manifest" href="/app.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Discord BMI" />
     <meta name="theme-color" content="#101217" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/app.css" />
     <script src="/app.js" defer></script>
     <!-- account.js startet die Seite und kommt deshalb zuletzt. -->
     <script src="/bot.js" defer></script>
+    <script src="/controls.js" defer></script>
+    <script src="/map.js" defer></script>
+    <script src="/actions.js" defer></script>
+    <script src="/public.js" defer></script>
     <script src="/board.js" defer></script>
     <script src="/account.js" defer></script>
   </head>
@@ -58,7 +64,8 @@
         <p class="legalLinks" hidden></p>
       </form>
     </section>
-    <header>
+    <div id="shade" hidden></div>
+    <header id="rail">
       <a class="brand" href="#home" aria-label="Discord Bot Management Interface, Startseite">
         <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
           <path fill="#26b7f5" d="M22 1 43 12 22 23 1 12Z" />
@@ -69,18 +76,18 @@
       >
 
       <nav aria-label="Arbeitsbereich">
-        <a href="#home" class="small" data-icon="home">Übersicht</a>
-        <a href="#board" class="ownBoard" data-icon="gauge">Dashboard</a>
-        <a href="#bots" data-icon="box">Alle Bots<span id="total"></span></a>
-        <a href="#map" data-icon="network">Bot-Map</a>
-        <a href="#modules" class="wide" data-icon="grid">Module</a>
-        <a href="#log" class="wide" data-icon="pulse">Aktivität</a>
-        <a href="#users" class="wide manage-link" data-icon="shield" hidden>Verwaltung</a>
-        <button type="button" class="small" id="more" data-icon="more" aria-haspopup="dialog">Mehr</button>
+        <a href="#home" data-icon="home"><span>Übersicht</span></a>
+        <a href="#board" class="ownBoard" data-icon="gauge"><span>Dashboard</span></a>
+        <a href="#bots" data-icon="box"><span>Alle Bots</span><b id="total"></b></a>
+        <a href="#map" data-icon="network"><span>Bot-Map</span></a>
+        <a href="#modules" data-icon="grid"><span>Module</span></a>
+        <a href="#log" data-icon="pulse"><span>Aktivität</span></a>
+        <a href="#public" class="ownBoard" data-icon="globe"><span>Statusseite</span></a>
+        <a href="#users" class="manage-link" data-icon="shield" hidden><span>Verwaltung</span><b class="fresh" hidden>Neu</b></a>
       </nav>
       <div class="botGroup">
         <div class="sideLabel">
-          Meine Bots<button
+          <span>Meine Bots</span><button
             class="new"
             data-icon="plus"
             title="Bot erstellen"
@@ -93,6 +100,7 @@
     <p id="offline" role="status" hidden>Keine Verbindung zum Server. Ein neuer Versuch läuft …</p>
     <main>
       <div class="bar">
+        <button type="button" class="icon" id="burger" data-icon="more" aria-controls="rail" aria-label="Menü" title="Menü"></button>
         <div class="crumb">
           <a href="#bots" data-icon="box">Bots</a><span>/</span><strong id="pageName">Übersicht</strong>
         </div>
@@ -122,7 +130,7 @@
             </svg>
           </button>
           <button class="icon" data-icon="user" id="account" aria-label="Dein Konto" title="Dein Konto"></button>
-          <button class="icon" data-icon="help" id="help" aria-label="Hilfe" title="Hilfe">Hilfe</button>
+          <button class="icon" data-icon="help" id="help" aria-label="Hilfe" title="Hilfe"></button>
         </div>
       </div>
       <div class="wrap">
@@ -158,42 +166,60 @@
           <div id="list" class="build"></div>
         </section>
         <section id="maps" hidden>
-          <div class="heading">
-            <h2>Bot-Map</h2>
-            <button class="new primary" data-icon="plus">Bot erstellen</button>
+          <div class="mapBar">
+            <button type="button" class="outline" id="mapBack" data-icon="chevron" hidden>Alle Bots</button>
+            <select id="mapBot" aria-label="Bot"></select>
+            <select id="mapServer" aria-label="Discord-Server"></select>
+            <label class="search" data-icon="search" hidden
+              ><input id="mapQuery" type="search" placeholder="Bot oder Server suchen …" aria-label="Bot oder Server suchen"
+            /></label>
           </div>
-          <div class="mapFilters">
-            <label
-              >Bot<select id="mapBot">
-                <option value="">Alle Bots</option>
-              </select></label
-            >
-            <label
-              >Discord-Server<select id="mapServer">
-                <option value="">Alle Server</option>
-              </select></label
-            >
+          <div class="mapSplit">
+            <div id="mapStage" role="group" aria-label="Karte der Bots und Server">
+              <div id="mapWorld"><svg id="mapEdges" aria-hidden="true"></svg></div>
+              <div id="mapBlank" hidden></div>
+              <div class="mapTools">
+                <button type="button" class="outline" id="mapTidy" hidden>Anordnung zurücksetzen</button>
+                <button type="button" class="icon" id="mapFit" data-icon="fit" aria-label="Alles zeigen" title="Alles zeigen"></button>
+                <button type="button" class="icon" id="mapOut" data-icon="minus" aria-label="Verkleinern" title="Verkleinern"></button>
+                <button type="button" class="icon" id="mapIn" data-icon="plus" aria-label="Vergrößern" title="Vergrößern"></button>
+              </div>
+            </div>
+            <aside id="mapSide" aria-live="polite" aria-label="Auswahl"></aside>
           </div>
-          <p class="mapHint">Zieh Symbole an ihren Platz. Ein Klick wählt eines aus, mit Strg oder einem Rahmen gehen mehrere. Pfeiltasten verschieben die Auswahl.</p>
-          <div id="graphs"></div>
         </section>
         <section id="activity" hidden>
           <div class="heading">
             <h2>Aktivität</h2>
-            <button class="text" data-icon="trash" id="clear">Leeren</button>
+            <div class="tools">
+              <button type="button" class="outline" id="activitySave" data-icon="down">Herunterladen</button>
+            </div>
           </div>
-          <p>Statusänderungen in diesem Tab seit dem letzten Laden.</p>
-          <div id="events"></div>
-          <section id="allTrouble">
-            <h3>Auffälliges bei deinen Bots</h3>
-            <p>Warnungen und Fehler der letzten 7 Tage von allen Bots, die du verwaltest. Ein Klick auf den Namen öffnet das Protokoll.</p>
-            <div class="logList"></div>
-          </section>
-          <section id="programLog" hidden>
-            <h3>Meldungen des Programms</h3>
-            <p>Was keinen einzelnen Bot betrifft, zum Beispiel Sicherungen, E-Mail und Speicher.</p>
-            <div class="logList"></div>
-          </section>
+          <div class="logBar" id="activityBar">
+            <label class="search" data-icon="search"><input type="search" id="activityQuery" placeholder="Text, Bot oder Modul suchen …" aria-label="Aktivität durchsuchen" /></label>
+            <select id="activitySpan" aria-label="Zeitraum">
+              <option value="1">Letzte Stunde</option>
+              <option value="24" selected>Letzte 24 Stunden</option>
+              <option value="168">Letzte 7 Tage</option>
+            </select>
+            <select id="activityBot" aria-label="Quelle"><option value="">Alle Quellen</option></select>
+            <select id="activityArea" aria-label="Modul"><option value="">Alle Module</option></select>
+            <select id="activityServer" aria-label="Server"><option value="">Alle Server</option></select>
+            <button type="button" class="text" id="activityReset" data-icon="x" hidden>Filter aufheben</button>
+          </div>
+          <div class="workspacePanel activityPanel">
+            <div class="levels" id="activityLevels" role="group" aria-label="Wichtigkeit"></div>
+            <div id="activityChart"></div>
+            <div class="logList" id="activityList"></div>
+          </div>
+          <p class="hint">Einträge bleiben bis zu 7 Tage. Du siehst die Bots, die du verwalten darfst.</p>
+        </section>
+        <section id="publicPage" hidden>
+          <div class="heading">
+            <h2>Statusseite</h2>
+          </div>
+          <p class="err" role="alert"></p>
+          <div id="publicBody"></div>
         </section>
         <section id="people" hidden>
           <div class="heading">
@@ -206,10 +232,12 @@
             <button type="button" role="tab" data-tab="rules">Sicherheit</button>
             <button type="button" role="tab" data-tab="mailer">E-Mail</button>
             <button type="button" role="tab" data-tab="discord">Discord</button>
+            <button type="button" role="tab" data-tab="door">HTTPS</button>
             <button type="button" role="tab" data-tab="offsite">Sicherung</button>
             <button type="button" role="tab" data-tab="feeds">Feeds</button>
             <button type="button" role="tab" data-tab="legal">Rechtliches</button>
             <button type="button" role="tab" data-tab="watchers">Überwachung</button>
+            <button type="button" role="tab" data-tab="safety">System</button>
             <button type="button" role="tab" data-tab="entries">Verlauf</button>
           </div>
           <p class="err" role="alert"></p>
@@ -308,6 +336,44 @@
               ><button type="submit" class="primary">Prüfen und speichern</button>
             </div>
           </form>
+          <form data-part="door" id="doorForm" hidden>
+            <p>
+              Ohne Einstellung ist das Dashboard nur auf dem Server selbst zu erreichen. Hier machst du es von überall
+              erreichbar, entweder mit eigenem Zertifikat oder über einen Webserver, den du schon hast.
+            </p>
+            <p class="doorState" id="doorState" role="status"></p>
+            <fieldset class="choices">
+              <legend>Zugang von außen</legend>
+              <label><input type="radio" name="mode" value="off" /><span><b>Aus</b><small>Nur auf diesem Server</small></span></label>
+              <label><input type="radio" name="mode" value="own" /><span><b>Eigenes Zertifikat</b><small>Dieses Programm nimmt HTTPS selbst an</small></span></label>
+              <label><input type="radio" name="mode" value="proxy" /><span><b>Webserver davor</b><small>Caddy, nginx oder Apache kümmert sich um HTTPS</small></span></label>
+            </fieldset>
+            <div class="when" data-for="own proxy">
+              <label>Adresse des Dashboards<input type="text" name="address" maxlength="260" placeholder="bots.example.org" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+              <small>Die Domain muss auf diesen Server zeigen. Mit anderem Port hinten dran, zum Beispiel bots.example.org:8443.</small>
+              <label>Adresse der Statusseite<input type="text" name="status" maxlength="260" placeholder="status.example.org" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+              <small>Leer lassen, wenn die Statusseite nicht ins Internet soll.</small>
+              <p>Von außen erreichbar heißt: Admins brauchen einen Passkey oder die Zwei-Faktor-Anmeldung. Richte sie am besten vorher in deinem Konto ein.</p>
+            </div>
+            <div class="when" data-for="own">
+              <div class="certificate" id="doorCertificate" hidden></div>
+              <div id="doorFiles">
+                <label>Zertifikat<input type="file" name="chain" accept=".pem,.crt,.cer,application/x-pem-file" /></label>
+                <small>PEM-Datei mit der ganzen Kette, bei Let’s Encrypt „fullchain.pem“.</small>
+                <label>Privater Schlüssel<input type="file" name="key" accept=".pem,.key,application/x-pem-file" /></label>
+                <small>Bei Let’s Encrypt „privkey.pem“. Er wird verschlüsselt gespeichert und nie wieder angezeigt.</small>
+              </div>
+              <label>Port<input type="number" name="port" min="1" max="65535" required /></label>
+              <small>Üblich ist 443. Unter Linux brauchen Ports unter 1024 ein eigenes Recht.</small>
+              <label class="check"><input type="checkbox" name="redirect" />Besucher von Port 80 zu HTTPS weiterleiten</label>
+              <label class="check"><input type="checkbox" name="strict" />Nur TLS 1.3 erlauben</label>
+              <small>Aktuelle Browser nutzen es immer. Sehr alte Geräte kommen dann nicht mehr auf die Seite.</small>
+            </div>
+            <div class="actions">
+              <button type="button" class="outline" id="doorForget" hidden>Zertifikat löschen</button
+              ><button type="submit" class="primary">Prüfen und speichern</button>
+            </div>
+          </form>
           <form data-part="offsite" id="offsiteForm" hidden>
             <p>
               Jeden Tag geht eine Kopie von Bots, Einstellungen und Konten an einen zweiten Ort. Geht der Server kaputt oder
@@ -337,8 +403,7 @@
                 und lass ihn im Zweifel prüfen.
               </p>
               <label>Name<input type="text" id="draftOwner" maxlength="200" autocomplete="name" /></label>
-              <label>Anschrift<textarea id="draftAddress" rows="2" maxlength="500" placeholder="Straße und Hausnummer&#10;Postleitzahl und Ort"></textarea></label>
-              <small>Eine Adresse, unter der dich Post erreicht. Ein Postfach reicht nicht.</small>
+              <label>Anschrift<textarea id="draftAddress" rows="2" maxlength="500" placeholder="Straße und Hausnummer&#10;Postleitzahl und Ort"></textarea><small>Eine Adresse, unter der dich Post erreicht. Ein Postfach reicht nicht.</small></label>
               <label>E-Mail-Adresse<input type="email" id="draftMail" maxlength="200" autocomplete="email" /></label>
               <label>Telefon, wenn du möchtest<input type="tel" id="draftPhone" maxlength="60" autocomplete="tel" /></label>
               <label>Anbieter des Servers, mit Ort<input type="text" id="draftHost" maxlength="300" placeholder="z. B. Muster Hosting GmbH, Berlin" autocomplete="off" /></label>
@@ -362,6 +427,24 @@
               Die Skripte für Linux und Windows und alle Schritte stehen in der
               <a target="_blank" rel="noopener noreferrer" href="https://der-felix.github.io/Discord-Bot-Management-Interface/#checkmk">Anleitung ↗</a>.
             </p>
+          </div>
+          <div data-part="safety" id="safety" hidden>
+            <div class="release">
+              <div>
+                <h3 id="releaseTitle">Version</h3>
+                <p id="releaseText"></p>
+              </div>
+              <a class="outline" id="releaseLink" target="_blank" rel="noopener noreferrer" hidden>Ansehen ↗</a>
+              <button type="button" class="outline" id="releaseLook" data-icon="search">Jetzt nachsehen</button>
+            </div>
+            <label class="check"><input type="checkbox" id="releaseOn" />Jeden Tag nach einer neuen Version sehen</label>
+            <small>Der Server fragt dafür GitHub nach der neuesten Nummer. GitHub sieht dabei nur seine IP-Adresse. Installiert wird nichts von selbst.</small>
+            <h3>Sicherheitscheck</h3>
+            <div class="findings" id="safetyList" role="status"></div>
+            <details id="changes">
+              <summary>Was sich geändert hat</summary>
+              <div></div>
+            </details>
           </div>
           <div data-part="entries" hidden>
             <div class="partHead"><p>Wer hat zuletzt was geändert? Einträge bleiben ein Jahr, Adressen und Namen gelöschter Konten 90 Tage.</p></div>
@@ -464,6 +547,21 @@
           <button type="submit" class="primary" id="settingsSave">Speichern</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="actions" aria-labelledby="actionsTitle">
+      <div class="heading">
+        <h2 id="actionsTitle"></h2>
+        <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+      </div>
+      <div class="actionPlace"><label>Server<select id="actionServer"></select></label></div>
+      <p id="actionState" role="status"></p>
+      <div class="actionBody">
+        <div class="actionSide">
+          <label class="search" data-icon="search"><input type="search" id="actionSearch" placeholder="Aktion suchen …" aria-label="Aktion suchen" autocomplete="off" /></label>
+          <div id="actionList"></div>
+        </div>
+        <form id="actionForm"></form>
+      </div>
     </dialog>
     <dialog id="persona" aria-labelledby="personaTitle">
       <form method="dialog" id="personaForm">
@@ -575,6 +673,35 @@
           <h3>Warteschlange <span id="playerCount"></span></h3>
           <ol id="playerQueue"></ol>
         </div>
+        <details class="area" id="playerShare">
+          <summary><span><strong>Mit anderen teilen</strong><small>Links, mit denen Gäste ohne Konto zuschauen, Titel wünschen oder steuern</small></span></summary>
+          <div id="playerLinks"></div>
+          <div id="playerFresh" hidden>
+            <p></p>
+            <div class="line">
+              <input readonly aria-label="Link zur Warteschlange" />
+              <button type="button" class="outline">Kopieren</button>
+            </div>
+            <small id="playerLocal">Dieser Link öffnet sich nur auf dem Gerät, auf dem das Programm läuft. Für Gäste brauchst du eine eigene Domain, siehe README.</small>
+          </div>
+          <div id="playerNew">
+            <label>Name<input id="linkName" maxlength="40" autocomplete="off" placeholder="z. B. Party am Freitag" /></label>
+            <label>Gäste dürfen<select id="linkLevel">
+              <option value="look">nur zuschauen</option>
+              <option value="wish" selected>Titel wünschen</option>
+              <option value="steer">wünschen und steuern</option>
+            </select></label>
+            <label>Gültig<select id="linkDays">
+              <option value="1">1 Tag</option>
+              <option value="7" selected>7 Tage</option>
+              <option value="30">30 Tage</option>
+              <option value="365">1 Jahr</option>
+            </select></label>
+            <button type="button" class="outline" id="linkAdd">Link anlegen</button>
+          </div>
+          <label class="check"><input type="checkbox" id="linkListed" />Für alle Besucher auf der Statusseite zeigen</label>
+          <small id="linkHint"></small>
+        </details>
         <p class="err" role="alert"></p>
         <div class="actions"><button type="button" class="outline close">Schließen</button></div>
       </form>
@@ -696,6 +823,15 @@
           <p data-permission="ai">
             KI-Chat · Eigener API-Schlüssel. Für einen Kanal ohne Erwähnung der „Message Content Intent“.
           </p>
+          <p data-permission="channels">
+            Kanal-Automatik · Reaktionen hinzufügen, Nachrichten verwalten, Threads erstellen. Für Kanäle nur mit
+            Bildern der „Message Content Intent“.
+          </p>
+          <p data-permission="temproles">
+            Rollen auf Zeit · Rollen verwalten. Für neue Mitglieder der „Server Members Intent“.
+          </p>
+          <p data-permission="daily">Frage des Tages · Threads erstellen.</p>
+          <p data-permission="bump">Bump-Erinnerung · Der „Message Content Intent“.</p>
         </details>
         <label id="rulebox" hidden
           >Serverregeln (optional)<textarea
@@ -716,91 +852,145 @@
       </form>
     </dialog>
     <dialog id="login" aria-labelledby="loginTitle">
-      <div class="heading">
-        <h2 id="loginTitle">Dein Konto</h2>
-        <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
-      </div>
-      <div class="tabs" role="tablist" aria-label="Bereich">
-        <button type="button" role="tab" data-tab="self">Konto</button>
-        <button type="button" role="tab" data-tab="safety">Anmeldung</button>
-        <button type="button" role="tab" data-tab="seats">Geräte</button>
-        <button type="button" role="tab" data-tab="contact">E-Mail</button>
-        <button type="button" role="tab" data-tab="look">Darstellung</button>
-        <button type="button" role="tab" data-tab="outside">Von außen</button>
-      </div>
-      <div data-part="self" hidden>
-        <div class="nameLine">
-          <label>Name<input type="text" id="ownName" maxlength="32" autocomplete="off" spellcheck="false" /></label>
-          <button type="button" class="outline" id="saveName">Ändern</button>
+      <div class="accountSide">
+        <div class="whoami">
+          <span class="initial" id="ownFace" aria-hidden="true"></span>
+          <div>
+            <h2 id="loginTitle">Dein Konto</h2>
+            <small id="ownRole"></small>
+          </div>
         </div>
-        <p id="ownRole"></p>
-        <div class="signOut">
-          <button type="button" class="outline" id="signOut">Abmelden</button>
+        <div class="tabs" role="tablist" aria-label="Bereich" aria-orientation="vertical">
+          <button type="button" role="tab" data-tab="self" data-icon="user">Profil</button>
+          <button type="button" role="tab" data-tab="safety" data-icon="shield">Anmeldung</button>
+          <button type="button" role="tab" data-tab="seats" data-icon="phone">Geräte</button>
+          <button type="button" role="tab" data-tab="contact" data-icon="mail">E-Mail</button>
+          <button type="button" role="tab" data-tab="look" data-icon="sliders">Darstellung</button>
+          <button type="button" role="tab" data-tab="outside" data-icon="server">Von außen</button>
         </div>
-        <h3>Deine Daten</h3>
-        <p>
-          Die Datei enthält alles, was hier über dich gespeichert ist. Löschst du dein Konto, verschwindet das meiste sofort,
-          dein Name im Verlauf nach 90 Tagen. Bots bleiben erhalten.
-        </p>
-        <div class="signOut">
-          <button type="button" class="outline" id="ownData">Herunterladen</button>
-          <button type="button" class="outline" id="ownEnd">Konto löschen</button>
-        </div>
-        <p class="legalLinks" hidden></p>
+        <button type="button" class="outline" id="signOut" data-icon="x">Abmelden</button>
       </div>
-      <div data-part="safety" hidden>
-        <h3>Passkeys</h3>
-        <p id="keyState"></p>
-        <div id="keyList"></div>
-        <div class="signOut"><button type="button" class="outline" id="addKey" data-icon="key">Passkey hinzufügen</button></div>
-        <h3>Zwei-Faktor-Anmeldung</h3>
-        <p id="secondState"></p>
-        <div class="signOut" id="secondButtons"></div>
-        <form id="passwordForm">
-          <h3>Passwort ändern</h3>
-          <p>Deine anderen Geräte werden dabei abgemeldet.</p>
-          <input type="text" name="user" autocomplete="username" hidden />
-          <label>Bisheriges Passwort<input type="password" name="old" required maxlength="200" autocomplete="current-password" /></label>
-          <label>Neues Passwort<input type="password" name="password" required minlength="12" maxlength="200" autocomplete="new-password" /></label>
-          <small id="passwordHint"></small>
-          <label>Neues Passwort wiederholen<input type="password" name="repeat" required maxlength="200" autocomplete="new-password" /></label>
-          <div class="actions"><button type="submit" class="primary">Passwort ändern</button></div>
+      <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
+      <div class="accountMain">
+        <p class="err" role="alert"></p>
+        <div data-part="self" hidden>
+          <h3>Profil</h3>
+          <section class="pane">
+            <div class="nameLine">
+              <label>Name<input type="text" id="ownName" maxlength="32" autocomplete="off" spellcheck="false" /></label>
+              <button type="button" class="outline" id="saveName">Ändern</button>
+            </div>
+            <small>Damit meldest du dich an, und so sehen dich die anderen Konten.</small>
+          </section>
+          <div class="panes">
+            <section class="pane">
+              <h4>Deine Daten</h4>
+              <p>Alles, was hier über dich gespeichert ist, in einer Datei.</p>
+              <button type="button" class="outline" id="ownData" data-icon="down">Herunterladen</button>
+            </section>
+            <section class="pane">
+              <h4>Konto löschen</h4>
+              <p>Das meiste verschwindet sofort, dein Name im Verlauf nach 90 Tagen. Bots bleiben erhalten.</p>
+              <button type="button" class="outline" id="ownEnd" data-icon="trash">Konto löschen</button>
+            </section>
+          </div>
+          <p class="legalLinks" hidden></p>
+        </div>
+        <div data-part="safety" hidden>
+          <h3>Anmeldung</h3>
+          <dl class="safeState">
+            <div><dt>Passkeys</dt><dd id="safeKeys">–</dd></div>
+            <div><dt>Zwei-Faktor</dt><dd id="safeSecond">–</dd></div>
+          </dl>
+          <div class="panes">
+            <section class="pane">
+              <h4>Passkeys</h4>
+              <p id="keyState"></p>
+              <div id="keyList"></div>
+              <button type="button" class="outline" id="addKey" data-icon="key">Passkey hinzufügen</button>
+            </section>
+            <section class="pane">
+              <h4>Zwei-Faktor-Anmeldung</h4>
+              <p id="secondState"></p>
+              <div class="signOut" id="secondButtons"></div>
+            </section>
+          </div>
+          <form id="passwordForm" class="pane">
+            <h4>Passwort ändern</h4>
+            <p>Deine anderen Geräte werden dabei abgemeldet.</p>
+            <input type="text" name="user" autocomplete="username" hidden />
+            <div class="fields">
+              <label>Bisheriges Passwort<input type="password" name="old" required maxlength="200" autocomplete="current-password" /></label>
+              <label>Neues Passwort<input type="password" name="password" required minlength="12" maxlength="200" autocomplete="new-password" /></label>
+              <label>Neues Passwort wiederholen<input type="password" name="repeat" required maxlength="200" autocomplete="new-password" /></label>
+            </div>
+            <small id="passwordHint"></small>
+            <button type="submit" class="primary">Passwort ändern</button>
+          </form>
+        </div>
+        <div data-part="seats" hidden>
+          <h3>Geräte</h3>
+          <p>Hier bist du gerade angemeldet. Kennst du ein Gerät oder eine Adresse nicht, melde es ab und ändere dein Passwort. Die Adressen siehst nur du, mit dem Abmelden sind sie gelöscht.</p>
+          <div id="seatList"></div>
+          <button type="button" class="outline" id="signOutAll">Auf allen Geräten abmelden</button>
+        </div>
+        <form data-part="look" id="lookForm" hidden>
+          <h3>Darstellung</h3>
+          <div class="panes">
+            <section class="pane">
+              <h4>Farben</h4>
+              <p>Gilt für diesen Browser.</p>
+              <div class="choiceRow" role="group" aria-label="Farben" id="lookTheme">
+                <button type="button" class="outline" data-theme-choice="light" data-icon="sun">Hell</button>
+                <button type="button" class="outline" data-theme-choice="dark" data-icon="moon">Dunkel</button>
+              </div>
+            </section>
+            <section class="pane">
+              <h4>Startseite</h4>
+              <label>Nach dem Anmelden öffnen<select name="start">
+                <option value="home">Übersicht mit deinen Bots</option>
+                <option value="board">Dein Dashboard</option>
+              </select></label>
+            </section>
+          </div>
+          <section class="pane">
+            <h4>Als App</h4>
+            <p id="appNote"></p>
+            <button type="button" class="outline" id="appInstall" data-icon="download" hidden>Installieren</button>
+          </section>
+          <section class="pane">
+            <h4>Aufbau der Seite</h4>
+            <p>Beim Laden baut sich die Seite aus Linien auf. Wie kräftig und wie lange, bestimmst du. Es gilt nur für dein Konto, auf allen Geräten.</p>
+            <p id="lookCalm" hidden>Dein Gerät möchte weniger Bewegung, deshalb bleibt der Effekt hier aus.</p>
+            <div class="fields">
+              <label>Stärke <output id="lookStrength"></output><input type="range" name="strength" min="0" max="200" step="10" /></label>
+              <label>Dauer <output id="lookLength"></output><input type="range" name="pace" min="5" max="100" step="5" /></label>
+            </div>
+            <div class="signOut">
+              <button type="button" class="outline" id="lookShow" data-icon="play">Ansehen</button>
+              <button type="button" class="outline" id="lookUsual">Zurücksetzen</button>
+            </div>
+          </section>
+        </form>
+        <div data-part="outside" hidden>
+          <h3>Von außen</h3>
+          <p id="outsideNote"></p>
+          <div id="outsideList"></div>
+          <p>Die Anmeldeseite siehst du in einem privaten Fenster deines Browsers. Einbetten lässt sie sich zum Schutz vor Betrug nirgends.</p>
+        </div>
+        <form data-part="contact" id="contactForm" hidden>
+          <h3>E-Mail</h3>
+          <section class="pane">
+            <p id="contactState"></p>
+            <div class="nameLine">
+              <label>E-Mail-Adresse<input type="email" name="mail" required maxlength="200" autocomplete="email" /></label>
+              <button type="submit" class="outline">Bestätigen</button>
+            </div>
+            <label class="check"><input type="checkbox" class="switch" id="contactAlerts" />Schreib mir, wenn einer meiner Bots ausfällt</label>
+            <button type="button" class="outline" id="contactOff">Adresse entfernen</button>
+          </section>
         </form>
       </div>
-      <div data-part="seats" hidden>
-        <p>Hier bist du gerade angemeldet. Kennst du ein Gerät oder eine Adresse nicht, melde es ab und ändere dein Passwort. Die Adressen siehst nur du, mit dem Abmelden sind sie gelöscht.</p>
-        <div id="seatList"></div>
-        <div class="signOut"><button type="button" class="outline" id="signOutAll">Auf allen Geräten abmelden</button></div>
-      </div>
-      <form data-part="look" id="lookForm" hidden>
-        <p>Beim Laden baut sich die Seite aus Linien auf. Wie kräftig und wie lange, bestimmst du. Es gilt nur für dein Konto, auf allen Geräten.</p>
-        <p id="lookCalm" hidden>Dein Gerät möchte weniger Bewegung, deshalb bleibt der Effekt hier aus.</p>
-        <label>Stärke <output id="lookStrength"></output><input type="range" name="strength" min="0" max="200" step="10" /></label>
-        <label>Dauer <output id="lookLength"></output><input type="range" name="pace" min="5" max="100" step="5" /></label>
-        <div class="signOut">
-          <button type="button" class="outline" id="lookShow" data-icon="play">Ansehen</button>
-          <button type="button" class="outline" id="lookUsual">Zurücksetzen</button>
-        </div>
-        <label>Nach dem Anmelden öffnen<select name="start">
-          <option value="home">Übersicht mit deinen Bots</option>
-          <option value="board">Dein Dashboard</option>
-        </select></label>
-      </form>
-      <div data-part="outside" hidden>
-        <p id="outsideNote"></p>
-        <div id="outsideList"></div>
-        <p>Die Anmeldeseite siehst du in einem privaten Fenster deines Browsers. Einbetten lässt sie sich zum Schutz vor Betrug nirgends.</p>
-      </div>
-      <form data-part="contact" id="contactForm" hidden>
-        <p id="contactState"></p>
-        <div class="nameLine">
-          <label>E-Mail-Adresse<input type="email" name="mail" required maxlength="200" autocomplete="email" /></label>
-          <button type="submit" class="outline">Bestätigen</button>
-        </div>
-        <label class="check"><input type="checkbox" id="contactAlerts" />Schreib mir, wenn einer meiner Bots ausfällt</label>
-        <div class="signOut"><button type="button" class="outline" id="contactOff">Adresse entfernen</button></div>
-      </form>
-      <p class="err" role="alert"></p>
     </dialog>
     <dialog id="tile" aria-labelledby="tileTitle">
       <form method="dialog" id="tileForm">
@@ -821,6 +1011,7 @@
         <h2 id="outsideTitle"></h2>
         <div id="outsideSize" role="group" aria-label="Größe">
           <button type="button" class="outline" data-size="wide" aria-pressed="true">Computer</button>
+          <button type="button" class="outline" data-size="tablet" aria-pressed="false">Tablet</button>
           <button type="button" class="outline" data-size="phone" aria-pressed="false">Handy</button>
         </div>
         <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
@@ -883,17 +1074,7 @@
         </div>
       </form>
     </dialog>
-    <dialog id="menu" aria-labelledby="menuTitle">
-      <div class="heading">
-        <h2 id="menuTitle">Mehr</h2>
-        <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
-      </div>
-      <a href="#modules" data-icon="grid">Module</a>
-      <a href="#log" data-icon="pulse">Aktivität</a>
-      <a href="#users" class="manage-link" data-icon="shield" hidden>Verwaltung</a>
-      <button type="button" id="menuTheme" data-icon="sun">Hell oder dunkel</button>
-      <button type="button" id="menuHelp" data-icon="help">Hilfe</button>
-    </dialog>
+
     <dialog id="second" aria-labelledby="secondTitle">
       <form method="dialog" id="secondForm">
         <div class="heading">
@@ -1057,12 +1238,28 @@
       <section id="uptimePublic">
         <h3>Öffentliche Statusseite</h3>
         <label class="check"><input type="checkbox" id="uptimeShown" />Diesen Bot auf der Seite zeigen</label>
-        <small>Besucher sehen den Namen von hier, Verfügbarkeit und Meldungen. Server, Module und Tokens stehen dort nie.</small>
+        <small>Besucher sehen den Namen von hier, Verfügbarkeit und Meldungen. Namen von Servern und Mitgliedern oder Tokens stehen dort nie.</small>
         <div class="line" id="uptimeLink">
           <input readonly aria-label="Link zur Statusseite" />
           <button type="button" class="outline">Kopieren</button>
         </div>
         <small id="uptimeLocal">Dieser Link öffnet sich nur auf dem Gerät, auf dem das Programm läuft. Für Besucher brauchst du eine eigene Domain, siehe README.</small>
+        <fieldset id="uptimeExtras">
+          <legend>Was die Seite noch zeigt</legend>
+          <div>
+            <label class="check"><input type="checkbox" value="picture" />Profilbild</label>
+            <label class="check"><input type="checkbox" value="servers" />Zahl der Server</label>
+            <label class="check"><input type="checkbox" value="members" />Zahl der Mitglieder</label>
+            <label class="check"><input type="checkbox" value="since" />Verbunden seit</label>
+            <label class="check"><input type="checkbox" value="latency" />Antwortzeit</label>
+            <label class="check"><input type="checkbox" value="commands" />Benutzte Befehle</label>
+            <label class="check"><input type="checkbox" value="modules" />Was der Bot kann</label>
+            <label class="check"><input type="checkbox" value="invite" />Knopf zum Einladen</label>
+            <label class="check"><input type="checkbox" value="song" />Laufender Titel</label>
+          </div>
+          <label>Beschreibung<textarea id="uptimeAbout" maxlength="300" rows="2" placeholder="Was macht der Bot? (optional)"></textarea></label>
+          <small>Eine Warteschlange für alle gibst du unter „Musik steuern“ frei.</small>
+        </fieldset>
       </section>
       <section id="uptimeWarn">
         <h3>Warnung in Discord</h3>

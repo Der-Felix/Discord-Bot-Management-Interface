@@ -1,0 +1,2450 @@
+ Die Direktnachricht kam nicht an.	 私信没有送达。
+ Die automatische Strafe wurde ausgeführt.	 已自动执行处罚。
+ · weitere Titel der Liste folgen automatisch	 · 列表里的更多曲目会自动接着添加
+ ⚠️ nicht erreichbar	 ⚠️ 无法连接
+(Server verwalten)	（管理服务器）
+(ohne Text)	（无文字）
+**Bibliothek** · Zum Abspielen eine Nummer wählen	**曲库** · 选个编号来播放
+**Nur für das Team**\n	**仅限管理团队**\n
+0 bis 200, Standard: 100 (Originalqualität)	0 到 200，默认 100（原始音质）
+Ab diesem Level	从这个等级起
+Ab so vielen	达到这个数量起
+Ab welcher Sekunde (Standard: 0)	从第几秒开始（默认 0）
+Ablehnen	拒绝
+Abonniert eine Quelle	订阅一个来源
+Adresse nicht erlaubt	不允许的地址
+Alle Befehle dieses Bereichs	此分类下的所有命令
+Alle dürfen wieder rein	所有人都可以重新进入
+Alle im Sprachkanal dürfen die Musik steuern.	语音频道里的所有人都能控制音乐。
+Alles spricht dafür.	一切迹象都指向它。
+An welches Team geht deine Nachricht?	你想给哪个团队发消息？
+Angebote im Shop	商店里的商品
+Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.	置顶消息和超过 14 天的消息会保留。
+Annehmen	接受
+Antwort gelöscht.	回复已删除。
+Antwortet automatisch auf Wörter	自动回复关键词
+Antwortet dem Mitglied in diesem Thread	在此子区回复该成员
+Antwortet in einem Kanal auf alles	在某个频道里回答所有消息
+Anzahl (Standard: 1)	数量（默认 1）
+Anzahl der Seiten (Standard: 6)	骰子面数（默认 6）
+April	4月
+Arabisch	阿拉伯语
+Audio	音频
+Audio- oder Videodatei, maximal 25 MiB	音频或视频文件，最大 25 MiB
+Audit-Log einsehen	查看审核日志
+Auf YouTube suchen	在 YouTube 上搜索
+Auf diesem Bot ist noch kein Modul aktiv.	这个机器人还没有启用任何模块。
+Auf keinen Fall.	绝对不行。
+Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	我们共同的服务器里暂时没有团队接收消息。
+Aufnahme löschen statt senden	删除录音，不发送
+August	8月
+Auswahlmenü	下拉菜单
+Automatische Rolle	自动身份组
+Autoplay ist aus.	自动播放已关闭。
+Bannen	封禁
+Bannt ein Mitglied	封禁一名成员
+Bass	低音
+Beantwortet jede Frage	回答任何问题
+Beende zuerst die Musik mit `/stop`.	请先用 `/stop` 停止音乐。
+Beendet das Gespräch in diesem Thread	结束此子区里的对话
+Beendet ein Abo	取消订阅
+Beendet ein Gewinnspiel sofort	立即结束抽奖
+Beendet sie und sendet die Datei	结束并发送文件
+Beendet – keine Teilnehmenden	已结束 – 无人参与
+Begrenzt deinen Raum	限制你房间的人数
+Begrüßt neue Mitglieder und gibt ihnen eine Rolle	欢迎新成员并给他们身份组
+Begrüßt zusätzlich per Direktnachricht	同时发送欢迎私信
+Begrüßung	欢迎语
+Begrüßung und Rolle sind abgeschaltet.	欢迎语和身份组已关闭。
+Beigetreten	已加入
+Beitritte und Austritte	加入与离开
+Beleidigungen	辱骂
+Benennt deinen Raum um	重命名你的房间
+Beschreibung	描述
+Besitzen	拥有
+Bessere Modelle kosten mehr	更好的模型费用更高
+Bestraft ab einer Anzahl von Verwarnungen automatisch	警告达到一定次数时自动处罚
+Bestraft alle, wenn zu viele auf einmal beitreten	短时间内大量加入时处罚所有人
+Bestätigen	验证
+Bestätigt	已验证
+Bestätigung abgeschaltet.	验证已关闭。
+Betroffenes Mitglied	相关成员
+Bewerben	申请
+Bewerbung ablehnen	拒绝申请
+Bewerbung angenommen	申请已通过
+Bietet einen Tausch an	发起交换
+Bietet etwas an	提供点东西
+Bild senden?	发送图片吗？
+Bildadresse (https)	图片地址（https）
+Bist du ein Mensch?	你是真人吗？
+Bitte Audio oder Video hochladen, z. B. MP3, WAV, FLAC, MP4 oder WebM.	请上传音频或视频，例如 MP3、WAV、FLAC、MP4 或 WebM。
+Bitte eine Datei auswählen.	请选择一个文件。
+Bitte eine Discord-Datei bis 25 MiB auswählen.	请选择一个不超过 25 MiB 的 Discord 文件。
+Bitte eine Frage angeben.	请输入一个问题。
+Bitte einen einzelnen YouTube- oder Spotify-Link angeben.	请提供单个 YouTube 或 Spotify 链接。
+Bitte mindestens zwei Antworten angeben.	请至少给出两个选项。
+Bitte noch einmal.	请再试一次。
+Bitte nutze einen einzelnen Spotify-Titel als https://open.spotify.com/track/…	请使用单首 Spotify 歌曲链接，例如 https://open.spotify.com/track/…
+Bitte verlinke ein einzelnes YouTube-Video, keine Playlist.	请链接单个 YouTube 视频，不要播放列表。
+Bitte verlinke eine einzelne Audio- oder Videodatei, z. B. MP3, FLAC oder MP4.	请链接单个音频或视频文件，例如 MP3、FLAC 或 MP4。
+Blockiert Beleidigungen nach Discords Wortlisten	用 Discord 的词库拦截辱骂
+Blockiert Einladungen zu anderen Servern	拦截其他服务器的邀请
+Blockiert Links	拦截链接
+Blockiert Nachrichten mit vielen Erwähnungen	拦截大量提及的消息
+Blockiert Wörter	屏蔽词语
+Blockiert, was Discord als Spam erkennt	拦截 Discord 识别为垃圾信息的内容
+Boosts	助力
+Bremst den Kanal	开启频道慢速模式
+Buchstabe oder ganzes Wort	一个字母或整个单词
+Chattet mit Claude	和 Claude 聊天
+Chinesisch	中文
+Claude Haiku 5.5 (am günstigsten)	Claude Haiku 5.5（最便宜）
+Claude Opus 5.6 (am besten)	Claude Opus 5.6（最强）
+Claude Sonnet 5.6 (günstiger)	Claude Sonnet 5.6（较便宜）
+Claude ist gerade überlastet. Versuch es gleich noch einmal.	Claude 现在太忙了，请稍后再试。
+Community	社区
+Da ist kein Platz.	那里没有空位了。
+Dabei	参加
+Dafür brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	你需要“管理服务器”或“管理表情符号与贴纸”权限。
+Dafür brauchst du „Events verwalten“.	你需要“管理活动”权限才能这样做。
+Dafür brauchst du „Kanäle verwalten“.	你需要“管理频道”权限才能这样做。
+Dafür brauchst du „Mitglieder moderieren“ oder die Rolle des Teams.	你需要“禁言成员”权限或管理团队身份组。
+Dafür brauchst du „Mitglieder verschieben“.	你需要“移动成员”权限才能这样做。
+Dafür brauchst du „Nachrichten verwalten“.	你需要“管理消息”权限才能这样做。
+Dafür brauchst du „Rollen verwalten“.	你需要“管理身份组”权限才能这样做。
+Dafür brauchst du „Server verwalten“.	你需要“管理服务器”权限才能这样做。
+Dafür fehlt dir das nötige Recht.	你没有权限这样做。
+Dafür muss das Modul „Spielgeld“ aktiv sein.	需要先启用“经济”模块。
+Dafür reicht dein Guthaben nicht.	你的余额不够。
+Darauf kannst du wetten.	这事你可以打赌。
+Darin gibt es nichts vorzulesen.	里面没有可朗读的内容。
+Darin steht kein Text.	里面没有文字。
+Darüber entscheidet das Team.	这由管理团队决定。
+Darüber wurde schon entschieden.	这件事已经有结果了。
+Das Gewinnspiel wird jetzt ausgelost.	正在抽取中奖者。
+Das Guthaben des API-Kontos ist aufgebraucht.	API 账户余额已用完。
+Das Mindestalter darf höchstens 365 Tage sein.	最低账号年龄最多为 365 天。
+Das Mitglied ist ungültig.	该成员无效。
+Das Team hat gerade sehr viele Gespräche. Versuche es später.	管理团队现在对话太多，请稍后再试。
+Das Team hat gerade zu viele offene Bewerbungen.	管理团队现在待处理的申请太多了。
+Das bleibt besser ein Geheimnis.	这个还是保密比较好。
+Das darf nur das Team.	只有管理团队才能这样做。
+Das darf nur die DJ-Rolle.	只有 DJ 身份组才能这样做。
+Das dürfen nur Administratoren.	只有管理员才能这样做。
+Das dürfen nur Personen im aufgenommenen Kanal.	只有被录音频道里的人才能这样做。
+Das entscheidet das Team.	这由管理团队来决定。
+Das geht nicht bei Inhabern und Administratoren.	这对服务器所有者和管理员无效。
+Das geht nur im Thread eines Gesprächs.	只能在对话子区里使用。
+Das geht nur in deinem eigenen Raum.	只能在你自己的房间里使用。
+Das geht nur in einem Ticket.	只能在工单里使用。
+Das geht weder bei dir selbst noch bei mir.	对你对我都不行。
+Das gibt es hier nicht. Schau in `/shop list`.	这里没有这个。看看 `/shop list` 吧。
+Das gibt es nicht.	没有这个东西。
+Das ist nicht dein Spiel. Starte mit `/casino blackjack`.	这不是你的游戏。用 `/casino blackjack` 开一局吧。
+Das kostenlose Kontingent des Übersetzers ist für heute aufgebraucht.	今天的翻译免费额度用完了。
+Das war die falsche Zahl.	数字不对。
+Das war falsch. Versuche es in 20 Sekunden noch einmal.	答错了。20 秒后再试。
+Das war zu schnell. Warte eine Minute.	太快了，等一分钟吧。
+Das wurde schon geraten.	这个已经猜过了。
+Datei aus /backup export	来自 /backup export 的文件
+Datei hinzufügen	添加文件
+Datei nicht mehr vorhanden. Bitte erneut suchen.	文件已经不存在了，请重新搜索。
+Datei zuordnen	指定文件
+Dateien anhängen	上传文件
+Datum	日期
+Dauer in Minuten (höchstens 40320 = 28 Tage)	时长（分钟，最多 40320 = 28 天）
+Dazu kann ich nichts sagen.	这个我没法评论。
+Dein Geburtstag ist gelöscht.	你的生日已删除。
+Dein Sprachkanal hat sich geändert.	你的语音频道已经变了。
+Dein Tipp	你的猜测
+Dein Vorschlag	你的建议
+Deine Antwort	你的回复
+Deine Bewerbung liegt schon beim Team.	管理团队已经收到你的申请了。
+Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	你的消息无法送达，请稍后再试。
+Deine höchste Rolle muss über der des Mitglieds stehen.	你的最高身份组必须高于该成员的。
+Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	API 密钥被拒绝，运营者需要在控制面板中检查。
+Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	间隔至少要十分钟，例如 `12h`。
+Der Bot bleibt dauerhaft in deinem Sprachkanal	机器人会一直待在你的语音频道里
+Der Dienst hat unverständlich geantwortet.	服务返回了无法读取的回复。
+Der Dienst ist gerade nicht erreichbar.	服务暂时无法连接。
+Der Download hat zu lange gedauert.	下载耗时太长了。
+Der Kanal ist nicht mehr gebremst.	慢速模式已关闭。
+Der Kanal ist ungültig.	频道无效。
+Der Link führt aus der Musikbibliothek heraus.	该链接指向曲库之外。
+Der Link ist ungültig.	链接无效。
+Der Musikordner ist nicht beschreibbar.	音乐文件夹无法写入。
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten (höchstens 32 Zeichen).	名称只能包含小写字母、数字、- 和 _（最多 32 个字符）。
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten.	名称只能包含小写字母、数字、- 和 _。
+Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).	缺少名称，或商店已满（最多 25 件商品）。
+Der Tausch wurde abgelehnt.	交换被拒绝了。
+Der Titel ist bereits zu Ende.	这首曲目已经播完了。
+Der Zählkanal ist abgeschaltet.	数数频道已关闭。
+Der Übersetzer konnte diesen Text nicht übersetzen.	翻译服务没能翻译这段文字。
+Deutsch	德语
+Dezember	12月
+Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.	请求被拒绝了，详情见程序日志。
+Die Antwort ist zu groß.	回复内容太长了。
+Die Anzeige erscheint gleich unten im Kanal.	面板马上会出现在频道底部。
+Die Aufnahme ließ sich nicht senden. Ich brauche hier das Recht „Dateien anhängen“.	录音无法发送，我需要这里的“上传文件”权限。
+Die Aufnahme ließ sich nicht umwandeln.	录音无法转换。
+Die Aufnahme lässt sich nicht speichern.	录音无法保存。
+Die Aufnahme war leer: Niemand, der zugestimmt hat, war zu hören.	录音是空的：没有录到任何已同意者的声音。
+Die Begrüßung bekommt ein Bild.	欢迎语会附带一张图片。
+Die Bestätigung ist abgeschaltet.	验证已关闭。
+Die Datei in der Musikbibliothek ist leer.	曲库中的这个文件是空的。
+Die Datei ist in der Musikbibliothek nicht erreichbar.	在曲库中无法访问该文件。
+Die Dauer ist ungültig.	时长无效。
+Die Musik steuert hier nur die DJ-Rolle. Mit `/skip` kannst du abstimmen.	这里只有 DJ 身份组能控制音乐。你可以用 `/skip` 投票。
+Die Musikbibliothek liefert die Datei gerade nicht aus.	曲库暂时无法提供该文件。
+Die Musikbibliothek verweigert den Zugriff auf diese Datei.	曲库拒绝访问该文件。
+Die Nachricht verschwindet gleich.	这条消息马上就会消失。
+Die Nutzer-ID ist ungültig.	用户 ID 无效。
+Die Rolle ist ungültig.	身份组无效。
+Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	机器人所在的电脑不支持语音输出。
+Die Sprachausgabe war leer.	语音输出为空。
+Die Sterne schweigen.	星星沉默不语。
+Die Warteschlange ist leer. Starte zuerst etwas mit `/play`.	队列是空的。先用 `/play` 点首歌吧。
+Die lokale Datei konnte nicht konvertiert werden.	本地文件无法转换。
+Diese Adresse ist nicht erlaubt.	不允许使用这个地址。
+Diese Art von Einträgen gibt es nicht.	没有这种条目。
+Diese Art von Quelle gibt es nicht.	没有这种来源。
+Diese Aufnahme ist schon beendet.	这段录音已经结束了。
+Diese Auswahl gilt nicht mehr.	这个选择已经失效。
+Diese Auswahl ist ungültig.	选择无效。
+Diese Bewerbung gibt es nicht mehr.	这份申请已经不存在了。
+Diese Datei gibt es in der Musikbibliothek nicht.	曲库里没有这个文件。
+Diese Datei ist keine gültige Sicherung.	这个文件不是有效的备份。
+Diese Datei ist nicht abspielbar.	这个文件无法播放。
+Diese Funktion ist deaktiviert. Öffne /menu erneut.	此功能已关闭。请重新打开 /menu。
+Diese Karte gibst du	你给出的卡牌
+Diese Karte gibt es nicht.	没有这张卡牌。
+Diese Karte willst du	你想要的卡牌
+Diese Kategorie gibt es nicht mehr.	这个分类已经不存在了。
+Diese Nachricht ist auf diesem Server nicht erlaubt.	这个服务器不允许发这条消息。
+Diese Nummer gibt es nicht.	没有这个编号。
+Diese Nummer gibt es nicht. Schau in `/queue` nach.	没有这个编号。看看 `/queue` 吧。
+Diese Person ist nicht auf dem Server.	此人不在服务器里。
+Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.	这个播放列表是别人的，换个名字吧。
+Diese Playlist gibt es nicht.	没有这个播放列表。
+Diese Rolle gibt es nicht mehr.	这个身份组已经不存在了。
+Diese Rolle hast du schon.	你已经有这个身份组了。
+Diese Rolle kann nicht vergeben werden.	这个身份组无法授予。
+Diese Runde ist schon vorbei.	这一轮已经结束了。
+Diese Sicherung gibt es nicht mehr.	这个备份已经不存在了。
+Diese Sicherung gibt es nicht.	没有这个备份。
+Diese Sprache gibt es nicht.	没有这种语言。
+Diese Stelle ist gerade nicht erreichbar.	现在无法跳到这个位置。
+Diese Strafe gibt es nicht.	没有这种处罚。
+Diese Verknüpfung gibt es nicht.	没有这个链接。
+Diese Verwarnung gibt es nicht.	没有这条警告。
+Diese Zahl gibt es nicht.	没有这个编号。
+Diesen Auslöser gibt es nicht.	没有这个触发词。
+Diesen Befehl gibt es nicht.	没有这个命令。
+Diesen Filter gibt es nicht.	没有这个过滤器。
+Diesen Sound gibt es nicht mehr.	这个音效已经不存在了。
+Diesen Sound gibt es nicht.	没有这个音效。
+Diesen Sprachkanal gibt es nicht mehr.	这个语音频道已经不存在了。
+Diesen Tag gibt es nicht.	没有这一天。
+Diesen Termin gibt es nicht mehr.	这个活动已经不存在了。
+Diesen Termin gibt es nicht oder er gehört dir nicht.	这个活动不存在，或者不是你的。
+Diesen Textkanal gibt es nicht mehr.	这个文字频道已经不存在了。
+Diesen YouTube-Kanal finde ich nicht.	找不到这个 YouTube 频道。
+Dieser Befehl funktioniert nur auf einem Server.	这个命令只能在服务器里使用。
+Dieser Filter war nicht aktiv.	这个过滤器本来就没开启。
+Dieser Kanal gehört nicht zu diesem Server.	这个频道不属于本服务器。
+Dieser Link ist in der Musikbibliothek nicht erlaubt.	曲库不允许使用这个链接。
+Dieser Link ist schon belegt. Nutze /play.	这个链接已经被占用了。请用 /play。
+Dieser Vorschlag ist zu alt.	这条建议太久了。
+Dieses Angebot ist abgelaufen.	这个报价已经过期。
+Dieses Angebot ist nicht für dich.	这个报价不是给你的。
+Dieses Gewinnspiel ist beendet.	这场抽奖已经结束。
+Dieses Mitglied ist nicht in deinem Raum.	该成员不在你的房间里。
+Dieses Mitglied kann wieder schreiben.	该成员可以重新发言了。
+Dieses Modul ist nicht aktiv.	这个模块未启用。
+Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	游戏结束了。用 `/game` 开一局新的吧。
+Dieses Subreddit ist gerade nicht erreichbar.	这个 subreddit 暂时无法访问。
+Dieses Team nimmt gerade keine Nachrichten an.	这个团队目前不接收消息。
+Dieses Ticket ist schon geschlossen.	这个工单已经关闭了。
+Direkt zu einem Bereich	直接前往某个分类
+Discord ist nicht erreichbar.	无法连接 Discord。
+Discord-Datei nicht verfügbar. Bitte erneut hochladen.	Discord 文件不可用，请重新上传。
+Doppelte Gewinnchance	中奖概率翻倍
+Drei gleiche gewinnen	三个相同即获胜
+Drei in einer Reihe	三连一线
+Du bist noch nicht dran.	还没轮到你。
+Du brauchst Hilfe? Öffne ein Ticket. Nur du und das Team sehen es.	需要帮助？开个工单吧，只有你和管理团队能看到。
+Du darfst diese Rolle nicht vergeben.	你不能授予这个身份组。
+Du darfst hier keine Umfragen erstellen.	你不能在这里发起投票。
+Du hast Hunde ausgeführt	你帮人遛了狗
+Du hast Kisten geschleppt	你搬了箱子
+Du hast Nachhilfe gegeben	你给人上了私教课
+Du hast Pizza ausgeliefert	你送了披萨
+Du hast diese Rolle schon.	你已经有这个身份组了。
+Du hast ein Fahrrad geflickt	你补好了一辆自行车
+Du hast ein Konzert gemischt	你给一场演唱会做了混音
+Du hast ein Logo entworfen	你设计了一个 logo
+Du hast einen Garten umgegraben	你翻整了一座花园
+Du hast einen Server repariert	你修好了一台服务器
+Du hast im Café ausgeholfen	你在咖啡馆帮了忙
+Du hast keine doppelten Karten.	你没有重复的卡牌。
+Du hast schon gewählt.	你已经选过了。
+Du hattest schon deinen Versuch.	你的机会已经用过了。
+Du musst in einem Sprachkanal sein.	你得先进一个语音频道。
+Du nimmst nicht mehr teil.	你已经退出参与了。
+Du spielst hier nicht mit.	你不在这场游戏里。
+Effekt	特效
+Eher nicht.	还是算了吧。
+Eigene Audio- oder Videodatei, maximal 25 MiB	你自己的音频或视频文件，最大 25 MiB
+Eigene Befehle für diesen Server	本服务器的自定义命令
+Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	为本服务器保存你的文件，并在语音频道播放
+Eigene Playlists speichern und abspielen	保存并播放你自己的播放列表
+Eigene Räume	个人房间
+Eigene Sprachkanäle auf Zeit	你专属的临时语音频道
+Bekommt, wer den Befehl nutzt	授予使用该命令的人
+Bildadresse mit https://	以 https:// 开头的图片地址
+Dein Text	你的文字
+Der Link einer Schaltfläche muss mit https:// beginnen.	按钮链接必须以 https:// 开头。
+Die Bildadresse muss mit https:// beginnen.	图片地址必须以 https:// 开头。
+Die Farbe muss wie `#5865f2` aussehen.	颜色格式应类似 `#5865f2`。
+Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `1d`.	看不懂这个冷却时间。请写成 `30s`、`5m` 之类，最长 `1d`。
+Dieser Befehl ist ausgeschaltet.	这个命令已关闭。
+Eigener Befehl	自定义命令
+Eigener Befehl dieses Servers	本服务器的自定义命令
+Eine Schaltfläche braucht eine Beschriftung.	按钮需要一个标签文字。
+Nur wer den Befehl nutzt, sieht die Antwort	只有使用命令的人能看到回复
+Schaltet einen Befehl aus oder wieder ein	关闭或重新开启某个命令
+Steht in Discord unter dem Namen	在 Discord 中显示在名称下方
+Um wen es geht	关于谁
+Wartezeit je Mitglied, z. B. 30s oder 5m	每位成员的冷却时间，例如 30s 或 5m
+Zum Beispiel #5865f2	例如 #5865f2
+Überschrift, macht daraus eine Karte	标题（填写后变为卡片样式）
+Eigener Sound vom Soundboard	来自音效板的自定义音效
+Ein * allein würde alle Links erlauben.	单独一个 * 会放行所有链接。
+Ein * allein würde alles blockieren.	单独一个 * 会拦截一切。
+Ein Upload läuft. Versuche es gleich erneut.	正在上传中，请稍后再试。
+Eine Stunde stummschalten	禁言一小时
+Eine der Karten fehlt in der Sammlung.	收藏里缺少其中一张卡牌。
+Eine der Karten ist nicht mehr da.	其中一张卡牌已经没有了。
+Einen Moment, ich antworte gerade noch.	稍等一下，我还在回答。
+Einladungen	邀请
+Einsatz zurück	退还赌注
+Einstellungen für das Team	管理团队设置
+Einziger Kanal, den Neue sehen	新成员唯一能看到的频道
+Emoji der Reaktion	回应所用的表情
+Englisch	英语
+Entfernt ein Angebot	移除一个商品
+Entfernt eine Verknüpfung	移除一个关联
+Entfernt einen Titel aus der Warteschlange	从队列中移除一首曲目
+Entfernt jemanden aus diesem Ticket	将某人移出此工单
+Entfernt sie aus diesem Kanal	从这个频道移除
+Entscheidung	决定
+Episch	史诗
+Erinnert dich an etwas	提醒你某件事
+Erlaubt sind 1 bis 100 Sterne.	允许 1 到 100 颗星。
+Erlaubt sind 3 bis 100 Beitritte in 5 bis 600 Sekunden.	允许 5 到 600 秒内 3 到 100 人加入。
+Erlaubt sind höchstens 20 Verwarnungen.	最多允许 20 次警告。
+Erlaubte Seiten, mit Komma getrennt	允许的网站，用逗号分隔
+Erledigt, das Mitglied weiß Bescheid.	搞定，已通知该成员。
+Erledigt. Eine Direktnachricht nimmt das Mitglied nicht an.	搞定。该成员不接收私信。
+Errät eine Zahl	猜数字
+Errät gemeinsam ein Wort	一起猜单词
+Erscheint im Audit-Log	会显示在审核日志中
+Erscheint im Audit-Log des Servers	会显示在服务器审核日志中
+Erste Rolle	第一个身份组
+Erstellt	已创建
+Erstellt eine Sicherung	创建备份
+Erwähnungen	提及
+Es fehlt noch ein Text.	还缺少一段文字。
+Es gibt keine weiteren Teilnehmenden.	没有其他参与者。
+Es gibt nichts zu mischen.	没有可打乱的内容。
+Es gibt noch keinen Kanal für Vorschläge (`/manage suggestion channel`).	还没有建议频道（`/manage suggestion channel`）。
+Es gibt schon einen Kanal dafür. Mit `/manage room off` entfernst du ihn.	已经设置过频道了。用 `/manage room off` 移除。
+Es laufen bereits zu viele Gewinnspiele.	进行中的抽奖太多了。
+Es läuft gerade nichts.	现在没有在播放任何内容。
+Es läuft keine Aufnahme.	没有正在进行的录音。
+Es läuft nichts. Gib einen Titel an.	没有在播放。请给出一个曲名。
+Es läuft schon eine Aufnahme.	已经在录音了。
+Es sind noch keine Regeln hinterlegt.	还没有设置任何规则。
+Es sind zu viele Reaktionsrollen eingerichtet.	设置的回应身份组太多了。
+Es warten schon zu viele Texte.	排队中的文字太多了。
+Es wird gerade ein anderer Titel geladen. Versuche es gleich noch einmal.	另一首曲目正在加载，请稍后再试。
+Externe Emojis verwenden	使用外部表情符号
+FFmpeg fehlt. Bitte beim Bot-Host installieren.	缺少 FFmpeg，请安装在机器人运行的机器上。
+FFmpeg ist beschäftigt. Versuche es gleich noch einmal.	FFmpeg 正忙，请稍后再试。
+FFmpeg konnte keine abspielbare Tonspur erzeugen.	FFmpeg 无法生成可播放的音轨。
+Farbe, z. B. #5865f2	颜色，例如 #5865f2
+Februar	2月
+Filter abgeschaltet.	过滤器已关闭。
+Filtert Nachrichten automatisch	自动过滤消息
+Frag später noch einmal.	晚点再问吧。
+Fragen je Mitglied und Tag	每位成员每天的提问次数
+Französisch	法语
+Fußzeile	页脚
+Fügt der Begrüßung ein Bild hinzu	给欢迎语添加图片
+Für andere brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	操作他人的需要“管理服务器”或“管理表情符号与贴纸”权限。
+Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn im Dashboard ein.	AI 聊天还没有 API 密钥，运营者可在控制面板中添加。
+Geburtstage	生日
+Gegen wen	对手是谁
+Gemischt	混合
+Gerade gibt es keine passenden Memes.	现在没有合适的梗图。
+Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.	现在请求太多，或已达到消费上限。请稍后再试。
+Gespeichert. Fehlt die Stimme auf dem Rechner des Bots, spricht die Standardstimme.	已保存。如果机器人电脑上没有这个语音，会用默认语音朗读。
+Gespeichert. Glückwünsche kommen um 9 Uhr.	已保存。祝福会在德国时间上午 9 点发出。
+Gespeichert. Mit `/welcome test` siehst du die Begrüßung vorab.	已保存。用 `/welcome test` 可以预览欢迎语。
+Gestaltet eine Nachricht mit Rahmen, Farbe und Bild	设计带边框、颜色和图片的消息
+Gewöhnlich	普通
+Gib `wann` oder `alle` an.	请填写 `when` 或 `every`。
+Gib den Kanal als `@name` oder Link an.	请用 `@name` 或链接指定频道。
+Gib den Namen des Subreddits an.	请输入 subreddit 的名称。
+Gib den Twitch-Namen oder Link an.	请输入 Twitch 用户名或链接。
+Gib einen Link oder Namen mit höchstens 300 Zeichen an.	请输入不超过 300 个字符的链接或名称。
+Gib einen Namen an.	请输入名称。
+Gib einen Suchtext mit 1 bis 100 Zeichen ein.	请输入 1 到 100 个字符的搜索内容。
+Gib entweder eine **datei** oder einen **link** an.	请提供**文件**或**链接**其中之一。
+Gib mindestens ein Wort an.	请至少输入一个词。
+Gibt dem Bot eine Rolle	给机器人设定个性
+Gibt diesen Kanal wieder frei	解锁这个频道
+Gibt eine Sicherung als Datei aus	将备份导出为文件
+Glücksspiele um Spielgeld ohne echten Wert	使用无实际价值游戏币的运气游戏
+Grund	原因
+Größte Zahl, Standard: 100	最大数字，默认 100
+Halten	停牌
+Hauptmenü	主菜单
+Hebt den Timeout eines Mitglieds auf	解除成员的禁言
+Hebt einen Bann auf	解除封禁
+Hier entstehen die Tickets	工单会创建在这里
+Hier erscheinen die Meldungen	更新会发布在这里
+Hier erscheinen sie	它们会出现在这里
+Hier gibt es noch keine Befehle für dich.	这里暂时没有你能用的命令。
+Hier landen die Nachrichten	消息最终会发到这里
+Hier werden gerade keine Bewerbungen angenommen.	目前不开放申请。
+Hilfe vom Team, Bewerbungen, eigene Befehle und Statistik.	管理团队帮助、申请、自定义命令和统计。
+Holt die tägliche Belohnung ab	领取每日奖励
+Holt jemanden in dieses Ticket	把某人拉进此工单
+Hält eine Nachricht ganz unten im Kanal	让一条消息始终保持在频道最底部
+Hängt eine Playlist an die Warteschlange an	将播放列表加入队列
+Höchstens 100 erlaubte Seiten je Server.	每个服务器最多允许 100 个网站。
+Höchstens 1000 Wörter je Server.	每个服务器最多 1000 个词。
+Höchstens erlaubte Erwähnungen	允许的最大提及数量
+Höchstzahl, danach Warteliste	人数上限，超出进入候补名单
+Höhen	高音
+ID der Gewinnspiel-Nachricht	抽奖消息的 ID
+ID der Terminnachricht	活动消息的 ID
+ID einer Nachricht in diesem Kanal	本频道中某条消息的 ID
+Ich antworte nur noch auf `/ai ask` und Erwähnungen.	现在我只回复 `/ai ask` 和提及了。
+Ich darf hier nicht schreiben. Ohne sichtbaren Hinweis nehme ich nicht auf.	我在这里不能发消息。没有可见提示我不会录音。
+Ich gehe wieder, wenn niemand mehr zuhört.	没人听的时候我就会离开。
+Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.	我进不了语音频道，请检查我的权限。
+Ich kann den Text nicht lesen, weil der „Message Content Intent“ fehlt. Nimm `/modmail reply`.	缺少“Message Content Intent”，读不到文字。请用 `/modmail reply`。
+Ich spiele bereits in einem anderen Sprachkanal.	我已经在另一个语音频道播放了。
+Ich spiele gerade in einem anderen Sprachkanal.	我现在正在另一个语音频道播放。
+Ich stimme zu	我同意
+Im Shop gekauft	商店购买
+Im Sprachkanal	语音中
+In diesem Kanal gibt es keine feste Nachricht.	这个频道没有置底消息。
+In einem Livestream kannst du nicht spulen.	直播无法跳转进度。
+Inhaber	所有者
+Inhalt	内容
+Internet & KI	网络与 AI
+Italienisch	意大利语
+Ja, auf jeden Fall.	是的，当然。
+Januar	1月
+Japanisch	日语
+Jede Antwort darf nur einmal vorkommen.	每个选项只能出现一次。
+Jetzt läuft	正在播放
+Juli	7月
+Juni	6月
+Kanal für Aufstiege	升级通知频道
+Kanal für Glückwünsche	祝福频道
+Kanal für Vorschläge	建议频道
+Kanal für die Begrüßung	欢迎频道
+Kanal mit der Schaltfläche	放置按钮的频道
+Kanal oder Rolle ist ungültig.	频道或身份组无效。
+Kanäle	频道
+Kanäle ansehen	查看频道
+Kanäle und Rollen	频道与身份组
+Kanäle verwalten	管理频道
+Kanäle, die Zahlen im Namen zeigen	在名称中显示数字的频道
+Karte	要牌
+Karte ziehen	抽一张卡
+Karten	卡牌
+Kategorie für neue Tickets (optional)	新工单所在分类（可选）
+Kauft Rollen und Dinge für Spielgeld	用游戏币购买身份组和物品
+Kauft etwas	买点东西
+Kein Bild mehr.	不再带图片。
+Kein Filter ist aktiv.	没有启用任何过滤器。
+Kein Mindestalter mehr.	不再限制最低账号年龄。
+Kein XP in einem Kanal, erneut wählen hebt es auf	此频道不给经验，再选一次可撤销
+Kein aktives Modul braucht eine Einrichtung.	没有需要设置的已启用模块。
+Kein beendetes Gewinnspiel mit dieser ID gefunden.	找不到此 ID 的已结束抽奖。
+Kein laufendes Gewinnspiel mit dieser ID gefunden.	找不到此 ID 的进行中抽奖。
+Keine Erinnerungen.	没有提醒。
+Keine Meldungen	没有通知
+Keine Reaktionsrollen eingerichtet.	还没有设置回应身份组。
+Keine Termine geplant.	没有计划中的活动。
+Keine laufenden Gewinnspiele.	没有进行中的抽奖。
+Keine lokale Datei gefunden.	找不到本地文件。
+Kicken	踢出
+Kickt Konten, die zu neu sind	踢出注册时间太短的账号
+Klang	声音
+Kleinbuchstaben, Ziffern, - und _	小写字母、数字、- 和 _
+Kleine Spiele	小游戏
+Klicke auf die Schaltfläche und löse die kurze Aufgabe. Danach siehst du den ganzen Server.	点击按钮完成小任务，就能看到整个服务器了。
+Konto erstellt	账号已创建
+Konto mindestens so viele Tage alt	账号至少注册这么多天
+Konto zu neu (automatisch)	账号注册时间太短（自动）
+Konvertierung dauerte länger als zwei Minuten.	转换超过了两分钟。
+Kopf	正面
+Kopf oder Zahl	正面还是反面
+Koreanisch	韩语
+Laufzeit in Minuten	时长（分钟）
+Laufzeit in Stunden (Standard: 24, höchstens 768 = 32 Tage)	时长（小时，默认 24，最多 768 = 32 天）
+Lauter	大声点
+Lautstärke, Bass, Höhen und Effekte, ohne Angabe mit Schaltflächen	音量、低音、高音和特效，留空则显示按钮
+Leer lassen für den laufenden Titel	留空表示当前曲目
+Leer lassen für die Rangliste	留空显示排行榜
+Leer lassen zum Abschalten	留空即关闭
+Leer lassen zum Entfernen	留空即移除
+Leer lassen zum Zurücksetzen	留空即重置
+Leer lassen, um sie abzuschalten	留空即关闭
+Leer lassen: Alle dürfen steuern	留空：所有人都可控制
+Leer lassen: gegen den Bot	留空：和机器人对战
+Leer: dort, wo geschrieben wurde	留空：发在原消息所在处
+Leert die Warteschlange und verlässt den Kanal	清空队列并离开频道
+Lege zuerst mit `/welcome message` einen Kanal fest.	请先用 `/welcome message` 设置频道。
+Legendär	传说
+Legt Kanal und Text der Begrüßung fest	设置欢迎语的频道和文字
+Legt Termine mit Anmeldung an	创建可报名的活动
+Legt den Kanal an, der eigene Räume öffnet	创建用于开个人房间的频道
+Legt den Protokollkanal fest	设置日志频道
+Legt die Nachricht für diesen Kanal fest	设置此频道的消息
+Legt die Rolle für neue Mitglieder fest	设置新成员的身份组
+Legt eine Antwort an	创建自动回复
+Legt eine Erinnerung an	创建提醒
+Legt einen Befehl an oder ändert ihn	创建或修改命令
+Legt einen Sound mit eigenem Befehl an	添加音效及其专属命令
+Legt einen Termin an	创建活动
+Legt einen Zählkanal an	创建计数器频道
+Legt fehlende Rollen und Kanäle wieder an	重建缺失的身份组和频道
+Legt fest, wer die Musik steuern darf	设置谁能控制音乐
+Leiser	小声点
+Level	等级
+Level, Umfragen, Termine, Gewinnspiele und Rollen.	等级、投票、活动、抽奖和身份组。
+Levelbelohnung	等级奖励
+Liest Text im Sprachkanal vor	在语音频道朗读文字
+Liest alle Nachrichten eines Kanals vor	朗读某频道的所有消息
+Liest einen Text vor	朗读一段文字
+Link	链接
+Link oder Name, bei Reddit der Name des Subreddits	链接或名称，Reddit 填 subreddit 名称
+Links	链接
+Links einbetten	嵌入链接
+Lost neue Gewinner aus	重新抽取中奖者
+Länge in Sekunden (Standard und Höchstwert: 60)	时长（秒，默认和上限均为 60）
+Lässt jemanden trotz Sperre rein	锁定期间放某人进来
+Läuft, wenn sonst nichts läuft, zum Beispiel ein Radio	没有别的内容时播放，例如电台
+Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.	只有播放列表创建者或服务器管理员能删除它。
+Löscht alle Zählkanäle	删除所有计数器频道
+Löscht deinen Geburtstag	删除你的生日
+Löscht die letzten Nachrichten in diesem Kanal	删除此频道最新的消息
+Löscht eine Antwort	删除自动回复
+Löscht eine Erinnerung	删除提醒
+Löscht eine Playlist	删除播放列表
+Löscht eine Sicherung	删除备份
+Löscht eine geplante Nachricht	删除定时消息
+Löscht eine oder alle Verwarnungen	删除一条或全部警告
+Löscht einen Befehl	删除命令
+Löscht einen Sound und seinen Befehl	删除音效及其命令
+Mai	5月
+Mehrere Antworten erlauben (Standard: nein)	允许多选（默认否）
+Mein Guthaben	我的余额
+Mein Level	我的等级
+Meine Quellen sagen nein.	我的消息来源说不行。
+Meine höchste Rolle muss über der des Mitglieds stehen.	我的最高身份组必须高于该成员的。
+Meine höchste Rolle muss über dieser Rolle stehen.	我的最高身份组必须高于这个身份组。
+Meldet Neues von Twitch, YouTube, Reddit und RSS	推送 Twitch、YouTube、Reddit 和 RSS 的新消息
+Meldet dich ab, wer dich erwähnt, bekommt den Grund	标记为离开，提及你的人会看到原因
+Meldungen	通知
+Meldungen aus dem Netz, Übersetzer und KI-Chat.	来自网络、翻译和 AI 聊天的通知。
+Meldungen ausschalten	关闭通知
+Meldungen einschalten	开启通知
+Mindestalter des Kontos, 0 schaltet ab	账号最低注册时间，0 为关闭
+Minispiele, Abenteuer, Haustiere, Angeln und Spielgeld.	小游戏、冒险、宠物、钓鱼和游戏币。
+Mir fällt gerade keine Antwort ein. Frag noch einmal anders.	我现在想不出答案。换个问法试试。
+Mischen	打乱
+Mischt die Warteschlange	打乱队列顺序
+Mit Komma getrennt, * steht für beliebige Zeichen, z. B. *kauf jetzt*	用逗号分隔，* 代表任意字符，例如 *buy now*
+Mit wem	和谁
+Mitglieder	成员
+Mitglieder bannen	封禁成员
+Mitglieder kicken	踢出成员
+Mitglieder moderieren	禁言成员
+Mitglieder sammeln schon Punkte. Hier legst du fest, wo ich Aufstiege melde. Ohne Kanal melde ich sie dort, wo geschrieben wurde. Rollen als Belohnung gibt es mit `/level reward`.	成员已经在攒积分了。在这里设置升级通知频道。不设置的话，我会在大家发言的地方通知。用 `/level reward` 把身份组设为奖励。
+Mitglieder verschieben	移动成员
+Mitgliedsdaten fehlen.	缺少成员数据。
+Moderation	管理
+Moderation & Schutz	管理与防护
+Monat	月
+Musik & Sprache	音乐与语音
+Musik hören, Sounds abspielen und eigene Sprachkanäle.	听音乐、播放音效，还能开自己的语音频道。
+Musik ist nicht verfügbar.	音乐功能不可用。
+Musik nicht verfügbar. Öffne /menu erneut.	音乐功能不可用。请重新打开 /menu。
+Musik suchen	搜索音乐
+Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.	音乐存储已满，请联系机器人运营者。
+Muss dort installiert sein, wo der Bot läuft	需要安装在机器人运行的机器上
+März	3月
+Nachricht des Bots, die ersetzt wird	要替换的机器人消息
+Nachricht gestalten	设计消息
+Nachrichten	消息
+Nachrichten der letzten Tage löschen	删除最近几天的消息
+Nachrichten in Threads senden	在子区内发送消息
+Nachrichten senden	发送消息
+Nachrichten verwalten	管理消息
+Nachrichten-ID oder Emoji ist ungültig.	消息 ID 或表情无效。
+Nachrichtenverlauf anzeigen	读取消息历史记录
+Name der Playlist	播放列表名称
+Name des Befehls	命令名称
+Name des Befehls, z. B. airhorn für /airhorn	命令名称，例如 airhorn 对应 /airhorn
+Name des Sounds	音效名称
+Name des Sounds, leer lassen zum Abschalten	音效名称，留空即关闭
+Name oder Emoji der Währung	货币名称或表情
+Name oder Link (Video, Playlist, Livestream …)	名称或链接（视频、播放列表、直播…）
+Neu prüfen	重新检查
+Neue Mitglieder bekommen keine Rolle mehr.	新成员不会再自动获得身份组了。
+Neue Mitglieder müssen sich als Mensch bestätigen	新成员需要验证自己是真人
+Neuer Eintrag	新条目
+Neuer Name	新名称
+Neuer Raum	新房间
+Neues Guthaben	新余额
+Neues Level	新等级
+Nicht aufnehmen	不要录我
+Nicht dabei	不参加
+Nichts	没有
+Nichts geplant.	没有任何安排。
+Nichts geändert.	没有任何更改。
+Nicknames verwalten	管理昵称
+Niederländisch	荷兰语
+Niemand Neues darf rein	禁止新人进入
+Niemand darf zweimal hintereinander.	不能连续数两次。
+Nightcore und Slowed gelten nicht für Livestreams	直播不支持 Nightcore 和慢放
+Nimmt den Sprachkanal auf, nur mit Zustimmung	录制语音频道，需经同意
+Nimmt von jemandem keine Nachrichten mehr an	停止接收某人的消息
+Nimmt wieder Nachrichten an	重新接收消息
+Noch kein Versuch.	还没有尝试记录。
+Noch keine Abos.	还没有订阅。
+Noch keine Einträge.	还没有条目。
+Noch keine Playlists. Speichere die Warteschlange mit `/playlist save`.	还没有播放列表。用 `/playlist save` 保存队列。
+Noch keine Regeln hinterlegt.	还没有设置任何规则。
+Noch keine Sicherung.	还没有备份。
+Noch keine Sounds. Lege einen mit `/manage sound add` an, z. B. `name:airhorn` und eine Datei. Danach gibt es den Befehl `/airhorn`.	还没有音效。用 `/manage sound add` 添加，例如 `name:airhorn` 加一个文件，之后就有 `/airhorn` 命令了。
+Noch keine automatischen Antworten.	还没有自动回复。
+Noch keine eigenen Befehle. Lege einen mit `/command add` an.	还没有自定义命令。用 `/command add` 创建一个。
+Noch leer. Mit `/manage shop add` kommt etwas dazu.	还是空的。用 `/manage shop add` 添加吧。
+Noch niemand. Trag dich mit `/birthday set` ein.	还没有人。用 `/birthday set` 添加你的生日。
+November	11月
+Nummer aus /queue	/queue 中的编号
+Nummer aus der Liste	列表中的编号
+Nummer aus der Liste, leer = alle	列表中的编号，留空 = 全部
+Nur Buchstaben.	只能用字母。
+Nur Nachrichten dieses Mitglieds (aus den letzten 100)	只删该成员的消息（在最近 100 条内）
+Nur ab diesem Level	仅限达到此等级
+Nur eine Rolle zur selben Zeit	每次只能有一个身份组
+Nur für das Team sichtbarer Kanal	只有管理团队能看到的频道
+Nur mit dieser Rolle	仅限拥有此身份组
+Nur wenn die Nachricht genau so lautet	仅当消息完全一致时
+Nutzer-ID der gebannten Person	被封禁者的用户 ID
+Näher an 21 als die Bank	比庄家更接近 21 点
+Nötige ⭐, Standard: 3	所需 ⭐ 数量，默认 3
+Oder ein Link, z. B. YouTube	或链接，例如 YouTube
+Offen	未处理
+Oktober	10月
+Optionaler Text	可选文字
+Optionaler YouTube- oder Spotify-Link für spätere Wiedergabe	可选的 YouTube 或 Spotify 链接，便于之后播放
+Pause	暂停
+Pause zwischen Nachrichten, 0 schaltet ab	消息间隔，0 为关闭
+Pausiert	已暂停
+Pausiert die Wiedergabe	暂停播放
+Plant eine Nachricht	定时发送消息
+Platzhalter wie bei /command	占位符同 /command
+Platzhalter: {user}, {level}	占位符：{user}、{level}
+Platzhalter: {user}, {server}, {anzahl}	占位符：{user}、{server}、{count}
+Platzhalter: {user}, {server}, {text}, {zufall:a|b|c}	占位符：{user}、{server}、{text}、{random:a|b|c}
+Polnisch	波兰语
+Portugiesisch	葡萄牙语
+Private Nachrichten an das Team	发给管理团队的私信
+Programmieren	编程
+Protokoll	日志
+Protokoll abgeschaltet.	日志已关闭。
+Protokoll eingerichtet. Für Moderation brauche ich „Audit-Log einsehen“.	日志已设置。记录管理操作需要“查看审核日志”权限。
+Protokolliert, was auf dem Server passiert	记录服务器里发生的事
+Protokollkanal	日志频道
+Prüfe die Kartennamen und wähle ein anderes Mitglied.	请检查卡牌名称，并换一位成员。
+Prüft, ob der Bot erreichbar ist	检查机器人能否连通
+Quelle mit `/feed add` abonnieren	用 `/feed add` 订阅来源
+Quelle: lrclib.net	来源：lrclib.net
+RSS oder Atom	RSS 或 Atom
+Raid-Schutz (automatisch)	防突袭（自动）
+Raid-Schutz abgeschaltet.	突袭防护已关闭。
+Rangliste	排行榜
+Raten	猜一猜
+Reaktionen hinzufügen	添加回应
+Reaktionsrolle	回应身份组
+Rechte ergänzen	补充权限
+Reddit	Reddit
+Regeln	规则
+Regeln, Filter, Protokoll und Werkzeuge für das Team.	规则、过滤器、日志和管理团队工具。
+Reicht einen Vorschlag ein	提交建议
+Richtet den Bot ein und prüft seine Rechte	设置机器人并检查权限
+Rolle ab einem Level	从某等级起授予的身份组
+Rolle deines Teams	你的管理团队身份组
+Rolle für den Tag	当天专属身份组
+Rolle für neue Mitglieder	新成员身份组
+Rolle nach der Bestätigung	验证后的身份组
+Rolle, die man dafür bekommt	作为回报获得的身份组
+Rollen	身份组
+Rollen verwalten	管理身份组
+Rollen wählen	选择身份组
+Rollenauswahl	身份组选择
+Rot, Schwarz oder eine Zahl	红、黑或一个数字
+Russisch	俄语
+Räume sind abgeschaltet.	个人房间已关闭。
+Sagt einen Termin ab	取消活动
+Sammelt Karten mit eigenen Figuren	收集独特角色卡牌
+Sammelt beliebte Nachrichten in einem Kanal	把热门消息汇集到一个频道
+Sammlung	收藏
+Schaltet Begrüßung und Rolle ab	关闭欢迎语和身份组
+Schaltet das Protokoll ab	关闭日志
+Schaltet das Starboard ein	开启星标板
+Schaltet den Schutz ab	关闭防护
+Schaltet die Bestätigung ab	关闭验证
+Schaltet die Räume ab	关闭个人房间
+Schaltet ein Mitglied vorübergehend stumm	让成员禁言一段时间
+Schaltet eine Art von Einträgen ein oder aus	开启或关闭某类条目
+Schaltet einen Filter ab	关闭一个过滤器
+Schaltet es ab	关闭它
+Schaltfläche jetzt senden in …	现在把按钮发送到…
+Schaltflächen	按钮
+Schenkt jemandem Spielgeld	给某人游戏币
+Schließen	关闭
+Schließt dieses Ticket	关闭此工单
+Schreib die Stelle als `1:30`, `90`, `+30` oder `-15`.	位置请写成 `1:30`、`90`、`+30` 或 `-15`。
+Schreib die Zeit als `24.12. 18:00` oder `in 2h`.	时间请写成 `24.12. 18:00` 或 `in 2h`。
+Schreib die Zeit als `24.12.2026 18:00` oder `in 2h`.	时间请写成 `24.12.2026 18:00` 或 `in 2h`。
+Schreib die Zeit als `30m`, `2h`, `3d` oder `24.12. 18:00`.	时间请写成 `30m`、`2h`、`3d` 或 `24.12. 18:00`。
+Schützt vor massenhaften Beitritten	防止大量账号涌入
+Sehr wahrscheinlich.	非常有可能。
+Selten	稀有
+Seltenheit	稀有度
+Sendet Nachrichten zu einer Zeit oder regelmäßig	定时或定期发送消息
+Sendet Rollen zum Anklicken in diesen Kanal	在此频道发送可点击领取的身份组
+Sendet die Bestätigung in einen Kanal	把验证发送到某个频道
+Sendet die Schaltfläche zum Öffnen	发送开工单的按钮
+September	9月
+Server	服务器
+Server verwalten	管理服务器
+Serverdaten sind noch nicht geladen.	服务器数据还没加载好。
+Serverinfo	服务器信息
+Serverregeln	服务器规则
+Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.	押 `red`、`black`、`even`、`odd` 或 0 到 36 的数字。
+Setzt das Level eines Mitglieds	设置成员等级
+Setzt die Wiedergabe fort	继续播放
+Setzt ein Guthaben	设置余额
+Sichert Rollen und Kanäle des Servers	备份服务器的身份组和频道
+So viel hast du nicht.	你没有那么多。
+So viel hast du nicht. `/money daily` und `/money work` helfen.	你没有那么多。试试 `/money daily` 和 `/money work`。
+So viele Beitritte …	达到这么多人加入…
+Sound, wenn ein Mitglied einen Sprachkanal betritt	成员进入语音频道时播放的音效
+Soundboard	音效板
+Soundboard: Sounds abspielen	音效板：播放音效
+Spam	垃圾信息
+Spanisch	西班牙语
+Speichert die Warteschlange als Playlist	将队列保存为播放列表
+Sperrt diesen Kanal für alle ohne Sonderrechte	对无特殊权限的人锁定频道
+Spiele	游戏
+Spielgeld	游戏币
+Spielgeld ohne echten Wert	没有实际价值的游戏币
+Spielt einen Link oder einen Titel aus der Bibliothek	播放链接或曲库里的曲目
+Spielt einen Sound, auch während Musik läuft	播放音效，放着音乐也行
+Spielt ähnliche Titel weiter, wenn die Warteschlange leer ist	队列放完后继续播放相似曲目
+Spitzname geändert.	昵称已修改。
+Spotify-Titel sind geschützt. Nutze eine Datei.	Spotify 曲目受保护，请使用文件。
+Sprache der Stimme	语音语言
+Sprache ist nicht verfügbar.	语音功能不可用。
+Sprachkanäle	语音频道
+Sprechen	说话
+Springt zu einer Stelle im Titel	跳转到曲目的某个位置
+Stand	状态
+Standard: 1	默认：1
+Standard: 100	默认：100
+Standard: 30	默认：30
+Standard: 6	默认：6
+Standard: Schaltflächen	默认：按钮
+Standard: du selbst	默认：你自己
+Startet die Aufnahme (Mitglieder verschieben)	开始录音（移动成员）
+Startet ein Gewinnspiel in diesem Kanal	在此频道发起抽奖
+Startet eine Umfrage in diesem Kanal	在此频道发起投票
+Steht in der Nachricht an das Mitglied. Darf leer bleiben.	会附在给该成员的消息里，可以留空。
+Stein, Papier, Schere	石头剪刀布
+Stellt das Levelsystem ein	设置等级系统
+Stellt eine Frage	提一个问题
+Stellt eine Wissensfrage	出一道知识题
+Stimmen	票数
+Stopp	停止
+Suchtext oder Link: Video, Playlist, Kanal, Livestream oder Audiodatei	搜索词或链接：视频、播放列表、频道、直播或音频文件
+Tag	日
+Tagesgeld abholen	领取每日游戏币
+Tauschen	交换
+Team, das die Tickets sieht	能看到工单的团队
+Teilnehmen	参与
+Termin abgesagt.	活动已取消。
+Text	文字
+Text im Dashboard eintragen	在控制面板中输入文字
+Text über der Schaltfläche	按钮上方的文字
+Threads verwalten	管理子区
+Ticket öffnen	开工单
+Tickets	工单
+Tickets sind eingerichtet. Ich brauche dafür „Kanäle verwalten“ und „Rollen verwalten“.	工单已设置。这需要“管理频道”和“管理身份组”权限。
+Tickets sind nicht eingerichtet.	工单功能尚未设置。
+Tiere	动物
+Titel	标题
+Titel oder Link	曲名或链接
+Titel suchen oder Link öffnen	搜索曲目或打开链接
+Trägt deinen Geburtstag ein	添加你的生日
+Tschechisch	捷克语
+Türkisch	土耳其语
+Ukrainisch	乌克兰语
+Umfragen erstellen	创建投票
+Unbekannter Befehl.	未知命令。
+Unentschieden!	平局！
+Unentschieden, Einsatz zurück	平局，退还赌注
+Ungewöhnlich	罕见
+Ungültige Zuordnung.	关联无效。
+Ungültiger Audiolink.	音频链接无效。
+Ungültiger Link.	链接无效。
+Unter diesem Link gibt es nichts Abspielbares.	这个链接里没有可播放的内容。
+Unter dieser Adresse liegt kein RSS- oder Atom-Feed.	这个地址没有 RSS 或 Atom 订阅源。
+Verabschiedet, wer den Server verlässt	向离开服务器的人道别
+Verbinden	连接
+Verdient stündlich etwas dazu	每小时赚一点
+Vergibt Rollen per Reaktion	通过回应授予身份组
+Vergisst das Gespräch in diesem Kanal	忘掉此频道里的对话
+Verkauft alle doppelten Karten für Spielgeld	卖掉所有重复卡牌换游戏币
+Verknüpft ein Emoji mit einer Rolle	把表情和身份组关联起来
+Verknüpfung entfernt. Bereits vergebene Rollen bleiben.	已移除关联。已授予的身份组会保留。
+Verlass dich nicht darauf.	别指望了。
+Verlauf geschlossener Tickets	已关闭工单的记录
+Verlauf geschlossener Tickets (optional)	已关闭工单的记录（可选）
+Verstärkt den Bass	增强低音
+Verstärkt die Höhen	增强高音
+Verwaltet Gewinnspiele	管理抽奖
+Verwarnt ein Mitglied	警告一名成员
+Verwarnung gelöscht.	警告已删除。
+Verwarnungen mit Verlauf	带历史记录的警告
+Vielleicht	也许
+Vier gewinnt	四子棋
+Von	发起人
+Von diesem Mitglied kommen keine Nachrichten mehr an.	不会再收到这位成员的消息了。
+Von wem	来自谁
+Vorlesen	朗读
+Vorlesen ist abgeschaltet.	朗读已关闭。
+Vorschläge	建议
+Vorschläge mit Abstimmung	带投票的建议
+Wann	何时
+Warte 20 Sekunden bis zum nächsten Versuch.	请等 20 秒再试。
+Warteschlange	队列
+Warum	为什么
+Was	什么
+Was es kostet	价格
+Was gezählt wird	统计什么
+Was gibt es zu gewinnen?	奖品是什么？
+Was hier geschrieben wird, geht an das Mitglied. Beginnt eine Nachricht mit `//`, bleibt sie im Team. `/modmail close` beendet das Gespräch.	在这里写的内容会发给该成员。以 `//` 开头的消息只有管理团队能看到。`/modmail close` 可结束对话。
+Was möchtest du machen? Nur du siehst dieses Menü.	你想做什么？这个菜单只有你能看到。
+Was möchtest du wissen?	你想知道什么？
+Was passiert	发生什么
+Was unten stehen soll	要固定在底部的内容
+Was wiederholt wird	要重复的内容
+Was willst du wissen?	你想知道什么？
+Weiter	继续
+Weitere Rolle	再加一个身份组
+Welche	哪一个
+Welcher Filter	哪个过滤器
+Welcher Kanal	哪个频道
+Wem	给谁
+Wen	对象
+Wer dazukommt	加入谁
+Wer geht	移出谁
+Wessen	谁的
+Wessen Level	谁的等级
+Wie schnell man aufsteigt	成员升级速度
+Wie viel	多少
+Wie viel du setzt	下注多少
+Wie viele Nachrichten (1 bis 100)	多少条消息（1 到 100）
+Wiederherstellen	恢复
+Wiederholen	重复
+Wiederholen, zum Beispiel 1d oder 12h	重复间隔，例如 1d 或 12h
+Wiederholt den Titel oder die Warteschlange	重复当前曲目或整个队列
+Willkommen auf dem Server!	欢迎来到服务器！
+Wird bei jeder Meldung erwähnt	每次推送时提及
+Wirft ein Mitglied vom Server	将成员踢出服务器
+Wirft jemanden aus deinem Raum	把某人踢出你的房间
+Wo soll ich neue Mitglieder begrüßen, und welche Rolle bekommen sie? Text, Bild und Abschied stellst du im Dashboard oder mit `/welcome` ein.	在哪里欢迎新成员，给他们什么身份组？文字、图片和告别语可在控制面板或用 `/welcome` 设置。
+Wofür	用途
+Wofür möchtest du dich bewerben?	你想申请什么？
+Woher	来自哪里
+Woher es kommt	来源
+Wohin	发到哪里
+Wohin soll ich schreiben, was auf dem Server passiert? Nimm einen Kanal, den nur dein Team sieht.	服务器动态记录到哪里？请用一个只有管理团队能看到的频道。
+Wohin, Standard: Deutsch	翻译成哪种语言，默认德语
+Woran	哪一项
+Worauf du setzt	你押什么
+Wort oder Satz	词语或句子
+Worum geht es?	是关于什么的？
+Worüber wird abgestimmt?	要投票决定什么？
+Wähle ein anderes Mitglied.	请换一位成员。
+Wähle einen Bereich, dann siehst du seine Befehle.	选择一个分类查看命令。
+Wähle zuerst dein Team. Danach wählst du einen Kanal für die Schaltfläche, ich sende sie sofort dorthin.	先选择团队，再选一个放按钮的频道，我会马上发过去。
+Wähle zuerst die Rolle nach der Bestätigung.	请先选择验证后授予的身份组。
+Wähle, wofür du dich bewerben möchtest. Danach beantwortest du ein paar Fragen.	选择想申请的项目，然后回答几个问题。
+Wählt das Modell	选择模型
+Wählt geheim aus.	悄悄做选择。
+Wörter	词语
+Würfelt	掷骰子
+Würfelt eine Zufallszahl	掷一个随机数
+Zahl	反面
+Zeigt Guthaben und Besitz	查看余额和持有物品
+Zeigt Informationen über diesen Server	查看服务器信息
+Zeigt Informationen über ein Mitglied	查看成员信息
+Zeigt alle Abos	查看所有订阅
+Zeigt alle Antworten	查看所有自动回复
+Zeigt alle Playlists dieses Servers	查看本服务器所有播放列表
+Zeigt alle Sounds als Schaltflächen	以按钮形式显示所有音效
+Zeigt alle Verknüpfungen	查看所有关联
+Zeigt alle eigenen Befehle	查看所有自定义命令
+Zeigt alle geplanten Nachrichten	查看所有定时消息
+Zeigt das Angebot	查看在售商品
+Zeigt dein Level als Karte	以卡片形式显示你的等级
+Zeigt deine Erinnerungen	查看你的提醒
+Zeigt den Songtext	查看歌词
+Zeigt den laufenden Titel mit Steuerung neu an	重新显示当前曲目和控制按钮
+Zeigt die Aktivität der letzten 30 Tage	查看最近 30 天的活跃情况
+Zeigt die Befehle, nach Bereichen geordnet	按分类查看命令
+Zeigt die Besten im Quiz	查看知识问答最强者
+Zeigt die Einstellungen	查看设置
+Zeigt die Reichsten	查看最富有的成员
+Zeigt die Serverregeln	查看服务器规则
+Zeigt die Sicherungen	查看备份
+Zeigt die Titel einer Playlist	查看播放列表中的曲目
+Zeigt die Verwarnungen eines Mitglieds	查看成员的警告
+Zeigt die Warteschlange	查看队列
+Zeigt die aktiven Filter	查看已启用的过滤器
+Zeigt die aktivsten Mitglieder	查看最活跃的成员
+Zeigt die größten Sammlungen	查看收藏最多的人
+Zeigt die nächsten Geburtstage	查看近期生日
+Zeigt die nächsten Termine	查看近期活动
+Zeigt dir die Begrüßung, wie sie aussehen wird	预览欢迎语效果
+Zeigt ein zufälliges Meme	随机来个梗图
+Zeigt eine Karte	查看一张卡牌
+Zeigt eine Sammlung	查看收藏
+Zeigt laufende Gewinnspiele	查看进行中的抽奖
+Zeigt und löscht, was der Bot über dich speichert	查看并删除机器人保存的你的数据
+Zeigt, wer wie viele Mitglieder eingeladen hat	查看谁邀请了多少成员
+Zeigt, wofür du dich bewerben kannst	查看可申请的项目
+Zieht eine Karte, ein Zug je Stunde	抽一张卡，每小时一次
+Zu vergebende Rolle	要授予的身份组
+Zum Beispiel 1:30, 90, +30 oder -15	例如 1:30、90、+30 或 -15
+Zum Beispiel 24.12. 18:00 oder in 2h	例如 24.12. 18:00 或 in 2h
+Zum Beispiel 24.12.2026 18:00 oder in 2h	例如 24.12.2026 18:00 或 in 2h
+Zum Beispiel 30m, 2h, 3d oder 24.12. 18:00	例如 30m、2h、3d 或 24.12. 18:00
+Zum Beispiel 🪙 oder Taler	例如 🪙 或 coins
+Zum Beispiel: Du bist ein Pirat. Leer = normal	例如：你是个海盗。留空 = 正常
+Zurücksetzen	重置
+Zusätzlich hier melden	同时通知到这里
+Zusätzlich so viele Minuten stummschalten	同时禁言这么多分钟
+Zählkanal angelegt. Er wird alle zehn Minuten aktualisiert.	计数器频道已创建，每十分钟更新一次。
+Zählkanal: gemeinsam immer eins weiter	数数频道：大家一起，每次加一
+\n\n**YouTube**	\n\n**YouTube**
+\n\nYouTube-Links öffnen sich außerhalb des Sprachkanals.	\n\nYouTube 链接需在语音频道外打开。
+\n🏆 Erraten!	\n🏆 猜中了！
+\n💀 Keine Versuche mehr.	\n💀 次数用完了。
+`/ai ask` oder den Bot erwähnen – Chat mit Claude	`/ai ask` 或提及机器人 – 和 Claude 聊天
+`/antiraid`, `/verify` – Schutz vor Raids und Bots	`/antiraid`、`/verify` – 防突袭和防机器人
+`/apply` – für das Team bewerben	`/apply` – 申请加入管理团队
+`/automod` – automatische Filter	`/automod` – 自动过滤
+`/backup` – Rollen und Kanäle sichern	`/backup` – 备份身份组和频道
+`/birthday`, `/suggestion`, `/remind`, `/afk` – Gemeinschaft	`/birthday`、`/suggestion`、`/remind`、`/afk` – 社区
+`/cards` – Karten sammeln und tauschen	`/cards` – 收集和交换卡牌
+`/command`, `/autoreply` – eigene Befehle und Antworten\n`/embed`, `/schedule`, `/sticky` – gestaltete, geplante und feste Nachrichten	`/command`、`/autoreply` – 自定义命令和回复\n`/embed`、`/schedule`、`/sticky` – 样式、定时和置底消息
+`/counter` – Kanäle, die Zahlen zeigen	`/counter` – 显示数字的频道
+`/counting` – Zählkanal	`/counting` – 数数频道
+`/event create|cancel` – Termine anlegen und absagen	`/event create|cancel` – 创建和取消活动
+`/events` – nächste Termine	`/events` – 近期活动
+`/feed` – Neues von Twitch, YouTube, Reddit und RSS	`/feed` – Twitch、YouTube、Reddit 和 RSS 资讯
+`/game`, `/meme` – Spiele, Quiz und Memes	`/game`、`/meme` – 游戏、问答和梗图
+`/giveaway start|end|reroll|list` – Gewinnspiele	`/giveaway start|end|reroll|list` – 抽奖
+`/invites`, `/activity` – Einladungen und Aktivität	`/invites`、`/activity` – 邀请和活跃度
+`/level` – Levelsystem einstellen	`/level` – 设置等级系统
+`/logs` – Serverprotokoll	`/logs` – 服务器日志
+`/manage ai channel|persona|model|limit` – KI-Chat einstellen	`/manage ai channel|persona|model|limit` – 设置 AI 聊天
+`/manage money set|unit` – Guthaben und Währung\n`/manage shop add|remove` – Angebote	`/manage money set|unit` – 余额和货币\n`/manage shop add|remove` – 商品
+`/manage room setup|off` – eigene Räume einrichten\n`/manage tts channel|language` – Vorlesen einstellen	`/manage room setup|off` – 设置个人房间\n`/manage tts channel|language` – 设置朗读
+`/manage sound add|remove` – Sounds mit eigenen Befehlen\n`/stay` – im Kanal bleiben\n`/dj` – wer die Musik steuern darf	`/manage sound add|remove` – 带专属命令的音效\n`/stay` – 留在频道\n`/dj` – 谁能控制音乐
+`/manage ticket setup` – Schaltfläche für Tickets senden	`/manage ticket setup` – 发送工单按钮
+`/modmail` – private Nachrichten an das Team beantworten	`/modmail` – 回复发给管理团队的私信
+`/money`, `/shop`, `/casino` – Spielgeld	`/money`、`/shop`、`/casino` – 游戏币
+`/ping` – Erreichbarkeit\n`/serverinfo`, `/userinfo` – Informationen\n`/roll` – Würfel	`/ping` – 延迟\n`/serverinfo`、`/userinfo` – 信息\n`/roll` – 骰子
+`/poll` – Umfragen	`/poll` – 投票
+`/rank`, `/leaderboard` – Level und Rangliste	`/rank`、`/leaderboard` – 等级和排行榜
+`/reactionrole add|remove|list` – Rollen per Reaktion\n`/rolepanel` – Rollen zum Anklicken	`/reactionrole add|remove|list` – 回应领身份组\n`/rolepanel` – 可点击身份组
+`/room`, `/tts`, `/record` – eigene Räume, Vorlesen, Aufnahme	`/room`、`/tts`、`/record` – 个人房间、朗读、录音
+`/rules` – Serverregeln	`/rules` – 服务器规则
+`/starboard` – beliebte Nachrichten sammeln\n`/manage birthday|suggestion channel` – Kanäle dafür	`/starboard` – 收集热门消息\n`/manage birthday|suggestion channel` – 对应的频道
+`/ticket` – Support-Tickets	`/ticket` – 支持工单
+`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`、`/untimeout`、`/kick`、`/ban`、`/unban`、`/warn` – 管理成员\n`/clear`、`/slowmode`、`/lock`、`/unlock`、`/nick` – 频道与昵称
+`/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` 或右键点击消息 – 翻译
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`、`/play`、`/pause`、`/resume`、`/skip`、`/stop`、`/queue` – 音乐\n`/nowplaying`、`/loop`、`/shuffle`、`/seek`、`/remove` – 控制\n`/autoplay`、`/lyrics` – 连续播放、歌词\n`/volume` – 音量、低音、高音和特效\n`/playlist save|play|show|list|delete` – 你的播放列表\n`/sound play|list|intro` – 音效板
+`/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – 欢迎语、图片、身份组和告别语
+den Elefanten	大象
+den Frosch	青蛙
+den Fuchs	狐狸
+den Kraken	章鱼
+den Löwen	狮子
+den Pinguin	企鹅
+die Biene	蜜蜂
+die Eule	猫头鹰
+die Schildkröte	乌龟
+die Schnecke	蜗牛
+läuft ohne Meldungen	运行中，不发消息
+läuft, gemeldet wird, wo geschrieben wurde	运行中，消息发在大家发言处
+noch kein Kanal gewählt	尚未选择频道
+noch kein Team gewählt	尚未选择团队
+rot, schwarz, gerade, ungerade oder 0 bis 36	red、black、even、odd 或 0 到 36
+yt-dlp braucht zu lange, um diesen Link zu lesen.	yt-dlp 读取这个链接耗时太长。
+yt-dlp fehlt beim Bot-Host.	机器人运行的机器上缺少 yt-dlp。
+yt-dlp konnte diesen Link nicht laden.	yt-dlp 无法加载这个链接。
+Ändert den Spitznamen eines Mitglieds	修改成员的昵称
+Öffentliche Threads erstellen	创建公开子区
+Öffnet dein persönliches Hauptmenü	打开你的个人主菜单
+Übernehmen	认领
+Übernimmt dieses Ticket	接手此工单
+Übernimmt eine Datei, auch von einem anderen Server	导入文件，也可来自其他服务器
+Überschrift	标题
+Überschrift oder Text fehlt.	缺少标题或文字。
+Übersetzen	翻译
+Übersetzt einen Text	翻译一段文字
+Überspringen	跳过
+Überspringt den aktuellen Titel oder stimmt dafür	跳过当前曲目或投票跳过
+… in so vielen Sekunden	…在这么多秒内
+← Menü	← 菜单
+← Übersicht	← 总览
+⏭️ Übersprungen.	⏭️ 已跳过。
+⏳ Warteliste	⏳ 候补名单
+⏳ Wird wiederhergestellt …	⏳ 正在恢复…
+⏸️ Pausiert.	⏸️ 已暂停。
+⏹️ Aufnahme beendet.	⏹️ 录音已结束。
+⏹️ Wiedergabe beendet.	⏹️ 播放结束。
+⏹️ Wiedergabe beendet. Ich bleibe hier (`/stay an:False` ändert das).	⏹️ 播放结束。我会留在这里（用 `/stay on:False` 可更改）。
+▶️ Weiter geht's.	▶️ 继续播放。
+♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ 队列放完后，我会找相似的曲目。
+⚙️ Einrichtung	⚙️ 设置
+⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ 所选频道或身份组已被删除，请重新选择。
+⚠️ Verwarnt	⚠️ 已警告
+✂️ Schere	✂️ 剪刀
+✅ Angenommen	✅ 已通过
+✅ Deine Bewerbung ist beim Team. Du bekommst eine Nachricht, sobald es entschieden hat.	✅ 管理团队已收到你的申请。做出决定后你会收到消息。
+✅ Die Schaltfläche ist gesendet.	✅ 按钮已发送。
+✅ Gesendet.	✅ 已发送。
+✅ Gespeichert.	✅ 已保存。
+✅ Ich habe alle Rechte, die ich brauche.	✅ 需要的权限我都有了。
+✅ Rollen stehen bereit.	✅ 身份组已就绪。
+✅ Termin angelegt.	✅ 活动已创建。
+✅ Willkommen! Du hast jetzt Zugriff.	✅ 欢迎！你现在可以进入了。
+✏️ Nachricht bearbeitet	✏️ 消息已编辑
+✨ Neu!	✨ 新卡！
+❌ Abgelehnt	❌ 已拒绝
+❌ Leider falsch.	❌ 很遗憾，答错了。
+❔ Befehle	❔ 命令
+➕ Kanal erstellt	➕ 频道已创建
+➕ Raum öffnen	➕ 开一个房间
+➕ Rolle erstellt	➕ 身份组已创建
+➖ Kanal gelöscht	➖ 频道已删除
+➖ Rolle gelöscht	➖ 身份组已删除
+➡️ Wiederholung aus	➡️ 循环已关闭
+⭐ Dein Level	⭐ 你的等级
+🃏 Blackjack	🃏 二十一点
+🌐 Übersetzung	🌐 翻译
+🎂 Geburtstage	🎂 生日
+🎉 Gewinnspiel	🎉 抽奖
+🎉 {user} ist jetzt Level **{level}**!	🎉 {user} 升到 **{level}** 级啦！
+🎙️ Eure Aufnahme:	🎙️ 你的录音：
+🎚️ Klang	🎚️ 声音
+🎫 Support	🎫 支持
+🎭 Rollen geändert	🎭 身份组有变动
+🎴 Größte Sammlungen	🎴 收藏最多
+🎴 Sammlung	🎴 收藏
+🏆 Rangliste	🏆 排行榜
+👋 Willkommen auf **{server}**, {user}!	👋 欢迎来到 **{server}**，{user}！
+👋 {user} hat den Server verlassen.	👋 {user} 离开了服务器。
+👢 Gekickt	👢 已踢出
+💡 Vorschlag	💡 建议
+💰 Die Reichsten	💰 富豪榜
+💰 Guthaben	💰 余额
+📄 Papier	📄 布
+📅 Termine	📅 活动
+📈 Aktivität	📈 活跃度
+📌 Die Nachricht erscheint gleich und bleibt immer unten.	📌 这条消息马上出现，并会一直保持在底部。
+📜 Regeln	📜 规则
+📝 Bewerbungen	📝 申请
+📤 Verlassen	📤 已离开
+📥 Beigetreten	📥 已加入
+📨 Einladung	📨 邀请
+📨 Einladungen	📨 邀请
+📰 Abos	📰 订阅
+🔁 Warteschlange wird wiederholt	🔁 正在循环队列
+🔂 Titel wird wiederholt	🔂 正在单曲循环
+🔊 Sprachkanal	🔊 语音频道
+🔊 Vorgelesen.	🔊 已朗读。
+🔒 Das Ticket wird geschlossen.	🔒 工单正在关闭。
+🔒 Gespräch beendet.	🔒 对话已结束。
+🔒 Kanal gesperrt.	🔒 频道已锁定。
+🔓 Kanal wieder frei.	🔓 频道已解锁。
+🔢 Zahl raten	🔢 猜数字
+🔤 Wort raten	🔤 猜单词
+🔨 Gebannt	🔨 已封禁
+🔴 Aufnahme gestartet. `/record stop` beendet sie, spätestens nach 45 Minuten endet sie von selbst.	🔴 开始录音。用 `/record stop` 结束，最晚 45 分钟后自动结束。
+🔴 Live	🔴 直播中
+🕊️ Entbannt	🕊️ 已解除封禁
+🗑️ Die Aufnahme wurde verworfen.	🗑️ 录音已丢弃。
+🗑️ Nachricht gelöscht	🗑️ 消息已删除
+🚨 Raid erkannt	🚨 检测到突袭
+🛒 Shop	🛒 商店
+🛠️ Kanal geändert	🛠️ 频道有变动
+🛠️ Mitglied geändert	🛠️ 成员有变动
+🛠️ Rolle geändert	🛠️ 身份组有修改
+🛠️ Server geändert	🛠️ 服务器有变动
+🛡️ Raid-Schutz ist aktiv.	🛡️ 突袭防护已启动。
+🧠 Quiz	🧠 问答
+🧹 1 Nachricht gelöscht.	🧹 已删除 1 条消息。
+🧹 Vergessen, wir fangen neu an.	🧹 忘掉啦，我们重新开始。
+🪨 Stein	🪨 石头
+Gespeichert.	已保存。
+Gelöscht.	已删除。
+Entfernt.	已移除。
+Beendet.	已结束。
+Erledigt.	搞定。
+Vielleicht.	也许吧。
+nichts	无
+aus	关
+leicht	轻
+mittel	中
+stark	强
+titel	曲目
+warteschlange	队列
+hinterlegt	已设置
+keine	无
+richtig	正确
+kopf	正面
+zahl	反面
+\nWeitere: 	\n更多： 
+Der Auslöser fehlt.	缺少触发词。
+Server-Werkzeuge	服务器工具
+Leicht	简单
+Mittel	中等
+Schwer	困难
+Leer lassen: allein spielen	留空：单人游戏
+Findet gleiche Bilder	找出相同的图片
+Räumt ein Feld, ohne eine Mine zu treffen	翻开一个格子，别踩雷
+Standard: 4	默认：4
+Schiebt gleiche Zahlen zusammen	把相同的数字推到一起
+Welche Zahl, Standard: 512	目标数字，默认 512
+Errät ein Wort mit fünf Buchstaben in sechs Versuchen	六次内猜出一个五个字母的单词
+Schiffe versenken	海战棋
+Wer klickt zuerst?	谁先点？
+Wer klickt zuerst	谁先点
+Kopfrechnen um die Wette	心算竞速
+Kopfrechnen	心算
+Wie schwer, Standard: Mittel	难度，默认中等
+Errät, was die Emojis bedeuten	猜猜表情是什么意思
+Emoji-Rätsel	表情猜谜
+Wahrheit oder Pflicht	真心话大冒险
+Würdest du eher …? Alle stimmen ab	你宁愿…？大家投票
+Zeigt Siege und die Rangliste	查看胜场和排行榜
+Tic-Tac-Toe	井字棋
+Wort raten	猜单词
+Zahl raten	猜数字
+Quiz	知识问答
+Memory	记忆翻牌
+Minesweeper	扫雷
+Wortraten	猜词
+Erlebt Abenteuer mit einer eigenen Figur	带着自己的角色去冒险
+Erstellt deine Figur oder wechselt die Klasse	创建角色或更换职业
+Was du sein willst	你想成为什么
+Zeigt eine Figur	查看角色
+Zieht los und erlebt etwas	出发去经历一番冒险
+Kauft Waffen, Rüstung und Tränke	购买武器、护甲和药水
+Der Gegner des Tages, alle kämpfen zusammen	今日首领，大家一起打
+Fordert jemanden heraus	向某人发起挑战
+Zeigt die erfahrensten Figuren	查看经验最高的角色
+Krieger	战士
+Magier	法师
+Waldläufer	游侠
+Heiler	治疗师
+Kümmert euch um eigene Haustiere	照顾你自己的宠物
+Holt ein Haustier nach Hause	把宠物带回家
+Welches Tier	哪种宠物
+Wie es heißen soll	给它起什么名字
+Zeigt ein Haustier	查看宠物
+Füttert dein Haustier	喂你的宠物
+Spielt mit deinem Haustier	和你的宠物玩
+Lässt dein Haustier schlafen	让宠物睡觉
+Trainiert eine Fähigkeit, einmal in der Stunde	训练一项技能，每小时一次
+Was trainiert wird	训练什么
+Besucht ein anderes Haustier	拜访别人的宠物
+Bei wem	谁的宠物
+Fordert ein anderes Haustier heraus	挑战别人的宠物
+Was gefragt ist	比哪项技能
+Zeigt die erfahrensten Haustiere	查看经验最高的宠物
+Gibt einen neuen Namen	起个新名字
+Gibt dein Haustier in gute Hände	给宠物找个新家
+Hund	狗
+Katze	猫
+Hase	兔子
+Hamster	仓鼠
+Fuchs	狐狸
+Panda	熊猫
+Pinguin	企鹅
+Schildkröte	乌龟
+Eule	猫头鹰
+Frosch	青蛙
+Drache	龙
+Einhorn	独角兽
+Kraft	力量
+Tempo	速度
+Klugheit	智慧
+Angelt, sammelt und verkauft Fische	钓鱼、收集和出售
+Wirft die Angel aus	抛竿
+Zeigt Fänge, Ausrüstung und Korb	查看渔获、装备和鱼篓
+Verkauft alles aus dem Korb	卖掉鱼篓里的所有东西
+Kauft Angeln und Köder	购买鱼竿和鱼饵
+Zeigt die besten Angler	查看钓鱼高手
+Standard: Verschiedene Arten	默认：不同鱼种
+Verschiedene Arten	不同鱼种
+Alle Fänge	全部渔获
+Größter Fang	最大渔获
+`/adventure` – Rollenspiel mit eigener Figur	`/adventure` – 自己角色的角色扮演游戏
+`/pet` – eigene Haustiere	`/pet` – 你的宠物
+`/fishing` – angeln und sammeln	`/fishing` – 钓鱼和收集
+Meine Figur	我的角色
+Mein Haustier	我的宠物
+Angel auswerfen	抛竿
+Anonyme Beiträge	匿名帖子
+Legt den Kanal fest und sendet die Schaltfläche	设置频道并发送按钮
+Hier erscheinen die Beiträge	帖子发布在这里
+Hier gibt dein Team Beiträge frei	管理团队在这里审核帖子
+Minuten zwischen zwei Beiträgen, Standard: 5	两条帖子间隔分钟数，默认 5
+Nimmt keine Beiträge mehr an	停止接收帖子
+Sperrt, wer einen Beitrag geschrieben hat	封锁某帖子的作者
+Nummer des Beitrags	帖子编号
+Hebt eine Sperre wieder auf	解除封锁
+Leer lassen für alle Sperren	留空则解除所有封锁
+Bump-Erinnerung	Bump 提醒
+Erinnert zwei Stunden nach jedem Bump	每次 bump 两小时后提醒你
+Wird erinnert	被提醒的对象
+Hier erscheint die Erinnerung, sonst am Ort des Bumps	提醒发在这里，否则发在 bump 处
+Bedankt sich nach dem Bump	bump 后道谢
+Erinnert nicht mehr	停止提醒
+Feste Regeln für einen Kanal	频道固定规则
+Legt die Regeln für einen Kanal fest	设置某频道的规则
+Öffnet unter jeder Nachricht einen Thread	给每条消息开子区
+Reaktionen für jede Nachricht, höchstens fünf	给每条消息加回应，最多五个
+Nur Bilder und Dateien, Text wird gelöscht	只允许图片和文件，文字会删除
+Veröffentlicht in Ankündigungskanälen	在公告频道中自动发布
+Löscht neue Nachrichten nach dieser Zeit	超过这个时间删除新消息
+Entfernt die Regeln eines Kanals	移除某频道的规则
+Zeigt alle Regeln	显示所有规则
+Rollen auf Zeit	限时身份组
+Gibt eine Rolle für eine Weile	授予一个限时身份组
+Wer die Rolle bekommt	谁获得身份组
+Welche Rolle	哪个身份组
+Zum Beispiel 30m, 2h, 3d oder 1w	例如 30m、2h、3d 或 1w
+Nimmt eine Rolle auf Zeit sofort zurück	立即收回限时身份组
+Wessen Rolle	谁的身份组
+Zeigt alle Rollen auf Zeit	显示所有限时身份组
+Gibt allen neuen Mitgliedern eine Rolle auf Zeit	给每位新成员一个限时身份组
+Wie lange, Standard: 7	持续多久，默认 7
+Stellt jeden Tag eine Frage	每天提一个问题
+Legt Kanal und Uhrzeit fest	设置频道和时间
+Hier erscheint die Frage	问题发布在这里
+Uhrzeit in Deutschland, 0 bis 23	德国时间的小时，0 到 23
+Wird jedes Mal erwähnt	每次都会提及
+Öffnet einen Thread für die Antworten	开一个子区收集回答
+Stellt keine Fragen mehr	停止提问
+Stellt sofort eine Frage	立即提一个问题
+Fügt eine eigene Frage hinzu	添加你自己的问题
+Eigene Fragen kommen zuerst dran	优先使用你自己的问题
+Zeigt eigene Fragen und den Stand	查看你的问题和进度
+Löscht eine eigene Frage	删除你的一个问题
+Schreibt etwas anonym	匿名发帖
+Wer am meisten gebumpt hat und wann es wieder geht	谁 bump 最多，以及下次何时可以
+Der Server kann gebumpt werden: `/bump`	现在可以 bump 服务器了：`/bump`
+Die Erinnerung ist abgeschaltet.	提醒已关闭。
+🚀 Fleißigste Bumper	🚀 Bump 达人
+✅ Zwei Stunden nach jedem Bump erinnere ich an den nächsten.	✅ 每次 bump 两小时后我会提醒你下一次。
+Ich erinnere nicht mehr ans Bumpen.	我不会再提醒任何人 bump 了。
+Wähle einen Kanal.	请选择一个频道。
+Ein Kanal steht zweimal in der Liste.	有频道被重复列出。
+Die Emojis sind ungültig.	表情无效。
+Wähle für jeden Kanal mindestens eine Regel.	每个频道至少选一条规则。
+Thread unter jeder Nachricht	每条消息开子区
+nur Bilder und Dateien	仅图片和文件
+Ankündigungen veröffentlichen	发布公告
+Für diesen Kanal gelten keine Regeln mehr.	该频道已没有任何规则。
+Für diesen Kanal gibt es keine Regeln.	该频道没有规则。
+Noch keine Regeln. Lege sie mit `/autochannel set` an.	还没有规则。用 `/autochannel set` 添加。
+⚙️ Kanal-Automatik	⚙️ 频道自动化
+Die Pause darf höchstens einen Tag lang sein.	间隔最长一天。
+Das Team braucht einen eigenen Kanal zum Prüfen.	管理团队需要一个单独的审核频道。
+Wähle zuerst den Kanal für die Beiträge.	请先选择帖子频道。
+Für anonyme Beiträge gesperrt	已被禁止匿名发帖
+Anonym schreiben	匿名发帖
+Das Team liest den Text vorher und gibt ihn frei. Es sieht nicht, von wem er ist.	管理团队会先阅读并批准，看不到是谁写的。
+Der Text erscheint sofort.	文字会立即发布。
+🤫 Anonym schreiben	🤫 匿名发帖
+Dein Beitrag	你的帖子
+Schreib nichts, woran man dich erkennt.	别写会暴露你身份的内容。
+Anonyme Beiträge sind abgeschaltet.	匿名帖子已关闭。
+Diesen Beitrag gibt es nicht, oder er ist älter als sieben Tage.	此帖子不存在或已超过七天。
+So eine Sperre gibt es nicht.	没有这样的封锁。
+Anonyme Beiträge sind hier nicht eingerichtet.	这里没有设置匿名帖子。
+Du kannst hier keine anonymen Beiträge mehr schreiben.	你在这里无法再匿名发帖了。
+Gerade warten zu viele Beiträge auf das Team. Versuch es später.	现在等待审核的帖子太多，请稍后再试。
+Darüber ist schon entschieden.	这件事已经处理过了。
+🤫 Anonymer Beitrag	🤫 匿名帖子
+Der Text ist zu kurz.	文字太短了。
+Freigeben	通过
+Ablehnen und sperren	拒绝并封锁
+Danke. Dein Beitrag liegt jetzt beim Team, ohne deinen Namen.	谢谢。你的帖子已匿名交给管理团队。
+Der Bot kann dort gerade nicht schreiben. Sag bitte dem Team Bescheid.	机器人现在无法发到那里，请告知管理团队。
+Die Stunde muss zwischen 0 und 23 liegen.	小时必须在 0 到 23 之间。
+Ohne die eingebaute Liste brauchst du eigene Fragen.	不用内置题库的话，需要你自己的问题。
+Eine Frage ist leer.	有一个问题是空的。
+💬 Frage des Tages	💬 每日一问
+Lege zuerst einen Kanal und Fragen fest, zum Beispiel mit `/question setup`.	请先设置频道和问题，例如用 `/question setup`。
+Es kommen keine Fragen mehr.	不会再有新问题了。
+Diese Frage gibt es schon.	这个问题已经存在。
+Ausgeschaltet.	已关闭。
+Erlaubt sind 1 bis 365 Tage.	允许 1 到 365 天。
+Schreib die Dauer als `30m`, `2h`, `3d` oder `1w`, höchstens ein Jahr.	时长请写成 `30m`、`2h`、`3d` 或 `1w`，最长一年。
+Es laufen schon zu viele Rollen auf Zeit.	限时身份组已经太多了。
+Neue Mitglieder bekommen keine Rolle auf Zeit mehr.	新成员不会再自动获得限时身份组。
+Diese Rolle auf Zeit gibt es nicht.	没有这个限时身份组。
+Gerade hat niemand eine Rolle auf Zeit.	现在没有人拥有限时身份组。
+⏳ Rollen auf Zeit	⏳ 限时身份组
+Rolle auf Zeit	限时身份组
+Rolle auf Zeit ist abgelaufen	限时身份组已到期
+`/autochannel set|off|list` – Kanäle, die sich selbst pflegen	`/autochannel set|off|list` – 自动管理的频道
+`/temprole add|end|list|join` – Rollen auf Zeit	`/temprole add|end|list|join` – 限时身份组
+`/question` – jeden Tag eine Frage	`/question` – 每日一问
+`/confess` – anonym schreiben	`/confess` – 匿名发帖
+`/manage confess setup|off|block|unblock` – anonyme Beiträge	`/manage confess setup|off|block|unblock` – 匿名帖子
+`/bumps` – wer am meisten gebumpt hat	`/bumps` – 谁 bump 最多
+`/manage bumps setup|off` – Erinnerung ans Bumpen	`/manage bumps setup|off` – bump 提醒
+Neu ausgelost.	已重新抽取。
+In <#{channel}> gesendet.	已发送到 <#{channel}>。
+Das Gewinnspiel läuft in <#{channel}>.	抽奖正在 <#{channel}> 进行。
+Das Spiel läuft in <#{channel}>.	游戏正在 <#{channel}> 进行。
+Gestellt in <#{channel}>.	已在 <#{channel}> 提问。
+🔊 Vorgelesen in <#{channel}>.	🔊 已在 <#{channel}> 朗读。
+<@{user}> hat jetzt <@&{role}>.	<@{user}> 现在拥有 <@&{role}>。
+<@{user}> hat <@&{role}> nicht mehr.	<@{user}> 不再拥有 <@&{role}>。
+\n🎉 **Level {level}!** Du bist wieder ganz gesund.	\n🎉 **升到 {level} 级！**你已完全恢复。
+Ein Punkt Energie braucht 1 bis 60 Minuten.	恢复一点体力需要 1 到 60 分钟。
+Der Gegner des Tages kann 50 bis 300 Prozent stark sein.	今日首领的强度可设为 50% 到 300%。
+Abenteuer: {} auf Level {}, {} Gold, {} Siege, {} gewonnene Duelle	冒险：{}，等级 {}，{} 金币，{} 胜，决斗胜利 {} 场
+Du hast noch keine Figur. Mit `/adventure start` geht es los.	你还没有角色。用 `/adventure start` 开始吧。
+Das bist du schon. `/adventure hero` zeigt deine Figur.	你已经是这个职业了。`/adventure hero` 查看角色。
+Bring erst deinen Kampf zu Ende.	请先打完当前的战斗。
+Ein Wechsel der Klasse kostet {NEW_CLASS} Gold, du hast {}.	更换职业需要 {NEW_CLASS} 金币，你有 {}。
+Höchstes Level erreicht	已达到最高等级
+<@{user}> · {} · Level **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} Energie\n⚔️ Angriff {} · 🛡️ Verteidigung {}\n💰 {} Gold · 🧪 {} Tränke\n\n**{}**: {}	<@{user}> · {} · 等级 **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} 体力\n⚔️ 攻击 {} · 🛡️ 防御 {}\n💰 {} 金币 · 🧪 {} 瓶药水\n\n**{}**：{}
+Trank trinken	喝药水
+Erkunden	探索
+Laden	商店
+{}\n{}\n{} Siege · {} Duelle	{}\n{}\n{} 胜 · {} 场决斗
+🗺️ Abenteuer	🗺️ 冒险
+Ausrüstung	装备
+Der Kampf läuft noch.	战斗还在继续。
+Du bist erschöpft. Neue Energie gibt es <t:{next}:R>.	你累坏了。体力恢复时间：<t:{next}:R>。
+Du bist {place}.	你现在{place}。
+📦 Du findest {place} eine Truhe mit **{gold}** Gold.	📦 你{place}发现一个宝箱，里面有 **{gold}** 金币。
+🧪 Jemand hat {place} einen Trank vergessen. Er gehört jetzt dir.	🧪 有人{place}落下一瓶药水，现在归你了。
+⛲ Du trinkst {place} aus einer Quelle und bist wieder ganz gesund.	⛲ 你{place}喝了泉水，完全恢复了。
+📜 Du triffst {place} eine alte Abenteurerin. Ihre Geschichten bringen dir **{xp}** XP.{up}	📜 你{place}遇到一位老冒险家。她的故事让你获得 **{xp}** 经验。{up}
+Dieser Kampf ist schon vorbei.	这场战斗已经结束了。
+🏃 Du läufst weg. {name} schaut dir verdutzt nach.	🏃 你逃跑了。{name} 一脸茫然。
+Deine Fähigkeit braucht noch {} Runden.	你的技能还需要 {} 回合。
+💫 {skill}: **{damage}** Schaden.	💫 {skill}：造成 **{damage}** 点伤害。
+💫 {skill}: **{damage}** Schaden, **{healed}** geheilt.	💫 {skill}：**{damage}** 点伤害，恢复 **{healed}** 点。
+🛡️ Du wehrst ab und holst aus.	🛡️ 你格挡住了，准备反击。
+Du hast keinen Trank mehr.	你没有药水了。
+🧪 Der Trank wirkt.	🧪 药水生效了。
+⚔️ Volltreffer! **{damage}** Schaden.	⚔️ 暴击！造成 **{damage}** 点伤害。
+⚔️ Du triffst: **{damage}** Schaden.	⚔️ 你击中了：**{damage}** 点伤害。
+\n🏆 {name} ist besiegt! **{xp}** XP und **{gold}** Gold.	\n🏆 {name} 被击败了！获得 **{xp}** 经验和 **{gold}** 金币。
+\n🧪 Dazu ein Trank.	\n🧪 还有一瓶药水。
+\n💢 {name} trifft dich: **{hit}** Schaden.	\n💢 {name} 打中了你：**{hit}** 点伤害。
+\n😵 Du wachst im Gasthaus auf. **{lost}** Gold sind weg, sonst geht es dir gut.	\n😵 你在旅店里醒来。丢了 **{lost}** 金币，其他无恙。
+Gerade brauchst du keinen Trank oder hast keinen.	你现在不需要药水，或者你没有药水。
+{} für **{price}** Gold	{}：**{price}** 金币
+schon das Beste	已是最好的
+<@{user}> hat **{}** Gold.\n\n⚔️ Waffe: {}\n🛡️ Rüstung: {}\n🧪 Trank: **{POTION}** Gold ({} von {MAX_POTIONS})\n\n{note}	<@{user}> 有 **{}** 金币。\n\n⚔️ 武器：{}\n🛡️ 护甲：{}\n🧪 药水：**{POTION}** 金币（{} / {MAX_POTIONS}）\n\n{note}
+Waffe	武器
+Rüstung	护甲
+Trank	药水
+🏪 Laden	🏪 商店
+Dafür reicht dein Gold nicht, oder mehr davon geht nicht.	你买不起，或者不能再持有更多了。
+✅ Gekauft.	✅ 已购买。
+🏆 Besiegt von {count} Mitgliedern! Morgen kommt der nächste.	🏆 被 {count} 名成员击败！下一个首领明天出现。
+❤️ `{}` {n}/{}\nJede Figur darf heute {STRIKES}-mal angreifen.	❤️ `{}` {n}/{}\n每个角色今天可攻击 {STRIKES} 次。
+👑 Gegner des Tages	👑 今日首领
+Schaden	伤害
+Beste Treffer	最强攻击
+Angreifen	攻击
+Er ist schon besiegt. Morgen kommt der nächste.	它已经被击败了。下一个首领明天出现。
+Für heute hast du alles gegeben. Morgen geht es weiter.	你今天已经拼尽全力，明天继续吧。
+⚔️ <@{user}> trifft für **{damage}**.{up}	⚔️ <@{user}> 造成了 **{damage}** 点伤害。{up}
+{text}\nAlle, die dabei waren, bekommen Gold und XP.	{text}\n所有参与者都获得金币和经验。
+Duelle sind auf diesem Server ausgeschaltet.	本服务器已关闭决斗。
+<@{user}> hat noch keine Figur. `/adventure start` legt eine an.	<@{user}> 还没有角色。用 `/adventure start` 创建。
+<@{user}> ruht sich noch vom letzten Duell aus, bis <t:{next}:R>.	<@{user}> 还在上次决斗后休息，休息结束：<t:{next}:R>。
+⚔️ <@{}> gegen <@{}>, beide auf Level {level}.\n🏆 <@{winner}> gewinnt nach {rounds} Runden! Beide lernen etwas dazu.	⚔️ <@{}> 对阵 <@{}>，双方都是 {level} 级。\n🏆 经过 {rounds} 回合，<@{winner}> 获胜！两人都有收获。
+{text}\n\n{emoji} **{}** · Level {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}	{text}\n\n{emoji} **{}** · 等级 {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}
+Trank ({})	药水（{}）
+Abwehren	格挡
+Fliehen	逃跑
+⚔️ Kampf	⚔️ 战斗
+<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}	<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}
+Weiterziehen	继续前进
+<@{who}> hat noch keine Figur.	<@{who}> 还没有角色。
+🗺️ Erfahrenste Figuren	🗺️ 经验排行
+⚔️ <@{to}>, <@{from}> fordert dich zum Duell! Beide kämpfen auf demselben Level, zu verlieren gibt es nichts.	⚔️ <@{to}>，<@{from}> 向你发起决斗！双方按同一等级对战，不会损失任何东西。
+Diese Herausforderung ist nicht für dich.	这个挑战不是给你的。
+Das Duell fällt aus.	决斗取消了。
+Diese Herausforderung ist abgelaufen.	这个挑战已过期。
+Das ist nicht deine Figur. Deine zeigt `/adventure hero`.	那不是你的角色。`/adventure hero` 查看你的角色。
+Schildstoß	盾击
+trifft hart und halbiert den nächsten Treffer	重击并使下一次受击减半
+Feuerball	火球术
+macht mehr als doppelten Schaden	造成两倍以上的伤害
+Doppelschuss	双重射击
+schießt zweimal hintereinander	连续射击两次
+Heilendes Licht	治愈之光
+macht Schaden und heilt etwas	造成伤害并回复少量生命
+Riesenratte	巨鼠
+Höhlenfledermaus	洞穴蝙蝠
+Schattenwolf	暗影狼
+Kellerspinne	地窖蜘蛛
+Wildschwein mit Laune	暴躁野猪
+Kobold	哥布林
+Müder Zombie	疲惫僵尸
+Steingolem	石头魔像
+Laufender Kaktus	会走路的仙人掌
+Wüstenskorpion	沙漠蝎子
+Klappergeist	嘎嘎响的幽灵
+Brückentroll	桥下巨魔
+Tiefseekrake	深海海怪
+Sumpfschlange	沼泽毒蛇
+Glutdrache Fauch	烬火龙呼呼
+Eismammut Grummel	冰猛犸咕噜
+Graf Zahnweh	牙痛伯爵
+Tintenfürst Oktavius	墨水领主奥克塔维乌斯
+Rostkoloss XR-7	锈铁巨像 XR-7
+Sturmgeist Böe	风暴精灵阵风
+Urzeitechse Knirsch	远古蜥蜴嘎嘣
+im Nebelwald	在迷雾森林里
+in einer alten Mine	在一座老矿井里
+am Fuß des Vulkans	在火山脚下
+in den Ruinen	在废墟中
+im verlassenen Turm	在废弃的高塔里
+am Kristallsee	在水晶湖畔
+auf der Hochebene	在高原上
+im Kanal unter der Stadt	在城市下方的地道里
+Stabiler Ast	结实的树枝
+Holzwaffe	木制武器
+Bronzewaffe	青铜武器
+Eisenwaffe	铁制武器
+Stahlwaffe	钢制武器
+Silberwaffe	银制武器
+Mondsteinwaffe	月石武器
+Kristallwaffe	水晶武器
+Drachenwaffe	龙之武器
+Sternenwaffe	星辰武器
+Legendäre Waffe	传说武器
+Alter Pullover	旧毛衣
+Stoffrüstung	布甲
+Lederrüstung	皮甲
+Nietenrüstung	铆钉甲
+Kettenhemd	锁子甲
+Eisenrüstung	铁甲
+Stahlrüstung	钢甲
+Mondsteinrüstung	月石甲
+Drachenrüstung	龙鳞甲
+Sternenrüstung	星辰甲
+Legendäre Rüstung	传说护甲
+In <#{c}> antworte ich auf jede Nachricht.	我会回复 <#{c}> 里的每条消息。
+Jedes Mitglied darf {} Fragen am Tag stellen.	每位成员每天可提问 {} 次。
+Du hast heute schon {limit} Fragen gestellt. Morgen geht es weiter.	你今天已经问了 {limit} 个问题，明天再来吧。
+offen	待处理
+angenommen	已通过
+abgelehnt	已拒绝
+Bewerbung „{name}“ vom {}: {state}	来自 {} 的申请“{name}”：{state}
+Du kannst dich <t:{until}:R> wieder bewerben.	你可以在 <t:{until}:R>再次申请。
+Bewerbung: {}	申请：{}
+Die Rolle ließ sich nicht vergeben. {}	无法授予该身份组。{}
+🎉 Deine Bewerbung „{}“ auf **{server}** wurde angenommen.	🎉 你在 **{server}** 的申请“{}”已通过。
+✅ Angenommen von <@{by}>	✅ 已由 <@{by}> 通过
+Deine Bewerbung „{}“ auf **{server}** wurde leider abgelehnt.	你在 **{server}** 的申请“{}”被拒绝了。
+❌ Abgelehnt von <@{by}>	❌ 已由 <@{by}> 拒绝
+Die Bewerbung ließ sich nicht senden. {}	申请无法发送。{}
+<@{0}> · {1}\nKonto seit <t:{2}:D>	<@{0}> · {1}\n账号注册于 <t:{2}:D>
+Ich brauche dafür „Server verwalten“. {}	需要给我“管理服务器”权限。{}
+🛡️ „{}“ ist aktiv. Wer „Server verwalten“ hat, ist ausgenommen.	🛡️ “{}”已启用。拥有“管理服务器”权限的人不受限。
+💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten.	💾 备份 {n}：{r} 个身份组和 {c} 个频道。不包含消息。
+Übernommen als Sicherung {n}. Mit `/backup restore` legst du alles an.	已导入为备份 {n}。用 `/backup restore` 创建全部内容。
+Sicherung von „{}“ vom <t:{}:f>: Ich lege alle Rollen und Kanäle an, deren Namen hier fehlen. Vorhandenes bleibt unverändert, gelöscht wird nichts.	“{}”在 <t:{}:f> 的备份：我会创建这里缺少的同名身份组和频道。现有的保持原样，不会删除任何东西。
+{}. „{}“ <t:{}:f> · {} Rollen, {} Kanäle	{}. “{}” <t:{}:f> · {} 个身份组，{} 个频道
+✅ {roles} Rollen und {channels} Kanäle angelegt.	✅ 已创建 {roles} 个身份组和 {channels} 个频道。
+ Einiges ging nicht: {e}	 部分内容失败：{e}
+🏓 Pong! ({delay} ms)	🏓 Pong！（{delay} ms）
+Bumps bei DISBOARD: {n}	DISBOARD 上的 bump 次数：{n}
+Danke fürs Bumpen, <@{user}>! Das war dein {count}. Bump. Der nächste geht <t:{next}:R>.	感谢 bump，<@{user}>！你已经 {count} 次了。下次可在 <t:{next}:R>进行。
+Danke fürs Bumpen! Der nächste geht <t:{next}:R>.	感谢 bump！下次可在 <t:{next}:R>进行。
+{ping}⏰ Der Server kann wieder gebumpt werden: `/bump`	{ping}⏰ 服务器又可以 bump 了：`/bump`
+Nächster Bump: <t:{at}:R>	下次 bump：<t:{at}:R>
+Sammelkarten: {} verschiedene, zusammen {}	收藏卡牌：{} 种不同，共 {} 张
+Der nächste Zug ist <t:{next}:R> bereit.	下次抽卡时间：<t:{next}:R>。
+Davon hast du jetzt {count}.	你现在有 {count} 张这种卡。
+<@{user}> zieht eine Karte. Noch {left} Züge.	<@{user}> 抽了一张卡，还能抽 {left} 次。
+<@{who}> hat **{}** von {} Karten.	<@{who}> 已收集 **{}** / {} 张卡。
+🔄 <@{}>, <@{own}> bietet dir **{}** für dein(e) **{}**.	🔄 <@{}>，<@{own}> 想用 **{}** 换你的 **{}**。
+{n} doppelte Karten verkauft.{}	卖出了 {n} 张重复卡牌。{}
+✅ Getauscht: <@{}> bekommt **{}**, <@{}> bekommt **{}**.	✅ 交换完成：<@{}> 得到 **{}**，<@{}> 得到 **{}**。
+Verwarnung vom {}: {}	{} 发出的警告：{}
+👢 {} wurde gekickt.	👢 {} 已被踢出。
+🔨 {name} wurde gebannt.	🔨 {name} 已被封禁。
+🕊️ <@{user}> ist nicht mehr gebannt.	🕊️ <@{user}> 已解除封禁。
+🐢 Eine Nachricht alle {s} Sekunden.	🐢 每 {s} 秒可发一条消息。
+<@{user}> durch {}\n**Grund:** {reason}\nVerwarnung Nr. {count}	<@{user}>，操作人 {}\n**原因：**{reason}\n第 {count} 次警告
+⚠️ Du wurdest auf **{server}** verwarnt: {reason}	⚠️ 你在 **{server}** 收到了警告：{reason}
+⚠️ <@{user}> hat jetzt {count} Verwarnungen.	⚠️ <@{user}> 现在有 {count} 次警告。
+{count} Verwarnungen (automatisch)	{count} 次警告（自动）
+ Automatische Strafe: {}	 自动处罚：{}
+{}. <t:{}:d> von {by}: {}	{}. <t:{}:d> 由 {by}：{}
+<@{}> hat keine Verwarnungen.	<@{}> 没有任何警告。
+**Verwarnungen von <@{}>**\n{t}	**<@{}> 的警告**\n{t}
+Höchstens {MAX_RULES} Kanäle je Server.	每个服务器最多 {MAX_RULES} 个频道。
+Nachrichten bleiben höchstens {MAX_MINUTES} Minuten, also eine Woche.	消息最多保留 {MAX_MINUTES} 分钟，即一周。
+Reaktionen {}	回应 {}
+löschen nach {} Minuten	{} 分钟后删除
+Beitrag von {}	{} 发的帖子
+<@{}>, hier sind nur Bilder und Dateien erlaubt. Zum Antworten eignet sich ein Thread.	<@{}>，这里只能发图片和文件。回复请开个子区。
+Geburtstag: {day}.{month}.	生日：{month}月{day}日
+Abwesend seit {}: {text}	自 {} 起离开：{text}
+Erinnerung am {}: {}	{} 的提醒：{}
+Vorschlag: {}	建议：{}
+Abgestimmt über {votes} Vorschläge	已对 {votes} 条建议投票
+💤 <@{user}> ist weg: {reason}	💤 <@{user}> 暂时离开：{reason}
+🎂 Gemerkt: {day}. {}	🎂 记下了：{}{day}日。
+{d}. {month} · <@{u}>	{month}{d}日 · <@{u}>
+Höchstens {MAX_REMINDERS} Erinnerungen.	最多 {MAX_REMINDERS} 个提醒。
+⏰ Ich erinnere dich <t:{at}:R>.	⏰ 我会在 <t:{at}:R>提醒你。
+Danke! Dein Vorschlag steht in <#{channel}>.	谢谢！你的建议在 <#{channel}>。
+💤 <@{}> ist seit <t:{at}:R> weg: {reason}	💤 <@{}> 自 <t:{at}:R>起离开：{reason}
+👋 Willkommen zurück, <@{}>!	👋 欢迎回来，<@{}>！
+🎂 Alles Gute zum Geburtstag, {names}!	🎂 生日快乐，{names}！
+Prüfsumme zum anonymen Beitrag Nr. {number} vom {}, zum Sperren bei Missbrauch	来自 {} 的第 {number} 号匿名帖子校验值，用于封锁滥用者
+Anonymer Beitrag vom {}, wartet auf das Team	来自 {} 的匿名帖子，等待团队审核
+{review} Auf dem Server sieht niemand deinen Namen. Der Bot merkt sich sieben Tage lang eine Prüfsumme, damit das Team Störer sperren kann. Wer den Bot betreibt, könnte sie mit Aufwand dir zuordnen, und Discord kennt dein Konto immer.	{review} 服务器里没人能看到你的名字。机器人会保留校验值七天，以便团队封锁滥用者。运营机器人的人费些功夫可能追查到你，而 Discord 始终知道你的账号。
+🤫 Anonymer Beitrag Nr. {number}	🤫 匿名帖子第 {number} 号
+✅ Anonyme Beiträge erscheinen in <#{channel}>.	✅ 匿名帖子会出现在 <#{channel}>。
+Gesperrt. Mit `/manage confess unblock` und der Nummer {number} hebst du das auf.	已封锁。用 `/manage confess unblock` 加编号 {number} 解除。
+Aufgehobene Sperren: {n}	已解除封锁：{n}
+Warte noch {} Minuten bis zum nächsten Beitrag.	下次发帖还需等 {} 分钟。
+✅ Freigegeben von <@{by}> als Nr. {number}	✅ 由 <@{by}> 通过，编号 {number}
+🚫 Abgelehnt und gesperrt von <@{by}>, Sperre Nr. {number}	🚫 由 <@{by}> 拒绝并封锁，封锁编号 {number}
+Danke. Dein Beitrag steht in <#{channel}>, ohne deinen Namen.	谢谢。你的帖子已匿名发到 <#{channel}>。
+`/{name}` ist schon ein Befehl des Bots.	`/{name}` 已经是机器人的命令了。
+⏸️ `/{name}` ist aus.	⏸️ `/{name}` 已关闭。
+✅ `/{name}` ist bereit.	✅ `/{name}` 已就绪。
+🗑️ `/{name}` gelöscht.	🗑️ `/{name}` 已删除。
+`/{name}` ist schon ein Sound.	`/{name}` 已经是一个音效了。
+Höchstens {MAX_COMMANDS} eigene Befehle je Server.	每个服务器最多 {MAX_COMMANDS} 个自定义命令。
+✅ `/{name}` ist bereit. Schaltflächen, erlaubte Rollen und mehr stellst du im Dashboard ein.	✅ `/{name}` 已就绪。按钮、允许的身份组等可在控制面板设置。
+Höchstens {MAX_REPLIES} Antworten je Server.	每个服务器最多 {MAX_REPLIES} 条自动回复。
+✅ Ich antworte jetzt auf „{trigger}“.	✅ 现在我会回复“{trigger}”了。
+Höchstens {MAX_PLANNED} geplante Nachrichten.	最多 {MAX_PLANNED} 条定时消息。
+🗓️ Nr. {id} kommt <t:{at}:f> in <#{}>.	🗓️ 第 {id} 号将在 <t:{at}:f> 发送到 <#{}>。
+Dafür brauchst du eine dieser Rollen: {roles}.	需要以下身份组之一：{roles}。
+Diesen Befehl gibt es nur in {all}.	这个命令只能在 {all} 使用。
+Das geht wieder <t:{ready}:R>.	<t:{ready}:R>可以再次使用。
+Ich kann die Rolle <@&{role}> nicht ändern. {text}	我无法更改身份组 <@&{role}>。{text}
+✅ Du hast jetzt <@&{role}>.	✅ 你现在拥有 <@&{role}> 了。
+✅ Du hast <@&{role}> nicht mehr.	✅ 你不再拥有 <@&{role}> 了。
+Höchstens {MAX_LINKS} Schaltflächen je Nachricht.	每条消息最多 {MAX_LINKS} 个按钮。
+„{e}“ ist kein Emoji.	“{e}”不是表情。
+Höchstens {max} Emojis.	最多 {max} 个表情。
+Höchstens {MAX_OWN} eigene Fragen.	最多 {MAX_OWN} 个自定义问题。
+Frage vom {day:02}.{month:02}.	{month:02}月{day:02}日的每日一问
+Ab jetzt kommt täglich um {hour} Uhr eine Frage in <#{channel}>.	从现在起，每天德国时间 {hour}:00 会在 <#{channel}> 发一个问题。
+Gespeichert als Frage {}.	已保存为第 {} 号问题。
+Täglich um {} Uhr in <#{c}>.	每天德国时间 {}:00 在 <#{c}>。
+Noch offen: {open} eigene, {left} aus der Liste.	待提问：你自己的 {open} 个，题库 {left} 个。
+Spielgeld: {}, Tagesserie: {}	金币：{}，连续签到：{}
+Gekauft im Shop: {n}× {name}	在商店购买：{n}× {name}
+<@{user}> hat jetzt **{coins}** {}.	<@{user}> 现在有 **{coins}** {}。
+🎁 Du bekommst **{coins}** {}. Serie: {days} Tage.	🎁 你获得 **{coins}** {}。已连续 {days} 天。
+Die nächste Belohnung gibt es <t:{next}:R>.	下次奖励时间：<t:{next}:R>。
+<@{who}> hat **{}** {}\nBesitz: {items}	<@{who}> 有 **{}** {}\n拥有：{items}
+💼 {job} und **{coins}** {} verdient.	💼 {job}，赚了 **{coins}** {}。
+Du bist müde. Arbeiten geht wieder <t:{next}:R>.	你累了。<t:{next}:R>可以再打工。
+💸 <@{own}> schenkt <@{}> **{amount}** {}.	💸 <@{own}> 给了 <@{}> **{amount}** {}。
+Die Währung heißt jetzt {}.	货币现在叫 {}。
+{} Du hast nichts bezahlt.	{} 没有扣你的钱。
+🛍️ Du hast **{}** gekauft.	🛍️ 你买了 **{}**。
+Einsatz: {}\nDu: {}\nBank: {} `?`	赌注：{}\n你：{}\n庄家：{} `?`
+Verloren (−{})	输了（−{}）
+Gewonnen (+{})	赢了（+{}）
+Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}	你：{}\n庄家：{}\n\n**{result}** · 余额：{coins}
+Verloren (−{bet})	输了（−{bet}）
+{shown}\n**{result}** · Guthaben: {} {}	{shown}\n**{result}** · 余额：{} {}
+Termin angelegt: {title} am {at}	活动已创建：{title}，时间 {at}
+Termin {title} am {at}: {answer}	活动 {title}，时间 {at}：{answer}
+\n+{} weitere	\n还有 {} 个
+❌ Abgesagt: {}	❌ 已取消：{}
+✅ Dabei ({}{max})	✅ 参加（{}{max}）
+❔ Vielleicht ({})	❔ 也许（{}）
+🚫 Nicht dabei ({})	🚫 不参加（{}）
+<t:{}:f> · [{}]({link}) · {} dabei	<t:{}:f> · [{}]({link}) · {} 人参加
+⏰ **{}** beginnt <t:{}:R>. {names}	⏰ **{}** 将在 <t:{}:R>开始。{names}
+Höchstens {MAX_FEEDS} Abos je Server.	每个服务器最多 {MAX_FEEDS} 个订阅。
+✅ Abo {id}: `{}`. Neues erscheint in <#{channel}>, geprüft wird alle fünf Minuten.	✅ 订阅 {id}：`{}`。新内容发到 <#{channel}>，每五分钟检查一次。
+▶️ Neues Video von **{}**	▶️ **{}** 发布了新视频
+🔴 **{}** ist jetzt live!	🔴 **{}** 开播啦！
+📰 Neues von **{}**	📰 **{}** 的最新消息
+Ein neuer Wurf braucht 1 bis 60 Minuten.	抛一次竿需要 1 到 60 分钟恢复。
+Angeln: {} Fänge, {} verschiedene, {} Punkte	钓鱼：{} 次渔获，{} 种，{} 分
+Die Fische haben sich verzogen. Der nächste Wurf geht <t:{next}:R>.	鱼跑光了。下次抛竿时间：<t:{next}:R>。
+\n✨ Neu in deiner Sammlung!	\n✨ 图鉴新增！
+\n📏 Dein bisher größter!	\n📏 目前你钓到最大的一条！
+<@{user}> zieht etwas aus dem Wasser:\n## {}\n{} · {size} cm{state}\n\nNoch {left} Würfe · {} Köder	<@{user}> 从水里拉出了：\n## {}\n{} · {size} cm{state}\n\n剩余抛竿 {left} 次 · 鱼饵 {}
+Noch einmal	再抛一次
+Alles verkaufen	全部卖掉
+🎣 Angeln	🎣 钓鱼
+Punkte	分
+Dein Korb ist leer.	你的鱼篓是空的。
+ (+{coins} Punkte)	 （+{coins} 分）
+🧺 <@{user}> verkauft {count} Fänge.{gain}	🧺 <@{user}> 卖掉了 {count} 条渔获。{gain}
+Nächste: {} für **{price}** {unit}	下一级：{}，**{price}** {unit}
+Eine bessere gibt es nicht.	没有更好的了。
+<@{user}> hat **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** Köder\n{TIN} Köder für **{TIN_PRICE}** {unit}. Jeder Wurf verbraucht einen und lockt Selteneres an.\n\n{note}	<@{user}> 有 **{coins}** {unit}。\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** 份鱼饵\n{TIN} 份鱼饵售价 **{TIN_PRICE}** {unit}。每次抛竿消耗一份，能引来更稀有的鱼。\n\n{note}
+Bessere Angel	更好的鱼竿
+Köder	鱼饵
+Auswerfen	抛竿
+🏪 Angelladen	🏪 渔具店
+Dafür reicht es gerade nicht, oder mehr davon geht nicht.	你现在买不起，或者不能再持有更多了。
+<@{who}> kennt **{}** von {} Arten, {} Fänge.\n🎣 {} · 🪱 {} Köder · {} Würfe bereit\n🧺 {count} im Korb, wert {coins} {unit}	<@{who}> 认识 **{}** / {} 种鱼，钓到 {} 次。\n🎣 {} · 🪱 鱼饵 {} · 可抛竿 {} 次\n🧺 鱼篓里 {count} 条，价值 {coins} {unit}
+🐟 Fangbuch	🐟 钓鱼图鉴
+Fänge	次渔获
+Arten	种
+🎣 Beste Angler	🎣 钓鱼高手
+Das ist nicht deine Angel. Wirf mit `/fishing cast` selbst eine aus.	这不是你的鱼竿。用 `/fishing cast` 钓你自己的。
+Stock mit Schnur	绑着线的木棍
+Bambusangel	竹鱼竿
+Glasfaserangel	玻璃纤维鱼竿
+Karbonangel	碳素鱼竿
+Hochseeangel	深海鱼竿
+Angel des Wasserkönigs	水王之竿
+Richtige Antworten im Quiz: {n}	问答答对次数：{n}
+Minispiele: {played} gespielt, {won} gewonnen	小游戏：玩了 {played} 局，赢了 {won} 局
+Hat im Zählkanal zuletzt gezählt	数数频道里最后一个数的人
+In <#{c}> wird jetzt gezählt. Beginnt mit 1. Niemand darf zweimal hintereinander.	<#{c}> 开始数数啦。从 1 开始，不能连续数两次。
+{} <@{}> ist dran.	{} 轮到 <@{}> 了。
+🏆 {} <@{}> gewinnt!{note}	🏆 {} <@{}> 获胜！{note}
+<@{}> gegen <@{}>\n{head}	<@{}> 对阵 <@{}>\n{head}
+```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}	```\n{}\n```\n尝试次数：{}\n已猜：{used}{end}
+🏆 Richtig, es war **{hint}**! Versuche: {tries}{note}	🏆 正确，答案是 **{hint}**！尝试次数：{tries}{note}
+{hint}\nVersuche: {tries}	{hint}\n尝试次数：{tries}
+Ich denke an eine Zahl von 1 bis {max}.\n{state}	我想了一个 1 到 {max} 之间的数字。\n{state}
+**{question}**\n✅ {}\n<@{user}> wusste es!{note}	**{question}**\n✅ {}\n<@{user}> 答对了！{note}
+**{question}**\nJede Person hat einen Versuch.	**{question}**\n每人只有一次机会。
+<@{}> gegen <@{}>	<@{}> 对阵 <@{}>
+🏆 <@{}> gewinnt!	🏆 <@{}> 获胜！
+{} gegen {}\n{result}	{} 对阵 {}\n{result}
+Du nimmst {}. Jetzt fehlt noch die andere Person.	你出 {}。现在就等对方了。
+Schreib eine Zahl von 1 bis {max}.	请输入 1 到 {max} 之间的数字。
+{n} ist zu klein.	{n} 太小了。
+{n} ist zu groß.	{n} 太大了。
+Wort mit fünf Buchstaben	五个字母的单词
+Was ist gemeint?	这是什么？
+ (für heute gibt es kein Spielgeld mehr)	 （今天游戏拿不到更多金币了）
+{}: {} von {} gewonnen	{}：赢 {} 局，共 {} 局
+<@{who}> hat noch nichts gespielt.	<@{who}> 还没玩过。
+<@{who}> hat **{won}** von **{played}** Spielen gewonnen.\n\n{lines}	<@{who}> 在 **{played}** 局中赢了 **{won}** 局。\n\n{lines}
+Siege	胜场
+🎮 Spiele	🎮 游戏
+💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**.	💥 <@{}> 在 **{reached}** 处断了。{why} 从 **1** 重新开始。
+Dieses Feld ist schon offen.	这个格子已经翻开了。
+Hier steckt eine Fahne. Nimm sie erst weg.	这里插着旗子，先拔掉它。
+💥 Verloren!	💥 你输了！
+🏆 Geschafft!{note}	🏆 你成功了！{note}
+🚩 Du setzt gerade Fahnen.	🚩 你正在插旗。
+Tippe auf ein Feld.	点一个格子。
+💣 **Minesweeper** · <@{}>\nMinen: {} · Fahnen: {flags}\n{state}	💣 **扫雷** · <@{}>\n地雷：{} · 旗子：{flags}\n{state}
+🚩 Fahnen	🚩 插旗
+Aufgeben	放弃
+Diese Karte liegt schon offen.	这张牌已经翻开了。
+🧩 **Memory** · <@{own}>\nVersuche: {} · Ziel: höchstens {LIMIT}	🧩 **记忆翻牌** · <@{own}>\n尝试：{} · 目标：最多 {LIMIT}
+🧩 **Memory**\n<@{}> {} : {} <@{}>	🧩 **记忆翻牌**\n<@{}> {} : {} <@{}>
+🏆 <@{w}> gewinnt!{note}	🏆 <@{w}> 获胜！{note}
+Alle Paare gefunden!	全部配对成功！
+<@{0}> deckt auf. Ein Paar darf man behalten und weitermachen.	<@{0}> 翻牌。配对成功可再翻一次。
+Mehr Tipps gibt es nicht.	没有更多提示了。
+Auflösen darf nur, wer das Rätsel gestartet hat.	只有发起谜题的人可以揭晓答案。
+🏆 <@{user}> hat es: **{answer}**{note}	🏆 <@{user}> 猜对了：**{answer}**{note}
+Es war **{answer}**.	答案是 **{answer}**。
+Was ist gemeint?\n`{letters}`	这是什么？\n`{letters}`
+Tipp	提示
+Auflösen	揭晓
+🧐 Emoji-Rätsel	🧐 表情猜谜
+🗣️ **Wahrheit** für <@{user}>\n### {text}	🗣️ <@{user}> 的**真心话**\n### {text}
+🎬 **Pflicht** für <@{user}>\n### {text}	🎬 <@{user}> 的**大冒险**\n### {text}
+Wer traut sich? Wähle Wahrheit oder Pflicht. Was dir unangenehm ist, lässt du einfach aus.	谁敢来？选真心话还是大冒险。不舒服的内容直接跳过就好。
+Wahrheit	真心话
+Pflicht	大冒险
+Zufall	随机
+🎭 Wahrheit oder Pflicht	🎭 真心话大冒险
+Weiter geht es nur, wenn die Person klickt, die angefangen hat.	只有发起的人能进入下一题。
+Nächste Frage	下一题
+🤔 Würdest du eher …	🤔 你宁愿…
+Du warst zu früh und musst diese Runde aussetzen.	你点早了，这一轮只能旁观了。
+⏱️ Zu früh!	⏱️ 太早了！
+⚡ <@{user}> war mit {} ms am schnellsten!{note}	⚡ <@{user}> 最快，仅 {} ms！{note}
+⚡ **Jetzt!**	⚡ **就是现在！**
+Klick!	点我！
+⚡ Gleich wird der Knopf grün. Wer dann zuerst klickt, gewinnt. Wer zu früh klickt, ist raus.	⚡ 按钮即将变绿，变绿后第一个点击的人获胜。点早了就出局。
+Warten …	等等…
+Überspringen darf nur, wer das Spiel gestartet hat.	只有发起游戏的人能跳过。
+Übersprungen: {} = {}	已跳过：{} = {}
+Jemand war schneller, es läuft schon die nächste Aufgabe.	有人更快，下一题已经开始了。
+❌ Das stimmt nicht. Versuch es noch einmal!	❌ 不对，再试试！
+Schreib eine Zahl.	请输入一个数字。
+✅ <@{user}>: {} = {}	✅ <@{user}>：{} = {}
+Aufgabe {} von {ROUNDS}\n## {}	第 {} / {ROUNDS} 题\n## {}
+Niemand hat gewonnen.	没有人赢。
+Gleichstand an der Spitze!{note}	并列第一！{note}
+Antworten	回答
+🧮 Kopfrechnen	🧮 心算
+Der erste Schuss ist gefallen, jetzt bleibt alles, wo es ist.	第一炮已经打响，布局不能再改了。
+🚢 Deine Flotte, nur du siehst sie:\n{picture}	🚢 你的舰队，只有你能看到：\n{picture}
+Dorthin hast du schon geschossen.	这里你已经打过了。
+🌊 <@{user}> trifft nur Wasser.	🌊 <@{user}> 只打到了水。
+💥 <@{user}> versenkt ein Schiff!	💥 <@{user}> 击沉了一艘船！
+💥 <@{user}> trifft und darf noch einmal.	💥 <@{user}> 命中，可以再开一炮。
+🏆 <@{}> gewinnt!{note}	🏆 <@{}> 获胜！{note}
+🎯 <@{}> schießt.	🎯 轮到 <@{}> 开炮。
+🚢 **Schiffe versenken**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}	🚢 **海战棋**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}
+Meine Flotte	我的舰队
+Neu aufstellen	重新布阵
+In diese Richtung bewegt sich nichts.	这个方向没有能移动的。
+🏆 {} erreicht!{note}	🏆 你合出了 {}！{note}
+Kein Zug mehr möglich.	无路可走了。
+Schiebe gleiche Zahlen zusammen, bis {} da steht.	把相同的数字推到一起，直到合出 {}。
+🔢 **2048** · <@{}> · Punkte: {}\n```\n{field}\n```{state}	🔢 **2048** · <@{}> · 分数：{}\n```\n{field}\n```{state}
+Beenden	结束
+Das Wort braucht genau {LETTERS} Buchstaben.	单词必须正好有 {LETTERS} 个字母。
+Dieses Wort hattest du schon.	这个词你已经试过了。
+🏆 Erraten!{note}	🏆 猜中了！{note}
+Es war **{word}**.	答案是 **{word}**。
+🟩 richtig · 🟨 andere Stelle · ⬛ nicht im Wort	🟩 正确 · 🟨 位置不对 · ⬛ 单词里没有
+Nicht im Wort: {missing}	单词里没有：{missing}
+<@{}> sucht ein Wort mit {LETTERS} Buchstaben.\n\n{}\n\n{state}	<@{}> 正在猜一个 {LETTERS} 个字母的单词。\n\n{}\n\n{state}
+Wort eingeben	输入单词
+🟩 Wortraten	🟩 猜词
+Rolle <@&{role}>	身份组 <@&{role}>
+mindestens Level {}	至少 {} 级
+Konto älter als {} Tage	账号注册超过 {} 天
+Dafür fehlt dir etwas. Nötig: {}.	你还不满足条件。要求：{}。
+Teilnahme am Gewinnspiel „{}“	参与抽奖“{}”
+🎉 Neu ausgelost: {} – **{}**	🎉 重新抽取：{} – **{}**
+`{id}` {prize} – <t:{}:R>, {} dabei	`{id}` {prize} – <t:{}:R>，{} 人参与
+Gewinnspiel gestartet. Nachrichten-ID: `{}`	抽奖已开始。消息 ID：`{}`
+Ich kann hier nicht schreiben. {}	我不能在这里发言。{}
+🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen.	🎉 你已参与！（共 {n} 人）再点一次可退出。
+Das Gewinnspiel **{}** endet ohne Teilnehmende.	抽奖 **{}** 结束，无人参与。
+🎉 Glückwunsch {}! Gewonnen: **{}**	🎉 恭喜 {}！你赢得了：**{}**
+Endet <t:{}:R>\nGewinner: {}	<t:{}:R>结束\n中奖人数：{}
+Beendet – gewonnen: {}	已结束 – 中奖者：{}
+\nVoraussetzung: {t}	\n参与条件：{t}
+\nDoppelte Chance mit <@&{r}>	\n<@&{r}> 中奖概率翻倍
+Das geht nur in <#{only}>.	只能在 <#{only}> 使用。
+Level {}: {} Punkte, {} Nachrichten, {} Minuten im Sprachkanal	等级 {}：{} 分，{} 条消息，语音频道 {} 分钟
+<@{user}> ist jetzt Level {level}.	<@{user}> 现在是 {level} 级了。
+**Level {level}** · Platz {}\n{progress} / {} XP · {} Nachrichten · {} Minuten Sprache	**等级 {level}** · 排名 {}\n{progress} / {} XP · {} 条消息 · 语音 {} 分钟
+Meldung beim Aufstieg {manage}	升级时的消息 {manage}
+{} Nachrichten  ·  {} Minuten Sprache	{} 条消息  ·  语音 {} 分钟
+Level {level}   #{place}	等级 {level}   #{place}
+**{name}** · Level {level} · Platz {place}\n{progress} / {next} XP · {details}	**{name}** · 等级 {level} · 排名 {place}\n{progress} / {next} XP · {details}
+Ab Level {wanted} gibt es <@&{}>.	从 {wanted} 级起，你将获得 <@&{}>。
+Keine Rolle mehr für Level {wanted}.	{wanted} 级不再授予身份组。
+In <#{c}> gibt es wieder XP.	<#{c}> 重新开始计经验了。
+In <#{c}> gibt es kein XP mehr.	<#{c}> 不再计经验了。
+Es gibt jetzt {} % der üblichen Punkte.	成员现在获得正常积分的 {} %。
+Level {n}: <@&{r}>	等级 {n}：<@&{r}>
+**Belohnungen**\n{}\n**Ohne XP:** {}\n**Tempo:** {} %	**奖励**\n{}\n**不计经验：**{}\n**速度：**{} %
+**Kanal:** {channel}\n{}	**频道：**{channel}\n{}
+Von <@{}> in <#{channel}>\n{}	<@{}> 发于 <#{channel}>\n{}
+Ältere Nachricht in <#{channel}>, Inhalt nicht bekannt.	<#{channel}> 中的较早消息，内容未知。
+{} Nachrichten in <#{channel}>	<#{channel}> 中的 {} 条消息
+Von <@{}> in <#{}> · [Zur Nachricht]({})\n**Vorher:** {}\n**Jetzt:** {}	<@{}> 发于 <#{}> · [跳转到消息]({})\n**之前：**{}\n**现在：**{}
+<@{}> ({})\nKonto erstellt <t:{created}:R>	<@{}>（{}）\n账号创建于 <t:{created}:R>
+<@{}> kam in <#{c}>	<@{}> 加入了 <#{c}>
+<@{}> verließ <#{c}>	<@{}> 离开了 <#{c}>
+<@{}> wechselte von <#{a}> zu <#{b}>	<@{}> 从 <#{a}> 移到了 <#{b}>
+{target}durch <@{}>	{target}操作人 <@{}>
+\n**Grund:** {}	\n**原因：**{}
+**{}**\n{} Mitglieder · {} Kanäle	**{}**\n{} 名成员 · {} 个频道
+Server-ID {guild}	服务器 ID {guild}
+Hallo {name}	你好 {name}
+Discord antwortet mit {} (Code {}): {}	Discord 返回 {}（代码 {}）：{}
+Mir fehlen Rechte. Nötig sind: {bot_needs}.	我缺少权限。需要：{bot_needs}。
+/{command} durch {}	/{command}，使用者 {}
+🔇 <@{user}> ist bis <t:{until}:f> stummgeschaltet.	🔇 <@{user}> 已被禁言至 <t:{until}:f>。
+<@{user}> hat keinen Timeout.	<@{user}> 没有被禁言。
+🔊 Der Timeout von <@{user}> ist aufgehoben.	🔊 已解除 <@{user}> 的禁言。
+Keine löschbaren Nachrichten gefunden. {hint}	没有找到可删除的消息。{hint}
+🧹 {n} Nachrichten gelöscht.	🧹 已删除 {n} 条消息。
+{text} Mehr passende gab es nicht. {hint}	{text} 没有更多符合条件的消息了。{hint}
+Offenes Gespräch mit dem Team	与团队的进行中对话
+Für private Nachrichten an das Team gesperrt	已被禁止给团队发私信
+**An das Mitglied:** {answer}	**发给成员：**{answer}
+Das Team von **{}** hat das Gespräch beendet. Schreib mir einfach wieder, wenn noch etwas ist.	**{}** 的团队已结束对话。还有事就再给我发消息。
+**Team {}:** {text}	**团队 {}：**{text}
+Das Mitglied nimmt keine Direktnachrichten an. {}	该成员不接收私信。{}
+Du schreibst jetzt an **{}**.	你现在正在给 **{}** 发消息。
+✅ Gesendet an **{}**.	✅ 已发送给 **{}**。
+{ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> 给团队发了消息。
+✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ **{}** 的团队已收到你的消息，回复会发到这里。
+Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	现在只有 <@&{role}> 和服务器管理员能控制音乐。大家仍可点歌，`/skip` 发起投票。
+Der nächste Titel wird geladen, {n} warten.	正在加载下一首，还有 {n} 首在等待。
+🔀 {n} Titel gemischt.	🔀 已打乱 {n} 首曲目。
+🗑️ {title} entfernt.	🗑️ 已移除 {title}。
+… und {hidden} weitere	…还有 {hidden} 个
+🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart.	🏠 我会留在 <#{channel}>，重启后也一样。
+Zu `{}` gibt es keinen Songtext.	没有 `{}` 的歌词。
+🗳️ {count} von {needed} Stimmen zum Überspringen.	🗳️ 跳过投票 {count} / {needed}。
+Die Warteschlange ist voll (höchstens {MAX_QUEUE} Titel).	队列已满（最多 {MAX_QUEUE} 首）。
+▶️ Spiele {title}{note}	▶️ 正在播放 {title}{note}
+➕ {title} – Platz {}{note}	➕ {title} – 第 {} 位{note}
+Der Titel ist nur {} lang.	这首曲目只有 {} 长。
+⏩ Weiter bei {} von {}.	⏩ 从 {} 处继续，总长 {}。
+🔊 {} % · Bass {}	🔊 {} % · 低音 {}
+ · Höhen {}	 · 高音 {}
+ · Effekt {}	 · 特效 {}
+{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server.	此服务器缺少 {label}。选择“指定文件”，再用 `/upload` 发送你的文件。之后此链接对服务器里所有人有效。
+Sound beim Betreten: {name}	进入时的音效：{name}
+Playlist „{name}“ mit {} Titeln	播放列表“{name}”，共 {} 首
+Höchstens {MAX_PLAYLISTS} Playlists je Server.	每个服务器最多 {MAX_PLAYLISTS} 个播放列表。
+⚠️ {} konnte nicht abgespielt werden (Link nicht erreichbar oder Format nicht unterstützt).	⚠️ 无法播放 {}（链接无法访问或格式不支持）。
+\nAls Nächstes: {t}	\n下一首：{t}
+{} · von <@{user}>	{} · 由 <@{user}> 点播
+`{name}` – {} Titel, von {}	`{name}` – {} 首，创建者 {}
+💾 `{name}` mit {n} Titeln gespeichert.	💾 已保存 `{name}`，共 {n} 首。
+🗑️ `{name}` gelöscht.	🗑️ 已删除 `{name}`。
+**{name}** · {} Titel	**{name}** · {} 首
+… und {} weitere	…还有 {} 个
+▶️ `{name}` mit {count} Titeln folgt.	▶️ 接下来播放 `{name}`，共 {count} 首。
+🔇 Kein Sound mehr für <@{member}>.	🔇 <@{member}> 进入时不再播放音效。
+🔊 `{name}` läuft, wenn <@{member}> einen Sprachkanal betritt.	🔊 <@{member}> 进入语音频道时会播放 `{name}`。
+🔊 Gespeichert. Abspielen mit </{name}:{}>.	🔊 已保存。用 </{name}:{}> 播放。
+🔊 Gespeichert. Discord hat den eigenen Befehl abgelehnt, `/sound play name:{name}` geht.	🔊 已保存。Discord 拒绝了专属命令，可用 `/sound play name:{name}`。
+`{name}` gibt es schon. Lösche den Sound zuerst mit `/manage sound remove`.	`{name}` 已存在。请先用 `/manage sound remove` 删除该音效。
+Höchstens {MAX_SOUNDS} Sounds je Server.	每个服务器最多 {MAX_SOUNDS} 个音效。
+**Soundboard** · {} Sounds	**音效板** · {} 个音效
+Die Datei ist zu groß (höchstens {} MiB).	文件太大了（最大 {} MiB）。
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**音量：**{} %\n**低音：**{bass}\n**高音：**{treble}\n**特效：**{effect}\n\n立即对频道内所有人生效，并会保存。
+Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	已保留五分钟 · `{id}`\n在这里使用 {cmd}，只选**文件**。我会把你上传的内容指定给这个链接。
+Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	使用 {cmd}，在**文件**处选择你的音频或视频文件。也可以用**链接**指定 YouTube 或 Spotify 链接。
+{action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\n最大 25 MiB。文件会一直保留给本服务器使用。先进语音频道，我就能马上播放。
+{title} gespeichert. Suche in /menu nach `{name}`, sobald du im Sprachkanal bist.	已保存 {title}。进入语音频道后，在 /menu 里搜索 `{name}`。
+Die Adresse antwortet mit Fehler {}.	该地址返回错误 {}。
+\n🎉 {} ist jetzt Level **{level}**!	\n🎉 {} 升到 **{level}** 级了！
+💤 {} schläft noch bis <t:{until}:R>.	💤 {} 正在睡觉，直到 <t:{until}:R>。
+Von satt bis hungrig sind 12 bis 336 Stunden möglich.	从吃饱到饿需要 12 到 336 小时。
+Haustier: {} ({}), Level {}, {} gewonnene Wettbewerbe	宠物：{}（{}），{} 级，赢得比赛 {} 场
+Du hast noch kein Haustier. Mit `/pet adopt` zieht eins bei dir ein.	你还没有宠物。用 `/pet adopt` 带一只回家。
+Der Name braucht Buchstaben oder Zahlen.	名字需要包含字母或数字。
+Bei dir wohnt schon {}. Mit `/pet release` gibst du es in gute Hände.	{} 已经和你住在一起了。`/pet release` 可给它找新家。
+Dieses Tier gibt es nicht.	没有这种宠物。
+🏡 {} zieht ein!	🏡 {} 搬进来啦！
+💤 schläft bis <t:{0}:R>	💤 睡到 <t:{0}:R>
+😍 rundum glücklich	😍 超级开心
+😊 zufrieden	😊 心满意足
+😐 könnte Zuwendung brauchen	😐 需要多关心
+🥺 vermisst dich	🥺 想你了
+{note}\n\nGehört <@{user}> · {} · Level **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} Siege · eingezogen <t:{}:R>	{note}\n\n和 <@{user}> 一起生活 · {} · 等级 **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 胜 {} 场 · 入住于 <t:{}:R>
+satt	饱食
+Laune	心情
+ausgeruht	精力
+🍖 Füttern	🍖 喂食
+🎾 Spielen	🎾 玩耍
+💤 Schlafen	💤 睡觉
+Nachsehen	查看
+{} ist satt.	{} 已经饱了。
+🍖 {} schmatzt zufrieden.{up}	🍖 {} 吃得津津有味。{up}
+{} ist zu müde zum Spielen. Etwas Schlaf hilft.	{} 太累了，玩不动。让它睡一会儿吧。
+{} hat gerade genug gespielt.	{} 现在玩够了。
+🎾 {} tobt mit dir herum.{up}	🎾 {} 和你玩得很欢。{up}
+{} ist hellwach.	{} 精神十足。
+💤 {} rollt sich zusammen und schläft ein.	💤 {} 蜷起身子睡着了。
+Diese Übung gibt es nicht.	没有这种训练。
+{} braucht eine Pause. Training geht wieder <t:{next}:R>.	{} 需要休息。<t:{next}:R>可以再训练。
+{} ist zu müde oder zu hungrig zum Trainieren.	{} 太累或太饿了，没法训练。
+Darin ist {} schon perfekt.	{} 在这方面已经很完美了。
+{emoji} Training: {} +{more}{up}	{emoji} 训练：{} +{more}{up}
+Der nächste Besuch geht <t:{next}:R>.	下次拜访时间：<t:{next}:R>。
+🏡 {guest} besucht {host}. Beide haben bessere Laune!{up}	🏡 {guest} 拜访了 {host}。两个心情都变好了！{up}
+Wettbewerbe sind auf diesem Server ausgeschaltet.	本服务器已关闭比赛。
+{} verschnauft noch bis <t:{next}:R>.	{} 正在休息，直到 <t:{next}:R>。
+<@{user}> hat noch kein Haustier.	<@{user}> 还没有宠物。
+Willst du {} wirklich abgeben? Level und Fähigkeiten sind dann weg.	真的要把 {} 送走吗？它的等级和技能都会消失。
+Ja, in gute Hände geben	是的，给它找个新家
+🐾 Erfahrenste Haustiere	🐾 经验最高的宠物
+{emoji} <@{to}>, <@{from}> fordert dein Haustier heraus: **{}**!	{emoji} <@{to}>，<@{from}> 向你的宠物发起挑战：**{}**！
+Der Wettbewerb fällt aus.	比赛取消了。
+Das ist nicht dein Haustier. Deins zeigt `/pet show`.	这不是你的宠物。`/pet show` 查看你的。
+👋 {name} hat ein schönes neues Zuhause gefunden.	👋 {name} 找到了一个温馨的新家。
+Tauziehen	拔河
+Wettrennen	赛跑
+Rätselrunde	解谜赛
+Antwort {i}	选项 {i}
+Umfrage nicht erstellt. {}	投票创建失败。{}
+KI-Chat	AI 聊天
+Übersetzer	翻译
+🔒 **Bevor es losgeht**\nDeine Fragen und dein Anzeigename gehen an Anthropic in den USA, den Anbieter des KI-Chats. Dort werden sie verarbeitet und in der Regel nach spätestens 30 Tagen gelöscht. Ich selbst merke mir nur die letzten Nachrichten im Kanal, höchstens einen Tag lang.\nSchreib nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **开始之前**\n你的问题和显示名称会发送给 AI 聊天的提供方、位于美国的 Anthropic，在那里处理，通常最迟 30 天后删除。我只记得频道里最近的消息，最多一天。\n请不要写任何机密内容。未满 16 岁需要获得父母同意。\n你可以随时用 `/privacy` 撤回同意。
+🔒 **Bevor es losgeht**\nDer Text geht an den Dienst MyMemory in Italien, der ihn übersetzt und dabei auch speichern kann. Dein Name geht nicht mit.\nÜbersetze nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **开始之前**\n文字会发送给意大利的 MyMemory 服务进行翻译，该服务也可能保存文字。你的名字不会发送。\n请不要翻译机密内容。未满 16 岁需要获得父母同意。\n你可以随时用 `/privacy` 撤回同意。
+Zustimmung für {}: seit {}	{} 的同意：自 {} 起
+Server verlassen: bemerkt am {}	已离开服务器：发现于 {}
+{day:02}.{month:02}.{year}	{year}-{month:02}-{day:02}
+Erlaubt sind 1 bis {MAX_DAYS} Tage nach dem Austritt.	允许设为离开后 1 到 {MAX_DAYS} 天。
+Verwarnungen können 1 bis {MAX_WARNINGS} Tage gelten.	警告有效期可设 1 到 {MAX_WARNINGS} 天。
+Einverstanden	我同意
+Nein	不了
+Datenschutzerklärung	隐私声明
+Diese Frage geht an jemand anderen.	这个问题是问别人的。
+✅ Danke! Frag jetzt einfach noch einmal.	✅ 谢谢！现在再问一次就行。
+In Ordnung, es wurde nichts verschickt.	好的，什么都没有发送。
+Gespeichert über das Discord-Konto {user} auf dem Server „{server}“, Stand {}.	服务器“{server}”上关于 Discord 账号 {user} 的存储数据，截至 {}。
+meine-daten.txt	my-data.txt
+Auf diesem Server ist nichts über dich gespeichert.	本服务器没有存储任何关于你的信息。
+Als Datei	以文件形式
+Zustimmung zurückziehen	撤回同意
+Löschen	删除
+\nVerlässt du den Server, wird alles nach {days} Tagen gelöscht. Nachrichten in den Kanälen speichert Discord, nicht ich.	\n如果你离开服务器，所有数据会在 {days} 天后删除。频道里的消息由 Discord 存储，不由我保存。
+🔒 Deine Daten	🔒 你的数据
+**Wirklich alles löschen?**\nLevel, Spielgeld, Karten, Geburtstag, Erinnerungen, Bewerbungen und alles andere hier ist danach weg, auch deine Teilnahmen an Gewinnspielen und Terminen. Das lässt sich nicht rückgängig machen.\nVerwarnungen sowie offene Tickets und Gespräche mit dem Team bleiben. Darüber entscheidet die Serverleitung.	**确定要全部删除吗？**\n等级、金币、卡牌、生日、提醒、申请等这里的一切都会消失，包括抽奖和活动的参与记录。此操作无法撤销。\n警告以及进行中的工单和团队对话会保留，由服务器管理人员决定。
+Endgültig löschen	永久删除
+Abbrechen	取消
+Fertig. Blende die übrigen Kanäle für `@everyone` aus und gib sie für <@&{}> frei.	完成。请对 `@everyone` 隐藏其他频道，并对 <@&{}> 开放。
+Konten unter {n} Tagen werden gekickt.	注册不满 {n} 天的账号会被踢出。
+ab {n} Beitritten in {s} Sekunden → {}	{s} 秒内加入 {n} 人起 → {}
+**Raid-Schutz:** {raid}\n**Mindestalter:** {} Tage	**突袭防护：**{raid}\n**最低账号年龄：**{} 天
+{} Beitritte in {} Sekunden. Neue Mitglieder bekommen zehn Minuten lang: {}.	{1} 秒内有 {0} 人加入。接下来十分钟，新成员会：{2}。
+Klicke auf **{}**.	点击 **{}**。
+Ich kann auf diese Nachricht nicht reagieren. {}	我无法给这条消息添加回应。{}
+{emoji} vergibt jetzt <@&{}>.	{emoji} 现在会授予 <@&{}>。
+🔴 **Aufnahme in <#{}> läuft** seit <t:{}:R>.\nAufgenommen wird nur, wer hier zustimmt. Wer die Zustimmung zurücknimmt, ist ab dann nicht mehr zu hören.\nZugestimmt: {}	🔴 **<#{}> 正在录音**，开始于 <t:{}:R>。\n只录制在此同意的人。撤回同意后，从那一刻起不再录到你的声音。\n已同意：{}
+🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst.	🔴 <@{user}>，<#{}> 正在录音。只有在上面点同意，你才会被录音。
+⏹️ Aufnahme in <#{}> beendet.	⏹️ <#{}> 的录音已结束。
+Ich lese vor, was in <#{c}> steht, sobald die schreibende Person in einem Sprachkanal ist.	当发言者在语音频道时，我会朗读 <#{c}> 里写的内容。
+Fertig: Wer <#{id}> betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist.	搞定：进入 <#{id}> 的人都会得到自己的房间，没人时房间会自动消失。
+Die Rolle „{}“ darfst du nicht vergeben. Sie steht nicht unter deiner eigenen, darf mehr als du, oder dir fehlt „Rollen verwalten“.	你不能授予身份组“{}”。它不低于你的身份组、权限比你多，或你缺少“管理身份组”权限。
+Die Rolle „{}“ kann ich nicht vergeben. Meine höchste Rolle muss darüber stehen.	我无法授予身份组“{}”。我的最高身份组必须高于它。
+Der Text darf höchstens {max} Zeichen haben.	文字最多 {max} 个字符。
+Dafür fehlt dir auf diesem Server: {names}.	你在服务器上缺少这项权限：{names}。
+Team {r}	团队 {r}
+läuft, Meldungen in {c}	运行中，消息发在 {c}
+{count} Abos	{count} 个订阅
+⚠️ Mir fehlt: {}.	⚠️ 我缺少：{}。
+⚠️ In <#{channel}> fehlt mir: {}.	⚠️ 我在 <#{channel}> 缺少：{}。
+ und {} weitere	 等另外 {} 个
+ℹ️ Diese Rollen kann ich nicht vergeben: {names}. Zieh dafür meine Rolle in den Servereinstellungen unter „Rollen“ darüber.	ℹ️ 我无法授予这些身份组：{names}。请在服务器设置的“身份组”里把我的身份组拖到它们上面。
+**Rechte**\n{}\n\n**Module**\n{state}	**权限**\n{}\n\n**模块**\n{state}
+Weiter: {name}	下一步：{name}
+\n⚠️ In <#{channel}> fehlt mir: {}.	\n⚠️ 我在 <#{channel}> 缺少：{}。
+⚙️ {} ({} von {})	⚙️ {}（{} / {}）
+Eingeladene Mitglieder: {came}, davon wieder gegangen: {left}	邀请来的成员：{came}，其中又离开：{left}
+Eingeladen vom Discord-Konto {by}	由 Discord 账号 {by} 邀请
+<@{}> hat **{kept}** Mitglieder gebracht ({all} kamen, {left} gingen wieder).	<@{}> 带来了 **{kept}** 名成员（共 {all} 人加入，{left} 人又走了）。
+**{}** Nachrichten · **{}** Stunden Sprache · **+{}** / **−{}** Mitglieder\n```\n{}\n```	**{}** 条消息 · 语音 **{}** 小时 · 成员 **+{}** / **−{}**\n```\n{}\n```
+👥 Mitglieder: {}	👥 成员：{}
+💬 Kanäle: {}	💬 频道：{}
+🎭 Rollen: {}	🎭 身份组：{}
+🚀 Boosts: {}	🚀 助力：{}
+🔊 Im Sprachkanal: {}	🔊 语音中：{}
+{} Zählkanäle gelöscht.	已删除 {} 个计数器频道。
+<@{}> kam über eine Einladung von <@{by}>.	<@{}> 是通过 <@{by}> 的邀请进来的。
+Höchstens {MAX} feste Nachrichten je Server.	每个服务器最多 {MAX} 条置底消息。
+Rolle <@&{}> auf Zeit, bis {}	限时身份组 <@&{}>，到期时间 {}
+<@{user}> hat <@&{role}> schon dauerhaft.	<@{user}> 已经永久拥有 <@&{role}>。
+⏳ <@{user}> hat <@&{role}> bis <t:{until}:f>.	⏳ <@{user}> 拥有 <@&{role}> 直到 <t:{until}:f>。
+Neue Mitglieder bekommen <@&{}> für {days} Tage.	新成员会获得 <@&{}>，持续 {days} 天。
+<@{user}> hat <@&{}> nicht mehr.	<@{user}> 不再拥有 <@&{}>。
+\n\nNeue Mitglieder: <@&{role}> für {days} Tage	\n\n新成员：<@&{role}>，持续 {days} 天
+Offenes Ticket Nr. {} vom {}	未处理工单 {}，来自 {}
+Kümmert sich um Ticket Nr. {}	正在处理工单 {}
+🙋 <@{}> kümmert sich darum.	🙋 <@{}> 来处理了。
+➕ <@{}> ist jetzt dabei.	➕ <@{}> 加入了。
+➖ <@{}> ist nicht mehr dabei.	➖ <@{}> 已退出。
+Du hast schon {MAX_OPEN} offene Tickets.	你已经有 {MAX_OPEN} 个未关闭的工单了。
+Dein Ticket: <#{channel}>	你的工单：<#{channel}>
+Das Ticket konnte nicht erstellt werden. {}	无法创建工单。{}
+Ticket {number:04}	工单 {number:04}
+Von <@{}>, geöffnet <t:{}:f>\nBearbeitet: {claimed}\nGeschlossen: <@{by}>	发起人 <@{}>，创建于 <t:{}:f>\n处理人：{claimed}\n关闭人：<@{by}>
+Ticket {:04}	工单 {:04}
+Das Protokoll konnte nicht gespeichert werden, das Ticket bleibt offen. {}	对话记录无法保存，工单保持开启。{}
+ [Datei: {}]	 [文件：{}]
+Neue Mitglieder bekommen jetzt <@&{}>.	新成员现在会获得 <@&{}>。
+**Rolle:** {role}\n**Begrüßung:** {channel}	**身份组：**{role}\n**欢迎语：**{channel}
+Was hat dich heute zum Lächeln gebracht?	今天什么事让你笑了？
+Welches Lied läuft bei dir gerade ständig?	你最近在单曲循环哪首歌？
+Was ist dein liebstes Frühstück?	你最喜欢的早餐是什么？
+Berge oder Meer?	山还是海？
+Welches Spiel hast du am längsten gespielt?	你玩得最久的游戏是哪个？
+Bist du eher Frühaufsteher oder Nachteule?	你是早起鸟还是夜猫子？
+Welches Gericht kannst du am besten kochen?	你最拿手的菜是什么？
+Was war dein erstes Videospiel?	你的第一款电子游戏是什么？
+Welchen Film kannst du immer wieder sehen?	哪部电影你百看不厌？
+Was würdest du mit einem freien Tag anfangen?	如果放一天假，你会做什么？
+Welches Tier wärst du gern für einen Tag?	如果能当一天动物，你想当什么？
+Süß oder salzig?	甜的还是咸的？
+Welche Superkraft hättest du gern?	你想拥有哪种超能力？
+Welches Buch hat dich zuletzt gefesselt?	最近哪本书让你放不下？
+Was hast du diese Woche gelernt?	这周你学到了什么？
+Kaffee, Tee oder etwas anderes?	咖啡、茶，还是别的？
+Welche Jahreszeit magst du am liebsten?	你最喜欢哪个季节？
+Welches Emoji benutzt du am häufigsten?	你最常用哪个表情？
+Wohin würdest du morgen reisen, wenn es nichts kostet?	如果不花钱，明天你想去哪里旅行？
+Was ist die beste Pizza?	最好吃的披萨是哪种？
+Welches Hobby möchtest du gern anfangen?	你想开始什么爱好？
+Was war dein Lieblingsfach in der Schule?	上学时你最喜欢哪门课？
+Welche Serie empfiehlst du allen?	你会向所有人推荐哪部剧？
+Was liegt immer auf deinem Schreibtisch?	你桌上总是放着什么？
+Welches Geräusch magst du besonders?	你特别喜欢哪种声音？
+Was kannst du richtig gut?	你真正擅长什么？
+Hund, Katze oder ein anderes Haustier?	狗、猫，还是别的宠物？
+Welches Essen magst du überhaupt nicht?	哪种食物你完全不喜欢？
+Was war das beste Geschenk, das du je bekommen hast?	你收到过最棒的礼物是什么？
+Welche App öffnest du morgens zuerst?	早上你第一个打开哪个应用？
+Was würdest du auf eine einsame Insel mitnehmen?	去荒岛你会带什么？
+Welche Figur aus einem Film wärst du gern?	你想成为哪个电影角色？
+Was ist deine liebste Kindheitserinnerung?	你最喜欢的童年回忆是什么？
+Sommerregen oder Schneefall?	夏天的雨，还是下雪？
+Welches Instrument würdest du gern spielen können?	你想会弹奏哪种乐器？
+Was machst du, um dich zu entspannen?	你怎么放松？
+Welches Spiel hat die beste Musik?	哪款游戏的音乐最好听？
+Was war dein erstes Konzert?	你的第一场演唱会是什么？
+Welche Eissorte ist die beste?	哪种口味的冰淇淋最好吃？
+Was steht ganz oben auf deiner Wunschliste?	你的愿望清单第一名是什么？
+Welche Sprache würdest du gern sprechen?	你想会说哪种语言？
+Lieber zu heiß oder zu kalt?	你宁愿太热还是太冷？
+Was hat dich zuletzt überrascht?	最近什么事让你惊讶？
+Welches Brettspiel holst du immer wieder heraus?	哪款桌游你总是忍不住再玩？
+Was gehört auf ein perfektes Sandwich?	完美的三明治里应该有什么？
+Wenn du eine Zeitmaschine hättest: Vergangenheit oder Zukunft?	如果有时光机：去过去还是未来？
+Welche Farbe passt am besten zu dir?	哪种颜色最适合你？
+Was ist dein bester Trick gegen Langeweile?	你打发无聊的绝招是什么？
+Welchen Ort in deiner Stadt sollte jeder kennen?	你所在的城市有什么地方人人都该知道？
+Was war dein erster Spitzname?	你的第一个外号是什么？
+Welches Spiel wartet noch ungespielt auf dich?	哪款游戏还在等着你开坑？
+Was sammelst du oder hast du früher gesammelt?	你现在或以前收集什么？
+Welches Getränk passt zu einem Spieleabend?	游戏之夜配什么饮料？
+Was würdest du deinem jüngeren Ich raten?	你想对年轻时的自己说什么？
+Welches Wort klingt für dich besonders schön?	哪个词在你听来特别美？
+Comic, Manga oder Roman?	漫画书、日漫还是小说？
+Was ist das Verrückteste, das du je gegessen hast?	你吃过最离谱的东西是什么？
+Welche Erfindung fehlt der Welt noch?	这世界还缺哪项发明？
+Wofür bist du heute dankbar?	今天你为什么心怀感激？
+Welchen Beruf wolltest du als Kind haben?	小时候你想做什么工作？
+Was ist dein liebster Feiertag?	你最喜欢哪个节日？
+Großstadt oder Dorf?	大城市还是小村庄？
+Welcher Geruch erinnert dich an früher?	哪种气味让你想起从前？
+Was hast du zuletzt selbst gebaut oder gebastelt?	你最近亲手做过什么？
+Welches Tier findest du am lustigsten?	你觉得哪种动物最搞笑？
+Was wäre der Titel deiner Biografie?	你的自传会叫什么名字？
+Pommes mit Ketchup, Mayo oder beidem?	薯条蘸番茄酱、蛋黄酱，还是都要？
+Welche Figur aus einem Spiel hättest du gern als Nachbarn?	你想和哪个游戏角色做邻居？
+Was würdest du in einem Freizeitpark zuerst fahren?	去游乐园你先玩哪个项目？
+Welcher Film hat dich zum Weinen gebracht?	哪部电影把你看哭了？
+Was ist dein liebster Witz?	你最喜欢的笑话是什么？
+Lieber fliegen oder unsichtbar sein?	你宁愿会飞还是能隐身？
+Welche kleine Sache macht jeden Tag besser?	什么小事能让每一天更美好？
+Was hast du zuletzt zum ersten Mal gemacht?	最近你第一次做了什么？
+Welches Lied singst du heimlich mit?	哪首歌你会偷偷跟着唱？
+Was ist dein liebstes Möbelstück?	你最喜欢哪件家具？
+Welche drei Dinge nimmst du immer mit?	哪三样东西你总是随身带着？
+Zug, Auto oder Fahrrad?	火车、汽车还是自行车？
+Was würdest du mit 100 Euro heute noch kaufen?	今天给你 100 欧元，你会买什么？
+Welchen Planeten würdest du gern besuchen?	你想去哪颗星球看看？
+Was ist das schönste Naturerlebnis, das du hattest?	你经历过最美的自然风景是什么？
+Welche Süßigkeit hast du als Kind geliebt?	小时候你最爱哪种糖果？
+Was ist dein Lieblingssport zum Zuschauen?	你最喜欢看哪项体育比赛？
+Welche Regel würdest du für einen Tag einführen?	如果能定一天的规矩，你会定什么？
+Was würdest du gern einmal live sehen?	你希望有朝一日现场看到什么？
+Wie sieht dein perfekter Sonntag aus?	你的完美周日是什么样的？
+Welches Spielzeug hättest du gern noch?	哪个玩具你希望现在还留着？
+Buch zuerst oder Film zuerst?	先看书还是先看电影？
+Welcher Rat hat dir wirklich geholfen?	哪条建议真的帮到过你？
+Welches Essen könntest du jeden Tag essen?	哪种食物你可以天天吃？
+Was ist dein unnützestes Wissen?	你知道的最没用的知识是什么？
+Welche Geschichte erzählst du am liebsten?	你最爱讲哪个故事？
+Was machst du an Regentagen?	下雨天你做什么？
+Welcher Bösewicht ist richtig gut geschrieben?	哪个反派写得特别好？
+Was fehlt in deiner Küche nie?	你家厨房里从不缺什么？
+Welches Spiel würdest du gern noch einmal zum ersten Mal erleben?	你想重新体验第一次玩哪款游戏？
+Allein spielen oder im Team?	单人玩还是组队玩？
+Was war dein letztes Foto?	你最后拍的一张照片是什么？
+Welches Fabelwesen wäre dein Begleiter?	哪种神话生物会做你的伙伴？
+Was würdest du in eine Zeitkapsel legen?	你会在时间胶囊里放什么？
+Welche Stadt hat dich am meisten beeindruckt?	哪座城市给你印象最深？
+Warme Socken oder barfuß?	穿暖袜子还是光脚？
+Worauf freust du dich gerade am meisten?	现在你最期待什么？
+Welche Fähigkeit hättest du gern über Nacht?	你想一夜之间学会什么技能？
+Was ist dein liebstes Museum oder Ausflugsziel?	你最喜欢的博物馆或一日游是哪里？
+Was hörst du beim Arbeiten oder Lernen?	工作或学习时你听什么？
+Welche Marmelade gehört aufs Brötchen?	小面包上该抹哪种果酱？
+Wer aus einer Serie wäre dein bester Freund?	哪个剧中角色会成为你最好的朋友？
+Was hast du dir zuletzt gegönnt?	最近你犒劳了自己什么？
+Welches Rezept sollte jeder kennen?	哪道菜谱人人都该知道？
+Welcher Ton nervt dich am meisten?	哪种声音最让你烦？
+Was wäre dein Name als Superheld?	你的超级英雄名会是什么？
+Welche Aufgabe im Haushalt magst du sogar?	哪项家务你其实还挺喜欢？
+Lieber ein Jahr ohne Musik oder ohne Filme?	宁愿一年没音乐，还是一年没电影？
+Welches Wetter ist dein Lieblingswetter?	你最喜欢什么天气？
+Was hat dich diese Woche stolz gemacht?	这周什么事让你感到自豪？
+Welche Frage möchtest du gern öfter gestellt bekommen?	你希望别人多问你什么问题？
+Wenn du ein Café eröffnen würdest, wie hieße es?	如果开一家咖啡馆，你会叫它什么？
+Was war dein weitester Weg von zu Hause weg?	你去过离家最远的地方是哪里？
+Welche Pflanze passt zu dir?	哪种植物适合你？
+Was ist das älteste Ding, das du besitzt?	你拥有的最老的东西是什么？
+Welches Dessert sagst du nie ab?	哪种甜点你从不拒绝？
+Wen würdest du gern einmal zum Essen treffen?	你希望有天能和谁共进晚餐？
+Was hättest du gern schon früher gewusst?	你希望早点知道什么？
+Welches Bild hast du als Hintergrund?	你的壁纸是什么图片？
+Was machst du in den letzten zehn Minuten vor dem Schlafen?	睡前最后十分钟你在做什么？
+Welches Geheimnis der Natur fasziniert dich?	哪个自然之谜让你着迷？
+Eine Woche ohne Handy: leicht oder schwer?	一周没有手机：容易还是难？
+Wem würdest du heute gern Danke sagen?	今天你想感谢谁？
+Was ist dein Tipp für gute Laune?	你保持好心情的秘诀是什么？
+Alter Stiefel	旧靴子
+Seegras	海草
+Leere Dose	空罐头
+Rotauge	拟鲤
+Brasse	欧鳊
+Ukelei	欧白鱼
+Gründling	鮈鱼
+Barsch	鲈鱼
+Garnele	虾
+Miesmuschel	贻贝
+Hering	鲱鱼
+Sprotte	黍鲱
+Makrele	鲭鱼
+Forelle	鳟鱼
+Schleie	丁鱥
+Karpfen	鲤鱼
+Strandkrabbe	滨蟹
+Dorsch	鳕鱼
+Scholle	鲽鱼
+Clownfisch	小丑鱼
+Zander	梭鲈
+Ohrenqualle	海月水母
+Quappe	江鳕
+Hecht	狗鱼
+Lachs	三文鱼
+Krake	章鱼
+Hummer	龙虾
+Kugelfisch	河豚
+Wels	鲶鱼
+Kalmar	鱿鱼
+Seewolf	狼鱼
+Rochen	鳐鱼
+Stör	鲟鱼
+Schwertfisch	剑鱼
+Katzenhai	猫鲨
+Mondfisch	翻车鱼
+Thunfisch	金枪鱼
+Flaschenpost	漂流瓶
+Quastenflosser	腔棘鱼
+Seeschlange Nessa	海蛇妮莎
+Goldener Wunschfisch	金色许愿鱼
+Krone des Wasserkönigs	水王之冠
+Sternenwal	星鲸
+Kommt immer an. Irgendwann.	总会到的，迟早。
+Hat Augen, sieht aber nichts.	有眼睛却什么也看不见。
+Ihr Partner verschwand in der Waschmaschine.	她的另一半在洗衣机里失踪了。
+Trägt das Zehnfache ihres Gewichts, beschwert sich nie.	扛着十倍体重的东西，从不抱怨。
+Außen hart, innen weich.	外硬内软。
+Singt nachts, wenn alle schlafen wollen.	大家想睡觉时它偏要唱歌。
+Nimmt alles auf, vor allem Gerüchte.	什么都吸收，尤其是八卦。
+Kennt kein Wochenende.	从没听说过周末。
+Vergraben und vergessen.	埋起来就忘了。
+Träumt vom Fliegen.	梦想着飞翔。
+Bewegt sich seit 4000 Jahren nicht.	4000 年没动过了。
+Taucht nach jedem Regen auf.	每场雨后都会冒出来。
+Findet jedes Kabel.	什么线缆都能找到。
+Bleibt cool, bis die Sonne kommt.	太阳出来之前一直很冷静。
+Vergisst alles, auch diesen Text.	什么都忘，包括这段文字。
+Knarzt, wenn man ihn etwas fragt.	问他点什么就嘎吱响。
+Verzieht immer das Gesicht.	总是摆着一张臭脸。
+Arbeitet nur abends.	只在晚上上班。
+Umarmungen nur auf eigene Gefahr.	拥抱风险自负。
+Findet jeden Fehler, wenn man ihn anschaut.	他一看，什么 bug 都现形。
+Braucht nichts und niemanden.	什么都不需要，谁都不需要。
+Der Müll von heute ist sein Abendessen.	今天的垃圾就是他的晚餐。
+Schreibt acht Nachrichten gleichzeitig.	一次能写八条消息。
+Hat jeden Winter eine neue Nase.	每年冬天换一个新鼻子。
+Online ab 23 Uhr.	晚上 11 点后上线。
+Tanzt den Weg zum Honig.	跳舞指路去找蜜。
+Zieht Ärger an.	专招麻烦。
+Geht nie geradeaus.	从来不走直线。
+Hebt bei jeder Gelegenheit ab.	一有机会就起飞。
+Antwortet innerhalb von drei Werktagen.	三个工作日内回复。
+War schon hier, bevor du geklickt hast.	你点击之前就在这儿了。
+Kommt immer erst nach dem Blitz.	总是在闪电之后才来。
+Übt für das große Mondkonzert.	正在为月亮大演唱会排练。
+Zählt elektrische Schafe.	数电子羊。
+Braucht drei Spiegel.	需要三面镜子。
+Hat das Passwort zum Turm vergessen.	忘了塔楼的密码。
+Lächelt freundlicher, als man denkt.	笑得比你想象的和善。
+Findet jedes Kleeblatt, nur keinen Parkplatz.	四叶草一找一个准，车位一个也找不到。
+Kennt alle Geheimnisse und sagt keins.	知道所有秘密，一个也不说。
+Grillt Marshmallows für das ganze Dorf.	给全村人烤棉花糖。
+Es gibt ihn wirklich, frag Einhornbert.	他真的存在，不信问 Einhornbert。
+Hält sich für unauffällig.	以为没人注意到他。
+Ist schnell auf hundertachtzig. Tausend.	一点就炸。1800 度那种。
+Sammelt versunkene Handys.	收集沉到水里的手机。
+Kommt an nichts im obersten Regal.	最上层的东西一样也够不着。
+Verschluckt Galaxien, spuckt Glitzer.	吞下星系，吐出亮片。
+Ihr gehört jeder Wasserfall.	每一道瀑布都归她管。
+Hat diese Karte schon morgen gezogen.	明天就已经抽过这张卡了。
+Welches Spiel hast du am längsten am Stück gespielt?	你一口气玩得最久的游戏是哪个？
+Was war dein peinlichster Moment in der Schule?	你在学校最尴尬的时刻是什么？
+Welches Lied hörst du heimlich gern?	哪首歌你其实偷偷喜欢？
+Wovor hattest du als Kind Angst?	小时候你害怕什么？
+Welche App benutzt du viel zu oft?	哪个应用你用得太多了？
+Was ist das Seltsamste, das du je gegessen hast?	你吃过最奇怪的东西是什么？
+Welche Ausrede benutzt du am häufigsten?	你最常用什么借口？
+Was kannst du richtig schlecht?	你真正不擅长什么？
+Worauf bist du stolz, erzählst es aber selten?	什么事让你自豪却很少提起？
+Welche Superkraft hättest du gern und wofür?	你想要哪种超能力，用来做什么？
+Was war dein lustigster Vertipper?	你打过最好笑的错别字是什么？
+Welchen Film kannst du mitsprechen?	哪部电影的台词你能背下来？
+Was sammelst du oder hast du einmal gesammelt?	你现在收集什么，或以前收集过什么？
+Mit wem aus diesem Server würdest du auf eine Insel fahren?	你会带这个服务器里的谁去荒岛？
+Was hast du zuletzt im Internet gesucht?	你最近在网上搜了什么？
+Welchen Spitznamen wirst du nicht mehr los?	哪个外号你怎么也甩不掉？
+Was würdest du mit einem freien Jahr anfangen?	如果休假一年，你会做什么？
+Welches Essen kannst du nicht ausstehen?	哪种食物你实在受不了？
+Wann hast du zuletzt laut gelacht und worüber?	你上次大笑是什么时候，笑什么？
+Welche Serie hast du abgebrochen, obwohl alle sie lieben?	哪部大家都爱的剧你弃了？
+Was ist deine seltsamste Angewohnheit?	你最奇怪的习惯是什么？
+Welche Figur aus einem Spiel wärst du gern für einen Tag?	你想当一天哪个游戏角色？
+Was war dein schlechtester Haarschnitt?	你剪过最糟的发型是什么？
+Was hast du zuletzt kaputt gemacht?	你最近弄坏了什么？
+Welchen Ort möchtest du unbedingt einmal sehen?	哪个地方你特别想去看看？
+Was hättest du gern früher gelernt?	你希望早点学会什么？
+Bist du beim Verlieren ein guter Verlierer? Ein Beispiel bitte.	你输得起吗？举个例子。
+Welches Geschenk hat dich am meisten gefreut?	哪份礼物让你最开心？
+Wie viele ungelesene Nachrichten hast du gerade?	你现在有多少条未读消息？
+Was ist das Netteste, das jemand für dich getan hat?	别人为你做过最暖心的事是什么？
+Schreib deine nächste Nachricht nur mit Emojis.	下一条消息只用表情来写。
+Beschreibe deinen Tag in genau fünf Wörtern.	用正好五个词描述你的一天。
+Mach der Person über dir ein ehrliches Kompliment.	给上一位一个真诚的夸奖。
+Schreib einen Zweizeiler, der sich reimt.	写两句押韵的话。
+Erkläre, was ein Toaster ist, ohne „Brot“ zu schreiben.	解释什么是烤面包机，但不许写“面包”。
+Erzähl den schlechtesten Witz, den du kennst.	讲一个你知道的最冷的笑话。
+Schreib die nächsten drei Nachrichten wie ein Pirat.	接下来三条消息用海盗口吻写。
+Tippe „Der Bot ist der Beste“ mit geschlossenen Augen.	闭着眼睛打出“机器人最棒了”。
+Nenne in einer Nachricht zehn Tiere mit demselben Anfangsbuchstaben.	在一条消息里列出十种首字母相同的动物。
+Erfinde einen neuen Feiertag und erkläre, wie man ihn feiert.	发明一个新节日，并说说怎么庆祝。
+Mach zehn Kniebeugen und schreib danach „Geschafft“.	做十个深蹲，然后写“完成”。
+Verkaufe uns einen gebrauchten Löffel in drei Sätzen.	用三句话向我们推销一把旧勺子。
+Zeichne in zwei Minuten eine Katze und zeig sie, wenn du magst.	两分钟内画一只猫，愿意的话发出来。
+Schreib eine Filmkritik über dein letztes Essen.	给你的上一顿饭写篇影评。
+Halte eine Minute auf einem Bein durch und berichte.	单脚站一分钟，告诉我们感受如何。
+Schreib bis zur nächsten Runde jedes Wort klein.	到下一轮之前，全部用小写字母打字。
+Erfinde einen Namen für eine Band aus allen, die hier mitspielen.	给在场所有玩家起一个乐队名。
+Beschreibe deinen Lieblingsfilm so schlecht, dass wir raten müssen.	把你最喜欢的电影描述得很烂，让我们猜。
+Stell der Person unter dir eine Quizfrage.	向下一位出一道问答题。
+Schreib ein Haiku über deinen Schreibtisch.	写一首关于你书桌的俳句。
+Antworte auf die nächste Frage nur mit Fragen.	下一个问题只能用问句回答。
+Nenne drei Dinge in deiner Nähe, die blau sind.	说出你身边三样蓝色的东西。
+Erkläre dein Hobby, als wärst du ein Nachrichtensprecher.	像播新闻一样介绍你的爱好。
+Trink ein Glas Wasser. Das tut sowieso gut.	喝一杯水，反正对你有好处。
+Schreib einen Zungenbrecher und tippe ihn dreimal schnell.	编一个绕口令，快速打三遍。
+Erzähl eine Gruselgeschichte in einem einzigen Satz.	用一句话讲个恐怖故事。
+Gib uns einen Lebenstipp aus der Sicht deines Kühlschranks.	以你家冰箱的视角给我们一条人生建议。
+fliegen können	会飞
+unsichtbar sein	能隐身
+nie wieder Musik hören	再也不能听音乐
+nie wieder Filme schauen	再也不能看电影
+immer zehn Minuten zu spät sein	总是迟到十分钟
+immer eine Stunde zu früh sein	总是早到一小时
+mit Tieren reden	能和动物说话
+jede Sprache der Welt sprechen	会说世界上所有语言
+in die Vergangenheit reisen	穿越到过去
+in die Zukunft reisen	穿越到未来
+nur noch Pizza essen	只吃披萨
+nie wieder Pizza essen	再也不吃披萨
+am Strand wohnen	住在海边
+in den Bergen wohnen	住在山里
+einen Drachen als Haustier haben	养一条龙当宠物
+selbst ein Drache sein	自己变成一条龙
+immer Sommer haben	永远是夏天
+immer Winter haben	永远是冬天
+nie wieder schlafen müssen	永远不用睡觉
+nie wieder essen müssen	永远不用吃饭
+berühmt sein	出名
+unerkannt reich sein	很有钱但没人知道
+drei Beine haben	长三条腿
+drei Arme haben	长三只手臂
+in einem Baumhaus wohnen	住树屋
+auf einem Hausboot wohnen	住船屋
+jedes Spiel gewinnen	每局游戏都赢
+jede Prüfung bestehen	每场考试都过
+ein Jahr ohne Handy	一年不用手机
+ein Jahr ohne Süßes	一年不吃甜食
+Gedanken lesen	读心术
+Gegenstände mit Gedanken bewegen	用意念移动东西
+im Weltall Urlaub machen	去太空度假
+am Meeresgrund Urlaub machen	去海底度假
+nur noch flüstern	只能小声说话
+nur noch schreien	只能大喊大叫
+ein Buch schreiben	写一本书
+einen Film drehen	拍一部电影
+immer nasse Socken haben	袜子永远是湿的
+immer einen Stein im Schuh haben	鞋里永远有颗石子
+doppelt so schnell lesen	阅读速度快一倍
+doppelt so schnell laufen	跑步速度快一倍
+die Zeit anhalten	让时间暂停
+die Zeit zurückspulen	让时间倒流
+eine Woche im Dschungel	在丛林待一周
+eine Woche in der Arktis	在北极待一周
+jeden Tag dasselbe Lied hören	每天听同一首歌
+jeden Tag denselben Film sehen	每天看同一部电影
+der beste Spieler im schlechtesten Team sein	在最差的队里当最强选手
+der schlechteste Spieler im besten Team sein	在最强的队里当最差选手
+ohne Internet leben	生活中没有网络
+ohne warmes Wasser leben	生活中没有热水
+Superheld ohne Kostüm	当个没有战衣的超级英雄
+Kostüm ohne Superkraft	有战衣但没有超能力
+eine Nacht im Museum	在博物馆过一夜
+eine Nacht im Freizeitpark	在游乐园过一夜
+nur noch reimen	说话只能押韵
+nur noch singen	只能唱歌
+hundert Enten in Pferdegröße treffen	遇到一百只马那么大的鸭子
+ein Pferd in Entengröße treffen	遇到一匹鸭子那么大的马
+immer die Wahrheit sagen	永远说实话
+immer jede Lüge erkennen	永远能识破谎言
+Koch in einem Restaurant sein	在餐厅当大厨
+Gärtner in einem Schloss sein	在城堡当园丁
+einen Roboter als Helfer haben	有个机器人帮手
+einen Zauberstab mit drei Wünschen haben	有一根能许三个愿的魔杖
+nie wieder Hausaufgaben oder Papierkram	再也没有作业和文书
+nie wieder putzen	再也不用打扫
+ein Konzert geben	开一场音乐会
+ein Tor im Finale schießen	在决赛中进球
+0 = unbegrenzt	0 = 不限
+Antwort	回答
+Einschalten?	开启？
+Meldung beim Aufstieg (Server verwalten)	升级时的消息（管理服务器）
+Protokollieren?	记录日志？
+Support-Tickets	支持工单
+Twitch-Kanal	Twitch 频道
+YouTube-Kanal	YouTube 频道
+alle	每隔
+an	开启
+ankuendigen	发布
+antwort	答案
+anzahl	数量
+art	类型
+ausloeser	触发词
+beitritte	加入人数
+bekommst	想要
+beschreibung	描述
+bild	图片
+bilder	仅图片
+danke	道谢
+farbe	颜色
+pause	间隔
+privat	仅自己可见
+bereich	分类
+betrag	金额
+bis	上限
+bonusrolle	加成身份组
+datei	文件
+dauer	时长
+effekt	特效
+einsatz	赌注
+einzeln	单选
+erlaubt	允许网站
+feld	格子
+frage	问题
+genau	精确匹配
+gewinner	中奖人数
+gibst	给出
+grund	原因
+hoehen	高音
+kanal	频道
+karte	卡牌
+kategorie	类别
+kontoalter	账号天数
+liste	词语
+loeschen	删除
+mehrfach	多选
+minuten	分钟
+mitglied	成员
+modell	模型
+modus	模式
+monat	月
+nachricht_id	消息id
+nummer	编号
+plaetze	名额
+preis	奖品
+protokoll	日志
+prozent	百分比
+pruefkanal	审核频道
+quelle	来源
+rolle	身份组
+seite	正反面
+seiten	面数
+sekunden	秒数
+sprache	语言
+stelle	位置
+sterne	星数
+strafe	处罚
+stunde	几点
+stunden	小时数
+tag	日
+tage	天数
+thema	主题
+verwerfen	丢弃
+wann	时间
+minen	地雷数
+ziel	目标
+stufe	难度
+klasse	职业
+tier	宠物
+uebung	训练项目
+wonach	排序方式
+abgesagt	不参加
+kosten	价格
+vielleicht	也许
+zugesagt	参加

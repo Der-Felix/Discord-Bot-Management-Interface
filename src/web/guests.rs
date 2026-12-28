@@ -25,7 +25,7 @@ type Input<T> = Result<Json<T>, JsonRejection>;
 type Shared = State<Arc<Access>>;
 
 /// Mehr erreicht ein Gast nicht. Alles mit `{server}` nur fuer seine eigenen Server.
-const ROUTES: [(&str, &[Method]); 8] = [
+const ROUTES: [(&str, &[Method]); 10] = [
     ("/api/bots", &[Method::GET]),
     ("/api/logout", &[Method::POST]),
     ("/api/bots/{id}/servers/{server}/settings", &[Method::GET]),
@@ -42,6 +42,11 @@ const ROUTES: [(&str, &[Method]); 8] = [
     (
         "/api/bots/{id}/servers/{server}/members/{user}",
         &[Method::GET, Method::DELETE],
+    ),
+    ("/api/bots/{id}/servers/{server}/actions", &[Method::GET]),
+    (
+        "/api/bots/{id}/servers/{server}/actions/{key}",
+        &[Method::POST],
     ),
 ];
 const MUSIC: &str = "/api/bots/{id}/servers/{server}/music";

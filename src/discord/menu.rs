@@ -1,6 +1,6 @@
 //! `/menu` als Zentrale und `/help`, beide nach denselben Bereichen geordnet.
 
-use super::{basic, cards, economy, kit, levels, music, no_mentions};
+use super::{adventure, basic, cards, economy, fishing, kit, levels, music, no_mentions, pets};
 use crate::discord::tr;
 use crate::manager::Bot;
 use serenity::all::*;
@@ -42,14 +42,17 @@ pub const AREAS: [Area; 6] = [
             "poll",
             "events",
             "giveaway",
+            "temproles",
+            "daily",
+            "confess",
         ],
     },
     Area {
         key: "games",
         name: "Spiele",
         emoji: "🎮",
-        text: "Minispiele, Spielgeld und Sammelkarten.",
-        modules: &["games", "economy", "cards"],
+        text: "Minispiele, Abenteuer, Haustiere, Angeln und Spielgeld.",
+        modules: &["games", "economy", "cards", "adventure", "pets", "fishing"],
     },
     Area {
         key: "tools",
@@ -64,6 +67,8 @@ pub const AREAS: [Area; 6] = [
             "stats",
             "backup",
             "ping",
+            "channels",
+            "bump",
         ],
     },
     Area {
@@ -188,6 +193,9 @@ fn actions(bot: &Bot, area: &Area) -> Vec<CreateActionRow> {
         ("economy", "daily", tr("Tagesgeld abholen"), Primary),
         ("economy", "coins", tr("Mein Guthaben"), Secondary),
         ("cards", "card", tr("Karte ziehen"), Secondary),
+        ("adventure", "hero", tr("Meine Figur"), Secondary),
+        ("pets", "pet", tr("Mein Haustier"), Secondary),
+        ("fishing", "fish", tr("Angel auswerfen"), Secondary),
         ("tickets", "ticket", tr("Ticket öffnen"), Primary),
         ("applications", "apply", tr("Bewerben"), Primary),
         ("ping", "server", tr("Serverinfo"), Secondary),
@@ -202,10 +210,7 @@ fn actions(bot: &Bot, area: &Area) -> Vec<CreateActionRow> {
             _ => button(key, label, style),
         })
         .collect();
-    match buttons.is_empty() {
-        true => vec![],
-        false => vec![CreateActionRow::Buttons(buttons)],
-    }
+    kit::rows(buttons)
 }
 
 fn area_page(bot: &Bot, area: &Area, team: bool) -> kit::Response {
@@ -380,6 +385,13 @@ pub async fn button_pressed(
             message = cards::draw(bot, guild, user)
                 .unwrap_or_else(|text| kit::response(text, true))
                 .ephemeral(true);
+        }
+        "hero" if bot.has("adventure") => {
+            message = adventure::own(bot, guild, user).ephemeral(true);
+        }
+        "pet" if bot.has("pets") => message = pets::own(bot, guild, user).ephemeral(true),
+        "fish" if bot.has("fishing") => {
+            message = fishing::own(bot, guild, user).ephemeral(true);
         }
         _ if bot.has("music") && (key == "upload" || key.starts_with("bind:")) => {
             return music::upload::prompt(ctx, c, guild, key).await;
@@ -567,6 +579,9 @@ mod tests {
             ("community", "menu:rank", "levels"),
             ("games", "menu:daily", "economy"),
             ("games", "menu:card", "cards"),
+            ("games", "menu:hero", "adventure"),
+            ("games", "menu:pet", "pets"),
+            ("games", "menu:fish", "fishing"),
             ("tools", "ticket:open", "tickets"),
             ("tools", "apply:list", "applications"),
             ("tools", "menu:server", "ping"),

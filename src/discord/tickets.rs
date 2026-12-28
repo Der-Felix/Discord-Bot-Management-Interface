@@ -197,9 +197,7 @@ pub async fn apply(
         if form.team.is_none() {
             return Err("Wähle zuerst die Rolle deines Teams.".into());
         }
-        let message = within(store, guild, || panel(&form.text));
-        let sent = channel.send_message(http, message).await;
-        sent.map_err(|e| describe(&e))?;
+        send_panel(store, http, guild, channel, &form.text).await?;
     }
     store.tickets.with(guild, |t| {
         t.team = form.team;
@@ -207,6 +205,23 @@ pub async fn apply(
         t.log = form.log;
     });
     Ok(())
+}
+
+pub async fn send_panel(
+    store: &Store,
+    http: &Http,
+    guild: GuildId,
+    channel: ChannelId,
+    text: &str,
+) -> Result<(), String> {
+    let message = within(store, guild, || panel(text));
+    let sent = channel.send_message(http, message).await;
+    sent.map(drop).map_err(|e| describe(&e))
+}
+
+/// Ohne Team kann niemand die Tickets beantworten.
+pub fn is_ready(store: &Store, guild: GuildId) -> bool {
+    store.tickets.read(guild, |t| t.team.is_some())
 }
 
 pub async fn command(

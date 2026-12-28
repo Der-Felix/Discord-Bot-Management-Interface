@@ -190,7 +190,8 @@ fn load(db: &Connection) -> Result<Option<Server>> {
 impl Auth {
     /// Adresse des Dashboards fuer Links in Briefen.
     fn link(&self, end: &str) -> String {
-        let home = self.home.get().map(String::as_str);
+        let home = lock(&self.home).clone();
+        let home = home.as_deref();
         let home = home.unwrap_or("http://127.0.0.1:9090");
         format!("{home}/#{end}")
     }

@@ -58,6 +58,19 @@ impl Secret {
         })
     }
 
+    /// Schluessel eines Zertifikats in einer Zeile. `tls` hat ihn schon geprueft.
+    pub fn parse_long(raw: &str) -> Option<Self> {
+        let ok = raw.len() <= 100_000 && raw.bytes().all(|b| b.is_ascii_graphic());
+        ok.then(|| Self {
+            raw: raw.to_owned(),
+            sealed: Arc::default(),
+        })
+    }
+
+    pub fn unseal_long(sealed: &str) -> Option<Self> {
+        Self::parse_long(&Self::open(sealed)?)
+    }
+
     pub fn unseal_password(sealed: &str) -> Option<Self> {
         Self::parse_password(&Self::open(sealed)?)
     }

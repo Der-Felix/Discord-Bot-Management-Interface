@@ -37,7 +37,8 @@ use crate::{
     discord::DiscordConnector,
     journal,
     manager::{
-        self, lock, Bot, BotView, CreateBot, Manager, ManagerError, SetToken, Status, Watch,
+        self, lock, Bot, BotView, CreateBot, Facts, Manager, ManagerError, SetToken, Status,
+        Wanted, Watch,
     },
     secret,
     state::{self, Db},
@@ -51,6 +52,8 @@ pub const MAX_WORKERS: usize = 32;
 pub const HEADER: &str = "x-bmi-worker";
 /// Nummer des Gastes bei Discord, fuer den der Arbeiter handelt.
 pub const GUEST: &str = "x-bmi-guest";
+/// Name des Kontos oder Gastes, als Hexzahlen, siehe `web::actions`.
+pub const NAME: &str = "x-bmi-name";
 /// So lange gilt eine Liste, bevor der Arbeiter wieder gefragt wird.
 const FRESH: Duration = Duration::from_millis(500);
 const READY: Duration = Duration::from_secs(60);
@@ -61,6 +64,14 @@ const MISSED: u32 = 6;
 const FIRST_WAIT: Duration = Duration::from_secs(1);
 const LONGEST_WAIT: Duration = Duration::from_secs(60);
 const RESTARTING: &str = "Der Prozess dieses Bots startet gerade neu.";
+
+/// Fuer wen der Arbeiter handelt. Der Hauptprozess hat die Anmeldung geprueft.
+#[derive(Default)]
+pub struct Acting {
+    /// Nummer eines Gastes bei Discord.
+    pub guest: Option<u64>,
+    pub name: Option<String>,
+}
 
 /// Alle Bots, gleich wo sie laufen.
 #[derive(Clone)]
@@ -97,17 +108,17 @@ impl Bots {
     }
 
     /// Die neuesten Warnungen und Fehler aller Bots oder nur dieser.
-    pub async fn trouble(&self, own: Option<HashSet<String>>) -> Vec<Value> {
+    pub async fn notes(&self, own: Option<HashSet<String>>, wanted: Wanted) -> Vec<Value> {
         match self {
-            Self::One(m) => m.trouble(own.as_ref()),
+            Self::One(m) => m.notes(own.as_ref(), wanted),
             Self::Many(f) => {
-                let body = json!(own);
-                let ask = |n| f.ask_json(n, "/trouble", &body);
+                let body = json!((own, wanted));
+                let ask = |n| f.ask_json(n, "/notes", &body);
                 let all = join_all((0..f.workers.len()).map(ask)).await;
                 // Startet ein Arbeiter gerade neu, fehlen nur seine Eintraege.
                 let all = all.into_iter().flatten().filter(|a| a.status.is_success());
                 let all = all.filter_map(|a| serde_json::from_slice::<Vec<Value>>(&a.body).ok());
-                manager::newest(all.flatten().collect())
+                manager::newest(all.flatten().collect(), wanted.most())
             }
         }
     }
@@ -164,11 +175,14 @@ pub struct Seen {
     pub view: BotView,
     /// Soll laufen, siehe `Watch`.
     pub wanted: bool,
+    pub facts: Facts,
 }
 
 impl From<Seen> for Watch {
-    fn from(Seen { view, wanted }: Seen) -> Self {
+    fn from(seen: Seen) -> Self {
+        let (view, wanted, facts) = (seen.view, seen.wanted, seen.facts);
         Self {
+            facts,
             id: view.id,
             name: view.name,
             wanted,
@@ -261,7 +275,12 @@ impl Fleet {
             if let Ok(bot) = Bot::load(saved, store) {
                 let view = bot.view();
                 let seen = &mut workers[place].seen.get_mut().1;
-                seen.push(Seen { view, wanted });
+                let facts = Facts::default();
+                seen.push(Seen {
+                    view,
+                    wanted,
+                    facts,
+                });
             }
             places.push((id, place));
         }
@@ -435,7 +454,8 @@ impl Fleet {
         kind: Option<HeaderValue>,
         body: Bytes,
     ) -> Result<Answer, ManagerError> {
-        self.ask_for(n, method, path, kind, None, body).await
+        self.ask_for(n, method, path, kind, Acting::default(), body)
+            .await
     }
 
     async fn ask_for(
@@ -444,7 +464,7 @@ impl Fleet {
         method: Method,
         path: &str,
         kind: Option<HeaderValue>,
-        guest: Option<u64>,
+        acting: Acting,
         body: Bytes,
     ) -> Result<Answer, ManagerError> {
         let unavailable = || ManagerError::Unavailable(RESTARTING.into());
@@ -459,8 +479,11 @@ impl Fleet {
         if let Some(kind) = kind {
             req = req.header(header::CONTENT_TYPE, kind);
         }
-        if let Some(guest) = guest {
+        if let Some(guest) = acting.guest {
             req = req.header(GUEST, guest);
+        }
+        if let Some(name) = acting.name {
+            req = req.header(NAME, web::actions::Named::pack(&name));
         }
         // Der Fehlertext enthielte die Adresse, der Grund ist fast immer ein Neustart.
         let res = req.body(body).send().await.map_err(|_| unavailable())?;
@@ -544,7 +567,7 @@ impl Fleet {
         method: Method,
         path: &str,
         kind: Option<HeaderValue>,
-        guest: Option<u64>,
+        acting: Acting,
         body: Bytes,
     ) -> Result<Answer, ManagerError> {
         let n = self.place(id)?;
@@ -557,7 +580,7 @@ impl Fleet {
             }
         }
         let changes = method != Method::GET;
-        let answer = self.ask_for(n, method, path, kind, guest, body).await;
+        let answer = self.ask_for(n, method, path, kind, acting, body).await;
         if changes {
             self.forget(n).await;
         }

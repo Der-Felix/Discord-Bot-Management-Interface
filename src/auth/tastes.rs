@@ -10,6 +10,7 @@ use super::{invalid, Auth, Denied, Result};
 
 const MAX_BOARDS: usize = 8;
 const MAX_ITEMS: usize = 40;
+const COLUMNS: u8 = 12;
 const MAX_LINKS: usize = 20;
 const MAX_NAME: usize = 40;
 const MAX_TEXT: usize = 4000;
@@ -41,6 +42,9 @@ pub enum Start {
 #[serde(deny_unknown_fields)]
 pub struct Board {
     name: String,
+    /// Kleinere Abstaende und niedrigere Zeilen.
+    #[serde(default)]
+    dense: bool,
     items: Vec<Item>,
 }
 
@@ -49,10 +53,40 @@ pub struct Board {
 struct Item {
     /// Leer: der uebliche Titel.
     title: String,
+    /// Platz im Raster mit 12 Spalten. Fehlt bei Dashboards aus Version 0.11 und davor, der
+    /// Browser rechnet sie dann um.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    x: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    y: Option<u16>,
     /// Breite in Spalten und Hoehe in Zeilen.
     w: u8,
     h: u8,
+    /// Farbe am Rand, 0 ist keine.
+    #[serde(default)]
+    tone: u8,
+    /// Ohne Kopfzeile.
+    #[serde(default)]
+    plain: bool,
+    /// Ecke, die stehen bleibt. Eine verankerte Kachel weicht anderen nicht aus.
+    #[serde(default)]
+    anchor: Anchor,
+    /// Waechst vom Anker aus in den freien Platz.
+    #[serde(default)]
+    fill: bool,
     thing: Thing,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Anchor {
+    #[default]
+    #[serde(rename = "")]
+    None,
+    Tl,
+    Tr,
+    Bl,
+    Br,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -65,6 +99,10 @@ enum Thing {
     Clock,
     Bots,
     Trouble,
+    Counts,
+    Countdown { until: i64 },
+    Actions { bot: String },
+    Player { bot: String },
     Bot { bot: String },
     Uptime { bot: String },
     Log { bot: String },
@@ -79,6 +117,15 @@ enum Thing {
 struct Link {
     name: String,
     url: String,
+}
+
+/// Ein Bereich der Modulseite mit den Modulen darin, in eigener Reihenfolge. Was fehlt, steht
+/// dort, wo es ueblicherweise steht.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Shelf {
+    area: String,
+    modules: Vec<String>,
 }
 
 /// Je Bot, wie weit ein Symbol von seinem ueblichen Platz entfernt ist.
@@ -137,8 +184,12 @@ fn check_boards(boards: &mut Vec<Board>) -> Result<()> {
         }
         for item in &mut board.items {
             short(&mut item.title, "Titel", MAX_NAME)?;
-            item.w = item.w.clamp(1, 4);
-            item.h = item.h.clamp(1, 8);
+            item.w = item.w.clamp(1, COLUMNS);
+            item.h = item.h.clamp(1, 30);
+            item.x = item.x.map(|x| x.min(COLUMNS - item.w));
+            item.y = item.y.map(|y| y.min(2000));
+            item.tone = item.tone.min(6);
+            item.fill &= item.anchor != Anchor::None;
             match &mut item.thing {
                 Thing::Text { text } => short(text, "Text", MAX_TEXT)?,
                 Thing::Frame { url } => *url = address(url, true)?,
@@ -151,7 +202,11 @@ fn check_boards(boards: &mut Vec<Board>) -> Result<()> {
                         link.url = address(&link.url, false)?;
                     }
                 }
+                // Bis zum Jahr 9999, weiter rechnet kein Browser.
+                Thing::Countdown { until } => *until = (*until).clamp(0, 253_402_300_799_000),
                 Thing::Bot { bot: id }
+                | Thing::Actions { bot: id }
+                | Thing::Player { bot: id }
                 | Thing::Uptime { bot: id }
                 | Thing::Log { bot: id }
                 | Thing::Feed { feed: id } => short(id, "Auswahl", MAX_NAME)?,
@@ -174,6 +229,18 @@ fn check_places(places: &mut Places) -> Result<()> {
     }
     places.retain(|_, all| !all.is_empty());
     Ok(())
+}
+
+fn check_shelves(shelves: &[Shelf]) -> Result<()> {
+    let fine = |name: &String| (1..=MAX_NAME).contains(&name.len()) && name.is_ascii();
+    let known = shelves
+        .iter()
+        .all(|s| fine(&s.area) && s.modules.iter().all(fine));
+    let count: usize = shelves.iter().map(|s| s.modules.len()).sum();
+    match known && shelves.len() <= 20 && count <= 200 {
+        true => Ok(()),
+        false => invalid("Diese Anordnung der Module ist ungültig."),
+    }
 }
 
 fn read<T: DeserializeOwned + Serialize>(
@@ -213,6 +280,7 @@ impl Auth {
             "look" => read(new, check_look)?,
             "boards" => read(new, check_boards)?,
             "map" => read(new, check_places)?,
+            "modules" => read(new, |all: &mut Vec<_>| check_shelves(all))?,
             _ => return Err(Denied::Missing),
         };
         let (key, value) = (key.to_owned(), text.clone());
@@ -266,8 +334,45 @@ mod tests {
         assert_eq!(saved[0]["name"], "Haupt");
         assert_eq!(
             (&saved[0]["items"][0]["w"], &saved[0]["items"][0]["h"]),
-            (&json!(4), &json!(1))
+            (&json!(9), &json!(1))
         );
+        // Kacheln stehen immer ganz auf dem Raster, und nur bekannte Arten kommen durch.
+        let placed = json!([{"name": "Raster", "dense": true, "items": [
+            {"title": "", "x": 11, "y": 9000, "w": 40, "h": 99, "tone": 200, "plain": true,
+             "thing": {"kind": "countdown", "until": 1_900_000_000}},
+            {"title": "", "w": 3, "h": 2, "thing": {"kind": "player", "bot": "b"}},
+        ]}]);
+        let placed = auth.set_taste(me.clone(), "boards", placed).await.unwrap();
+        let item = &placed[0]["items"][0];
+        assert_eq!(
+            [
+                &item["x"],
+                &item["y"],
+                &item["w"],
+                &item["h"],
+                &item["tone"]
+            ],
+            [&json!(0), &json!(2000), &json!(12), &json!(30), &json!(6)]
+        );
+        assert!(placed[0]["dense"] == true && item["plain"] == true);
+        assert!(placed[0]["items"][1].get("x").is_none());
+        // Der Anker und das Fuellen gehoeren zusammen.
+        let tile = |anchor: &str| json!([{"name": "x", "items": [{"title": "", "w": 3, "h": 2, "anchor": anchor, "fill": true, "thing": {"kind": "cpu"}}]}]);
+        for (anchor, fill) in [("br", true), ("", false)] {
+            let saved = auth.set_taste(me.clone(), "boards", tile(anchor)).await;
+            let item = saved.unwrap()[0]["items"][0].clone();
+            assert!(item["anchor"] == anchor && item["fill"] == fill, "{item}");
+        }
+        assert!(auth
+            .set_taste(me.clone(), "boards", tile("mitte"))
+            .await
+            .is_err());
+        let shelves = json!([{"area": "games", "modules": ["fishing", "games"]}]);
+        let saved = auth.set_taste(me.clone(), "modules", shelves.clone()).await;
+        assert_eq!(saved.unwrap(), shelves);
+        auth.set_taste(me.clone(), "modules", Value::Null)
+            .await
+            .unwrap();
         let places = json!({"b": {"hub": [10, 9000], "x": [0, 0]}, "leer": {"x": [0, 0]}});
         let places = auth.set_taste(me.clone(), "map", places).await.unwrap();
         assert_eq!(places, json!({"b": {"hub": [10, 2000]}}));
@@ -320,6 +425,12 @@ mod tests {
                 board(json!({"kind": "text", "text": "x".repeat(MAX_TEXT + 1)})),
             ),
             ("boards", board(json!({"kind": "gibtsnicht"}))),
+            ("modules", json!([{"area": "audio", "modules": [""]}])),
+            (
+                "modules",
+                json!([{"area": "audio", "modules": vec!["x"; 201]}]),
+            ),
+            ("modules", json!([{"area": "ä".repeat(9), "modules": []}])),
             ("fremd", json!({})),
         ] {
             let text = value.to_string();

@@ -26,7 +26,7 @@ use super::{
 };
 use crate::manager::{lock, Bot};
 
-const MAX_SPEECH: usize = 300;
+pub const MAX_SPEECH: usize = 300;
 /// So viele Nachrichten warten höchstens aufs Vorlesen.
 const MAX_WAITING: usize = 5;
 const MAX_ROOMS: usize = 50;
@@ -556,7 +556,7 @@ fn duration(wav: &[u8]) -> Option<Duration> {
         .then(|| Duration::from_secs_f64((wav.len() - 44.min(wav.len())) as f64 / f64::from(rate)))
 }
 
-async fn read_aloud(
+pub async fn read_aloud(
     ctx: &Context,
     bot: &Bot,
     guild: GuildId,

@@ -181,6 +181,21 @@ pub struct Entry {
 }
 
 impl Auth {
+    /// Admins, die nur ein Passwort schuetzt.
+    pub async fn weak_admins(&self) -> Result<Vec<String>> {
+        self.db(|db| {
+            let mut query = db.prepare_cached(
+                "SELECT name FROM accounts a WHERE admin = 1 AND disabled = 0
+                 AND coalesce(expires, ?1 + 1) > ?1
+                 AND NOT EXISTS (SELECT 1 FROM second WHERE account = a.id AND active = 1)
+                 AND NOT EXISTS (SELECT 1 FROM passkeys WHERE account = a.id) ORDER BY key",
+            )?;
+            let all = query.query_map([now() as i64], |r| r.get(0))?;
+            Ok(all.collect::<rusqlite::Result<_>>()?)
+        })
+        .await
+    }
+
     pub async fn accounts(&self) -> Result<Vec<Account>> {
         self.db(|db| {
             let mut query = db.prepare_cached(

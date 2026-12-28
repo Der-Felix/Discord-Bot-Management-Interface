@@ -25,6 +25,7 @@ use super::{
     reaction::check_role,
     reply,
     settings::Places,
+    setup::lacking,
     slash, str_arg, sub_args, subcommand, Store,
 };
 use crate::manager::{lock, Bot};
@@ -48,6 +49,15 @@ pub(super) const PUNISHMENTS: [(&str, &str); 3] = [
     ("Kicken", "kick"),
     ("Bannen", "ban"),
 ];
+
+/// Das Recht, mit dem jemand in Discord selbst so strafen dürfte.
+pub(super) fn right(punishment: &str) -> Permissions {
+    match punishment {
+        "ban" => Permissions::BAN_MEMBERS,
+        "kick" => Permissions::KICK_MEMBERS,
+        _ => Permissions::MODERATE_MEMBERS,
+    }
+}
 
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -108,13 +118,19 @@ pub async fn apply(
     }
     places.assignable(form.role)?;
     places.channel(form.panel)?;
+    let old = self::form(store, guild);
+    let key = |f: &Form| (f.raid, f.joins, f.seconds, f.punishment.clone());
+    if form.raid && key(&form) != key(&old) {
+        places.may(right(&form.punishment))?;
+    }
+    if form.age > 0 && form.age != old.age {
+        places.may(Permissions::KICK_MEMBERS)?;
+    }
     if let Some(channel) = form.panel {
         if form.role.is_none() {
             return Err(tr("Wähle zuerst die Rolle nach der Bestätigung.").into());
         }
-        let message = within(store, guild, panel);
-        let sent = channel.send_message(http, message).await;
-        sent.map_err(|e| describe(&e))?;
+        send_panel(store, http, guild, channel).await?;
     }
     store.protection.with(guild, |p| {
         p.raid = form.raid.then_some((form.joins, form.seconds));
@@ -123,6 +139,22 @@ pub async fn apply(
         p.verified = form.role;
     });
     Ok(())
+}
+
+pub async fn send_panel(
+    store: &Store,
+    http: &Http,
+    guild: GuildId,
+    channel: ChannelId,
+) -> Result<(), String> {
+    let message = within(store, guild, panel);
+    let sent = channel.send_message(http, message).await;
+    sent.map(drop).map_err(|e| describe(&e))
+}
+
+/// Ohne Rolle hätte die Bestätigung keine Folge.
+pub fn is_ready(store: &Store, guild: GuildId) -> bool {
+    store.protection.read(guild, |p| p.verified.is_some())
 }
 
 /// Nachricht mit der Schaltfläche zum Bestätigen.
@@ -246,6 +278,14 @@ pub async fn command(
         );
         return finish(ctx, cmd, text).await;
     }
+    let need = match sub {
+        "on" => right(str_arg(&options, "strafe")),
+        "age" if int_arg(&options, "tage").unwrap_or(0) > 0 => Permissions::KICK_MEMBERS,
+        _ => Permissions::empty(),
+    };
+    if !allowed(cmd, need) {
+        return reply(ctx, cmd, &lacking(need), true).await;
+    }
     let text = store.protection.with(guild, |p| match sub {
         "on" => {
             let get = |name, default| int_arg(&options, name).unwrap_or(default) as u32;
@@ -335,22 +375,23 @@ pub async fn on_join(ctx: &Context, bot: &Bot, member: &Member) -> bool {
 }
 
 pub async fn punish(
-    ctx: &Context,
+    http: impl AsRef<Http>,
     guild: GuildId,
     user: UserId,
     kind: &str,
     reason: &str,
 ) -> serenity::Result<()> {
+    let http = http.as_ref();
     match kind {
-        "ban" => guild.ban_with_reason(ctx, user, 1, reason).await,
-        "kick" => guild.kick_with_reason(ctx, user, reason).await,
+        "ban" => guild.ban_with_reason(http, user, 1, reason).await,
+        "kick" => guild.kick_with_reason(http, user, reason).await,
         _ => {
             let until = Timestamp::from_unix_timestamp(now() as i64 + 3600);
             let until = until.unwrap_or_else(|_| Timestamp::now());
             let edit = EditMember::new()
                 .disable_communication_until_datetime(until)
                 .audit_log_reason(reason);
-            guild.edit_member(ctx, user, edit).await.map(drop)
+            guild.edit_member(http, user, edit).await.map(drop)
         }
     }
 }

@@ -124,6 +124,11 @@ impl Levels {
         self.users.get(&user).map_or(0, |s| level(s.xp).0)
     }
 
+    pub fn set(&mut self, user: UserId, level: u32) -> String {
+        self.users.entry(user).or_default().xp = total(level.min(1000));
+        say!("<@{user}> ist jetzt Level {level}." | "<@{user}> is now level {level}.")
+    }
+
     /// Neues Level, falls die Punkte dafür reichen.
     fn earn(&mut self, user: UserId, xp: u64) -> Option<u32> {
         let rate = if self.rate == 0 { 100 } else { self.rate };
@@ -401,13 +406,7 @@ async fn settings(
             )
         }
         "set" => match user_arg(&options, "mitglied") {
-            Some(u) => {
-                l.users.entry(u.id).or_default().xp = total(wanted);
-                say!(
-                    "<@{}> ist jetzt Level {wanted}." | "<@{}> is now level {wanted}.",
-                    u.id
-                )
-            }
+            Some(u) => l.set(u.id, wanted),
             None => tr("Das Mitglied ist ungültig.").into(),
         },
         _ => {

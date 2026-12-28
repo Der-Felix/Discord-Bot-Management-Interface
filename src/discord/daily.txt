@@ -1,0 +1,130 @@
+Was hat dich heute zum Lächeln gebracht?|What made you smile today?
+Welches Lied läuft bei dir gerade ständig?|Which song do you have on repeat right now?
+Was ist dein liebstes Frühstück?|What is your favourite breakfast?
+Berge oder Meer?|Mountains or sea?
+Welches Spiel hast du am längsten gespielt?|Which game have you played the longest?
+Bist du eher Frühaufsteher oder Nachteule?|Are you an early bird or a night owl?
+Welches Gericht kannst du am besten kochen?|Which dish do you cook best?
+Was war dein erstes Videospiel?|What was your first video game?
+Welchen Film kannst du immer wieder sehen?|Which film can you watch again and again?
+Was würdest du mit einem freien Tag anfangen?|What would you do with a day off?
+Welches Tier wärst du gern für einen Tag?|Which animal would you like to be for a day?
+Süß oder salzig?|Sweet or salty?
+Welche Superkraft hättest du gern?|Which superpower would you like to have?
+Welches Buch hat dich zuletzt gefesselt?|Which book could you not put down lately?
+Was hast du diese Woche gelernt?|What did you learn this week?
+Kaffee, Tee oder etwas anderes?|Coffee, tea or something else?
+Welche Jahreszeit magst du am liebsten?|Which season do you like best?
+Welches Emoji benutzt du am häufigsten?|Which emoji do you use most?
+Wohin würdest du morgen reisen, wenn es nichts kostet?|Where would you travel tomorrow if it cost nothing?
+Was ist die beste Pizza?|What is the best pizza?
+Welches Hobby möchtest du gern anfangen?|Which hobby would you like to start?
+Was war dein Lieblingsfach in der Schule?|What was your favourite subject at school?
+Welche Serie empfiehlst du allen?|Which series do you recommend to everyone?
+Was liegt immer auf deinem Schreibtisch?|What is always on your desk?
+Welches Geräusch magst du besonders?|Which sound do you especially like?
+Was kannst du richtig gut?|What are you really good at?
+Hund, Katze oder ein anderes Haustier?|Dog, cat or another pet?
+Welches Essen magst du überhaupt nicht?|Which food do you not like at all?
+Was war das beste Geschenk, das du je bekommen hast?|What was the best present you ever got?
+Welche App öffnest du morgens zuerst?|Which app do you open first in the morning?
+Was würdest du auf eine einsame Insel mitnehmen?|What would you take to a desert island?
+Welche Figur aus einem Film wärst du gern?|Which film character would you like to be?
+Was ist deine liebste Kindheitserinnerung?|What is your favourite childhood memory?
+Sommerregen oder Schneefall?|Summer rain or snowfall?
+Welches Instrument würdest du gern spielen können?|Which instrument would you like to be able to play?
+Was machst du, um dich zu entspannen?|What do you do to relax?
+Welches Spiel hat die beste Musik?|Which game has the best music?
+Was war dein erstes Konzert?|What was your first concert?
+Welche Eissorte ist die beste?|Which ice cream flavour is the best?
+Was steht ganz oben auf deiner Wunschliste?|What is at the top of your wish list?
+Welche Sprache würdest du gern sprechen?|Which language would you like to speak?
+Lieber zu heiß oder zu kalt?|Would you rather be too hot or too cold?
+Was hat dich zuletzt überrascht?|What surprised you lately?
+Welches Brettspiel holst du immer wieder heraus?|Which board game do you keep coming back to?
+Was gehört auf ein perfektes Sandwich?|What belongs on a perfect sandwich?
+Wenn du eine Zeitmaschine hättest: Vergangenheit oder Zukunft?|If you had a time machine: past or future?
+Welche Farbe passt am besten zu dir?|Which colour suits you best?
+Was ist dein bester Trick gegen Langeweile?|What is your best trick against boredom?
+Welchen Ort in deiner Stadt sollte jeder kennen?|Which place in your town should everyone know?
+Was war dein erster Spitzname?|What was your first nickname?
+Welches Spiel wartet noch ungespielt auf dich?|Which game is still waiting for you unplayed?
+Was sammelst du oder hast du früher gesammelt?|What do you collect or used to collect?
+Welches Getränk passt zu einem Spieleabend?|Which drink goes with a game night?
+Was würdest du deinem jüngeren Ich raten?|What would you tell your younger self?
+Welches Wort klingt für dich besonders schön?|Which word sounds especially beautiful to you?
+Comic, Manga oder Roman?|Comic, manga or novel?
+Was ist das Verrückteste, das du je gegessen hast?|What is the craziest thing you have ever eaten?
+Welche Erfindung fehlt der Welt noch?|Which invention is the world still missing?
+Wofür bist du heute dankbar?|What are you grateful for today?
+Welchen Beruf wolltest du als Kind haben?|Which job did you want as a child?
+Was ist dein liebster Feiertag?|What is your favourite holiday?
+Großstadt oder Dorf?|Big city or village?
+Welcher Geruch erinnert dich an früher?|Which smell reminds you of the past?
+Was hast du zuletzt selbst gebaut oder gebastelt?|What did you last build or craft yourself?
+Welches Tier findest du am lustigsten?|Which animal do you find funniest?
+Was wäre der Titel deiner Biografie?|What would be the title of your biography?
+Pommes mit Ketchup, Mayo oder beidem?|Fries with ketchup, mayo or both?
+Welche Figur aus einem Spiel hättest du gern als Nachbarn?|Which game character would you like as a neighbour?
+Was würdest du in einem Freizeitpark zuerst fahren?|What would you ride first in a theme park?
+Welcher Film hat dich zum Weinen gebracht?|Which film made you cry?
+Was ist dein liebster Witz?|What is your favourite joke?
+Lieber fliegen oder unsichtbar sein?|Would you rather fly or be invisible?
+Welche kleine Sache macht jeden Tag besser?|Which little thing makes every day better?
+Was hast du zuletzt zum ersten Mal gemacht?|What did you do for the first time lately?
+Welches Lied singst du heimlich mit?|Which song do you secretly sing along to?
+Was ist dein liebstes Möbelstück?|What is your favourite piece of furniture?
+Welche drei Dinge nimmst du immer mit?|Which three things do you always take with you?
+Zug, Auto oder Fahrrad?|Train, car or bike?
+Was würdest du mit 100 Euro heute noch kaufen?|What would you buy today with 100 euros?
+Welchen Planeten würdest du gern besuchen?|Which planet would you like to visit?
+Was ist das schönste Naturerlebnis, das du hattest?|What is the most beautiful nature experience you have had?
+Welche Süßigkeit hast du als Kind geliebt?|Which sweets did you love as a child?
+Was ist dein Lieblingssport zum Zuschauen?|What is your favourite sport to watch?
+Welche Regel würdest du für einen Tag einführen?|Which rule would you introduce for one day?
+Was würdest du gern einmal live sehen?|What would you like to see live one day?
+Wie sieht dein perfekter Sonntag aus?|What does your perfect Sunday look like?
+Welches Spielzeug hättest du gern noch?|Which toy do you wish you still had?
+Buch zuerst oder Film zuerst?|Book first or film first?
+Welcher Rat hat dir wirklich geholfen?|Which piece of advice really helped you?
+Welches Essen könntest du jeden Tag essen?|Which food could you eat every day?
+Was ist dein unnützestes Wissen?|What is your most useless knowledge?
+Welche Geschichte erzählst du am liebsten?|Which story do you like telling most?
+Was machst du an Regentagen?|What do you do on rainy days?
+Welcher Bösewicht ist richtig gut geschrieben?|Which villain is really well written?
+Was fehlt in deiner Küche nie?|What is never missing in your kitchen?
+Welches Spiel würdest du gern noch einmal zum ersten Mal erleben?|Which game would you like to experience for the first time again?
+Allein spielen oder im Team?|Playing alone or in a team?
+Was war dein letztes Foto?|What was the last photo you took?
+Welches Fabelwesen wäre dein Begleiter?|Which mythical creature would be your companion?
+Was würdest du in eine Zeitkapsel legen?|What would you put in a time capsule?
+Welche Stadt hat dich am meisten beeindruckt?|Which city impressed you most?
+Warme Socken oder barfuß?|Warm socks or barefoot?
+Worauf freust du dich gerade am meisten?|What are you looking forward to most right now?
+Welche Fähigkeit hättest du gern über Nacht?|Which skill would you like to have overnight?
+Was ist dein liebstes Museum oder Ausflugsziel?|What is your favourite museum or day trip?
+Was hörst du beim Arbeiten oder Lernen?|What do you listen to while working or studying?
+Welche Marmelade gehört aufs Brötchen?|Which jam belongs on a bread roll?
+Wer aus einer Serie wäre dein bester Freund?|Who from a series would be your best friend?
+Was hast du dir zuletzt gegönnt?|What did you last treat yourself to?
+Welches Rezept sollte jeder kennen?|Which recipe should everyone know?
+Welcher Ton nervt dich am meisten?|Which sound annoys you most?
+Was wäre dein Name als Superheld?|What would your superhero name be?
+Welche Aufgabe im Haushalt magst du sogar?|Which chore do you actually like?
+Lieber ein Jahr ohne Musik oder ohne Filme?|Rather a year without music or without films?
+Welches Wetter ist dein Lieblingswetter?|What is your favourite kind of weather?
+Was hat dich diese Woche stolz gemacht?|What made you proud this week?
+Welche Frage möchtest du gern öfter gestellt bekommen?|Which question would you like to be asked more often?
+Wenn du ein Café eröffnen würdest, wie hieße es?|If you opened a café, what would it be called?
+Was war dein weitester Weg von zu Hause weg?|What is the furthest you have been from home?
+Welche Pflanze passt zu dir?|Which plant suits you?
+Was ist das älteste Ding, das du besitzt?|What is the oldest thing you own?
+Welches Dessert sagst du nie ab?|Which dessert do you never turn down?
+Wen würdest du gern einmal zum Essen treffen?|Who would you like to meet for dinner one day?
+Was hättest du gern schon früher gewusst?|What do you wish you had known earlier?
+Welches Bild hast du als Hintergrund?|Which picture do you have as your wallpaper?
+Was machst du in den letzten zehn Minuten vor dem Schlafen?|What do you do in the last ten minutes before sleep?
+Welches Geheimnis der Natur fasziniert dich?|Which mystery of nature fascinates you?
+Eine Woche ohne Handy: leicht oder schwer?|A week without a phone: easy or hard?
+Wem würdest du heute gern Danke sagen?|Who would you like to thank today?
+Was ist dein Tipp für gute Laune?|What is your tip for a good mood?

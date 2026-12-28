@@ -1,6 +1,6 @@
 //! Sammelspiel mit eigenen Figuren: ziehen, sammeln, tauschen.
 
-use crate::discord::{is_english, tr};
+use crate::discord::{local, tr};
 use std::{
     collections::{BTreeMap, HashMap},
     sync::{Mutex, OnceLock},
@@ -103,11 +103,7 @@ impl Card {
 
     fn embed(&self) -> CreateEmbed {
         let r = &RARITIES[self.rarity];
-        let text = match is_english() {
-            true => self.english,
-            false => self.text,
-        };
-        embed(self.label(), text)
+        embed(self.label(), local(self.text, self.english))
             .colour(r.colour)
             .field(tr("Seltenheit"), tr(r.name), true)
     }

@@ -1,6 +1,6 @@
 //! Anmeldung und die Frage, wer das Dashboard benutzen darf.
 
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, OnceLock, RwLock};
 
 use axum::{
     extract::{rejection::JsonRejection, MatchedPath, RawPathParams, Request, State},
@@ -13,7 +13,12 @@ use axum::{
 use serde::Deserialize;
 use serde_json::json;
 
-use super::{guests, limit::Limits, parse, ApiError, ApiResult, PORT};
+use super::{
+    front::{self, Front},
+    guests,
+    limit::Limits,
+    parse, ApiError, ApiResult, PORT,
+};
 use crate::{
     auth::{
         self,
@@ -21,24 +26,38 @@ use crate::{
         second::{Second, Setup},
         Auth, Denied, Guest, Level, Notice, Who,
     },
+    door::Door,
     legal::{self, Texts},
     offsite::Offsite,
+    release::News,
 };
 
 const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
 /// Ohne Anmeldung erreichbar. Alles andere ist gesperrt, auch was es nicht gibt.
-const PUBLIC: [&str; 25] = [
+const PUBLIC: [&str; 36] = [
+    "/public.js",
     "/",
+    front::ENTER,
+    // Beides antwortet nur, solange die Startseite die Bots zeigt, oder ist fuer alle gleich.
+    "/status.json",
+    "/status.js",
     "/app.css",
     "/status.css",
     "/app.js",
     "/account.js",
     "/bot.js",
     "/board.js",
+    "/controls.js",
+    "/map.js",
+    "/actions.js",
     "/theme.js",
     "/icon.svg",
     "/favicon.ico",
     "/touch-icon.png",
+    "/app.webmanifest",
+    "/app-192.png",
+    "/app-512.png",
+    "/app-mask.png",
     "/inter.woff2",
     "/space-grotesk.woff2",
     legal::IMPRINT,
@@ -56,10 +75,11 @@ const PUBLIC: [&str; 25] = [
     "/api/monitoring/checkmk",
 ];
 /// Eigene Angelegenheiten, die jedes Konto selbst regelt.
-const OWN: [&str; 25] = [
+const OWN: [&str; 26] = [
     "/api/bots",
     // Nur von Bots, deren Protokoll dieses Konto lesen darf.
     "/api/trouble",
+    "/api/activity",
     "/api/tastes",
     "/api/tastes/{key}",
     // Nur, was Besucher ohnehin sehen.
@@ -95,8 +115,10 @@ const USERS: [(&str, &[Method]); 5] = [
     ("/api/invites/{invite}", &[Method::DELETE]),
 ];
 /// Davor muss sich das Geraet vor Kurzem ausgewiesen haben.
-const DELICATE: [&str; 13] = [
+const DELICATE: [&str; 15] = [
     "/api/me",
+    "/api/front",
+    "/api/door",
     "/api/legal",
     "/api/offsite",
     "/api/discord",
@@ -137,6 +159,7 @@ const MAX_GUESTS: u32 = 300;
 const MAX_ASKS: u32 = 30;
 const MAX_CALLS: u32 = 300;
 const TEXTS: &str = "legal";
+const FRONT: &str = "front";
 
 pub struct Access {
     pub auth: Arc<Auth>,
@@ -144,25 +167,44 @@ pub struct Access {
     pub offsite: OnceLock<Arc<Offsite>>,
     /// Fragt nicht bei jedem Besuch der oeffentlichen Seiten die Datenbank.
     texts: tokio::sync::RwLock<Option<Arc<Texts>>>,
+    front: tokio::sync::RwLock<Option<Front>>,
     /// Eigene Domain hinter einem Proxy mit HTTPS, z. B. `bots.example.org`.
-    domain: Option<String>,
-    limits: Limits,
+    domain: RwLock<Option<String>>,
+    /// Zugang ueber HTTPS ohne Proxy davor. Fehlt in Tests.
+    pub door: OnceLock<Arc<Door>>,
+    /// Neue Fassungen des Programms. Fehlt in Tests.
+    pub news: OnceLock<Arc<News>>,
+    pub(super) limits: Limits,
 }
 
 impl Access {
     /// `url` ist die Adresse von aussen, zum Beispiel `https://bots.example.org`.
     pub fn new(auth: Auth, url: Option<&str>) -> Result<Arc<Self>, String> {
         let domain = url.map(|url| domain("DISCORD_BMI_URL", url)).transpose()?;
-        if let Some(domain) = &domain {
-            auth.open_to_outside(&format!("https://{domain}"));
-        }
-        Ok(Arc::new(Self {
+        let access = Arc::new(Self {
             auth: Arc::new(auth),
             offsite: OnceLock::new(),
             texts: Default::default(),
-            domain,
+            front: Default::default(),
+            domain: RwLock::default(),
+            door: OnceLock::new(),
+            news: OnceLock::new(),
             limits: Limits::default(),
-        }))
+        });
+        access.move_to(domain);
+        Ok(access)
+    }
+
+    /// Ab jetzt gilt diese Domain. `None`: nur noch auf dem Geraet selbst.
+    pub fn move_to(&self, domain: Option<String>) {
+        let home = domain.as_ref().map(|domain| format!("https://{domain}"));
+        self.auth.open_to_outside(home);
+        *self.domain.write().unwrap_or_else(|e| e.into_inner()) = domain;
+    }
+
+    pub fn own(&self) -> Option<String> {
+        let own = self.domain.read().unwrap_or_else(|e| e.into_inner());
+        own.clone()
     }
 
     /// Impressum und Datenschutzerklaerung.
@@ -182,6 +224,36 @@ impl Access {
         Ok(())
     }
 
+    /// Was Besucher ohne Anmeldung zuerst sehen.
+    pub async fn front(&self) -> ApiResult<Front> {
+        if let Some(front) = *self.front.read().await {
+            return Ok(front);
+        }
+        let mut kept = self.front.write().await;
+        let found = self.auth.setting(FRONT).await?.unwrap_or_default();
+        Ok(*kept.insert(found))
+    }
+
+    pub async fn set_front(&self, new: Front) -> ApiResult<()> {
+        let mut kept = self.front.write().await;
+        self.auth.set_setting(FRONT, Some(&new)).await?;
+        *kept = Some(new);
+        Ok(())
+    }
+
+    /// Ob dieses Geraet angemeldet ist, als Konto oder als Gast.
+    pub async fn is_known(&self, headers: &HeaderMap) -> ApiResult<bool> {
+        if let Some(token) = self.token(headers) {
+            if self.auth.who(token, None).await?.is_some() {
+                return Ok(true);
+            }
+        }
+        Ok(match self.guest_token(headers) {
+            Some(token) => self.auth.guest(token).await?.is_some(),
+            None => false,
+        })
+    }
+
     /// `Some(true)`: ueber die eigene Domain, `Some(false)`: auf dem Geraet selbst.
     fn comes_from_outside(&self, headers: &HeaderMap) -> Option<bool> {
         let mut hosts = headers.get_all(header::HOST).iter();
@@ -198,12 +270,12 @@ impl Access {
             let proxied = ["x-forwarded-for", "x-forwarded-host", "forwarded"];
             return (!proxied.iter().any(|h| headers.contains_key(*h))).then_some(false);
         }
-        let own = self.domain.as_deref()?;
-        own.eq_ignore_ascii_case(host).then_some(true)
+        let own = self.domain.read().unwrap_or_else(|e| e.into_inner());
+        own.as_deref()?.eq_ignore_ascii_case(host).then_some(true)
     }
 
     fn is_own_origin(&self, origin: &str, outside: bool) -> bool {
-        match (outside, &self.domain) {
+        match (outside, self.own()) {
             (true, Some(own)) => origin.eq_ignore_ascii_case(&format!("https://{own}")),
             _ => HOSTS
                 .iter()
@@ -244,11 +316,12 @@ impl Access {
 
     /// Adresse zum Weitergeben. Ohne eigene Domain gilt sie nur auf dem Geraet selbst.
     pub fn link(&self, end: &str) -> serde_json::Value {
-        let start = match &self.domain {
+        let own = self.own();
+        let start = match &own {
             Some(own) => format!("https://{own}"),
             None => format!("http://127.0.0.1:{PORT}"),
         };
-        json!({ "link": format!("{start}/#{end}"), "local": self.domain.is_none() })
+        json!({ "link": format!("{start}/#{end}"), "local": own.is_none() })
     }
 
     fn is_outside(&self, headers: &HeaderMap) -> bool {
@@ -273,7 +346,7 @@ impl Access {
 
     /// Fuer welche Adresse Passkeys gelten. Browser erlauben sie nicht fuer Zahlen.
     pub fn site(&self, headers: &HeaderMap) -> ApiResult<Site> {
-        if let (true, Some(domain)) = (self.is_outside(headers), &self.domain) {
+        if let (true, Some(domain)) = (self.is_outside(headers), self.own()) {
             let id = domain.split(':').next().unwrap_or_default().to_owned();
             return Ok(Site {
                 id,
@@ -317,7 +390,7 @@ impl Access {
 
     /// Adressen, unter denen das Dashboard erreichbar ist.
     pub fn origins(&self) -> Vec<String> {
-        let own = self.domain.iter().map(|own| format!("https://{own}"));
+        let own = self.own().into_iter().map(|own| format!("https://{own}"));
         let local = HOSTS.iter().map(|host| format!("http://{host}"));
         own.chain(local).collect()
     }
@@ -359,7 +432,7 @@ impl Access {
 
     /// Hierhin schickt Discord den Browser zurueck. `check` hat den Host schon geprueft.
     pub fn home(&self, headers: &HeaderMap) -> String {
-        if let (true, Some(domain)) = (self.is_outside(headers), &self.domain) {
+        if let (true, Some(domain)) = (self.is_outside(headers), self.own()) {
             return format!("https://{domain}/");
         }
         let host = headers.get(header::HOST).and_then(|h| h.to_str().ok());
@@ -526,8 +599,12 @@ pub fn routes(access: Arc<Access>) -> Router {
 
 /// Laesst nur Konten durch, die das Gewuenschte duerfen.
 pub async fn require(State(a): State<Arc<Access>>, mut req: Request, next: Next) -> Response {
-    if PUBLIC.contains(&req.uri().path()) {
+    let path = req.uri().path();
+    if PUBLIC.contains(&path) || front::is_open(path) {
         return next.run(req).await;
+    }
+    if !path.starts_with("/api/") {
+        return ApiError::new(StatusCode::NOT_FOUND, "Diese Seite gibt es nicht.").into_response();
     }
     match admit(&a, &mut req).await {
         Ok(mut who) => {
@@ -660,7 +737,9 @@ fn needed(method: &Method, route: &str) -> Level {
         "/api/bots/{id}/uptime/public",
         "/api/bots/{id}/uptime/webhook",
     ];
-    if own.contains(&route) || (method == Method::DELETE && route == "/api/bots/{id}") {
+    // Links geben Fremden Zugang zur Musik.
+    let shares = route.starts_with("/api/bots/{id}/servers/{server}/queue");
+    if shares || own.contains(&route) || (method == Method::DELETE && route == "/api/bots/{id}") {
         return Level::Owner;
     }
     match *method {
@@ -668,6 +747,8 @@ fn needed(method: &Method, route: &str) -> Level {
         _ if route == "/api/bots/{id}/servers/{server}/members/{user}" => Level::Edit,
         // Das Protokoll nennt Befehle und Fehler, das braucht nur, wer etwas ändern kann.
         _ if route == "/api/bots/{id}/log" => Level::Edit,
+        // Die Liste nennt nur, was jemand auslösen kann.
+        _ if route == "/api/bots/{id}/servers/{server}/actions" => Level::Edit,
         Method::GET | Method::HEAD => Level::View,
         _ => Level::Edit,
     }
@@ -777,6 +858,7 @@ async fn session(
             "short": who.short,
             "length": rules.length,
             "load": who.admin || rules.load,
+            "newer": a.news.get().filter(|_| who.admin).and_then(|news| news.newer()),
             "tastes": a.auth.tastes(who.id).await?,
             "passkeys": a.site(&headers).is_ok(),
             "legal": legal,

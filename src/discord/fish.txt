@@ -1,0 +1,43 @@
+0|🥾|Alter Stiefel|Old boot|25|32|1
+0|🌿|Seegras|Seaweed|10|90|1
+0|🥫|Leere Dose|Empty tin|8|15|2
+0|🐟|Rotauge|Roach|12|35|4
+0|🐟|Brasse|Bream|20|60|5
+0|🐟|Ukelei|Bleak|8|20|3
+0|🐟|Gründling|Gudgeon|8|18|3
+0|🐟|Barsch|Perch|12|45|6
+0|🦐|Garnele|Shrimp|3|10|4
+0|🐚|Miesmuschel|Mussel|4|11|4
+0|🐟|Hering|Herring|15|40|5
+0|🐟|Sprotte|Sprat|8|16|3
+0|🐟|Makrele|Mackerel|20|55|6
+1|🐟|Forelle|Trout|20|70|11
+1|🐟|Schleie|Tench|20|65|10
+1|🐟|Karpfen|Carp|30|100|13
+1|🦀|Strandkrabbe|Shore crab|4|9|9
+1|🐟|Dorsch|Cod|30|120|13
+1|🐟|Scholle|Plaice|20|70|11
+1|🐠|Clownfisch|Clownfish|6|15|12
+1|🐟|Zander|Zander|30|110|14
+1|🪼|Ohrenqualle|Moon jellyfish|10|40|9
+1|🐟|Quappe|Burbot|25|90|10
+2|🐟|Hecht|Pike|40|140|30
+2|🐟|Lachs|Salmon|45|140|34
+2|🐙|Krake|Octopus|30|180|36
+2|🦞|Hummer|Lobster|20|60|38
+2|🐡|Kugelfisch|Pufferfish|10|50|28
+2|🐟|Wels|Catfish|60|270|40
+2|🦑|Kalmar|Squid|20|90|30
+2|🐟|Seewolf|Wolffish|40|125|32
+2|🐟|Rochen|Ray|40|200|36
+3|🐟|Stör|Sturgeon|80|350|95
+3|🐟|Schwertfisch|Swordfish|120|440|110
+3|🦈|Katzenhai|Catshark|50|100|85
+3|🐟|Mondfisch|Ocean sunfish|100|330|105
+3|🐟|Thunfisch|Tuna|90|400|115
+3|🍾|Flaschenpost|Message in a bottle|20|35|90
+3|🐟|Quastenflosser|Coelacanth|100|200|120
+4|🐉|Seeschlange Nessa|Sea serpent Nessa|900|1800|520
+4|🐠|Goldener Wunschfisch|Golden wishing fish|15|40|480
+4|👑|Krone des Wasserkönigs|Crown of the water king|20|30|500
+4|🐋|Sternenwal|Star whale|1500|3000|600

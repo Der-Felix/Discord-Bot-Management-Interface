@@ -1,0 +1,2450 @@
+ Die Direktnachricht kam nicht an.	 Pesan langsungnya tidak sampai.
+ Die automatische Strafe wurde ausgeführt.	 Hukuman otomatis sudah diterapkan.
+ · weitere Titel der Liste folgen automatisch	 · judul lain dari daftar menyusul otomatis
+ ⚠️ nicht erreichbar	 ⚠️ tak bisa diakses
+(Server verwalten)	(Kelola Server)
+(ohne Text)	(tanpa teks)
+**Bibliothek** · Zum Abspielen eine Nummer wählen	**Pustaka** · Pilih nomor untuk memutar
+**Nur für das Team**\n	**Khusus tim**\n
+0 bis 200, Standard: 100 (Originalqualität)	0 sampai 200, default: 100 (kualitas asli)
+Ab diesem Level	Mulai level ini
+Ab so vielen	Mulai sebanyak ini
+Ab welcher Sekunde (Standard: 0)	Mulai detik ke berapa (default: 0)
+Ablehnen	Tolak
+Abonniert eine Quelle	Langganan sebuah sumber
+Adresse nicht erlaubt	Alamat tidak diizinkan
+Alle Befehle dieses Bereichs	Semua perintah di area ini
+Alle dürfen wieder rein	Semua boleh masuk lagi
+Alle im Sprachkanal dürfen die Musik steuern.	Semua di channel suara boleh atur musik.
+Alles spricht dafür.	Semuanya mengarah ke situ.
+An welches Team geht deine Nachricht?	Pesanmu untuk tim yang mana?
+Angebote im Shop	Tawaran di toko
+Angepinnte und über 14 Tage alte Nachrichten bleiben erhalten.	Pesan tersemat dan yang lebih dari 14 hari tetap disimpan.
+Annehmen	Terima
+Antwort gelöscht.	Balasan dihapus.
+Antwortet automatisch auf Wörter	Balas kata tertentu secara otomatis
+Antwortet dem Mitglied in diesem Thread	Balas anggota di utas ini
+Antwortet in einem Kanal auf alles	Jawab semuanya di satu channel
+Anzahl (Standard: 1)	Jumlah (default: 1)
+Anzahl der Seiten (Standard: 6)	Jumlah sisi (default: 6)
+April	April
+Arabisch	Arab
+Audio	Audio
+Audio- oder Videodatei, maximal 25 MiB	File audio atau video, maksimal 25 MiB
+Audit-Log einsehen	Lihat Log Audit
+Auf YouTube suchen	Cari di YouTube
+Auf diesem Bot ist noch kein Modul aktiv.	Belum ada modul aktif di bot ini.
+Auf keinen Fall.	Tidak mungkin.
+Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	Saat ini tak ada tim di server bersama yang menerima pesan.
+Aufnahme löschen statt senden	Hapus rekaman, bukan dikirim
+August	Agustus
+Auswahlmenü	Menu dropdown
+Automatische Rolle	Peran otomatis
+Autoplay ist aus.	Putar otomatis mati.
+Bannen	Ban
+Bannt ein Mitglied	Ban anggota
+Bass	Bass
+Beantwortet jede Frage	Jawab pertanyaan apa pun
+Beende zuerst die Musik mit `/stop`.	Hentikan musik pakai `/stop` dulu.
+Beendet das Gespräch in diesem Thread	Akhiri obrolan di utas ini
+Beendet ein Abo	Akhiri langganan
+Beendet ein Gewinnspiel sofort	Akhiri giveaway sekarang juga
+Beendet sie und sendet die Datei	Akhiri dan kirim filenya
+Beendet – keine Teilnehmenden	Berakhir – tak ada peserta
+Begrenzt deinen Raum	Batasi ruanganmu
+Begrüßt neue Mitglieder und gibt ihnen eine Rolle	Sambut anggota baru dan beri mereka peran
+Begrüßt zusätzlich per Direktnachricht	Sambut juga lewat pesan langsung
+Begrüßung	Sambutan
+Begrüßung und Rolle sind abgeschaltet.	Sambutan dan peran dimatikan.
+Beigetreten	Bergabung
+Beitritte und Austritte	Masuk dan keluar
+Beleidigungen	Hinaan
+Benennt deinen Raum um	Ganti nama ruanganmu
+Beschreibung	Deskripsi
+Besitzen	Dimiliki
+Bessere Modelle kosten mehr	Model yang lebih bagus lebih mahal
+Bestraft ab einer Anzahl von Verwarnungen automatisch	Hukum otomatis setelah sejumlah peringatan
+Bestraft alle, wenn zu viele auf einmal beitreten	Hukum semua jika yang masuk terlalu ramai
+Bestätigen	Verifikasi
+Bestätigt	Terverifikasi
+Bestätigung abgeschaltet.	Verifikasi dimatikan.
+Betroffenes Mitglied	Anggota yang bersangkutan
+Bewerben	Melamar
+Bewerbung ablehnen	Tolak lamaran
+Bewerbung angenommen	Lamaran diterima
+Bietet einen Tausch an	Tawarkan pertukaran
+Bietet etwas an	Tawarkan sesuatu
+Bild senden?	Kirim gambar?
+Bildadresse (https)	Alamat gambar (https)
+Bist du ein Mensch?	Apa kamu manusia?
+Bitte Audio oder Video hochladen, z. B. MP3, WAV, FLAC, MP4 oder WebM.	Unggah audio atau video, mis. MP3, WAV, FLAC, MP4, atau WebM.
+Bitte eine Datei auswählen.	Pilih sebuah file.
+Bitte eine Discord-Datei bis 25 MiB auswählen.	Pilih file Discord maksimal 25 MiB.
+Bitte eine Frage angeben.	Isi pertanyaannya.
+Bitte einen einzelnen YouTube- oder Spotify-Link angeben.	Beri satu link YouTube atau Spotify.
+Bitte mindestens zwei Antworten angeben.	Beri minimal dua jawaban.
+Bitte noch einmal.	Coba lagi.
+Bitte nutze einen einzelnen Spotify-Titel als https://open.spotify.com/track/…	Pakai satu lagu Spotify, seperti https://open.spotify.com/track/…
+Bitte verlinke ein einzelnes YouTube-Video, keine Playlist.	Beri link satu video YouTube, bukan playlist.
+Bitte verlinke eine einzelne Audio- oder Videodatei, z. B. MP3, FLAC oder MP4.	Beri link satu file audio atau video, mis. MP3, FLAC, atau MP4.
+Blockiert Beleidigungen nach Discords Wortlisten	Blokir hinaan pakai daftar kata Discord
+Blockiert Einladungen zu anderen Servern	Blokir undangan ke server lain
+Blockiert Links	Blokir link
+Blockiert Nachrichten mit vielen Erwähnungen	Blokir pesan dengan banyak mention
+Blockiert Wörter	Blokir kata
+Blockiert, was Discord als Spam erkennt	Blokir yang dikenali Discord sebagai spam
+Boosts	Boost
+Bremst den Kanal	Perlambat channel
+Buchstabe oder ganzes Wort	Satu huruf atau seluruh kata
+Chattet mit Claude	Ngobrol dengan Claude
+Chinesisch	Mandarin
+Claude Haiku 5.5 (am günstigsten)	Claude Haiku 5.5 (termurah)
+Claude Opus 5.6 (am besten)	Claude Opus 5.6 (terbaik)
+Claude Sonnet 5.6 (günstiger)	Claude Sonnet 5.6 (lebih murah)
+Claude ist gerade überlastet. Versuch es gleich noch einmal.	Claude lagi kewalahan. Coba lagi sebentar.
+Community	Komunitas
+Da ist kein Platz.	Tidak ada tempat di situ.
+Dabei	Ikut
+Dafür brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	Kamu butuh “Kelola Server” atau “Kelola Ekspresi” untuk ini.
+Dafür brauchst du „Events verwalten“.	Kamu butuh “Kelola Acara” untuk ini.
+Dafür brauchst du „Kanäle verwalten“.	Kamu butuh “Kelola Channel” untuk ini.
+Dafür brauchst du „Mitglieder moderieren“ oder die Rolle des Teams.	Kamu butuh “Moderasi Anggota” atau peran tim untuk ini.
+Dafür brauchst du „Mitglieder verschieben“.	Kamu butuh “Pindahkan Anggota” untuk ini.
+Dafür brauchst du „Nachrichten verwalten“.	Kamu butuh “Kelola Pesan” untuk ini.
+Dafür brauchst du „Rollen verwalten“.	Kamu butuh “Kelola Peran” untuk ini.
+Dafür brauchst du „Server verwalten“.	Kamu butuh “Kelola Server” untuk ini.
+Dafür fehlt dir das nötige Recht.	Kamu tidak punya izin untuk ini.
+Dafür muss das Modul „Spielgeld“ aktiv sein.	Modul “Ekonomi” harus aktif untuk ini.
+Dafür reicht dein Guthaben nicht.	Saldomu tidak cukup untuk itu.
+Darauf kannst du wetten.	Berani taruhan.
+Darin gibt es nichts vorzulesen.	Tidak ada yang bisa dibacakan di situ.
+Darin steht kein Text.	Tidak ada teks di situ.
+Darüber entscheidet das Team.	Tim yang memutuskan itu.
+Darüber wurde schon entschieden.	Ini sudah diputuskan.
+Das Gewinnspiel wird jetzt ausgelost.	Pemenang sedang diundi.
+Das Guthaben des API-Kontos ist aufgebraucht.	Saldo akun API sudah habis.
+Das Mindestalter darf höchstens 365 Tage sein.	Usia minimum paling lama 365 hari.
+Das Mitglied ist ungültig.	Anggota tidak valid.
+Das Team hat gerade sehr viele Gespräche. Versuche es später.	Tim sedang banyak obrolan. Coba lagi nanti.
+Das Team hat gerade zu viele offene Bewerbungen.	Tim sedang punya terlalu banyak lamaran terbuka.
+Das bleibt besser ein Geheimnis.	Itu sebaiknya tetap rahasia.
+Das darf nur das Team.	Cuma tim yang boleh begitu.
+Das darf nur die DJ-Rolle.	Cuma peran DJ yang boleh begitu.
+Das dürfen nur Administratoren.	Cuma administrator yang bisa begitu.
+Das dürfen nur Personen im aufgenommenen Kanal.	Cuma yang ada di channel yang direkam yang boleh begitu.
+Das entscheidet das Team.	Tim yang memutuskan itu.
+Das geht nicht bei Inhabern und Administratoren.	Itu tidak berlaku untuk pemilik dan administrator.
+Das geht nur im Thread eines Gesprächs.	Itu cuma bisa di utas sebuah obrolan.
+Das geht nur in deinem eigenen Raum.	Itu cuma bisa di ruanganmu sendiri.
+Das geht nur in einem Ticket.	Itu cuma bisa di tiket.
+Das geht weder bei dir selbst noch bei mir.	Itu tidak mempan ke kamu maupun ke aku.
+Das gibt es hier nicht. Schau in `/shop list`.	Itu tidak tersedia di sini. Cek `/shop list`.
+Das gibt es nicht.	Itu tidak ada.
+Das ist nicht dein Spiel. Starte mit `/casino blackjack`.	Ini bukan permainanmu. Mulai dengan `/casino blackjack`.
+Das kostenlose Kontingent des Übersetzers ist für heute aufgebraucht.	Kuota gratis penerjemah sudah habis untuk hari ini.
+Das war die falsche Zahl.	Angkanya salah.
+Das war falsch. Versuche es in 20 Sekunden noch einmal.	Salah. Coba lagi dalam 20 detik.
+Das war zu schnell. Warte eine Minute.	Terlalu cepat. Tunggu semenit.
+Das wurde schon geraten.	Itu sudah ditebak.
+Datei aus /backup export	File dari /backup export
+Datei hinzufügen	Tambah file
+Datei nicht mehr vorhanden. Bitte erneut suchen.	Filenya sudah tidak ada. Cari lagi.
+Datei zuordnen	Tetapkan file
+Dateien anhängen	Lampirkan File
+Datum	Tanggal
+Dauer in Minuten (höchstens 40320 = 28 Tage)	Durasi dalam menit (maksimal 40320 = 28 hari)
+Dazu kann ich nichts sagen.	Aku tidak bisa komentar soal itu.
+Dein Geburtstag ist gelöscht.	Ulang tahunmu sudah dihapus.
+Dein Sprachkanal hat sich geändert.	Channel suaramu berubah.
+Dein Tipp	Tebakanmu
+Dein Vorschlag	Saranmu
+Deine Antwort	Balasanmu
+Deine Bewerbung liegt schon beim Team.	Lamaranmu sudah ada di tim.
+Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	Pesanmu tidak bisa terkirim. Coba lagi nanti.
+Deine höchste Rolle muss über der des Mitglieds stehen.	Peran tertinggimu harus di atas peran dia.
+Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	Kunci API ditolak. Operator perlu mengeceknya di dasbor.
+Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	Intervalnya minimal sepuluh menit, mis. `12h`.
+Der Bot bleibt dauerhaft in deinem Sprachkanal	Bot tetap berada di channel suaramu secara permanen
+Der Dienst hat unverständlich geantwortet.	Layanan memberi jawaban yang tak bisa kubaca.
+Der Dienst ist gerade nicht erreichbar.	Layanan sedang tidak bisa diakses.
+Der Download hat zu lange gedauert.	Unduhannya kelamaan.
+Der Kanal ist nicht mehr gebremst.	Mode lambat mati.
+Der Kanal ist ungültig.	Channel tidak valid.
+Der Link führt aus der Musikbibliothek heraus.	Link itu keluar dari pustaka musik.
+Der Link ist ungültig.	Link tidak valid.
+Der Musikordner ist nicht beschreibbar.	Folder musik tidak bisa ditulisi.
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten (höchstens 32 Zeichen).	Nama hanya boleh berisi huruf kecil, angka, - dan _ (maks. 32 karakter).
+Der Name darf nur Kleinbuchstaben, Ziffern, - und _ enthalten.	Nama hanya boleh berisi huruf kecil, angka, - dan _.
+Der Name fehlt oder der Shop ist voll (höchstens 25 Angebote).	Namanya kosong atau toko penuh (maksimal 25 tawaran).
+Der Tausch wurde abgelehnt.	Pertukaran ditolak.
+Der Titel ist bereits zu Ende.	Judulnya sudah selesai.
+Der Zählkanal ist abgeschaltet.	Channel berhitung dimatikan.
+Der Übersetzer konnte diesen Text nicht übersetzen.	Penerjemah tidak bisa menerjemahkan teks ini.
+Deutsch	Jerman
+Dezember	Desember
+Die Anfrage wurde abgelehnt. Mehr steht im Protokoll des Programms.	Permintaan ditolak. Detailnya ada di log program.
+Die Antwort ist zu groß.	Jawabannya terlalu besar.
+Die Anzeige erscheint gleich unten im Kanal.	Tampilannya sebentar lagi muncul di bagian bawah channel.
+Die Aufnahme ließ sich nicht senden. Ich brauche hier das Recht „Dateien anhängen“.	Rekaman tak bisa dikirim. Aku butuh “Lampirkan File” di sini.
+Die Aufnahme ließ sich nicht umwandeln.	Rekaman tidak bisa dikonversi.
+Die Aufnahme lässt sich nicht speichern.	Rekaman tidak bisa disimpan.
+Die Aufnahme war leer: Niemand, der zugestimmt hat, war zu hören.	Rekaman kosong: tidak ada yang setuju yang terdengar.
+Die Begrüßung bekommt ein Bild.	Sambutannya diberi gambar.
+Die Bestätigung ist abgeschaltet.	Verifikasi dimatikan.
+Die Datei in der Musikbibliothek ist leer.	File di pustaka musik kosong.
+Die Datei ist in der Musikbibliothek nicht erreichbar.	File di pustaka musik tidak bisa diakses.
+Die Dauer ist ungültig.	Durasi tidak valid.
+Die Musik steuert hier nur die DJ-Rolle. Mit `/skip` kannst du abstimmen.	Cuma peran DJ yang mengatur musik di sini. Kamu bisa vote pakai `/skip`.
+Die Musikbibliothek liefert die Datei gerade nicht aus.	Pustaka musik sedang tidak mengirim filenya.
+Die Musikbibliothek verweigert den Zugriff auf diese Datei.	Pustaka musik menolak akses ke file ini.
+Die Nachricht verschwindet gleich.	Pesannya akan hilang sebentar lagi.
+Die Nutzer-ID ist ungültig.	ID pengguna tidak valid.
+Die Rolle ist ungültig.	Peran tidak valid.
+Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	Output suara tidak tersedia di komputer bot.
+Die Sprachausgabe war leer.	Output suaranya kosong.
+Die Sterne schweigen.	Bintang-bintang membisu.
+Die Warteschlange ist leer. Starte zuerst etwas mit `/play`.	Antrean kosong. Putar sesuatu dengan `/play` dulu.
+Die lokale Datei konnte nicht konvertiert werden.	File lokal tidak bisa dikonversi.
+Diese Adresse ist nicht erlaubt.	Alamat ini tidak diizinkan.
+Diese Art von Einträgen gibt es nicht.	Jenis entri ini tidak ada.
+Diese Art von Quelle gibt es nicht.	Jenis sumber ini tidak ada.
+Diese Aufnahme ist schon beendet.	Rekaman ini sudah berakhir.
+Diese Auswahl gilt nicht mehr.	Pilihan ini sudah tidak berlaku.
+Diese Auswahl ist ungültig.	Pilihan ini tidak valid.
+Diese Bewerbung gibt es nicht mehr.	Lamaran ini sudah tidak ada.
+Diese Datei gibt es in der Musikbibliothek nicht.	File ini tidak ada di pustaka musik.
+Diese Datei ist keine gültige Sicherung.	File ini bukan cadangan yang valid.
+Diese Datei ist nicht abspielbar.	File ini tidak bisa diputar.
+Diese Funktion ist deaktiviert. Öffne /menu erneut.	Fitur ini dimatikan. Buka /menu lagi.
+Diese Karte gibst du	Kartu yang kamu beri
+Diese Karte gibt es nicht.	Kartu ini tidak ada.
+Diese Karte willst du	Kartu yang kamu mau
+Diese Kategorie gibt es nicht mehr.	Kategori ini sudah tidak ada.
+Diese Nachricht ist auf diesem Server nicht erlaubt.	Pesan ini tidak diizinkan di server ini.
+Diese Nummer gibt es nicht.	Nomor ini tidak ada.
+Diese Nummer gibt es nicht. Schau in `/queue` nach.	Nomor ini tidak ada. Cek `/queue`.
+Diese Person ist nicht auf dem Server.	Orang ini tidak ada di server.
+Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.	Playlist ini milik orang lain. Pilih nama lain.
+Diese Playlist gibt es nicht.	Playlist ini tidak ada.
+Diese Rolle gibt es nicht mehr.	Peran ini sudah tidak ada.
+Diese Rolle hast du schon.	Kamu sudah punya peran ini.
+Diese Rolle kann nicht vergeben werden.	Peran ini tidak bisa diberikan.
+Diese Runde ist schon vorbei.	Ronde ini sudah selesai.
+Diese Sicherung gibt es nicht mehr.	Cadangan ini sudah tidak ada.
+Diese Sicherung gibt es nicht.	Cadangan ini tidak ada.
+Diese Sprache gibt es nicht.	Bahasa ini tidak ada.
+Diese Stelle ist gerade nicht erreichbar.	Posisi itu sedang tidak bisa dituju.
+Diese Strafe gibt es nicht.	Hukuman ini tidak ada.
+Diese Verknüpfung gibt es nicht.	Link ini tidak ada.
+Diese Verwarnung gibt es nicht.	Peringatan ini tidak ada.
+Diese Zahl gibt es nicht.	Nomor ini tidak ada.
+Diesen Auslöser gibt es nicht.	Pemicu ini tidak ada.
+Diesen Befehl gibt es nicht.	Perintah ini tidak ada.
+Diesen Filter gibt es nicht.	Filter ini tidak ada.
+Diesen Sound gibt es nicht mehr.	Suara ini sudah tidak ada.
+Diesen Sound gibt es nicht.	Suara ini tidak ada.
+Diesen Sprachkanal gibt es nicht mehr.	Channel suara ini sudah tidak ada.
+Diesen Tag gibt es nicht.	Hari ini tidak ada.
+Diesen Termin gibt es nicht mehr.	Acara ini sudah tidak ada.
+Diesen Termin gibt es nicht oder er gehört dir nicht.	Acara ini tidak ada atau bukan milikmu.
+Diesen Textkanal gibt es nicht mehr.	Channel teks ini sudah tidak ada.
+Diesen YouTube-Kanal finde ich nicht.	Aku tidak menemukan channel YouTube ini.
+Dieser Befehl funktioniert nur auf einem Server.	Perintah ini cuma bisa di server.
+Dieser Filter war nicht aktiv.	Filter ini tidak aktif.
+Dieser Kanal gehört nicht zu diesem Server.	Channel ini bukan milik server ini.
+Dieser Link ist in der Musikbibliothek nicht erlaubt.	Link ini tidak diizinkan di pustaka musik.
+Dieser Link ist schon belegt. Nutze /play.	Link ini sudah dipakai. Gunakan /play.
+Dieser Vorschlag ist zu alt.	Saran ini sudah terlalu lama.
+Dieses Angebot ist abgelaufen.	Tawaran ini sudah kedaluwarsa.
+Dieses Angebot ist nicht für dich.	Tawaran ini bukan untukmu.
+Dieses Gewinnspiel ist beendet.	Giveaway ini sudah berakhir.
+Dieses Mitglied ist nicht in deinem Raum.	Anggota ini tidak ada di ruanganmu.
+Dieses Mitglied kann wieder schreiben.	Anggota ini bisa menulis lagi.
+Dieses Modul ist nicht aktiv.	Modul ini tidak aktif.
+Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	Permainan ini sudah selesai. Mulai baru dengan `/game`.
+Dieses Subreddit ist gerade nicht erreichbar.	Subreddit ini sedang tidak bisa diakses.
+Dieses Team nimmt gerade keine Nachrichten an.	Tim ini sedang tidak menerima pesan.
+Dieses Ticket ist schon geschlossen.	Tiket ini sudah ditutup.
+Direkt zu einem Bereich	Langsung ke sebuah area
+Discord ist nicht erreichbar.	Discord tidak bisa dihubungi.
+Discord-Datei nicht verfügbar. Bitte erneut hochladen.	File Discord tidak tersedia. Unggah lagi.
+Doppelte Gewinnchance	Peluang menang dua kali lipat
+Drei gleiche gewinnen	Tiga sama menang
+Drei in einer Reihe	Tiga berderet
+Du bist noch nicht dran.	Belum giliranmu.
+Du brauchst Hilfe? Öffne ein Ticket. Nur du und das Team sehen es.	Butuh bantuan? Buka tiket. Cuma kamu dan tim yang bisa lihat.
+Du darfst diese Rolle nicht vergeben.	Kamu tidak boleh memberi peran ini.
+Du darfst hier keine Umfragen erstellen.	Kamu tidak boleh membuat polling di sini.
+Du hast Hunde ausgeführt	Kamu mengajak anjing jalan-jalan
+Du hast Kisten geschleppt	Kamu mengangkut peti
+Du hast Nachhilfe gegeben	Kamu memberi les privat
+Du hast Pizza ausgeliefert	Kamu mengantar pizza
+Du hast diese Rolle schon.	Kamu sudah punya peran ini.
+Du hast ein Fahrrad geflickt	Kamu menambal ban sepeda
+Du hast ein Konzert gemischt	Kamu me-mixing sebuah konser
+Du hast ein Logo entworfen	Kamu mendesain logo
+Du hast einen Garten umgegraben	Kamu menggemburkan kebun
+Du hast einen Server repariert	Kamu memperbaiki server
+Du hast im Café ausgeholfen	Kamu bantu-bantu di kafe
+Du hast keine doppelten Karten.	Kamu tidak punya kartu ganda.
+Du hast schon gewählt.	Kamu sudah memilih.
+Du hattest schon deinen Versuch.	Kesempatanmu sudah dipakai.
+Du musst in einem Sprachkanal sein.	Kamu harus ada di channel suara.
+Du nimmst nicht mehr teil.	Kamu sudah tidak ikut lagi.
+Du spielst hier nicht mit.	Kamu bukan bagian dari permainan ini.
+Effekt	Efek
+Eher nicht.	Mending jangan.
+Eigene Audio- oder Videodatei, maximal 25 MiB	File audio atau videomu sendiri, maks 25 MiB
+Eigene Befehle für diesen Server	Perintah kustom untuk server ini
+Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	Simpan file-mu sendiri untuk server ini dan putar di channel suara
+Eigene Playlists speichern und abspielen	Simpan dan putar playlist-mu sendiri
+Eigene Räume	Ruangan pribadi
+Eigene Sprachkanäle auf Zeit	Channel suara sementara milikmu
+Bekommt, wer den Befehl nutzt	Diberikan ke pemakai perintah
+Bildadresse mit https://	Alamat gambar berawalan https://
+Dein Text	Teksmu
+Der Link einer Schaltfläche muss mit https:// beginnen.	Link tombol harus diawali https://.
+Die Bildadresse muss mit https:// beginnen.	Alamat gambar harus diawali https://.
+Die Farbe muss wie `#5865f2` aussehen.	Warnanya harus seperti `#5865f2`.
+Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `1d`.	Cooldown tidak kupahami. Tulis mis. `30s` atau `5m`, maksimal `1d`.
+Dieser Befehl ist ausgeschaltet.	Perintah ini dimatikan.
+Eigener Befehl	Perintah kustom
+Eigener Befehl dieses Servers	Perintah kustom server ini
+Eine Schaltfläche braucht eine Beschriftung.	Tombol butuh label.
+Nur wer den Befehl nutzt, sieht die Antwort	Jawaban cuma dilihat pemakai perintah
+Schaltet einen Befehl aus oder wieder ein	Matikan atau nyalakan lagi perintah
+Steht in Discord unter dem Namen	Tampil di bawah nama di Discord
+Um wen es geht	Tentang siapa
+Wartezeit je Mitglied, z. B. 30s oder 5m	Cooldown per anggota, mis. 30s atau 5m
+Zum Beispiel #5865f2	Contohnya #5865f2
+Überschrift, macht daraus eine Karte	Judul, menjadikannya sebuah kartu
+Eigener Sound vom Soundboard	Suara kustom dari soundboard
+Ein * allein würde alle Links erlauben.	Satu * saja akan mengizinkan semua link.
+Ein * allein würde alles blockieren.	Satu * saja akan memblokir semuanya.
+Ein Upload läuft. Versuche es gleich erneut.	Ada unggahan berjalan. Coba lagi sebentar.
+Eine Stunde stummschalten	Timeout satu jam
+Eine der Karten fehlt in der Sammlung.	Salah satu kartunya tidak ada di koleksi.
+Eine der Karten ist nicht mehr da.	Salah satu kartunya sudah tidak tersedia.
+Einen Moment, ich antworte gerade noch.	Sebentar, aku masih menjawab.
+Einladungen	Undangan
+Einsatz zurück	Taruhan kembali
+Einstellungen für das Team	Pengaturan untuk tim
+Einziger Kanal, den Neue sehen	Satu-satunya channel untuk anggota baru
+Emoji der Reaktion	Emoji reaksi
+Englisch	Inggris
+Entfernt ein Angebot	Hapus tawaran
+Entfernt eine Verknüpfung	Hapus link
+Entfernt einen Titel aus der Warteschlange	Hapus judul dari antrean
+Entfernt jemanden aus diesem Ticket	Keluarkan seseorang dari tiket ini
+Entfernt sie aus diesem Kanal	Hapus dari channel ini
+Entscheidung	Keputusan
+Episch	Epik
+Erinnert dich an etwas	Ingatkan kamu tentang sesuatu
+Erlaubt sind 1 bis 100 Sterne.	Boleh 1 sampai 100 bintang.
+Erlaubt sind 3 bis 100 Beitritte in 5 bis 600 Sekunden.	Boleh 3 sampai 100 anggota masuk dalam 5 sampai 600 detik.
+Erlaubt sind höchstens 20 Verwarnungen.	Maksimal boleh 20 peringatan.
+Erlaubte Seiten, mit Komma getrennt	Situs yang diizinkan, dipisah koma
+Erledigt, das Mitglied weiß Bescheid.	Beres, anggotanya sudah diberi tahu.
+Erledigt. Eine Direktnachricht nimmt das Mitglied nicht an.	Beres. Anggotanya tidak menerima pesan langsung.
+Errät eine Zahl	Tebak angka
+Errät gemeinsam ein Wort	Tebak kata bareng
+Erscheint im Audit-Log	Muncul di log audit
+Erscheint im Audit-Log des Servers	Muncul di log audit server
+Erste Rolle	Peran pertama
+Erstellt	Dibuat
+Erstellt eine Sicherung	Buat cadangan
+Erwähnungen	Mention
+Es fehlt noch ein Text.	Masih ada teks yang kurang.
+Es gibt keine weiteren Teilnehmenden.	Tidak ada peserta lain.
+Es gibt nichts zu mischen.	Tidak ada yang bisa diacak.
+Es gibt noch keinen Kanal für Vorschläge (`/manage suggestion channel`).	Belum ada channel untuk saran (`/manage suggestion channel`).
+Es gibt schon einen Kanal dafür. Mit `/manage room off` entfernst du ihn.	Sudah ada channel untuk ini. Hapus dengan `/manage room off`.
+Es laufen bereits zu viele Gewinnspiele.	Giveaway yang berjalan sudah terlalu banyak.
+Es läuft gerade nichts.	Sedang tidak memutar apa-apa.
+Es läuft keine Aufnahme.	Tidak ada rekaman yang berjalan.
+Es läuft nichts. Gib einen Titel an.	Tidak ada yang diputar. Beri judul.
+Es läuft schon eine Aufnahme.	Rekaman sedang berjalan.
+Es sind noch keine Regeln hinterlegt.	Belum ada aturan yang dibuat.
+Es sind zu viele Reaktionsrollen eingerichtet.	Peran reaksi yang dibuat terlalu banyak.
+Es warten schon zu viele Texte.	Teks yang mengantre sudah terlalu banyak.
+Es wird gerade ein anderer Titel geladen. Versuche es gleich noch einmal.	Judul lain sedang dimuat. Coba lagi sebentar.
+Externe Emojis verwenden	Gunakan Emoji Eksternal
+FFmpeg fehlt. Bitte beim Bot-Host installieren.	FFmpeg tidak ada. Pasang di tempat bot berjalan.
+FFmpeg ist beschäftigt. Versuche es gleich noch einmal.	FFmpeg lagi sibuk. Coba lagi sebentar.
+FFmpeg konnte keine abspielbare Tonspur erzeugen.	FFmpeg tidak bisa membuat trek audio yang bisa diputar.
+Farbe, z. B. #5865f2	Warna, mis. #5865f2
+Februar	Februari
+Filter abgeschaltet.	Filter dimatikan.
+Filtert Nachrichten automatisch	Saring pesan secara otomatis
+Frag später noch einmal.	Tanya lagi nanti.
+Fragen je Mitglied und Tag	Pertanyaan per anggota dan hari
+Französisch	Prancis
+Fußzeile	Footer
+Fügt der Begrüßung ein Bild hinzu	Tambah gambar ke sambutan
+Für andere brauchst du das Recht „Server verwalten“ oder „Ausdrücke verwalten“.	Untuk orang lain kamu butuh “Kelola Server” atau “Kelola Ekspresi”.
+Für den KI-Chat fehlt noch ein API-Schlüssel. Der Betreiber trägt ihn im Dashboard ein.	Obrolan AI belum punya kunci API. Operator bisa menambahkannya di dasbor.
+Geburtstage	Ulang tahun
+Gegen wen	Melawan siapa
+Gemischt	Campur
+Gerade gibt es keine passenden Memes.	Sedang tidak ada meme yang cocok.
+Gerade sind es zu viele Anfragen oder das Ausgabenlimit ist erreicht. Versuch es später.	Terlalu banyak permintaan, atau batas biaya tercapai. Coba lagi nanti.
+Gespeichert. Fehlt die Stimme auf dem Rechner des Bots, spricht die Standardstimme.	Tersimpan. Jika suaranya tak ada di komputer bot, suara default dipakai.
+Gespeichert. Glückwünsche kommen um 9 Uhr.	Tersimpan. Ucapan selamat dikirim jam 9 pagi waktu Jerman.
+Gespeichert. Mit `/welcome test` siehst du die Begrüßung vorab.	Tersimpan. `/welcome test` menampilkan pratinjau sambutan.
+Gestaltet eine Nachricht mit Rahmen, Farbe und Bild	Desain pesan dengan bingkai, warna, dan gambar
+Gewöhnlich	Biasa
+Gib `wann` oder `alle` an.	Isi `when` atau `every`.
+Gib den Kanal als `@name` oder Link an.	Isi channel dengan `@name` atau link.
+Gib den Namen des Subreddits an.	Isi nama subreddit-nya.
+Gib den Twitch-Namen oder Link an.	Isi nama atau link Twitch.
+Gib einen Link oder Namen mit höchstens 300 Zeichen an.	Isi link atau nama maksimal 300 karakter.
+Gib einen Namen an.	Isi sebuah nama.
+Gib einen Suchtext mit 1 bis 100 Zeichen ein.	Isi teks pencarian 1 sampai 100 karakter.
+Gib entweder eine **datei** oder einen **link** an.	Isi **file** atau **link**, salah satu.
+Gib mindestens ein Wort an.	Isi minimal satu kata.
+Gibt dem Bot eine Rolle	Beri bot sebuah kepribadian
+Gibt diesen Kanal wieder frei	Buka kunci channel ini
+Gibt eine Sicherung als Datei aus	Ekspor cadangan sebagai file
+Glücksspiele um Spielgeld ohne echten Wert	Permainan untung-untungan dengan uang mainan tanpa nilai asli
+Grund	Alasan
+Größte Zahl, Standard: 100	Angka tertinggi, default: 100
+Halten	Tahan
+Hauptmenü	Menu utama
+Hebt den Timeout eines Mitglieds auf	Cabut timeout anggota
+Hebt einen Bann auf	Cabut ban
+Hier entstehen die Tickets	Tiket dibuat di sini
+Hier erscheinen die Meldungen	Kabar terbaru muncul di sini
+Hier erscheinen sie	Muncul di sini
+Hier gibt es noch keine Befehle für dich.	Belum ada perintah untukmu di sini.
+Hier landen die Nachrichten	Pesan-pesannya masuk ke sini
+Hier werden gerade keine Bewerbungen angenommen.	Lamaran sedang ditutup.
+Hilfe vom Team, Bewerbungen, eigene Befehle und Statistik.	Bantuan tim, lamaran, perintah kustom, dan statistik.
+Holt die tägliche Belohnung ab	Ambil hadiah harian
+Holt jemanden in dieses Ticket	Masukkan seseorang ke tiket ini
+Hält eine Nachricht ganz unten im Kanal	Tahan pesan di paling bawah channel
+Hängt eine Playlist an die Warteschlange an	Tambah playlist ke antrean
+Höchstens 100 erlaubte Seiten je Server.	Maksimal 100 situs diizinkan per server.
+Höchstens 1000 Wörter je Server.	Maksimal 1000 kata per server.
+Höchstens erlaubte Erwähnungen	Jumlah mention maksimal yang diizinkan
+Höchstzahl, danach Warteliste	Jumlah maksimum, lalu daftar tunggu
+Höhen	Treble
+ID der Gewinnspiel-Nachricht	ID pesan giveaway
+ID der Terminnachricht	ID pesan acara
+ID einer Nachricht in diesem Kanal	ID pesan di channel ini
+Ich antworte nur noch auf `/ai ask` und Erwähnungen.	Kini aku cuma balas `/ai ask` dan mention.
+Ich darf hier nicht schreiben. Ohne sichtbaren Hinweis nehme ich nicht auf.	Aku tak boleh menulis di sini. Tanpa pemberitahuan aku tidak merekam.
+Ich gehe wieder, wenn niemand mehr zuhört.	Aku keluar kalau tak ada lagi yang dengar.
+Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.	Aku tak bisa masuk channel suara. Cek izin punyaku.
+Ich kann den Text nicht lesen, weil der „Message Content Intent“ fehlt. Nimm `/modmail reply`.	Aku tak bisa baca teksnya, “Message Content Intent” tidak ada. Pakai `/modmail reply`.
+Ich spiele bereits in einem anderen Sprachkanal.	Aku sudah main musik di channel suara lain.
+Ich spiele gerade in einem anderen Sprachkanal.	Aku sedang memutar musik di channel suara lain.
+Ich stimme zu	Aku setuju
+Im Shop gekauft	Dibeli di toko
+Im Sprachkanal	Di suara
+In diesem Kanal gibt es keine feste Nachricht.	Tidak ada pesan lengket di channel ini.
+In einem Livestream kannst du nicht spulen.	Siaran langsung tidak bisa dilompati.
+Inhaber	Pemilik
+Inhalt	Isi
+Internet & KI	Internet & AI
+Italienisch	Italia
+Ja, auf jeden Fall.	Ya, pasti.
+Januar	Januari
+Japanisch	Jepang
+Jede Antwort darf nur einmal vorkommen.	Tiap jawaban cuma boleh muncul sekali.
+Jetzt läuft	Sedang diputar
+Juli	Juli
+Juni	Juni
+Kanal für Aufstiege	Channel untuk naik level
+Kanal für Glückwünsche	Channel untuk ucapan selamat
+Kanal für Vorschläge	Channel untuk saran
+Kanal für die Begrüßung	Channel untuk sambutan
+Kanal mit der Schaltfläche	Channel dengan tombol
+Kanal oder Rolle ist ungültig.	Channel atau peran tidak valid.
+Kanäle	Channel
+Kanäle ansehen	Lihat Channel
+Kanäle und Rollen	Channel dan peran
+Kanäle verwalten	Kelola Channel
+Kanäle, die Zahlen im Namen zeigen	Channel yang menampilkan angka di namanya
+Karte	Hit
+Karte ziehen	Ambil kartu
+Karten	Kartu
+Kategorie für neue Tickets (optional)	Kategori untuk tiket baru (opsional)
+Kauft Rollen und Dinge für Spielgeld	Beli peran dan barang dengan uang mainan
+Kauft etwas	Beli sesuatu
+Kein Bild mehr.	Tanpa gambar lagi.
+Kein Filter ist aktiv.	Tidak ada filter aktif.
+Kein Mindestalter mehr.	Usia minimum sudah dihapus.
+Kein XP in einem Kanal, erneut wählen hebt es auf	Tanpa XP di suatu channel, pilih lagi untuk membatalkan
+Kein aktives Modul braucht eine Einrichtung.	Tidak ada modul aktif yang perlu diatur.
+Kein beendetes Gewinnspiel mit dieser ID gefunden.	Tidak ada giveaway berakhir dengan ID ini.
+Kein laufendes Gewinnspiel mit dieser ID gefunden.	Tidak ada giveaway berjalan dengan ID ini.
+Keine Erinnerungen.	Tidak ada pengingat.
+Keine Meldungen	Tidak ada pesan
+Keine Reaktionsrollen eingerichtet.	Belum ada peran reaksi.
+Keine Termine geplant.	Tidak ada acara terjadwal.
+Keine laufenden Gewinnspiele.	Tidak ada giveaway berjalan.
+Keine lokale Datei gefunden.	File lokal tidak ditemukan.
+Kicken	Kick
+Kickt Konten, die zu neu sind	Kick akun yang terlalu baru
+Klang	Suara
+Kleinbuchstaben, Ziffern, - und _	Huruf kecil, angka, - dan _
+Kleine Spiele	Permainan kecil
+Klicke auf die Schaltfläche und löse die kurze Aufgabe. Danach siehst du den ganzen Server.	Klik tombol dan selesaikan tugas singkat. Lalu kamu bisa lihat seluruh server.
+Konto erstellt	Akun dibuat
+Konto mindestens so viele Tage alt	Akun minimal berumur sekian hari
+Konto zu neu (automatisch)	Akun terlalu baru (otomatis)
+Konvertierung dauerte länger als zwei Minuten.	Konversi memakan lebih dari dua menit.
+Kopf	Kepala
+Kopf oder Zahl	Kepala atau ekor
+Koreanisch	Korea
+Laufzeit in Minuten	Durasi dalam menit
+Laufzeit in Stunden (Standard: 24, höchstens 768 = 32 Tage)	Durasi dalam jam (default: 24, maks. 768 = 32 hari)
+Lauter	Lebih keras
+Lautstärke, Bass, Höhen und Effekte, ohne Angabe mit Schaltflächen	Volume, bass, treble, dan efek, dengan tombol jika dikosongkan
+Leer lassen für den laufenden Titel	Kosongkan untuk judul saat ini
+Leer lassen für die Rangliste	Kosongkan untuk papan peringkat
+Leer lassen zum Abschalten	Kosongkan untuk mematikan
+Leer lassen zum Entfernen	Kosongkan untuk menghapus
+Leer lassen zum Zurücksetzen	Kosongkan untuk mereset
+Leer lassen, um sie abzuschalten	Kosongkan untuk mematikannya
+Leer lassen: Alle dürfen steuern	Kosongkan: semua boleh mengatur
+Leer lassen: gegen den Bot	Kosongkan: lawan bot
+Leer: dort, wo geschrieben wurde	Kosong: tempat pesan ditulis
+Leert die Warteschlange und verlässt den Kanal	Kosongkan antrean dan keluar channel
+Lege zuerst mit `/welcome message` einen Kanal fest.	Atur channel dulu dengan `/welcome message`.
+Legendär	Legendaris
+Legt Kanal und Text der Begrüßung fest	Atur channel dan teks sambutan
+Legt Termine mit Anmeldung an	Buat acara dengan pendaftaran
+Legt den Kanal an, der eigene Räume öffnet	Buat channel pembuka ruangan pribadi
+Legt den Protokollkanal fest	Atur channel log
+Legt die Nachricht für diesen Kanal fest	Atur pesan untuk channel ini
+Legt die Rolle für neue Mitglieder fest	Atur peran untuk anggota baru
+Legt eine Antwort an	Buat balasan
+Legt eine Erinnerung an	Buat pengingat
+Legt einen Befehl an oder ändert ihn	Buat atau ubah perintah
+Legt einen Sound mit eigenem Befehl an	Tambah suara dengan perintahnya sendiri
+Legt einen Termin an	Buat acara
+Legt einen Zählkanal an	Buat channel penghitung
+Legt fehlende Rollen und Kanäle wieder an	Buat ulang peran dan channel yang hilang
+Legt fest, wer die Musik steuern darf	Atur siapa yang boleh mengontrol musik
+Leiser	Lebih pelan
+Level	Level
+Level, Umfragen, Termine, Gewinnspiele und Rollen.	Level, polling, acara, giveaway, dan peran.
+Levelbelohnung	Hadiah level
+Liest Text im Sprachkanal vor	Bacakan teks di channel suara
+Liest alle Nachrichten eines Kanals vor	Bacakan semua pesan di sebuah channel
+Liest einen Text vor	Bacakan sebuah teks
+Link	link
+Link oder Name, bei Reddit der Name des Subreddits	Link atau nama, untuk Reddit nama subreddit
+Links	Link
+Links einbetten	Sematkan Link
+Lost neue Gewinner aus	Undi pemenang baru
+Länge in Sekunden (Standard und Höchstwert: 60)	Lama dalam detik (default dan maksimum: 60)
+Lässt jemanden trotz Sperre rein	Izinkan seseorang masuk meski terkunci
+Läuft, wenn sonst nichts läuft, zum Beispiel ein Radio	Diputar saat tak ada yang lain, misalnya stasiun radio
+Löschen darf nur, wer die Playlist angelegt hat, oder die Serververwaltung.	Hanya pembuat playlist atau pengelola server yang bisa menghapusnya.
+Löscht alle Zählkanäle	Hapus semua channel penghitung
+Löscht deinen Geburtstag	Hapus ulang tahunmu
+Löscht die letzten Nachrichten in diesem Kanal	Hapus pesan terakhir di channel ini
+Löscht eine Antwort	Hapus balasan
+Löscht eine Erinnerung	Hapus pengingat
+Löscht eine Playlist	Hapus playlist
+Löscht eine Sicherung	Hapus cadangan
+Löscht eine geplante Nachricht	Hapus pesan terjadwal
+Löscht eine oder alle Verwarnungen	Hapus satu atau semua peringatan
+Löscht einen Befehl	Hapus perintah
+Löscht einen Sound und seinen Befehl	Hapus suara dan perintahnya
+Mai	Mei
+Mehrere Antworten erlauben (Standard: nein)	Izinkan beberapa jawaban (default: tidak)
+Mein Guthaben	Saldoku
+Mein Level	Levelku
+Meine Quellen sagen nein.	Sumberku bilang tidak.
+Meine höchste Rolle muss über der des Mitglieds stehen.	Peranku harus di atas peran anggota itu.
+Meine höchste Rolle muss über dieser Rolle stehen.	Peran tertinggiku harus di atas peran ini.
+Meldet Neues von Twitch, YouTube, Reddit und RSS	Kabarkan berita dari Twitch, YouTube, Reddit, dan RSS
+Meldet dich ab, wer dich erwähnt, bekommt den Grund	Tandai diri sedang pergi, yang me-mention kamu melihat alasannya
+Meldungen	Kabar
+Meldungen aus dem Netz, Übersetzer und KI-Chat.	Kabar dari web, penerjemah, dan obrolan AI.
+Meldungen ausschalten	Matikan pesan
+Meldungen einschalten	Nyalakan pesan
+Mindestalter des Kontos, 0 schaltet ab	Usia minimum akun, 0 untuk mematikan
+Minispiele, Abenteuer, Haustiere, Angeln und Spielgeld.	Game mini, petualangan, hewan, mancing, dan uang mainan.
+Mir fällt gerade keine Antwort ein. Frag noch einmal anders.	Aku belum kepikiran jawabannya. Coba tanya dengan cara lain.
+Mischen	Acak
+Mischt die Warteschlange	Acak antrean
+Mit Komma getrennt, * steht für beliebige Zeichen, z. B. *kauf jetzt*	Pisahkan dengan koma, * mewakili karakter apa pun, mis. *buy now*
+Mit wem	Dengan siapa
+Mitglieder	Anggota
+Mitglieder bannen	Ban Anggota
+Mitglieder kicken	Kick Anggota
+Mitglieder moderieren	Moderasi Anggota
+Mitglieder sammeln schon Punkte. Hier legst du fest, wo ich Aufstiege melde. Ohne Kanal melde ich sie dort, wo geschrieben wurde. Rollen als Belohnung gibt es mit `/level reward`.	Anggota sudah mengumpulkan poin. Atur di sini tempat aku mengumumkan naik level. Tanpa channel, aku mengumumkannya di tempat orang menulis. Pakai `/level reward` untuk hadiah peran.
+Mitglieder verschieben	Pindahkan Anggota
+Mitgliedsdaten fehlen.	Data anggota tidak ada.
+Moderation	Moderasi
+Moderation & Schutz	Moderasi & perlindungan
+Monat	Bulan
+Musik & Sprache	Musik & suara
+Musik hören, Sounds abspielen und eigene Sprachkanäle.	Dengarkan musik, putar suara, dan buat channel suaramu sendiri.
+Musik ist nicht verfügbar.	Musik tidak tersedia.
+Musik nicht verfügbar. Öffne /menu erneut.	Musik tidak tersedia. Buka /menu lagi.
+Musik suchen	Cari musik
+Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.	Penyimpanan musik penuh. Hubungi operator bot.
+Muss dort installiert sein, wo der Bot läuft	Harus terpasang di tempat bot berjalan
+März	Maret
+Nachricht des Bots, die ersetzt wird	Pesan dari bot yang akan diganti
+Nachricht gestalten	Desain pesan
+Nachrichten	Pesan
+Nachrichten der letzten Tage löschen	Hapus pesan dari beberapa hari terakhir
+Nachrichten in Threads senden	Kirim Pesan di Utas
+Nachrichten senden	Kirim Pesan
+Nachrichten verwalten	Kelola Pesan
+Nachrichten-ID oder Emoji ist ungültig.	ID pesan atau emoji tidak valid.
+Nachrichtenverlauf anzeigen	Baca Riwayat Pesan
+Name der Playlist	Nama playlist
+Name des Befehls	Nama perintah
+Name des Befehls, z. B. airhorn für /airhorn	Nama perintah, mis. airhorn untuk /airhorn
+Name des Sounds	Nama suara
+Name des Sounds, leer lassen zum Abschalten	Nama suara, kosongkan untuk mematikan
+Name oder Emoji der Währung	Nama atau emoji mata uang
+Name oder Link (Video, Playlist, Livestream …)	Nama atau link (video, playlist, live …)
+Neu prüfen	Cek lagi
+Neue Mitglieder bekommen keine Rolle mehr.	Anggota baru tidak lagi mendapat peran.
+Neue Mitglieder müssen sich als Mensch bestätigen	Anggota baru harus memverifikasi bahwa mereka manusia
+Neuer Eintrag	Entri baru
+Neuer Name	Nama baru
+Neuer Raum	Ruangan baru
+Neues Guthaben	Saldo baru
+Neues Level	Level baru
+Nicht aufnehmen	Jangan rekam aku
+Nicht dabei	Tidak ikut
+Nichts	Tidak ada
+Nichts geplant.	Tidak ada jadwal.
+Nichts geändert.	Tidak ada yang berubah.
+Nicknames verwalten	Kelola Nama Panggilan
+Niederländisch	Belanda
+Niemand Neues darf rein	Tak ada yang baru boleh masuk
+Niemand darf zweimal hintereinander.	Tak boleh berhitung dua kali berturut-turut.
+Nightcore und Slowed gelten nicht für Livestreams	Nightcore dan slowed tidak berlaku untuk siaran langsung
+Nimmt den Sprachkanal auf, nur mit Zustimmung	Rekam channel suara, hanya dengan persetujuan
+Nimmt von jemandem keine Nachrichten mehr an	Berhenti menerima pesan dari seseorang
+Nimmt wieder Nachrichten an	Terima pesan lagi
+Noch kein Versuch.	Belum ada percobaan.
+Noch keine Abos.	Belum ada langganan.
+Noch keine Einträge.	Belum ada entri.
+Noch keine Playlists. Speichere die Warteschlange mit `/playlist save`.	Belum ada playlist. Simpan antrean dengan `/playlist save`.
+Noch keine Regeln hinterlegt.	Belum ada aturan yang dibuat.
+Noch keine Sicherung.	Belum ada cadangan.
+Noch keine Sounds. Lege einen mit `/manage sound add` an, z. B. `name:airhorn` und eine Datei. Danach gibt es den Befehl `/airhorn`.	Belum ada suara. Tambah dengan `/manage sound add`, mis. `name:airhorn` dan sebuah file. Lalu perintah `/airhorn` tersedia.
+Noch keine automatischen Antworten.	Belum ada balasan otomatis.
+Noch keine eigenen Befehle. Lege einen mit `/command add` an.	Belum ada perintah kustom. Buat dengan `/command add`.
+Noch leer. Mit `/manage shop add` kommt etwas dazu.	Masih kosong. Tambahkan dengan `/manage shop add`.
+Noch niemand. Trag dich mit `/birthday set` ein.	Belum ada. Isi punyamu: `/birthday set`.
+November	November
+Nummer aus /queue	Nomor dari /queue
+Nummer aus der Liste	Nomor dari daftar
+Nummer aus der Liste, leer = alle	Nomor dari daftar, kosong = semua
+Nur Buchstaben.	Hanya huruf.
+Nur Nachrichten dieses Mitglieds (aus den letzten 100)	Hanya pesan dari anggota ini (dari 100 terakhir)
+Nur ab diesem Level	Hanya mulai level ini
+Nur eine Rolle zur selben Zeit	Hanya satu peran sekaligus
+Nur für das Team sichtbarer Kanal	Channel yang cuma bisa dilihat tim
+Nur mit dieser Rolle	Hanya dengan peran ini
+Nur wenn die Nachricht genau so lautet	Hanya jika pesannya persis ini
+Nutzer-ID der gebannten Person	ID pengguna yang di-ban
+Näher an 21 als die Bank	Dekati 21 lebih dari bandar
+Nötige ⭐, Standard: 3	⭐ yang dibutuhkan, default: 3
+Oder ein Link, z. B. YouTube	Atau link, mis. YouTube
+Offen	Terbuka
+Oktober	Oktober
+Optionaler Text	Teks opsional
+Optionaler YouTube- oder Spotify-Link für spätere Wiedergabe	Link YouTube atau Spotify opsional untuk diputar nanti
+Pause	Jeda
+Pause zwischen Nachrichten, 0 schaltet ab	Jeda antarpesan, 0 untuk mematikan
+Pausiert	Dijeda
+Pausiert die Wiedergabe	Jeda pemutaran
+Plant eine Nachricht	Jadwalkan pesan
+Platzhalter wie bei /command	Placeholder seperti di /command
+Platzhalter: {user}, {level}	Placeholder: {user}, {level}
+Platzhalter: {user}, {server}, {anzahl}	Placeholder: {user}, {server}, {count}
+Platzhalter: {user}, {server}, {text}, {zufall:a|b|c}	Placeholder: {user}, {server}, {text}, {random:a|b|c}
+Polnisch	Polandia
+Portugiesisch	Portugis
+Private Nachrichten an das Team	Pesan pribadi ke tim
+Programmieren	Pemrograman
+Protokoll	Log
+Protokoll abgeschaltet.	Log dimatikan.
+Protokoll eingerichtet. Für Moderation brauche ich „Audit-Log einsehen“.	Log sudah diatur. Untuk moderasi aku butuh “Lihat Log Audit”.
+Protokolliert, was auf dem Server passiert	Catat apa yang terjadi di server
+Protokollkanal	Channel log
+Prüfe die Kartennamen und wähle ein anderes Mitglied.	Cek nama kartunya dan pilih anggota lain.
+Prüft, ob der Bot erreichbar ist	Cek apakah bot bisa dijangkau
+Quelle mit `/feed add` abonnieren	Langganan sumber dengan `/feed add`
+Quelle: lrclib.net	Sumber: lrclib.net
+RSS oder Atom	RSS atau Atom
+Raid-Schutz (automatisch)	Perlindungan raid (otomatis)
+Raid-Schutz abgeschaltet.	Perlindungan raid dimatikan.
+Rangliste	Papan peringkat
+Raten	Tebak
+Reaktionen hinzufügen	Tambah Reaksi
+Reaktionsrolle	Peran reaksi
+Rechte ergänzen	Tambah izin
+Reddit	Reddit
+Regeln	Aturan
+Regeln, Filter, Protokoll und Werkzeuge für das Team.	Aturan, filter, log, dan alat untuk tim.
+Reicht einen Vorschlag ein	Kirim saran
+Richtet den Bot ein und prüft seine Rechte	Atur bot dan cek izinnya
+Rolle ab einem Level	Peran mulai level tertentu
+Rolle deines Teams	Peran timmu
+Rolle für den Tag	Peran untuk hari itu
+Rolle für neue Mitglieder	Peran untuk anggota baru
+Rolle nach der Bestätigung	Peran setelah verifikasi
+Rolle, die man dafür bekommt	Peran yang didapat
+Rollen	Peran
+Rollen verwalten	Kelola Peran
+Rollen wählen	Pilih peran
+Rollenauswahl	Pemilihan peran
+Rot, Schwarz oder eine Zahl	Merah, hitam, atau angka
+Russisch	Rusia
+Räume sind abgeschaltet.	Ruangan dimatikan.
+Sagt einen Termin ab	Batalkan acara
+Sammelt Karten mit eigenen Figuren	Kumpulkan kartu dengan karakter unik
+Sammelt beliebte Nachrichten in einem Kanal	Kumpulkan pesan populer di satu channel
+Sammlung	Koleksi
+Schaltet Begrüßung und Rolle ab	Matikan sambutan dan peran
+Schaltet das Protokoll ab	Matikan log
+Schaltet das Starboard ein	Nyalakan starboard
+Schaltet den Schutz ab	Matikan perlindungan
+Schaltet die Bestätigung ab	Matikan verifikasi
+Schaltet die Räume ab	Matikan ruangan
+Schaltet ein Mitglied vorübergehend stumm	Bisukan anggota sementara
+Schaltet eine Art von Einträgen ein oder aus	Nyalakan atau matikan jenis entri
+Schaltet einen Filter ab	Matikan filter
+Schaltet es ab	Matikan
+Schaltfläche jetzt senden in …	Kirim tombolnya sekarang ke …
+Schaltflächen	Tombol
+Schenkt jemandem Spielgeld	Beri seseorang uang mainan
+Schließen	Tutup
+Schließt dieses Ticket	Tutup tiket ini
+Schreib die Stelle als `1:30`, `90`, `+30` oder `-15`.	Tulis posisi seperti `1:30`, `90`, `+30`, atau `-15`.
+Schreib die Zeit als `24.12. 18:00` oder `in 2h`.	Tulis waktu: `24.12. 18:00` atau `in 2h`.
+Schreib die Zeit als `24.12.2026 18:00` oder `in 2h`.	Tulis waktu seperti `24.12.2026 18:00` atau `in 2h`.
+Schreib die Zeit als `30m`, `2h`, `3d` oder `24.12. 18:00`.	Tulis waktu seperti `30m`, `2h`, `3d`, atau `24.12. 18:00`.
+Schützt vor massenhaften Beitritten	Lindungi dari serbuan anggota masuk
+Sehr wahrscheinlich.	Sangat mungkin.
+Selten	Langka
+Seltenheit	Kelangkaan
+Sendet Nachrichten zu einer Zeit oder regelmäßig	Kirim pesan pada waktunya atau berkala
+Sendet Rollen zum Anklicken in diesen Kanal	Kirim peran yang bisa diklik ke channel ini
+Sendet die Bestätigung in einen Kanal	Kirim verifikasi ke sebuah channel
+Sendet die Schaltfläche zum Öffnen	Kirim tombol untuk membuka tiket
+September	September
+Server	Server
+Server verwalten	Kelola Server
+Serverdaten sind noch nicht geladen.	Data server belum dimuat.
+Serverinfo	Info server
+Serverregeln	Aturan server
+Setze auf `rot`, `schwarz`, `gerade`, `ungerade` oder eine Zahl von 0 bis 36.	Taruhan di `red`, `black`, `even`, `odd`, atau angka 0 sampai 36.
+Setzt das Level eines Mitglieds	Atur level anggota
+Setzt die Wiedergabe fort	Lanjutkan pemutaran
+Setzt ein Guthaben	Atur saldo
+Sichert Rollen und Kanäle des Servers	Cadangkan peran dan channel server
+So viel hast du nicht.	Uangmu tidak sebanyak itu.
+So viel hast du nicht. `/money daily` und `/money work` helfen.	Uangmu tidak sebanyak itu. `/money daily` dan `/money work` bisa bantu.
+So viele Beitritte …	Sebanyak ini anggota masuk …
+Sound, wenn ein Mitglied einen Sprachkanal betritt	Suara saat anggota masuk channel suara
+Soundboard	Soundboard
+Soundboard: Sounds abspielen	Soundboard: putar suara
+Spam	Spam
+Spanisch	Spanyol
+Speichert die Warteschlange als Playlist	Simpan antrean sebagai playlist
+Sperrt diesen Kanal für alle ohne Sonderrechte	Kunci channel ini untuk semua yang tanpa izin khusus
+Spiele	Permainan
+Spielgeld	Uang mainan
+Spielgeld ohne echten Wert	Uang mainan tanpa nilai asli
+Spielt einen Link oder einen Titel aus der Bibliothek	Putar link atau judul dari pustaka
+Spielt einen Sound, auch während Musik läuft	Putar suara, bahkan saat musik diputar
+Spielt ähnliche Titel weiter, wenn die Warteschlange leer ist	Terus putar judul serupa saat antrean kosong
+Spitzname geändert.	Nama panggilan diubah.
+Spotify-Titel sind geschützt. Nutze eine Datei.	Lagu Spotify terlindungi. Pakai file.
+Sprache der Stimme	Bahasa suara
+Sprache ist nicht verfügbar.	Suara tidak tersedia.
+Sprachkanäle	Channel suara
+Sprechen	Bicara
+Springt zu einer Stelle im Titel	Lompat ke posisi di judul
+Stand	Status
+Standard: 1	Default: 1
+Standard: 100	Default: 100
+Standard: 30	Default: 30
+Standard: 6	Default: 6
+Standard: Schaltflächen	Default: tombol
+Standard: du selbst	Default: kamu sendiri
+Startet die Aufnahme (Mitglieder verschieben)	Mulai rekaman (Pindahkan Anggota)
+Startet ein Gewinnspiel in diesem Kanal	Mulai giveaway di channel ini
+Startet eine Umfrage in diesem Kanal	Mulai polling di channel ini
+Steht in der Nachricht an das Mitglied. Darf leer bleiben.	Disertakan di pesan ke anggota. Boleh dikosongkan.
+Stein, Papier, Schere	Batu, gunting, kertas
+Stellt das Levelsystem ein	Atur sistem level
+Stellt eine Frage	Ajukan pertanyaan
+Stellt eine Wissensfrage	Ajukan pertanyaan kuis
+Stimmen	Suara
+Stopp	Berhenti
+Suchtext oder Link: Video, Playlist, Kanal, Livestream oder Audiodatei	Teks cari atau link: video, playlist, channel, siaran langsung, atau file audio
+Tag	Hari
+Tagesgeld abholen	Ambil uang harian
+Tauschen	Tukar
+Team, das die Tickets sieht	Tim yang melihat tiket
+Teilnehmen	Ikut
+Termin abgesagt.	Acara dibatalkan.
+Text	Teks
+Text im Dashboard eintragen	Isi teksnya di dasbor
+Text über der Schaltfläche	Teks di atas tombol
+Threads verwalten	Kelola Utas
+Ticket öffnen	Buka tiket
+Tickets	Tiket
+Tickets sind eingerichtet. Ich brauche dafür „Kanäle verwalten“ und „Rollen verwalten“.	Tiket sudah diatur. Untuk ini aku butuh “Kelola Channel” dan “Kelola Peran”.
+Tickets sind nicht eingerichtet.	Tiket belum diatur.
+Tiere	Hewan
+Titel	Judul
+Titel oder Link	Judul atau link
+Titel suchen oder Link öffnen	Cari judul atau buka link
+Trägt deinen Geburtstag ein	Tambahkan ulang tahunmu
+Tschechisch	Ceko
+Türkisch	Turki
+Ukrainisch	Ukraina
+Umfragen erstellen	Buat Polling
+Unbekannter Befehl.	Perintah tidak dikenal.
+Unentschieden!	Seri!
+Unentschieden, Einsatz zurück	Seri, taruhan kembali
+Ungewöhnlich	Tak biasa
+Ungültige Zuordnung.	Penetapan tidak valid.
+Ungültiger Audiolink.	Link audio tidak valid.
+Ungültiger Link.	Link tidak valid.
+Unter diesem Link gibt es nichts Abspielbares.	Tidak ada yang bisa diputar di link ini.
+Unter dieser Adresse liegt kein RSS- oder Atom-Feed.	Tidak ada feed RSS atau Atom di alamat ini.
+Verabschiedet, wer den Server verlässt	Pamit ke siapa pun yang keluar server
+Verbinden	Hubungkan
+Verdient stündlich etwas dazu	Dapatkan sedikit tiap jam
+Vergibt Rollen per Reaktion	Beri peran lewat reaksi
+Vergisst das Gespräch in diesem Kanal	Lupakan obrolan di channel ini
+Verkauft alle doppelten Karten für Spielgeld	Jual semua kartu ganda untuk uang mainan
+Verknüpft ein Emoji mit einer Rolle	Hubungkan emoji ke peran
+Verknüpfung entfernt. Bereits vergebene Rollen bleiben.	Link dihapus. Peran yang diberikan tetap.
+Verlass dich nicht darauf.	Jangan berharap.
+Verlauf geschlossener Tickets	Riwayat tiket yang ditutup
+Verlauf geschlossener Tickets (optional)	Riwayat tiket yang ditutup (opsional)
+Verstärkt den Bass	Perkuat bass
+Verstärkt die Höhen	Perkuat treble
+Verwaltet Gewinnspiele	Kelola giveaway
+Verwarnt ein Mitglied	Beri peringatan ke anggota
+Verwarnung gelöscht.	Peringatan dihapus.
+Verwarnungen mit Verlauf	Peringatan beserta riwayat
+Vielleicht	Mungkin
+Vier gewinnt	Empat sejajar
+Von	Dari
+Von diesem Mitglied kommen keine Nachrichten mehr an.	Tidak akan ada pesan lagi dari anggota ini.
+Von wem	Dari siapa
+Vorlesen	Bacakan
+Vorlesen ist abgeschaltet.	Pembacaan teks dimatikan.
+Vorschläge	Saran
+Vorschläge mit Abstimmung	Saran dengan pemungutan suara
+Wann	Kapan
+Warte 20 Sekunden bis zum nächsten Versuch.	Tunggu 20 detik sebelum mencoba lagi.
+Warteschlange	Antrean
+Warum	Kenapa
+Was	Apa
+Was es kostet	Berapa harganya
+Was gezählt wird	Apa yang dihitung
+Was gibt es zu gewinnen?	Apa yang bisa dimenangkan?
+Was hier geschrieben wird, geht an das Mitglied. Beginnt eine Nachricht mit `//`, bleibt sie im Team. `/modmail close` beendet das Gespräch.	Yang ditulis di sini sampai ke anggota. Pesan berawalan `//` tetap di dalam tim. `/modmail close` mengakhiri obrolan.
+Was möchtest du machen? Nur du siehst dieses Menü.	Kamu mau apa? Cuma kamu yang lihat menu ini.
+Was möchtest du wissen?	Kamu mau tahu apa?
+Was passiert	Apa yang terjadi
+Was unten stehen soll	Apa yang ada di paling bawah
+Was wiederholt wird	Apa yang diulang
+Was willst du wissen?	Kamu mau tahu apa?
+Weiter	Lanjutkan
+Weitere Rolle	Peran lain
+Welche	Yang mana
+Welcher Filter	Filter yang mana
+Welcher Kanal	Channel yang mana
+Wem	Ke siapa
+Wen	Siapa
+Wer dazukommt	Siapa yang gabung
+Wer geht	Siapa yang pergi
+Wessen	Punya siapa
+Wessen Level	Level siapa
+Wie schnell man aufsteigt	Secepat apa anggota naik level
+Wie viel	Berapa
+Wie viel du setzt	Berapa taruhanmu
+Wie viele Nachrichten (1 bis 100)	Berapa pesan (1 sampai 100)
+Wiederherstellen	Pulihkan
+Wiederholen	Ulangi
+Wiederholen, zum Beispiel 1d oder 12h	Ulangi, misalnya 1d atau 12h
+Wiederholt den Titel oder die Warteschlange	Ulangi judul atau antrean
+Willkommen auf dem Server!	Selamat datang di server!
+Wird bei jeder Meldung erwähnt	Di-mention tiap ada kabar
+Wirft ein Mitglied vom Server	Kick anggota dari server
+Wirft jemanden aus deinem Raum	Keluarkan seseorang dari ruanganmu
+Wo soll ich neue Mitglieder begrüßen, und welche Rolle bekommen sie? Text, Bild und Abschied stellst du im Dashboard oder mit `/welcome` ein.	Di mana anggota baru disambut, dan peran apa yang mereka dapat? Atur teks, gambar, dan pamitan di dasbor atau dengan `/welcome`.
+Wofür	Untuk apa
+Wofür möchtest du dich bewerben?	Kamu mau melamar untuk apa?
+Woher	Dari mana
+Woher es kommt	Dari mana asalnya
+Wohin	Ke mana
+Wohin soll ich schreiben, was auf dem Server passiert? Nimm einen Kanal, den nur dein Team sieht.	Di mana aku mencatat kejadian di server? Pakai channel yang cuma dilihat tim.
+Wohin, Standard: Deutsch	Ke bahasa apa, default: Jerman
+Woran	Dari apa
+Worauf du setzt	Kamu taruhan di apa
+Wort oder Satz	Kata atau frasa
+Worum geht es?	Tentang apa?
+Worüber wird abgestimmt?	Pemungutan suaranya tentang apa?
+Wähle ein anderes Mitglied.	Pilih anggota lain.
+Wähle einen Bereich, dann siehst du seine Befehle.	Pilih area untuk melihat perintahnya.
+Wähle zuerst dein Team. Danach wählst du einen Kanal für die Schaltfläche, ich sende sie sofort dorthin.	Pilih timmu dulu. Lalu pilih channel untuk tombolnya, dan langsung kukirim ke sana.
+Wähle zuerst die Rolle nach der Bestätigung.	Pilih peran setelah verifikasi dulu.
+Wähle, wofür du dich bewerben möchtest. Danach beantwortest du ein paar Fragen.	Pilih mau melamar apa. Lalu jawab beberapa pertanyaan.
+Wählt das Modell	Pilih model
+Wählt geheim aus.	Pilih diam-diam.
+Wörter	Kata
+Würfelt	Lempar dadu
+Würfelt eine Zufallszahl	Acak sebuah angka
+Zahl	Ekor
+Zeigt Guthaben und Besitz	Tampilkan saldo dan barang
+Zeigt Informationen über diesen Server	Tampilkan info server ini
+Zeigt Informationen über ein Mitglied	Tampilkan info anggota
+Zeigt alle Abos	Tampilkan semua langganan
+Zeigt alle Antworten	Tampilkan semua balasan
+Zeigt alle Playlists dieses Servers	Tampilkan semua playlist server ini
+Zeigt alle Sounds als Schaltflächen	Tampilkan semua suara sebagai tombol
+Zeigt alle Verknüpfungen	Tampilkan semua link
+Zeigt alle eigenen Befehle	Tampilkan semua perintah kustom
+Zeigt alle geplanten Nachrichten	Tampilkan semua pesan terjadwal
+Zeigt das Angebot	Tampilkan tawaran
+Zeigt dein Level als Karte	Tampilkan levelmu sebagai kartu
+Zeigt deine Erinnerungen	Tampilkan pengingatmu
+Zeigt den Songtext	Tampilkan lirik
+Zeigt den laufenden Titel mit Steuerung neu an	Tampilkan lagi judul sekarang dengan kontrol
+Zeigt die Aktivität der letzten 30 Tage	Tampilkan aktivitas 30 hari terakhir
+Zeigt die Befehle, nach Bereichen geordnet	Tampilkan perintah, diurutkan per area
+Zeigt die Besten im Quiz	Tampilkan yang terbaik di kuis
+Zeigt die Einstellungen	Tampilkan pengaturan
+Zeigt die Reichsten	Tampilkan anggota terkaya
+Zeigt die Serverregeln	Tampilkan aturan server
+Zeigt die Sicherungen	Tampilkan cadangan
+Zeigt die Titel einer Playlist	Tampilkan judul di sebuah playlist
+Zeigt die Verwarnungen eines Mitglieds	Tampilkan peringatan anggota
+Zeigt die Warteschlange	Tampilkan antrean
+Zeigt die aktiven Filter	Tampilkan filter aktif
+Zeigt die aktivsten Mitglieder	Tampilkan anggota paling aktif
+Zeigt die größten Sammlungen	Tampilkan koleksi terbesar
+Zeigt die nächsten Geburtstage	Tampilkan ulang tahun berikutnya
+Zeigt die nächsten Termine	Tampilkan acara berikutnya
+Zeigt dir die Begrüßung, wie sie aussehen wird	Lihat tampilan sambutannya nanti
+Zeigt ein zufälliges Meme	Tampilkan meme acak
+Zeigt eine Karte	Tampilkan kartu
+Zeigt eine Sammlung	Tampilkan koleksi
+Zeigt laufende Gewinnspiele	Tampilkan giveaway berjalan
+Zeigt und löscht, was der Bot über dich speichert	Lihat dan hapus datamu yang disimpan bot
+Zeigt, wer wie viele Mitglieder eingeladen hat	Tampilkan siapa mengundang berapa anggota
+Zeigt, wofür du dich bewerben kannst	Tampilkan yang bisa kamu lamar
+Zieht eine Karte, ein Zug je Stunde	Ambil kartu, sekali per jam
+Zu vergebende Rolle	Peran yang diberikan
+Zum Beispiel 1:30, 90, +30 oder -15	Misalnya 1:30, 90, +30, atau -15
+Zum Beispiel 24.12. 18:00 oder in 2h	Misalnya 24.12. 18:00 atau in 2h
+Zum Beispiel 24.12.2026 18:00 oder in 2h	Misalnya 24.12.2026 18:00 atau in 2h
+Zum Beispiel 30m, 2h, 3d oder 24.12. 18:00	Misalnya 30m, 2h, 3d, atau 24.12. 18:00
+Zum Beispiel 🪙 oder Taler	Misalnya 🪙 atau koin
+Zum Beispiel: Du bist ein Pirat. Leer = normal	Contoh: Kamu bajak laut. Kosong = normal
+Zurücksetzen	Reset
+Zusätzlich hier melden	Laporkan di sini juga
+Zusätzlich so viele Minuten stummschalten	Sekalian timeout selama sekian menit
+Zählkanal angelegt. Er wird alle zehn Minuten aktualisiert.	Channel penghitung dibuat. Diperbarui tiap sepuluh menit.
+Zählkanal: gemeinsam immer eins weiter	Channel berhitung: bareng, terus tambah satu
+\n\n**YouTube**	\n\n**YouTube**
+\n\nYouTube-Links öffnen sich außerhalb des Sprachkanals.	\n\nLink YouTube dibuka di luar channel suara.
+\n🏆 Erraten!	\n🏆 Tertebak!
+\n💀 Keine Versuche mehr.	\n💀 Kesempatan habis.
+`/ai ask` oder den Bot erwähnen – Chat mit Claude	`/ai ask` atau mention bot – ngobrol dengan Claude
+`/antiraid`, `/verify` – Schutz vor Raids und Bots	`/antiraid`, `/verify` – perlindungan dari raid dan bot
+`/apply` – für das Team bewerben	`/apply` – melamar gabung tim
+`/automod` – automatische Filter	`/automod` – filter otomatis
+`/backup` – Rollen und Kanäle sichern	`/backup` – cadangkan peran dan channel
+`/birthday`, `/suggestion`, `/remind`, `/afk` – Gemeinschaft	`/birthday`, `/suggestion`, `/remind`, `/afk` – komunitas
+`/cards` – Karten sammeln und tauschen	`/cards` – kumpulkan dan tukar kartu
+`/command`, `/autoreply` – eigene Befehle und Antworten\n`/embed`, `/schedule`, `/sticky` – gestaltete, geplante und feste Nachrichten	`/command`, `/autoreply` – perintah dan balasan kustom\n`/embed`, `/schedule`, `/sticky` – pesan bergaya, terjadwal, dan lengket
+`/counter` – Kanäle, die Zahlen zeigen	`/counter` – channel penampil angka
+`/counting` – Zählkanal	`/counting` – channel berhitung
+`/event create|cancel` – Termine anlegen und absagen	`/event create|cancel` – buat dan batalkan acara
+`/events` – nächste Termine	`/events` – acara mendatang
+`/feed` – Neues von Twitch, YouTube, Reddit und RSS	`/feed` – berita dari Twitch, YouTube, Reddit, dan RSS
+`/game`, `/meme` – Spiele, Quiz und Memes	`/game`, `/meme` – game, kuis, dan meme
+`/giveaway start|end|reroll|list` – Gewinnspiele	`/giveaway start|end|reroll|list` – giveaway
+`/invites`, `/activity` – Einladungen und Aktivität	`/invites`, `/activity` – undangan dan aktivitas
+`/level` – Levelsystem einstellen	`/level` – atur sistem level
+`/logs` – Serverprotokoll	`/logs` – log server
+`/manage ai channel|persona|model|limit` – KI-Chat einstellen	`/manage ai channel|persona|model|limit` – atur obrolan AI
+`/manage money set|unit` – Guthaben und Währung\n`/manage shop add|remove` – Angebote	`/manage money set|unit` – saldo dan mata uang\n`/manage shop add|remove` – tawaran
+`/manage room setup|off` – eigene Räume einrichten\n`/manage tts channel|language` – Vorlesen einstellen	`/manage room setup|off` – atur ruangan pribadi\n`/manage tts channel|language` – atur pembacaan teks
+`/manage sound add|remove` – Sounds mit eigenen Befehlen\n`/stay` – im Kanal bleiben\n`/dj` – wer die Musik steuern darf	`/manage sound add|remove` – suara dengan perintah sendiri\n`/stay` – tetap di channel\n`/dj` – siapa yang boleh mengatur musik
+`/manage ticket setup` – Schaltfläche für Tickets senden	`/manage ticket setup` – kirim tombol tiket
+`/modmail` – private Nachrichten an das Team beantworten	`/modmail` – jawab pesan pribadi ke tim
+`/money`, `/shop`, `/casino` – Spielgeld	`/money`, `/shop`, `/casino` – uang mainan
+`/ping` – Erreichbarkeit\n`/serverinfo`, `/userinfo` – Informationen\n`/roll` – Würfel	`/ping` – latensi\n`/serverinfo`, `/userinfo` – informasi\n`/roll` – dadu
+`/poll` – Umfragen	`/poll` – polling
+`/rank`, `/leaderboard` – Level und Rangliste	`/rank`, `/leaderboard` – level dan papan peringkat
+`/reactionrole add|remove|list` – Rollen per Reaktion\n`/rolepanel` – Rollen zum Anklicken	`/reactionrole add|remove|list` – peran lewat reaksi\n`/rolepanel` – peran yang bisa diklik
+`/room`, `/tts`, `/record` – eigene Räume, Vorlesen, Aufnahme	`/room`, `/tts`, `/record` – ruanganmu sendiri, bacakan teks, rekaman
+`/rules` – Serverregeln	`/rules` – aturan server
+`/starboard` – beliebte Nachrichten sammeln\n`/manage birthday|suggestion channel` – Kanäle dafür	`/starboard` – kumpulkan pesan populer\n`/manage birthday|suggestion channel` – channel untuk itu
+`/ticket` – Support-Tickets	`/ticket` – tiket bantuan
+`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – kelola anggota\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – channel dan nama
+`/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` atau klik kanan pesan – penerjemah
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – kontrol\n`/autoplay`, `/lyrics` – putar terus, lirik\n`/volume` – volume, bass, treble, dan efek\n`/playlist save|play|show|list|delete` – playlist-mu sendiri\n`/sound play|list|intro` – soundboard
+`/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – sambutan, gambar, peran, dan pamitan
+den Elefanten	gajah
+den Frosch	katak
+den Fuchs	rubah
+den Kraken	gurita
+den Löwen	singa
+den Pinguin	penguin
+die Biene	lebah
+die Eule	burung hantu
+die Schildkröte	kura-kura
+die Schnecke	siput
+läuft ohne Meldungen	berjalan tanpa pesan
+läuft, gemeldet wird, wo geschrieben wurde	berjalan, pesan muncul di tempat ditulis
+noch kein Kanal gewählt	belum pilih channel
+noch kein Team gewählt	belum pilih tim
+rot, schwarz, gerade, ungerade oder 0 bis 36	merah, hitam, genap, ganjil, atau 0 sampai 36
+yt-dlp braucht zu lange, um diesen Link zu lesen.	yt-dlp terlalu lama membaca link ini.
+yt-dlp fehlt beim Bot-Host.	yt-dlp tidak ada di tempat bot berjalan.
+yt-dlp konnte diesen Link nicht laden.	yt-dlp tidak bisa memuat link ini.
+Ändert den Spitznamen eines Mitglieds	Ubah nama panggilan anggota
+Öffentliche Threads erstellen	Buat Utas Publik
+Öffnet dein persönliches Hauptmenü	Buka menu utama pribadimu
+Übernehmen	Ambil alih
+Übernimmt dieses Ticket	Ambil alih tiket ini
+Übernimmt eine Datei, auch von einem anderen Server	Impor file, bahkan dari server lain
+Überschrift	Judul
+Überschrift oder Text fehlt.	Judul atau teksnya belum ada.
+Übersetzen	Terjemahkan
+Übersetzt einen Text	Terjemahkan teks
+Überspringen	Lewati
+Überspringt den aktuellen Titel oder stimmt dafür	Lewati judul ini atau vote untuk melewati
+… in so vielen Sekunden	… dalam sekian detik
+← Menü	← Menu
+← Übersicht	← Ringkasan
+⏭️ Übersprungen.	⏭️ Dilewati.
+⏳ Warteliste	⏳ Daftar tunggu
+⏳ Wird wiederhergestellt …	⏳ Memulihkan …
+⏸️ Pausiert.	⏸️ Dijeda.
+⏹️ Aufnahme beendet.	⏹️ Rekaman berakhir.
+⏹️ Wiedergabe beendet.	⏹️ Pemutaran berakhir.
+⏹️ Wiedergabe beendet. Ich bleibe hier (`/stay an:False` ändert das).	⏹️ Pemutaran berakhir. Aku tetap di sini (ubah dengan `/stay on:False`).
+▶️ Weiter geht's.	▶️ Lanjut lagi.
+♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ Saat antrean kosong, aku cari judul serupa.
+⚙️ Einrichtung	⚙️ Pengaturan awal
+⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ Channel atau peran yang dipilih sudah dihapus. Pilih lagi.
+⚠️ Verwarnt	⚠️ Diperingatkan
+✂️ Schere	✂️ Gunting
+✅ Angenommen	✅ Diterima
+✅ Deine Bewerbung ist beim Team. Du bekommst eine Nachricht, sobald es entschieden hat.	✅ Lamaranmu sudah sampai ke tim. Kamu dapat pesan setelah diputuskan.
+✅ Die Schaltfläche ist gesendet.	✅ Tombolnya sudah dikirim.
+✅ Gesendet.	✅ Terkirim.
+✅ Gespeichert.	✅ Tersimpan.
+✅ Ich habe alle Rechte, die ich brauche.	✅ Semua izin yang kubutuhkan sudah ada.
+✅ Rollen stehen bereit.	✅ Perannya sudah siap.
+✅ Termin angelegt.	✅ Acara dibuat.
+✅ Willkommen! Du hast jetzt Zugriff.	✅ Selamat datang! Sekarang kamu punya akses.
+✏️ Nachricht bearbeitet	✏️ Pesan diedit
+✨ Neu!	✨ Baru!
+❌ Abgelehnt	❌ Ditolak
+❌ Leider falsch.	❌ Maaf, itu salah.
+❔ Befehle	❔ Perintah
+➕ Kanal erstellt	➕ Channel dibuat
+➕ Raum öffnen	➕ Buka ruangan
+➕ Rolle erstellt	➕ Peran dibuat
+➖ Kanal gelöscht	➖ Channel dihapus
+➖ Rolle gelöscht	➖ Peran dihapus
+➡️ Wiederholung aus	➡️ Pengulangan mati
+⭐ Dein Level	⭐ Levelmu
+🃏 Blackjack	🃏 Blackjack
+🌐 Übersetzung	🌐 Terjemahan
+🎂 Geburtstage	🎂 Ulang tahun
+🎉 Gewinnspiel	🎉 Giveaway
+🎉 {user} ist jetzt Level **{level}**!	🎉 {user} sekarang level **{level}**!
+🎙️ Eure Aufnahme:	🎙️ Rekamanmu:
+🎚️ Klang	🎚️ Suara
+🎫 Support	🎫 Support
+🎭 Rollen geändert	🎭 Peran berubah
+🎴 Größte Sammlungen	🎴 Koleksi terbesar
+🎴 Sammlung	🎴 Koleksi
+🏆 Rangliste	🏆 Papan peringkat
+👋 Willkommen auf **{server}**, {user}!	👋 Selamat datang di **{server}**, {user}!
+👋 {user} hat den Server verlassen.	👋 {user} telah keluar dari server.
+👢 Gekickt	👢 Di-kick
+💡 Vorschlag	💡 Saran
+💰 Die Reichsten	💰 Terkaya
+💰 Guthaben	💰 Saldo
+📄 Papier	📄 Kertas
+📅 Termine	📅 Acara
+📈 Aktivität	📈 Aktivitas
+📌 Die Nachricht erscheint gleich und bleibt immer unten.	📌 Pesannya sebentar lagi muncul dan akan selalu di paling bawah.
+📜 Regeln	📜 Aturan
+📝 Bewerbungen	📝 Lamaran
+📤 Verlassen	📤 Keluar
+📥 Beigetreten	📥 Bergabung
+📨 Einladung	📨 Undangan
+📨 Einladungen	📨 Undangan
+📰 Abos	📰 Langganan
+🔁 Warteschlange wird wiederholt	🔁 Mengulang antrean
+🔂 Titel wird wiederholt	🔂 Mengulang judul
+🔊 Sprachkanal	🔊 Channel suara
+🔊 Vorgelesen.	🔊 Dibacakan.
+🔒 Das Ticket wird geschlossen.	🔒 Tiket sedang ditutup.
+🔒 Gespräch beendet.	🔒 Obrolan diakhiri.
+🔒 Kanal gesperrt.	🔒 Channel dikunci.
+🔓 Kanal wieder frei.	🔓 Kunci channel dibuka.
+🔢 Zahl raten	🔢 Tebak angka
+🔤 Wort raten	🔤 Tebak kata
+🔨 Gebannt	🔨 Di-ban
+🔴 Aufnahme gestartet. `/record stop` beendet sie, spätestens nach 45 Minuten endet sie von selbst.	🔴 Rekaman dimulai. `/record stop` mengakhirinya, paling lama 45 menit lalu berhenti sendiri.
+🔴 Live	🔴 Live
+🕊️ Entbannt	🕊️ Ban dicabut
+🗑️ Die Aufnahme wurde verworfen.	🗑️ Rekaman dibuang.
+🗑️ Nachricht gelöscht	🗑️ Pesan dihapus
+🚨 Raid erkannt	🚨 Raid terdeteksi
+🛒 Shop	🛒 Toko
+🛠️ Kanal geändert	🛠️ Channel diubah
+🛠️ Mitglied geändert	🛠️ Anggota diubah
+🛠️ Rolle geändert	🛠️ Peran diubah
+🛠️ Server geändert	🛠️ Server diubah
+🛡️ Raid-Schutz ist aktiv.	🛡️ Perlindungan raid aktif.
+🧠 Quiz	🧠 Kuis
+🧹 1 Nachricht gelöscht.	🧹 1 pesan dihapus.
+🧹 Vergessen, wir fangen neu an.	🧹 Sudah dilupakan, ayo mulai dari awal.
+🪨 Stein	🪨 Batu
+Gespeichert.	Tersimpan.
+Gelöscht.	Dihapus.
+Entfernt.	Dibuang.
+Beendet.	Berakhir.
+Erledigt.	Beres.
+Vielleicht.	Mungkin.
+nichts	tidak ada
+aus	mati
+leicht	ringan
+mittel	sedang
+stark	kuat
+titel	judul
+warteschlange	antrean
+hinterlegt	tersimpan
+keine	tidak ada
+richtig	benar
+kopf	kepala
+zahl	ekor
+\nWeitere: 	\nLainnya: 
+Der Auslöser fehlt.	Pemicunya belum ada.
+Server-Werkzeuge	Alat server
+Leicht	Mudah
+Mittel	Sedang
+Schwer	Sulit
+Leer lassen: allein spielen	Kosongkan: main sendiri
+Findet gleiche Bilder	Cari gambar yang sama
+Räumt ein Feld, ohne eine Mine zu treffen	Bersihkan petak tanpa kena ranjau
+Standard: 4	Default: 4
+Schiebt gleiche Zahlen zusammen	Gabungkan angka yang sama
+Welche Zahl, Standard: 512	Angka target, default: 512
+Errät ein Wort mit fünf Buchstaben in sechs Versuchen	Tebak kata lima huruf dalam enam percobaan
+Schiffe versenken	Adu kapal
+Wer klickt zuerst?	Siapa klik duluan?
+Wer klickt zuerst	Siapa klik duluan
+Kopfrechnen um die Wette	Adu cepat hitung di kepala
+Kopfrechnen	Hitung cepat
+Wie schwer, Standard: Mittel	Seberapa sulit, default: sedang
+Errät, was die Emojis bedeuten	Tebak arti emoji-nya
+Emoji-Rätsel	Teka-teki emoji
+Wahrheit oder Pflicht	Truth or dare
+Würdest du eher …? Alle stimmen ab	Kamu pilih mana …? Semua ikut vote
+Zeigt Siege und die Rangliste	Lihat kemenangan dan papan peringkat
+Tic-Tac-Toe	Tic-tac-toe
+Wort raten	Hangman
+Zahl raten	Tebak angka
+Quiz	Kuis
+Memory	Memory
+Minesweeper	Minesweeper
+Wortraten	Tebak kata
+Erlebt Abenteuer mit einer eigenen Figur	Bertualang dengan karaktermu sendiri
+Erstellt deine Figur oder wechselt die Klasse	Buat karakter atau ganti kelasnya
+Was du sein willst	Kamu mau jadi apa
+Zeigt eine Figur	Lihat karakter
+Zieht los und erlebt etwas	Berangkat dan alami sesuatu
+Kauft Waffen, Rüstung und Tränke	Beli senjata, zirah, dan ramuan
+Der Gegner des Tages, alle kämpfen zusammen	Bos hari ini, semua melawan bareng
+Fordert jemanden heraus	Tantang seseorang
+Zeigt die erfahrensten Figuren	Lihat karakter paling berpengalaman
+Krieger	Prajurit
+Magier	Penyihir
+Waldläufer	Pemanah
+Heiler	Penyembuh
+Kümmert euch um eigene Haustiere	Rawat hewan peliharaanmu sendiri
+Holt ein Haustier nach Hause	Bawa pulang hewan peliharaan
+Welches Tier	Hewan yang mana
+Wie es heißen soll	Mau dinamai apa
+Zeigt ein Haustier	Lihat hewan peliharaan
+Füttert dein Haustier	Beri makan peliharaanmu
+Spielt mit deinem Haustier	Main dengan peliharaanmu
+Lässt dein Haustier schlafen	Biarkan peliharaanmu tidur
+Trainiert eine Fähigkeit, einmal in der Stunde	Latih kemampuan, sekali per jam
+Was trainiert wird	Apa yang dilatih
+Besucht ein anderes Haustier	Kunjungi peliharaan lain
+Bei wem	Peliharaan siapa
+Fordert ein anderes Haustier heraus	Tantang peliharaan lain
+Was gefragt ist	Kemampuan yang diadu
+Zeigt die erfahrensten Haustiere	Lihat peliharaan paling berpengalaman
+Gibt einen neuen Namen	Beri nama baru
+Gibt dein Haustier in gute Hände	Carikan rumah baru untuk peliharaanmu
+Hund	Anjing
+Katze	Kucing
+Hase	Kelinci
+Hamster	Hamster
+Fuchs	Rubah
+Panda	Panda
+Pinguin	Penguin
+Schildkröte	Kura-kura
+Eule	Burung hantu
+Frosch	Katak
+Drache	Naga
+Einhorn	Unicorn
+Kraft	Kekuatan
+Tempo	Kecepatan
+Klugheit	Kecerdikan
+Angelt, sammelt und verkauft Fische	Tangkap, kumpulkan, dan jual ikan
+Wirft die Angel aus	Lempar kailmu
+Zeigt Fänge, Ausrüstung und Korb	Lihat tangkapan, peralatan, dan keranjang
+Verkauft alles aus dem Korb	Jual semua isi keranjang
+Kauft Angeln und Köder	Beli joran dan umpan
+Zeigt die besten Angler	Lihat pemancing terbaik
+Standard: Verschiedene Arten	Default: jenis berbeda
+Verschiedene Arten	Jenis berbeda
+Alle Fänge	Semua tangkapan
+Größter Fang	Tangkapan terbesar
+`/adventure` – Rollenspiel mit eigener Figur	`/adventure` – game RPG dengan karaktermu sendiri
+`/pet` – eigene Haustiere	`/pet` – hewan peliharaanmu sendiri
+`/fishing` – angeln und sammeln	`/fishing` – tangkap dan kumpulkan ikan
+Meine Figur	Karakterku
+Mein Haustier	Peliharaanku
+Angel auswerfen	Lempar kail
+Anonyme Beiträge	Postingan anonim
+Legt den Kanal fest und sendet die Schaltfläche	Atur channel dan kirim tombolnya
+Hier erscheinen die Beiträge	Postingan muncul di sini
+Hier gibt dein Team Beiträge frei	Tim menyetujui postingan di sini
+Minuten zwischen zwei Beiträgen, Standard: 5	Menit antara dua postingan, default: 5
+Nimmt keine Beiträge mehr an	Berhenti menerima postingan
+Sperrt, wer einen Beitrag geschrieben hat	Blokir penulis sebuah postingan
+Nummer des Beitrags	Nomor postingan
+Hebt eine Sperre wieder auf	Cabut blokir
+Leer lassen für alle Sperren	Kosongkan untuk mencabut semua blokir
+Bump-Erinnerung	Pengingat bump
+Erinnert zwei Stunden nach jedem Bump	Ingatkan dua jam setelah tiap bump
+Wird erinnert	Yang diingatkan
+Hier erscheint die Erinnerung, sonst am Ort des Bumps	Pengingat muncul di sini, kalau tidak di tempat bump
+Bedankt sich nach dem Bump	Ucapkan terima kasih setelah bump
+Erinnert nicht mehr	Berhenti mengingatkan
+Feste Regeln für einen Kanal	Aturan tetap untuk sebuah channel
+Legt die Regeln für einen Kanal fest	Atur aturan untuk sebuah channel
+Öffnet unter jeder Nachricht einen Thread	Buka utas di bawah tiap pesan
+Reaktionen für jede Nachricht, höchstens fünf	Reaksi untuk tiap pesan, maksimal lima
+Nur Bilder und Dateien, Text wird gelöscht	Cuma gambar dan file, teks dihapus
+Veröffentlicht in Ankündigungskanälen	Publikasikan di channel pengumuman
+Löscht neue Nachrichten nach dieser Zeit	Hapus pesan baru setelah waktu ini
+Entfernt die Regeln eines Kanals	Hapus aturan sebuah channel
+Zeigt alle Regeln	Lihat semua aturan
+Rollen auf Zeit	Peran sementara
+Gibt eine Rolle für eine Weile	Beri peran untuk sementara
+Wer die Rolle bekommt	Siapa yang dapat peran
+Welche Rolle	Peran yang mana
+Zum Beispiel 30m, 2h, 3d oder 1w	Misalnya 30m, 2h, 3d, atau 1w
+Nimmt eine Rolle auf Zeit sofort zurück	Cabut peran sementara sekarang juga
+Wessen Rolle	Peran milik siapa
+Zeigt alle Rollen auf Zeit	Lihat semua peran sementara
+Gibt allen neuen Mitgliedern eine Rolle auf Zeit	Beri tiap anggota baru peran sementara
+Wie lange, Standard: 7	Berapa lama, default: 7
+Stellt jeden Tag eine Frage	Ajukan satu pertanyaan tiap hari
+Legt Kanal und Uhrzeit fest	Atur channel dan jam
+Hier erscheint die Frage	Pertanyaan muncul di sini
+Uhrzeit in Deutschland, 0 bis 23	Jam waktu Jerman, 0 sampai 23
+Wird jedes Mal erwähnt	Di-mention setiap kali
+Öffnet einen Thread für die Antworten	Buka utas untuk jawaban
+Stellt keine Fragen mehr	Berhenti mengajukan pertanyaan
+Stellt sofort eine Frage	Ajukan pertanyaan sekarang
+Fügt eine eigene Frage hinzu	Tambah pertanyaanmu sendiri
+Eigene Fragen kommen zuerst dran	Pertanyaanmu sendiri didahulukan
+Zeigt eigene Fragen und den Stand	Lihat pertanyaanmu dan progresnya
+Löscht eine eigene Frage	Hapus salah satu pertanyaanmu
+Schreibt etwas anonym	Posting sesuatu secara anonim
+Wer am meisten gebumpt hat und wann es wieder geht	Siapa paling sering bump dan kapan bisa lagi
+Der Server kann gebumpt werden: `/bump`	Server sudah bisa di-bump: `/bump`
+Die Erinnerung ist abgeschaltet.	Pengingatnya mati.
+🚀 Fleißigste Bumper	🚀 Bumper teratas
+✅ Zwei Stunden nach jedem Bump erinnere ich an den nächsten.	✅ Dua jam setelah tiap bump, aku ingatkan bump berikutnya.
+Ich erinnere nicht mehr ans Bumpen.	Aku tidak mengingatkan bump lagi.
+Wähle einen Kanal.	Pilih sebuah channel.
+Ein Kanal steht zweimal in der Liste.	Ada channel yang tercantum dua kali.
+Die Emojis sind ungültig.	Emoji-nya tidak valid.
+Wähle für jeden Kanal mindestens eine Regel.	Pilih minimal satu aturan untuk tiap channel.
+Thread unter jeder Nachricht	utas di bawah tiap pesan
+nur Bilder und Dateien	cuma gambar dan file
+Ankündigungen veröffentlichen	publikasikan pengumuman
+Für diesen Kanal gelten keine Regeln mehr.	Channel ini sudah tidak punya aturan.
+Für diesen Kanal gibt es keine Regeln.	Tidak ada aturan untuk channel ini.
+Noch keine Regeln. Lege sie mit `/autochannel set` an.	Belum ada aturan. Tambahkan dengan `/autochannel set`.
+⚙️ Kanal-Automatik	⚙️ Otomatisasi channel
+Die Pause darf höchstens einen Tag lang sein.	Jedanya maksimal satu hari.
+Das Team braucht einen eigenen Kanal zum Prüfen.	Tim butuh channel terpisah untuk meninjau.
+Wähle zuerst den Kanal für die Beiträge.	Pilih channel untuk postingan dulu.
+Für anonyme Beiträge gesperrt	Diblokir dari postingan anonim
+Anonym schreiben	Posting anonim
+Das Team liest den Text vorher und gibt ihn frei. Es sieht nicht, von wem er ist.	Tim membaca teksnya dulu lalu menyetujui. Tim tidak melihat siapa penulisnya.
+Der Text erscheint sofort.	Teksnya langsung muncul.
+🤫 Anonym schreiben	🤫 Posting anonim
+Dein Beitrag	Postinganmu
+Schreib nichts, woran man dich erkennt.	Jangan tulis yang membocorkan identitasmu.
+Anonyme Beiträge sind abgeschaltet.	Postingan anonim dimatikan.
+Diesen Beitrag gibt es nicht, oder er ist älter als sieben Tage.	Postingan ini tidak ada atau lebih dari tujuh hari.
+So eine Sperre gibt es nicht.	Tidak ada blokir seperti itu.
+Anonyme Beiträge sind hier nicht eingerichtet.	Postingan anonim belum diatur di sini.
+Du kannst hier keine anonymen Beiträge mehr schreiben.	Kamu tidak bisa lagi posting anonim di sini.
+Gerade warten zu viele Beiträge auf das Team. Versuch es später.	Postingan yang menunggu tim sedang terlalu banyak. Coba lagi nanti.
+Darüber ist schon entschieden.	Ini sudah diputuskan.
+🤫 Anonymer Beitrag	🤫 Postingan anonim
+Der Text ist zu kurz.	Teksnya terlalu pendek.
+Freigeben	Setujui
+Ablehnen und sperren	Tolak dan blokir
+Danke. Dein Beitrag liegt jetzt beim Team, ohne deinen Namen.	Makasih. Postinganmu sudah di tim, tanpa namamu.
+Der Bot kann dort gerade nicht schreiben. Sag bitte dem Team Bescheid.	Bot sedang tidak bisa posting di sana. Beri tahu tim.
+Die Stunde muss zwischen 0 und 23 liegen.	Jamnya harus antara 0 dan 23.
+Ohne die eingebaute Liste brauchst du eigene Fragen.	Tanpa daftar bawaan, kamu butuh pertanyaan sendiri.
+Eine Frage ist leer.	Ada pertanyaan yang kosong.
+💬 Frage des Tages	💬 Pertanyaan hari ini
+Lege zuerst einen Kanal und Fragen fest, zum Beispiel mit `/question setup`.	Atur channel dan pertanyaan dulu, misalnya dengan `/question setup`.
+Es kommen keine Fragen mehr.	Tidak akan ada pertanyaan lagi.
+Diese Frage gibt es schon.	Pertanyaan ini sudah ada.
+Ausgeschaltet.	Dimatikan.
+Erlaubt sind 1 bis 365 Tage.	Boleh 1 sampai 365 hari.
+Schreib die Dauer als `30m`, `2h`, `3d` oder `1w`, höchstens ein Jahr.	Tulis durasi seperti `30m`, `2h`, `3d`, atau `1w`, maksimal satu tahun.
+Es laufen schon zu viele Rollen auf Zeit.	Peran sementara sudah terlalu banyak.
+Neue Mitglieder bekommen keine Rolle auf Zeit mehr.	Anggota baru tak lagi dapat peran sementara.
+Diese Rolle auf Zeit gibt es nicht.	Peran sementara ini tidak ada.
+Gerade hat niemand eine Rolle auf Zeit.	Sedang tidak ada yang punya peran sementara.
+⏳ Rollen auf Zeit	⏳ Peran sementara
+Rolle auf Zeit	Peran sementara
+Rolle auf Zeit ist abgelaufen	Peran sementara sudah habis
+`/autochannel set|off|list` – Kanäle, die sich selbst pflegen	`/autochannel set|off|list` – channel yang mengurus dirinya sendiri
+`/temprole add|end|list|join` – Rollen auf Zeit	`/temprole add|end|list|join` – peran sementara
+`/question` – jeden Tag eine Frage	`/question` – satu pertanyaan tiap hari
+`/confess` – anonym schreiben	`/confess` – posting anonim
+`/manage confess setup|off|block|unblock` – anonyme Beiträge	`/manage confess setup|off|block|unblock` – postingan anonim
+`/bumps` – wer am meisten gebumpt hat	`/bumps` – siapa paling sering bump
+`/manage bumps setup|off` – Erinnerung ans Bumpen	`/manage bumps setup|off` – pengingat bump
+Neu ausgelost.	Diundi ulang.
+In <#{channel}> gesendet.	Terkirim di <#{channel}>.
+Das Gewinnspiel läuft in <#{channel}>.	Giveaway berjalan di <#{channel}>.
+Das Spiel läuft in <#{channel}>.	Permainan berjalan di <#{channel}>.
+Gestellt in <#{channel}>.	Diajukan di <#{channel}>.
+🔊 Vorgelesen in <#{channel}>.	🔊 Dibacakan di <#{channel}>.
+<@{user}> hat jetzt <@&{role}>.	<@{user}> sekarang punya <@&{role}>.
+<@{user}> hat <@&{role}> nicht mehr.	<@{user}> tidak lagi punya <@&{role}>.
+\n🎉 **Level {level}!** Du bist wieder ganz gesund.	\n🎉 **Level {level}!** Kamu pulih sepenuhnya.
+Ein Punkt Energie braucht 1 bis 60 Minuten.	Satu poin energi butuh 1 sampai 60 menit.
+Der Gegner des Tages kann 50 bis 300 Prozent stark sein.	Bos hari ini bisa berkekuatan 50 sampai 300 persen.
+Abenteuer: {} auf Level {}, {} Gold, {} Siege, {} gewonnene Duelle	Petualangan: {} di level {}, {} emas, {} kemenangan, {} duel dimenangkan
+Du hast noch keine Figur. Mit `/adventure start` geht es los.	Kamu belum punya karakter. Mulai dengan `/adventure start`.
+Das bist du schon. `/adventure hero` zeigt deine Figur.	Kamu sudah itu. `/adventure hero` menampilkan karaktermu.
+Bring erst deinen Kampf zu Ende.	Selesaikan pertarunganmu dulu.
+Ein Wechsel der Klasse kostet {NEW_CLASS} Gold, du hast {}.	Ganti kelas butuh {NEW_CLASS} emas, kamu punya {}.
+Höchstes Level erreicht	Level tertinggi tercapai
+<@{user}> · {} · Level **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} Energie\n⚔️ Angriff {} · 🛡️ Verteidigung {}\n💰 {} Gold · 🧪 {} Tränke\n\n**{}**: {}	<@{user}> · {} · Level **{level}**\n{progress}\n\n❤️ `{}` {health}/{}\n⚡ {energy}/{ENERGY} energi\n⚔️ Serangan {} · 🛡️ Pertahanan {}\n💰 {} emas · 🧪 {} ramuan\n\n**{}**: {}
+Trank trinken	Minum ramuan
+Erkunden	Jelajahi
+Laden	Toko
+{}\n{}\n{} Siege · {} Duelle	{}\n{}\n{} kemenangan · {} duel
+🗺️ Abenteuer	🗺️ Petualangan
+Ausrüstung	Perlengkapan
+Der Kampf läuft noch.	Pertarungannya masih berlangsung.
+Du bist erschöpft. Neue Energie gibt es <t:{next}:R>.	Kamu kelelahan. Energi baru datang <t:{next}:R>.
+Du bist {place}.	Kamu {place}.
+📦 Du findest {place} eine Truhe mit **{gold}** Gold.	📦 Kamu menemukan peti berisi **{gold}** emas {place}.
+🧪 Jemand hat {place} einen Trank vergessen. Er gehört jetzt dir.	🧪 Ada yang meninggalkan ramuan {place}. Sekarang jadi milikmu.
+⛲ Du trinkst {place} aus einer Quelle und bist wieder ganz gesund.	⛲ Kamu minum dari mata air {place} dan pulih sepenuhnya.
+📜 Du triffst {place} eine alte Abenteurerin. Ihre Geschichten bringen dir **{xp}** XP.{up}	📜 Kamu bertemu petualang tua {place}. Ceritanya memberimu **{xp}** XP.{up}
+Dieser Kampf ist schon vorbei.	Pertarungan ini sudah selesai.
+🏃 Du läufst weg. {name} schaut dir verdutzt nach.	🏃 Kamu kabur. {name} tampak bingung.
+Deine Fähigkeit braucht noch {} Runden.	Skill-mu butuh {} giliran lagi.
+💫 {skill}: **{damage}** Schaden.	💫 {skill}: **{damage}** damage.
+💫 {skill}: **{damage}** Schaden, **{healed}** geheilt.	💫 {skill}: **{damage}** damage, **{healed}** dipulihkan.
+🛡️ Du wehrst ab und holst aus.	🛡️ Kamu menangkis dan bersiap menyerang.
+Du hast keinen Trank mehr.	Ramuanmu sudah habis.
+🧪 Der Trank wirkt.	🧪 Ramuannya bekerja.
+⚔️ Volltreffer! **{damage}** Schaden.	⚔️ Serangan kritis! **{damage}** damage.
+⚔️ Du triffst: **{damage}** Schaden.	⚔️ Seranganmu kena: **{damage}** damage.
+\n🏆 {name} ist besiegt! **{xp}** XP und **{gold}** Gold.	\n🏆 {name} kalah! **{xp}** XP dan **{gold}** emas.
+\n🧪 Dazu ein Trank.	\n🧪 Plus satu ramuan.
+\n💢 {name} trifft dich: **{hit}** Schaden.	\n💢 {name} menyerangmu: **{hit}** damage.
+\n😵 Du wachst im Gasthaus auf. **{lost}** Gold sind weg, sonst geht es dir gut.	\n😵 Kamu bangun di penginapan. **{lost}** emas hilang, selebihnya aman.
+Gerade brauchst du keinen Trank oder hast keinen.	Kamu belum butuh ramuan sekarang, atau tidak punya.
+{} für **{price}** Gold	{} seharga **{price}** emas
+schon das Beste	sudah yang terbaik
+<@{user}> hat **{}** Gold.\n\n⚔️ Waffe: {}\n🛡️ Rüstung: {}\n🧪 Trank: **{POTION}** Gold ({} von {MAX_POTIONS})\n\n{note}	<@{user}> punya **{}** emas.\n\n⚔️ Senjata: {}\n🛡️ Zirah: {}\n🧪 Ramuan: **{POTION}** emas ({} dari {MAX_POTIONS})\n\n{note}
+Waffe	Senjata
+Rüstung	Zirah
+Trank	Ramuan
+🏪 Laden	🏪 Toko
+Dafür reicht dein Gold nicht, oder mehr davon geht nicht.	Uangmu tidak cukup, atau kamu tidak bisa punya lebih banyak.
+✅ Gekauft.	✅ Terbeli.
+🏆 Besiegt von {count} Mitgliedern! Morgen kommt der nächste.	🏆 Dikalahkan oleh {count} anggota! Yang berikutnya datang besok.
+❤️ `{}` {n}/{}\nJede Figur darf heute {STRIKES}-mal angreifen.	❤️ `{}` {n}/{}\nTiap karakter boleh menyerang {STRIKES} kali hari ini.
+👑 Gegner des Tages	👑 Bos hari ini
+Schaden	damage
+Beste Treffer	Serangan terbaik
+Angreifen	Serang
+Er ist schon besiegt. Morgen kommt der nächste.	Sudah dikalahkan. Yang berikutnya datang besok.
+Für heute hast du alles gegeben. Morgen geht es weiter.	Kamu sudah habis-habisan hari ini. Lanjut besok.
+⚔️ <@{user}> trifft für **{damage}**.{up}	⚔️ <@{user}> menyerang: **{damage}**.{up}
+{text}\nAlle, die dabei waren, bekommen Gold und XP.	{text}\nSemua yang ikut dapat emas dan XP.
+Duelle sind auf diesem Server ausgeschaltet.	Duel dimatikan di server ini.
+<@{user}> hat noch keine Figur. `/adventure start` legt eine an.	<@{user}> belum punya karakter. Buat dengan `/adventure start`.
+<@{user}> ruht sich noch vom letzten Duell aus, bis <t:{next}:R>.	<@{user}> masih istirahat dari duel terakhir, sampai <t:{next}:R>.
+⚔️ <@{}> gegen <@{}>, beide auf Level {level}.\n🏆 <@{winner}> gewinnt nach {rounds} Runden! Beide lernen etwas dazu.	⚔️ <@{}> lawan <@{}>, keduanya level {level}.\n🏆 <@{winner}> menang setelah {rounds} ronde! Keduanya dapat pelajaran.
+{text}\n\n{emoji} **{}** · Level {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}	{text}\n\n{emoji} **{}** · Level {}\n❤️ `{}` {}/{max}\n\n<@{user}>\n❤️ `{}` {own}/{}
+Trank ({})	Ramuan ({})
+Abwehren	Tangkis
+Fliehen	Kabur
+⚔️ Kampf	⚔️ Bertarung
+<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}	<@{user}>\n{text}\n\n❤️ {}/{} · ⚡ {energy}/{ENERGY} · 💰 {}
+Weiterziehen	Lanjut jalan
+<@{who}> hat noch keine Figur.	<@{who}> belum punya karakter.
+🗺️ Erfahrenste Figuren	🗺️ Paling berpengalaman
+⚔️ <@{to}>, <@{from}> fordert dich zum Duell! Beide kämpfen auf demselben Level, zu verlieren gibt es nichts.	⚔️ <@{to}>, <@{from}> menantangmu duel! Keduanya bertarung di level sama dan tidak ada ruginya.
+Diese Herausforderung ist nicht für dich.	Tantangan ini bukan untukmu.
+Das Duell fällt aus.	Duelnya batal.
+Diese Herausforderung ist abgelaufen.	Tantangan ini sudah kedaluwarsa.
+Das ist nicht deine Figur. Deine zeigt `/adventure hero`.	Itu bukan karaktermu. `/adventure hero` menampilkan punyamu.
+Schildstoß	Hantaman perisai
+trifft hart und halbiert den nächsten Treffer	pukulan keras, serangan berikut jadi separuh
+Feuerball	Bola api
+macht mehr als doppelten Schaden	memberi damage lebih dari dua kali lipat
+Doppelschuss	Tembakan ganda
+schießt zweimal hintereinander	menembak dua kali berturut-turut
+Heilendes Licht	Cahaya penyembuh
+macht Schaden und heilt etwas	memberi damage dan sedikit memulihkan
+Riesenratte	Tikus raksasa
+Höhlenfledermaus	Kelelawar gua
+Schattenwolf	Serigala bayangan
+Kellerspinne	Laba-laba gudang
+Wildschwein mit Laune	Babi hutan ngambek
+Kobold	Goblin
+Müder Zombie	Zombie lelah
+Steingolem	Golem batu
+Laufender Kaktus	Kaktus berjalan
+Wüstenskorpion	Kalajengking gurun
+Klappergeist	Hantu gemeretak
+Brückentroll	Troll jembatan
+Tiefseekrake	Kraken laut dalam
+Sumpfschlange	Ular rawa
+Glutdrache Fauch	Naga bara Huff
+Eismammut Grummel	Mamut es Grumble
+Graf Zahnweh	Pangeran Sakit Gigi
+Tintenfürst Oktavius	Raja tinta Octavius
+Rostkoloss XR-7	Kolosus karat XR-7
+Sturmgeist Böe	Roh badai Gust
+Urzeitechse Knirsch	Kadal purba Crunch
+im Nebelwald	di hutan berkabut
+in einer alten Mine	di tambang tua
+am Fuß des Vulkans	di kaki gunung berapi
+in den Ruinen	di reruntuhan
+im verlassenen Turm	di menara terbengkalai
+am Kristallsee	di tepi danau kristal
+auf der Hochebene	di dataran tinggi
+im Kanal unter der Stadt	di terowongan bawah kota
+Stabiler Ast	Dahan kokoh
+Holzwaffe	Senjata kayu
+Bronzewaffe	Senjata perunggu
+Eisenwaffe	Senjata besi
+Stahlwaffe	Senjata baja
+Silberwaffe	Senjata perak
+Mondsteinwaffe	Senjata batu bulan
+Kristallwaffe	Senjata kristal
+Drachenwaffe	Senjata naga
+Sternenwaffe	Senjata bintang
+Legendäre Waffe	Senjata legendaris
+Alter Pullover	Sweter usang
+Stoffrüstung	Zirah kain
+Lederrüstung	Zirah kulit
+Nietenrüstung	Zirah paku
+Kettenhemd	Zirah rantai
+Eisenrüstung	Zirah besi
+Stahlrüstung	Zirah baja
+Mondsteinrüstung	Zirah batu bulan
+Drachenrüstung	Zirah naga
+Sternenrüstung	Zirah bintang
+Legendäre Rüstung	Zirah legendaris
+In <#{c}> antworte ich auf jede Nachricht.	Aku membalas tiap pesan di <#{c}>.
+Jedes Mitglied darf {} Fragen am Tag stellen.	Tiap anggota boleh bertanya {} kali per hari.
+Du hast heute schon {limit} Fragen gestellt. Morgen geht es weiter.	Kamu sudah bertanya {limit} kali hari ini. Coba lagi besok.
+offen	terbuka
+angenommen	diterima
+abgelehnt	ditolak
+Bewerbung „{name}“ vom {}: {state}	Lamaran “{name}” dari {}: {state}
+Du kannst dich <t:{until}:R> wieder bewerben.	Kamu bisa melamar lagi <t:{until}:R>.
+Bewerbung: {}	Lamaran: {}
+Die Rolle ließ sich nicht vergeben. {}	Peran tidak bisa diberikan. {}
+🎉 Deine Bewerbung „{}“ auf **{server}** wurde angenommen.	🎉 Lamaranmu “{}” di **{server}** diterima.
+✅ Angenommen von <@{by}>	✅ Diterima oleh <@{by}>
+Deine Bewerbung „{}“ auf **{server}** wurde leider abgelehnt.	Lamaranmu “{}” di **{server}** ditolak.
+❌ Abgelehnt von <@{by}>	❌ Ditolak oleh <@{by}>
+Die Bewerbung ließ sich nicht senden. {}	Lamaran tidak bisa dikirim. {}
+<@{0}> · {1}\nKonto seit <t:{2}:D>	<@{0}> · {1}\nAkun sejak <t:{2}:D>
+Ich brauche dafür „Server verwalten“. {}	Aku butuh “Kelola Server” untuk ini. {}
+🛡️ „{}“ ist aktiv. Wer „Server verwalten“ hat, ist ausgenommen.	🛡️ “{}” aktif. Semua yang punya “Kelola Server” dikecualikan.
+💾 Sicherung {n}: {r} Rollen und {c} Kanäle. Nachrichten sind nicht enthalten.	💾 Cadangan {n}: {r} peran dan {c} channel. Pesan tidak disertakan.
+Übernommen als Sicherung {n}. Mit `/backup restore` legst du alles an.	Diimpor sebagai cadangan {n}. Pakai `/backup restore` untuk membuat semuanya.
+Sicherung von „{}“ vom <t:{}:f>: Ich lege alle Rollen und Kanäle an, deren Namen hier fehlen. Vorhandenes bleibt unverändert, gelöscht wird nichts.	Cadangan “{}” dari <t:{}:f>: aku akan membuat semua peran dan channel yang namanya belum ada di sini. Yang sudah ada tetap, tidak ada yang dihapus.
+{}. „{}“ <t:{}:f> · {} Rollen, {} Kanäle	{}. “{}” <t:{}:f> · {} peran, {} channel
+✅ {roles} Rollen und {channels} Kanäle angelegt.	✅ {roles} peran dan {channels} channel dibuat.
+ Einiges ging nicht: {e}	 Ada yang gagal: {e}
+🏓 Pong! ({delay} ms)	🏓 Pong! ({delay} ms)
+Bumps bei DISBOARD: {n}	Bump di DISBOARD: {n}
+Danke fürs Bumpen, <@{user}>! Das war dein {count}. Bump. Der nächste geht <t:{next}:R>.	Makasih sudah bump, <@{user}>! Totalnya {count}. Bisa bump lagi <t:{next}:R>.
+Danke fürs Bumpen! Der nächste geht <t:{next}:R>.	Makasih sudah bump! Bisa bump lagi <t:{next}:R>.
+{ping}⏰ Der Server kann wieder gebumpt werden: `/bump`	{ping}⏰ Server sudah bisa di-bump lagi: `/bump`
+Nächster Bump: <t:{at}:R>	Bump berikutnya: <t:{at}:R>
+Sammelkarten: {} verschiedene, zusammen {}	Kartu koleksi: {} jenis, total {}
+Der nächste Zug ist <t:{next}:R> bereit.	Undian berikutnya siap <t:{next}:R>.
+Davon hast du jetzt {count}.	Kamu sekarang punya {count} buah ini.
+<@{user}> zieht eine Karte. Noch {left} Züge.	<@{user}> mengambil kartu. Sisa {left} kali.
+<@{who}> hat **{}** von {} Karten.	<@{who}> punya **{}** dari {} kartu.
+🔄 <@{}>, <@{own}> bietet dir **{}** für dein(e) **{}**.	🔄 <@{}>, <@{own}> menawarkan **{}** untuk **{}** milikmu.
+{n} doppelte Karten verkauft.{}	{n} kartu ganda terjual.{}
+✅ Getauscht: <@{}> bekommt **{}**, <@{}> bekommt **{}**.	✅ Tertukar: <@{}> dapat **{}**, <@{}> dapat **{}**.
+Verwarnung vom {}: {}	Peringatan dari {}: {}
+👢 {} wurde gekickt.	👢 {} di-kick.
+🔨 {name} wurde gebannt.	🔨 {name} di-ban.
+🕊️ <@{user}> ist nicht mehr gebannt.	🕊️ Ban <@{user}> sudah dicabut.
+🐢 Eine Nachricht alle {s} Sekunden.	🐢 Satu pesan tiap {s} detik.
+<@{user}> durch {}\n**Grund:** {reason}\nVerwarnung Nr. {count}	<@{user}> oleh {}\n**Alasan:** {reason}\nPeringatan ke-{count}
+⚠️ Du wurdest auf **{server}** verwarnt: {reason}	⚠️ Peringatan di **{server}**: {reason}
+⚠️ <@{user}> hat jetzt {count} Verwarnungen.	⚠️ <@{user}> kini punya {count} peringatan.
+{count} Verwarnungen (automatisch)	{count} peringatan (otomatis)
+ Automatische Strafe: {}	 Hukuman otomatis: {}
+{}. <t:{}:d> von {by}: {}	{}. <t:{}:d> oleh {by}: {}
+<@{}> hat keine Verwarnungen.	<@{}> tidak punya peringatan.
+**Verwarnungen von <@{}>**\n{t}	**Peringatan <@{}>**\n{t}
+Höchstens {MAX_RULES} Kanäle je Server.	Maksimal {MAX_RULES} channel per server.
+Nachrichten bleiben höchstens {MAX_MINUTES} Minuten, also eine Woche.	Pesan paling lama bertahan {MAX_MINUTES} menit, yaitu seminggu.
+Reaktionen {}	reaksi {}
+löschen nach {} Minuten	hapus setelah {} menit
+Beitrag von {}	Postingan oleh {}
+<@{}>, hier sind nur Bilder und Dateien erlaubt. Zum Antworten eignet sich ein Thread.	<@{}>, di sini cuma boleh gambar dan file. Balas lewat utas saja.
+Geburtstag: {day}.{month}.	Ulang tahun: {day}/{month}
+Abwesend seit {}: {text}	Pergi sejak {}: {text}
+Erinnerung am {}: {}	Pengingat pada {}: {}
+Vorschlag: {}	Saran: {}
+Abgestimmt über {votes} Vorschläge	Sudah vote {votes} saran
+💤 <@{user}> ist weg: {reason}	💤 <@{user}> sedang pergi: {reason}
+🎂 Gemerkt: {day}. {}	🎂 Dicatat: {day} {}.
+{d}. {month} · <@{u}>	{d} {month} · <@{u}>
+Höchstens {MAX_REMINDERS} Erinnerungen.	Maksimal {MAX_REMINDERS} pengingat.
+⏰ Ich erinnere dich <t:{at}:R>.	⏰ Aku ingatkan kamu <t:{at}:R>.
+Danke! Dein Vorschlag steht in <#{channel}>.	Makasih! Saranmu ada di <#{channel}>.
+💤 <@{}> ist seit <t:{at}:R> weg: {reason}	💤 <@{}> sudah pergi sejak <t:{at}:R>: {reason}
+👋 Willkommen zurück, <@{}>!	👋 Selamat datang kembali, <@{}>!
+🎂 Alles Gute zum Geburtstag, {names}!	🎂 Selamat ulang tahun, {names}!
+Prüfsumme zum anonymen Beitrag Nr. {number} vom {}, zum Sperren bei Missbrauch	Checksum postingan anonim no. {number} dari {}, untuk blokir penyalahgunaan
+Anonymer Beitrag vom {}, wartet auf das Team	Postingan anonim dari {}, menunggu tim
+{review} Auf dem Server sieht niemand deinen Namen. Der Bot merkt sich sieben Tage lang eine Prüfsumme, damit das Team Störer sperren kann. Wer den Bot betreibt, könnte sie mit Aufwand dir zuordnen, und Discord kennt dein Konto immer.	{review} Tidak ada di server yang melihat namamu. Bot menyimpan checksum selama tujuh hari agar tim bisa memblokir pelaku penyalahgunaan. Pengelola bot bisa melacaknya ke kamu dengan usaha tertentu, dan Discord selalu tahu akunmu.
+🤫 Anonymer Beitrag Nr. {number}	🤫 Postingan anonim no. {number}
+✅ Anonyme Beiträge erscheinen in <#{channel}>.	✅ Postingan anonim muncul di <#{channel}>.
+Gesperrt. Mit `/manage confess unblock` und der Nummer {number} hebst du das auf.	Diblokir. Cabut dengan `/manage confess unblock` nomor {number}.
+Aufgehobene Sperren: {n}	Blokir dicabut: {n}
+Warte noch {} Minuten bis zum nächsten Beitrag.	Tunggu {} menit lagi untuk posting lagi.
+✅ Freigegeben von <@{by}> als Nr. {number}	✅ Disetujui oleh <@{by}> sebagai no. {number}
+🚫 Abgelehnt und gesperrt von <@{by}>, Sperre Nr. {number}	🚫 Ditolak dan diblokir oleh <@{by}>, blokir no. {number}
+Danke. Dein Beitrag steht in <#{channel}>, ohne deinen Namen.	Makasih. Postinganmu ada di <#{channel}>, tanpa namamu.
+`/{name}` ist schon ein Befehl des Bots.	`/{name}` sudah jadi perintah bot.
+⏸️ `/{name}` ist aus.	⏸️ `/{name}` mati.
+✅ `/{name}` ist bereit.	✅ `/{name}` siap.
+🗑️ `/{name}` gelöscht.	🗑️ `/{name}` dihapus.
+`/{name}` ist schon ein Sound.	`/{name}` sudah jadi nama suara.
+Höchstens {MAX_COMMANDS} eigene Befehle je Server.	Maksimal {MAX_COMMANDS} perintah kustom per server.
+✅ `/{name}` ist bereit. Schaltflächen, erlaubte Rollen und mehr stellst du im Dashboard ein.	✅ `/{name}` siap. Tombol, peran yang diizinkan, dan lainnya bisa diatur di dasbor.
+Höchstens {MAX_REPLIES} Antworten je Server.	Maksimal {MAX_REPLIES} balasan per server.
+✅ Ich antworte jetzt auf „{trigger}“.	✅ Sekarang aku membalas “{trigger}”.
+Höchstens {MAX_PLANNED} geplante Nachrichten.	Maksimal {MAX_PLANNED} pesan terjadwal.
+🗓️ Nr. {id} kommt <t:{at}:f> in <#{}>.	🗓️ No. {id} akan dikirim <t:{at}:f> di <#{}>.
+Dafür brauchst du eine dieser Rollen: {roles}.	Kamu butuh salah satu peran ini: {roles}.
+Diesen Befehl gibt es nur in {all}.	Perintah ini cuma bisa di {all}.
+Das geht wieder <t:{ready}:R>.	Kamu bisa begitu lagi <t:{ready}:R>.
+Ich kann die Rolle <@&{role}> nicht ändern. {text}	Aku tak bisa ubah peran <@&{role}>. {text}
+✅ Du hast jetzt <@&{role}>.	✅ Kamu sekarang punya <@&{role}>.
+✅ Du hast <@&{role}> nicht mehr.	✅ Kamu tidak lagi punya <@&{role}>.
+Höchstens {MAX_LINKS} Schaltflächen je Nachricht.	Maksimal {MAX_LINKS} tombol per pesan.
+„{e}“ ist kein Emoji.	“{e}” bukan emoji.
+Höchstens {max} Emojis.	Maksimal {max} emoji.
+Höchstens {MAX_OWN} eigene Fragen.	Maksimal {MAX_OWN} pertanyaan sendiri.
+Frage vom {day:02}.{month:02}.	Pertanyaan tanggal {day:02}/{month:02}
+Ab jetzt kommt täglich um {hour} Uhr eine Frage in <#{channel}>.	Mulai sekarang ada pertanyaan di <#{channel}> tiap hari jam {hour}:00 waktu Jerman.
+Gespeichert als Frage {}.	Tersimpan sebagai pertanyaan {}.
+Täglich um {} Uhr in <#{c}>.	Tiap hari jam {}:00 waktu Jerman di <#{c}>.
+Noch offen: {open} eigene, {left} aus der Liste.	Masih tersisa: {open} milikmu, {left} dari daftar.
+Spielgeld: {}, Tagesserie: {}	Koin: {}, streak harian: {}
+Gekauft im Shop: {n}× {name}	Dibeli di toko: {n}× {name}
+<@{user}> hat jetzt **{coins}** {}.	<@{user}> sekarang punya **{coins}** {}.
+🎁 Du bekommst **{coins}** {}. Serie: {days} Tage.	🎁 Kamu dapat **{coins}** {}. Streak: {days} hari.
+Die nächste Belohnung gibt es <t:{next}:R>.	Hadiah berikutnya siap <t:{next}:R>.
+<@{who}> hat **{}** {}\nBesitz: {items}	<@{who}> punya **{}** {}\nBarang: {items}
+💼 {job} und **{coins}** {} verdient.	💼 {job} dan dapat **{coins}** {}.
+Du bist müde. Arbeiten geht wieder <t:{next}:R>.	Kamu capek. Bisa kerja lagi <t:{next}:R>.
+💸 <@{own}> schenkt <@{}> **{amount}** {}.	💸 <@{own}> memberi <@{}> **{amount}** {}.
+Die Währung heißt jetzt {}.	Mata uangnya sekarang bernama {}.
+{} Du hast nichts bezahlt.	{} Kamu tidak ditagih.
+🛍️ Du hast **{}** gekauft.	🛍️ Kamu membeli **{}**.
+Einsatz: {}\nDu: {}\nBank: {} `?`	Taruhan: {}\nKamu: {}\nBandar: {} `?`
+Verloren (−{})	Kalah (−{})
+Gewonnen (+{})	Menang (+{})
+Du: {}\nBank: {}\n\n**{result}** · Guthaben: {coins}	Kamu: {}\nBandar: {}\n\n**{result}** · Saldo: {coins}
+Verloren (−{bet})	Kalah (−{bet})
+{shown}\n**{result}** · Guthaben: {} {}	{shown}\n**{result}** · Saldo: {} {}
+Termin angelegt: {title} am {at}	Acara dibuat: {title} pada {at}
+Termin {title} am {at}: {answer}	Acara {title} pada {at}: {answer}
+\n+{} weitere	\n+{} lagi
+❌ Abgesagt: {}	❌ Dibatalkan: {}
+✅ Dabei ({}{max})	✅ Ikut ({}{max})
+❔ Vielleicht ({})	❔ Mungkin ({})
+🚫 Nicht dabei ({})	🚫 Tidak ikut ({})
+<t:{}:f> · [{}]({link}) · {} dabei	<t:{}:f> · [{}]({link}) · {} ikut
+⏰ **{}** beginnt <t:{}:R>. {names}	⏰ **{}** mulai <t:{}:R>. {names}
+Höchstens {MAX_FEEDS} Abos je Server.	Maksimal {MAX_FEEDS} langganan per server.
+✅ Abo {id}: `{}`. Neues erscheint in <#{channel}>, geprüft wird alle fünf Minuten.	✅ Langganan {id}: `{}`. Berita muncul di <#{channel}>, dicek tiap lima menit.
+▶️ Neues Video von **{}**	▶️ Video baru dari **{}**
+🔴 **{}** ist jetzt live!	🔴 **{}** sedang live!
+📰 Neues von **{}**	📰 Berita dari **{}**
+Ein neuer Wurf braucht 1 bis 60 Minuten.	Lemparan baru butuh 1 sampai 60 menit.
+Angeln: {} Fänge, {} verschiedene, {} Punkte	Mancing: {} tangkapan, {} jenis, {} poin
+Die Fische haben sich verzogen. Der nächste Wurf geht <t:{next}:R>.	Ikannya kabur. Lemparan berikutnya siap <t:{next}:R>.
+\n✨ Neu in deiner Sammlung!	\n✨ Baru di koleksimu!
+\n📏 Dein bisher größter!	\n📏 Yang terbesar sejauh ini!
+<@{user}> zieht etwas aus dem Wasser:\n## {}\n{} · {size} cm{state}\n\nNoch {left} Würfe · {} Köder	<@{user}> menarik sesuatu dari air:\n## {}\n{} · {size} cm{state}\n\nSisa {left} lemparan · {} umpan
+Noch einmal	Lempar lagi
+Alles verkaufen	Jual semua
+🎣 Angeln	🎣 Mancing
+Punkte	poin
+Dein Korb ist leer.	Keranjangmu kosong.
+ (+{coins} Punkte)	 (+{coins} poin)
+🧺 <@{user}> verkauft {count} Fänge.{gain}	🧺 <@{user}> menjual {count} tangkapan.{gain}
+Nächste: {} für **{price}** {unit}	Berikutnya: {} seharga **{price}** {unit}
+Eine bessere gibt es nicht.	Tidak ada yang lebih bagus.
+<@{user}> hat **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** Köder\n{TIN} Köder für **{TIN_PRICE}** {unit}. Jeder Wurf verbraucht einen und lockt Selteneres an.\n\n{note}	<@{user}> punya **{coins}** {unit}.\n\n🎣 **{}**\n{better}\n\n🪱 **{bait}** umpan\n{TIN} umpan seharga **{TIN_PRICE}** {unit}. Tiap lemparan memakai satu dan menarik ikan yang lebih langka.\n\n{note}
+Bessere Angel	Joran lebih bagus
+Köder	Umpan
+Auswerfen	Lempar
+🏪 Angelladen	🏪 Toko pancing
+Dafür reicht es gerade nicht, oder mehr davon geht nicht.	Uangmu belum cukup, atau kamu tidak bisa punya lebih banyak.
+<@{who}> kennt **{}** von {} Arten, {} Fänge.\n🎣 {} · 🪱 {} Köder · {} Würfe bereit\n🧺 {count} im Korb, wert {coins} {unit}	<@{who}> mengenal **{}** dari {} spesies, {} tangkapan.\n🎣 {} · 🪱 {} umpan · {} lemparan siap\n🧺 {count} di keranjang, senilai {coins} {unit}
+🐟 Fangbuch	🐟 Buku tangkapan
+Fänge	tangkapan
+Arten	spesies
+🎣 Beste Angler	🎣 Pemancing terbaik
+Das ist nicht deine Angel. Wirf mit `/fishing cast` selbst eine aus.	Itu bukan joranmu. Pakai `/fishing cast` untuk punyamu.
+Stock mit Schnur	Tongkat bertali
+Bambusangel	Joran bambu
+Glasfaserangel	Joran serat kaca
+Karbonangel	Joran karbon
+Hochseeangel	Joran laut dalam
+Angel des Wasserkönigs	Joran raja air
+Richtige Antworten im Quiz: {n}	Jawaban kuis benar: {n}
+Minispiele: {played} gespielt, {won} gewonnen	Game mini: {played} dimainkan, {won} menang
+Hat im Zählkanal zuletzt gezählt	Terakhir menghitung di channel berhitung
+In <#{c}> wird jetzt gezählt. Beginnt mit 1. Niemand darf zweimal hintereinander.	Berhitung dimulai di <#{c}>. Mulai dari 1. Tak boleh dua kali berturut-turut.
+{} <@{}> ist dran.	{} Giliran <@{}>.
+🏆 {} <@{}> gewinnt!{note}	🏆 {} <@{}> menang!{note}
+<@{}> gegen <@{}>\n{head}	<@{}> lawan <@{}>\n{head}
+```\n{}\n```\nVersuche: {}\nGeraten: {used}{end}	```\n{}\n```\nPercobaan: {}\nDitebak: {used}{end}
+🏆 Richtig, es war **{hint}**! Versuche: {tries}{note}	🏆 Benar, jawabannya **{hint}**! Percobaan: {tries}{note}
+{hint}\nVersuche: {tries}	{hint}\nPercobaan: {tries}
+Ich denke an eine Zahl von 1 bis {max}.\n{state}	Aku memikirkan angka dari 1 sampai {max}.\n{state}
+**{question}**\n✅ {}\n<@{user}> wusste es!{note}	**{question}**\n✅ {}\n<@{user}> tahu itu!{note}
+**{question}**\nJede Person hat einen Versuch.	**{question}**\nSemua punya satu kesempatan.
+<@{}> gegen <@{}>	<@{}> lawan <@{}>
+🏆 <@{}> gewinnt!	🏆 <@{}> menang!
+{} gegen {}\n{result}	{} lawan {}\n{result}
+Du nimmst {}. Jetzt fehlt noch die andere Person.	Kamu ambil {}. Tinggal tunggu lawan.
+Schreib eine Zahl von 1 bis {max}.	Tulis angka dari 1 sampai {max}.
+{n} ist zu klein.	{n} terlalu kecil.
+{n} ist zu groß.	{n} terlalu besar.
+Wort mit fünf Buchstaben	Kata lima huruf
+Was ist gemeint?	Apa itu?
+ (für heute gibt es kein Spielgeld mehr)	 (koin dari game hari ini sudah habis)
+{}: {} von {} gewonnen	{}: menang {} dari {}
+<@{who}> hat noch nichts gespielt.	<@{who}> belum pernah main.
+<@{who}> hat **{won}** von **{played}** Spielen gewonnen.\n\n{lines}	<@{who}> menang **{won}** dari **{played}** game.\n\n{lines}
+Siege	kemenangan
+🎮 Spiele	🎮 Permainan
+💥 <@{}> hat es bei **{reached}** beendet. {why} Weiter geht es mit **1**.	💥 <@{}> memutusnya di **{reached}**. {why} Lanjut dari **1**.
+Dieses Feld ist schon offen.	Petak ini sudah terbuka.
+Hier steckt eine Fahne. Nimm sie erst weg.	Ada bendera di sini. Cabut dulu.
+💥 Verloren!	💥 Kamu kalah!
+🏆 Geschafft!{note}	🏆 Kamu berhasil!{note}
+🚩 Du setzt gerade Fahnen.	🚩 Kamu sedang pasang bendera.
+Tippe auf ein Feld.	Ketuk sebuah petak.
+💣 **Minesweeper** · <@{}>\nMinen: {} · Fahnen: {flags}\n{state}	💣 **Minesweeper** · <@{}>\nRanjau: {} · Bendera: {flags}\n{state}
+🚩 Fahnen	🚩 Bendera
+Aufgeben	Menyerah
+Diese Karte liegt schon offen.	Kartu ini sudah terbuka.
+🧩 **Memory** · <@{own}>\nVersuche: {} · Ziel: höchstens {LIMIT}	🧩 **Memory** · <@{own}>\nPercobaan: {} · Target: maksimal {LIMIT}
+🧩 **Memory**\n<@{}> {} : {} <@{}>	🧩 **Memory**\n<@{}> {} : {} <@{}>
+🏆 <@{w}> gewinnt!{note}	🏆 <@{w}> menang!{note}
+Alle Paare gefunden!	Semua pasangan ketemu!
+<@{0}> deckt auf. Ein Paar darf man behalten und weitermachen.	<@{0}> buka kartu. Dapat pasangan, main lagi.
+Mehr Tipps gibt es nicht.	Petunjuknya sudah habis.
+Auflösen darf nur, wer das Rätsel gestartet hat.	Cuma yang memulai teka-teki yang boleh membukanya.
+🏆 <@{user}> hat es: **{answer}**{note}	🏆 <@{user}> benar: **{answer}**{note}
+Es war **{answer}**.	Jawabannya **{answer}**.
+Was ist gemeint?\n`{letters}`	Apa itu?\n`{letters}`
+Tipp	Petunjuk
+Auflösen	Buka jawaban
+🧐 Emoji-Rätsel	🧐 Teka-teki emoji
+🗣️ **Wahrheit** für <@{user}>\n### {text}	🗣️ **Truth** untuk <@{user}>\n### {text}
+🎬 **Pflicht** für <@{user}>\n### {text}	🎬 **Dare** untuk <@{user}>\n### {text}
+Wer traut sich? Wähle Wahrheit oder Pflicht. Was dir unangenehm ist, lässt du einfach aus.	Berani? Pilih truth atau dare. Lewati saja yang bikin kamu tidak nyaman.
+Wahrheit	Truth
+Pflicht	Dare
+Zufall	Acak
+🎭 Wahrheit oder Pflicht	🎭 Truth or dare
+Weiter geht es nur, wenn die Person klickt, die angefangen hat.	Cuma yang memulai yang bisa lanjut.
+Nächste Frage	Pertanyaan berikutnya
+🤔 Würdest du eher …	🤔 Kamu pilih mana …
+Du warst zu früh und musst diese Runde aussetzen.	Kamu kecepatan dan harus absen ronde ini.
+⏱️ Zu früh!	⏱️ Kecepatan!
+⚡ <@{user}> war mit {} ms am schnellsten!{note}	⚡ <@{user}> tercepat dengan {} ms!{note}
+⚡ **Jetzt!**	⚡ **Sekarang!**
+Klick!	Klik!
+⚡ Gleich wird der Knopf grün. Wer dann zuerst klickt, gewinnt. Wer zu früh klickt, ist raus.	⚡ Tombolnya sebentar lagi hijau. Klik pertama setelahnya menang. Klik terlalu cepat, kamu gugur.
+Warten …	Tunggu …
+Überspringen darf nur, wer das Spiel gestartet hat.	Cuma yang memulai game yang boleh melewati.
+Übersprungen: {} = {}	Dilewati: {} = {}
+Jemand war schneller, es läuft schon die nächste Aufgabe.	Ada yang lebih cepat, soal berikutnya sudah jalan.
+❌ Das stimmt nicht. Versuch es noch einmal!	❌ Belum benar. Coba lagi!
+Schreib eine Zahl.	Tulis angka.
+✅ <@{user}>: {} = {}	✅ <@{user}>: {} = {}
+Aufgabe {} von {ROUNDS}\n## {}	Soal {} dari {ROUNDS}\n## {}
+Niemand hat gewonnen.	Tidak ada yang menang.
+Gleichstand an der Spitze!{note}	Seri di puncak!{note}
+Antworten	Jawab
+🧮 Kopfrechnen	🧮 Hitung cepat
+Der erste Schuss ist gefallen, jetzt bleibt alles, wo es ist.	Tembakan pertama sudah dilepas, semuanya tetap di tempat.
+🚢 Deine Flotte, nur du siehst sie:\n{picture}	🚢 Armadamu, cuma kamu yang lihat:\n{picture}
+Dorthin hast du schon geschossen.	Kamu sudah menembak di situ.
+🌊 <@{user}> trifft nur Wasser.	🌊 <@{user}> cuma kena air.
+💥 <@{user}> versenkt ein Schiff!	💥 <@{user}> menenggelamkan kapal!
+💥 <@{user}> trifft und darf noch einmal.	💥 <@{user}> kena dan boleh menembak lagi.
+🏆 <@{}> gewinnt!{note}	🏆 <@{}> menang!{note}
+🎯 <@{}> schießt.	🎯 Giliran <@{}> menembak.
+🚢 **Schiffe versenken**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}	🚢 **Armada**\n<@{}>\n{}\n<@{}>\n{}\n{}\n{state}
+Meine Flotte	Armadaku
+Neu aufstellen	Susun ulang
+In diese Richtung bewegt sich nichts.	Tidak ada yang bergerak ke arah itu.
+🏆 {} erreicht!{note}	🏆 Kamu mencapai {}!{note}
+Kein Zug mehr möglich.	Sudah tidak bisa bergerak.
+Schiebe gleiche Zahlen zusammen, bis {} da steht.	Gabungkan angka yang sama sampai muncul {}.
+🔢 **2048** · <@{}> · Punkte: {}\n```\n{field}\n```{state}	🔢 **2048** · <@{}> · Poin: {}\n```\n{field}\n```{state}
+Beenden	Berhenti
+Das Wort braucht genau {LETTERS} Buchstaben.	Katanya harus pas {LETTERS} huruf.
+Dieses Wort hattest du schon.	Kata ini sudah kamu coba.
+🏆 Erraten!{note}	🏆 Kamu berhasil!{note}
+Es war **{word}**.	Jawabannya **{word}**.
+🟩 richtig · 🟨 andere Stelle · ⬛ nicht im Wort	🟩 benar · 🟨 posisi lain · ⬛ tidak ada di kata
+Nicht im Wort: {missing}	Tidak ada di kata: {missing}
+<@{}> sucht ein Wort mit {LETTERS} Buchstaben.\n\n{}\n\n{state}	<@{}> sedang mencari kata {LETTERS} huruf.\n\n{}\n\n{state}
+Wort eingeben	Masukkan kata
+🟩 Wortraten	🟩 Tebak kata
+Rolle <@&{role}>	Peran <@&{role}>
+mindestens Level {}	minimal level {}
+Konto älter als {} Tage	akun lebih tua dari {} hari
+Dafür fehlt dir etwas. Nötig: {}.	Ada yang kurang untuk ikut. Syaratnya: {}.
+Teilnahme am Gewinnspiel „{}“	Ikut di giveaway “{}”
+🎉 Neu ausgelost: {} – **{}**	🎉 Diundi ulang: {} – **{}**
+`{id}` {prize} – <t:{}:R>, {} dabei	`{id}` {prize} – <t:{}:R>, {} ikut
+Gewinnspiel gestartet. Nachrichten-ID: `{}`	Giveaway dimulai. ID pesan: `{}`
+Ich kann hier nicht schreiben. {}	Aku tidak bisa menulis di sini. {}
+🎉 Du nimmst teil! ({n} dabei) Nochmal klicken zum Austragen.	🎉 Kamu ikut! ({n} peserta) Klik lagi untuk keluar.
+Das Gewinnspiel **{}** endet ohne Teilnehmende.	Giveaway **{}** berakhir tanpa peserta.
+🎉 Glückwunsch {}! Gewonnen: **{}**	🎉 Selamat {}! Kamu menang: **{}**
+Endet <t:{}:R>\nGewinner: {}	Berakhir <t:{}:R>\nPemenang: {}
+Beendet – gewonnen: {}	Berakhir – dimenangkan oleh: {}
+\nVoraussetzung: {t}	\nSyarat: {t}
+\nDoppelte Chance mit <@&{r}>	\nPeluang dobel dengan <@&{r}>
+Das geht nur in <#{only}>.	Ini cuma bisa di <#{only}>.
+Level {}: {} Punkte, {} Nachrichten, {} Minuten im Sprachkanal	Level {}: {} poin, {} pesan, {} menit di channel suara
+<@{user}> ist jetzt Level {level}.	<@{user}> sekarang level {level}.
+**Level {level}** · Platz {}\n{progress} / {} XP · {} Nachrichten · {} Minuten Sprache	**Level {level}** · Peringkat {}\n{progress} / {} XP · {} pesan · {} menit di suara
+Meldung beim Aufstieg {manage}	Pesan saat naik level {manage}
+{} Nachrichten  ·  {} Minuten Sprache	{} pesan  ·  {} menit di suara
+Level {level}   #{place}	Level {level}   #{place}
+**{name}** · Level {level} · Platz {place}\n{progress} / {next} XP · {details}	**{name}** · Level {level} · Posisi {place}\n{progress} / {next} XP · {details}
+Ab Level {wanted} gibt es <@&{}>.	Mulai level {wanted} kamu dapat <@&{}>.
+Keine Rolle mehr für Level {wanted}.	Tidak ada lagi peran untuk level {wanted}.
+In <#{c}> gibt es wieder XP.	XP aktif lagi di <#{c}>.
+In <#{c}> gibt es kein XP mehr.	Tidak ada lagi XP di <#{c}>.
+Es gibt jetzt {} % der üblichen Punkte.	Anggota sekarang dapat {} % dari poin biasa.
+Level {n}: <@&{r}>	Level {n}: <@&{r}>
+**Belohnungen**\n{}\n**Ohne XP:** {}\n**Tempo:** {} %	**Hadiah**\n{}\n**Tanpa XP:** {}\n**Kecepatan:** {} %
+**Kanal:** {channel}\n{}	**Channel:** {channel}\n{}
+Von <@{}> in <#{channel}>\n{}	Oleh <@{}> di <#{channel}>\n{}
+Ältere Nachricht in <#{channel}>, Inhalt nicht bekannt.	Pesan lama di <#{channel}>, isinya tidak diketahui.
+{} Nachrichten in <#{channel}>	{} pesan di <#{channel}>
+Von <@{}> in <#{}> · [Zur Nachricht]({})\n**Vorher:** {}\n**Jetzt:** {}	Oleh <@{}> di <#{}> · [Lihat pesan]({})\n**Sebelum:** {}\n**Sekarang:** {}
+<@{}> ({})\nKonto erstellt <t:{created}:R>	<@{}> ({})\nAkun dibuat <t:{created}:R>
+<@{}> kam in <#{c}>	<@{}> masuk ke <#{c}>
+<@{}> verließ <#{c}>	<@{}> keluar dari <#{c}>
+<@{}> wechselte von <#{a}> zu <#{b}>	<@{}> pindah dari <#{a}> ke <#{b}>
+{target}durch <@{}>	{target}oleh <@{}>
+\n**Grund:** {}	\n**Alasan:** {}
+**{}**\n{} Mitglieder · {} Kanäle	**{}**\n{} anggota · {} channel
+Server-ID {guild}	ID server {guild}
+Hallo {name}	Halo {name}
+Discord antwortet mit {} (Code {}): {}	Discord menjawab dengan {} (kode {}): {}
+Mir fehlen Rechte. Nötig sind: {bot_needs}.	Izinku kurang. Aku butuh: {bot_needs}.
+/{command} durch {}	/{command} oleh {}
+🔇 <@{user}> ist bis <t:{until}:f> stummgeschaltet.	🔇 <@{user}> dibisukan sampai <t:{until}:f>.
+<@{user}> hat keinen Timeout.	<@{user}> tidak sedang kena timeout.
+🔊 Der Timeout von <@{user}> ist aufgehoben.	🔊 Timeout <@{user}> sudah dicabut.
+Keine löschbaren Nachrichten gefunden. {hint}	Tidak ada pesan yang bisa dihapus. {hint}
+🧹 {n} Nachrichten gelöscht.	🧹 {n} pesan dihapus.
+{text} Mehr passende gab es nicht. {hint}	{text} Sudah tidak ada lagi yang cocok. {hint}
+Offenes Gespräch mit dem Team	Obrolan terbuka dengan tim
+Für private Nachrichten an das Team gesperrt	Diblokir dari pesan pribadi ke tim
+**An das Mitglied:** {answer}	**Ke anggota:** {answer}
+Das Team von **{}** hat das Gespräch beendet. Schreib mir einfach wieder, wenn noch etwas ist.	Tim **{}** sudah mengakhiri obrolan. Kirim pesan lagi kalau ada hal lain.
+**Team {}:** {text}	**Tim {}:** {text}
+Das Mitglied nimmt keine Direktnachrichten an. {}	Anggota tidak menerima pesan langsung. {}
+Du schreibst jetzt an **{}**.	Kamu sekarang menulis ke **{}**.
+✅ Gesendet an **{}**.	✅ Terkirim ke **{}**.
+{ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> mengirim pesan ke tim.
+✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ Tim **{}** sudah terima pesanmu. Jawabannya akan masuk di sini.
+Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	Sekarang cuma <@&{role}> dan pengelola server yang atur musik. Semua bisa tambah judul, `/skip` memulai voting.
+Der nächste Titel wird geladen, {n} warten.	Judul berikutnya sedang dimuat, {n} menunggu.
+🔀 {n} Titel gemischt.	🔀 {n} judul diacak.
+🗑️ {title} entfernt.	🗑️ {title} dihapus.
+… und {hidden} weitere	… dan {hidden} lagi
+🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart.	🏠 Aku tetap di <#{channel}>, bahkan setelah restart.
+Zu `{}` gibt es keinen Songtext.	Tidak ada lirik untuk `{}`.
+🗳️ {count} von {needed} Stimmen zum Überspringen.	🗳️ {count}/{needed} suara untuk melewati.
+Die Warteschlange ist voll (höchstens {MAX_QUEUE} Titel).	Antrean penuh (maksimal {MAX_QUEUE} judul).
+▶️ Spiele {title}{note}	▶️ Memutar {title}{note}
+➕ {title} – Platz {}{note}	➕ {title} – posisi {}{note}
+Der Titel ist nur {} lang.	Judulnya cuma sepanjang {}.
+⏩ Weiter bei {} von {}.	⏩ Lanjut di {} dari {}.
+🔊 {} % · Bass {}	🔊 {} % · Bass {}
+ · Höhen {}	 · Treble {}
+ · Effekt {}	 · Efek {}
+{label} fehlt auf diesem Server. Wähle „Datei zuordnen“ und sende deine eigene Datei mit `/upload`. Danach funktioniert dieser Link für alle auf dem Server.	{label} tidak ada di server ini. Pilih “Tetapkan file” dan kirim filemu sendiri dengan `/upload`. Setelah itu link ini berlaku untuk semua di server.
+Sound beim Betreten: {name}	Suara saat masuk: {name}
+Playlist „{name}“ mit {} Titeln	Playlist “{name}” berisi {} judul
+Höchstens {MAX_PLAYLISTS} Playlists je Server.	Maksimal {MAX_PLAYLISTS} playlist per server.
+⚠️ {} konnte nicht abgespielt werden (Link nicht erreichbar oder Format nicht unterstützt).	⚠️ {} tidak bisa diputar (link tak bisa diakses atau format tidak didukung).
+\nAls Nächstes: {t}	\nBerikutnya: {t}
+{} · von <@{user}>	{} · oleh <@{user}>
+`{name}` – {} Titel, von {}	`{name}` – {} judul, oleh {}
+💾 `{name}` mit {n} Titeln gespeichert.	💾 `{name}` disimpan dengan {n} judul.
+🗑️ `{name}` gelöscht.	🗑️ `{name}` dihapus.
+**{name}** · {} Titel	**{name}** · {} judul
+… und {} weitere	… dan {} lagi
+▶️ `{name}` mit {count} Titeln folgt.	▶️ `{name}` ({count} judul) jadi berikutnya.
+🔇 Kein Sound mehr für <@{member}>.	🔇 Tidak ada lagi suara untuk <@{member}>.
+🔊 `{name}` läuft, wenn <@{member}> einen Sprachkanal betritt.	🔊 `{name}` diputar saat <@{member}> masuk channel suara.
+🔊 Gespeichert. Abspielen mit </{name}:{}>.	🔊 Tersimpan. Putar dengan </{name}:{}>.
+🔊 Gespeichert. Discord hat den eigenen Befehl abgelehnt, `/sound play name:{name}` geht.	🔊 Tersimpan. Discord menolak perintah sendirinya, `/sound play name:{name}` bisa dipakai.
+`{name}` gibt es schon. Lösche den Sound zuerst mit `/manage sound remove`.	`{name}` sudah ada. Hapus dulu suaranya dengan `/manage sound remove`.
+Höchstens {MAX_SOUNDS} Sounds je Server.	Maksimal {MAX_SOUNDS} suara per server.
+**Soundboard** · {} Sounds	**Soundboard** · {} suara
+Die Datei ist zu groß (höchstens {} MiB).	Filenya terlalu besar (maksimal {} MiB).
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**Volume:** {} %\n**Bass:** {bass}\n**Treble:** {treble}\n**Efek:** {effect}\n\nLangsung berlaku untuk semua di channel dan tersimpan.
+Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	Dipesan selama lima menit · `{id}`\nPakai {cmd} di sini dan pilih **file** saja. Unggahanmu akan kutetapkan ke link ini.
+Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	Pakai {cmd} dan pilih file audio atau videomu di **file**. Kamu juga bisa tetapkan link YouTube atau Spotify dengan **link**.
+{action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\nMaksimal 25 MiB. File tetap tersedia untuk server ini. Masuk channel suara dulu supaya langsung bisa kuputar.
+{title} gespeichert. Suche in /menu nach `{name}`, sobald du im Sprachkanal bist.	{title} tersimpan. Cari `{name}` di /menu setelah kamu di channel suara.
+Die Adresse antwortet mit Fehler {}.	Alamatnya menjawab dengan error {}.
+\n🎉 {} ist jetzt Level **{level}**!	\n🎉 {} sekarang level **{level}**!
+💤 {} schläft noch bis <t:{until}:R>.	💤 {} tidur sampai <t:{until}:R>.
+Von satt bis hungrig sind 12 bis 336 Stunden möglich.	Dari kenyang ke lapar bisa 12–336 jam.
+Haustier: {} ({}), Level {}, {} gewonnene Wettbewerbe	Peliharaan: {} ({}), level {}, {} kali menang
+Du hast noch kein Haustier. Mit `/pet adopt` zieht eins bei dir ein.	Kamu belum punya peliharaan. Bawa pulang dengan `/pet adopt`.
+Der Name braucht Buchstaben oder Zahlen.	Namanya butuh huruf atau angka.
+Bei dir wohnt schon {}. Mit `/pet release` gibst du es in gute Hände.	{} sudah tinggal bersamamu. Carikan rumah baru dengan `/pet release`.
+Dieses Tier gibt es nicht.	Hewan itu tidak ada.
+🏡 {} zieht ein!	🏡 {} pindah ke sini!
+💤 schläft bis <t:{0}:R>	💤 tidur sampai <t:{0}:R>
+😍 rundum glücklich	😍 bahagia banget
+😊 zufrieden	😊 puas
+😐 könnte Zuwendung brauchen	😐 butuh sedikit perhatian
+🥺 vermisst dich	🥺 kangen kamu
+{note}\n\nGehört <@{user}> · {} · Level **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} Siege · eingezogen <t:{}:R>	{note}\n\nTinggal dengan <@{user}> · {} · Level **{level}** · {state}\n`{}` {inside}/{next} XP\n\n{}\n{}\n{}\n\n{}\n🏅 {} kemenangan · pindah <t:{}:R>
+satt	kenyang
+Laune	senang
+ausgeruht	segar
+🍖 Füttern	🍖 Beri makan
+🎾 Spielen	🎾 Main
+💤 Schlafen	💤 Tidur
+Nachsehen	Cek
+{} ist satt.	{} sudah kenyang.
+🍖 {} schmatzt zufrieden.{up}	🍖 {} mengunyah dengan senang.{up}
+{} ist zu müde zum Spielen. Etwas Schlaf hilft.	{} terlalu capek main. Tidur bisa bantu.
+{} hat gerade genug gespielt.	{} sudah cukup main untuk sekarang.
+🎾 {} tobt mit dir herum.{up}	🎾 {} bermain riang denganmu.{up}
+{} ist hellwach.	{} segar bugar.
+💤 {} rollt sich zusammen und schläft ein.	💤 {} meringkuk dan tertidur.
+Diese Übung gibt es nicht.	Latihan itu tidak ada.
+{} braucht eine Pause. Training geht wieder <t:{next}:R>.	{} butuh istirahat. Bisa latihan lagi <t:{next}:R>.
+{} ist zu müde oder zu hungrig zum Trainieren.	{} terlalu capek atau lapar untuk latihan.
+Darin ist {} schon perfekt.	{} sudah sempurna di situ.
+{emoji} Training: {} +{more}{up}	{emoji} Latihan: {} +{more}{up}
+Der nächste Besuch geht <t:{next}:R>.	Kunjungan berikutnya bisa <t:{next}:R>.
+🏡 {guest} besucht {host}. Beide haben bessere Laune!{up}	🏡 {guest} mengunjungi {host}. Keduanya jadi lebih ceria!{up}
+Wettbewerbe sind auf diesem Server ausgeschaltet.	Kontes dimatikan di server ini.
+{} verschnauft noch bis <t:{next}:R>.	{} istirahat sampai <t:{next}:R>.
+<@{user}> hat noch kein Haustier.	<@{user}> belum punya peliharaan.
+Willst du {} wirklich abgeben? Level und Fähigkeiten sind dann weg.	Yakin mau melepas {}? Level dan kemampuannya akan hilang.
+Ja, in gute Hände geben	Ya, carikan rumah baru
+🐾 Erfahrenste Haustiere	🐾 Peliharaan paling berpengalaman
+{emoji} <@{to}>, <@{from}> fordert dein Haustier heraus: **{}**!	{emoji} <@{to}>, <@{from}> menantang peliharaanmu: **{}**!
+Der Wettbewerb fällt aus.	Kontesnya batal.
+Das ist nicht dein Haustier. Deins zeigt `/pet show`.	Bukan punyamu. `/pet show` lihat milikmu.
+👋 {name} hat ein schönes neues Zuhause gefunden.	👋 {name} sudah dapat rumah baru yang nyaman.
+Tauziehen	Tarik tambang
+Wettrennen	Balapan
+Rätselrunde	Ronde teka-teki
+Antwort {i}	Jawaban {i}
+Umfrage nicht erstellt. {}	Polling tidak dibuat. {}
+KI-Chat	Obrolan AI
+Übersetzer	Penerjemah
+🔒 **Bevor es losgeht**\nDeine Fragen und dein Anzeigename gehen an Anthropic in den USA, den Anbieter des KI-Chats. Dort werden sie verarbeitet und in der Regel nach spätestens 30 Tagen gelöscht. Ich selbst merke mir nur die letzten Nachrichten im Kanal, höchstens einen Tag lang.\nSchreib nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **Sebelum mulai**\nPertanyaan dan nama tampilanmu dikirim ke Anthropic di AS, penyedia obrolan AI. Di sana diproses dan biasanya dihapus paling lambat 30 hari. Aku cuma mengingat pesan terakhir di channel, paling lama satu hari.\nJangan tulis hal rahasia. Jika kamu di bawah 16 tahun, kamu butuh izin orang tua.\nKamu bisa menarik persetujuan kapan saja dengan `/privacy`.
+🔒 **Bevor es losgeht**\nDer Text geht an den Dienst MyMemory in Italien, der ihn übersetzt und dabei auch speichern kann. Dein Name geht nicht mit.\nÜbersetze nichts Vertrauliches. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern.\nMit `/privacy` kannst du deine Zustimmung jederzeit zurückziehen.	🔒 **Sebelum mulai**\nTeksnya dikirim ke layanan MyMemory di Italia, yang menerjemahkan dan mungkin juga menyimpannya. Namamu tidak dikirim.\nJangan terjemahkan hal rahasia. Jika kamu di bawah 16 tahun, kamu butuh izin orang tua.\nKamu bisa menarik persetujuan kapan saja dengan `/privacy`.
+Zustimmung für {}: seit {}	Persetujuan untuk {}: sejak {}
+Server verlassen: bemerkt am {}	Keluar dari server: diketahui pada {}
+{day:02}.{month:02}.{year}	{year}-{month:02}-{day:02}
+Erlaubt sind 1 bis {MAX_DAYS} Tage nach dem Austritt.	Boleh 1 sampai {MAX_DAYS} hari setelah keluar.
+Verwarnungen können 1 bis {MAX_WARNINGS} Tage gelten.	Peringatan berlaku 1–{MAX_WARNINGS} hari.
+Einverstanden	Aku setuju
+Nein	Tidak
+Datenschutzerklärung	Pemberitahuan privasi
+Diese Frage geht an jemand anderen.	Pertanyaan ini untuk orang lain.
+✅ Danke! Frag jetzt einfach noch einmal.	✅ Makasih! Sekarang tanya lagi saja.
+In Ordnung, es wurde nichts verschickt.	Oke, tidak ada yang dikirim.
+Gespeichert über das Discord-Konto {user} auf dem Server „{server}“, Stand {}.	Data tersimpan tentang akun Discord {user} di server “{server}”, per {}.
+meine-daten.txt	data-saya.txt
+Auf diesem Server ist nichts über dich gespeichert.	Tak ada datamu yang disimpan di server ini.
+Als Datei	Sebagai file
+Zustimmung zurückziehen	Tarik persetujuan
+Löschen	Hapus
+\nVerlässt du den Server, wird alles nach {days} Tagen gelöscht. Nachrichten in den Kanälen speichert Discord, nicht ich.	\nKalau kamu keluar dari server, semuanya dihapus setelah {days} hari. Pesan di channel disimpan Discord, bukan aku.
+🔒 Deine Daten	🔒 Datamu
+**Wirklich alles löschen?**\nLevel, Spielgeld, Karten, Geburtstag, Erinnerungen, Bewerbungen und alles andere hier ist danach weg, auch deine Teilnahmen an Gewinnspielen und Terminen. Das lässt sich nicht rückgängig machen.\nVerwarnungen sowie offene Tickets und Gespräche mit dem Team bleiben. Darüber entscheidet die Serverleitung.	**Yakin hapus semuanya?**\nLevel, koin, kartu, ulang tahun, pengingat, lamaran, dan lainnya di sini akan hilang, termasuk keikutsertaanmu di giveaway dan acara. Ini tidak bisa dibatalkan.\nPeringatan serta tiket dan obrolan terbuka dengan tim tetap ada. Itu diputuskan staf server.
+Endgültig löschen	Hapus permanen
+Abbrechen	Batal
+Fertig. Blende die übrigen Kanäle für `@everyone` aus und gib sie für <@&{}> frei.	Beres. Sembunyikan channel lain dari `@everyone` dan izinkan untuk <@&{}>.
+Konten unter {n} Tagen werden gekickt.	Akun yang lebih muda dari {n} hari di-kick.
+ab {n} Beitritten in {s} Sekunden → {}	mulai {n} anggota masuk dalam {s} detik → {}
+**Raid-Schutz:** {raid}\n**Mindestalter:** {} Tage	**Perlindungan raid:** {raid}\n**Usia minimum:** {} hari
+{} Beitritte in {} Sekunden. Neue Mitglieder bekommen zehn Minuten lang: {}.	{} anggota masuk dalam {} detik. Selama sepuluh menit anggota baru kena: {}.
+Klicke auf **{}**.	Klik **{}**.
+Ich kann auf diese Nachricht nicht reagieren. {}	Aku tidak bisa bereaksi ke pesan ini. {}
+{emoji} vergibt jetzt <@&{}>.	{emoji} sekarang memberi <@&{}>.
+🔴 **Aufnahme in <#{}> läuft** seit <t:{}:R>.\nAufgenommen wird nur, wer hier zustimmt. Wer die Zustimmung zurücknimmt, ist ab dann nicht mehr zu hören.\nZugestimmt: {}	🔴 **Rekaman di <#{}>** sejak <t:{}:R>.\nCuma yang setuju di sini yang direkam. Yang menarik persetujuan tidak terdengar lagi sejak itu.\nSetuju: {}
+🔴 <@{user}>, in <#{}> läuft eine Aufnahme. Du wirst nur aufgenommen, wenn du oben zustimmst.	🔴 <@{user}>, ada rekaman di <#{}>. Kamu cuma direkam kalau setuju di atas.
+⏹️ Aufnahme in <#{}> beendet.	⏹️ Rekaman di <#{}> berakhir.
+Ich lese vor, was in <#{c}> steht, sobald die schreibende Person in einem Sprachkanal ist.	Aku membacakan tulisan di <#{c}> selama penulisnya ada di channel suara.
+Fertig: Wer <#{id}> betritt, bekommt einen eigenen Raum. Er verschwindet, wenn er leer ist.	Beres: siapa pun yang masuk <#{id}> dapat ruangan sendiri. Ruangannya hilang kalau kosong.
+Die Rolle „{}“ darfst du nicht vergeben. Sie steht nicht unter deiner eigenen, darf mehr als du, oder dir fehlt „Rollen verwalten“.	Kamu tidak bisa memberi peran “{}”. Perannya tidak di bawah peranmu, izinnya lebih banyak darimu, atau kamu tidak punya “Kelola Peran”.
+Die Rolle „{}“ kann ich nicht vergeben. Meine höchste Rolle muss darüber stehen.	Aku tidak bisa memberi peran “{}”. Peran tertinggiku harus di atasnya.
+Der Text darf höchstens {max} Zeichen haben.	Teks maksimal {max} karakter.
+Dafür fehlt dir auf diesem Server: {names}.	Kamu tidak punya izin ini di server: {names}.
+Team {r}	tim {r}
+läuft, Meldungen in {c}	berjalan, pesan di {c}
+{count} Abos	{count} langganan
+⚠️ Mir fehlt: {}.	⚠️ Aku tidak punya: {}.
+⚠️ In <#{channel}> fehlt mir: {}.	⚠️ Di <#{channel}> aku tidak punya: {}.
+ und {} weitere	 dan {} lagi
+ℹ️ Diese Rollen kann ich nicht vergeben: {names}. Zieh dafür meine Rolle in den Servereinstellungen unter „Rollen“ darüber.	ℹ️ Aku tak bisa memberi peran ini: {names}. Seret peranku ke atasnya di setelan server, “Peran”.
+**Rechte**\n{}\n\n**Module**\n{state}	**Izin**\n{}\n\n**Modul**\n{state}
+Weiter: {name}	Lanjut: {name}
+\n⚠️ In <#{channel}> fehlt mir: {}.	\n⚠️ Di <#{channel}> aku tidak punya: {}.
+⚙️ {} ({} von {})	⚙️ {} ({} dari {})
+Eingeladene Mitglieder: {came}, davon wieder gegangen: {left}	Anggota diundang: {came}, yang sudah keluar lagi: {left}
+Eingeladen vom Discord-Konto {by}	Diundang oleh akun Discord {by}
+<@{}> hat **{kept}** Mitglieder gebracht ({all} kamen, {left} gingen wieder).	<@{}> membawa **{kept}** anggota ({all} datang, {left} keluar lagi).
+**{}** Nachrichten · **{}** Stunden Sprache · **+{}** / **−{}** Mitglieder\n```\n{}\n```	**{}** pesan · **{}** jam di suara · **+{}** / **−{}** anggota\n```\n{}\n```
+👥 Mitglieder: {}	👥 Anggota: {}
+💬 Kanäle: {}	💬 Channel: {}
+🎭 Rollen: {}	🎭 Peran: {}
+🚀 Boosts: {}	🚀 Boost: {}
+🔊 Im Sprachkanal: {}	🔊 Di suara: {}
+{} Zählkanäle gelöscht.	{} channel penghitung dihapus.
+<@{}> kam über eine Einladung von <@{by}>.	<@{}> masuk lewat undangan dari <@{by}>.
+Höchstens {MAX} feste Nachrichten je Server.	Maksimal {MAX} pesan lengket per server.
+Rolle <@&{}> auf Zeit, bis {}	Peran <@&{}> untuk sementara, sampai {}
+<@{user}> hat <@&{role}> schon dauerhaft.	<@{user}> sudah punya <@&{role}> permanen.
+⏳ <@{user}> hat <@&{role}> bis <t:{until}:f>.	⏳ <@{user}> punya <@&{role}> sampai <t:{until}:f>.
+Neue Mitglieder bekommen <@&{}> für {days} Tage.	Anggota baru dapat <@&{}> selama {days} hari.
+<@{user}> hat <@&{}> nicht mehr.	<@{user}> tidak lagi punya <@&{}>.
+\n\nNeue Mitglieder: <@&{role}> für {days} Tage	\n\nAnggota baru: <@&{role}> selama {days} hari
+Offenes Ticket Nr. {} vom {}	Buka tiket no. {} dari {}
+Kümmert sich um Ticket Nr. {}	Menangani tiket no. {}
+🙋 <@{}> kümmert sich darum.	🙋 <@{}> menanganinya.
+➕ <@{}> ist jetzt dabei.	➕ <@{}> sudah bergabung.
+➖ <@{}> ist nicht mehr dabei.	➖ <@{}> tidak lagi terlibat.
+Du hast schon {MAX_OPEN} offene Tickets.	Kamu sudah punya {MAX_OPEN} tiket terbuka.
+Dein Ticket: <#{channel}>	Tiketmu: <#{channel}>
+Das Ticket konnte nicht erstellt werden. {}	Tiket tidak bisa dibuat. {}
+Ticket {number:04}	Tiket {number:04}
+Von <@{}>, geöffnet <t:{}:f>\nBearbeitet: {claimed}\nGeschlossen: <@{by}>	Oleh <@{}>, dibuka <t:{}:f>\nDitangani: {claimed}\nDitutup: <@{by}>
+Ticket {:04}	Tiket {:04}
+Das Protokoll konnte nicht gespeichert werden, das Ticket bleibt offen. {}	Transkrip tidak bisa disimpan, tiket tetap terbuka. {}
+ [Datei: {}]	 [File: {}]
+Neue Mitglieder bekommen jetzt <@&{}>.	Anggota baru sekarang dapat <@&{}>.
+**Rolle:** {role}\n**Begrüßung:** {channel}	**Peran:** {role}\n**Sambutan:** {channel}
+Was hat dich heute zum Lächeln gebracht?	Apa yang bikin kamu senyum hari ini?
+Welches Lied läuft bei dir gerade ständig?	Lagu apa yang lagi kamu putar terus?
+Was ist dein liebstes Frühstück?	Sarapan favoritmu apa?
+Berge oder Meer?	Gunung atau laut?
+Welches Spiel hast du am längsten gespielt?	Game apa yang paling lama kamu mainkan?
+Bist du eher Frühaufsteher oder Nachteule?	Kamu tim bangun pagi atau begadang?
+Welches Gericht kannst du am besten kochen?	Masakan apa yang paling jago kamu buat?
+Was war dein erstes Videospiel?	Apa video game pertamamu?
+Welchen Film kannst du immer wieder sehen?	Film apa yang bisa kamu tonton berulang kali?
+Was würdest du mit einem freien Tag anfangen?	Kalau dapat libur sehari, mau ngapain?
+Welches Tier wärst du gern für einen Tag?	Mau jadi hewan apa selama sehari?
+Süß oder salzig?	Manis atau asin?
+Welche Superkraft hättest du gern?	Mau punya kekuatan super apa?
+Welches Buch hat dich zuletzt gefesselt?	Buku apa yang baru-baru ini bikin nagih?
+Was hast du diese Woche gelernt?	Apa yang kamu pelajari minggu ini?
+Kaffee, Tee oder etwas anderes?	Kopi, teh, atau yang lain?
+Welche Jahreszeit magst du am liebsten?	Musim apa yang paling kamu suka?
+Welches Emoji benutzt du am häufigsten?	Emoji apa yang paling sering kamu pakai?
+Wohin würdest du morgen reisen, wenn es nichts kostet?	Kalau gratis, besok mau jalan ke mana?
+Was ist die beste Pizza?	Pizza apa yang paling enak?
+Welches Hobby möchtest du gern anfangen?	Hobi apa yang mau kamu mulai?
+Was war dein Lieblingsfach in der Schule?	Apa pelajaran favoritmu waktu sekolah?
+Welche Serie empfiehlst du allen?	Serial apa yang kamu sarankan ke semua?
+Was liegt immer auf deinem Schreibtisch?	Apa yang selalu ada di mejamu?
+Welches Geräusch magst du besonders?	Suara apa yang paling kamu suka?
+Was kannst du richtig gut?	Kamu jago banget di bidang apa?
+Hund, Katze oder ein anderes Haustier?	Anjing, kucing, atau hewan lain?
+Welches Essen magst du überhaupt nicht?	Makanan apa yang sama sekali tidak kamu suka?
+Was war das beste Geschenk, das du je bekommen hast?	Apa hadiah terbaik yang pernah kamu dapat?
+Welche App öffnest du morgens zuerst?	Aplikasi apa yang pertama kamu buka pagi?
+Was würdest du auf eine einsame Insel mitnehmen?	Apa yang akan kamu bawa ke pulau terpencil?
+Welche Figur aus einem Film wärst du gern?	Mau jadi karakter film apa?
+Was ist deine liebste Kindheitserinnerung?	Apa kenangan masa kecil favoritmu?
+Sommerregen oder Schneefall?	Hujan musim panas atau hujan salju?
+Welches Instrument würdest du gern spielen können?	Mau bisa main alat musik apa?
+Was machst du, um dich zu entspannen?	Apa yang kamu lakukan buat santai?
+Welches Spiel hat die beste Musik?	Game apa yang musiknya paling keren?
+Was war dein erstes Konzert?	Apa konser pertamamu?
+Welche Eissorte ist die beste?	Rasa es krim apa yang paling enak?
+Was steht ganz oben auf deiner Wunschliste?	Apa yang paling atas di daftar keinginanmu?
+Welche Sprache würdest du gern sprechen?	Mau bisa bahasa apa?
+Lieber zu heiß oder zu kalt?	Lebih baik kepanasan atau kedinginan?
+Was hat dich zuletzt überrascht?	Apa yang bikin kamu kaget belakangan ini?
+Welches Brettspiel holst du immer wieder heraus?	Board game apa yang selalu kamu mainkan lagi?
+Was gehört auf ein perfektes Sandwich?	Apa isian wajib roti lapis yang sempurna?
+Wenn du eine Zeitmaschine hättest: Vergangenheit oder Zukunft?	Punya mesin waktu: ke dulu atau ke depan?
+Welche Farbe passt am besten zu dir?	Warna apa yang paling cocok buatmu?
+Was ist dein bester Trick gegen Langeweile?	Apa trik terbaikmu melawan bosan?
+Welchen Ort in deiner Stadt sollte jeder kennen?	Tempat apa di kotamu yang harus semua orang tahu?
+Was war dein erster Spitzname?	Apa julukan pertamamu?
+Welches Spiel wartet noch ungespielt auf dich?	Game apa yang masih menunggu kamu mainkan?
+Was sammelst du oder hast du früher gesammelt?	Kamu koleksi apa, atau dulu koleksi apa?
+Welches Getränk passt zu einem Spieleabend?	Minuman apa yang cocok buat malam main game?
+Was würdest du deinem jüngeren Ich raten?	Apa pesanmu buat dirimu yang lebih muda?
+Welches Wort klingt für dich besonders schön?	Kata apa yang menurutmu terdengar indah banget?
+Comic, Manga oder Roman?	Komik, manga, atau novel?
+Was ist das Verrückteste, das du je gegessen hast?	Apa makanan paling aneh yang pernah kamu makan?
+Welche Erfindung fehlt der Welt noch?	Penemuan apa yang masih belum ada di dunia?
+Wofür bist du heute dankbar?	Apa yang kamu syukuri hari ini?
+Welchen Beruf wolltest du als Kind haben?	Waktu kecil kamu mau jadi apa?
+Was ist dein liebster Feiertag?	Apa liburan favoritmu?
+Großstadt oder Dorf?	Kota besar atau desa?
+Welcher Geruch erinnert dich an früher?	Bau apa yang mengingatkanmu pada masa lalu?
+Was hast du zuletzt selbst gebaut oder gebastelt?	Apa yang terakhir kamu bikin sendiri?
+Welches Tier findest du am lustigsten?	Hewan apa yang menurutmu paling lucu?
+Was wäre der Titel deiner Biografie?	Apa judul biografimu nanti?
+Pommes mit Ketchup, Mayo oder beidem?	Kentang goreng: saus tomat, mayo, atau dua?
+Welche Figur aus einem Spiel hättest du gern als Nachbarn?	Karakter game apa yang mau kamu jadikan tetangga?
+Was würdest du in einem Freizeitpark zuerst fahren?	Di taman hiburan, mau naik apa duluan?
+Welcher Film hat dich zum Weinen gebracht?	Film apa yang bikin kamu nangis?
+Was ist dein liebster Witz?	Apa lelucon favoritmu?
+Lieber fliegen oder unsichtbar sein?	Mau bisa terbang atau jadi tak terlihat?
+Welche kleine Sache macht jeden Tag besser?	Hal kecil apa yang bikin hari lebih baik?
+Was hast du zuletzt zum ersten Mal gemacht?	Baru-baru ini coba apa untuk pertama kali?
+Welches Lied singst du heimlich mit?	Lagu apa yang diam-diam kamu nyanyikan?
+Was ist dein liebstes Möbelstück?	Apa perabot favoritmu?
+Welche drei Dinge nimmst du immer mit?	Tiga barang apa yang selalu kamu bawa?
+Zug, Auto oder Fahrrad?	Kereta, mobil, atau sepeda?
+Was würdest du mit 100 Euro heute noch kaufen?	Kalau punya 100 euro hari ini, mau beli apa?
+Welchen Planeten würdest du gern besuchen?	Mau mengunjungi planet apa?
+Was ist das schönste Naturerlebnis, das du hattest?	Apa pengalaman alam terindah yang pernah kamu alami?
+Welche Süßigkeit hast du als Kind geliebt?	Permen apa yang kamu suka waktu kecil?
+Was ist dein Lieblingssport zum Zuschauen?	Olahraga apa yang paling suka kamu tonton?
+Welche Regel würdest du für einen Tag einführen?	Aturan apa yang mau kamu berlakukan sehari?
+Was würdest du gern einmal live sehen?	Apa yang mau kamu lihat langsung suatu hari?
+Wie sieht dein perfekter Sonntag aus?	Minggu sempurnamu seperti apa?
+Welches Spielzeug hättest du gern noch?	Mainan apa yang kamu harap masih kamu punya?
+Buch zuerst oder Film zuerst?	Baca bukunya dulu atau nonton filmnya dulu?
+Welcher Rat hat dir wirklich geholfen?	Nasihat apa yang benar-benar membantumu?
+Welches Essen könntest du jeden Tag essen?	Makanan apa yang bisa kamu makan tiap hari?
+Was ist dein unnützestes Wissen?	Apa pengetahuanmu yang paling tidak berguna?
+Welche Geschichte erzählst du am liebsten?	Cerita apa yang paling suka kamu ceritakan?
+Was machst du an Regentagen?	Ngapain kamu saat hari hujan?
+Welcher Bösewicht ist richtig gut geschrieben?	Penjahat fiksi mana yang ditulis keren?
+Was fehlt in deiner Küche nie?	Apa yang tak pernah absen di dapurmu?
+Welches Spiel würdest du gern noch einmal zum ersten Mal erleben?	Game apa yang mau kamu rasakan lagi seperti pertama kali?
+Allein spielen oder im Team?	Main sendiri atau dalam tim?
+Was war dein letztes Foto?	Foto apa yang terakhir kamu ambil?
+Welches Fabelwesen wäre dein Begleiter?	Makhluk mitos apa yang jadi temanmu?
+Was würdest du in eine Zeitkapsel legen?	Apa yang akan kamu masukkan ke kapsul waktu?
+Welche Stadt hat dich am meisten beeindruckt?	Kota apa yang paling membuatmu terkesan?
+Warme Socken oder barfuß?	Kaus kaki hangat atau nyeker?
+Worauf freust du dich gerade am meisten?	Apa yang paling kamu tunggu sekarang?
+Welche Fähigkeit hättest du gern über Nacht?	Mau punya kemampuan apa dalam semalam?
+Was ist dein liebstes Museum oder Ausflugsziel?	Museum atau wisata sehari favoritmu apa?
+Was hörst du beim Arbeiten oder Lernen?	Kamu dengar apa saat kerja atau belajar?
+Welche Marmelade gehört aufs Brötchen?	Selai apa yang pas untuk roti?
+Wer aus einer Serie wäre dein bester Freund?	Siapa tokoh serial yang cocok jadi sahabatmu?
+Was hast du dir zuletzt gegönnt?	Apa yang terakhir kamu beli buat diri?
+Welches Rezept sollte jeder kennen?	Resep apa yang harus semua orang tahu?
+Welcher Ton nervt dich am meisten?	Suara apa yang paling mengganggumu?
+Was wäre dein Name als Superheld?	Apa nama superhero-mu?
+Welche Aufgabe im Haushalt magst du sogar?	Pekerjaan rumah apa yang malah kamu suka?
+Lieber ein Jahr ohne Musik oder ohne Filme?	Pilih setahun tanpa musik atau tanpa film?
+Welches Wetter ist dein Lieblingswetter?	Cuaca favoritmu apa?
+Was hat dich diese Woche stolz gemacht?	Apa yang bikin kamu bangga minggu ini?
+Welche Frage möchtest du gern öfter gestellt bekommen?	Pertanyaan apa yang mau lebih sering ditanyakan ke kamu?
+Wenn du ein Café eröffnen würdest, wie hieße es?	Kalau buka kafe, namanya apa?
+Was war dein weitester Weg von zu Hause weg?	Paling jauh dari rumah, kamu pernah ke mana?
+Welche Pflanze passt zu dir?	Tanaman apa yang cocok buatmu?
+Was ist das älteste Ding, das du besitzt?	Barang tertua milikmu apa?
+Welches Dessert sagst du nie ab?	Pencuci mulut apa yang tak pernah kamu tolak?
+Wen würdest du gern einmal zum Essen treffen?	Siapa yang mau kamu ajak makan malam suatu hari?
+Was hättest du gern schon früher gewusst?	Apa yang kamu harap sudah tahu dari dulu?
+Welches Bild hast du als Hintergrund?	Gambar apa yang jadi wallpaper-mu?
+Was machst du in den letzten zehn Minuten vor dem Schlafen?	Ngapain kamu di sepuluh menit sebelum tidur?
+Welches Geheimnis der Natur fasziniert dich?	Misteri alam apa yang bikin kamu penasaran?
+Eine Woche ohne Handy: leicht oder schwer?	Seminggu tanpa HP: gampang atau susah?
+Wem würdest du heute gern Danke sagen?	Mau bilang makasih ke siapa hari ini?
+Was ist dein Tipp für gute Laune?	Apa tipsmu biar mood bagus?
+Alter Stiefel	Sepatu bot usang
+Seegras	Rumput laut
+Leere Dose	Kaleng kosong
+Rotauge	Ikan roach
+Brasse	Ikan bream
+Ukelei	Ikan bleak
+Gründling	Ikan gudgeon
+Barsch	Ikan perch
+Garnele	Udang
+Miesmuschel	Kerang hijau
+Hering	Ikan haring
+Sprotte	Ikan sprat
+Makrele	Makerel
+Forelle	Ikan trout
+Schleie	Ikan tench
+Karpfen	Ikan mas
+Strandkrabbe	Kepiting pantai
+Dorsch	Ikan kod
+Scholle	Ikan sebelah
+Clownfisch	Ikan badut
+Zander	Ikan zander
+Ohrenqualle	Ubur-ubur bulan
+Quappe	Ikan burbot
+Hecht	Ikan pike
+Lachs	Salmon
+Krake	Gurita
+Hummer	Lobster
+Kugelfisch	Ikan buntal
+Wels	Ikan lele
+Kalmar	Cumi-cumi
+Seewolf	Ikan serigala
+Rochen	Ikan pari
+Stör	Ikan sturgeon
+Schwertfisch	Ikan todak
+Katzenhai	Hiu kucing
+Mondfisch	Ikan mola-mola
+Thunfisch	Tuna
+Flaschenpost	Pesan dalam botol
+Quastenflosser	Coelacanth
+Seeschlange Nessa	Ular laut Nessa
+Goldener Wunschfisch	Ikan permohonan emas
+Krone des Wasserkönigs	Mahkota raja air
+Sternenwal	Paus bintang
+Kommt immer an. Irgendwann.	Pasti sampai. Suatu saat.
+Hat Augen, sieht aber nichts.	Punya mata tapi tak melihat.
+Ihr Partner verschwand in der Waschmaschine.	Pasangannya lenyap di mesin cuci.
+Trägt das Zehnfache ihres Gewichts, beschwert sich nie.	Memikul sepuluh kali bobotnya dan tak pernah mengeluh.
+Außen hart, innen weich.	Keras di luar, lembut di dalam.
+Singt nachts, wenn alle schlafen wollen.	Bernyanyi malam saat semua mau tidur.
+Nimmt alles auf, vor allem Gerüchte.	Menyerap segalanya, terutama gosip.
+Kennt kein Wochenende.	Tak pernah dengar soal akhir pekan.
+Vergraben und vergessen.	Terkubur dan terlupakan.
+Träumt vom Fliegen.	Bermimpi bisa terbang.
+Bewegt sich seit 4000 Jahren nicht.	Tak bergerak selama 4000 tahun.
+Taucht nach jedem Regen auf.	Muncul tiap habis hujan.
+Findet jedes Kabel.	Selalu nemu semua kabel.
+Bleibt cool, bis die Sonne kommt.	Tetap dingin sampai matahari muncul.
+Vergisst alles, auch diesen Text.	Lupa segalanya, termasuk teks ini.
+Knarzt, wenn man ihn etwas fragt.	Berderit kalau kamu tanya sesuatu.
+Verzieht immer das Gesicht.	Selalu cemberut.
+Arbeitet nur abends.	Cuma kerja malam.
+Umarmungen nur auf eigene Gefahr.	Peluk dengan risiko sendiri.
+Findet jeden Fehler, wenn man ihn anschaut.	Menemukan semua bug kalau kamu menatapnya.
+Braucht nichts und niemanden.	Tak butuh apa pun dan siapa pun.
+Der Müll von heute ist sein Abendessen.	Sampah hari ini jadi makan malamnya.
+Schreibt acht Nachrichten gleichzeitig.	Menulis delapan pesan sekaligus.
+Hat jeden Winter eine neue Nase.	Dapat hidung baru tiap musim dingin.
+Online ab 23 Uhr.	Online mulai jam 11 malam.
+Tanzt den Weg zum Honig.	Menari menuju madu.
+Zieht Ärger an.	Magnet masalah.
+Geht nie geradeaus.	Tak pernah jalan lurus.
+Hebt bei jeder Gelegenheit ab.	Kabur di setiap kesempatan.
+Antwortet innerhalb von drei Werktagen.	Membalas dalam tiga hari kerja.
+War schon hier, bevor du geklickt hast.	Sudah ada sebelum kamu klik.
+Kommt immer erst nach dem Blitz.	Selalu datang setelah kilat.
+Übt für das große Mondkonzert.	Latihan untuk konser bulan akbar.
+Zählt elektrische Schafe.	Menghitung domba listrik.
+Braucht drei Spiegel.	Butuh tiga cermin.
+Hat das Passwort zum Turm vergessen.	Lupa kata sandi menara.
+Lächelt freundlicher, als man denkt.	Senyumnya lebih ramah dari dugaanmu.
+Findet jedes Kleeblatt, nur keinen Parkplatz.	Nemu semua daun semanggi empat, tapi tidak tempat parkir.
+Kennt alle Geheimnisse und sagt keins.	Tahu semua rahasia dan tak membocorkannya.
+Grillt Marshmallows für das ganze Dorf.	Memanggang marshmallow untuk seisi desa.
+Es gibt ihn wirklich, frag Einhornbert.	Dia benar-benar ada, tanya saja Einhornbert.
+Hält sich für unauffällig.	Mengira tak ada yang memperhatikannya.
+Ist schnell auf hundertachtzig. Tausend.	Cepat naik darah. Di 1800 derajat.
+Sammelt versunkene Handys.	Mengoleksi HP yang tenggelam.
+Kommt an nichts im obersten Regal.	Tak bisa meraih apa pun di rak paling atas.
+Verschluckt Galaxien, spuckt Glitzer.	Menelan galaksi, memuntahkan glitter.
+Ihr gehört jeder Wasserfall.	Semua air terjun miliknya.
+Hat diese Karte schon morgen gezogen.	Sudah mengambil kartu ini besok.
+Welches Spiel hast du am längsten am Stück gespielt?	Game apa yang paling lama kamu mainkan sekali duduk?
+Was war dein peinlichster Moment in der Schule?	Apa momen paling memalukanmu di sekolah?
+Welches Lied hörst du heimlich gern?	Lagu apa yang diam-diam kamu nikmati?
+Wovor hattest du als Kind Angst?	Waktu kecil kamu takut apa?
+Welche App benutzt du viel zu oft?	Aplikasi apa yang terlalu sering kamu pakai?
+Was ist das Seltsamste, das du je gegessen hast?	Apa hal paling aneh yang pernah kamu makan?
+Welche Ausrede benutzt du am häufigsten?	Alasan apa yang paling sering kamu pakai?
+Was kannst du richtig schlecht?	Kamu payah banget di bidang apa?
+Worauf bist du stolz, erzählst es aber selten?	Apa kebanggaanmu yang jarang diceritakan?
+Welche Superkraft hättest du gern und wofür?	Mau kekuatan super apa dan buat apa?
+Was war dein lustigster Vertipper?	Apa typo terlucumu?
+Welchen Film kannst du mitsprechen?	Film apa yang dialognya kamu hafal?
+Was sammelst du oder hast du einmal gesammelt?	Kamu koleksi apa, atau dulu koleksi apa?
+Mit wem aus diesem Server würdest du auf eine Insel fahren?	Siapa dari server ini yang akan kamu ajak ke pulau?
+Was hast du zuletzt im Internet gesucht?	Apa yang terakhir kamu cari di internet?
+Welchen Spitznamen wirst du nicht mehr los?	Julukan apa yang susah banget lepas darimu?
+Was würdest du mit einem freien Jahr anfangen?	Kalau dapat cuti setahun, mau ngapain?
+Welches Essen kannst du nicht ausstehen?	Makanan apa yang tidak tahan kamu makan?
+Wann hast du zuletzt laut gelacht und worüber?	Kapan terakhir kamu ketawa ngakak, dan karena apa?
+Welche Serie hast du abgebrochen, obwohl alle sie lieben?	Acara apa yang kamu tinggalkan padahal semua orang suka?
+Was ist deine seltsamste Angewohnheit?	Apa kebiasaan teranehmu?
+Welche Figur aus einem Spiel wärst du gern für einen Tag?	Mau jadi karakter video game apa selama sehari?
+Was war dein schlechtester Haarschnitt?	Apa potongan rambut terburukmu?
+Was hast du zuletzt kaputt gemacht?	Apa barang terakhir yang kamu rusak?
+Welchen Ort möchtest du unbedingt einmal sehen?	Tempat apa yang pengin banget kamu lihat suatu hari?
+Was hättest du gern früher gelernt?	Apa yang mau kamu pelajari lebih awal?
+Bist du beim Verlieren ein guter Verlierer? Ein Beispiel bitte.	Kamu bisa terima kalah? Kasih contoh.
+Welches Geschenk hat dich am meisten gefreut?	Hadiah apa yang paling bikin kamu senang?
+Wie viele ungelesene Nachrichten hast du gerade?	Berapa pesanmu yang belum dibaca sekarang?
+Was ist das Netteste, das jemand für dich getan hat?	Apa hal paling baik yang pernah orang lakukan untukmu?
+Schreib deine nächste Nachricht nur mit Emojis.	Tulis pesanmu berikutnya pakai emoji saja.
+Beschreibe deinen Tag in genau fünf Wörtern.	Gambarkan harimu dalam tepat lima kata.
+Mach der Person über dir ein ehrliches Kompliment.	Beri pujian tulus ke orang di atasmu.
+Schreib einen Zweizeiler, der sich reimt.	Tulis dua baris yang berima.
+Erkläre, was ein Toaster ist, ohne „Brot“ zu schreiben.	Jelaskan apa itu pemanggang roti tanpa menulis “roti”.
+Erzähl den schlechtesten Witz, den du kennst.	Ceritakan lelucon paling garing darimu.
+Schreib die nächsten drei Nachrichten wie ein Pirat.	Tulis tiga pesanmu berikutnya ala bajak laut.
+Tippe „Der Bot ist der Beste“ mit geschlossenen Augen.	Ketik “Bot ini yang terbaik” sambil merem.
+Nenne in einer Nachricht zehn Tiere mit demselben Anfangsbuchstaben.	Sebut sepuluh hewan berhuruf awal sama dalam satu pesan.
+Erfinde einen neuen Feiertag und erkläre, wie man ihn feiert.	Ciptakan hari raya baru dan jelaskan cara merayakannya.
+Mach zehn Kniebeugen und schreib danach „Geschafft“.	Lakukan sepuluh squat lalu tulis “Selesai”.
+Verkaufe uns einen gebrauchten Löffel in drei Sätzen.	Jual sendok bekas ke kami dalam tiga kalimat.
+Zeichne in zwei Minuten eine Katze und zeig sie, wenn du magst.	Gambar kucing dalam dua menit dan pamerkan kalau mau.
+Schreib eine Filmkritik über dein letztes Essen.	Tulis ulasan film soal makanan terakhirmu.
+Halte eine Minute auf einem Bein durch und berichte.	Berdiri satu kaki semenit lalu ceritakan hasilnya.
+Schreib bis zur nächsten Runde jedes Wort klein.	Tulis semuanya pakai huruf kecil sampai ronde berikutnya.
+Erfinde einen Namen für eine Band aus allen, die hier mitspielen.	Ciptakan nama band untuk semua yang main di sini.
+Beschreibe deinen Lieblingsfilm so schlecht, dass wir raten müssen.	Ceritakan film favoritmu seburuk mungkin sampai kami harus menebak.
+Stell der Person unter dir eine Quizfrage.	Ajukan pertanyaan kuis ke orang di bawahmu.
+Schreib ein Haiku über deinen Schreibtisch.	Tulis haiku tentang mejamu.
+Antworte auf die nächste Frage nur mit Fragen.	Jawab pertanyaan berikut dengan bertanya.
+Nenne drei Dinge in deiner Nähe, die blau sind.	Sebut tiga benda biru di dekatmu.
+Erkläre dein Hobby, als wärst du ein Nachrichtensprecher.	Jelaskan hobimu seperti sedang baca berita.
+Trink ein Glas Wasser. Das tut sowieso gut.	Minum segelas air. Toh baik buatmu.
+Schreib einen Zungenbrecher und tippe ihn dreimal schnell.	Buat tongue twister dan ketik tiga kali dengan cepat.
+Erzähl eine Gruselgeschichte in einem einzigen Satz.	Ceritakan kisah seram dalam satu kalimat.
+Gib uns einen Lebenstipp aus der Sicht deines Kühlschranks.	Beri kami nasihat hidup dari sudut pandang kulkasmu.
+fliegen können	bisa terbang
+unsichtbar sein	tak terlihat
+nie wieder Musik hören	tak pernah dengar musik lagi
+nie wieder Filme schauen	tak pernah nonton film lagi
+immer zehn Minuten zu spät sein	selalu telat sepuluh menit
+immer eine Stunde zu früh sein	selalu datang sejam lebih awal
+mit Tieren reden	bicara dengan hewan
+jede Sprache der Welt sprechen	bisa semua bahasa di dunia
+in die Vergangenheit reisen	pergi ke masa lalu
+in die Zukunft reisen	pergi ke masa depan
+nur noch Pizza essen	cuma makan pizza
+nie wieder Pizza essen	tak pernah makan pizza lagi
+am Strand wohnen	tinggal di tepi pantai
+in den Bergen wohnen	tinggal di pegunungan
+einen Drachen als Haustier haben	punya naga peliharaan
+selbst ein Drache sein	jadi naga sendiri
+immer Sommer haben	musim panas selamanya
+immer Winter haben	musim dingin selamanya
+nie wieder schlafen müssen	tak perlu tidur lagi
+nie wieder essen müssen	tak perlu makan lagi
+berühmt sein	jadi terkenal
+unerkannt reich sein	kaya tanpa ada yang tahu
+drei Beine haben	punya tiga kaki
+drei Arme haben	punya tiga tangan
+in einem Baumhaus wohnen	tinggal di rumah pohon
+auf einem Hausboot wohnen	tinggal di rumah perahu
+jedes Spiel gewinnen	menang di semua game
+jede Prüfung bestehen	lulus semua ujian
+ein Jahr ohne Handy	setahun tanpa HP
+ein Jahr ohne Süßes	setahun tanpa yang manis
+Gedanken lesen	membaca pikiran
+Gegenstände mit Gedanken bewegen	menggerakkan benda dengan pikiran
+im Weltall Urlaub machen	liburan di luar angkasa
+am Meeresgrund Urlaub machen	liburan di dasar laut
+nur noch flüstern	cuma bisa berbisik
+nur noch schreien	cuma bisa berteriak
+ein Buch schreiben	menulis buku
+einen Film drehen	membuat film
+immer nasse Socken haben	kaus kaki selalu basah
+immer einen Stein im Schuh haben	selalu ada kerikil di sepatu
+doppelt so schnell lesen	membaca dua kali lebih cepat
+doppelt so schnell laufen	lari dua kali lebih cepat
+die Zeit anhalten	menghentikan waktu
+die Zeit zurückspulen	memutar balik waktu
+eine Woche im Dschungel	seminggu di hutan rimba
+eine Woche in der Arktis	seminggu di Arktik
+jeden Tag dasselbe Lied hören	dengar lagu yang sama tiap hari
+jeden Tag denselben Film sehen	nonton film yang sama tiap hari
+der beste Spieler im schlechtesten Team sein	pemain terbaik di tim terburuk
+der schlechteste Spieler im besten Team sein	pemain terburuk di tim terbaik
+ohne Internet leben	hidup tanpa internet
+ohne warmes Wasser leben	hidup tanpa air panas
+Superheld ohne Kostüm	superhero tanpa kostum
+Kostüm ohne Superkraft	punya kostum tanpa kekuatan
+eine Nacht im Museum	semalam di museum
+eine Nacht im Freizeitpark	semalam di taman hiburan
+nur noch reimen	cuma bicara berima
+nur noch singen	cuma bisa bernyanyi
+hundert Enten in Pferdegröße treffen	ketemu seratus bebek seukuran kuda
+ein Pferd in Entengröße treffen	ketemu satu kuda seukuran bebek
+immer die Wahrheit sagen	selalu jujur
+immer jede Lüge erkennen	selalu tahu setiap kebohongan
+Koch in einem Restaurant sein	jadi koki di restoran
+Gärtner in einem Schloss sein	jadi tukang kebun di istana
+einen Roboter als Helfer haben	punya robot pembantu
+einen Zauberstab mit drei Wünschen haben	punya tongkat tiga permintaan
+nie wieder Hausaufgaben oder Papierkram	bebas PR dan urusan berkas
+nie wieder putzen	tak perlu bersih-bersih lagi
+ein Konzert geben	menggelar konser
+ein Tor im Finale schießen	cetak gol di final
+0 = unbegrenzt	0 = tanpa batas
+Antwort	Jawaban
+Einschalten?	Aktifkan?
+Meldung beim Aufstieg (Server verwalten)	Pesan saat naik level (Kelola Server)
+Protokollieren?	Catat?
+Support-Tickets	Tiket bantuan
+Twitch-Kanal	Channel Twitch
+YouTube-Kanal	Channel YouTube
+alle	setiap
+an	aktif
+ankuendigen	publikasikan
+antwort	jawaban
+anzahl	jumlah
+art	jenis
+ausloeser	pemicu
+beitritte	anggota_masuk
+bekommst	dapat
+beschreibung	deskripsi
+bild	gambar
+bilder	foto
+danke	terima_kasih
+farbe	warna
+pause	jeda
+privat	pribadi
+bereich	area
+betrag	nominal
+bis	sampai
+bonusrolle	peran_bonus
+datei	file
+dauer	durasi
+effekt	efek
+einsatz	taruhan
+einzeln	tunggal
+erlaubt	diizinkan
+feld	petak
+frage	pertanyaan
+genau	persis
+gewinner	pemenang
+gibst	beri
+grund	alasan
+hoehen	treble
+kanal	channel
+karte	kartu
+kategorie	kategori
+kontoalter	usia_akun
+liste	kata
+loeschen	hapus
+mehrfach	ganda
+minuten	menit
+mitglied	anggota
+modell	model
+modus	mode
+monat	bulan
+nachricht_id	id_pesan
+nummer	nomor
+plaetze	kursi
+preis	hadiah
+protokoll	log
+prozent	persen
+pruefkanal	channel_tinjau
+quelle	sumber
+rolle	peran
+seite	sisi
+seiten	jumlah_sisi
+sekunden	detik
+sprache	bahasa
+stelle	posisi
+sterne	bintang
+strafe	hukuman
+stunde	jam
+stunden	berapa_jam
+tag	hari
+tage	berapa_hari
+thema	topik
+verwerfen	buang
+wann	kapan
+minen	ranjau
+ziel	target
+stufe	kesulitan
+klasse	kelas
+tier	peliharaan
+uebung	latihan
+wonach	oleh
+abgesagt	tidak ikut
+kosten	harga
+vielleicht	mungkin
+zugesagt	ikut

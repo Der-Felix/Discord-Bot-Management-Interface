@@ -8,18 +8,20 @@ use serenity::all::{
     CreateCommandOption, Permissions,
 };
 
-use super::{ai, community, economy, music, rooms, slash, tickets};
+use super::{ai, bump, community, confess, economy, music, rooms, slash, tickets};
 use crate::manager::Bot;
 
 type Groups = fn() -> Vec<CreateCommandOption>;
 
-const GROUPS: [(&str, Groups); 6] = [
+const GROUPS: [(&str, Groups); 8] = [
     ("music", music::manage),
     ("voice", rooms::manage),
     ("community", community::manage),
     ("tickets", tickets::manage),
     ("economy", economy::manage),
     ("ai", ai::manage),
+    ("confess", confess::manage),
+    ("bump", bump::manage),
 ];
 
 /// Gruppe mit dem Namen des Befehls, zu dem ihre Unterbefehle gehören.
