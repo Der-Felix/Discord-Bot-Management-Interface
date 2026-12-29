@@ -36,9 +36,12 @@ Alle Bilder und Videos zeigen Beispiel-Bots. Größer und zum Anhalten findest d
 
 ### Am Handy
 
-| Bedienung | Menü | Bot-Map | Einstellungen |
-|---|---|---|---|
-| ![Video: Bedienung auf dem Handy](docs/img/handy-film.webp) | ![Aufgeklapptes Menü auf dem Handy](docs/img/handy-menue.webp) | ![Bot-Map auf dem Handy](docs/img/handy-map.webp) | ![Level-Einstellungen auf dem Handy](docs/img/handy-level.webp) |
+<p align="center">
+  <img src="docs/img/handy-film.webp" width="24%" alt="Video: Bedienung auf dem Handy" />
+  <img src="docs/img/handy-menue.webp" width="24%" alt="Aufgeklapptes Menü auf dem Handy" />
+  <img src="docs/img/handy-map.webp" width="24%" alt="Bot-Map auf dem Handy" />
+  <img src="docs/img/handy-level.webp" width="24%" alt="Level-Einstellungen auf dem Handy" />
+</p>
 
 ### Dashboard
 
