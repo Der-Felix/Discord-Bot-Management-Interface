@@ -99,11 +99,14 @@ jobs:
           curl -fsS -b jar -H "$JSON" -d '{"name":"Probe"}' "$API/bots"
           curl -fsS http://127.0.0.1:9091/status.json | grep '"bots":\[\]'
           sleep 5
-          kill -TERM $pid && wait $pid
-          grep -q Probe discord-bmi.db && ls backups/discord-bmi-*.db
-          if grep -q 'nur dieser Test' discord-bmi.db; then exit 1; fi
+          kill -TERM $pid
+          wait $pid
+          # Jede Prüfung steht für sich: Vor einem && bricht die Shell bei einem Fehler nicht ab.
+          grep -q Probe discord-bmi.db
+          ls backups/discord-bmi-*.db
+          if grep -q 'nur dieser Test' discord-bmi.db*; then exit 1; fi
           DISCORD_BMI_STATE=discord-bmi.db ../target/release/bot-manager passwort-zuruecksetzen | grep "#reset="
-          if grep -q argon2id discord-bmi.db; then exit 1; fi
+          if grep -q argon2id discord-bmi.db*; then exit 1; fi
       - name: Programm startet unter Windows
         if: runner.os == 'Windows'
         run: |
@@ -137,7 +140,8 @@ jobs:
       - name: Installation als Dienst
         if: matrix.name == 'linux-x86_64'
         run: |
-          mkdir installation && tar -C installation -xzf dist/discord-bmi-linux-x86_64.tar.gz
+          mkdir installation
+          tar -C installation -xzf dist/discord-bmi-linux-x86_64.tar.gz
           ready() { curl -fsS --retry 20 --retry-connrefused --retry-delay 1 "$API/session"; }
           sudo installation/discord-bmi/install.sh
           ready
@@ -249,7 +253,8 @@ jobs:
           curl -fsS -b jar -H "$JSON" -d '{"name":"Container"}' "$API/bots"
           id=$(curl -fsS -b jar "$API/bots" | grep -oE '"id":"[0-9a-f-]{36}"' | cut -d'"' -f4)
           curl -fsS -b jar -X PUT -H "$JSON" -d '{"shown":true}' "$API/bots/$id/uptime/public"
-          docker compose down && docker compose up --detach
+          docker compose down
+          docker compose up --detach
           ready
           curl -fsS -b jar "$API/bots" | grep Container
           curl -fsS http://127.0.0.1:9091/status.json | grep Container

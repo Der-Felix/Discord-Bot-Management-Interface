@@ -1,6 +1,6 @@
 //! Bildkarten für Ränge und Begrüßungen, gezeichnet mit FFmpeg.
 
-use std::{path::PathBuf, process::Stdio, time::Duration};
+use std::{path::PathBuf, process::Stdio, sync::Once, time::Duration};
 
 use tokio::{fs, process::Command, sync::Semaphore};
 
@@ -61,8 +61,24 @@ fn text(file: &str, font: &str, size: u32, colour: &str, x: &str, y: u32) -> Str
     format!("drawtext=fontfile='{font}':textfile={file}:expansion=none:fontsize={size}:fontcolor={colour}:x={x}:y={y}")
 }
 
-/// PNG der Karte; `None`, wenn FFmpeg oder eine Schriftart fehlt.
+/// PNG der Karte; `None`, wenn FFmpeg oder eine Schriftart fehlt. Im Protokoll steht das nur
+/// einmal, sonst käme es bei jeder Begrüßung wieder.
 pub async fn render(card: &Card) -> Option<Vec<u8>> {
+    static TOLD: Once = Once::new();
+    let png = draw(card).await;
+    if png.is_none() {
+        TOLD.call_once(|| {
+            tracing::warn!(
+                "Bildkarten lassen sich nicht zeichnen, stattdessen kommt nur Text. Dafür \
+                 braucht es FFmpeg mit dem Filter „drawtext“ und eine Schriftart. Unter macOS \
+                 hilft „brew install ffmpeg-full“."
+            )
+        });
+    }
+    png
+}
+
+async fn draw(card: &Card) -> Option<Vec<u8>> {
     let font = FONTS.iter().find(|f| std::path::Path::new(f).is_file())?;
     let _slot = SLOTS.acquire().await.ok()?;
     let folder = std::env::temp_dir().join(format!("discord-bmi-{}", uuid::Uuid::new_v4()));

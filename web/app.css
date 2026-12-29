@@ -223,9 +223,12 @@ textarea {
 textarea {
   resize: vertical;
 }
-#openSources,
-#openPlayer,
-#openSounds {
+#lesson .more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#lesson .more:has(> :not([hidden])) {
   margin-top: 14px;
 }
 #soundServer,
@@ -314,9 +317,6 @@ textarea {
   display: block;
   margin-top: 12px;
   font-weight: 500;
-}
-#openSettings {
-  margin-top: 14px;
 }
 #settingsHelp {
   margin-right: auto;
@@ -5649,7 +5649,7 @@ textarea {
 }
 dl.counts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px 14px;
   margin: auto 0;
 }
@@ -6667,4 +6667,12 @@ select + .quickKeys {
 }
 #cookies > button {
   justify-self: start;
+}
+.tileBody:has(> .counts) {
+  container-type: inline-size;
+}
+@container (min-width: 420px) {
+  dl.counts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

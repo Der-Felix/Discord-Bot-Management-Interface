@@ -477,6 +477,17 @@ pub fn snapshot(file: &Path, target: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Uebernimmt beim Beenden alles aus der Datei `-wal` in die Datenbank. Wer danach nur die
+/// Datenbank kopiert, hat trotzdem alles.
+pub fn settle(file: &Path) -> Result<()> {
+    let conn = connect(file)?;
+    let busy: bool = conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |r| r.get(0))?;
+    match busy {
+        false => Ok(()),
+        true => Err(Error::Other("Die Datenbank ist noch in Benutzung.".into())),
+    }
+}
+
 /// Prueft eine zurueckgeholte Datenbank, ohne sie zu veraendern.
 pub fn is_intact(file: &Path) -> Result<()> {
     check(&Connection::open_with_flags(
@@ -828,6 +839,23 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn the_file_alone_is_complete_after_the_end() {
+        let folder = Folder::new();
+        // Beim Beenden sind die anderen Verbindungen noch offen.
+        let open = connect(&folder.db()).unwrap();
+        open.execute_batch("CREATE TABLE t (x); INSERT INTO t VALUES ('Probe');")
+            .unwrap();
+        let copy = folder.0.join("kopie.db");
+        let read = || -> rusqlite::Result<String> {
+            fs::copy(folder.db(), &copy).unwrap();
+            Connection::open(&copy)?.query_row("SELECT x FROM t", [], |r| r.get(0))
+        };
+        assert!(read().is_err());
+        settle(&folder.db()).unwrap();
+        assert_eq!(read().unwrap(), "Probe");
     }
 
     /// Jedes Modul mit Daten, so wie sie bis 0.2 in der JSON-Datei standen.

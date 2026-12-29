@@ -135,6 +135,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     tracing::info!("Beende laufende Bots …");
     bots.close().await;
+    if let Err(e) = state::settle(&state::path()) {
+        tracing::warn!("Die letzten Änderungen liegen noch in der Datei „-wal“: {e}");
+    }
     Ok(())
 }
 

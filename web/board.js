@@ -362,6 +362,8 @@ const kinds = {
     symbol: "stats",
     about: "Bots, Server, Befehle und Auffälligkeiten zusammen",
     size: [6, 2],
+    // Schmaler als das stehen die vier Zahlen in zwei Reihen.
+    wraps: 460,
     every: 3,
     draw(box) {
       return () => {
@@ -705,7 +707,12 @@ function placeTiles(grid) {
     columns = columnsOf(grid.clientWidth);
   if (columns === COLUMNS) return new Map(items.map((item) => [item, { x: item.x, y: item.y, w: item.w, h: item.h }]));
   // Kleine Kacheln, die auf dem Computer nur wegen ihrer Nachbarn hoch sind, brauchen den Platz hier nicht.
-  const tall = ({ h, thing: { kind } }) => (kinds[kind]?.small ? Math.min(h, kinds[kind].size[1] + 1) : h);
+  const { step, gap } = measure(grid);
+  const tall = (item) => {
+    const { small, size, wraps } = kinds[item.thing.kind] || {};
+    if (wraps && narrow(item, columns) * step - gap < wraps) return Math.max(item.h, size[1] + 1);
+    return small ? Math.min(item.h, size[1] + 1) : item.h;
+  };
   return fullRows(items, columns, (item) => narrow(item, columns), tall);
 }
 // Lässt Kacheln vom Anker aus wachsen, bis eine andere oder der Rand kommt. Das betrifft nur die

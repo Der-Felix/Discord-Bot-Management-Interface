@@ -435,7 +435,25 @@ mod os {
     }
 
     pub fn up() -> Option<u64> {
-        None
+        let mut began = std::mem::MaybeUninit::<libc::timeval>::zeroed();
+        let mut size = size_of::<libc::timeval>();
+        // SAFETY: Der Name endet mit 0, `size` nennt die Groesse von `began`. Mit Nullen ist
+        // der Wert gueltig.
+        let began = unsafe {
+            let done = libc::sysctlbyname(
+                c"kern.boottime".as_ptr(),
+                began.as_mut_ptr().cast(),
+                &mut size,
+                std::ptr::null_mut(),
+                0,
+            );
+            (done == 0).then(|| began.assume_init())
+        }?;
+        let began = u64::try_from(began.tv_sec).ok().filter(|at| *at > 0)?;
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?;
+        Some(now.as_secs().saturating_sub(began))
     }
 }
 
@@ -515,6 +533,8 @@ mod tests {
         let (worked, memory) = os::own().unwrap();
         assert!(worked > began.0, "der Test hat gerechnet");
         assert!(memory > 1 << 20, "{memory}");
+        let up = os::up().unwrap();
+        assert!((1..20 * 365 * 86_400).contains(&up), "{up}");
         for space in [os::memory().unwrap(), os::disk(Path::new(".")).unwrap()] {
             assert!(
                 space.used <= space.total && space.total > 1 << 28,

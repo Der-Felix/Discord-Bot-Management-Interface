@@ -2,6 +2,13 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 0.14.1 (2026-12-29)
+
+- Auf dem Mac nutzt der Bot jetzt auch `ffmpeg-full` von Homebrew. Mit dem normalen `ffmpeg` fehlen die Bildkarten für Ränge und Begrüßungen, darauf weist nun das Protokoll hin
+- Nach dem Beenden steht alles in der Datenbank selbst. Bisher lagen die letzten Änderungen noch in der Datei daneben, eine Kopie der Datenbank allein war dann unvollständig
+- Das Dashboard zeigt auf dem Mac, wie lange das Gerät schon läuft
+- Auf dem Handy zeigt die Kachel „Zahlen“ alle vier Werte, und im Fenster „Musik“ haben die Knöpfe wieder Abstand
+
 ## 0.14.0 (2026-12-29)
 
 - Der Link zur Statusseite stimmt jetzt auch ohne eigene Domain für sie: Zeigt die Startseite die öffentlichen Bots, steht überall die Adresse des Dashboards

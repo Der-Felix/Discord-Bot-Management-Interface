@@ -340,7 +340,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 |---|---|
 | `latest` | immer die neueste Version, das ist die Voreinstellung |
 | `0.14` oder `0` | die neueste aus dieser Reihe |
-| `0.14.0` | genau diese Version |
+| `0.14.1` | genau diese Version |
 
 **Aktualisieren:** `docker compose pull` und danach `docker compose up --detach`. Das Image wird jede Woche neu gebaut, damit `yt-dlp` und Debian aktuell bleiben. Es lohnt sich also auch ohne neue Version. Von selbst geht es zum Beispiel jeden Montag mit dieser Zeile in `crontab -e`, der Ordner ist deiner:
 
@@ -348,7 +348,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 30 6 * * 1 cd /opt/discord-bmi-docker && docker compose pull --quiet && docker compose up --detach
 ```
 
-**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.14.0` in die Datei `.env` neben `compose.yaml`.
+**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.14.1` in die Datei `.env` neben `compose.yaml`.
 
 **Selbst bauen:** `docker compose up --build --detach` baut das Image aus dem Quelltext.
 
@@ -367,7 +367,7 @@ xattr -d com.apple.quarantine discord-bmi
 ./discord-bmi
 ```
 
-FFmpeg und `yt-dlp` installierst du mit `brew install ffmpeg yt-dlp`.
+FFmpeg und `yt-dlp` installierst du mit `brew install ffmpeg-full yt-dlp`. Das normale `ffmpeg` von Homebrew spielt auch Musik, kann aber keine Schrift zeichnen. Dann fehlen die Bildkarten für Ränge und Begrüßungen.
 
 ### Selbst bauen
 

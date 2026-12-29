@@ -172,7 +172,21 @@ pub(in crate::discord) fn ffmpeg() -> PathBuf {
                 .map(|d| d.join(format!("ffmpeg{}", std::env::consts::EXE_SUFFIX)))
         })
         .filter(|p| p.is_file())
+        .or_else(complete)
         .unwrap_or_else(|| "ffmpeg".into())
+}
+
+/// Das normale FFmpeg von Homebrew kann keine Schrift zeichnen. Das vollständige legt Homebrew
+/// nicht in den PATH.
+fn complete() -> Option<PathBuf> {
+    #[cfg(target_os = "macos")]
+    for start in ["/opt/homebrew", "/usr/local"] {
+        let file = PathBuf::from(start).join("opt/ffmpeg-full/bin/ffmpeg");
+        if file.is_file() {
+            return Some(file);
+        }
+    }
+    None
 }
 
 pub(in crate::discord) async fn has_ffmpeg() -> bool {
