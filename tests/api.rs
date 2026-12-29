@@ -2427,11 +2427,9 @@ async fn second_factor_protects_the_sign_in() {
     let bad = Some(json!({"code": "12345"}));
     let (status, _) = ask(&t.app, &t.anna, put.clone(), "/api/second", bad).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    let mut req = request(
-        put.clone(),
-        "/api/second",
-        Some(json!({"code": app_code(&setup, 0)})),
-    );
+    // Nur einmal berechnen: Nach 30 Sekunden kaeme sonst schon der naechste, gueltige Code.
+    let used = app_code(&setup, 0);
+    let mut req = request(put.clone(), "/api/second", Some(json!({"code": used})));
     req.headers_mut()
         .insert(header::COOKIE, t.anna.parse().unwrap());
     let res = t.app.clone().oneshot(req).await.unwrap();
@@ -2457,10 +2455,7 @@ async fn second_factor_protects_the_sign_in() {
     let res = res.await.unwrap();
     assert_eq!(res.status(), StatusCode::ACCEPTED);
     assert!(!res.headers().contains_key(header::SET_COOKIE));
-    assert_eq!(
-        enter(with(&app_code(&setup, 0))).await.0,
-        StatusCode::BAD_REQUEST
-    );
+    assert_eq!(enter(with(&used)).await.0, StatusCode::BAD_REQUEST);
     assert_eq!(
         enter(with(&app_code(&setup, 1))).await.0,
         StatusCode::NO_CONTENT
