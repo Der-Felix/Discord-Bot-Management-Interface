@@ -115,13 +115,14 @@ sudo ./discord-bmi/install.sh</pre></div>
             <p>Der Aufbau ist für Linux-Server gedacht, weil der Container das Netz des Servers nutzt.</p>
             <div class="code"><pre>git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git discord-bmi
 cd discord-bmi
-docker compose up --build --detach</pre></div>
+docker compose pull
+docker compose up --detach</pre></div>
             <p>Öffne das Dashboard von deinem PC aus über einen SSH-Tunnel.</p>
             <div class="code"><pre>ssh -N -L 9090:127.0.0.1:9090 benutzer@server</pre></div>
-            <p>Bots und Musik liegen im Volume <code>discord-bmi</code>. So aktualisierst du auch <code>yt-dlp</code>:</p>
-            <div class="code"><pre>git pull
-docker compose build --no-cache --pull
+            <p>Bots und Musik liegen im Volume <code>discord-bmi</code>. So aktualisierst du:</p>
+            <div class="code"><pre>docker compose pull
 docker compose up --detach</pre></div>
+            <p>Voreingestellt ist <code>:latest</code>, also immer die neueste Version. Das Image wird jede Woche mit aktuellem <code>yt-dlp</code> neu gebaut. Willst du bei einer Version bleiben, schreib <code>DISCORD_BMI_VERSION=0.13.0</code> in die Datei <code>.env</code> neben <code>compose.yaml</code>. Selbst bauen geht mit <code>docker compose up --build --detach</code>.</p>
           </div>
           <div class="tab" role="tabpanel" id="windows" aria-labelledby="t3">
             <h3>Windows</h3>
@@ -456,9 +457,11 @@ KEY=bmi_…</pre></div>
 
         <section id="system">
           <h2>Sicherheitscheck und Updates</h2>
-          <p class="lead">Unter „Verwaltung → System“ steht, was an deinem Server noch offen ist und ob es eine neue Version gibt.</p>
-          <p>Der Check nennt zum Beispiel Admins ohne zweiten Faktor, alte Sicherungen, ein ablaufendes Zertifikat oder wenig Speicherplatz und führt dich zur passenden Seite. Nach neuen Versionen fragt der Server einmal am Tag bei GitHub, das lässt sich abschalten. Installiert wird nichts von selbst.</p>
-          <div class="wide"><figure><button type="button" class="shot" aria-label="Bild vergrößern: Sicherheitscheck mit laufender Version und den offenen Punkten"><img src="img/system.webp" width="2000" height="1558" alt="Sicherheitscheck mit laufender Version und den offenen Punkten" loading="lazy" /></button><figcaption><strong>Sicherheitscheck.</strong> Was offen ist, steht oben, mit dem Weg dorthin.</figcaption></figure></div>
+          <p class="lead">Unter „Verwaltung → System“ steht, was an deinem Server noch offen ist. Welche Version läuft und ob es eine neue gibt, siehst du unten in der Seitenleiste.</p>
+          <p>Der Check nennt zum Beispiel Admins ohne zweiten Faktor, alte Sicherungen, ein ablaufendes Zertifikat oder wenig Speicherplatz und führt dich zur passenden Seite.</p>
+          <div class="wide"><figure><button type="button" class="shot" aria-label="Bild vergrößern: Sicherheitscheck mit laufender Version und den offenen Punkten"><img src="img/system.webp" width="2000" height="1559" alt="Sicherheitscheck mit laufender Version und den offenen Punkten" loading="lazy" /></button><figcaption><strong>Sicherheitscheck.</strong> Was offen ist, steht oben, mit dem Weg dorthin.</figcaption></figure></div>
+          <p>Ein Klick auf die Version zeigt, was sich in jeder Version geändert hat. Nach neuen fragt der Server einmal am Tag bei GitHub, das lässt sich abschalten. Gibt es eine, stehen dort die Neuerungen und die Befehle zum Aktualisieren. Installiert wird nichts von selbst.</p>
+          <div class="wide"><figure><button type="button" class="shot" aria-label="Bild vergrößern: Seite „Version &amp; Updates“ mit den Neuerungen und den Befehlen zum Aktualisieren"><img src="img/version.webp" width="2000" height="1324" alt="Seite „Version &amp; Updates“ mit den Neuerungen und den Befehlen zum Aktualisieren" loading="lazy" /></button><figcaption><strong>Version &amp; Updates.</strong> Links steht, was neu ist, rechts, wie du aktualisierst. Die Nummern im Bild sind Beispiele.</figcaption></figure></div>
           <p>Braucht eine neue Version einen anderen Aufbau der Datenbank, legt sie vorher die Kopie <code>backups/discord-bmi-vor-update.db</code> an. Damit kommst du zur alten Version zurück, wie es genau geht, steht in der <a href="https://github.com/Der-Felix/Discord-Bot-Management-Interface#aktualisieren-und-zurück">README</a>.</p>
         </section>
 

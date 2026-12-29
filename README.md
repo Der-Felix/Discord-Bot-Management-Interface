@@ -240,7 +240,11 @@ Unter **Verwaltung → System** sehen Admins, was noch offen ist: Admins ohne zw
 
 ### Aktualisieren und zurück
 
-Einmal am Tag fragt der Server bei GitHub nach der neuesten Version. Gibt es eine, steht „Neu“ neben **Verwaltung**. Unter **Verwaltung → System** schaltest du das ab und liest, was sich geändert hat. Installiert wird nichts von selbst. Alle Änderungen stehen auch in der [Änderungsliste](CHANGELOG.md).
+![Seite „Version & Updates“ mit den Neuerungen und den Befehlen zum Aktualisieren](docs/img/version.webp)
+
+Unten in der Seitenleiste steht, welche Version läuft. Ein Klick darauf zeigt jedem Konto, was sich in jeder Version geändert hat.
+
+Einmal am Tag fragt der Server bei GitHub nach der neuesten Version. Gibt es eine, sehen Admins dort „Update“, die Neuerungen und die passenden Befehle zum Kopieren. Auf derselben Seite schaltest du die tägliche Suche ab. Installiert wird nichts von selbst. Alle Änderungen stehen auch in der [Änderungsliste](CHANGELOG.md).
 
 **Aktualisieren:** Beende das Programm, ersetze es durch das neue und starte wieder. Braucht die neue Version einen anderen Aufbau der Datenbank, legt sie vorher eine Kopie an: `backups/discord-bmi-vor-update.db`. Sie bleibt 14 Tage.
 
@@ -324,10 +328,29 @@ Kommst du von Version 0.4, heißt dein Konto zuerst `admin`, das Passwort bleibt
 ```sh
 git clone https://github.com/Der-Felix/Discord-Bot-Management-Interface.git discord-bmi
 cd discord-bmi
-docker compose up --build --detach
+docker compose pull
+docker compose up --detach
 ```
 
-Der Container nutzt das Netz des Servers, damit das Dashboard nur dort erreichbar bleibt. Öffne es über denselben SSH-Tunnel. Bots und Musik liegen im Volume `discord-bmi`. `yt-dlp` aktualisierst du mit `docker compose build --no-cache --pull` und `docker compose up --detach`.
+Der Container nutzt das Netz des Servers, damit das Dashboard nur dort erreichbar bleibt. Öffne es über denselben SSH-Tunnel. Bots und Musik liegen im Volume `discord-bmi`.
+
+Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-management-interface`:
+
+| Tag | Was du bekommst |
+|---|---|
+| `latest` | immer die neueste Version, das ist die Voreinstellung |
+| `0.13` oder `0` | die neueste aus dieser Reihe |
+| `0.13.0` | genau diese Version |
+
+**Aktualisieren:** `docker compose pull` und danach `docker compose up --detach`. Das Image wird jede Woche neu gebaut, damit `yt-dlp` und Debian aktuell bleiben. Es lohnt sich also auch ohne neue Version. Von selbst geht es zum Beispiel jeden Montag mit dieser Zeile in `crontab -e`, der Ordner ist deiner:
+
+```
+30 6 * * 1 cd /opt/discord-bmi-docker && docker compose pull --quiet && docker compose up --detach
+```
+
+**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.13.0` in die Datei `.env` neben `compose.yaml`.
+
+**Selbst bauen:** `docker compose up --build --detach` baut das Image aus dem Quelltext.
 
 ### Windows
 

@@ -29,7 +29,7 @@ use crate::{
     door::Door,
     legal::{self, Texts},
     offsite::Offsite,
-    release::News,
+    release::{self, News},
 };
 
 const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
@@ -75,7 +75,7 @@ const PUBLIC: [&str; 36] = [
     "/api/monitoring/checkmk",
 ];
 /// Eigene Angelegenheiten, die jedes Konto selbst regelt.
-const OWN: [&str; 26] = [
+const OWN: [&str; 27] = [
     "/api/bots",
     // Nur von Bots, deren Protokoll dieses Konto lesen darf.
     "/api/trouble",
@@ -87,6 +87,7 @@ const OWN: [&str; 26] = [
     "/api/outside/feeds/{feed}",
     // Wer das sehen darf, prueft der Weg selbst.
     "/api/system",
+    "/api/version",
     "/api/me",
     "/api/name",
     "/api/password",
@@ -858,6 +859,7 @@ async fn session(
             "short": who.short,
             "length": rules.length,
             "load": who.admin || rules.load,
+            "version": release::OWN,
             "newer": a.news.get().filter(|_| who.admin).and_then(|news| news.newer()),
             "tastes": a.auth.tastes(who.id).await?,
             "passkeys": a.site(&headers).is_ok(),

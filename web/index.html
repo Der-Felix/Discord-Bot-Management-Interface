@@ -83,7 +83,7 @@
         <a href="#modules" data-icon="grid"><span>Module</span></a>
         <a href="#log" data-icon="pulse"><span>Aktivität</span></a>
         <a href="#public" class="ownBoard" data-icon="globe"><span>Statusseite</span></a>
-        <a href="#users" class="manage-link" data-icon="shield" hidden><span>Verwaltung</span><b class="fresh" hidden>Neu</b></a>
+        <a href="#users" class="manage-link" data-icon="shield" hidden><span>Verwaltung</span></a>
       </nav>
       <div class="botGroup">
         <div class="sideLabel">
@@ -96,6 +96,9 @@
         </div>
         <div id="shortcuts"></div>
       </div>
+      <nav class="railFoot" aria-label="Programm">
+        <a href="#version" data-icon="download" id="versionLink"><span>Version</span><b class="fresh" hidden>Update</b></a>
+      </nav>
     </header>
     <p id="offline" role="status" hidden>Keine Verbindung zum Server. Ein neuer Versuch läuft …</p>
     <main>
@@ -220,6 +223,13 @@
           </div>
           <p class="err" role="alert"></p>
           <div id="publicBody"></div>
+        </section>
+        <section id="versionPage" hidden>
+          <div class="heading">
+            <h2>Version &amp; Updates</h2>
+          </div>
+          <p class="err" role="alert"></p>
+          <div id="versionBody"></div>
         </section>
         <section id="people" hidden>
           <div class="heading">
@@ -434,17 +444,10 @@
                 <h3 id="releaseTitle">Version</h3>
                 <p id="releaseText"></p>
               </div>
-              <a class="outline" id="releaseLink" target="_blank" rel="noopener noreferrer" hidden>Ansehen ↗</a>
-              <button type="button" class="outline" id="releaseLook" data-icon="search">Jetzt nachsehen</button>
+              <a class="outline" href="#version">Version &amp; Updates</a>
             </div>
-            <label class="check"><input type="checkbox" id="releaseOn" />Jeden Tag nach einer neuen Version sehen</label>
-            <small>Der Server fragt dafür GitHub nach der neuesten Nummer. GitHub sieht dabei nur seine IP-Adresse. Installiert wird nichts von selbst.</small>
             <h3>Sicherheitscheck</h3>
             <div class="findings" id="safetyList" role="status"></div>
-            <details id="changes">
-              <summary>Was sich geändert hat</summary>
-              <div></div>
-            </details>
           </div>
           <div data-part="entries" hidden>
             <div class="partHead"><p>Wer hat zuletzt was geändert? Einträge bleiben ein Jahr, Adressen und Namen gelöschter Konten 90 Tage.</p></div>

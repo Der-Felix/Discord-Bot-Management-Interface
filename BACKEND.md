@@ -32,7 +32,7 @@ cargo clippy --all-targets
 
 ## Server und automatische Builds
 
-`deploy/` enthält den systemd-Dienst, das Installationsskript und den täglichen Abruf von `yt-dlp` mit Prüfsumme. `Dockerfile` und `compose.yaml` bauen denselben Aufbau als Container. `install.sh` ruft `harden.sh` auf, das unter Debian und Ubuntu Sicherheitsupdates und eine Firewall einschaltet. `install.sh --domain` und das Compose-Profil `https` stellen Caddy davor, `deploy/checkmk` enthält die Skripte für Checkmk. `.github/workflows/build.yml` prüft jeden Stand auf Linux (x86-64, ARM), Windows und macOS (Apple-Chip, Intel), installiert den Dienst zur Probe, liest ihn mit einem echten Checkmk-Server aus und legt die Archive ab. Ein Tag wie `v1.2.3` veröffentlicht sie, sobald Linux, Windows und Docker fertig sind. Die Archive für macOS trägt der Job `release-macos` nach. Bekommt GitHub keinen Mac, startest du den Lauf mit „Re-run failed jobs“ neu, das Release bleibt dabei stehen. `cargo deny check advisories bans sources` prüft die Pakete, Ausnahmen stehen mit Grund in `deny.toml`. Ein Tag wie `v0.2.0` veröffentlicht sie als Release.
+`deploy/` enthält den systemd-Dienst, das Installationsskript und den täglichen Abruf von `yt-dlp` mit Prüfsumme. `Dockerfile` und `compose.yaml` bauen denselben Aufbau als Container. `install.sh` ruft `harden.sh` auf, das unter Debian und Ubuntu Sicherheitsupdates und eine Firewall einschaltet. `install.sh --domain` und das Compose-Profil `https` stellen Caddy davor, `deploy/checkmk` enthält die Skripte für Checkmk. `.github/workflows/build.yml` prüft jeden Stand auf Linux (x86-64, ARM), Windows und macOS (Apple-Chip, Intel), installiert den Dienst zur Probe, liest ihn mit einem echten Checkmk-Server aus und legt die Archive ab. Ein Tag wie `v1.2.3` veröffentlicht sie, sobald Linux, Windows und Docker fertig sind. Der Job `release-docker` stellt danach die geprüften Images für amd64 und arm64 als `1.2.3`, `1.2`, `1` und `latest` bereit. `.github/workflows/image.yml` baut das neueste Image jeden Montag neu und übernimmt das Programm darin unverändert, neu sind `yt-dlp`, FFmpeg und Debian. GitHub schaltet solche Zeitpläne ab, wenn im Repository 60 Tage nichts passiert. Die Archive für macOS trägt der Job `release-macos` nach. Bekommt GitHub keinen Mac, startest du den Lauf mit „Re-run failed jobs“ neu, das Release bleibt dabei stehen. `cargo deny check advisories bans sources` prüft die Pakete, Ausnahmen stehen mit Grund in `deny.toml`.
 
 ## API
 
@@ -67,7 +67,8 @@ Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 | `GET /api/system` | `200`, Auslastung von Prozessor, Arbeitsspeicher und Festplatte, dazu der Verlauf von 30 Minuten. Für Admins, für andere nur mit der Regel `load` | `403` |
 | `GET /api/trouble` | `200`, die neuesten 100 Warnungen und Fehler der Bots, die das Konto verwalten darf, je mit `bot` | |
 | `GET /api/activity` | `200`, die neuesten Einträge aller Bots, die das Konto verwalten darf, je mit `bot` | |
-| `GET /api/safety` (Admin) | Laufende und neueste Version, die Liste des Sicherheitschecks je mit `state` (`good`, `note`, `bad`), `title`, `text`, `help?` und die Änderungen je Version | |
+| `GET /api/version` | Laufende Version `own` und die Änderungen je Version. Für Admins dazu `release` mit der neuesten Version, ihren Neuerungen `news` und der Art der Installation `setup` | |
+| `GET /api/safety` (Admin) | Laufende und neueste Version und die Liste des Sicherheitschecks je mit `state` (`good`, `note`, `bad`), `title`, `text`, `help?` | |
 | `POST /api/safety` (Admin) | Sieht sofort bei GitHub nach einer neuen Version, höchstens einmal in der Minute | `502` GitHub antwortet nicht |
 | `PUT /api/safety` (Admin) `{on}` | Tägliche Suche nach neuen Versionen an oder aus | |
 | `GET`, `PUT`, `DELETE /api/door` (Admin), `PUT` mit `{mode, address, status, port, redirect, strict, chain?, key?}` | Zugang von außen: `off`, `proxy` oder `own` mit eigenem Zertifikat (PEM). `GET` nennt Ablauf, Namen und Prüfsumme, nie den Schlüssel. `DELETE` löscht das Zertifikat | `400` passt nicht zusammen, abgelaufen oder Port belegt, `403` |
@@ -303,7 +304,7 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | `src/auth/personal.rs`, `src/discord/privacy.rs` | Auskunft, Löschen und Fristen für Konten und Mitglieder |
 | `src/legal.rs`, `src/web/legal.rs` | Impressum, Datenschutzerklärung und ihr Entwurf |
 | `src/offsite.rs` | Verschlüsselte Sicherung an einem zweiten Ort und Zurückholen |
-| `src/release.rs` | Suche nach neuen Versionen. Aus der Antwort gelten nur Nummer und Datum. Liest auch `CHANGELOG.md` |
+| `src/release.rs` | Suche nach neuen Versionen. Aus der Antwort gelten nur Nummer und Datum. Die Änderungen neuerer Versionen kommen aus deren `CHANGELOG.md`, als reiner Text mit festen Grenzen |
 | `src/web/safety.rs` | Sicherheitscheck unter **Verwaltung → System** |
 | `src/auth/watchers.rs`, `src/web/monitoring.rs` | Schlüssel und Ausgabe für Checkmk |
 | `src/web/own.rs` | Passkeys, Geräte und Adresse des eigenen Kontos |

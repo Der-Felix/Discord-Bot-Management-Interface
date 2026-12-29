@@ -1,0 +1,94 @@
+name: Docker-Image auffrischen
+
+# Das Programm bleibt gleich. Neu sind yt-dlp, FFmpeg und die Sicherheitsupdates von Debian.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: image
+
+env:
+  IMAGE: ghcr.io/der-felix/discord-bot-management-interface
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.latest.outputs.tag }}
+    steps:
+      - id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          echo "$tag" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, os: ubuntu-latest }
+          - { arch: arm64, os: ubuntu-24.04-arm }
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+          persist-credentials: false
+      - run: docker build --pull --no-cache --build-arg "PROGRAM=$IMAGE:${TAG#v}" --tag "$IMAGE:latest" .
+      - name: Container antwortet
+        run: |
+          docker compose up --no-build --pull never --detach
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:9090/api/session
+          docker compose exec -T discord-bmi /opt/discord-bmi/yt-dlp --version
+          docker compose exec -T discord-bmi ffmpeg -version | head -n 1
+      - run: docker tag "$IMAGE:latest" "image:${{ matrix.arch }}" && docker save "image:${{ matrix.arch }}" | gzip -1 > image-${{ matrix.arch }}.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.arch }}
+          path: image-${{ matrix.arch }}.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+          merge-multiple: true
+      - id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          for file in image-*.tar.gz; do docker load --input "$file"; done
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          digest=$(sh .github/image.sh "$IMAGE" "${TAG#v}")
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true

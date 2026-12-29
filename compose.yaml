@@ -1,5 +1,8 @@
 services:
   discord-bmi:
+    # Das fertige Image, immer die neueste Version. Eine feste Nummer trägst du in die Datei
+    # .env ein, z. B. DISCORD_BMI_VERSION=1.0.0. Mit --build baust du es selbst aus dem Quelltext.
+    image: ghcr.io/der-felix/discord-bot-management-interface:${DISCORD_BMI_VERSION:-latest}
     build: .
     init: true
     restart: unless-stopped

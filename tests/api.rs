@@ -16,7 +16,7 @@ use axum::{
 use bot_manager::{
     auth::Auth,
     manager::{Connector, Exit, Manager, Session, Status, MODULES},
-    release::{Lookup, News},
+    release::{Lookup, News, Question},
     uptime::{self, Monitor},
     web,
 };
@@ -1353,6 +1353,7 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
         (Method::GET, "/api/legal".into()),
         (Method::PUT, "/api/legal".into()),
         (Method::POST, "/api/legal/draft".into()),
+        (Method::GET, "/api/version".into()),
         (Method::GET, "/api/safety".into()),
         (Method::POST, "/api/safety".into()),
         (Method::PUT, "/api/safety".into()),
@@ -1411,10 +1412,21 @@ async fn an_admin_sees_what_is_missing_and_what_is_new() {
         .as_str()
         .unwrap()
         .contains("Chef"));
-    assert_eq!(v["changes"][0]["version"], env!("CARGO_PKG_VERSION"));
+    let own = env!("CARGO_PKG_VERSION");
+    let (status, v) = get("/api/version").await;
+    assert_eq!((status, &v["release"]), (StatusCode::OK, &Value::Null));
+    assert_eq!(v["own"], own);
+    assert_eq!(v["changes"][0]["version"], own);
+    assert_eq!(get("/api/session").await.1["version"], own);
 
     let answer = r#"{"tag_name": "v999.1.0", "published_at": "2027-01-02T03:04:05Z", "html_url": "https://evil.example/"}"#;
-    let lookup: Lookup = Arc::new(move || async move { Some(answer.to_owned()) }.boxed());
+    let lookup: Lookup = Arc::new(move |question| {
+        let text = match question {
+            Question::Latest => answer,
+            Question::Changes(_) => "## 999.1.0 (2027-01-02)\n- Viel Neues\n",
+        };
+        async move { Some(text.to_owned()) }.boxed()
+    });
     let news = News::new(access.auth.clone(), lookup);
     assert!(access.news.set(news).is_ok());
     let look = ask(&app, &admin, Method::POST, "/api/safety", None).await;
@@ -1424,6 +1436,26 @@ async fn an_admin_sees_what_is_missing_and_what_is_new() {
     let link = v["release"]["link"].as_str().unwrap();
     assert!(link.starts_with("https://github.com/Der-Felix/") && link.ends_with("/v999.1.0"));
     assert_eq!(get("/api/session").await.1["newer"], "999.1.0");
+    let (_, v) = get("/api/version").await;
+    assert_eq!(v["release"]["news"][0]["items"], json!(["Viel Neues"]));
+
+    // Ein Konto ohne Rechte liest die Aenderungen, vom Update erfaehrt es nichts.
+    let invite = Some(json!({"admin": false, "bots": 1}));
+    let (_, v) = ask(&app, &admin, Method::POST, "/api/invites", invite).await;
+    let link = v["link"].as_str().unwrap();
+    let token = link.split_once("#invite=").unwrap().1;
+    let join = json!({"token": token, "name": "Anna", "password": "noch ein langer Satz"});
+    let join = request(Method::POST, "/api/join", Some(join));
+    let anna = cookie(app.clone().oneshot(join).await.unwrap()).0;
+    let (status, v) = ask(&app, &anna, Method::GET, "/api/version", None).await;
+    assert_eq!((status, &v["release"]), (StatusCode::OK, &Value::Null));
+    assert_eq!(v["changes"][0]["version"], own);
+    let (_, v) = ask(&app, &anna, Method::GET, "/api/session", None).await;
+    assert_eq!((&v["version"], &v["newer"]), (&json!(own), &Value::Null));
+    for method in [Method::GET, Method::POST] {
+        let (status, _) = ask(&app, &anna, method, "/api/safety", None).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+    }
 
     let off = Some(json!({"on": false}));
     let done = ask(&app, &admin, Method::PUT, "/api/safety", off).await;
@@ -1955,7 +1987,7 @@ async fn only_admins_manage_accounts() {
     let (status, v) = ask(&t.app, &t.anna, Method::GET, "/api/session", None).await;
     let expected = json!({"signed_in": true, "name": "Anna", "admin": false, "bots": 0, "must": false,
             "users": false, "history": false, "passkeys": false, "short": false, "length": 12,
-            "load": false, "newer": null, "tastes": {},
+            "load": false, "newer": null, "tastes": {}, "version": env!("CARGO_PKG_VERSION"),
             "legal": {"imprint": false, "privacy": false}});
     assert_eq!((status, v), (StatusCode::OK, expected));
 

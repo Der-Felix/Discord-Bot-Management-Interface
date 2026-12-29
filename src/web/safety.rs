@@ -42,6 +42,8 @@ struct Turn {
 pub fn routes(access: Arc<Access>) -> Router {
     Router::new()
         .route("/api/safety", get(show).post(look).put(turn))
+        // Den darf jedes Konto lesen.
+        .route("/api/version", get(version))
         .with_state(access)
 }
 
@@ -59,9 +61,18 @@ async fn show(State(a): Shared, Extension(bots): Extension<Bots>) -> ApiResult<J
         None => None,
     };
     let checks = judge(&gather(&a, &bots).await?);
+    Ok(Json(json!({ "release": release, "checks": checks })))
+}
+
+/// Was hier laeuft und was sich geaendert hat. Ob es ein Update gibt, sehen nur Admins.
+async fn version(State(a): Shared, Extension(who): Extension<Who>) -> ApiResult<Json<Value>> {
+    let release = match a.news.get().filter(|_| who.admin) {
+        Some(news) => Some(news.view().await?),
+        None => None,
+    };
     let changes = release::changes();
     Ok(Json(
-        json!({ "release": release, "checks": checks, "changes": changes }),
+        json!({ "own": release::OWN, "release": release, "changes": changes }),
     ))
 }
 

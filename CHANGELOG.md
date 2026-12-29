@@ -2,13 +2,20 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
-## 0.12.1
+## 0.13.0 (2026-12-29)
+
+- Neue Seite „Version & Updates“, unten in der Seitenleiste: welche Version läuft, was sich in jeder Version geändert hat und ob es eine neue gibt
+- Vor einem Update steht dort, was neu ist, und die passenden Befehle zum Kopieren für Docker oder den Dienst unter Linux
+- Fertiges Docker-Image für Intel, AMD und ARM. Mit `:latest` läuft immer die neueste Version, eine feste Nummer geht auch
+- Das Docker-Image wird jede Woche mit aktuellem yt-dlp und den Sicherheitsupdates von Debian neu gebaut
+
+## 0.12.1 (2026-12-29)
 
 - Enthält alles aus 0.8.0 bis 0.12.0. Diese Versionen sind nur als Quelltext erschienen, was neu ist, steht in der [Änderungsliste](https://github.com/Der-Felix/Discord-Bot-Management-Interface/blob/main/CHANGELOG.md)
 - „Stummschalten“ bricht auf dem Knopf nicht mehr mitten im Wort um
 - Fertige Programme erscheinen auch dann, wenn GitHub gerade keinen Mac zum Bauen frei hat. Die Dateien für macOS kommen in dem Fall später dazu
 
-## 0.12.0
+## 0.12.0 (2026-12-28)
 
 - Der Bot spricht elf Sprachen: Deutsch, Englisch, Spanisch, Französisch, Portugiesisch, Russisch, Chinesisch, Hindi, Arabisch, Bengalisch und Indonesisch
 - Eigenes Dashboard nutzt die ganze Breite, Kacheln lassen sich freier anordnen, Bewegungen sind flüssiger
@@ -33,7 +40,7 @@ Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https:
 - Sicherheit: Kontonamen dürfen keine Schriften mischen, Passwörter aus Name und Zahlenreihe werden abgelehnt
 - Sicherheit: engere Grenzen für Verbindungen aus einem IPv6-Netz und für Links zur Warteschlange
 
-## 0.11.0
+## 0.11.0 (2026-12-28)
 
 - Jedes Konto baut sich eigene Dashboards aus Kacheln: Auslastung, Bots, Protokolle, Notizen, Links, Feeds und eingebettete Seiten
 - Stärke und Dauer des Aufbau-Effekts je Konto einstellbar
@@ -44,14 +51,14 @@ Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https:
 - Symbole der Bot-Map verschieben und zu mehreren auswählen
 - Protokolle überstehen einen Neustart, mit Zeitstrahl, Details und einer Liste über alle Bots
 
-## 0.10.0
+## 0.10.0 (2026-12-28)
 
 - Protokoll je Bot mit Filtern und einer Prüfung, die sagt, was hilft
 - Baukasten für eigene Befehle, Antworten und Abläufe
 - Datenschutz: Löschfristen, Auskunft und Löschung für Mitglieder, Impressum und Datenschutzerklärung
 - Verschlüsselte Sicherung außer Haus, Härtung für Linux-Server
 
-## 0.8.0
+## 0.8.0 (2026-12-28)
 
 - Formulare für fast alle Module, Kanäle und Rollen aus Listen
 - Bewerbungen mit eigenen Fragen, Modmail und feste Nachrichten
@@ -59,7 +66,7 @@ Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https:
 - Sprache je Server: Deutsch oder Englisch
 - Anmeldung mit Discord für Leute, die einen Server verwalten
 
-## 0.7.0
+## 0.7.0 (2026-12-28)
 
 - Passkeys und Authenticator-App
 - Gruppen, befristete Konten und Einladungen, Geräteübersicht und Verlauf
@@ -67,14 +74,14 @@ Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https:
 - Schlüssel und Skripte für Checkmk
 - Mehrere Prozesse für viele und große Bots
 
-## 0.6.0
+## 0.6.0 (2026-12-27)
 
 - Öffentliche Statusseite und Warnung bei Ausfällen
 
-## 0.5.0
+## 0.5.0 (2026-12-27)
 
 - Eigene Konten, Einladungen und Freigaben je Bot
 
-## 0.4.0
+## 0.4.0 (2026-12-27)
 
 - Anmeldung am Dashboard und eigene Domain mit HTTPS

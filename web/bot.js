@@ -444,7 +444,7 @@ async function copyText(text) {
     await navigator.clipboard.writeText(text);
     message("Kopiert.");
   } catch {
-    message("Der Browser erlaubt das Kopieren nicht. Nutze „Herunterladen“.");
+    message("Der Browser erlaubt das Kopieren nicht. Markiere den Text und kopiere ihn selbst.");
   }
 }
 // Zeilen je Tag, das Neueste oben. `open` merkt sich aufgeklappte Einträge.

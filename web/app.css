@@ -2942,13 +2942,34 @@ nav .small {
 #safety .release :is(h3, p) {
   margin: 0;
 }
-.manage-link .fresh {
+.railFoot {
+  flex: none;
+  padding: 8px 0 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.railFoot a {
+  color: var(--sub);
+  font-size: 13px;
+}
+.railFoot .fresh {
   margin-left: auto;
   padding: 1px 8px;
   border: 1px solid currentColor;
   border-radius: 99px;
   color: var(--accent);
   font-size: 11px;
+}
+.slim .railFoot .fresh {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  background: var(--accent);
+  font-size: 0;
 }
 #safety .release p {
   margin-top: 3px;
@@ -2959,18 +2980,129 @@ nav .small {
 .release a.outline {
   text-decoration: none;
 }
-#changes {
-  margin-top: 18px;
+/* Version & Updates */
+#versionBody {
+  display: grid;
+  gap: 20px;
 }
-#changes summary {
-  cursor: pointer;
-  font-weight: 550;
+.versionNow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
 }
-#changes ul {
-  margin: 6px 0 14px;
+.versionNow > .ico {
+  flex: none;
+  color: var(--ok);
+}
+.versionNow.newer > .ico {
+  color: var(--accent);
+}
+.versionNow > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.versionNow :is(h3, p) {
+  margin: 0;
+}
+.versionNow p {
+  margin-top: 3px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.versionNow .daily {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.daily small {
+  display: block;
+  margin: 2px 0 0;
+}
+.versionPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.versionPair h4 {
+  margin: 0;
+}
+#versionBody a.outline {
+  margin-block: 7px;
+  text-decoration: none;
+}
+.changeList {
+  margin: 0;
   padding-left: 20px;
+  line-height: 1.6;
+}
+.changeList li {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.changeList b {
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+  color: var(--ok);
+  font-size: 12px;
+  font-weight: 600;
+}
+.updateSteps {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.updateSteps li:not(:first-child) {
+  margin-top: 10px;
+}
+.command {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 8px;
+}
+.command pre {
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
   font-size: 13px;
   line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.versionList > details {
+  padding: 0 20px;
+}
+.versionList > details:not(:first-child) {
+  border-top: 1px solid var(--line);
+}
+.versionList summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 48px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.versionList summary small {
+  margin: 0 0 0 auto;
+}
+.versionList .changeList {
+  margin-bottom: 16px;
 }
 
 /* Baukasten */
@@ -4087,7 +4219,7 @@ main {
 .slim #rail {
   padding: 0 12px;
 }
-.slim :is(.brand span, nav a span, #total, .fresh, .sideLabel span, .shortcut span) {
+.slim :is(.brand span, nav a span, #total, .sideLabel span, .shortcut span) {
   display: none;
 }
 .slim .brand {

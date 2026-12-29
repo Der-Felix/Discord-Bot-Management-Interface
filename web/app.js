@@ -458,7 +458,7 @@ async function saveTaste(key, value) {
 function navigate() {
   const views = me?.guest
     ? ["#bots"]
-    : ["#board", "#bots", "#log", "#map", "#modules", "#public", ...(canManage() ? ["#users"] : [])];
+    : ["#board", "#bots", "#log", "#map", "#modules", "#public", "#version", ...(canManage() ? ["#users"] : [])];
   const view = views.includes(location.hash) ? location.hash : "#home";
   openRail(false);
   document.querySelectorAll("nav a").forEach((a) => {
@@ -479,12 +479,15 @@ function navigate() {
       "#map": "Bot-Map",
       "#public": "Statusseite",
       "#users": "Verwaltung",
+      "#version": "Version & Updates",
     }[view] || "Übersicht";
   renderWorkspace();
   $("#boardPage").hidden = view !== "#board";
   showBoards(view === "#board");
   $("#publicPage").hidden = view !== "#public";
   if (view === "#public") showPublic();
+  $("#versionPage").hidden = view !== "#version";
+  if (view === "#version") showVersion();
   $("#people").hidden = view !== "#users";
   if (view === "#users") openAdmin();
   $("#maps").hidden = view !== "#map";

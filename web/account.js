@@ -1073,7 +1073,7 @@ const chooseAdmin = tabsOf(people, (name) => {
 function openAdmin() {
   for (const button of people.querySelectorAll("[role=tab]")) button.hidden = !adminParts[button.dataset.tab].allowed();
   for (const button of people.querySelectorAll("#addGroup")) button.hidden = !me.admin;
-  const first = me.newer ? "safety" : Object.keys(adminParts).find((name) => adminParts[name].allowed());
+  const first = Object.keys(adminParts).find((name) => adminParts[name].allowed());
   chooseAdmin(adminTab && adminParts[adminTab].allowed() ? adminTab : first);
 }
 async function act(action, done) {
@@ -2018,13 +2018,178 @@ $("#makeDraft").onclick = () => {
   if (!imprint.value.trim() && !privacy.value.trim()) return make();
   ask("Texte durch den Entwurf ersetzen?", "Was gerade in den beiden Feldern steht, geht dabei verloren.", "Ersetzen", make);
 };
-// System: welche Version läuft und was vor dem Betrieb im Internet noch fehlt.
+// Version & Updates: was hier läuft, was sich geändert hat und wie man aktualisiert.
 function showFresh(version) {
   me.newer = version;
-  const mark = $(".manage-link .fresh");
+  const link = $("#versionLink"),
+    mark = link.querySelector(".fresh");
+  link.hidden = !!me.guest;
+  link.querySelector("span").textContent = "Version " + me.version;
+  link.title = version ? "Version " + version + " ist erschienen" : "Version " + me.version;
   mark.hidden = !version;
-  mark.title = version ? "Version " + version + " ist erschienen" : "";
 }
+const writtenDay = (day) => day.split("-").reverse().join(".");
+const releases = "https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases";
+function changeList(items) {
+  return make(
+    "ul",
+    "changeList",
+    ...items.map((item) => {
+      const [, text] = item.match(/^Sicherheit: (.+)$/) || [];
+      if (!text) return make("li", "", item);
+      return make("li", "", make("b", "", "Sicherheit"), " " + text[0].toUpperCase() + text.slice(1));
+    }),
+  );
+}
+// Die Schritte passen zu der Art, wie das Programm hier läuft.
+function updateSteps({ setup, file, latest }) {
+  const get = releases + "/download/v" + latest + "/",
+    code = (...lines) => {
+      const text = lines.join("\n");
+      return make("div", "command", make("pre", "", text), button("rules", "Kopieren", () => copyText(text)));
+    },
+    steps = {
+      docker: [
+        ["Führe das auf dem Server im Ordner mit der Datei „compose.yaml“ aus:", code("docker compose pull", "docker compose up --detach")],
+        ["Lade danach diese Seite neu."],
+      ],
+      service: [
+        [
+          "Führe das auf dem Server aus. Es lädt die neue Version, prüft ihre Prüfsumme und tauscht sie aus:",
+          code(
+            "curl -fLO " + get + file,
+            "curl -fLO " + get + "SHA256SUMS",
+            "sha256sum --check --ignore-missing SHA256SUMS && tar -xzf " + file + " && sudo discord-bmi/install.sh",
+          ),
+        ],
+        ["Lade danach diese Seite neu."],
+      ],
+    }[setup] || [
+      ["Lade die Datei „" + file + "“ herunter und entpacke sie."],
+      ["Beende das Programm. Deine Bots sind so lange offline."],
+      ["Ersetze das alte Programm im selben Ordner durch das neue und starte es wieder."],
+    ];
+  return make("ol", "updateSteps", ...steps.map((parts) => make("li", "", ...parts)));
+}
+function outLink(text, href, kind = "outline") {
+  return Object.assign(make("a", kind, text), { href, target: "_blank", rel: "noopener noreferrer" });
+}
+let versionRun = 0;
+async function showVersion() {
+  const run = ++versionRun,
+    error = $("#versionPage .err");
+  let all;
+  try {
+    all = await api("/version");
+    error.textContent = "";
+  } catch (e) {
+    if (run === versionRun) error.textContent = e.message;
+    return;
+  }
+  if (run !== versionRun) return;
+  const { own, release, changes } = all,
+    newer = release?.link ? release.latest : null;
+  if (release) showFresh(release.on ? newer : null);
+  const state = make("div", "versionNow" + (newer ? " newer" : ""));
+  state.innerHTML = icon(newer ? "arrow" : "check", 22);
+  state.append(
+    make(
+      "div",
+      "",
+      make("h3", "", newer ? "Version " + newer + " ist da" : "Version " + own),
+      make(
+        "p",
+        "",
+        newer
+          ? "Hier läuft " + own + (release.day ? ", die neue ist vom " + writtenDay(release.day) : "") + "."
+          : !release
+            ? "Diese Version läuft hier." + (me.admin ? "" : " Um Updates kümmert sich ein Admin.")
+            : release.checked
+              ? "Du bist auf dem neuesten Stand. Zuletzt nachgesehen: " + momentOf(release.checked) + "."
+              : "Noch nicht nachgesehen, ob es eine neuere gibt.",
+      ),
+    ),
+  );
+  const parts = [state];
+  if (release) {
+    const look = button("search", "Jetzt nachsehen", async () => {
+      look.disabled = true;
+      try {
+        await api("/safety", "POST", undefined, 30000);
+        message("Nachgesehen.");
+      } catch (e) {
+        message(e.message);
+      }
+      showVersion();
+    });
+    state.append(look);
+    const daily = Object.assign(document.createElement("input"), { type: "checkbox", className: "switch", checked: release.on });
+    daily.onchange = async () => {
+      try {
+        await api("/safety", "PUT", { on: daily.checked });
+        message(daily.checked ? "Der Server sieht jeden Tag nach." : "Der Server sieht nicht mehr nach.");
+      } catch (e) {
+        message(e.message);
+      }
+      showVersion();
+    };
+    state.append(
+      make(
+        "label",
+        "daily",
+        daily,
+        make(
+          "span",
+          "",
+          "Jeden Tag nach einer neuen Version sehen",
+          make("small", "", "Der Server fragt dafür GitHub. GitHub sieht dabei nur seine IP-Adresse. Installiert wird nichts von selbst."),
+        ),
+      ),
+    );
+  }
+  if (newer) {
+    const news = release.news.length
+      ? release.news.flatMap(({ version, items }) => [...(release.news.length > 1 ? [make("h4", "", "Version " + version)] : []), changeList(items)])
+      : [make("p", "hint", "Die Änderungen ließen sich nicht laden. Du findest sie auf GitHub.")];
+    parts.push(
+      make(
+        "div",
+        "versionPair",
+        panel("Das ist neu", outLink("Auf GitHub ansehen ↗", release.link), make("div", "publicPart", ...news)),
+        panel(
+          "So aktualisierst du",
+          null,
+          make(
+            "div",
+            "publicPart",
+            updateSteps(release),
+            make("p", "hint", "Bots, Konten und Einstellungen bleiben erhalten. Baut die neue Version die Datenbank um, legt sie vorher selbst eine Kopie an."),
+          ),
+        ),
+      ),
+    );
+  }
+  parts.push(
+    panel(
+      "Bisherige Versionen",
+      outLink("Alle Downloads ↗", releases),
+      make(
+        "div",
+        "versionList",
+        ...changes.map(({ version, day, items }, n) => {
+          const head = make("summary", "", make("strong", "", version));
+          if (version === own) head.append(make("span", "chip", "läuft hier"));
+          head.append(make("small", "", [day && writtenDay(day), countOf(items.length, "Änderung", "Änderungen")].filter(Boolean).join(" · ")));
+          const box = make("details", "foldable", head, changeList(items));
+          box.open = !n && !newer;
+          return box;
+        }),
+      ),
+    ),
+  );
+  $("#versionBody").replaceChildren(...parts);
+}
+// System: was vor dem Betrieb im Internet noch fehlt.
 const safetyHelp = {
   door: "HTTPS öffnen",
   accounts: "Konten öffnen",
@@ -2035,22 +2200,11 @@ const safetyHelp = {
   entries: "Verlauf öffnen",
 };
 async function loadSafety() {
-  const { release, checks, changes } = await api("/safety", "GET", undefined, 60000);
+  const { release, checks } = await api("/safety", "GET", undefined, 60000);
   const newer = release?.link ? release.latest : null;
-  showFresh(release?.on ? newer : null);
-  $("#releaseTitle").textContent = newer ? "Version " + newer + " ist erschienen" : "Version " + (release?.own || changes[0].version);
-  $("#releaseText").textContent = !release
-    ? ""
-    : newer
-      ? "Hier läuft " + release.own + (release.day ? ", die neue ist vom " + release.day.split("-").reverse().join(".") : "") + ". Beim Update sichert das Programm vorher deinen Stand."
-      : release.checked
-        ? "Es ist keine neuere bekannt, zuletzt nachgesehen " + momentOf(release.checked) + "."
-        : "Noch nicht nachgesehen, ob es eine neuere gibt.";
-  const link = $("#releaseLink");
-  link.hidden = !newer;
-  if (newer) link.href = release.link;
-  $("#releaseLook").disabled = $("#releaseOn").disabled = !release;
-  $("#releaseOn").checked = !!release?.on;
+  if (release) showFresh(release.on ? newer : null);
+  $("#releaseTitle").textContent = newer ? "Version " + newer + " ist erschienen" : "Version " + me.version;
+  $("#releaseText").textContent = newer ? "Hier läuft " + me.version + "." : release?.checked ? "Es ist keine neuere bekannt." : "";
   const open = checks.filter((check) => check.state !== "good").length;
   $("#safetyList").replaceChildren(
     make("p", "result", !open ? "Alles in Ordnung." : countOf(open, "Punkt ist", "Punkte sind") + " noch offen."),
@@ -2061,20 +2215,7 @@ async function loadSafety() {
       return row;
     }),
   );
-  $("#changes > div").replaceChildren(
-    ...changes.flatMap(({ version, items }) => [make("h4", "", "Version " + version), make("ul", "", ...items.map((item) => make("li", "", item)))]),
-  );
 }
-$("#releaseLook").onclick = async () => {
-  const look = $("#releaseLook");
-  look.disabled = true;
-  await act(() => api("/safety", "POST", undefined, 30000), "Nachgesehen.");
-  look.disabled = false;
-};
-$("#releaseOn").onchange = (event) => {
-  const on = event.target.checked;
-  act(() => api("/safety", "PUT", { on }), on ? "Der Server sieht jeden Tag nach." : "Der Server sieht nicht mehr nach.");
-};
 async function loadWatchers() {
   const all = await api("/watchers");
   const rows = all.map((watcher) =>
