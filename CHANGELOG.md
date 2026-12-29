@@ -2,6 +2,11 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 0.15.1 (2026-12-29)
+
+- Beim schnellen Wechsel zwischen Nightcore, Slowed, 8D und normalem Tempo konnten im rechten Kanal Reste alter Tonpakete zu hören sein. Der Bot hält beide Kanäle synchron und behält beim Umschalten die genaue Stelle im Ton.
+- Wenn du einen Effekt ausschaltest, läuft der Titel bis zum Ende im selben Decoder weiter. Ab dem nächsten Titel ist die direkte Opus-Wiedergabe wieder möglich.
+
 ## 0.15.0 (2026-12-29)
 
 **Hinweis zum Update** Beim ersten Start legt das Programm eine Sicherung an und stellt die Datenbank auf Format 11 um. Hebe die Sicherung auf, falls du zu 0.14.1 zurückkehren möchtest. Der Verlauf der Messwerte beginnt mit dem ersten Start von 0.15.0.

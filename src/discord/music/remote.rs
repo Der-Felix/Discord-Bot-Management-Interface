@@ -201,9 +201,7 @@ pub async fn act(bot: &Bot, guild: GuildId, order: Order) -> Result<(), String> 
             }
             player.effects.adjust(&name, &value);
             if let Some((call, _)) = connected {
-                for track in call.lock().await.queue().current_queue() {
-                    let _ = track.set_volume(player.effects.gain());
-                }
+                player.update_sound(&call).await;
             }
             player.refresh();
             return Ok(());

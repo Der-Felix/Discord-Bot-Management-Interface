@@ -1,7 +1,7 @@
 //! Klang je Server, im laufenden Titel verstellbar.
 //!
-//! Ohne Effekte reicht songbird Opus-Pakete unverändert an Discord weiter. Erst mit
-//! Effekt oder geänderter Lautstärke wird dekodiert, gefiltert und neu kodiert.
+//! Unveränderte Titel kann songbird als Opus direkt weiterreichen. Nach Klangänderungen
+//! bleibt der laufende Titel bis zum Ende im selben Decoder.
 use super::{cookies::Jar, search, sources::Live};
 use crate::discord::tr;
 use reqwest::{Client, Url};
@@ -51,12 +51,12 @@ pub(super) const LEVELS: [(&str, f32); 4] = [
     ("mittel", 9.0),
     ("stark", 13.0),
 ];
-/// Name und Tempo. Die Tonhöhe ändert sich mit, das macht den Klang aus.
-pub(super) const EFFECTS: [(&str, f64); 4] = [
-    ("aus", 1.0),
-    ("nightcore", 1.25),
-    ("slowed", 0.85),
-    ("8d", 1.0),
+/// Tempo in Prozent. Ganze Schritte halten die Position auch nach vielen Wechseln exakt.
+pub(super) const EFFECTS: [(&str, usize); 4] = [
+    ("aus", 100),
+    ("nightcore", 125),
+    ("slowed", 85),
+    ("8d", 100),
 ];
 const ROTATING: usize = 3;
 const BASS_HZ: f32 = 100.0;
@@ -177,10 +177,14 @@ impl Effects {
     /// Lautstärke für songbird. Genau 1.0 bedeutet dort: Pakete unverändert senden.
     /// Mit Effekt muss der Ton durch den Decoder, deshalb ein unhörbar kleinerer Wert.
     pub fn gain(&self) -> f32 {
+        self.playback_gain(false)
+    }
+
+    pub(super) fn playback_gain(&self, running: bool) -> f32 {
         let s = self.save();
         let gain = s.percent as f32 / 100.0;
-        if s.bass + s.treble + s.effect > 0 && gain == 1.0 {
-            return 0.999;
+        if (running || s.bass + s.treble + s.effect > 0) && gain == 1.0 {
+            return 1.0 - 2.0 * f32::EPSILON;
         }
         gain
     }
@@ -270,7 +274,7 @@ impl Chain {
         self.treble.state.clear();
     }
 
-    fn speed(&self) -> f64 {
+    fn speed(&self) -> usize {
         EFFECTS[self.current.effect].1
     }
 
@@ -308,30 +312,34 @@ impl Chain {
 struct Tempo {
     /// Je Kanal die letzten drei Werte des vorigen Pakets und die neuen.
     input: Vec<Vec<f32>>,
-    position: f64,
+    /// Hundertstel eines Abtastschritts, über Paketgrenzen hinweg.
+    position: usize,
 }
 
 impl Tempo {
     fn reset(&mut self) {
         self.input.clear();
-        self.position = 0.0;
+        self.position = 0;
     }
 
     /// Nimmt ein Paket auf und liefert, wie viele Werte `read` ausgibt.
-    fn feed(&mut self, planes: &[&[f32]], speed: f64) -> usize {
-        self.input.resize(planes.len(), vec![0.0; 3]);
+    fn feed(&mut self, planes: &[&[f32]], speed: usize) -> usize {
+        self.input.resize_with(planes.len(), Vec::new);
         for (input, plane) in self.input.iter_mut().zip(planes) {
+            if input.is_empty() {
+                input.resize(3, plane.first().copied().unwrap_or_default());
+            }
             input.extend_from_slice(plane);
         }
-        let new = self.input.first().map_or(0, |i| i.len() - 3) as f64;
-        ((new - self.position) / speed).ceil().max(0.0) as usize
+        let new = self.input.first().map_or(0, |i| i.len() - 3);
+        (new * 100).saturating_sub(self.position).div_ceil(speed)
     }
 
     /// Kubische Interpolation nach Hermite zwischen dem zweiten und dritten Wert.
-    fn read(&self, channel: usize, index: usize, speed: f64) -> f32 {
-        let at = self.position + index as f64 * speed;
-        let start = at as usize;
-        let t = at.fract() as f32;
+    fn read(&self, channel: usize, index: usize, speed: usize) -> f32 {
+        let at = self.position + index * speed;
+        let start = at / 100;
+        let t = (at % 100) as f32 / 100.0;
         let [a, b, c, d] = std::array::from_fn(|i| self.input[channel][start + i]);
         let c1 = 0.5 * (c - a);
         let c2 = a - 2.5 * b + 2.0 * c - 0.5 * d;
@@ -340,9 +348,9 @@ impl Tempo {
     }
 
     /// Verwirft, was die `count` ausgegebenen Werte verbraucht haben.
-    fn finish(&mut self, count: usize, speed: f64) {
+    fn finish(&mut self, count: usize, speed: usize) {
         let new = self.input.first().map_or(0, |i| i.len() - 3);
-        self.position += count as f64 * speed - new as f64;
+        self.position = self.position + count * speed - new * 100;
         for input in &mut self.input {
             input.drain(..new);
         }
@@ -399,35 +407,44 @@ impl Decoder for Boosted {
         }
         let source = self.inner.last_decoded();
         let channels = source.spec().channels.count();
-        if !self.chain.prepare(source.spec().rate, channels) {
+        let active = self.chain.prepare(source.spec().rate, channels);
+        // Nach einem Tempowechsel auch bei 100 % die letzten Werte und die
+        // genaue Leseposition behalten. Nur Spulen setzt sie zurück.
+        let in_tempo = !self.tempo.input.is_empty();
+        if !active && !in_tempo {
             self.out = None;
-            self.tempo.reset();
             return Ok(source);
         }
-        let mut filtered = buffer(self.filtered.take(), source.capacity(), &source);
+        // Symphonia 0.5 berechnet auch den Zielkanal mit der Kapazität der
+        // Quelle. Im größeren Slowed-Puffer läge der rechte Kanal versetzt.
+        let scratch = self
+            .filtered
+            .take()
+            .filter(|b| b.capacity() == source.capacity());
+        let mut filtered = buffer(scratch, source.capacity(), &source);
         source.convert(&mut filtered);
-        let count = filtered.frames();
-        let mut frame = vec![0.0; channels];
-        let mut planes = filtered.planes_mut();
-        for i in 0..count {
-            let planes = planes.planes();
-            for (x, plane) in frame.iter_mut().zip(planes.iter()) {
-                *x = plane[i];
-            }
-            self.chain.apply(&mut frame);
-            for (x, plane) in frame.iter().zip(planes.iter_mut()) {
-                plane[i] = *x;
+        if active {
+            let count = filtered.frames();
+            let mut frame = vec![0.0; channels];
+            let mut planes = filtered.planes_mut();
+            for i in 0..count {
+                let planes = planes.planes();
+                for (x, plane) in frame.iter_mut().zip(planes.iter()) {
+                    *x = plane[i];
+                }
+                self.chain.apply(&mut frame);
+                for (x, plane) in frame.iter().zip(planes.iter_mut()) {
+                    plane[i] = *x;
+                }
             }
         }
-        drop(planes);
         let speed = self.chain.speed();
-        if speed == 1.0 {
-            self.tempo.reset();
+        if speed == 100 && !in_tempo {
             self.filtered = self.out.replace(filtered);
             return Ok(self.last_decoded());
         }
         let count = self.tempo.feed(filtered.planes().planes(), speed);
-        let room = (source.capacity() as f64 / speed) as usize + 2;
+        let room = (source.capacity() * 100).div_ceil(speed);
         let mut out = buffer(self.out.take(), room.max(count), &source);
         out.render_reserved(Some(count));
         for channel in 0..channels {
@@ -817,7 +834,7 @@ mod tests {
 
     #[test]
     fn tempo_changes_length_and_pitch_without_clicks() {
-        for speed in [1.25, 0.85] {
+        for speed in [125, 85] {
             let mut tempo = Tempo::default();
             let mut out: Vec<f32> = vec![];
             for packet in 0..50 {
@@ -828,6 +845,7 @@ mod tests {
                 out.extend((0..count).map(|i| tempo.read(0, i, speed)));
                 tempo.finish(count, speed);
             }
+            let speed = speed as f64 / 100.0;
             assert!((out.len() as f64 - 48_000.0 / speed).abs() < 2.0);
             // Drei Werte Vorlauf, danach ein durchgehender Ton in neuer Höhe.
             for (i, x) in out.iter().enumerate().skip(8) {
@@ -858,6 +876,7 @@ mod tests {
             assert_eq!(loaded.save(), e.save());
             e.adjust(command, "aus");
             assert_eq!(e.gain(), 1.0, "{command}");
+            assert!((e.playback_gain(true) - 1.0).abs() > f32::EPSILON);
         }
         // Eine von Hand geänderte Datei darf nichts zum Absturz bringen.
         let wild = r#"{"percent":9999,"bass":77,"treble":5,"effect":9}"#;
@@ -889,6 +908,75 @@ mod tests {
         let path = std::env::temp_dir().join(format!("{}.wav", uuid::Uuid::new_v4()));
         std::fs::write(&path, wav).unwrap();
         path
+    }
+
+    #[tokio::test]
+    async fn changing_tempo_keeps_stereo_channels_aligned() {
+        check_switches(wav(), 0.00001).await;
+    }
+
+    #[tokio::test]
+    #[ignore = "braucht FFmpeg mit libopus"]
+    async fn changing_tempo_on_ffmpeg_opus() {
+        let source = wav();
+        let opus = source.with_extension("ogg");
+        search::transcode(&source, &opus).await.unwrap();
+        std::fs::remove_file(source).unwrap();
+        // Die verlustbehaftete Kodierung darf kleine Abweichungen erzeugen.
+        check_switches(opus, 0.002).await;
+    }
+
+    async fn check_switches(path: PathBuf, tolerance: f32) {
+        // Beide Kanäle der Testdatei enthalten genau denselben Ton. Nach Slowed
+        // ist der Ausgabepuffer größer als der Puffer des Quelldecoders.
+        let effects = Arc::new(Effects::default());
+        let ready = file(path.clone(), &effects).await.unwrap();
+        let Input::Live(LiveInput::Parsed(mut parsed), _) = ready.input else {
+            panic!("nicht abspielbar");
+        };
+        let mut packets = 0;
+        let mut worst = 0.0_f32;
+        let mut jump = 0.0_f32;
+        let mut last: Option<f32> = None;
+        let mut peak = 0.0_f32;
+        let switches = [
+            "slowed",
+            "8d",
+            "nightcore",
+            "nightcore",
+            "aus",
+            "slowed",
+            "aus",
+        ];
+        while let Ok(packet) = parsed.format.next_packet() {
+            let effect = switches[packets % switches.len()];
+            effects.adjust("effect", effect);
+            let decoded = parsed.decoder.decode(&packet).unwrap();
+            let mut out = decoded.make_equivalent::<f32>();
+            decoded.convert(&mut out);
+            let (left, right) = (out.chan(0), out.chan(1));
+            // Nur 8D verschiebt die Lautstärke absichtlich zwischen den Ohren.
+            // Die ersten Werte können noch aus dem vorigen Paket stammen.
+            if effect != "8d" {
+                for (&l, &r) in left.iter().zip(right).skip(4) {
+                    worst = worst.max((l - r).abs());
+                    peak = peak.max(l.abs());
+                }
+                if let Some(previous) = last {
+                    jump = jump.max((left[0] - previous).abs());
+                }
+                last = left.last().copied();
+            } else {
+                last = None;
+            }
+            packets += 1;
+        }
+        drop(parsed);
+        std::fs::remove_file(path).unwrap();
+        assert!(packets > 20);
+        assert!(peak > 0.07, "Testton fehlt");
+        assert!(worst < tolerance, "Kanalversatz {worst}");
+        assert!(jump < 0.002, "Sprung beim Umschalten {jump}");
     }
 
     #[tokio::test]

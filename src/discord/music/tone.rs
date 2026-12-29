@@ -111,9 +111,7 @@ impl Request<'_> {
             player.effects.adjust(name, value);
         }
         if let Some(call) = call {
-            for track in call.lock().await.queue().current_queue() {
-                let _ = track.set_volume(player.effects.gain());
-            }
+            player.update_sound(&call).await;
         }
         player.refresh();
         Ok(())

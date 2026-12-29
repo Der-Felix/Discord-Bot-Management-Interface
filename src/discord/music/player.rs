@@ -365,6 +365,14 @@ impl Player {
         lock(&self.run).pending.iter().cloned().collect()
     }
 
+    /// Beim Zurückschalten auf Original darf songbird keine angebrochenen
+    /// Pakete verwerfen. Erst der nächste Titel kann wieder direkt durchlaufen.
+    pub(super) async fn update_sound(&self, call: &SharedCall) {
+        for (index, track) in call.lock().await.queue().current_queue().iter().enumerate() {
+            let _ = track.set_volume(self.effects.playback_gain(index == 0));
+        }
+    }
+
     pub async fn set_repeat(&self, call: &SharedCall, name: &str) -> &'static str {
         let repeat = {
             let mut run = lock(&self.run);

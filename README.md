@@ -6,6 +6,10 @@
 
 Dieses Programm verwaltet mehrere Discord-Bots auf einem Rechner. In Befehlen und Dateinamen heißt es kurz `discord-bmi`. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
 
+## Neu in 0.15.1
+
+Der Hotfix behebt Störgeräusche beim häufigen Wechsel zwischen Nightcore, Slowed, 8D und normaler Wiedergabe.
+
 ## Neu in 0.15.0
 
 - **Suchen und anheften** geht mit `Strg+K` oder `⌘K`. Gib etwa „Nova Musik“ ein. Der Stern merkt sich den Treffer. Mit `?` findest du die Tastenkürzel und die Einführung.
@@ -351,7 +355,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 |---|---|
 | `latest` | immer die neueste Version, das ist die Voreinstellung |
 | `0.15` oder `0` | die neueste aus dieser Reihe |
-| `0.15.0` | genau diese Version |
+| `0.15.1` | genau diese Version |
 
 **Aktualisieren:** `docker compose pull` und danach `docker compose up --detach`. Das Image wird jede Woche neu gebaut, damit `yt-dlp` und Debian aktuell bleiben. Es lohnt sich also auch ohne neue Version. Von selbst geht es zum Beispiel jeden Montag mit dieser Zeile in `crontab -e`, der Ordner ist deiner:
 
@@ -359,7 +363,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 30 6 * * 1 cd /opt/discord-bmi-docker && docker compose pull --quiet && docker compose up --detach
 ```
 
-**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.15.0` in die Datei `.env` neben `compose.yaml`.
+**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.15.1` in die Datei `.env` neben `compose.yaml`.
 
 **Selbst bauen:** `docker compose up --build --detach` baut das Image aus dem Quelltext.
 
@@ -609,7 +613,7 @@ YouTube liefert den Ton meist schon in Opus, dem Format von Discord. Der Bot rei
 - `/volume` öffnet eine Seite mit Schaltflächen für Lautstärke, Bass, Höhen und Effekte. Dieselbe Seite öffnet **Klang** unter „Jetzt läuft“. Alles wirkt sofort, gilt für den ganzen Server und bleibt gespeichert.
 - Schneller geht es mit Angaben: `/volume prozent:80 bass:mittel`. Die Lautstärke reicht von 0 bis 200 %, Bass und `hoehen` gibt es in den Stufen aus, leicht, mittel und stark.
 - `effekt` schaltet Nightcore (schneller und höher), Slowed (langsamer und tiefer) oder 8D (der Klang wandert um den Kopf) ein. Nightcore und Slowed wirken nicht bei Livestreams.
-- Das Original hörst du bei 100 % ohne Bass, Höhen und Effekt. Mit Effekten kodiert der Bot den Ton live neu, ebenfalls mit 256 kbit/s.
+- Bei 100 % ohne Bass, Höhen und Effekt kann der Bot Opus direkt weiterreichen. Änderst du den Klang, kodiert er den laufenden Titel bis zum Ende mit 256 kbit/s, auch wenn du die Effekte wieder ausschaltest. So bleiben die Übergänge sauber.
 
 #### Soundboard mit eigenen Befehlen
 
