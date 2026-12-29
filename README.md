@@ -6,6 +6,17 @@
 
 Dieses Programm verwaltet mehrere Discord-Bots auf einem Rechner. In Befehlen und Dateinamen heißt es kurz `discord-bmi`. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
 
+## Neu in 0.15.0
+
+- **Suchen und anheften** geht mit `Strg+K` oder `⌘K`. Gib etwa „Nova Musik“ ein. Der Stern merkt sich den Treffer. Mit `?` findest du die Tastenkürzel und die Einführung.
+- **Glocke und Diagnose** führen von einer Warnung zur passenden Einstellung. Unter „Messwerte“ vergleichst du Bots über eine Stunde bis zu 30 Tage. Der Verlauf beginnt mit dem ersten Start dieser Version.
+- **Dashboard** bietet Vorlagen für Moderation, Musik und Administration. „Rückgängig“ oder `Strg+Z` nimmt beim Bearbeiten bis zu 30 Schritte zurück. Beim Export bleiben Namen, Texte, Adressen und konkrete Bots draußen. Beim Import ordnest du die Bots neu zu.
+- **Alle Bots → Verlauf & Kopieren** zeigt die letzten 30 Fassungen von Name, Modulen und Regeln. Prüfe die Vorschau, bevor du Änderungen für mehrere Bots übernimmst. Bots mit geänderter Modulliste verbinden sich neu. Für jeden Bot siehst du einzeln, ob das Speichern geklappt hat.
+- **Wirksame Rechte** zeigt bei den Konten, welche Freigaben zusammenkommen. Im Baukasten kannst du Abläufe mit Beispielen durchspielen, ohne etwas an Discord zu senden. Unter „Verfügbarkeit“ planst du Wartungen. Sie erscheinen auf der Statusseite. Die Messung läuft weiter.
+- **Darstellung** bietet AMOLED und Nord, eine eigene Akzentfarbe und kompakte Abstände. Favoriten, Lesestand und persönliche Darstellung bleiben in diesem Browser.
+
+Beim ersten Start stellt das Programm die Datenbank auf Format 11 um. Vorher legt es eine Kopie an. Für die Rückkehr zu 0.14.1 brauchst du den Stand vor der Umstellung.
+
 ## Bilder und Videos
 
 Alle Bilder und Videos zeigen Beispiel-Bots. Größer und zum Anhalten findest du sie in der [Anleitung](https://der-felix.github.io/Discord-Bot-Management-Interface/#dashboard).
@@ -339,8 +350,8 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 | Tag | Was du bekommst |
 |---|---|
 | `latest` | immer die neueste Version, das ist die Voreinstellung |
-| `0.14` oder `0` | die neueste aus dieser Reihe |
-| `0.14.1` | genau diese Version |
+| `0.15` oder `0` | die neueste aus dieser Reihe |
+| `0.15.0` | genau diese Version |
 
 **Aktualisieren:** `docker compose pull` und danach `docker compose up --detach`. Das Image wird jede Woche neu gebaut, damit `yt-dlp` und Debian aktuell bleiben. Es lohnt sich also auch ohne neue Version. Von selbst geht es zum Beispiel jeden Montag mit dieser Zeile in `crontab -e`, der Ordner ist deiner:
 
@@ -348,7 +359,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 30 6 * * 1 cd /opt/discord-bmi-docker && docker compose pull --quiet && docker compose up --detach
 ```
 
-**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.14.1` in die Datei `.env` neben `compose.yaml`.
+**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.15.0` in die Datei `.env` neben `compose.yaml`.
 
 **Selbst bauen:** `docker compose up --build --detach` baut das Image aus dem Quelltext.
 

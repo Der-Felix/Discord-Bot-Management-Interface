@@ -7,6 +7,7 @@ use bot_manager::{
     fleet::{self, Bots, Fleet},
     journal,
     manager::Manager,
+    metrics::Metrics,
     offsite::{self, Offsite},
     release::{self, News},
     state, system,
@@ -96,6 +97,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let news = News::new(access.auth.clone(), release::github());
     let _ = access.news.set(news.clone());
     tokio::spawn(news.run());
+    match Metrics::open(&state::path()) {
+        Ok(metrics) => drop(access.metrics.set(metrics)),
+        // Die Bots sind wichtiger als ihre Statistik.
+        Err(e) => tracing::warn!("Die Messwerte sind nicht lesbar: {e}"),
+    }
     if let Some(url) = url {
         tracing::info!("Von außen erreichbar über {url}");
     }

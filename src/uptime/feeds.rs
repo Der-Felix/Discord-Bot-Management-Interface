@@ -106,6 +106,13 @@ pub(super) struct Ready {
     pub listed: Vec<Listed>,
 }
 
+#[cfg(test)]
+impl Ready {
+    pub fn file(&self, slug: &str) -> Bytes {
+        self.files[slug].clone()
+    }
+}
+
 pub(super) fn tidy(text: &str, what: &str, least: usize, most: usize) -> Result<String> {
     // Andere Steuerzeichen sind in XML verboten und machten den ganzen Feed unlesbar.
     let allowed = |c: &char| !c.is_control() && !matches!(c, '\u{fffe}' | '\u{ffff}') || *c == '\n';
@@ -212,7 +219,8 @@ fn all(tx: &Transaction) -> Result<Vec<Feed>> {
 
 /// Stoerungen der Bots, die auf der Statusseite stehen. Beginn und Ende sind zwei
 /// Eintraege, sonst erfaehrt ein Leser nie vom Ende.
-fn incidents(tx: &Transaction, bots: &[Watch], page: &str) -> Result<Vec<Post>> {
+fn incidents(tx: &Transaction, bots: &[Watch], page: &str, now: u64) -> Result<Vec<Post>> {
+    let at = now as i64;
     let mut found = vec![];
     for bot in bots {
         let shown = "SELECT shown FROM status WHERE bot = ?1";
@@ -231,9 +239,11 @@ fn incidents(tx: &Transaction, bots: &[Watch], page: &str) -> Result<Vec<Post>> 
             });
         };
         let mut query = tx.prepare_cached(
-            "SELECT id, title, text, started, ended FROM incidents WHERE bot = ?1",
+            // Eine geplante Wartung kommt erst mit ihrem Beginn dazu, sie laesst sich noch absagen.
+            "SELECT id, title, text, started, iif(ended <= ?2, ended, NULL) FROM incidents
+             WHERE bot = ?1 AND (ended IS NULL OR started <= ?2)",
         )?;
-        let mut rows = query.query([&bot.id])?;
+        let mut rows = query.query(params![bot.id, at])?;
         while let Some(r) = rows.next()? {
             let (id, title): (i64, String) = (r.get(0)?, r.get(1)?);
             let title = format!("{}: {title}", bot.name);
@@ -248,7 +258,7 @@ fn incidents(tx: &Transaction, bots: &[Watch], page: &str) -> Result<Vec<Post>> 
             "SELECT id, started, ended FROM outages
              WHERE bot = ?1 AND coalesce(ended, ?2) - started >= ?3",
         )?;
-        let mut rows = query.query(params![bot.id, now() as i64, SHORT as i64])?;
+        let mut rows = query.query(params![bot.id, at, SHORT as i64])?;
         while let Some(r) = rows.next()? {
             let (id, started, ended): (i64, i64, Option<i64>) = (r.get(0)?, r.get(1)?, r.get(2)?);
             if let Some(ended) = ended {
@@ -340,14 +350,14 @@ fn write(feed: &Feed, posts: &[Post], page: &str) -> String {
 }
 
 /// Baut alle Feeds neu. `page` ist die Adresse der Statusseite.
-pub(super) fn ready(tx: &Transaction, bots: &[Watch], page: &str) -> Result<Ready> {
+pub(super) fn ready(tx: &Transaction, bots: &[Watch], page: &str, now: u64) -> Result<Ready> {
     let mut ready = Ready::default();
     let mut events = None;
     for feed in all(tx)? {
         let mut posts = feed.posts.clone();
         if feed.incidents {
             if events.is_none() {
-                events = Some(incidents(tx, bots, page)?);
+                events = Some(incidents(tx, bots, page, now)?);
             }
             posts.extend(events.iter().flatten().cloned());
         }

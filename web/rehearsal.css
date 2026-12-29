@@ -1,0 +1,220 @@
+/* Vorschauen, die nichts auslösen: Testmodus für Abläufe und wirksame Rechte eines Kontos */
+.rehearsal > .hint {
+  margin: 10px 0 0;
+}
+.rehearsalRun {
+  margin: 14px 0 0;
+}
+.rehearsalRun button {
+  min-height: 40px;
+  padding: 0 16px;
+}
+.rehearsalResult:not(:empty) {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.rehearsalHead {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+.rehearsalHead.fires {
+  color: var(--ok);
+}
+.rehearsalResult h5 {
+  margin: 16px 0 6px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--sub);
+}
+.rehearsalResult small {
+  display: block;
+  margin: 0;
+  font-weight: 400;
+  color: var(--sub);
+}
+.rehearsalResult strong {
+  font-weight: 550;
+}
+.rehearsalFaults {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--field);
+}
+.rehearsalFaults ul,
+.rehearsalNotes {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.rehearsalNotes {
+  margin-top: 14px;
+  color: var(--sub);
+}
+.rehearsalList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rehearsalList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.rehearsalList li > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rehearsalMark {
+  flex: none;
+  padding-top: 2px;
+  color: var(--ok);
+}
+.rehearsalList .bad :is(.rehearsalMark, strong),
+.steps .bad::before {
+  color: var(--bad);
+}
+.rehearsalSaid {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.steps {
+  counter-reset: step;
+}
+.steps li::before {
+  counter-increment: step;
+  content: counter(step) ".";
+  flex: none;
+  min-width: 15px;
+  color: var(--sub);
+}
+.rehearsalList .preview {
+  margin-top: 8px;
+}
+.rehearsalList .preview strong {
+  color: inherit;
+}
+
+.accessBox {
+  margin-top: 18px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.accessBox > summary {
+  padding: 12px 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+.accessBox > summary small {
+  display: block;
+  margin: 2px 0 0;
+  font-weight: 400;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.accessBox > .access {
+  padding-bottom: 14px;
+}
+.access h3 {
+  margin: 16px 0 6px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.accessBox .access > h3:first-child {
+  margin-top: 0;
+}
+.access ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.accessRows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.accessRows li:first-child {
+  border-top: 0;
+}
+.accessRows li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.accessRows strong {
+  display: block;
+  font-weight: 500;
+}
+.accessRows small {
+  display: block;
+  margin: 1px 0 0;
+  color: var(--sub);
+}
+.accessLevel {
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--field);
+  font-size: 12px;
+}
+.accessLevel:is(.edit, .owner) {
+  border-color: transparent;
+  background: var(--selected);
+  color: var(--accent);
+}
+.accessMeans {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 3px 12px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--sub);
+}
+.accessMeans dd {
+  margin: 0;
+}
+.accessMore li + li {
+  margin-top: 4px;
+}
+.access .hint {
+  margin: 12px 0 0;
+}
+.access h3 + .hint {
+  margin-top: 0;
+}
+.accessBlock {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--bad);
+  overflow-wrap: anywhere;
+}
+#access {
+  width: min(640px, 95vw);
+}
+#access > p {
+  margin: 0;
+}
+#access .accessBlock {
+  margin-top: 14px;
+}
+@media (max-width: 680px) {
+  #access {
+    width: 100%;
+  }
+}

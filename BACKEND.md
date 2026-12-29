@@ -44,6 +44,21 @@ Jede Anfrage prüft Sitzung und Recht. `401` heißt nicht angemeldet, `403` ange
 
 Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 
+### Dashboard ab 0.15.0
+
+Eine angemeldete Sitzung enthält auch `profile`. Die Kennung für lokale Einstellungen bleibt beim Umbenennen gleich und berechtigt zu keiner Anfrage. In `GET /api/users` ergänzt `shares` die direkten Freigaben als Zuordnung von Konto zu Bot und Stufe. Admins sehen alle, andere Verwalter die eigenen und die ihrer eigenen Bots. Die Vorschau im Dashboard berücksichtigt außerdem Gruppen und kennzeichnet unvollständige Angaben.
+
+| Anfrage | Inhalt |
+|---|---|
+| `GET /api/metrics/{span}`, `GET /api/bots/{id}/metrics/{span}` | Zeiträume `1h`, `6h`, `24h`, `7d`, `30d`. Für sichtbare Bots gibt es Anzahl der Befehle und Laufzeiten, ab Verwalten auch Befehlsnamen. `server` ist ohne das Recht zur Auslastung leer (`null`). Die Wochentage zählen ab Montag in deutscher Zeit über 7 bzw. 28 Tage. |
+| `GET /api/bots/{id}/configs` | Ab Verwalten. Bis zu 30 Fassungen von Name, Modulen und Regeln, neueste zuerst, mit Nummer, Zeitpunkt und Anlass. |
+| `POST /api/configs/preview` | `{bots: [id], change}` für 1 bis 100 verschiedene Bots. `change` enthält Name (`name`), Regeln (`rules`) oder eine Modulauswahl. `modules` ersetzt alle, alternativ ändern `add` und `remove` nur einzelne Module. Die Antwort nennt für jedes Ziel den Stand vor und nach der Änderung, die bekannten Server, eine mögliche Neuverbindung und die Prüfzahl `tag`. |
+| `POST /api/configs/apply` | `{bots: [{id, tag}], change, why}` mit `restore`, `copy` oder `shared`. Erfordert für jeden Bot Verwalten und eine passende Vorschau. Die Antwort `results` enthält den einzelnen Stand je Bot. Änderungen anderer Bots bleiben bei einem Fehler erhalten. |
+
+Wartungen nehmen bei `POST /api/bots/{id}/uptime/incidents` zusätzlich `starts` und `ends` in Unix-Sekunden an. Ein angegebener Beginn braucht ein Ende. Ohne Beginn startet die Wartung sofort. Geplante Wartungen stehen in `planned`, laufende in `incidents` mit `ends`, abgeschlossene mit `ended`. Der Aufruf von `/end` vor Beginn sagt die Wartung ab. Die Messung läuft weiter.
+
+### Weitere Anfragen
+
 | Anfrage | Erfolg | Fehler |
 |---|---|---|
 | `GET /api/session` | `200`, angemeldet `{signed_in, name, admin, bots, users, history, must, short, length, load, tastes, passkeys}`, sonst `{signed_in, accounts, local, passkeys, mail, discord}`. Bei Gästen steht zusätzlich `guest: true`. `must`: Zuerst fehlt noch ein zweiter Faktor. `short`: Das Passwort ist kürzer als die Regel (`length`) und muss zuerst ersetzt werden. `load`: darf die Auslastung sehen. `tastes`: eigene Einstellungen | |
@@ -284,6 +299,8 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | Datei | Inhalt |
 |---|---|
 | `src/web.rs` | Routen, Herkunftsprüfung, Sicherheits-Header |
+| `src/metrics.rs`, `src/web/metrics.rs` | Messwerte, Zeiträume und Rechte beim Vergleich |
+| `src/configs.rs`, `src/web/configs.rs` | Konfigurationsverlauf, Vorschau und Änderungen an mehreren Bots |
 | `src/web/login.rs` | Anmeldung, Prüfung der Rechte, Cookies, erlaubte Hosts |
 | `src/uptime.rs` | Messung der Verfügbarkeit, Meldungen und Warnungen |
 | `src/web/uptime.rs` | Statusseite und ihre Einstellungen |

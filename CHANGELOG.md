@@ -2,6 +2,18 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 0.15.0 (2026-12-29)
+
+**Hinweis zum Update** Beim ersten Start legt das Programm eine Sicherung an und stellt die Datenbank auf Format 11 um. Hebe die Sicherung auf, falls du zu 0.14.1 zurückkehren möchtest. Der Verlauf der Messwerte beginnt mit dem ersten Start von 0.15.0.
+
+- Mit Strg+K oder ⌘K findest du Bots, Server, Module und Aktionen. Der Stern heftet Treffer an. Über die Hilfe startest du eine kurze Einführung.
+- Die Glocke sammelt Meldungen und führt zu passenden Einstellungen. Unter „Diagnose“ siehst du, was du prüfen kannst.
+- „Messwerte“ zeigt bis zu 30 Tage Auslastung, Befehle und Laufzeiten. Du kannst Bots vergleichen und sehen, wann sie besonders viel zu tun haben.
+- Dashboards bekommen Vorlagen, Rückgängig, Vollbild und einen Austausch von Layouts ohne persönliche Inhalte.
+- Unter „Alle Bots“ kannst du frühere Einstellungen vergleichen und zurückholen, Module und Regeln kopieren oder mehrere Bots gemeinsam ändern. Die Vorschau zeigt dir vor dem Speichern die Auswirkungen.
+- Die Kontenverwaltung zeigt die wirksamen Rechte. Eigene Abläufe kannst du im Browser ausprobieren. Wartungen lassen sich mit Beginn und Ende planen.
+- Auf dem Handy gibt es eine Leiste unten. Unter „Darstellung“ wählst du Akzentfarbe, Abstände und die neuen Farben AMOLED und Nord. Beim Verlassen geänderter Formulare fragt das Dashboard nach.
+
 ## 0.14.1 (2026-12-29)
 
 - Auf dem Mac nutzt der Bot jetzt auch `ffmpeg-full` von Homebrew. Mit dem normalen `ffmpeg` fehlen die Bildkarten für Ränge und Begrüßungen, darauf weist nun das Protokoll hin

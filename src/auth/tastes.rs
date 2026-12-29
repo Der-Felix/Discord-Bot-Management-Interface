@@ -437,6 +437,9 @@ mod tests {
             let done = auth.set_taste(me.clone(), key, value).await;
             assert!(done.is_err(), "{key}: {text}");
         }
+        // Nach dem Import hat ein Rahmen noch keine eigene Internetadresse.
+        let empty = board(json!({"kind": "frame", "url": "https://leer.invalid/"}));
+        assert!(auth.set_taste(me.clone(), "boards", empty).await.is_ok());
         let fine = board(json!({"kind": "frame", "url": "https://example.org/a?b=c"}));
         assert!(auth.set_taste(me, "boards", fine).await.is_ok());
     }

@@ -60,7 +60,8 @@ function renderBot(target, bot) {
   head.querySelector(".handle").textContent = bot.username || "";
   showPicture(head.querySelector(".avatar"), bot.avatar, 29);
   const tools = head.querySelector(".tools");
-  if (!draft && mayAdjust(bot) && bot.servers.length) tools.append(button("bolt", "Aktionen", () => openActions(bot)));
+  if (!draft && mayAdjust(bot) && bot.servers.length)
+    tools.append(button("bolt", "Aktionen", () => openActions(bot), running ? "primary" : "outline"));
   if (edits) tools.append(button("sliders", "Verwalten", () => openWizard(null, bot)));
   if (draft ? owns : edits)
     tools.append(
@@ -68,7 +69,7 @@ function renderBot(target, bot) {
         draft ? "plus" : running ? "stop" : "play",
         draft ? "Token hinzufügen" : running ? "Stoppen" : "Starten",
         () => (draft ? editToken(bot) : change(bot.id, running ? "stop" : "start")),
-        "primary",
+        running ? "outline" : "primary",
       ),
     );
   const error = make("p", "err", bot.error || "");
@@ -111,6 +112,14 @@ function showTab(key) {
   botTab = key;
   renderWorkspace();
   $("#home [aria-selected=true]")?.focus({ preventScroll: true });
+}
+// Auch vom Benachrichtigungscenter aus immer das aktuelle Recht und den aktuellen Bot prüfen.
+function openBmiWarnings(botId) {
+  const bot = bots.find((entry) => entry.id === botId);
+  if (!bot || !may(bot, "edit")) return message("Für dieses Protokoll fehlt dir die Freigabe.");
+  botTab = "log";
+  selectBot(botId);
+  $("#home .logBar")?.dispatchEvent(new Event("show-warnings"));
 }
 
 // Übersicht
@@ -159,6 +168,11 @@ function tiles(bot) {
   for (const [name, value] of all) {
     const cell = make("div", name === "Auffälligkeiten" && trouble ? "loud" : "", make("dt", "", name), make("dd", "", value));
     if (name === "Befehle genutzt" || name === "Auffälligkeiten") cell.title = "Seit dem letzten Start des Programms";
+    if (name === "Auffälligkeiten" && trouble && may(bot, "edit")) {
+      const link = button("", value, () => openBmiWarnings(bot.id), "warningLink");
+      link.setAttribute("aria-label", value + " Auffälligkeiten seit Programmstart. Warnungen und Fehler anzeigen");
+      cell.querySelector("dd").replaceChildren(link);
+    }
     row.append(cell);
   }
   return row;
@@ -714,6 +728,14 @@ function logPage(body, bot) {
     ),
   );
   body.append(box);
+  box.querySelector(".logBar").addEventListener("show-warnings", () => {
+    slot = null;
+    span.value = "168";
+    level.value = "warn";
+    area.value = server.value = search.value = "";
+    draw();
+    level.focus();
+  });
   entries = recent.get(bot.id) || [];
   draw();
   queueMicrotask(load);
@@ -1240,6 +1262,8 @@ function flowFields(item) {
   };
   when.onchange = quiet.firstChild.onchange = show;
   show();
+  // Die Karte kennt zusätzlich, ob der Ablauf ausgeschaltet ist.
+  const trial = rehearsalBox(() => trial.closest(".part").value());
   return {
     fields: [
       field("Name", name, "Nur für dich, im Protokoll steht er dabei"),
@@ -1260,6 +1284,7 @@ function flowFields(item) {
       opens,
       erase,
       field("Pause je Mitglied", pause),
+      trial,
     ],
     // Was beim Auslöser nicht zu sehen ist, zählt auch nicht.
     value: () => {

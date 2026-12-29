@@ -12,6 +12,13 @@
     <meta name="theme-color" content="#101217" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/appearance.css" />
+    <link rel="stylesheet" href="/navigate.css" />
+    <link rel="stylesheet" href="/notices.css" />
+    <link rel="stylesheet" href="/layouts.css" />
+    <link rel="stylesheet" href="/metrics.css" />
+    <link rel="stylesheet" href="/configs.css" />
+    <link rel="stylesheet" href="/rehearsal.css" />
     <script src="/app.js" defer></script>
     <!-- account.js startet die Seite und kommt deshalb zuletzt. -->
     <script src="/bot.js" defer></script>
@@ -20,6 +27,12 @@
     <script src="/actions.js" defer></script>
     <script src="/public.js" defer></script>
     <script src="/board.js" defer></script>
+    <script src="/appearance.js" defer></script>
+    <script src="/navigate.js" defer></script>
+    <script src="/notices.js" defer></script>
+    <script src="/metrics.js" defer></script>
+    <script src="/configs.js" defer></script>
+    <script src="/rehearsal.js" defer></script>
     <script src="/account.js" defer></script>
   </head>
   <body class="boot locked">
@@ -855,6 +868,7 @@
             placeholder="Hier deine Regeln eintragen …"
           ></textarea>
         </label>
+        <p id="affectedServers" class="hint" hidden></p>
         <p id="reconnectNote" hidden>
           Beim Speichern verbindet sich der Bot neu. Laufende Musik wird unterbrochen.
         </p>
@@ -1296,6 +1310,14 @@
             </select>
             <input name="title" required maxlength="100" autocomplete="off" placeholder="Titel, z. B. Musik setzt aus" aria-label="Titel" />
           </div>
+          <div class="fieldBox" id="incidentTimes" hidden>
+            <strong>Zeitraum (optional)</strong>
+            <div class="optionGrid">
+              <label>Beginn<input type="datetime-local" name="starts" /></label>
+              <label>Ende<input type="datetime-local" name="ends" /></label>
+            </div>
+            <small>Die Wartung beginnt und endet dann von selbst. Ohne Beginn gilt sie sofort, ohne Ende, bis du sie beendest.</small>
+          </div>
           <textarea name="text" maxlength="1000" rows="2" placeholder="Mehr dazu (optional)" aria-label="Text"></textarea>
           <button type="submit" class="outline">Eintragen</button>
         </form>
@@ -1342,8 +1364,8 @@
         liefen, verbinden sich beim nächsten Start von selbst.
       </p>
     </dialog>
-    <dialog id="remove">
-      <h2>Instanz löschen?</h2>
+    <dialog id="remove" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Instanz löschen?</h2>
       <p></p>
       <div class="actions">
         <button class="close outline">Abbrechen</button><button class="danger" id="confirm">Löschen</button>

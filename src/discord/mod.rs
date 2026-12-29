@@ -1242,6 +1242,11 @@ impl EventHandler for Handler {
                 _ => Ok(()),
             };
             let (name, area) = label(&interaction);
+            if let Interaction::Command(cmd) = &interaction {
+                // Auf einem einzelnen Server gibt es nur Befehle mit selbst gewählten Namen.
+                let name = cmd.data.guild_id.is_none().then_some(name.as_str());
+                bot.usage.command(name, began.elapsed(), result.is_err());
+            }
             match (result, &interaction) {
                 (Err(e), _) => {
                     journal::note(Level::Warn, area, &journal::refused(&name, &e));

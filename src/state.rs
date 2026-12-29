@@ -19,13 +19,14 @@ use serde_json::{Map, Value};
 use std::sync::Arc;
 
 use crate::{
-    auth,
+    auth, configs,
     discord::{kit, presence::Presence, Changes, Part, Store, StoreData},
     journal::{self, Journal},
+    metrics,
     uptime::{self, extras, feeds, queues},
 };
 
-const VERSION: i64 = 10;
+const VERSION: i64 = 11;
 /// So viele taegliche Sicherungen bleiben erhalten.
 const BACKUPS: usize = 14;
 /// So lange bleibt die Kopie von vor dem Update. Aufgeraeumt wird einmal am Tag, nach
@@ -95,6 +96,9 @@ pub struct SavedBot {
     /// Beim naechsten Programmstart wieder verbinden.
     #[serde(default)]
     pub running: bool,
+    /// Fruehere Namen, Module und Regeln.
+    #[serde(skip)]
+    pub history: configs::History,
 }
 
 /// Bis 0.2 lag alles in einer JSON-Datei.
@@ -246,6 +250,7 @@ impl Db {
             // Neu in 7: die Anmeldung mit Discord. Neu in 8: Datenschutz.
             // Neu in 9: eigene Einstellungen je Konto, eigene Feeds und bleibende Protokolle.
             // Neu in 10: mehr Angaben auf der Statusseite und Links zur Warteschlange.
+            // Neu in 11: Messwerte und Konfigurationsverlauf.
             1..VERSION => {
                 // Ohne Kopie gaebe es nach dem Umbau keinen Weg zur alten Fassung zurueck.
                 match keep(&conn, file) {
@@ -279,8 +284,12 @@ impl Db {
                     tx.execute_batch(feeds::SCHEMA)?;
                     tx.execute_batch(journal::SCHEMA)?;
                 }
-                tx.execute_batch(extras::SCHEMA)?;
-                tx.execute_batch(queues::SCHEMA)?;
+                if version < 10 {
+                    tx.execute_batch(extras::SCHEMA)?;
+                    tx.execute_batch(queues::SCHEMA)?;
+                }
+                tx.execute_batch(metrics::SCHEMA)?;
+                tx.execute_batch(configs::SCHEMA)?;
                 tx.pragma_update(None, "user_version", VERSION)?;
                 tx.commit()?;
             }
@@ -391,6 +400,14 @@ impl Db {
 
     pub fn save_journals(&mut self, books: &[(String, Arc<Journal>)]) -> Result<()> {
         Ok(journal::save_all(&mut self.conn, books)?)
+    }
+
+    /// Schreibt oder loescht Messwerte, siehe `metrics.rs`.
+    pub(crate) fn metrics<T>(
+        &mut self,
+        work: impl FnOnce(&mut Connection) -> rusqlite::Result<T>,
+    ) -> Result<T> {
+        Ok(work(&mut self.conn)?)
     }
 
     /// Legt einmal am Tag eine geprüfte Kopie an und entfernt die aeltesten.
@@ -596,6 +613,8 @@ fn create(conn: &mut Connection, file: &Path) -> Result<()> {
     tx.execute_batch(journal::SCHEMA)?;
     tx.execute_batch(extras::SCHEMA)?;
     tx.execute_batch(queues::SCHEMA)?;
+    tx.execute_batch(metrics::SCHEMA)?;
+    tx.execute_batch(configs::SCHEMA)?;
     write(&tx, &Known::new(), &bots)?;
     tx.pragma_update(None, "user_version", VERSION)?;
     tx.commit()?;
@@ -617,8 +636,10 @@ fn saved(conn: &Connection) -> Result<Vec<SavedBot>> {
     let mut rows = query.query([])?;
     let mut all = vec![];
     while let Some(row) = rows.next()? {
+        let id: String = row.get(0)?;
         all.push(SavedBot {
-            id: row.get(0)?,
+            history: configs::load(conn, &id)?,
+            id,
             name: row.get(1)?,
             modules: serde_json::from_str(&row.get::<_, String>(2)?)?,
             rules: row.get(3)?,
@@ -661,6 +682,8 @@ fn write(tx: &Transaction, known: &Known, bots: &[(SavedBot, Changes)]) -> Resul
                     bot.running,
                 ],
             )?;
+            let old = known.get(&bot.id).map_or(&[][..], |old| &old.history);
+            configs::write(tx, &bot.id, old, &bot.history)?;
         }
     }
     for (bot, changes) in bots {
@@ -1076,6 +1099,44 @@ mod tests {
         };
         let mut files = fs::read_dir(&dir.0).unwrap();
         assert!(files.any(|f| aside(f.unwrap())));
+    }
+
+    #[test]
+    fn a_version_ten_database_keeps_its_bots_and_gets_both_histories() {
+        let dir = Folder::new();
+        let (mut db, _) = Db::open(&dir.db()).unwrap();
+        db.save(&[(
+            bot("nova"),
+            Changes {
+                all: true,
+                parts: vec![],
+            },
+        )])
+        .unwrap();
+        db.conn
+            .execute_batch(
+                "DROP TABLE configs;
+             DROP TABLE metric_load;
+             DROP TABLE metric_pings;
+             DROP TABLE metric_commands;
+             PRAGMA user_version = 10;",
+            )
+            .unwrap();
+        drop(db);
+        for _ in 0..2 {
+            let (db, loaded) = Db::open(&dir.db()).unwrap();
+            assert_eq!(loaded[0].0.id, "nova");
+            let tables: i64 = db
+                .conn
+                .query_row(
+                    "SELECT count(*) FROM sqlite_schema WHERE type = 'table'
+                 AND name IN ('configs', 'metric_load', 'metric_pings', 'metric_commands')",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert_eq!(tables, 4);
+        }
     }
 
     #[test]

@@ -1,0 +1,585 @@
+/* Ergänzt app.css: Farbpaletten, Akzentfarbe, Dichte, Leiste unten auf dem Handy, Ladeplatzhalter,
+   Rückfragen und Bedienung ohne Maus. Die Schalter dazu setzen theme.js und appearance.js. */
+:root {
+  --round: 10px;
+  --dock: 0px;
+}
+
+/* Paletten. Beide sind dunkel und erben alles, was hier nicht steht. */
+:root[data-palette="amoled"] {
+  --bg: #000000;
+  --field: #050608;
+  --panel: #0a0b0e;
+  --line: #262a33;
+  --hover: #171a20;
+  --selected: #13233f;
+  --blue-soft: #111d31;
+}
+:root[data-palette="nord"] {
+  --bg: #2e3440;
+  --field: #2a303b;
+  --panel: #353c4a;
+  --line: #4a5364;
+  --ink: #eceff4;
+  --muted: #c3ccda;
+  --sub: #b3bdcd;
+  --accent: #96cbda;
+  --hover: #3f4758;
+  --selected: #3c4e61;
+  --blue-soft: #3a495b;
+  --ok: #a9c793;
+  --warn: #ebcb8b;
+  --bad: #f0a3aa;
+  --calm: #6d7a91;
+  --wire: #88c0d0;
+  --fill: #4c6f9c;
+  --fill-press: #41608a;
+  --focus: #88c0d0;
+}
+/* Eigene Akzentfarbe. theme.js rechnet sie so um, dass Text darin lesbar bleibt. */
+:root[data-accent] {
+  --accent: var(--own-accent);
+  --fill: var(--own-fill);
+  --fill-press: var(--own-press);
+  --focus: var(--own-accent);
+  --wire: var(--own-accent);
+  --selected: color-mix(in srgb, var(--own-accent) 15%, var(--panel));
+  --blue-soft: color-mix(in srgb, var(--own-accent) 12%, var(--panel));
+}
+:root[data-palette="nord"] .err {
+  color: var(--bad);
+}
+
+/* Eine Rundung für alle Karten, gleiche Abstände zwischen Überschrift und Inhalt */
+.boardTile,
+.ghostTile,
+.pane,
+:is(#seatList, #outsideList) .row {
+  border-radius: var(--round);
+}
+:is(.heading, .workspaceHeader) :is(h1, h2) {
+  text-wrap: balance;
+}
+.pane > h4 + p {
+  margin-top: -6px;
+}
+.empty {
+  gap: 8px;
+  border-radius: var(--round);
+  color: var(--muted);
+  text-wrap: balance;
+}
+.empty > svg {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.empty > strong {
+  font-size: 16px;
+}
+.empty > span {
+  max-width: 52ch;
+}
+.primary:enabled:active,
+.outline:enabled:active,
+.danger:enabled:active {
+  transform: translateY(1px);
+}
+.danger:enabled:hover {
+  background: color-mix(in srgb, var(--danger) 86%, #000);
+}
+.actionRow.danger:enabled:hover {
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+}
+
+/* Rückfrage */
+#remove {
+  width: min(440px, 94%);
+}
+.askMark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bad) 13%, transparent);
+  color: var(--bad);
+}
+#remove p {
+  line-height: 1.6;
+}
+
+/* Meldung. Als Popover liegt sie auch über einem offenen Fenster. */
+#toast {
+  inset: auto auto calc(25px + var(--dock)) 50%;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 28px));
+  margin: 0;
+  border: 1px solid transparent;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  color: #fff;
+}
+[data-theme="dark"] #toast {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+/* Auswahl unter „Darstellung“ */
+#lookTheme {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.accents {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.accentKey.accentKey {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tint, #2469ce);
+  box-shadow: inset 0 0 0 1px #7f8ea555;
+}
+.accentKey[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.accentKey:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+#login .accentOwn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+}
+#login .accentOwn input {
+  margin: 0;
+}
+
+/* Kompakt: mehr auf einen Blick. Auf dem Handy bleiben Knöpfe groß genug für den Daumen. */
+[data-density="compact"] .wrap {
+  padding-top: 16px;
+}
+[data-density="compact"] #maps:not([hidden]) {
+  margin-top: -16px;
+}
+[data-density="compact"] .heading,
+[data-density="compact"] .workspaceHeader {
+  margin-bottom: 12px;
+}
+[data-density="compact"] .workspaceGrid,
+[data-density="compact"] .botBody,
+[data-density="compact"] .sidePanels {
+  gap: 14px;
+}
+[data-density="compact"] .pulse > div {
+  padding-block: 9px;
+}
+[data-density="compact"] .block,
+[data-density="compact"] .publicPart,
+[data-density="compact"] .versionNow {
+  padding-block: 12px;
+}
+[data-density="compact"] .row,
+[data-density="compact"] #list .row {
+  padding: 10px 14px;
+}
+[data-density="compact"] :is(#list, #userList, #groupList, #inviteList, #feedList) {
+  gap: 8px;
+}
+[data-density="compact"] .pane {
+  gap: 9px;
+  padding: 13px 15px;
+}
+[data-density="compact"] .empty {
+  min-height: 140px;
+  padding: 16px;
+}
+[data-density="compact"] .logRow {
+  padding-block: 5px;
+}
+[data-density="compact"] .findings {
+  padding-block: 10px 12px;
+}
+[data-density="compact"] .finding {
+  padding-block: 7px;
+}
+[data-density="compact"] .quickRow {
+  padding-block: 8px;
+}
+[data-density="compact"] .facts > div {
+  padding-block: 2px;
+}
+@media (min-width: 681px) and (pointer: fine) {
+  [data-density="compact"] .sectionLine {
+    min-height: 44px;
+  }
+  [data-density="compact"] #home .moduleRow {
+    min-height: 42px;
+    padding-block: 6px;
+  }
+  [data-density="compact"] .area summary {
+    min-height: 52px;
+    padding-block: 6px;
+  }
+  [data-density="compact"] #tiles .tile {
+    padding-block: 8px;
+  }
+  [data-density="compact"] .tileRow {
+    min-height: 32px;
+    padding-block: 3px;
+  }
+  [data-density="compact"] .publicRow {
+    padding-block: 5px;
+  }
+  [data-density="compact"] .publicRow > label {
+    min-height: 38px;
+  }
+  [data-density="compact"] .actionRow,
+  [data-density="compact"] .quickKey {
+    min-height: 34px;
+  }
+  [data-density="compact"] .choice.choice {
+    min-height: 31px;
+    padding-block: 5px;
+  }
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  [data-density="compact"] nav a,
+  [data-density="compact"] .shortcut {
+    min-height: 32px;
+  }
+  [data-density="compact"] nav {
+    padding-block: 9px;
+  }
+}
+
+/* Ladeplatzhalter: Eine Liste ohne Inhalt lädt noch, wer nichts findet, sagt das selbst.
+   Die Klasse setzt appearance.js an allen Listen, die ihren Inhalt vom Server bekommen. */
+.loads:empty {
+  display: grid;
+  gap: 12px;
+}
+#activityList:empty {
+  padding: 0 20px 20px;
+}
+.loads:empty::before,
+.loads:empty::after,
+body:has(#offline[hidden]) #home:not(:has(*))::after {
+  content: "";
+  height: 78px;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: linear-gradient(100deg, var(--panel) 35%, var(--hover) 50%, var(--panel) 65%) 0 0 / 300% 100%;
+}
+:is(#publicBody, #versionBody):empty::after {
+  height: 180px;
+}
+/* Auf der Übersicht steht bis dahin nur ein Satz. */
+#home:not(:has(*)) {
+  color: var(--muted);
+}
+body:has(#offline[hidden]) #home:not(:has(*))::after {
+  display: block;
+  height: 220px;
+  margin-top: 14px;
+}
+/* Nach einem Fehler lädt nichts mehr. */
+.err:not(:empty) ~ .loads:empty::before,
+.err:not(:empty) ~ .loads:empty::after,
+.err:not(:empty) ~ * .loads:empty::before,
+.err:not(:empty) ~ * .loads:empty::after,
+body:has(#offline:not([hidden])) .loads:empty::before,
+body:has(#offline:not([hidden])) .loads:empty::after {
+  content: none;
+}
+
+/* Bewegung nur, wenn das Gerät sie nicht abbestellt hat */
+@media (prefers-reduced-motion: no-preference) {
+  .loads:empty::before,
+  .loads:empty::after,
+  body:has(#offline[hidden]) #home:not(:has(*))::after {
+    /* Was sofort da ist, soll nicht erst aufblitzen. */
+    animation:
+      appear 0.25s 0.15s backwards,
+      shimmer 1.8s linear infinite;
+  }
+  :is(.status.starting, .status.reconnecting)::before,
+  :is(.shortcut.starting, .shortcut.reconnecting) i,
+  :is(.mapNode.starting, .mapNode.reconnecting) .lamp {
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+  #toast:not([hidden]) {
+    animation: toastIn 0.22s var(--glide);
+  }
+  .askMark {
+    animation: settle 0.32s var(--glide);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+/* Bedienung ohne Maus */
+.skip.skip {
+  position: fixed;
+  z-index: 30;
+  top: 10px;
+  left: 10px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--fill);
+  color: #fff;
+  font-weight: 550;
+  box-shadow: var(--lift-high);
+}
+.skip:not(:focus),
+.locked .skip {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.locked .skip {
+  display: none;
+}
+.wrap:focus {
+  outline: none;
+}
+.quiet {
+  position: fixed;
+  top: 0;
+  margin: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html {
+  /* Was den Fokus bekommt, verschwindet nicht unter den Leisten. */
+  scroll-padding: calc(var(--top) + 10px) 0 calc(var(--dock) + 10px);
+}
+@media (prefers-contrast: more) {
+  :root {
+    --line: #8a94a6;
+    --sub: #48556a;
+    --muted: #3d495c;
+  }
+  :root[data-theme="dark"] {
+    --line: #7d879a;
+    --sub: #ccd3e0;
+    --muted: #d5dbe6;
+  }
+}
+@media (forced-colors: active) {
+  .status::before,
+  .shortcut i,
+  .lamp,
+  .accentKey,
+  input[type="checkbox"],
+  input[type="radio"] {
+    forced-color-adjust: none;
+  }
+  :is(nav a.selected, .shortcut[aria-current], [role="tab"][aria-selected="true"], button[aria-pressed="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* Das Feld zur Auswahl wartet unter der Bot-Map und machte die Seite sonst länger. */
+@media (max-width: 1023px) {
+  .mapSplit {
+    overflow: clip;
+  }
+}
+
+/* Leiste unten */
+#dock,
+.railTool {
+  display: none;
+}
+@media (max-width: 680px) {
+  :root {
+    --dock: calc(58px + env(safe-area-inset-bottom));
+  }
+  #dock {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    display: flex;
+    gap: 0;
+    height: var(--dock);
+    padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--field) 94%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  #dock > * {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 2px;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 550;
+    line-height: 1.2;
+  }
+  #dock > :focus-visible {
+    outline-offset: -3px;
+  }
+  #dock span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #dock svg {
+    box-sizing: content-box;
+    width: 20px;
+    height: 20px;
+    padding: 3px 14px;
+    border-radius: 99px;
+    transition: background 0.18s;
+  }
+  /* Seiten, die nur im Menü stehen, gehören zu „Mehr“. */
+  #dock > .selected,
+  #dock:not(:has(.selected)) > .dockMore {
+    color: var(--accent);
+  }
+  #dock > .selected svg,
+  #dock:not(:has(.selected)) > .dockMore svg {
+    background: var(--selected);
+  }
+  .boardFull #dock,
+  .guest #dock > a[href="#log"] {
+    display: none;
+  }
+  .boardFull.boardFull {
+    --dock: 0px;
+  }
+
+  /* Kopfzeile: Titel, dann Platz für Suche, Glocke und Konto. Den Rest hat das Menü. */
+  .bar {
+    gap: 8px;
+  }
+  .bar :is(#burger, #theme, #help) {
+    display: none;
+  }
+  .railTool {
+    display: flex;
+    justify-content: flex-start;
+    gap: 14px;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 6px;
+    color: var(--sub);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .railTool svg {
+    width: 18px;
+    height: 18px;
+  }
+  .railTool:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+
+  .wrap {
+    padding-bottom: calc(28px + var(--dock));
+  }
+  #maps:not([hidden]) {
+    height: calc(100dvh - var(--top) - env(safe-area-inset-top) - var(--dock));
+    margin-bottom: calc(-28px - var(--dock));
+  }
+  #toast {
+    bottom: calc(14px + var(--dock));
+  }
+
+  /* Fenster kommen von unten. Am oberen Rand lassen sie sich nach unten ziehen. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  :root dialog {
+    border-radius: 18px 18px 0 0;
+  }
+  dialog::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 7px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--sub) 45%, transparent);
+    pointer-events: none;
+  }
+  dialog.pulled {
+    transition: none;
+  }
+  dialog:not(.pulled) {
+    transition: translate 0.2s var(--glide);
+  }
+  #remove {
+    width: 100%;
+  }
+  #remove .actions {
+    flex-wrap: nowrap;
+  }
+  #remove .actions button {
+    flex: 1;
+  }
+  :is(.text, .manage, .mapLink, .levelChip, .quickKey, .choiceRow button):not(.logRow *) {
+    min-height: 44px;
+  }
+  .accentKey.accentKey {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media print {
+  #dock,
+  .skip {
+    display: none;
+  }
+}

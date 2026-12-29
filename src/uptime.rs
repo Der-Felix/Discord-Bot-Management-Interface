@@ -47,9 +47,18 @@ const LATE: u64 = 86_400;
 const MAX_INCIDENTS: i64 = 50;
 const MAX_TITLE: usize = 100;
 const MAX_TEXT: usize = 1000;
+/// Wer den Beginn auf die laufende Minute legt, meint jetzt.
+const MOMENT: i64 = 300;
+/// So weit im Voraus laesst sich eine Wartung planen.
+const AHEAD: i64 = 365 * 86_400;
+/// Laenger dauert keine geplante Wartung.
+const LONGEST: i64 = 30 * 86_400;
 
 /// `status.seen`: letzte Messung, 0 solange der Bot nicht laufen soll.
 /// `outages.told`: 0 nichts gemeldet, 1 Beginn gemeldet, 2 fertig.
+/// `incidents.started` und `ended` duerfen in der Zukunft liegen. Dann ist eine Wartung
+/// geplant oder endet von selbst. Weil nur die Uhr darueber entscheidet, gilt das auch
+/// nach einem Neustart.
 pub const SCHEMA: &str = "
 CREATE TABLE status (
     bot TEXT PRIMARY KEY,
@@ -222,7 +231,21 @@ struct Incident {
     title: String,
     text: String,
     started: i64,
+    /// Erst gesetzt, wenn es vorbei ist.
     ended: Option<i64>,
+    /// Dann endet die Meldung von selbst.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ends: Option<i64>,
+}
+
+/// Eine Wartung, die noch nicht begonnen hat.
+#[derive(Debug, PartialEq, Serialize)]
+struct Planned {
+    id: i64,
+    title: String,
+    text: String,
+    starts: i64,
+    ends: i64,
 }
 
 /// Was Besucher der Statusseite und das Dashboard ueber einen Bot sehen.
@@ -235,6 +258,9 @@ pub struct Overview {
     days: Vec<Option<f64>>,
     outages: Vec<Outage>,
     incidents: Vec<Incident>,
+    /// Eigene Liste, damit niemand eine geplante Wartung fuer eine laufende haelt.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    planned: Vec<Planned>,
 }
 
 #[derive(Serialize)]
@@ -271,6 +297,40 @@ pub struct NewIncident {
     pub title: String,
     #[serde(default)]
     pub text: String,
+    /// Unix-Zeit, nur fuer Wartungen. Ohne Angabe beginnt die Meldung sofort.
+    pub starts: Option<i64>,
+    /// Ohne Angabe gilt die Meldung, bis jemand sie beendet.
+    pub ends: Option<i64>,
+}
+
+impl NewIncident {
+    /// Beginn und geplantes Ende.
+    fn window(&self, now: i64) -> Result<(i64, Option<i64>)> {
+        if self.starts.or(self.ends).is_none() {
+            return Ok((now, None));
+        }
+        if self.kind != Kind::Maintenance {
+            return invalid("Nur eine Wartung lässt sich planen.");
+        }
+        let Some(ends) = self.ends else {
+            return invalid("Eine geplante Wartung braucht ein Ende.");
+        };
+        let starts = self.starts.unwrap_or(now);
+        if starts < now - MOMENT {
+            return invalid("Der Beginn liegt in der Vergangenheit.");
+        }
+        if starts > now + AHEAD {
+            return invalid("Eine Wartung lässt sich höchstens ein Jahr im Voraus planen.");
+        }
+        let starts = starts.max(now);
+        if ends <= starts {
+            return invalid("Das Ende muss nach dem Beginn und in der Zukunft liegen.");
+        }
+        if ends > starts + LONGEST {
+            return invalid("Eine geplante Wartung darf höchstens 30 Tage dauern.");
+        }
+        Ok((starts, Some(ends)))
+    }
 }
 
 pub struct Monitor {
@@ -455,16 +515,20 @@ impl Monitor {
 
     /// Eine Messung samt Warnungen. Fehler stehen im Protokoll, die naechste Messung
     /// holt die Zeit nach.
-    pub async fn tick(&self, now: u64) {
+    pub async fn tick(&self, at: u64) {
+        // Webhooks und Profilbilder können dauern. Wartungen richten sich beim
+        // Anzeigen nach der weitergelaufenen Uhr, auch bei einer simulierten Zeit.
+        let began = now();
+        let current = || at.saturating_add(now().saturating_sub(began));
         let bots = Arc::new(self.bots.watch().await);
         let all = bots.clone();
-        if self.change(move |tx| measure(tx, &all, now)).await.is_ok() {
-            let _ = self.warn(bots.clone(), now).await;
-            let _ = self.write(bots.clone(), now).await;
+        if self.change(move |tx| measure(tx, &all, at)).await.is_ok() {
+            let _ = self.warn(bots.clone(), at).await;
+            let _ = self.write(bots.clone(), at).await;
         }
-        self.show_all(bots.clone(), now).await;
+        self.show_all(bots.clone(), current()).await;
         if self.fetch_pictures(&bots).await {
-            self.show_all(bots, now).await;
+            self.show_all(bots, current()).await;
         }
     }
 
@@ -484,7 +548,7 @@ impl Monitor {
             paths.collect()
         };
         let page = self.change(move |tx| {
-            let feeds = feeds::ready(tx, &bots, &home)?;
+            let feeds = feeds::ready(tx, &bots, &home, now)?;
             let queues = queues::all(tx, now)?;
             let mut all = vec![];
             for bot in bots.iter() {
@@ -684,6 +748,7 @@ impl Monitor {
         if text.chars().count() > MAX_TEXT {
             return invalid(format!("Der Text darf höchstens {MAX_TEXT} Zeichen haben."));
         }
+        let (started, ended) = new.window(now() as i64)?;
         let kind = match new.kind {
             Kind::Issue => "issue",
             Kind::Maintenance => "maintenance",
@@ -694,9 +759,9 @@ impl Monitor {
             if count >= MAX_INCIDENTS {
                 return invalid("Es gibt schon zu viele Meldungen. Lösche zuerst alte.");
             }
-            let query = "INSERT INTO incidents (bot, kind, title, text, started)
-                         VALUES (?1, ?2, ?3, ?4, ?5)";
-            tx.execute(query, params![bot, kind, title, text, now() as i64])?;
+            let query = "INSERT INTO incidents (bot, kind, title, text, started, ended)
+                         VALUES (?1, ?2, ?3, ?4, ?5, ?6)";
+            tx.execute(query, params![bot, kind, title, text, started, ended])?;
             Ok(())
         })
         .await?;
@@ -704,21 +769,26 @@ impl Monitor {
         Ok(())
     }
 
-    /// Beendet eine Meldung. Sie bleibt noch eine Weile sichtbar.
+    /// Beendet eine Meldung. Sie bleibt noch eine Weile sichtbar. Eine geplante Wartung ist
+    /// damit abgesagt und verschwindet.
     pub async fn end_incident(&self, bot: &str, incident: i64) -> Result<()> {
-        let query = "UPDATE incidents SET ended = unixepoch()
-                     WHERE bot = ?1 AND id = ?2 AND ended IS NULL";
-        self.edit(query, bot, incident).await
+        let bot = bot.to_owned();
+        self.edit(move |tx| finish(tx, &bot, incident, now() as i64))
+            .await
     }
 
     pub async fn remove_incident(&self, bot: &str, incident: i64) -> Result<()> {
+        let bot = bot.to_owned();
         let query = "DELETE FROM incidents WHERE bot = ?1 AND id = ?2";
-        self.edit(query, bot, incident).await
+        self.edit(move |tx| Ok(tx.execute(query, params![bot, incident])?))
+            .await
     }
 
-    async fn edit(&self, query: &'static str, bot: &str, incident: i64) -> Result<()> {
-        let bot = bot.to_owned();
-        self.change(move |tx| match tx.execute(query, params![bot, incident])? {
+    async fn edit(
+        &self,
+        work: impl FnOnce(&Transaction) -> Result<usize> + Send + 'static,
+    ) -> Result<()> {
+        self.change(move |tx| match work(tx)? {
             0 => Err(Error::Missing),
             _ => Ok(()),
         })
@@ -793,6 +863,19 @@ fn end(tx: &Transaction, (id, started): (i64, i64), at: i64, quiet: bool) -> Res
         tx.execute(query, params![id, at, quiet])?;
     }
     Ok(())
+}
+
+/// Beendet eine Meldung oder sagt eine geplante Wartung ab. Was davon gilt, entscheidet sich
+/// erst hier: Zwischen Anzeige und Klick kann sie begonnen haben.
+fn finish(tx: &Transaction, bot: &str, incident: i64, at: i64) -> Result<usize> {
+    let query = "DELETE FROM incidents
+                 WHERE bot = ?1 AND id = ?2 AND started > ?3 AND ended IS NOT NULL";
+    if tx.execute(query, params![bot, incident, at])? > 0 {
+        return Ok(1);
+    }
+    let query = "UPDATE incidents SET ended = ?3
+                 WHERE bot = ?1 AND id = ?2 AND (ended IS NULL OR ended > ?3)";
+    Ok(tx.execute(query, params![bot, incident, at])?)
 }
 
 /// Entfernt Altes und alles von geloeschten Bots.
@@ -877,10 +960,12 @@ fn overview(tx: &Transaction, bot: &Watch, now: u64) -> Result<Overview> {
     let outages = outages.collect::<rusqlite::Result<_>>()?;
 
     let mut query = tx.prepare_cached(
-        "SELECT id, kind, title, text, started, ended FROM incidents WHERE bot = ?1
-         AND (ended IS NULL OR ended > ?2) ORDER BY ended IS NOT NULL, started DESC, id DESC",
+        "SELECT id, kind, title, text, started, iif(ended <= ?3, ended, NULL),
+         iif(ended > ?3, ended, NULL) FROM incidents WHERE bot = ?1
+         AND (ended IS NULL OR (ended > ?2 AND started <= ?3))
+         ORDER BY ended IS NOT NULL AND ended <= ?3, started DESC, id DESC",
     )?;
-    let incidents = query.query_map(params![bot.id, recent], |r| {
+    let incidents = query.query_map(params![bot.id, recent, at], |r| {
         Ok(Incident {
             id: r.get(0)?,
             kind: r.get(1)?,
@@ -888,15 +973,32 @@ fn overview(tx: &Transaction, bot: &Watch, now: u64) -> Result<Overview> {
             text: r.get(3)?,
             started: r.get(4)?,
             ended: r.get(5)?,
+            ends: r.get(6)?,
         })
     })?;
     let incidents = incidents.collect::<rusqlite::Result<_>>()?;
+
+    let mut query = tx.prepare_cached(
+        "SELECT id, title, text, started, ended FROM incidents WHERE bot = ?1
+         AND started > ?2 AND ended IS NOT NULL ORDER BY started, id",
+    )?;
+    let planned = query.query_map(params![bot.id, at], |r| {
+        Ok(Planned {
+            id: r.get(0)?,
+            title: r.get(1)?,
+            text: r.get(2)?,
+            starts: r.get(3)?,
+            ends: r.get(4)?,
+        })
+    })?;
+    let planned = planned.collect::<rusqlite::Result<_>>()?;
     Ok(Overview {
         state,
         uptime: percent(up, down),
         days,
         outages,
         incidents,
+        planned,
     })
 }
 
@@ -1103,6 +1205,221 @@ mod tests {
         let off = bot(Status::Stopped, false);
         let at = run(&mut db, &off, at + 15, 0);
         assert!(texts(&mut db, &off, at).is_empty());
+    }
+
+    fn plan(value: serde_json::Value) -> NewIncident {
+        serde_json::from_value(value).unwrap()
+    }
+
+    #[test]
+    fn only_maintenance_can_be_planned_and_only_within_reason() {
+        const NOW: i64 = START as i64;
+        let window = |kind: &str, starts: Option<i64>, ends: Option<i64>| {
+            let new = json!({"kind": kind, "title": "x", "starts": starts, "ends": ends});
+            plan(new).window(NOW)
+        };
+        // Wie bisher: sofort und bis auf Weiteres.
+        for kind in ["issue", "maintenance"] {
+            let old = plan(json!({"kind": kind, "title": "x"}));
+            assert_eq!(old.window(NOW), Ok((NOW, None)));
+            assert_eq!(window(kind, None, None), Ok((NOW, None)));
+        }
+        let (soon, late) = (NOW + 3600, NOW + 7200);
+        for (starts, ends, start) in [
+            (Some(soon), late, soon),
+            (None, late, NOW),
+            // Die laufende Minute hat schon angefangen.
+            (Some(NOW - 59), late, NOW),
+            (Some(NOW + AHEAD), NOW + AHEAD + LONGEST, NOW + AHEAD),
+        ] {
+            let done = window("maintenance", starts, Some(ends));
+            assert_eq!(done, Ok((start, Some(ends))));
+            assert!(window("issue", starts, Some(ends)).is_err());
+        }
+        for (starts, ends) in [
+            (Some(soon), None),
+            (Some(soon), Some(soon)),
+            (Some(late), Some(soon)),
+            (None, Some(NOW)),
+            (None, Some(NOW - 5)),
+            (Some(NOW - 59), Some(NOW - 1)),
+            (Some(NOW - MOMENT - 1), Some(late)),
+            (Some(NOW + AHEAD + 1), Some(NOW + AHEAD + 60)),
+            (Some(soon), Some(soon + LONGEST + 1)),
+            (Some(i64::MIN), Some(i64::MAX)),
+            (Some(i64::MAX), Some(i64::MAX)),
+            (Some(soon), Some(i64::MIN)),
+            (None, Some(i64::MAX)),
+        ] {
+            let done = window("maintenance", starts, ends);
+            assert!(
+                matches!(done, Err(Error::Invalid(_))),
+                "{starts:?} {ends:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_planned_maintenance_follows_the_clock() {
+        const NOW: i64 = START as i64;
+        let mut db = db();
+        db.execute_batch(feeds::SCHEMA).unwrap();
+        let bot = bot(Status::Online, true);
+        run(&mut db, &bot, START, 0);
+        db.execute_batch(&format!(
+            "UPDATE status SET shown = 1;
+             INSERT INTO feeds VALUES ('f', 'neu', 'Neues', '', '', 1, 1, 0);
+             INSERT INTO incidents (bot, kind, title, text, started, ended) VALUES
+             ('a', 'maintenance', 'Fenster', '', {}, {}),
+             ('a', 'maintenance', 'Offen', '', {NOW}, NULL),
+             ('a', 'issue', 'Alt', '', {}, {});",
+            NOW + 100,
+            NOW + 200,
+            NOW - 50,
+            NOW - 20,
+        ))
+        .unwrap();
+        // Titel, Ende und geplantes Ende der Meldungen, dazu die Titel der geplanten.
+        let seen = |db: &mut Connection, at: i64| {
+            let all = view(db, &bot, at as u64);
+            let mark = |i: Incident| (i.title, i.ended.map(|e| e - NOW), i.ends.map(|e| e - NOW));
+            let planned: Vec<_> = all.planned.into_iter().map(|p| p.title).collect();
+            let incidents: Vec<_> = all.incidents.into_iter().map(mark).collect();
+            (incidents, planned)
+        };
+        let feed = |db: &mut Connection, at: i64| {
+            let tx = db.transaction().unwrap();
+            let bots = std::slice::from_ref(&bot);
+            let ready = feeds::ready(&tx, bots, "https://status.example.org", at as u64);
+            let text = String::from_utf8(ready.unwrap().file("neu").to_vec()).unwrap();
+            text.matches("No*va: Fenster").count()
+        };
+        let old = || ("Alt".to_owned(), Some(-20), None);
+        let open = || ("Offen".to_owned(), None, None);
+        let window = |ended, ends| ("Fenster".to_owned(), ended, ends);
+        let ahead = (vec![open(), old()], vec!["Fenster".to_owned()]);
+        assert_eq!(seen(&mut db, NOW + 99), ahead);
+        assert_eq!(feed(&mut db, NOW + 99), 0, "noch nicht angekündigt");
+        let running = (vec![window(None, Some(200)), open(), old()], vec![]);
+        assert_eq!(seen(&mut db, NOW + 100), running);
+        assert_eq!(seen(&mut db, NOW + 199), running);
+        assert_eq!(feed(&mut db, NOW + 199), 1);
+        let over = (vec![open(), window(Some(200), None), old()], vec![]);
+        assert_eq!(seen(&mut db, NOW + 200), over);
+        assert_eq!(feed(&mut db, NOW + 200), 2);
+
+        // Aufgeraeumt wird erst lange nach dem Ende.
+        let count = |db: &Connection| -> i64 {
+            let query = "SELECT count(*) FROM incidents";
+            db.query_row(query, [], |r| r.get(0)).unwrap()
+        };
+        run(&mut db, &bot, START + 15, 0);
+        assert_eq!(count(&db), 3);
+        run(&mut db, &bot, START + 201 + DAYS as u64 * 86_400, 0);
+        assert_eq!(count(&db), 1, "nur die offene bleibt");
+    }
+
+    #[test]
+    fn ending_early_and_calling_off_are_decided_by_the_clock() {
+        let mut db = db();
+        let tx = db.transaction().unwrap();
+        for (title, ended) in [("Fenster", Some(200)), ("Offen", None)] {
+            let query = "INSERT INTO incidents (bot, kind, title, text, started, ended)
+                         VALUES ('a', 'maintenance', ?1, '', 100, ?2)";
+            tx.execute(query, params![title, ended]).unwrap();
+        }
+        let ended = |id: i64| -> Option<Option<i64>> {
+            let query = "SELECT ended FROM incidents WHERE id = ?1";
+            tx.query_row(query, [id], |r| r.get(0)).optional().unwrap()
+        };
+        assert_eq!(finish(&tx, "b", 1, 150), Ok(0), "ein fremder Bot");
+        tx.execute_batch("SAVEPOINT s").unwrap();
+        assert_eq!(finish(&tx, "a", 1, 99), Ok(1));
+        assert_eq!(ended(1), None, "abgesagt");
+        assert_eq!(finish(&tx, "a", 1, 99), Ok(0));
+        tx.execute_batch("ROLLBACK TO s").unwrap();
+        assert_eq!(finish(&tx, "a", 1, 200), Ok(0), "schon von selbst beendet");
+        assert_eq!(finish(&tx, "a", 1, 150), Ok(1));
+        assert_eq!(ended(1), Some(Some(150)));
+        assert_eq!(finish(&tx, "a", 1, 160), Ok(0));
+        // Auch wenn die Uhr zurueckspringt, verschwindet eine laufende Meldung nicht.
+        assert_eq!(finish(&tx, "a", 2, 99), Ok(1));
+        assert_eq!(ended(2), Some(Some(99)));
+    }
+
+    struct Idle;
+
+    impl crate::manager::Connector for Idle {
+        fn run(&self, _: crate::manager::Session) -> BoxFuture<'static, crate::manager::Exit> {
+            futures::future::pending().boxed()
+        }
+    }
+
+    #[tokio::test]
+    async fn a_planned_maintenance_survives_a_restart() {
+        let dir = std::env::temp_dir().join(format!("discord-bmi-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&dir).unwrap();
+        let file = dir.join("discord-bmi.db");
+        let manager = crate::manager::Manager::new(Arc::new(Idle));
+        let new = json!({"name": "Nova", "modules": []});
+        manager
+            .create(serde_json::from_value(new).unwrap())
+            .unwrap();
+        let bot = manager.list()[0].id.clone();
+        drop(state::Db::open(&file).unwrap());
+        let open = || Monitor::open(&file, manager.clone(), discord(), None).unwrap();
+        let page = |m: &Monitor| -> serde_json::Value {
+            let page: serde_json::Value = serde_json::from_slice(&m.page()).unwrap();
+            page["bots"].clone()
+        };
+        let at = now() as i64;
+        let window = |title: &str, starts: i64| {
+            plan(json!({"kind": "maintenance", "title": title,
+                "starts": at + starts, "ends": at + 7200}))
+        };
+
+        let monitor = open();
+        monitor
+            .add_incident(&bot, window("Umzug", 3600))
+            .await
+            .unwrap();
+        monitor
+            .add_incident(&bot, window("Doch nicht", 3700))
+            .await
+            .unwrap();
+        // Besucher erfahren davon nur, wenn der Bot auf der Seite steht.
+        assert_eq!(page(&monitor), json!([]));
+        monitor.show(&bot, true, None, None).await.unwrap();
+        let seen = page(&monitor);
+        assert_eq!(seen[0]["incidents"], json!([]));
+        assert_eq!(seen[0]["planned"].as_array().unwrap().len(), 2);
+        assert_eq!(
+            seen[0]["planned"][0],
+            json!({"id": 1, "title": "Umzug", "text": "", "starts": at + 3600, "ends": at + 7200})
+        );
+        monitor.end_incident(&bot, 2).await.unwrap();
+        assert_eq!(page(&monitor)[0]["planned"].as_array().unwrap().len(), 1);
+        drop(monitor);
+
+        // Den Beginn hat das Programm verschlafen, die erste Messung holt ihn nach.
+        let monitor = open();
+        monitor.tick(at as u64 + 3700).await;
+        let seen = page(&monitor);
+        assert_eq!(seen[0].get("planned"), None);
+        let running = &seen[0]["incidents"][0];
+        assert_eq!(
+            (&running["ended"], &running["ends"]),
+            (&json!(null), &json!(at + 7200))
+        );
+        drop(monitor);
+
+        let monitor = open();
+        monitor.tick(at as u64 + 7300).await;
+        let over = &page(&monitor)[0]["incidents"][0];
+        assert_eq!(over["ended"], at + 7200);
+        assert_eq!(over.get("ends"), None);
+        drop(monitor);
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

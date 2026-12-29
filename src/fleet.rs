@@ -40,7 +40,7 @@ use crate::{
         self, lock, Bot, BotView, CreateBot, Facts, Manager, ManagerError, SetToken, Status,
         Wanted, Watch,
     },
-    secret,
+    metrics, secret,
     state::{self, Db},
     web,
 };
@@ -163,6 +163,7 @@ impl Bots {
                 m.stop_all().await;
                 m.save().await;
                 m.save_journals(true).await;
+                m.save_metrics().await;
             }
             Self::Many(f) => f.close().await,
         }
@@ -248,6 +249,7 @@ pub struct Fleet {
     closing: watch::Sender<bool>,
     tasks: Mutex<Vec<JoinHandle<()>>>,
     db: Arc<Mutex<Db>>,
+    readings: metrics::Pending,
 }
 
 impl Fleet {
@@ -302,6 +304,7 @@ impl Fleet {
             closing: watch::channel(false).0,
             tasks: Default::default(),
             db: Arc::new(Mutex::new(db)),
+            readings: metrics::Pending::default(),
         });
         let mut ready = vec![];
         for n in 0..count {
@@ -312,6 +315,13 @@ impl Fleet {
         }
         join_all(ready).await;
         tokio::spawn(manager::keep_backups(fleet.db.clone()));
+        // Die Bots messen ihre Arbeiter, hier geht es nur um das Geraet und diesen Prozess.
+        tokio::spawn(metrics::measure(
+            fleet.db.clone(),
+            Vec::new,
+            metrics::MAIN,
+            fleet.readings.clone(),
+        ));
         let db = fleet.db.clone();
         tokio::spawn(async move {
             loop {
@@ -444,6 +454,7 @@ impl Fleet {
         self.closing.send_replace(true);
         let tasks = std::mem::take(&mut *lock(&self.tasks));
         join_all(tasks).await;
+        metrics::finish(self.db.clone(), Vec::new(), &self.readings).await;
     }
 
     async fn ask(
@@ -654,6 +665,8 @@ pub async fn work() -> Result<(), Box<dyn std::error::Error>> {
     manager.restore_part(start.file, part).await?;
     let autosave = manager.clone();
     tokio::spawn(async move { autosave.keep_saving(false).await });
+    let process = metrics::MAIN + start.number as i64;
+    tokio::spawn(manager.clone().measure(process));
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
     let port = listener.local_addr()?.port();
     println!("{port}");
@@ -666,5 +679,6 @@ pub async fn work() -> Result<(), Box<dyn std::error::Error>> {
     manager.stop_all().await;
     manager.save().await;
     manager.save_journals(false).await;
+    manager.save_metrics().await;
     Ok(())
 }

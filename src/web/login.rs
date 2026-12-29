@@ -28,29 +28,20 @@ use crate::{
     },
     door::Door,
     legal::{self, Texts},
+    metrics::Metrics,
     offsite::Offsite,
     release::{self, News},
 };
 
 const HOSTS: [&str; 2] = ["127.0.0.1:9090", "localhost:9090"];
 /// Ohne Anmeldung erreichbar. Alles andere ist gesperrt, auch was es nicht gibt.
-const PUBLIC: [&str; 36] = [
-    "/public.js",
+const PUBLIC: &[&str] = &[
     "/",
     front::ENTER,
     // Beides antwortet nur, solange die Startseite die Bots zeigt, oder ist fuer alle gleich.
     "/status.json",
     "/status.js",
-    "/app.css",
     "/status.css",
-    "/app.js",
-    "/account.js",
-    "/bot.js",
-    "/board.js",
-    "/controls.js",
-    "/map.js",
-    "/actions.js",
-    "/theme.js",
     "/icon.svg",
     "/favicon.ico",
     "/touch-icon.png",
@@ -74,12 +65,21 @@ const PUBLIC: [&str; 36] = [
     // Prueft einen eigenen Schluessel.
     "/api/monitoring/checkmk",
 ];
+fn public_path(path: &str) -> bool {
+    PUBLIC.contains(&path) || super::DASHBOARD_FILES.iter().any(|(file, _)| *file == path)
+}
+
 /// Eigene Angelegenheiten, die jedes Konto selbst regelt.
-const OWN: [&str; 27] = [
+const OWN: [&str; 30] = [
     "/api/bots",
+    // Welche Bots das Konto ändern darf, prüft der Weg für jeden einzeln.
+    "/api/configs/preview",
+    "/api/configs/apply",
     // Nur von Bots, deren Protokoll dieses Konto lesen darf.
     "/api/trouble",
     "/api/activity",
+    // Nur von Bots, die dieses Konto sieht.
+    "/api/metrics/{span}",
     "/api/tastes",
     "/api/tastes/{key}",
     // Nur, was Besucher ohnehin sehen.
@@ -175,6 +175,8 @@ pub struct Access {
     pub door: OnceLock<Arc<Door>>,
     /// Neue Fassungen des Programms. Fehlt in Tests.
     pub news: OnceLock<Arc<News>>,
+    /// Verlauf der Messwerte. Fehlt in den meisten Tests.
+    pub metrics: OnceLock<Arc<Metrics>>,
     pub(super) limits: Limits,
 }
 
@@ -190,6 +192,7 @@ impl Access {
             domain: RwLock::default(),
             door: OnceLock::new(),
             news: OnceLock::new(),
+            metrics: OnceLock::new(),
             limits: Limits::default(),
         });
         access.move_to(domain);
@@ -335,7 +338,7 @@ impl Access {
             return Ok(());
         }
         let path = req.uri().path();
-        let costly = req.method() != Method::GET && PUBLIC.contains(&path);
+        let costly = req.method() != Method::GET && public_path(path);
         match self.limits.allow(&self.source(req.headers()), costly) {
             true => Ok(()),
             false => {
@@ -601,7 +604,7 @@ pub fn routes(access: Arc<Access>) -> Router {
 /// Laesst nur Konten durch, die das Gewuenschte duerfen.
 pub async fn require(State(a): State<Arc<Access>>, mut req: Request, next: Next) -> Response {
     let path = req.uri().path();
-    if PUBLIC.contains(&path) || front::is_open(path) {
+    if public_path(path) || front::is_open(path) {
         return next.run(req).await;
     }
     if !path.starts_with("/api/") {
@@ -748,6 +751,8 @@ fn needed(method: &Method, route: &str) -> Level {
         _ if route == "/api/bots/{id}/servers/{server}/members/{user}" => Level::Edit,
         // Das Protokoll nennt Befehle und Fehler, das braucht nur, wer etwas ändern kann.
         _ if route == "/api/bots/{id}/log" => Level::Edit,
+        // Alte Regeln und Namen können Dinge enthalten, die absichtlich weg sind.
+        _ if route == "/api/bots/{id}/configs" => Level::Edit,
         // Die Liste nennt nur, was jemand auslösen kann.
         _ if route == "/api/bots/{id}/servers/{server}/actions" => Level::Edit,
         Method::GET | Method::HEAD => Level::View,
@@ -837,6 +842,7 @@ async fn session(
         return Ok(Json(json!({
             "signed_in": true,
             "guest": true,
+            "profile": auth::id(&format!("guest:{}", guest.user)),
             "name": guest.name,
             "admin": false,
             "bots": 0,
@@ -850,6 +856,8 @@ async fn session(
     Ok(Json(match found {
         Some((who, _)) => json!({
             "signed_in": true,
+            // Für lokale Einstellungen, auch nach Umbenennen oder erneuter Vergabe eines Namens.
+            "profile": auth::id(&format!("account:{}", who.id)),
             "name": who.name,
             "admin": who.admin,
             "bots": who.bots,

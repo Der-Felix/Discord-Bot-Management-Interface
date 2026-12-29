@@ -32,8 +32,8 @@ pub struct Space {
 #[derive(Clone, Copy, Debug, Default, Serialize)]
 pub struct Own {
     /// Prozent des ganzen Prozessors.
-    cpu: Option<f32>,
-    memory: Option<u64>,
+    pub cpu: Option<f32>,
+    pub memory: Option<u64>,
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
@@ -66,6 +66,57 @@ struct History {
 struct Ticks {
     busy: u64,
     total: u64,
+}
+
+/// Misst, was seit dem letzten Mal zusammenkam.
+pub struct Meter {
+    ticks: Option<Ticks>,
+    own: Option<(Duration, u64)>,
+    at: Instant,
+    cores: usize,
+}
+
+pub struct Reading {
+    /// Prozent ueber alle Kerne.
+    pub cpu: Option<f32>,
+    pub memory: Option<Space>,
+    pub program: Own,
+}
+
+impl Default for Meter {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Meter {
+    pub fn new() -> Self {
+        Self {
+            ticks: os::ticks(),
+            own: os::own(),
+            at: Instant::now(),
+            cores: std::thread::available_parallelism().map_or(1, usize::from),
+        }
+    }
+
+    pub fn read(&mut self) -> Reading {
+        let (ticks, own, now) = (os::ticks(), os::own(), Instant::now());
+        let passed = now.duration_since(self.at).as_secs_f32() * self.cores as f32;
+        let program = Own {
+            cpu: self.own.zip(own).map(|(old, new)| {
+                let worked = new.0.saturating_sub(old.0).as_secs_f32();
+                percent(worked / passed.max(0.001))
+            }),
+            memory: own.map(|(_, memory)| memory),
+        };
+        let cpu = self.ticks.zip(ticks).and_then(|(old, new)| share(old, new));
+        (self.ticks, self.own, self.at) = (ticks, own, now);
+        Reading {
+            cpu,
+            memory: os::memory(),
+            program,
+        }
+    }
 }
 
 static LOAD: OnceLock<Mutex<Load>> = OnceLock::new();
@@ -103,8 +154,7 @@ pub fn is_root() -> bool {
 fn watch(folder: &Path) {
     let Some(load) = LOAD.get() else { return };
     let began = Instant::now();
-    let cores = std::thread::available_parallelism().map_or(1, usize::from);
-    let (mut ticks, mut own, mut at) = (os::ticks(), os::own(), Instant::now());
+    let mut meter = Meter::new();
     let mut disk = os::disk(folder);
     // Der erste Wert soll nicht auf sich warten lassen.
     let mut wait = Duration::from_secs(1);
@@ -116,18 +166,11 @@ fn watch(folder: &Path) {
         if round == 0 {
             disk = os::disk(folder);
         }
-        let (new_ticks, new_own, now) = (os::ticks(), os::own(), Instant::now());
-        let cpu = ticks.zip(new_ticks).and_then(|(old, new)| share(old, new));
-        let passed = now.duration_since(at).as_secs_f32() * cores as f32;
-        let program = Own {
-            cpu: own.zip(new_own).map(|(old, new)| {
-                let worked = new.0.saturating_sub(old.0).as_secs_f32();
-                percent(worked / passed.max(0.001))
-            }),
-            memory: new_own.map(|(_, memory)| memory),
-        };
-        (ticks, own, at) = (new_ticks, new_own, now);
-        let memory = os::memory();
+        let Reading {
+            cpu,
+            memory,
+            program,
+        } = meter.read();
         let mut load = lock(load);
         keep(&mut load.history.cpu, cpu);
         keep(
@@ -137,7 +180,7 @@ fn watch(folder: &Path) {
         load.history.every = EVERY.as_secs();
         *load = Load {
             cpu,
-            cores,
+            cores: meter.cores,
             memory,
             disk,
             program,

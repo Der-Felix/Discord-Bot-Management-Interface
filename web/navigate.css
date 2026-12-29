@@ -1,0 +1,415 @@
+/* Schnellsuche, Angeheftetes, Tastenkürzel und Einführung. Alle Namen beginnen mit „jump“. */
+
+.jumpCaps {
+  display: inline-flex;
+  gap: 3px;
+  flex: none;
+}
+.jumpCaps kbd {
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--muted);
+  font: 500 11px/1.5 var(--head);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Knopf in der Leiste oben */
+#jumpOpen {
+  height: 38px;
+  margin-right: 4px;
+  padding: 0 8px 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+}
+#jumpOpen > span:first-of-type {
+  min-width: 74px;
+  text-align: left;
+}
+#jumpOpen:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+/* Fenster der Suche */
+#jump {
+  width: min(660px, 94vw);
+  max-height: min(620px, 78dvh);
+  margin: 11dvh auto auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+}
+#jump[open] {
+  display: flex;
+  flex-direction: column;
+}
+.jumpTop {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+#jump #jumpInput {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+  outline: none;
+}
+.jumpTop .icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+}
+#jumpList {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 8px 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#jumpList h3 {
+  margin: 12px 10px 5px;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.jumpRow {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+  scroll-margin: 34px 0 10px;
+}
+.jumpRow[aria-selected="true"] {
+  background: var(--selected);
+}
+.jumpGo {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 4px 5px 10px;
+  color: var(--muted);
+}
+.jumpRow[aria-selected="true"] .jumpGo > svg {
+  color: var(--accent);
+}
+.jumpText {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  min-width: 0;
+}
+.jumpText :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jumpText strong {
+  flex: 0 1 auto;
+  color: var(--ink);
+  font-weight: 550;
+}
+.jumpText small {
+  flex: 0 1 auto;
+  height: auto;
+  font-size: 12px;
+}
+.jumpText small.status {
+  display: block;
+  padding-left: 2px;
+}
+.jumpText small.status::before {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  box-shadow: none;
+}
+.jumpPin.jumpPin {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: var(--sub);
+  opacity: 0.55;
+}
+.jumpPin:hover,
+.jumpRow[aria-selected="true"] .jumpPin {
+  opacity: 1;
+}
+.jumpPin.jumpPin[aria-pressed="true"] {
+  color: #d39a16;
+  opacity: 1;
+}
+.jumpPin[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.jumpNone {
+  padding: 34px 24px;
+  text-align: center;
+}
+.jumpFoot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 40px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.jumpSay {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.jumpTips {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.jumpTips .jumpCaps:not(:first-child) {
+  margin-left: 8px;
+}
+
+/* Angeheftetes in der Seitenleiste */
+#jumpPins .sideLabel {
+  min-height: 28px;
+}
+#jumpPins + .sideLabel {
+  margin-top: 12px;
+}
+.slim #jumpPins .sideLabel {
+  display: none;
+}
+.slim #jumpPins {
+  margin-top: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Hilfe */
+#jumpKeys {
+  width: min(760px, 94vw);
+}
+.jumpHelp {
+  columns: 2 290px;
+  column-gap: 34px;
+}
+.jumpHelp section {
+  break-inside: avoid;
+}
+.jumpHelp h3 {
+  margin: 14px 0 6px;
+}
+.jumpHelp dl {
+  margin: 0;
+}
+.jumpHelp dl > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.jumpHelp dt {
+  flex: 0 0 116px;
+}
+.jumpHelp dd {
+  margin: 0;
+}
+.jumpHelp .jumpOff {
+  opacity: 0.45;
+}
+#jumpKeys > .check {
+  margin: 20px 0 6px;
+}
+#jumpKeys > .actions {
+  margin-top: 18px;
+}
+.jumpGuide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+/* Einführung */
+.wrap:has(#maps:not([hidden])) #jumpInvite,
+.boardFull #jumpInvite {
+  display: none;
+}
+@media (max-width: 680px) {
+  .bar #jumpOpen {
+    display: none;
+  }
+}
+#jumpInvite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+}
+#jumpInvite > div {
+  flex: 1 1 260px;
+}
+#jumpInvite small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+#jumpInvite button {
+  min-height: 37px;
+}
+#jumpTour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: hidden;
+  pointer-events: none;
+}
+.jumpShield {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+.jumpShield.dim {
+  background: #030a16a6;
+}
+.jumpRing {
+  position: absolute;
+  border: 2px solid var(--wire);
+  border-radius: 11px;
+  box-shadow: 0 0 0 200vmax #030a16a6;
+}
+.jumpCard {
+  position: absolute;
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 18px 50px #050f2366;
+  overflow: auto;
+  pointer-events: auto;
+}
+#jumpTour .jumpCard h3 {
+  margin: 3px 0 7px;
+  overflow-wrap: anywhere;
+}
+.jumpCard p {
+  overflow-wrap: anywhere;
+}
+.jumpCard .jumpGood {
+  margin-top: 8px;
+  color: var(--ok);
+  font-weight: 600;
+}
+.jumpCard .actions {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.jumpCard .text {
+  min-height: 37px;
+  padding: 0 8px;
+}
+
+@media (max-width: 680px) {
+  #jumpOpen {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  #jumpOpen > span,
+  .jumpTips {
+    display: none;
+  }
+  #jumpOpen svg {
+    width: 20px;
+    height: 20px;
+  }
+  /* Oben, damit die Tastatur die Treffer nicht verdeckt. */
+  #jump {
+    width: 100%;
+    height: var(--jumpTall, 100dvh);
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top) 0 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .jumpTop .icon,
+  .jumpPin.jumpPin {
+    width: 44px;
+    height: 44px;
+  }
+  .jumpText {
+    display: block;
+  }
+  .jumpText :is(strong, small) {
+    display: block;
+  }
+  .jumpGo {
+    min-height: 54px;
+  }
+  .jumpFoot:not(:has(.jumpSay:not(:empty))) {
+    display: none;
+  }
+  #jumpKeys {
+    width: 100%;
+  }
+  .jumpGuide button,
+  #jumpInvite button {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .jumpRow[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+@media print {
+  #jumpInvite {
+    display: none;
+  }
+}

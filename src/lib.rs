@@ -2,6 +2,7 @@
 extern crate say;
 
 pub mod auth;
+pub mod configs;
 pub mod discord;
 pub mod door;
 pub mod fleet;
@@ -9,6 +10,7 @@ pub mod journal;
 pub mod legal;
 pub mod mail;
 pub mod manager;
+pub mod metrics;
 pub mod offsite;
 mod qr;
 pub mod release;

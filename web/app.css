@@ -55,7 +55,7 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid #3496fc;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 svg {
@@ -95,7 +95,7 @@ textarea,
 select {
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #ffffff;
+  background: var(--panel);
 }
 .search,
 .filter {
@@ -115,7 +115,7 @@ select {
   outline: none;
   width: 100%;
   padding: 0;
-  color: #172e50;
+  color: var(--ink);
 }
 .filter {
   position: relative;
@@ -132,7 +132,7 @@ select {
   font-size: 13px;
 }
 option {
-  background: #ffffff;
+  background: var(--panel);
 }
 .filter:focus-within,
 .search:focus-within {
@@ -142,8 +142,8 @@ option {
   height: 37px;
 }
 .empty {
-  border: 1px dashed #becfe2;
-  background: #ffffff;
+  border: 1px dashed color-mix(in srgb, var(--sub) 40%, var(--line));
+  background: var(--panel);
   border-radius: 15px;
   display: flex;
   justify-content: center;
@@ -156,11 +156,11 @@ option {
   font-size: 13px;
 }
 .empty svg {
-  color: #6790bc;
+  color: var(--accent);
   margin-bottom: 6px;
 }
 .empty strong {
-  color: #11274a;
+  color: var(--ink);
   font: 600 17px var(--head);
 }
 .row {
@@ -190,17 +190,17 @@ option {
 }
 .outline:hover,
 .option:hover {
-  background: #edf6ff;
+  background: var(--hover);
 }
 dialog {
-  background: #ffffff;
+  background: var(--panel);
   color: inherit;
-  border: 1px solid #d2dfef;
+  border: 1px solid var(--line);
   border-radius: 19px;
   padding: 28px;
   width: min(500px, 94%);
   max-height: 92dvh;
-  box-shadow: 0 24px 80px #0008;
+  box-shadow: var(--lift-top);
 }
 dialog::backdrop {
   background: #03163080;
@@ -513,10 +513,10 @@ legend {
 }
 .pack:hover,
 .pack[aria-pressed="true"] {
-  border-color: #3496fc;
+  border-color: var(--focus);
 }
 .pack[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 1px #3496fc;
+  box-shadow: inset 0 0 0 1px var(--focus);
 }
 @media (max-width: 700px) {
   #packs {
@@ -560,7 +560,7 @@ legend {
 #wizard .actions {
   position: sticky;
   bottom: -28px;
-  background: #ffffff;
+  background: var(--panel);
   padding: 14px 0 20px;
   margin: 14px 0 -18px;
   border-top: 1px solid var(--line);
@@ -629,15 +629,15 @@ legend {
   padding: 8px 10px;
 }
 .option:has(:checked) {
-  background: #eff7ff;
-  border-color: #7eb9f9;
+  background: var(--selected);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
 }
 .actions {
   justify-content: flex-end;
   margin-top: 24px;
 }
 .danger {
-  background: #be2635;
+  background: var(--danger);
   color: #ffffff;
 }
 .err,
@@ -651,14 +651,14 @@ legend {
 }
 #toast {
   position: fixed;
-  bottom: 25px;
+  bottom: calc(25px + var(--dock, 0px));
   left: 50%;
   transform: translateX(-50%);
-  background: #08204a;
+  background: var(--toast);
   color: white;
   padding: 12px 20px;
   border-radius: 12px;
-  box-shadow: 0 5px 40px #0007;
+  box-shadow: var(--lift-high);
 }
 ol {
   padding-left: 20px;
@@ -693,7 +693,7 @@ time {
   margin: 12px 0;
 }
 #permissions summary {
-  color: #1555a5;
+  color: var(--accent);
   cursor: pointer;
 }
 #permissions p {
@@ -834,7 +834,7 @@ fieldset {
 }
 [data-theme="dark"]
   :is(nav a:hover, .text:hover, .icon:hover, .manage:hover, .mapLink:hover, #permissions summary) {
-  color: #a7d7ff;
+  color: color-mix(in srgb, var(--accent) 60%, var(--ink));
 }
 [data-theme="dark"] .online {
   --dot: #43d9a1;
@@ -868,12 +868,12 @@ fieldset {
   background: #50647e;
 }
 [data-theme="dark"] .option input:checked {
-  background: #1671d4;
+  background: var(--fill);
 }
 [data-theme="dark"] :is(.option:has(:checked)) {
   background: var(--blue-soft);
-  border-color: #4671ac;
-  color: #bfe2ff;
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  color: var(--ink);
 }
 [data-theme="dark"] :is(#replaceWarning, #reconnectNote) {
   color: #ffd08c;
@@ -882,8 +882,7 @@ fieldset {
   color: #ff95a6;
 }
 [data-theme="dark"] #toast {
-  background: #193458;
-  border: 1px solid #395e8c;
+  border: 1px solid var(--line);
 }
 [data-theme="dark"] .outline:hover,
 [data-theme="dark"] .option:hover {
@@ -900,13 +899,22 @@ fieldset {
   --line: #dfe3e9;
   --ink: #171f2c;
   --muted: #586579;
-  --sub: #637188;
+  --sub: #5a677b;
   --accent: #175dc3;
   --hover: #ecf0f5;
   --selected: #e1ebfd;
   --ok: #12845e;
   --shadow: 0 1px 2px #17234008;
   --wire: #1b74e0;
+  --fill: #2469ce;
+  --fill-press: #1b5ab8;
+  --focus: #3496fc;
+  --danger: #be2635;
+  --toast: #08204a;
+  /* Drei Höhen: Hinweise und Karten, Listen und Meldungen, Fenster */
+  --lift: 0 6px 20px #0b1c3a1f;
+  --lift-high: 0 16px 44px #050f2340;
+  --lift-top: 0 24px 80px #050f2359;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -924,6 +932,10 @@ fieldset {
   --blue-soft: #1d2b42;
   --wire: #4aa8ff;
   --shadow: none;
+  --toast: color-mix(in srgb, var(--accent) 22%, var(--panel));
+  --lift: 0 6px 20px #0000004d;
+  --lift-high: 0 16px 44px #00000080;
+  --lift-top: 0 24px 80px #000000a6;
 }
 body {
   font-size: 14px;
@@ -1180,13 +1192,13 @@ code,
   gap: 7px;
 }
 .primary {
-  background: #2469ce;
+  background: var(--fill);
   color: white;
   border: 1px solid #ffffff15;
   box-shadow: inset 0 1px #ffffff10;
 }
 .primary:enabled:hover {
-  background: #1b5ab8;
+  background: var(--fill-press);
 }
 #count,
 #userCount {
@@ -1622,7 +1634,7 @@ code,
   position: fixed;
   z-index: 60;
   inset: 0 auto auto 0;
-  box-shadow: 0 16px 40px #050f2355;
+  box-shadow: var(--lift-high);
   pointer-events: none;
 }
 .firstBot {
@@ -2034,7 +2046,7 @@ code,
   margin: 14px auto 0;
 }
 #secondOpen {
-  color: var(--blue);
+  color: var(--accent);
   font-size: 13px;
 }
 #secondKey {
@@ -2435,7 +2447,7 @@ code,
   max-width: calc(100% - 24px);
   padding: 10px 16px;
   border-radius: 9px;
-  background: #be2635;
+  background: var(--danger);
   color: #fff;
   font-size: 13px;
   text-align: center;
@@ -2447,9 +2459,6 @@ nav .small {
 
 /* Handy: Leiste unten, Fenster von unten, Knöpfe groß genug für den Daumen */
 @media (max-width: 870px) {
-  :root {
-    --dock: calc(60px + env(safe-area-inset-bottom));
-  }
   #people .tabs {
     margin-inline: calc(var(--gutter) * -1);
     padding-inline: var(--gutter);
@@ -2692,6 +2701,24 @@ nav .small {
 }
 .pulse .loud dd {
   color: #c27a08;
+}
+.warningLink {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pulse .loud:has(.warningLink) {
+  position: relative;
+}
+.warningLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+#affectedServers {
+  overflow-wrap: anywhere;
 }
 [data-theme="dark"] .pulse .loud dd {
   color: #f0b04c;
@@ -3561,7 +3588,7 @@ button.chip:hover {
   border-radius: 8px;
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 6px 20px #0a1a3326;
+  box-shadow: var(--lift);
   font-size: 13px;
   pointer-events: none;
 }
@@ -4273,7 +4300,7 @@ main {
   .railOpen #rail {
     transform: none;
     visibility: visible;
-    box-shadow: 0 0 60px #000a;
+    box-shadow: var(--lift-top);
     transition: transform 0.26s var(--glide);
   }
   .railOpen {
@@ -4541,12 +4568,12 @@ input[type="radio"]::before {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #2469ce;
+  background: var(--fill);
   transform: scale(0);
   transition: transform 0.16s var(--glide);
 }
 input[type="radio"]:checked {
-  border-color: #2469ce;
+  border-color: var(--fill);
 }
 input[type="radio"]:checked::before {
   transform: scale(1);
@@ -4561,8 +4588,8 @@ input[type="checkbox"]:not(.option input):not(.switch)::before {
   transition: transform 0.16s var(--glide);
 }
 input[type="checkbox"]:not(.option input):checked {
-  border-color: #2469ce;
-  background: #2469ce;
+  border-color: var(--fill);
+  background: var(--fill);
 }
 input[type="checkbox"]:not(.option input):checked::before {
   transform: scale(1);
@@ -4592,7 +4619,7 @@ input.switch::before {
   transition: transform 0.18s var(--glide);
 }
 input[type="checkbox"].switch:not(.option input):checked {
-  background: #2469ce;
+  background: var(--fill);
 }
 input[type="checkbox"].switch:not(.option input):checked::before {
   transform: translateX(15px);
@@ -4741,7 +4768,7 @@ textarea {
   border-radius: 12px;
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 18px 50px #050f2340;
+  box-shadow: var(--lift-high);
   overflow: hidden;
   outline: none;
   animation: drop 0.15s var(--glide);
@@ -4854,7 +4881,7 @@ textarea {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .day[aria-pressed="true"] {
-  background: #2469ce;
+  background: var(--fill);
   color: #fff;
   opacity: 1;
 }
@@ -5067,12 +5094,12 @@ textarea {
 }
 .mapNode:hover {
   border-color: var(--accent);
-  box-shadow: 0 6px 20px #0b1c3a24;
+  box-shadow: var(--lift);
 }
 .mapNode.moving {
   z-index: 2;
   cursor: grabbing;
-  box-shadow: 0 16px 38px #0b1c3a3d;
+  box-shadow: var(--lift-high);
 }
 .mapNode.picked {
   z-index: 1;
@@ -5177,7 +5204,7 @@ textarea {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--panel);
-  box-shadow: 0 6px 20px #0b1c3a1f;
+  box-shadow: var(--lift);
   cursor: default;
 }
 .mapTools .outline {
@@ -5377,7 +5404,7 @@ textarea {
 .boardTile.dragged {
   z-index: 3;
   cursor: grabbing;
-  box-shadow: 0 22px 50px #0a1a3340;
+  box-shadow: var(--lift-high);
 }
 .boardTile.landing {
   z-index: 2;

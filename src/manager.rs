@@ -18,8 +18,10 @@ use tokio::{sync::watch, task::JoinHandle};
 use uuid::Uuid;
 
 use crate::{
+    configs::{self, History, Order, Outcome, Why},
     discord::{kit, presence::Presence, Store, StoreData},
     journal::{self, Journal, Level, Tally},
+    metrics,
     secret::Secret,
     state::{self, Db, SavedBot},
 };
@@ -359,7 +361,7 @@ impl Ops {
 }
 
 /// Aenderbarer Teil eines Bots, immer geprueft und als Ganzes ersetzt.
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Config {
     pub name: String,
     pub modules: Vec<String>,
@@ -367,7 +369,7 @@ pub struct Config {
 }
 
 impl Config {
-    fn parse(name: &str, modules: &[String], rules: &str) -> Result<Self, ManagerError> {
+    pub(crate) fn parse(name: &str, modules: &[String], rules: &str) -> Result<Self, ManagerError> {
         let invalid = |m: String| Err(ManagerError::Invalid(m));
         let name = name.trim();
         if name.is_empty() || name.chars().count() > MAX_NAME || name.chars().any(char::is_control)
@@ -411,6 +413,9 @@ pub struct Bot {
     /// Die Module aendern sich nur, waehrend keine Verbindung besteht (siehe
     /// `Manager::update`); Name und Regeln jederzeit.
     config: Mutex<Arc<Config>>,
+    /// Die letzten Fassungen von `config`. Aendert sich nur unter dessen Sperre und endet immer
+    /// mit der, die gerade gilt.
+    history: Mutex<History>,
     /// Status und Aktivitaet, jederzeit aenderbar.
     presence: Mutex<Presence>,
     /// Daten der Module; ueberleben Stop/Start, Aenderungen und einen Neustart, nicht
@@ -418,6 +423,8 @@ pub struct Bot {
     /// sodass Nachzuegler des alten Laufs ins Leere schreiben.
     store: Mutex<Arc<Store>>,
     pub journal: Arc<Journal>,
+    /// Zaehlt fuer die Messwerte, siehe `metrics.rs`.
+    pub usage: metrics::Usage,
     live: Mutex<Live>,
     /// Soll laufen, auch nach einem Neustart des Programms.
     wanted: AtomicBool,
@@ -427,7 +434,10 @@ pub struct Bot {
 
 impl Bot {
     fn new(token: Option<Secret>, config: Config) -> Self {
+        let mut history = History::default();
+        configs::push(&mut history, &config, Why::New);
         Self {
+            history: Mutex::new(history),
             id: Uuid::new_v4().to_string(),
             token: Mutex::new(token),
             ai_key: Mutex::default(),
@@ -435,6 +445,7 @@ impl Bot {
             presence: Mutex::default(),
             store: Mutex::default(),
             journal: Arc::default(),
+            usage: Default::default(),
             live: Mutex::new(Live::new(0)),
             wanted: AtomicBool::new(false),
             ops: Default::default(),
@@ -442,7 +453,10 @@ impl Bot {
     }
 
     fn save(&self) -> (SavedBot, Arc<Store>) {
-        let config = self.config();
+        let (config, history) = {
+            let config = lock(&self.config);
+            (config.clone(), self.history())
+        };
         // Token und Identitaet wechseln gemeinsam, siehe `Manager::set_token`.
         let token = lock(&self.token);
         let live = lock(&self.live);
@@ -456,6 +470,7 @@ impl Bot {
             presence: self.presence(),
             user_id: live.user_id,
             running: self.wanted.load(Ordering::Relaxed),
+            history,
         };
         (saved, self.store())
     }
@@ -465,7 +480,10 @@ impl Bot {
         modules.retain(|m| MODULES.contains(&m.as_str()));
         let config = Config::parse(&saved.name, &modules, &saved.rules)?;
         let token = saved.token.as_deref().and_then(Secret::unseal);
+        let mut history = saved.history;
+        configs::push(&mut history, &config, Why::Found);
         let mut bot = Self::new(token, config);
+        bot.history = Mutex::new(history);
         bot.id = saved.id;
         bot.ai_key = Mutex::new(saved.ai_key.as_deref().and_then(Secret::unseal_key));
         bot.presence = Mutex::new(saved.presence);
@@ -491,8 +509,17 @@ impl Bot {
         Self::new(token, Config::parse("Test", &modules, "").unwrap())
     }
 
+    #[cfg(test)]
+    pub fn live_for_test(&self, change: impl FnOnce(&mut Live)) {
+        change(&mut lock(&self.live));
+    }
+
     pub fn config(&self) -> Arc<Config> {
         lock(&self.config).clone()
+    }
+
+    pub fn history(&self) -> History {
+        lock(&self.history).clone()
     }
 
     pub fn token(&self) -> Option<Secret> {
@@ -565,6 +592,12 @@ impl Bot {
                 tally: self.journal.tally(),
             }),
         }
+    }
+
+    /// Laufzeit zu Discord in Millisekunden, solange der Bot verbunden ist.
+    pub(crate) fn latency(&self) -> Option<u64> {
+        let live = lock(&self.live);
+        live.latency.filter(|_| live.status == Status::Online)
     }
 
     fn facts(&self) -> Facts {
@@ -705,6 +738,7 @@ pub struct Manager {
     first_retry: Duration,
     /// Leer: nur im Arbeitsspeicher.
     db: OnceLock<Arc<Mutex<Db>>>,
+    readings: metrics::Pending,
 }
 
 impl Manager {
@@ -722,6 +756,7 @@ impl Manager {
             connector,
             first_retry,
             db: OnceLock::new(),
+            readings: metrics::Pending::default(),
         })
     }
 
@@ -838,7 +873,24 @@ impl Manager {
         if let Some(db) = self.db.get() {
             tokio::spawn(keep_backups(db.clone()));
         }
+        tokio::spawn(self.clone().measure(metrics::MAIN));
         self.keep_saving(true).await;
+    }
+
+    /// Sammelt Messwerte, bis das Programm endet. `process`: siehe `metrics::SCHEMA`.
+    pub(crate) async fn measure(self: Arc<Self>, process: i64) {
+        if let Some(db) = self.db.get().cloned() {
+            let readings = self.readings.clone();
+            metrics::measure(db, move || lock(&self.bots).clone(), process, readings).await;
+        }
+    }
+
+    /// Schreibt die Messwerte, die noch auf das naechste Speichern warten.
+    pub async fn save_metrics(&self) {
+        if let Some(db) = self.db.get().cloned() {
+            let bots = lock(&self.bots).clone();
+            metrics::finish(db, bots, &self.readings).await;
+        }
     }
 
     pub(crate) async fn keep_saving(&self, program: bool) {
@@ -979,17 +1031,43 @@ impl Manager {
         if ops.deleted {
             return Err(ManagerError::NotFound);
         }
+        self.configure(&bot, &mut ops, config, Why::Edit).await;
+        Ok(bot.view())
+    }
+
+    /// Wie `update`, aber nur, wenn genau das geschieht, was die Vorschau gezeigt hat.
+    pub async fn reconfigure(&self, id: &str, order: Order) -> Result<Outcome, ManagerError> {
+        let bot = self.get(id)?;
+        let mut ops = bot.ops.lock().await;
+        if ops.deleted {
+            return Err(ManagerError::NotFound);
+        }
+        let status = lock(&bot.live).status;
+        let plan = order.change.plan(&bot.config(), status)?;
+        if plan.tag != order.tag {
+            return Err(configs::outdated());
+        }
+        if plan.outcome.changed {
+            self.configure(&bot, &mut ops, plan.after, order.why).await;
+        }
+        Ok(plan.outcome)
+    }
+
+    async fn configure(&self, bot: &Arc<Bot>, ops: &mut Ops, config: Config, why: Why) {
         let reconnect = ops.is_running() && bot.config().modules != config.modules;
         if reconnect {
             // Schon beim Trennen "starting", damit der Bot nicht kurz gestoppt aussieht.
             bot.next_generation(Status::Starting);
-            disconnect(&mut ops).await;
+            disconnect(ops).await;
         }
-        *lock(&bot.config) = Arc::new(config);
+        {
+            let mut current = lock(&bot.config);
+            configs::push(&mut lock(&bot.history), &config, why);
+            *current = Arc::new(config);
+        }
         if reconnect {
-            self.launch(&bot, &mut ops);
+            self.launch(bot, ops);
         }
-        Ok(bot.view())
     }
 
     fn launch(&self, bot: &Arc<Bot>, ops: &mut Ops) {

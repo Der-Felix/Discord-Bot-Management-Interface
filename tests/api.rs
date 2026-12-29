@@ -1730,6 +1730,15 @@ async fn everyone_sees_only_their_own_bots() {
     let (status, v) = make(&t.anna, "Luna").await;
     assert_eq!(status, StatusCode::CREATED);
     let luna = v["id"].as_str().unwrap().to_owned();
+    let (_, directory) = ask(&t.app, &t.admin, Method::GET, "/api/users", None).await;
+    let anna = directory["users"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|user| user["name"] == "Anna")
+        .unwrap();
+    let id = anna["id"].as_str().unwrap();
+    assert_eq!(directory["shares"][id][&luna], "owner");
     // Einer ist erlaubt, Bert darf keinen anlegen. Nichts davon bleibt zurück.
     let (status, v) = make(&t.anna, "Zuviel").await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
@@ -1788,6 +1797,8 @@ fn bot_routes() -> Vec<(Method, &'static str, usize)> {
         (Method::PUT, "/servers/5/profile", 2),
     ];
     let bot = [
+        (Method::GET, "/configs", 2),
+        (Method::GET, "/metrics/1h", 1),
         (Method::GET, "/profile", 1),
         (Method::PUT, "/profile", 2),
         // Im Protokoll stehen Fehlertexte aus Discord, das ist nichts zum Mitlesen.
@@ -1924,6 +1935,11 @@ async fn only_admins_manage_accounts() {
         user["id"].as_str().unwrap().to_owned()
     };
     let (chief, anna, bert) = (id("Chef"), id("Anna"), id("Bert"));
+    let (_, mine) = ask(&t.app, &t.anna, Method::GET, "/api/session", None).await;
+    let (_, other) = ask(&t.app, &t.bert, Method::GET, "/api/session", None).await;
+    assert!(mine["profile"].is_string());
+    assert_ne!(mine["profile"], other["profile"]);
+    assert_ne!(mine["profile"], anna);
     assert_eq!(v["me"], json!(chief));
     let text = v.to_string();
     assert!(!text.contains("argon2") && !text.contains("hash"), "{text}");
@@ -1992,6 +2008,7 @@ async fn only_admins_manage_accounts() {
     }
     let (status, v) = ask(&t.app, &t.anna, Method::GET, "/api/session", None).await;
     let expected = json!({"signed_in": true, "name": "Anna", "admin": false, "bots": 0, "must": false,
+            "profile": mine["profile"],
             "users": false, "history": false, "passkeys": false, "short": false, "length": 12,
             "load": false, "newer": null, "tastes": {}, "version": env!("CARGO_PKG_VERSION"),
             "legal": {"imprint": false, "privacy": false}});

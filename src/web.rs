@@ -1,6 +1,7 @@
 //! HTTP-API und eingebettete Oberflaeche. Lauscht nur auf localhost.
 
 pub(crate) mod actions;
+mod configs;
 mod door;
 mod feeds;
 mod front;
@@ -9,6 +10,7 @@ mod journal;
 mod legal;
 mod limit;
 mod login;
+mod metrics;
 mod monitoring;
 mod own;
 mod pages;
@@ -106,92 +108,7 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
             .layer(middleware::from_fn_with_state(fleet.clone(), pass_on))
             .with_state(Manager::new(Arc::new(DiscordConnector::default()))),
     };
-    Router::new()
-        .route(
-            "/app.css",
-            get(|| asset("text/css; charset=utf-8", include_bytes!("../web/app.css"))),
-        )
-        .route(
-            "/app.js",
-            get(|| {
-                asset(
-                    "text/javascript; charset=utf-8",
-                    include_bytes!("../web/app.js"),
-                )
-            }),
-        )
-        .route(
-            "/account.js",
-            get(|| {
-                asset(
-                    "text/javascript; charset=utf-8",
-                    include_bytes!("../web/account.js"),
-                )
-            }),
-        )
-        .route(
-            "/bot.js",
-            get(|| {
-                asset(
-                    "text/javascript; charset=utf-8",
-                    include_bytes!("../web/bot.js"),
-                )
-            }),
-        )
-        .route(
-            "/board.js",
-            get(|| {
-                asset(
-                    "text/javascript; charset=utf-8",
-                    include_bytes!("../web/board.js"),
-                )
-            }),
-        )
-        .route(
-            "/controls.js",
-            get(|| {
-                asset(
-                    "text/javascript; charset=utf-8",
-                    include_bytes!("../web/controls.js"),
-                )
-            }),
-        )
-        .route(
-            "/map.js",
-            get(|| {
-                asset(
-                    "text/javascript; charset=utf-8",
-                    include_bytes!("../web/map.js"),
-                )
-            }),
-        )
-        .route(
-            "/public.js",
-            get(|| {
-                asset(
-                    "text/javascript; charset=utf-8",
-                    include_bytes!("../web/public.js"),
-                )
-            }),
-        )
-        .route(
-            "/actions.js",
-            get(|| {
-                asset(
-                    "text/javascript; charset=utf-8",
-                    include_bytes!("../web/actions.js"),
-                )
-            }),
-        )
-        .route(
-            "/theme.js",
-            get(|| {
-                asset(
-                    "text/javascript; charset=utf-8",
-                    include_bytes!("../web/theme.js"),
-                )
-            }),
-        )
+    dashboard_files()
         // Damit laesst sich das Dashboard als App installieren. Absichtlich ohne Service Worker:
         // So bleibt nichts auf dem Geraet liegen, und nach einem Update ist alles sofort neu.
         .route(
@@ -219,6 +136,7 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
         .merge(legal::pages(access.clone()))
         .merge(uptime::routes())
         .merge(queue::routes())
+        .merge(metrics::routes())
         .merge(feeds::routes())
         .route("/api/bots", get(list).post(create))
         .route("/api/music/sources", get(sources::list).put(sources::save))
@@ -258,6 +176,11 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
                 .layer(DefaultBodyLimit::max(1024)),
         )
         .merge(
+            configs::routes(access.clone())
+                .layer(Extension(bots.clone()))
+                .layer(DefaultBodyLimit::max(64 * 1024)),
+        )
+        .merge(
             users::routes(access.clone())
                 .layer(Extension(bots.clone()))
                 .layer(DefaultBodyLimit::max(64 * 1024)),
@@ -289,6 +212,7 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
 fn bot_routes() -> Router<Arc<Manager>> {
     Router::new()
         .route("/api/bots/{id}", put(update))
+        .route("/api/bots/{id}/configs", get(configs::list))
         .route("/api/bots/{id}/token", put(set_token))
         .route("/api/bots/{id}/ai-key", put(set_ai_key))
         .route("/api/bots/{id}/presence", put(profile::set_presence))
@@ -486,8 +410,10 @@ pub(crate) fn worker(manager: Arc<Manager>, secret: String) -> Router {
             manager.clone(),
             guests::check_rank,
         )))
-        .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn_with_state(manager.clone(), save))
+        // Bei einer Sammeländerung speichert der Handler selbst, wenn sich etwas ändert.
+        .route("/configs/{id}", post(configs::change))
+        .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn(check))
         .with_state(manager)
 }
@@ -525,6 +451,54 @@ fn shared_files<S: Clone + Send + Sync + 'static>() -> Router<S> {
             "/touch-icon.png",
             get(|| asset("image/png", include_bytes!("../web/touch-icon.png"))),
         )
+}
+
+// Dieselbe Liste bestimmt die eingebetteten Dateien und den Zugriff vor der Anmeldung.
+macro_rules! dashboard_files {
+    ($($name:literal),+ $(,)?) => {
+        const DASHBOARD_FILES: &[(&str, &[u8])] = &[
+            $((concat!("/", $name), include_bytes!(concat!("../web/", $name)))),+
+        ];
+    };
+}
+
+dashboard_files!(
+    "theme.js",
+    "app.css",
+    "appearance.css",
+    "navigate.css",
+    "notices.css",
+    "layouts.css",
+    "metrics.css",
+    "configs.css",
+    "rehearsal.css",
+    "app.js",
+    "bot.js",
+    "controls.js",
+    "map.js",
+    "actions.js",
+    "public.js",
+    "board.js",
+    "appearance.js",
+    "navigate.js",
+    "notices.js",
+    "metrics.js",
+    "configs.js",
+    "rehearsal.js",
+    "account.js",
+);
+
+fn dashboard_files() -> Router<Bots> {
+    let mut files = Router::new();
+    for &(path, bytes) in DASHBOARD_FILES {
+        let mime = if path.ends_with(".css") {
+            "text/css; charset=utf-8"
+        } else {
+            "text/javascript; charset=utf-8"
+        };
+        files = files.route(path, get(move || asset(mime, bytes)));
+    }
+    files
 }
 
 async fn asset(content_type: &'static str, body: &'static [u8]) -> impl IntoResponse {
@@ -731,7 +705,7 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
         (_, Some("/uptime/public")) => "Statusseite geändert",
         (_, Some("/uptime/webhook")) => "Warnung geändert",
         (_, Some("/uptime/incidents")) => "Störung oder Wartung gemeldet",
-        (_, Some("/uptime/incidents/{incident}/end")) => "Meldung beendet",
+        (_, Some("/uptime/incidents/{incident}/end")) => "Meldung beendet oder abgesagt",
         (_, Some("/uptime/incidents/{incident}")) => "Meldung gelöscht",
         (_, Some("/start")) => "Bot gestartet",
         (_, Some("/stop")) => "Bot gestoppt",
@@ -770,12 +744,11 @@ async fn persist(State((m, a)): State<(Bots, Arc<Access>)>, req: Request, next: 
     }
 }
 
+const UNSAVED: &str =
+    "Die Änderung gilt, ließ sich aber nicht speichern. Prüfe den freien Speicherplatz.";
+
 fn unsaved() -> Response {
-    ApiError::new(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        "Die Änderung gilt, ließ sich aber nicht speichern. Prüfe den freien Speicherplatz.",
-    )
-    .into_response()
+    ApiError::new(StatusCode::INTERNAL_SERVER_ERROR, UNSAVED).into_response()
 }
 
 /// Trennt die Seite von allen anderen und nimmt ihr, was sie nicht braucht.

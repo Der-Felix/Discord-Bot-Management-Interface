@@ -72,6 +72,9 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices und ORP.4 Id
 | Protokoll eines Bots: genutzte Befehle und Fehler, ohne Namen, Nutzer-IDs und Nachrichten | höchstens 7 Tage, auch über einen Neustart |
 | Konten im Dashboard mit eigenen Dashboards, Notizen und Darstellung | bis zum Löschen, das jeder selbst kann |
 | Angemeldete Geräte mit IP-Adresse, sichtbar nur für das Konto selbst | bis zum Abmelden, spätestens sieben Tage |
+| Favoriten, Lesestand, Einführung und Darstellung | im jeweiligen Browser, bis die Websitedaten gelöscht werden. Die lokale Kennung bleibt bei einer Umbenennung gleich. |
+| Name, Module und Regeln eines Bots | die letzten 30 Fassungen, bis der Bot gelöscht wird. Keine Zugangsdaten in Regeln schreiben. |
+| Messwerte der Programme und Bots | Minutenwerte für 90 Minuten, Fünf-Minuten-Werte für 26 Stunden und Stundenwerte für 31 Tage, danach entfernt sie die nächste Bereinigung. Keine Mitgliedsnamen, Eingaben oder Namen eigener Befehle. |
 | Eigene Feeds | bis ein Admin sie löscht. Sie sind öffentlich |
 | Verlauf | ein Jahr, Adressen und Namen gelöschter Konten 90 Tage |
 | Verlauf im Systemprotokoll | so lange, wie der Server es aufhebt, siehe unten |

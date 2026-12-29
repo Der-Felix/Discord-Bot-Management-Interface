@@ -59,8 +59,9 @@ function make(tag, name, text) {
 function moment(at) {
   return new Date(at * 1000).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
 }
-function span(started, ended) {
-  return ended ? moment(started) + " bis " + moment(ended) : "seit " + moment(started);
+function span(started, ended, ends) {
+  if (ended) return moment(started) + " bis " + moment(ended);
+  return "seit " + moment(started) + (ends ? ", voraussichtlich bis " + moment(ends) : "");
 }
 function duration(seconds) {
   const minutes = Math.max(1, Math.round(seconds / 60)),
@@ -206,10 +207,28 @@ function incident(entry, bot) {
   const item = make("section", "incident " + (entry.ended ? "over" : entry.kind));
   item.append(
     make("h3", "", (bot ? bot.name + " · " : "") + kinds[entry.kind] + ": " + entry.title),
-    make("time", "", (entry.ended ? "Beendet, " : "") + span(entry.started, entry.ended)),
+    make("time", "", (entry.ended ? "Beendet, " : "") + span(entry.started, entry.ended, entry.ends)),
   );
   if (entry.text) item.append(make("p", "", entry.text));
   return item;
+}
+// Die nächsten drei stehen offen da, der Rest lässt sich aufklappen.
+function plans(bots) {
+  const all = bots
+    .flatMap((bot) => (bot.planned || []).map((entry) => ({ entry, bot })))
+    .sort((a, b) => a.entry.starts - b.entry.starts)
+    .map(({ entry, bot }) => {
+      const item = make("section", "incident planned");
+      item.append(make("h3", "", bot.name + " · Geplante Wartung: " + entry.title), make("time", "", moment(entry.starts) + " bis " + moment(entry.ends)));
+      if (entry.text) item.append(make("p", "", entry.text));
+      return item;
+    });
+  if (all.length < 5) return all;
+  const more = make("details"),
+    rest = all.splice(3);
+  more.open = !!$("#notes details[open]");
+  more.append(make("summary", "", rest.length + " weitere geplante Wartungen"), ...rest);
+  return [...all, more];
 }
 function figures(bots) {
   const known = bots.filter((bot) => bot.uptime !== null),
@@ -320,6 +339,7 @@ async function load() {
     show();
     figures(shown);
     const now = shown.flatMap((bot) => bot.incidents.filter((entry) => !entry.ended).map((entry) => incident(entry, bot)));
+    now.push(...plans(shown));
     $("#notes").replaceChildren(...now);
     $("#notes").hidden = !now.length;
     [tone, text.textContent] = summary(shown);

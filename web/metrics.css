@@ -1,0 +1,430 @@
+/* Messwerte und Statistiken */
+#metrics {
+  --one: #257de0;
+  --two: #f47230;
+  width: min(1120px, 95vw);
+}
+[data-theme="dark"] #metrics {
+  --one: #338ced;
+  --two: #e76624;
+}
+.guest .mxOpen {
+  display: none;
+}
+#metrics .heading {
+  margin-bottom: 14px;
+}
+.mxBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.mxBar .filter {
+  min-width: 170px;
+  max-width: 280px;
+}
+#metrics .mxSpans {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--field);
+}
+.mxSpans legend,
+.mxVoice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mxSpans label {
+  position: relative;
+  display: flex;
+  flex: 1;
+  margin: 0;
+}
+#metrics .mxSpans input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mxSpans span {
+  flex: 1;
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+}
+.mxSpans input:hover + span {
+  color: var(--ink);
+}
+.mxSpans input:checked + span {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.mxSpans input:focus-visible + span {
+  outline: 3px solid var(--focus, #3496fc);
+  outline-offset: 1px;
+}
+#metrics .hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mxContent {
+  transition: opacity 0.2s;
+}
+.mxBusy .mxContent {
+  opacity: 0.55;
+}
+.mxFigures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 18px 0 12px;
+}
+.mxFigures > div,
+.mxCard {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.mxFigures dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.mxFigures dd {
+  margin: 2px 0 0;
+  font-size: 23px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#metrics .mxFigures .hint {
+  margin: 0;
+  font-weight: 400;
+}
+.mxCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.mxWide {
+  grid-column: 1 / -1;
+}
+#metrics .mxCard h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.mxLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mxLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.mxLegend i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--tone);
+}
+#metrics .one {
+  --tone: var(--one);
+}
+#metrics .two {
+  --tone: var(--two);
+}
+.mxPlot {
+  min-height: 168px;
+  border-radius: 6px;
+  touch-action: pan-y;
+}
+.mxPlot svg {
+  display: block;
+  width: 100%;
+}
+.mxGrid {
+  stroke: var(--line);
+}
+.mxAxis {
+  fill: var(--sub);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.mxColumn.on {
+  opacity: 0.7;
+}
+.mxColumn {
+  fill: var(--one);
+}
+.mxLine {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mxSpot,
+.mxDot {
+  fill: var(--tone);
+}
+.mxDot {
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.mxCross {
+  stroke: var(--sub);
+}
+.mxMore {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.mxMore summary {
+  width: max-content;
+  max-width: 100%;
+  padding: 3px 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+.mxTable {
+  max-height: 260px;
+  margin-top: 6px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#metrics table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#metrics :is(th, td) {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-weight: 400;
+}
+#metrics :is(th, td):first-child {
+  text-align: left;
+}
+#metrics tbody tr:last-child > * {
+  border-bottom: 0;
+}
+#metrics thead th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.mxTable thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+.mxTop {
+  display: grid;
+  gap: 9px;
+  max-height: 330px;
+  margin: 0;
+  padding: 0 6px 0 0;
+  overflow: auto;
+  list-style: none;
+}
+.mxTop li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+}
+.mxTop strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.mxTop b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mxTop :is(.mxTrack, small) {
+  grid-column: 1 / -1;
+}
+.mxTop small {
+  font-size: 12px;
+}
+.mxTrack {
+  display: block;
+  height: 6px;
+  border-radius: 0 4px 4px 0;
+  background: var(--field);
+}
+.mxTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--one);
+}
+.mxPeak {
+  margin: -4px 0 12px;
+}
+.mxHeat {
+  display: grid;
+  grid-template-columns: 24px repeat(24, minmax(0, 1fr));
+  gap: 2px;
+  border-radius: 6px;
+}
+.mxHeat i,
+.mxScale i {
+  height: 22px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--one) var(--level, 0%), var(--field));
+}
+.mxHeat i.on {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.mxDay,
+.mxHour {
+  color: var(--sub);
+  font-size: 11px;
+}
+.mxDay {
+  line-height: 22px;
+}
+.mxHour {
+  grid-column: span 6;
+}
+.mxFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+#metrics .mxFoot .hint {
+  margin: 0;
+}
+.mxScale {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--sub);
+  font-size: 12px;
+}
+.mxScale i {
+  width: 14px;
+  height: 14px;
+}
+.mxScale i:first-child {
+  margin-left: 5px;
+}
+.mxScale i:last-child {
+  margin-right: 5px;
+}
+.mxCompare {
+  overflow-x: auto;
+}
+.mxCompare td .mxTrack {
+  height: 4px;
+  margin-top: 3px;
+}
+#metrics .mxCompare tbody th {
+  max-width: 260px;
+}
+.mxBot {
+  justify-content: flex-start;
+  font-weight: 500;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.mxBot:hover {
+  color: var(--accent);
+}
+.mxSort {
+  gap: 4px;
+}
+.mxSort:hover,
+[aria-sort] .mxSort {
+  color: var(--ink);
+}
+[aria-sort="descending"] .mxSort::after {
+  content: "↓";
+}
+[aria-sort="ascending"] .mxSort::after {
+  content: "↑";
+}
+.mxCard > .outline {
+  margin-top: 10px;
+}
+@media (max-width: 760px) {
+  .mxCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  #metrics {
+    width: 100%;
+    height: calc(100dvh - 12px - env(safe-area-inset-top));
+    max-height: none;
+  }
+  .mxBar .filter,
+  #metrics .mxSpans {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .mxSpans span {
+    padding: 9px 2px;
+    font-size: 12px;
+  }
+  .mxFigures {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mxCard,
+  .mxFigures > div {
+    padding: 12px;
+  }
+  .mxFigures dd {
+    font-size: 20px;
+  }
+  .mxMore summary {
+    padding: 11px 0;
+  }
+  .mxHeat {
+    gap: 1px;
+  }
+  #metrics .mxCompare :is(th, td) {
+    padding: 8px 5px;
+  }
+  :is(.mxBot, .mxSort) {
+    min-height: 40px;
+  }
+}
+@media (forced-colors: active) {
+  .mxHeat i,
+  .mxScale i,
+  .mxTrack i,
+  .mxLegend i,
+  .mxPlot svg {
+    forced-color-adjust: none;
+  }
+  .mxSpans input:checked + span {
+    outline: 2px solid;
+  }
+}

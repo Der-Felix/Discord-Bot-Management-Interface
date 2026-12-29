@@ -2,15 +2,29 @@
 "use strict";
 
 const MOST_BOARDS = 8,
-  MOST_TILES = 40;
+  MOST_TILES = 40,
+  MOST_STEPS = 30;
 let boards = [],
   boardAt = 0,
   boardEdit = false,
   boardOn = false,
   boardTimer,
-  boardSaving,
+  boardSaving = 0,
+  // Stände vor jedem Schritt, der letzte oben. Sie gelten, solange das Dashboard offen ist.
+  boardPast = [],
+  boardKnown,
+  boardFull = false,
+  boardWake,
   // Was gerade zu sehen ist: { item, every, next, update }.
   liveTiles = [];
+
+Object.assign(icons, {
+  undo: "M8 5 3 10l5 5 M3 10h11a6 6 0 0 1 0 12h-3",
+  upload: "M12 15V3M7 8l5-5 5 5M4 20h16",
+  goUp: "M12 20V4m-6 6 6-6 6 6",
+  goDown: "M12 4v16m-6-6 6 6 6-6",
+  goLeft: "M20 12H4m6-6-6 6 6 6",
+});
 
 const percentText = (value) => Math.round(value) + " %";
 function sizeText(bytes) {
@@ -150,7 +164,13 @@ function loadTile(box, name, pick, note) {
 const share = (space) => (space && space.total ? (space.used / space.total) * 100 : null);
 const statusLine = (bot) => make("span", "status " + bot.status, bot.has_token ? labels[bot.status] : "Entwurf");
 
-// Alle Arten von Kacheln. `draw` füllt den Kasten und gibt zurück, was ihn aktuell hält.
+// Steht für „noch keine Adresse“. Der Server verlangt eine, und `.invalid` gibt es im Internet nie.
+const NO_PAGE = "https://leer.invalid/";
+// Kacheln aus einer Datei kommen ohne Inhalt an.
+const blankTile = (box, text) => void box.append(make("p", "hint", text + " Du trägst es unter „Anpassen“ → „Bearbeiten“ ein."));
+
+// Alle Arten von Kacheln. `draw` füllt den Kasten und gibt zurück, was ihn aktuell hält. `blank` ist
+// der leere Inhalt für Kacheln aus einer Datei.
 const kinds = {
   cpu: {
     small: true,
@@ -404,7 +424,9 @@ const kinds = {
     size: [3, 2],
     every: 1,
     small: true,
+    blank: { until: 0 },
     draw(box, { until }) {
+      if (!until) return blankTile(box, "Hier fehlt noch der Zeitpunkt.");
       const left = make("strong", "figure"),
         day = make("span", "figureNote", new Date(until).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" }));
       box.append(make("div", "figures", left, day));
@@ -422,14 +444,17 @@ const kinds = {
     symbol: "rules",
     about: "Eigener Text, zum Beispiel Aufgaben oder Absprachen",
     size: [3, 4],
-    draw: (box, { text }) => void box.append(make("p", "note", text)),
+    blank: { text: "" },
+    draw: (box, { text }) => (text ? void box.append(make("p", "note", text)) : blankTile(box, "Hier steht noch nichts.")),
   },
   links: {
     name: "Links",
     symbol: "arrow",
     about: "Deine eigenen Lesezeichen",
     size: [3, 4],
+    blank: { links: [] },
     draw(box, { links }) {
+      if (!links.length) return blankTile(box, "Hier fehlen noch deine Links.");
       const list = make("div", "tileList");
       for (const { name, url } of links) {
         const link = make("a", "tileRow", make("strong", "", name || new URL(url).hostname));
@@ -445,7 +470,9 @@ const kinds = {
     symbol: "grid",
     about: "Eine andere Seite, ein Video, eine Karte oder ein Kalender",
     size: [6, 10],
+    blank: { url: NO_PAGE },
     draw(box, { url }) {
+      if (url === NO_PAGE) return blankTile(box, "Hier fehlt noch die Adresse der Webseite.");
       const host = new URL(url).hostname;
       // Beim Bearbeiten bliebe sonst der Zeiger in der fremden Seite hängen.
       if (boardEdit) return void box.append(make("p", "hint", "Eingebettet: " + host));
@@ -467,7 +494,8 @@ const kinds = {
     about: "Beiträge aus einem Feed dieses Dashboards",
     size: [6, 8],
     every: 60,
-    draw: (box, { feed }) => async () => box.replaceChildren(feedList((await source("/outside/feeds/" + feed, 60)).posts)),
+    blank: { feed: "" },
+    draw: (box, { feed }) => (feed ? async () => box.replaceChildren(feedList((await source("/outside/feeds/" + feed, 60)).posts)) : blankTile(box, "Hier ist noch kein Feed ausgewählt.")),
   },
 };
 function facts(list, all) {
@@ -494,12 +522,45 @@ const allowed = (kind) => kinds[kind] && (!kinds[kind].load || me.load);
 // Das Raster hat 12 Spalten. Auf schmaleren Schirmen rücken die Kacheln in 6 oder 2 Spalten zusammen.
 const COLUMNS = 12,
   leastSize = (kind) => kinds[kind]?.least || [2, 2];
-const newTile = (kind, more = {}, [w, h] = kinds[kind].size) => ({ title: "", x: 0, y: 1000, w, h, tone: 0, plain: false, thing: { kind, ...more } });
+const newTile = (kind, more = {}, [w, h] = kinds[kind].size) => ({ title: "", x: 0, y: 1000, w, h, tone: 0, plain: false, anchor: "", fill: false, thing: { kind, ...more } });
+const namedTile = (title, ...rest) => ({ ...newTile(...rest), title: [...title].slice(0, 40).join("").trim() });
+const guards = ["moderation", "automod", "protection", "logs"];
 // Der Anfang für alle, die noch nichts zusammengestellt haben. Gespeichert wird er erst mit der ersten Änderung.
 const templates = {
   start: ["Übersicht", "Auslastung, Bots und was auffällt", () => [...(me.load ? ["cpu", "memory", "disk", "program"] : ["clock", "counts"]), "bots", "trouble", ...(me.load ? ["counts"] : [])].map((kind) => newTile(kind))],
   bots: ["Meine Bots", "Eine Kachel je Bot mit Start und Stopp", () => [newTile("counts"), ...bots.slice(0, 12).map((bot) => newTile("bot", { bot: bot.id })), newTile("trouble")]],
-  music: ["Musik", "Steuerung für alle Bots mit Musik", () => [...bots.filter((bot) => mayAdjust(bot) && bot.modules.includes("music")).slice(0, 6).map((bot) => newTile("player", { bot: bot.id })), newTile("clock")]],
+  moderation: [
+    "Moderation",
+    "Was auffällt, dazu Aktionen und Protokoll der Bots mit Moderation",
+    () => [
+      newTile("counts"),
+      newTile("clock", {}, [6, 2]),
+      newTile("trouble"),
+      newTile("bots"),
+      ...bots
+        .filter((bot) => may(bot, "edit") && bot.modules.some((key) => guards.includes(key)))
+        .slice(0, 4)
+        .flatMap((bot) => [namedTile("Aktionen: " + bot.name, "actions", { bot: bot.id }, [6, 8]), namedTile("Protokoll: " + bot.name, "log", { bot: bot.id })]),
+    ],
+  ],
+  music: [
+    "Musik",
+    "Steuerung für alle Bots mit Musik",
+    () => {
+      const players = bots.filter((bot) => mayAdjust(bot) && bot.modules.includes("music")).slice(0, 6);
+      return [
+        ...players.map((bot) => newTile("player", { bot: bot.id })),
+        ...(players.length ? [] : [newTile("text", { text: "Schalte bei einem Bot das Modul Musik ein. Danach fügst du hier die Kachel „Musik“ hinzu." })]),
+        newTile("clock"),
+        ...players.map((bot) => namedTile("Status: " + bot.name, "bot", { bot: bot.id })),
+      ];
+    },
+  ],
+  admin: [
+    "Administration",
+    "Auslastung, Verfügbarkeit und alle Bots auf einen Blick",
+    () => [...(me.load ? ["cpu", "memory", "disk", "program"] : []), "counts", "clock", "bots", "trouble"].map((kind) => newTile(kind)).concat(bots.slice(0, 6).map((bot) => namedTile("Verfügbarkeit: " + bot.name, "uptime", { bot: bot.id }))),
+  ],
   empty: ["Leer", "Du suchst alles selbst aus", () => []],
 };
 // Der Anker ist die Ecke, die stehen bleibt. Andere Kacheln weichen einer verankerten aus.
@@ -568,16 +629,102 @@ function renew(board) {
   }
   return board;
 }
-function saveBoards() {
+// `held`: Eine gehaltene Taste zählt als ein Schritt.
+function saveBoards(held) {
+  const text = JSON.stringify(boards);
+  if (text !== boardKnown.text) {
+    if (!held || !boardPast.length) boardPast.push(boardKnown);
+    if (boardPast.length > MOST_STEPS) boardPast.shift();
+    boardKnown = { text, at: boardAt };
+    showUndo();
+  }
+  storeBoards();
+}
+function storeBoards() {
   clearTimeout(boardSaving);
-  boardSaving = setTimeout(async () => {
+  const timer = (boardSaving = setTimeout(async () => {
     try {
       await saveTaste("boards", boards);
     } catch (e) {
       message(e.message);
     }
-  }, 500);
+    if (boardSaving === timer) boardSaving = 0;
+  }, 500));
 }
+function showUndo() {
+  const key = $("#boardPage .undoBoard");
+  if (key) key.disabled = !boardPast.length;
+}
+function undoBoard() {
+  if (!boardPast.length || document.body.classList.contains("dragging")) return;
+  closeSheet();
+  const at = scrollY;
+  boardKnown = boardPast.pop();
+  boards = JSON.parse(boardKnown.text);
+  boardAt = boardKnown.at;
+  storeBoards();
+  drawBoard(boardPast.length ? ".undoBoard" : ".addTile");
+  scrollTo(0, at);
+  tellBoard("Letzter Schritt zurückgenommen.");
+}
+// Sagt Vorleseprogrammen, was sich bewegt hat.
+const boardVoice = make("p", "boardVoice");
+boardVoice.setAttribute("role", "status");
+document.body.append(boardVoice);
+const tellBoard = (text) => (boardVoice.textContent = text);
+
+// Vollbild für einen Bildschirm, der nur anzeigt. Wo der Browser das nicht kann, etwa auf dem
+// iPhone, verschwindet wenigstens alles rund um das Dashboard.
+async function fullBoard(on) {
+  if (on === boardFull) return;
+  boardFull = on;
+  document.body.classList.toggle("boardFull", on);
+  const old = $("#boardPage .fullKey"),
+    focused = old && old === document.activeElement,
+    grid = $("#boardPage .grid");
+  if (old) {
+    const now = fullKey();
+    old.replaceWith(now);
+    if (focused) now.focus({ preventScroll: true });
+  }
+  if (grid) refit(grid);
+  keepAwake();
+  try {
+    if (!on) return void (document.fullscreenElement && (await document.exitFullscreen()));
+    scrollTo(0, 0);
+    await document.documentElement.requestFullscreen?.({ navigationUI: "hide" });
+    if (!boardFull) await document.exitFullscreen();
+  } catch {
+    // Dann bleibt es bei der Ansicht ohne Menü.
+  }
+}
+const fullKey = () => button(boardFull ? "x" : "fit", boardFull ? "Vollbild beenden" : "Vollbild", () => fullBoard(!boardFull), "outline fullKey");
+// Hält den Schirm an, solange das Vollbild offen ist.
+async function keepAwake() {
+  if (!boardFull) {
+    boardWake?.release().catch(() => {});
+    boardWake = null;
+    return;
+  }
+  if (document.hidden || (boardWake && !boardWake.released)) return;
+  try {
+    boardWake = await navigator.wakeLock.request("screen");
+    if (!boardFull) keepAwake();
+  } catch {
+    boardWake = null;
+  }
+}
+document.addEventListener("visibilitychange", keepAwake);
+document.addEventListener("fullscreenchange", () => document.fullscreenElement || fullBoard(false));
+addEventListener("keydown", (event) => {
+  if (!boardOn || event.defaultPrevented || $("dialog[open]")) return;
+  if (event.key === "Escape" && boardFull && !document.fullscreenElement) return void fullBoard(false);
+  if (!boardEdit || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== "z") return;
+  // In einem Textfeld nimmt der Browser selbst zurück.
+  if (event.target.closest?.("textarea, input:not([type=checkbox])")) return;
+  event.preventDefault();
+  undoBoard();
+});
 
 function showBoards(on) {
   if (on === boardOn) return;
@@ -587,12 +734,17 @@ function showBoards(on) {
   liveTiles = [];
   if (!on) {
     boardEdit = false;
+    fullBoard(false);
+    // Wer gleich zurückkommt, soll nicht den Stand vor dem Speichern sehen.
+    if (boardSaving && me) me.tastes = { ...me.tastes, boards: structuredClone(boards) };
     // Auch eingebettete Seiten hören damit auf zu laufen.
     return $("#boardPage").replaceChildren();
   }
   const saved = me.tastes?.boards;
   boards = saved?.length ? structuredClone(saved).map(renew) : [boardFrom("start", "Mein Dashboard")];
   boardAt = Math.min(boardAt, boards.length - 1);
+  boardPast = [];
+  boardKnown = { text: JSON.stringify(boards), at: boardAt };
   drawBoard();
   boardTimer = setInterval(updateTiles, 1000);
 }
@@ -622,6 +774,8 @@ function drawBoard(focus) {
   const root = $("#boardPage"),
     board = boards[boardAt],
     tabs = make("div", "tabs");
+  boardKnown.at = boardAt;
+  if (boardEdit) fullBoard(false);
   tabs.setAttribute("role", "tablist");
   tabs.setAttribute("aria-label", "Dashboards");
   boards.forEach(({ name }, at) => {
@@ -638,9 +792,13 @@ function drawBoard(focus) {
   const tools = make("div", "tools");
   if (boardEdit) {
     tools.append(button("plus", "Kachel hinzufügen", () => addTile(), "primary addTile"));
-    tools.append(button("check", "Fertig", () => ((boardEdit = false), drawBoard(".editBoard")), "outline"));
-  } else tools.append(button("sliders", "Anpassen", () => ((boardEdit = true), drawBoard(".addTile")), "outline editBoard"));
-  const head = make("div", "boardHead", tabs, tools),
+    const undo = button("undo", "", undoBoard, "outline undoBoard");
+    undo.append(make("span", "", "Rückgängig"));
+    undo.setAttribute("aria-keyshortcuts", "Control+Z Meta+Z");
+    undo.disabled = !boardPast.length;
+    tools.append(undo, button("check", "Fertig", () => ((boardEdit = false), drawBoard(".editBoard")), "outline"));
+  } else tools.append(fullKey(), button("sliders", "Anpassen", () => ((boardEdit = true), drawBoard(".addTile")), "outline editBoard"));
+  const head = make("div", "boardHead" + (boardEdit ? " changing" : ""), tabs, tools),
     grid = make("div", "grid still" + (boardEdit ? " editing" : ""));
   liveTiles = [];
   grid.tiles = new Map(board.items.map((item) => [item, drawTile(item, grid)]));
@@ -778,12 +936,12 @@ function settleTiles(order, lead) {
   }
   return new Map(placed);
 }
-function keepPlaces(places) {
+function keepPlaces(places, held) {
   const { items } = boards[boardAt];
   for (const [item, { x, y, w, h }] of places) Object.assign(item, { x, y, w, h });
   // Auf dem Handy stehen die Kacheln in dieser Reihenfolge.
   items.sort((a, b) => a.y - b.y || a.x - b.x);
-  saveBoards();
+  saveBoards(held);
 }
 const inOrder = () => [...boards[boardAt].items].sort((a, b) => a.y - b.y || a.x - b.x).map((item) => [item, { x: item.x, y: item.y, w: item.w, h: item.h }]);
 
@@ -791,16 +949,23 @@ const inOrder = () => [...boards[boardAt].items].sort((a, b) => a.y - b.y || a.x
 function boardTools(board) {
   const name = document.createElement("input"),
     label = make("label", "", "Name", name);
-  Object.assign(name, { type: "text", value: board.name, maxLength: 40, autocomplete: "off" });
+  Object.assign(name, { type: "text", value: board.name, maxLength: 40, autocomplete: "off", enterKeyHint: "done" });
+  // Ohne neu zu zeichnen, sonst ginge der Klick verloren, mit dem man das Feld verlässt.
   name.onchange = () => {
-    board.name = name.value.trim() || board.name;
+    name.value = board.name = name.value.trim() || board.name;
+    $("#boardPage [role=tab][aria-selected=true]").textContent = board.name;
     saveBoards();
-    drawBoard();
   };
+  name.onkeydown = (event) => event.key === "Enter" && name.blur();
   const fresh = button("plus", "Neues Dashboard", newBoard);
   fresh.disabled = boards.length >= MOST_BOARDS;
+  const load = button("upload", "Importieren", importBoard);
+  load.disabled = fresh.disabled;
+  load.title = load.disabled ? "Mehr als " + MOST_BOARDS + " Dashboards gehen nicht" : "Öffnet ein Layout aus einer Datei als neues Dashboard";
+  const save = button("download", "Exportieren", () => exportBoard(board));
+  save.title = "Speichert nur die Anordnung, ohne Namen, Texte, Adressen und Bots";
   const drop = () =>
-    ask("„" + board.name + "“ löschen?", "Alle Kacheln darauf verschwinden. Bots und Einstellungen bleiben.", "Löschen", () => {
+    ask("„" + board.name + "“ löschen?", "Alle Kacheln darauf verschwinden. Bots und Einstellungen bleiben. „Rückgängig“ holt es zurück, solange du auf dieser Seite bist.", "Löschen", () => {
       boards.splice(boardAt, 1);
       if (!boards.length) boards = [boardFrom("start", "Mein Dashboard")];
       boardAt = Math.max(0, boardAt - 1);
@@ -819,8 +984,140 @@ function boardTools(board) {
     arrangeTiles($("#boardPage .grid"));
   });
   tidy.title = "Ordnet die Kacheln in vollen Reihen an";
-  const hint = make("p", "hint", "Zieh Kacheln an der Kopfzeile an ihren Platz und an jedem Rand oder jeder Ecke auf ihre Größe. Mit dem Anker bleibt eine Kachel stehen, auch mit Lücken darum herum.");
-  return make("div", "boardTools", label, make("label", "check", dense, "Dicht"), tidy, fresh, button("trash", "Löschen", drop), hint);
+  const hint = make("p", "hint byMouse", "Zieh Kacheln an der Kopfzeile an ihren Platz und an jedem Rand oder jeder Ecke auf ihre Größe. Mit dem Anker bleibt eine Kachel stehen, auch mit Lücken darum herum. Strg+Z nimmt den letzten Schritt zurück."),
+    touch = make("p", "hint byTouch", "Zieh Kacheln am Griff links oben an ihren Platz oder tippe auf ihr Menü rechts oben. Dort änderst du auch Größe und Inhalt.");
+  return make("div", "boardTools", label, make("label", "check", dense, "Dicht"), tidy, fresh, save, load, button("trash", "Löschen", drop), hint, touch);
+}
+
+// Layouts als Datei. Hinein kommt nur, wo welche Art von Kachel steht: keine Namen, Titel, Texte,
+// Adressen oder Termine. Bots stehen als Nummer darin, damit Kacheln desselben Bots zusammenbleiben.
+const LAYOUT = "discord-bmi-layout",
+  LAYOUT_MOST = 64 * 1024,
+  layoutKeys = ["kind", "x", "y", "w", "h", "tone", "plain", "anchor", "fill"];
+function layoutOf({ dense, items }) {
+  const known = [],
+    number = (id) => (known.includes(id) ? known.indexOf(id) + 1 : known.push(id));
+  return {
+    format: LAYOUT,
+    version: 1,
+    dense: !!dense,
+    items: items.map(({ x, y, w, h, tone, plain, anchor, fill, thing }) => ({
+      kind: thing.kind,
+      x,
+      y,
+      w,
+      h: Math.min(30, h),
+      tone,
+      plain,
+      anchor,
+      fill,
+      ...(kinds[thing.kind].needs && { bot: number(thing.bot) }),
+    })),
+  };
+}
+function exportBoard(board) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(layoutOf(board), null, 2)], { type: "application/json" }));
+  link.download = "dashboard-layout.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  message("Layout gespeichert, ohne Namen, Texte, Adressen und Bots.");
+}
+// Nimmt nur an, was genau so aus `layoutOf` kommen kann. Alles andere ist ein Fehler, auch jedes
+// unbekannte Feld. Liefert die Kacheln, bei Bots steht noch die Nummer.
+function readLayout(text) {
+  const only = (value, keys) => !!value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key)),
+    whole = (value, low, high) => Number.isInteger(value) && value >= low && value <= high,
+    flag = (value) => typeof value === "boolean";
+  let all;
+  try {
+    all = JSON.parse(text);
+  } catch {
+    // Unten kommt dieselbe Meldung wie bei jeder fremden Datei.
+  }
+  if (!all || all.format !== LAYOUT) throw Error("Das ist kein Layout aus diesem Programm.");
+  if (all.version !== 1) throw Error("Dieses Layout stammt aus einer anderen Version des Programms.");
+  if (!only(all, ["format", "version", "dense", "items"]) || !flag(all.dense) || !Array.isArray(all.items)) throw Error("Das Layout ist beschädigt.");
+  if (all.items.length > MOST_TILES) throw Error("Mehr als " + MOST_TILES + " Kacheln passen nicht auf ein Dashboard.");
+  const numbers = new Set();
+  const items = all.items.map((item, n) => {
+    const type = typeof item?.kind === "string" && Object.hasOwn(kinds, item.kind) && kinds[item.kind],
+      fine =
+        type &&
+        only(item, type.needs ? [...layoutKeys, "bot"] : layoutKeys) &&
+        whole(item.w, 1, COLUMNS) &&
+        whole(item.h, 1, 30) &&
+        whole(item.x, 0, COLUMNS - item.w) &&
+        whole(item.y, 0, 2000) &&
+        whole(item.tone, 0, 6) &&
+        flag(item.plain) &&
+        flag(item.fill) &&
+        (item.anchor === "" || (typeof item.anchor === "string" && Object.hasOwn(anchors, item.anchor))) &&
+        (!item.fill || item.anchor !== "") &&
+        (!type.needs || whole(item.bot, 1, MOST_TILES));
+    if (!fine) throw Error("Kachel " + (n + 1) + " im Layout ist ungültig.");
+    if (type.needs) numbers.add(item.bot);
+    const { kind, x, y, w, h, tone, plain, anchor, fill } = item;
+    return { title: "", x, y, w, h, tone, plain, anchor, fill, thing: { kind, ...structuredClone(type.blank), ...(type.needs && { bot: item.bot }) } };
+  });
+  // Die Nummern gehen ohne Lücke von 1 an.
+  if (numbers.size && Math.max(...numbers) !== numbers.size) throw Error("Das Layout ist beschädigt.");
+  if (items.some((item, n) => items.slice(n + 1).some((other) => meets(item, other)))) {
+    const order = items.map((item) => [item, { x: item.x, y: item.y, w: item.w, h: item.h }]).sort(([, a], [, b]) => a.y - b.y || a.x - b.x);
+    for (const [item, box] of settleTiles(order)) Object.assign(item, box);
+  }
+  return { dense: all.dense, items, bots: numbers.size };
+}
+function importBoard() {
+  let found, reading;
+  const file = Object.assign(document.createElement("input"), { type: "file", accept: ".json,application/json", required: true }),
+    name = textInput("Importiertes Dashboard", 40, { required: true }),
+    result = make("div", "layoutBots");
+  result.setAttribute("aria-live", "polite");
+  file.onchange = async () => {
+    const picked = (reading = file.files[0]);
+    found = null;
+    tileError.textContent = "";
+    result.replaceChildren();
+    if (!picked) return;
+    try {
+      if (picked.size > LAYOUT_MOST) throw Error("Diese Datei ist zu groß für ein Layout.");
+      const text = await picked.text().catch(() => {
+        throw Error("Die Datei lässt sich nicht lesen.");
+      });
+      if (reading !== picked) return;
+      found = readLayout(text);
+      tileError.textContent = "";
+    } catch (e) {
+      if (reading === picked) tileError.textContent = e.message;
+      return;
+    }
+    result.append(make("p", "hint", countOf(found.items.length, "Kachel", "Kacheln") + " gefunden. Texte, Links und andere Inhalte trägst du danach selbst ein."));
+    for (let n = 1; n <= found.bots; n++) {
+      const own = found.items.filter((item) => item.thing.bot === n).map((item) => kinds[item.thing.kind]),
+        level = own.some((type) => type.needs === "edit") ? "edit" : "view",
+        usable = bots.filter((bot) => may(bot, level));
+      const select = choose("", [...usable.map((bot) => [bot.name, bot.id]), ["Später auswählen", ""]], usable[n - 1]?.id || "");
+      result.append(...tileField("Bot " + n, select, "Für: " + [...new Set(own.map((type) => type.name))].join(", ")));
+    }
+  };
+  $("#tileTitle").textContent = "Layout importieren";
+  tileError.textContent = "";
+  $("#tileParts").replaceChildren(...tileField("Datei", file, "Daraus wird ein neues Dashboard. Deine anderen bleiben, wie sie sind."), ...tileField("Name", name), result);
+  tileForm.querySelector(".actions").hidden = false;
+  tileForm.onsubmit = (event) => {
+    event.preventDefault();
+    if (!found) return void (tileError.textContent ||= "Wähle zuerst eine Datei mit einem Layout.");
+    if (boards.length >= MOST_BOARDS) return void (tileError.textContent = "Mehr als " + MOST_BOARDS + " Dashboards gehen nicht.");
+    const chosen = Array.from(result.querySelectorAll("select"), (select) => select.value);
+    for (const { thing } of found.items) if (kinds[thing.kind].needs) thing.bot = chosen[thing.bot - 1];
+    boards.push({ name: name.value.trim() || "Importiertes Dashboard", dense: found.dense, items: found.items });
+    boardAt = boards.length - 1;
+    saveBoards();
+    tileDialog.close();
+    drawBoard(".boardTools input");
+  };
+  if (!tileDialog.open) tileDialog.showModal();
 }
 function newBoard() {
   $("#tileTitle").textContent = "Neues Dashboard";
@@ -834,7 +1131,7 @@ function newBoard() {
       tileDialog.close();
       drawBoard(".boardTools input");
     }, "kind");
-    choice.innerHTML = icon({ start: "gauge", bots: "bot", music: "music", empty: "plus" }[key], 20);
+    choice.innerHTML = icon({ start: "gauge", bots: "bot", moderation: "moderation", music: "music", admin: "server", empty: "plus" }[key], 20);
     choice.append(make("strong", "", name), make("small", "", about));
     list.append(choice);
   }
@@ -842,11 +1139,15 @@ function newBoard() {
   tileForm.querySelector(".actions").hidden = true;
   if (!tileDialog.open) tileDialog.showModal();
 }
+function tileName({ title, thing }) {
+  const type = kinds[thing.kind],
+    host = thing.kind === "frame" && thing.url !== NO_PAGE && new URL(thing.url).hostname.replace(/^www\./, "");
+  return title || (type.needs && botOf(thing.bot)?.name) || host || type.name;
+}
 function drawTile(item, grid) {
   const { kind } = item.thing,
     type = kinds[kind],
-    host = kind === "frame" && new URL(item.thing.url).hostname.replace(/^www\./, ""),
-    title = item.title || (type.needs && botOf(item.thing.bot)?.name) || host || type.name,
+    title = tileName(item),
     body = make("div", "tileBody"),
     root = make("article", "boardTile " + kind + (item.plain && !boardEdit ? " plain" : ""));
   if (item.tone) root.dataset.tone = item.tone;
@@ -867,44 +1168,30 @@ function drawTile(item, grid) {
     el.setAttribute("aria-label", text + ": " + title);
     return el;
   };
-  const pin = named("anchor", "Anker", () => openAnchor(pin, grid, item));
-  pin.setAttribute("aria-haspopup", "true");
+  const pin = named("anchor", "Anker", () => openAnchor(pin, grid, item)),
+    menu = named("more", "Menü", () => openTileMenu(menu, grid, item));
+  for (const el of [pin, menu]) el.setAttribute("aria-haspopup", "true");
+  pin.classList.add("byMouse");
+  menu.classList.add("byTouch");
   grid.pins ??= new Map();
   grid.pins.set(item, pin);
   showAnchor(pin, item);
   head.prepend(grip);
-  head.append(
-    pin,
-    named("sliders", "Bearbeiten", () => editTile(kind, item)),
-    named("trash", "Entfernen", () => {
-      const { items } = boards[boardAt];
-      items.splice(items.indexOf(item), 1);
-      grid.tiles.delete(item);
-      root.classList.add("leaving");
-      setTimeout(() => (items.length ? root.remove() : drawBoard(".addTile")), 180);
-      keepPlaces(settleTiles(inOrder()));
-      arrangeTiles(grid);
-      $("#boardPage .addTile").focus({ preventScroll: true });
-    }),
-  );
-  head.onpointerdown = (event) => event.target.closest("button:not(.grip)") || dragTile(event, grip, root, grid, item);
+  const change = named("sliders", "Bearbeiten", () => editTile(kind, item)),
+    drop = named("trash", "Entfernen", () => removeTile(grid, item));
+  for (const el of [change, drop]) el.classList.add("byMouse");
+  head.append(pin, change, drop, menu);
+  // Mit dem Finger zieht nur der Griff, sonst ließe sich die Seite an einer Kopfzeile nicht rollen.
+  head.onpointerdown = (event) => {
+    if (event.target.closest("button:not(.grip)") || (event.pointerType !== "mouse" && !event.target.closest(".grip"))) return;
+    dragTile(event, grip, root, grid, item);
+  };
   grip.onkeydown = (event) => {
-    const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key] || [];
-    if (dx === undefined) return;
+    if (event.key === "Delete") return event.repeat || removeTile(grid, item);
+    const way = arrowWays[event.key];
+    if (!way || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
-    if (columnsOf(grid.clientWidth) !== COLUMNS) return shiftTile(grid, item, dx + dy);
-    // Nach unten geht es immer an der nächsten Kachel vorbei, sonst rutschte sie gleich zurück.
-    const before = placeTiles(grid),
-      box = before.get(item);
-    for (let far = 1; far <= 30; far++) {
-      const to = { x: Math.max(0, Math.min(COLUMNS - box.w, box.x + dx * far)), y: Math.max(0, box.y + dy * far) },
-        places = makeRoom(before, item, to),
-        now = places.get(item);
-      if (now.x === box.x && now.y === box.y) continue;
-      keepPlaces(places);
-      arrangeTiles(grid);
-      return root.scrollIntoView({ block: "nearest" });
-    }
+    nudgeTile(grid, item, ...way, event.repeat);
   };
   // Der Name nennt die Seiten, an denen gezogen wird: n oben, s unten, w links, e rechts.
   for (const side of ["n", "w", "e", "s", "nw", "ne", "sw", "se"]) {
@@ -916,25 +1203,118 @@ function drawTile(item, grid) {
     }
     handle.onpointerdown = (event) => sizeTile(event, handle, root, grid, item, side);
     handle.onkeydown = (event) => {
-      const [w, h] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key] || [];
-      if (w === undefined) return;
+      const way = arrowWays[event.key];
+      if (!way || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
-      sizeTo(grid, placeTiles(grid), item, item.w + w, item.h + h);
-      keepPlaces(placeTiles(grid));
+      growTile(grid, item, ...way, event.repeat);
     };
     root.append(handle);
   }
   return root;
 }
+const arrowWays = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+function removeTile(grid, item) {
+  const { items } = boards[boardAt],
+    root = grid.tiles.get(item);
+  if (!items.includes(item)) return;
+  closeSheet();
+  items.splice(items.indexOf(item), 1);
+  grid.tiles.delete(item);
+  root.classList.add("leaving");
+  // Wer schon weiter ist oder den Schritt zurückgenommen hat, sieht inzwischen ein neues Raster.
+  setTimeout(() => (items.length ? root.remove() : grid.isConnected && drawBoard(".undoBoard")), 180);
+  keepPlaces(settleTiles(inOrder()));
+  arrangeTiles(grid);
+  $("#boardPage .undoBoard").focus({ preventScroll: true });
+  tellBoard(tileName(item) + " entfernt. „Rückgängig“ holt die Kachel zurück.");
+}
+// Einen Schritt weiter, mit den Pfeiltasten oder aus dem Menü der Kachel.
+function nudgeTile(grid, item, dx, dy, held) {
+  const full = columnsOf(grid.clientWidth) === COLUMNS;
+  if (full ? !stepTile(grid, item, dx, dy, held) : !shiftTile(grid, item, dx + dy, held)) return tellBoard("Hier geht es nicht weiter.");
+  revealTile(grid, item);
+  const { items } = boards[boardAt];
+  tellBoard(tileName(item) + (full ? ": Spalte " + (item.x + 1) + ", Zeile " + (item.y + 1) : ": Platz " + (items.indexOf(item) + 1) + " von " + items.length));
+}
+function stepTile(grid, item, dx, dy, held) {
+  // Nach unten geht es immer an der nächsten Kachel vorbei, sonst rutschte sie gleich zurück.
+  const before = placeTiles(grid),
+    box = before.get(item);
+  for (let far = 1; far <= 30; far++) {
+    const to = { x: Math.max(0, Math.min(COLUMNS - box.w, box.x + dx * far)), y: Math.max(0, box.y + dy * far) },
+      places = makeRoom(before, item, to),
+      now = places.get(item);
+    if (now.x === box.x && now.y === box.y) continue;
+    keepPlaces(places, held);
+    arrangeTiles(grid);
+    return true;
+  }
+}
+function growTile(grid, item, w, h, held) {
+  const before = item.w + "/" + item.h,
+    full = columnsOf(grid.clientWidth) === COLUMNS;
+  sizeTo(grid, placeTiles(grid), item, item.w + w, item.h + h);
+  if (before === item.w + "/" + item.h) return tellBoard("Hier geht es nicht weiter.");
+  if (full) keepPlaces(placeTiles(grid), held);
+  else keepHeight(item, held);
+  revealTile(grid, item);
+  tellBoard(tileName(item) + ": " + (full ? countOf(item.w, "Spalte", "Spalten") + " breit, " : "") + countOf(item.h, "Zeile", "Zeilen") + " hoch");
+}
+// Auf schmalen Schirmen ändert sich nur die Höhe. Auf breiten macht darunter alles Platz, die
+// Reihenfolge hier bleibt.
+function keepHeight(item, held) {
+  for (const [other, box] of settleTiles(inOrder(), item)) Object.assign(other, box);
+  saveBoards(held);
+}
+// Erst wenn die Kachel angekommen ist, steht fest, wohin die Seite rollen muss.
+let tileShow;
+function revealTile(grid, item) {
+  clearTimeout(tileShow);
+  tileShow = setTimeout(() => grid.isConnected && grid.tiles.get(item)?.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }), calm.matches ? 0 : 320);
+}
+// Alles, was eine Kachel kann, zum Antippen. Auf Handy und Tablet ersetzt es die kleinen Knöpfe und Ränder.
+function openTileMenu(field, grid, item) {
+  if (sheet?.field === field) return closeSheet(true);
+  const full = columnsOf(grid.clientWidth) === COLUMNS,
+    { kind } = item.thing,
+    key = (symbol, text, action) => button(symbol, text, action),
+    move = (dx, dy) => () => nudgeTile(grid, item, dx, dy),
+    grow = (w, h) => () => growTile(grid, item, w, h),
+    group = (name, ...keys) => {
+      const box = make("div", "tileKeys", ...keys);
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", name);
+      return [make("p", "choiceGroup", name), box];
+    };
+  const moves = full
+    ? [key("goLeft", "Links", move(-1, 0)), key("arrow", "Rechts", move(1, 0)), key("goUp", "Hoch", move(0, -1)), key("goDown", "Runter", move(0, 1))]
+    : [key("goUp", "Nach vorn", move(0, -1)), key("goDown", "Nach hinten", move(0, 1))];
+  // Kleine Kacheln haben auf schmalen Schirmen eine feste Höhe.
+  const sizes = full || !kinds[kind].small ? [...(full ? [key("minus", "Schmaler", grow(-1, 0)), key("plus", "Breiter", grow(1, 0))] : []), key("minus", "Niedriger", grow(0, -1)), key("plus", "Höher", grow(0, 1))] : [];
+  const box = openSheet(field, [
+    make("strong", "", tileName(item)),
+    ...group("Platz", ...moves),
+    ...(sizes.length ? group("Größe", ...sizes) : []),
+    ...group(
+      "Kachel",
+      key("sliders", "Bearbeiten", () => (closeSheet(true), editTile(kind, item))),
+      ...(full ? [key("anchor", "Anker", () => (closeSheet(), openAnchor(grid.pins.get(item), grid, item, field)))] : []),
+      key("trash", "Entfernen", () => removeTile(grid, item)),
+    ),
+  ], "tileMenu", moves[0]);
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "Menü: " + tileName(item));
+}
 // Schmale Schirme: Dort zählt nur die Reihenfolge.
-function shiftTile(grid, item, step) {
+function shiftTile(grid, item, step, held) {
   const { items } = boards[boardAt],
     from = items.indexOf(item),
     to = Math.max(0, Math.min(items.length - 1, from + step));
-  if (from === to) return;
+  if (from === to) return false;
   items.splice(to, 0, ...items.splice(from, 1));
-  saveBoards();
+  saveBoards(held);
   arrangeTiles(grid);
+  return true;
 }
 // Der Knopf zeigt, in welcher Ecke der Anker sitzt.
 function showAnchor(pin, item) {
@@ -942,8 +1322,8 @@ function showAnchor(pin, item) {
   pin.dataset.corner = item.anchor;
   pin.title = item.anchor ? "Anker " + anchors[item.anchor] + (item.fill ? ", füllt den freien Platz" : "") : "Anker setzen";
 }
-function openAnchor(pin, grid, item) {
-  if (sheet?.field === pin) return closeSheet(true);
+function openAnchor(pin, grid, item, field = pin) {
+  if (sheet?.field === field) return closeSheet(true);
   const corners = make("div", "corners"),
     fill = Object.assign(document.createElement("input"), { type: "checkbox", className: "switch" }),
     draw = () => {
@@ -971,7 +1351,7 @@ function openAnchor(pin, grid, item) {
     done();
   };
   draw();
-  openSheet(pin, [
+  openSheet(field, [
     make("strong", "", "Anker"),
     make("p", "hint", "Diese Ecke bleibt stehen. Andere Kacheln schieben die Kachel dann nicht weg."),
     corners,
@@ -1154,7 +1534,7 @@ function sizeTile(event, handle, root, grid, item, side) {
       root.classList.remove("sizing");
       document.body.classList.remove("dragging");
       if (full) keepPlaces(placeTiles(grid));
-      else saveBoards();
+      else keepHeight(item);
     },
   );
 }
@@ -1253,7 +1633,7 @@ async function editTile(kind, old) {
     parts = tileField("Text", area);
     read = () => ({ text: area.value });
   } else if (kind === "frame") {
-    const input = textInput(thing.url || "", 4000, { required: true, placeholder: "https://…" });
+    const input = textInput(thing.url === NO_PAGE ? "" : thing.url || "", 4000, { required: true, placeholder: "https://…", inputMode: "url", autocapitalize: "none", spellcheck: false });
     parts = tileField(
       "Adresse oder Einbettungscode",
       input,
@@ -1264,7 +1644,7 @@ async function editTile(kind, old) {
     const rows = make("div", "linkRows"),
       add = ({ name = "", url = "" } = {}) => {
         const caption = textInput(name, 40, { placeholder: "Name" }),
-          address = textInput(url, 2000, { placeholder: "https://…" }),
+          address = textInput(url, 2000, { placeholder: "https://…", inputMode: "url", autocapitalize: "none", spellcheck: false }),
           row = make("div", "linkRow", caption, address);
         caption.setAttribute("aria-label", "Name des Links");
         address.setAttribute("aria-label", "Adresse des Links");

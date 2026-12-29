@@ -1043,6 +1043,9 @@ const people = $("#people");
 const adminError = people.querySelector(".err");
 let users = [],
   groups = [],
+  // Besitz und Freigaben je Konto. Der Server schickt nur, was dieses Konto sehen darf.
+  userShares = {},
+  secondForAll = false,
   ownId,
   mailReady = false,
   adminTab = "";
@@ -1092,6 +1095,8 @@ async function loadUsers() {
   const data = await api("/users");
   users = data.users;
   groups = data.groups;
+  userShares = data.shares || {};
+  secondForAll = !!data.limits.second;
   ownId = data.me;
   mailReady = data.mail;
   person.elements.bots.max = me.admin ? data.most_bots : me.bots;
@@ -1165,6 +1170,7 @@ function userRow(user) {
   ];
   const buttons = [];
   if (me.admin || (!own && !user.admin && user.groups.every(mayGive))) buttons.push(["Bearbeiten", () => editPerson(user)]);
+  buttons.push(["Wirksame Rechte", () => showAccess(user), "shield"]);
   if (me.admin && !own) buttons.push(["Konto löschen", () => removeUser(user), "trash"]);
   const row = personRow("user", user.name, details, buttons);
   row.classList.toggle("off", user.disabled || isOver(user));
@@ -1277,7 +1283,70 @@ function removeUser(user) {
   );
 }
 
+// Was ein Konto wirklich darf, mit den Gruppen und jedem Bot. `chosen` ist die Auswahl im Formular.
+function accessFor(user, chosen) {
+  const { admin, limit, ids, disabled, expires } = chosen || { admin: user.admin, limit: user.bots, ids: user.groups, disabled: user.disabled, expires: user.expires },
+    shares = (user && userShares[user.id]) || {},
+    mine = users.find((other) => other.id === ownId)?.groups || [];
+  const access = accessOf({
+    admin,
+    limit,
+    shares,
+    groups: groups.filter((group) => ids.includes(group.id)),
+    known: (group) => me.admin || mine.includes(group.id),
+  });
+  const special = admin || access.users || access.history;
+  const blocks = [
+    disabled && "Das Konto ist gesperrt. Nichts davon geht, bis es jemand entsperrt.",
+    expires && expires * 1000 <= Date.now() && "Das Konto ist abgelaufen. Nichts davon geht, bis es jemand verlängert.",
+    user?.locked && "Das Konto wartet auf ein neues Passwort. Bis dahin kann sich niemand damit anmelden.",
+    user &&
+      !user.second &&
+      (secondForAll || special) &&
+      "Der zweite Faktor fehlt. " + (secondForAll ? "Bis er eingerichtet ist, geht nichts davon." : "Von außen geht nichts davon, bis er eingerichtet ist."),
+  ].filter(Boolean);
+  // Ein Admin darf ohnehin alles, dann fehlt in der Ansicht nichts.
+  const hidden = user && !admin ? user.own + user.shared - Object.keys(shares).length : 0;
+  return { short: accessShort(access, hidden), list: accessList(access, { nameOf: nameOfBot, own: user?.own, hidden, blocks }) };
+}
+const accessDialog = make("dialog"),
+  accessTitle = make("h2");
+accessDialog.id = "access";
+accessTitle.id = "accessTitle";
+accessDialog.setAttribute("aria-labelledby", accessTitle.id);
+document.body.append(accessDialog);
+function showAccess(user) {
+  const close = button("x", "", () => accessDialog.close(), "icon close");
+  close.setAttribute("aria-label", "Schließen");
+  accessTitle.textContent = "Rechte von " + user.name;
+  accessDialog.replaceChildren(
+    make("div", "heading", accessTitle, close),
+    make("p", "", "Das gilt gerade, zusammengerechnet aus Rolle, Gruppen und Freigaben."),
+    accessFor(user).list,
+  );
+  accessDialog.showModal();
+  accessDialog.scrollTop = 0;
+}
+
 const person = $("#personForm");
+// Dieselbe Ansicht im Formular. Sie folgt der Auswahl schon vor dem Speichern.
+const personAccess = make("details", "accessBox");
+person.querySelector(".err").before(personAccess);
+let personUser;
+function drawAccess() {
+  const { role, bots, expires, disabled } = person.elements,
+    admin = role.value === "admin",
+    same = expires.value === dayOf(personUser?.expires);
+  const { short, list } = accessFor(personUser, {
+    admin,
+    limit: Number(bots.value) || 0,
+    ids: admin ? [] : new FormData(person).getAll("group"),
+    disabled: !!personUser && disabled.checked,
+    expires: !personUser || !expires.value ? null : same ? personUser.expires : Math.floor(new Date(expires.value + "T23:59:59") / 1000),
+  });
+  personAccess.replaceChildren(make("summary", "", personUser ? "Wirksame Rechte mit dieser Auswahl" : "Was die Person damit darf", make("small", "", short)), list);
+}
+for (const kind of ["input", "change"]) person.addEventListener(kind, drawAccess);
 function showRole() {
   const admin = person.elements.role.value === "admin";
   $("#roleHint").textContent = admin
@@ -1344,6 +1413,9 @@ function editPerson(user) {
   mail.oninput = caption;
   caption();
   showRole();
+  personUser = user;
+  personAccess.open = false;
+  drawAccess();
   person.onsubmit = async (event) => {
     event.preventDefault();
     const admin = role.value === "admin";

@@ -568,6 +568,26 @@ impl Auth {
         .await
     }
 
+    /// Freigaben und Besitz je Konto, ohne Gruppen. Wer kein Admin ist, bekommt nur die
+    /// eigenen und die der Bots, die ihm gehoeren, also was `/rights` ihm auch zeigt.
+    pub async fn shares_for(&self, who: &Who) -> Result<HashMap<String, HashMap<String, Level>>> {
+        let (admin, account) = (who.admin, who.id.clone());
+        self.db(move |db| {
+            let mut query = db.prepare_cached(
+                "SELECT account, bot, level FROM rights WHERE ?1 OR account = ?2
+                 OR bot IN (SELECT bot FROM rights WHERE account = ?2 AND level = 3)",
+            )?;
+            let mut rows = query.query((admin, account))?;
+            let mut all: HashMap<String, HashMap<String, Level>> = HashMap::new();
+            while let Some(row) = rows.next()? {
+                let own = all.entry(row.get(0)?).or_default();
+                own.insert(row.get(1)?, read_level(row, 2)?);
+            }
+            Ok(all)
+        })
+        .await
+    }
+
     /// Gibt einen Bot frei oder nimmt die Freigabe zurueck. Ueber den Besitz entscheiden
     /// nur Admins. Liefert den Namen, wie er im Konto steht.
     pub async fn share(
@@ -1010,6 +1030,30 @@ mod tests {
         assert!(auth.who(anna, None).await.unwrap().is_none());
         assert!(auth.rights(me.id.clone()).await.unwrap().bots.is_empty());
         assert_eq!(auth.remove_account(me.id).await, Err(Denied::Missing));
+    }
+
+    #[tokio::test]
+    async fn managers_see_only_shares_they_may_know() {
+        let (auth, admin, anna) = two().await;
+        let (chief, anna) = (who(&auth, &admin).await, who(&auth, &anna).await);
+        let token = offer(&auth, &admin, false, 0).await.unwrap();
+        let bert = who(&auth, &join(&auth, &token, "Bert").await.unwrap().0).await;
+        for (bot, name, level) in [
+            ("a", "Anna", Level::Owner),
+            ("a", "Bert", Level::View),
+            ("b", "Anna", Level::Edit),
+            ("b", "Bert", Level::Owner),
+            ("c", "Bert", Level::Edit),
+        ] {
+            let done = auth.share(true, bot.into(), name.into(), Some(level));
+            done.await.unwrap();
+        }
+        let all = auth.shares_for(&chief).await.unwrap();
+        assert_eq!((all[&anna.id].len(), all[&bert.id].len()), (2, 3));
+        // „b“ darf Anna nur verwalten. Wem er gehoert, erfaehrt sie nicht.
+        let seen = auth.shares_for(&anna).await.unwrap();
+        assert_eq!(seen[&anna.id], all[&anna.id]);
+        assert_eq!(seen[&bert.id], HashMap::from([("a".into(), Level::View)]));
     }
 
     #[tokio::test]

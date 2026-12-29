@@ -1,0 +1,247 @@
+/* Verlauf, Kopieren und gemeinsames Ändern der Bot-Einstellungen */
+#configs {
+  width: min(900px, 95vw);
+}
+#configs [hidden] {
+  display: none;
+}
+#configs > .tabs {
+  margin: 14px 0 0;
+}
+#configs > .hint,
+#configs > .err:not(:empty) {
+  margin-top: 14px;
+}
+#configs > .hint:empty {
+  display: none;
+}
+.configPage {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.configPage > *,
+.configPart > *,
+.configCard > * {
+  min-width: 0;
+}
+.configPage .actions {
+  position: sticky;
+  z-index: 1;
+  bottom: -28px;
+  margin: 0 -28px -28px;
+  padding: 14px 28px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.configField {
+  display: block;
+  font-weight: 500;
+}
+.configField select {
+  width: 100%;
+  margin-top: 6px;
+}
+.configPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.configPart {
+  display: grid;
+  gap: 10px;
+}
+.configPart .check {
+  align-items: flex-start;
+}
+.configPart .check small {
+  display: block;
+  color: var(--muted);
+}
+.configBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.configBar .search {
+  flex: 1 1 200px;
+}
+.configTargets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 10px 16px;
+  max-height: 280px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.configTargets > :is(.more, .hint) {
+  grid-column: 1 / -1;
+}
+.configTargets .check span,
+.configHead strong,
+.configList .info strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.configModules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 8px 22px;
+  padding: 10px 14px 14px;
+}
+.configModules label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.configModules select {
+  flex: none;
+  width: 150px;
+}
+.configList {
+  display: grid;
+  gap: 10px;
+}
+.configList .row {
+  margin: 0;
+}
+.configNow,
+.configState {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--selected);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.configState.good {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+.configState.bad {
+  background: color-mix(in srgb, #ce314e 14%, transparent);
+  color: #b62338;
+}
+[data-theme="dark"] .configState.bad {
+  color: #ff9aa8;
+}
+.configCard {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.configCard .err:not(:empty) {
+  margin: 0;
+}
+.configHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.configNotes {
+  margin: 0;
+  padding: 12px 14px 12px 32px;
+  border-radius: 10px;
+  background: var(--field);
+}
+.configServers summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--muted);
+  list-style: none;
+}
+.configServers[open] summary .ico {
+  transform: rotate(90deg);
+}
+.configServers p {
+  margin-top: 6px;
+  max-height: 160px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.configDiff {
+  display: grid;
+  gap: 12px;
+}
+.configDiff > div {
+  min-width: 0;
+}
+.configDiff h4 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.configDiff :is(ins, del) {
+  border-radius: 5px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.configDiff ins {
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+}
+.configDiff del {
+  background: color-mix(in srgb, #ce314e 15%, transparent);
+}
+.configDiff p > :is(ins, del) {
+  padding: 2px 7px;
+}
+.configChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.configLines {
+  max-height: 320px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  font-size: 13px;
+}
+.configLines > * {
+  display: block;
+  min-height: 1.5em;
+  padding: 1px 6px;
+  white-space: pre-wrap;
+}
+.configOwn {
+  margin-left: auto;
+}
+@media (max-width: 680px) {
+  #configs {
+    width: 100%;
+  }
+  #openConfigs {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .configPair {
+    grid-template-columns: 1fr;
+  }
+  .configList .row {
+    flex-wrap: wrap;
+  }
+  .configList .row .info {
+    flex: 1 1 70%;
+  }
+  .configPage .actions {
+    bottom: calc(-20px - env(safe-area-inset-bottom));
+    margin: 0 -16px calc(-20px - env(safe-area-inset-bottom));
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  }
+  .configPage .actions button {
+    flex: 1;
+    justify-content: center;
+  }
+}

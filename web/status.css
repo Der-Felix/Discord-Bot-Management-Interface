@@ -222,6 +222,13 @@ h3 {
   border-radius: 12px;
   background: var(--panel);
 }
+#notes details {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+#notes details .incident {
+  margin-top: 10px;
+}
 #bots {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
@@ -306,6 +313,9 @@ article {
 }
 .incident:is(.issue, .maintenance) {
   --tone: var(--some);
+}
+.incident.planned {
+  --tone: var(--accent);
 }
 .incident time,
 details,

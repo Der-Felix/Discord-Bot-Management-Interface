@@ -18,6 +18,45 @@ async fn dashboard_is_self_contained() {
     let manager = Manager::new(Arc::new(DiscordConnector::default()));
     let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
     let app = web::router(manager, access, monitor);
+    // Beim Anmelden muss jede eingebundene Datei auch ohne Sitzung verfügbar sein.
+    let html = include_str!("../web/index.html");
+    let mut scripts = std::collections::HashSet::new();
+    for line in html.lines().map(str::trim) {
+        let mime = if line.starts_with("<script ") {
+            "text/javascript"
+        } else if line.starts_with("<link rel=\"stylesheet\"") {
+            "text/css"
+        } else {
+            continue;
+        };
+        let path = line.split('"').find(|s| s.starts_with('/')).expect(line);
+        assert!(path.starts_with('/') && !path.starts_with("//"), "{path}");
+        assert!(scripts.insert(path), "Doppelt eingebunden: {path}");
+        let response = app
+            .clone()
+            .oneshot(
+                Request::get(path)
+                    .header("host", "127.0.0.1:9090")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{path}");
+        assert!(
+            response.headers()["content-type"]
+                .to_str()
+                .unwrap()
+                .starts_with(mime),
+            "{path}"
+        );
+        let bytes = to_bytes(response.into_body(), 512 * 1024).await.unwrap();
+        assert_eq!(
+            bytes.as_ref(),
+            std::fs::read(format!("web{path}")).unwrap().as_slice(),
+            "{path}"
+        );
+    }
     for (path, mime, signature) in [
         ("/", "text/html", "<!doctype html>"),
         ("/app.css", "text/css", "@font-face"),

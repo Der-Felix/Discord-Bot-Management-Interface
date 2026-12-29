@@ -444,6 +444,14 @@ function mayAdjust(bot) {
 function canManage() {
   return !!(me?.users || me?.history);
 }
+// Alle mit defer geladenen Skripte und ihre gemeinsamen Helfer stehen jetzt bereit.
+document.addEventListener("DOMContentLoaded", () => {
+  initAppearance();
+  initNavigate();
+  initNotices();
+  initMetrics();
+  initConfigs();
+}, { once: true });
 // Einmaliger Link: Einladung, neues Passwort oder bestätigte E-Mail-Adresse.
 function ticket() {
   const [, kind, token] = location.hash.match(/^#(invite|reset|mail)=([0-9a-f]{64})$/) || [];
@@ -556,7 +564,56 @@ $("#rail").addEventListener("touchend", (event) => {
   if (swipe && swipe[0] - clientX > 60 && Math.abs(swipe[1] - clientY) < 50) openRail(false);
 });
 
-for (const btn of document.querySelectorAll(".close")) btn.onclick = () => btn.closest("dialog").close();
+// Nur den Ausgangszustand der bearbeiteten Formulare im Arbeitsspeicher behalten.
+// Bei erfolgreichem Speichern schließen die Formulare direkt, ohne Rückfrage.
+const editsInProgress = new Map();
+function initialFields(dialog) {
+  const fields = [...dialog.querySelectorAll("input,select,textarea")].filter(
+    (el) => !el.closest(".rehearsal,.sheet") && !el.matches("#settingsServer,#personaServer,#cookieFile,[type=search],[type=password],[type=file]"),
+  );
+  return JSON.stringify(fields.map((el) => [el.name, el.type, el.value, el.checked]));
+}
+function rememberFields(dialog) {
+  if (dialog.open) editsInProgress.set(dialog, initialFields(dialog));
+}
+function changedFields(dialog) {
+  if (!dialog.open || !editsInProgress.has(dialog)) return false;
+  if (dialog.id === "persona" && Object.keys(personaImages).length) return true;
+  return editsInProgress.get(dialog) !== initialFields(dialog);
+}
+function leaveEditor(dialog, next) {
+  if (!changedFields(dialog)) return next();
+  ask("Änderungen verwerfen?", "Du hast noch nicht gespeichert. Mit „Abbrechen“ kannst du weiterarbeiten.", "Verwerfen", next);
+}
+for (const dialog of document.querySelectorAll("#draft,#wizard,#settings,#persona,#feed,#post,#person,#group,#sources")) {
+  new MutationObserver(() => {
+    if (!dialog.open) editsInProgress.delete(dialog);
+    else rememberFields(dialog);
+  }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+  dialog.addEventListener("cancel", (event) => {
+    if (event.defaultPrevented || !changedFields(dialog)) return;
+    event.preventDefault();
+    leaveEditor(dialog, () => dialog.close());
+  });
+}
+for (const btn of document.querySelectorAll(".close")) {
+  const dialog = btn.closest("dialog");
+  if (dialog) btn.onclick = () => leaveEditor(dialog, () => dialog.close());
+}
+window.addEventListener("beforeunload", (event) => {
+  if (![...editsInProgress.keys()].some(changedFields)) return;
+  event.preventDefault();
+  event.returnValue = true;
+});
+function guardServerChange(select, dialog, load) {
+  const next = select.value;
+  if (select.dataset.loaded === next) return;
+  if (select.dataset.loaded) select.value = select.dataset.loaded;
+  leaveEditor(dialog, () => {
+    select.value = next;
+    load();
+  });
+}
 const switches = Array.from(form.querySelectorAll("[name=module]"));
 let editing = null;
 wizard.onclose = () => {
@@ -593,6 +650,14 @@ function updateSelection() {
   $("#selection").textContent = count + " von " + switches.length + " ausgewählt";
   $("#selectNone").hidden = !count;
   const live = editing && !["stopped", "error"].includes(editing.status);
+  const affected = $("#affectedServers");
+  affected.hidden = !editing?.servers.length;
+  if (!affected.hidden) {
+    const servers = editing.servers;
+    const names = servers.slice(0, 4).map((server) => server.name || server.id).join(", ");
+    affected.textContent = "Gilt für " + servers.length + " Server · " + names +
+      (servers.length > 4 ? " und " + (servers.length - 4) + " weitere" : "");
+  }
   $("#reconnectNote").hidden =
     !live || !switches.some((opt) => opt.checked !== editing.modules.includes(opt.value));
 }
@@ -662,6 +727,7 @@ function expired(response) {
 }
 // Unter / sehen Besucher vielleicht eine andere Startseite, die Anmeldung gibt es immer hier.
 function toLogin() {
+  editsInProgress.clear();
   if (location.pathname === "/anmelden") location.reload();
   else location.assign("/anmelden" + location.hash);
 }
@@ -2116,6 +2182,7 @@ const settingForms = {
 function showSettings(settings) {
   settingsFields.replaceChildren(...settingForms[settingsModule].build(settings[settingsModule]));
   settingsFields.hidden = $("#settingsSave").hidden = false;
+  rememberFields(settingsDialog);
 }
 // Nur die letzte Anfrage zählt, falls inzwischen ein anderer Server gewählt wurde.
 async function runSettings(path, method = "GET", data) {
@@ -2152,7 +2219,9 @@ async function runSettings(path, method = "GET", data) {
   }
 }
 function loadSettings() {
+  settingsServer.dataset.loaded = settingsServer.value;
   settingsFields.replaceChildren();
+  rememberFields(settingsDialog);
   settingsFields.hidden = $("#settingsSave").hidden = true;
   $("#settingsState").hidden = false;
   runSettings("/settings");
@@ -2166,8 +2235,10 @@ function openSettings(bot, key) {
   $("#settingsSave").textContent = config.submit || "Speichern";
   $("#settingsHelp").hidden = !tutorials[key];
   $("#settingsHelp").onclick = () => {
-    settingsDialog.close();
-    lesson(bots.find((b) => b.id === bot.id) || bot, key);
+    leaveEditor(settingsDialog, () => {
+      settingsDialog.close();
+      lesson(bots.find((b) => b.id === bot.id) || bot, key);
+    });
   };
   settingsServer.replaceChildren(...bot.servers.map((s) => new Option(s.name || s.id, s.id)));
   settingsServer.parentElement.hidden = !bot.servers.length;
@@ -2177,7 +2248,7 @@ function openSettings(bot, key) {
   settingsFields.hidden = $("#settingsSave").hidden = $("#settingsState").hidden = true;
   settingsError.textContent = "Starte den Bot und lade ihn auf einen Server ein, dann kannst du ihn hier einstellen.";
 }
-settingsServer.onchange = loadSettings;
+settingsServer.onchange = () => guardServerChange(settingsServer, settingsDialog, loadSettings);
 settingsDialog.onclose = () => {
   // Das Ereignis kommt verspätet, der Dialog kann schon wieder offen sein.
   if (settingsDialog.open) return;
@@ -2403,9 +2474,11 @@ function showPersona(data) {
   personaFields.replaceChildren(...personaTabs[personaTab].build(data));
   personaFields.hidden = $("#personaSave").hidden = false;
   preview();
+  rememberFields(persona);
 }
 // Nur die letzte Anfrage zählt, falls inzwischen ein anderer Bereich gewählt wurde.
 async function loadPersona() {
+  personaServer.dataset.loaded = personaServer.value;
   const run = ++personaRun,
     bot = personaBot,
     tab = personaTabs[personaTab];
@@ -2416,6 +2489,7 @@ async function loadPersona() {
   $("#personaPlace").hidden = personaTab !== "local" || !bot.servers.length;
   personaData = null;
   personaImages = {};
+  rememberFields(persona);
   preview();
   if (personaTab === "presence") return showPersona(bot.presence);
   if (!bot.has_token) {
@@ -2454,7 +2528,9 @@ function openPersona(bot) {
 }
 const personaButtons = Array.from(document.querySelectorAll("#persona [role=tab]"));
 personaButtons.forEach((button, i) => {
-  button.onclick = () => choosePersona(button.dataset.tab);
+  button.onclick = () => {
+    if (button.dataset.tab !== personaTab) leaveEditor(persona, () => choosePersona(button.dataset.tab));
+  };
   button.onkeydown = (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!step) return;
@@ -2463,7 +2539,7 @@ personaButtons.forEach((button, i) => {
     next.click();
   };
 });
-personaServer.onchange = loadPersona;
+personaServer.onchange = () => guardServerChange(personaServer, persona, loadPersona);
 personaForm.oninput = () => personaData && preview();
 persona.onclose = () => {
   if (persona.open) return;
@@ -2928,6 +3004,7 @@ $("#openSources").onclick = async () => {
   try {
     const sources = await sourcesApi("GET");
     sourceList.value = sources.join("\n");
+    rememberFields(sourcesDialog);
     saveSources.disabled = sourceList.disabled = false;
     if (sourcesDialog.open) sourceList.focus();
   } catch (error) {
@@ -3247,8 +3324,37 @@ let uptimeBot;
 function when(at) {
   return new Date(at * 1000).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
 }
-function period({ started, ended }) {
-  return ended ? when(started) + " bis " + when(ended) : "seit " + when(started);
+function period({ started, ended, ends }) {
+  if (ended) return when(started) + " bis " + when(ended);
+  return "seit " + when(started) + (ends ? ", endet von selbst " + when(ends) : "");
+}
+// Eine geplante Wartung. Der Server entscheidet beim Absagen, ob sie schon läuft.
+function plannedLine({ id, title: name, starts, ends }, edits) {
+  const line = document.createElement("div"),
+    text = document.createElement("div"),
+    title = document.createElement("strong"),
+    time = document.createElement("small");
+  line.className = "line";
+  title.textContent = "Geplante Wartung: " + name;
+  time.textContent = when(starts) + " bis " + when(ends);
+  text.append(title, time);
+  line.append(text);
+  if (!edits) return line;
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "outline";
+  cancel.textContent = "Absagen";
+  cancel.setAttribute("aria-label", "Geplante Wartung absagen: " + name);
+  cancel.onclick = () => runUptime("/incidents/" + id + "/end", "POST");
+  line.append(cancel);
+  return line;
+}
+function showIncidentTimes() {
+  const { kind, starts, ends } = $("#incidentForm").elements,
+    on = kind.value === "maintenance";
+  $("#incidentTimes").hidden = !on;
+  starts.disabled = ends.disabled = !on;
+  ends.required = on && !!starts.value;
 }
 function showUptime({ details, link, local }) {
   const edits = may(uptimeBot, "edit"),
@@ -3288,7 +3394,9 @@ function showUptime({ details, link, local }) {
     : "Ausgeschaltet. Mit einem Webhook meldet sich das Dashboard, wenn der Bot länger als 2 Minuten weg ist.";
   $("#hookOff").hidden = !details.hook;
   $("#incidentForm").hidden = !edits;
+  const planned = details.planned || [];
   $("#incidents").replaceChildren(
+    ...planned.map((entry) => plannedLine(entry, edits)),
     ...details.incidents.map((entry) => {
       const line = document.createElement("div"),
         text = document.createElement("div"),
@@ -3319,7 +3427,7 @@ function showUptime({ details, link, local }) {
       return line;
     }),
   );
-  $("#uptimeReport").hidden = !edits && !details.incidents.length;
+  $("#uptimeReport").hidden = !edits && !details.incidents.length && !planned.length;
 }
 async function runUptime(path = "", method = "GET", data) {
   const error = $("#uptime .err"),
@@ -3338,6 +3446,7 @@ async function openUptime(bot) {
   uptimeBot = bot;
   $("#hookForm").reset();
   $("#incidentForm").reset();
+  showIncidentTimes();
   $("#uptimeTitle").textContent = "Verfügbarkeit von " + bot.name;
   if (await runUptime()) $("#uptime").showModal();
   else message($("#uptime .err").textContent);
@@ -3366,12 +3475,19 @@ $("#hookForm").onsubmit = async (event) => {
   button.disabled = false;
 };
 $("#hookOff").onclick = () => runUptime("/webhook", "PUT", { url: "" });
+$("#incidentForm").onchange = showIncidentTimes;
 $("#incidentForm").onsubmit = async (event) => {
   event.preventDefault();
   const form = event.target,
-    { kind, title, text } = form.elements,
-    button = form.querySelector("button");
+    { kind, title, text, starts, ends } = form.elements,
+    button = form.querySelector("button"),
+    data = { kind: kind.value, title: title.value, text: text.value };
+  // Eingetippt in der Zeitzone des Browsers, verschickt als Sekunden seit 1970.
+  for (const box of [starts, ends]) if (!box.disabled && box.value) data[box.name] = Math.floor(new Date(box.value).getTime() / 1000);
   button.disabled = true;
-  if (await runUptime("/incidents", "POST", { kind: kind.value, title: title.value, text: text.value })) form.reset();
+  if (await runUptime("/incidents", "POST", data)) {
+    form.reset();
+    showIncidentTimes();
+  }
   button.disabled = false;
 };

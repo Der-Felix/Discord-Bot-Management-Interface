@@ -64,6 +64,7 @@ async fn list(State(a): Shared, Extension(who): Extension<Who>) -> ApiResult<Jso
         "users": users,
         "invites": invites,
         "groups": a.auth.groups_for(&who).await?,
+        "shares": a.auth.shares_for(&who).await?,
         "limits": a.auth.limits().await?,
         "mail": a.auth.mailer().await?.is_some(),
         "most_bots": MAX_OWN_BOTS,
