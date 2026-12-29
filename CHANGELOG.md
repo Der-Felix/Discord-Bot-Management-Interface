@@ -2,6 +2,12 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 0.12.1
+
+- Enthält alles aus 0.8.0 bis 0.12.0. Diese Versionen sind nur als Quelltext erschienen, was neu ist, steht in der [Änderungsliste](https://github.com/Der-Felix/Discord-Bot-Management-Interface/blob/main/CHANGELOG.md)
+- „Stummschalten“ bricht auf dem Knopf nicht mehr mitten im Wort um
+- Fertige Programme erscheinen auch dann, wenn GitHub gerade keinen Mac zum Bauen frei hat. Die Dateien für macOS kommen in dem Fall später dazu
+
 ## 0.12.0
 
 - Der Bot spricht elf Sprachen: Deutsch, Englisch, Spanisch, Französisch, Portugiesisch, Russisch, Chinesisch, Hindi, Arabisch, Bengalisch und Indonesisch
