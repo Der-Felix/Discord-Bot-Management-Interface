@@ -1,6 +1,7 @@
 #!/bin/sh
-# Stellt das Docker-Image bereit. Erwartet beide Fassungen als image:amd64 und image:arm64.
+# Stellt das Docker-Image bereit. Erwartet image-amd64.tar.gz und image-arm64.tar.gz im Ordner.
 # Aufruf: image.sh NAME VERSION, z. B. image.sh ghcr.io/besitzer/projekt 1.2.3
+# Die Dateien gehen direkt zum Ziel, ohne den Umweg über den Speicher von Docker.
 # Die letzte Zeile der Ausgabe ist die Prüfsumme des Images.
 set -eu
 
@@ -9,8 +10,8 @@ version=${2:?Version fehlt}
 echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "$version ist keine Version." >&2; exit 1; }
 
 for arch in amd64 arm64; do
-    docker tag "image:$arch" "$image:$version-$arch"
-    docker push --quiet "$image:$version-$arch" >&2
+    skopeo copy --insecure-policy --quiet --retry-times 3 \
+        "docker-archive:image-$arch.tar.gz" "docker://$image:$version-$arch" >&2
 done
 # latest ist immer die neueste Version, 1.2 und 1 bleiben in ihrer Reihe.
 docker buildx imagetools create \

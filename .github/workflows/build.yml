@@ -20,6 +20,8 @@ env:
   JSON: "Content-Type: application/json"
   LOGIN: '{"name":"Chef","password":"nur dieser Test"}'
   IMAGE: ghcr.io/der-felix/discord-bot-management-interface
+  # Ein schlichtes Image je Prozessor. Den Nachweis der Herkunft erstellt das Release selbst.
+  BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
 
 jobs:
   packages:
@@ -399,9 +401,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for file in image-*.tar.gz; do docker load --input "$file"; done
           echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          digest=$(sh .github/image.sh "$IMAGE" "${GITHUB_REF_NAME#v}")
+          digest=$(sh .github/image.sh "$IMAGE" "${GITHUB_REF_NAME#v}" 2> log) || {
+            echo "::error::$(tail -c 2000 log | sed "s/%/%25/g; s/$/%0A/" | tr -d "\r\n")"
+            exit 1
+          }
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:

@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
+  # Ändert sich dieser Weg selbst, zeigt sich gleich, ob er noch klappt.
+  push:
+    branches: [main]
+    paths: [".github/image.sh", ".github/workflows/image.yml"]
 
 permissions:
   contents: read
@@ -13,6 +17,7 @@ concurrency: image
 
 env:
   IMAGE: ghcr.io/der-felix/discord-bot-management-interface
+  BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
 
 jobs:
   version:
@@ -45,7 +50,13 @@ jobs:
         with:
           ref: ${{ needs.version.outputs.tag }}
           persist-credentials: false
-      - run: docker build --pull --no-cache --build-arg "PROGRAM=$IMAGE:${TAG#v}" --tag "$IMAGE:latest" .
+      - name: Bauen
+        run: |
+          # Fehlt das Image dieser Version noch, entsteht es ganz aus dem Quelltext.
+          program="$IMAGE:${TAG#v}"
+          docker buildx imagetools inspect "$program" > /dev/null || program=build
+          echo "Programm aus: $program"
+          docker build --pull --no-cache --build-arg "PROGRAM=$program" --tag "$IMAGE:latest" .
       - name: Container antwortet
         run: |
           docker compose up --no-build --pull never --detach
@@ -70,9 +81,9 @@ jobs:
       id-token: write
       attestations: write
     steps:
+      # Hier zählt nur image.sh, deshalb der neueste Stand.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.version.outputs.tag }}
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -83,12 +94,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
         run: |
-          for file in image-*.tar.gz; do docker load --input "$file"; done
           echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          digest=$(sh .github/image.sh "$IMAGE" "${TAG#v}")
+          digest=$(sh .github/image.sh "$IMAGE" "${TAG#v}" 2> log) || {
+            echo "::error::$(tail -c 2000 log | sed "s/%/%25/g; s/$/%0A/" | tr -d "\r\n")"
+            exit 1
+          }
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
+      - name: Jeder kann es ohne Anmeldung laden
+        run: |
+          docker logout ghcr.io
+          docker buildx imagetools inspect "$IMAGE:latest"
