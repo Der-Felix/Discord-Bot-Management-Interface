@@ -503,6 +503,7 @@ function navigate() {
   $("#activity").hidden = view !== "#log";
   if (view === "#log") loadActivity();
   $("#another").hidden = view !== "#bots";
+  musicShortcut();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", () => (ticket() ? location.reload() : navigate()));
@@ -569,7 +570,7 @@ $("#rail").addEventListener("touchend", (event) => {
 const editsInProgress = new Map();
 function initialFields(dialog) {
   const fields = [...dialog.querySelectorAll("input,select,textarea")].filter(
-    (el) => !el.closest(".rehearsal,.sheet") && !el.matches("#settingsServer,#personaServer,#cookieFile,[type=search],[type=password],[type=file]"),
+    (el) => !el.closest(".rehearsal,.sheet,#cookies") && !el.matches("#settingsServer,#personaServer,[type=search],[type=password],[type=file]"),
   );
   return JSON.stringify(fields.map((el) => [el.name, el.type, el.value, el.checked]));
 }
@@ -868,6 +869,7 @@ async function refresh() {
       for (const b of prev.values()) log(b.name + " · Entfernt");
       bots = next;
       render();
+        musicShortcut();
       if (!$("#activity").hidden) drawActivity();
     }
   } catch {
@@ -1247,8 +1249,8 @@ function lesson(bot, key) {
     openPlayer(bots.find((b) => b.id === bot.id) || bot);
   };
   $("#openSounds").hidden = !edits || key !== "music";
-  // Musikquellen gelten für alle Bots.
-  $("#openSources").hidden = !me.admin || key !== "music";
+  $("#openSources").hidden = !may(bot, "owner") || key !== "music";
+  $("#openSources").onclick = () => openMusicSources(bot.id);
   $("#openSounds").onclick = () => openSounds(bots.find((b) => b.id === bot.id) || bot);
   $("#lessonEdit").textContent = bot.modules.includes(key) ? "Verwalten" : "Modul einrichten";
   $("#lessonEdit").onclick = () => {
@@ -2966,58 +2968,136 @@ const sourcesError = $("#sourcesForm .err");
 const saveSources = $("#sourcesForm [type=submit]");
 const sourcesApi = (method, data) => request("", method, data, "/api/music/sources");
 const cookieFile = $("#cookieFile");
-// Der Server sagt nur, seit wann es Cookies gibt, nie, was darin steht.
-async function runCookies(method, data) {
+const cookieBot = $("#cookieBot"), cookieServer = $("#cookieServer");
+let cookieRead = 0, sourcesOpen = 0;
+const mayOpenMusicSources = () => !!me?.admin || bots.some((bot) => may(bot, "owner"));
+function cookieTarget() {
+  const id = cookieBot.value, server = cookieServer.value;
+  const path = id ? "/api/bots/" + id + (server ? "/servers/" + server : "") : "/api";
+  const label = cookieBot.selectedOptions[0].text + (server ? " · " + cookieServer.selectedOptions[0].text : "");
+  return { url: path + "/music/cookies", label };
+}
+async function runCookies(method, file) {
+  const { url } = cookieTarget(), n = ++cookieRead;
+  const state = $("#cookieState"), remove = $("#cookieRemove");
+  const current = () => n === cookieRead && sourcesDialog.open;
   sourcesError.textContent = "";
-  cookieFile.disabled = $("#cookieRemove").disabled = true;
+  state.textContent = method === "GET" ? "Wird geladen …" : method === "PUT" ? "Datei wird verschlüsselt …" : "Wird gelöscht …";
+  cookieFile.disabled = true;
+  remove.hidden = true;
+  cookieBot.disabled = cookieServer.disabled = method !== "GET";
   try {
-    const { saved } = await request("", method, data, "/api/music/cookies");
-    $("#cookieState").textContent = saved ? "Hinterlegt seit " + when(saved) + "." : "Es sind keine Cookies hinterlegt.";
-    $("#cookieRemove").hidden = !saved;
-    if (method === "PUT") message("Cookies hinterlegt. Sie gelten ab dem nächsten Titel.");
+    let encrypted;
+    if (method === "PUT") {
+      const key = await request("", "POST", {}, url);
+      if (!current()) return;
+      encrypted = await encryptUpload(file, key);
+      if (!current()) return;
+    }
+    const { saved, source } = await request("", method, encrypted, url);
+    if (!current()) return;
+    state.textContent = saved ? "Hier hinterlegt seit " + when(saved) + "." :
+      source === "bot" ? "Es gelten die Cookies des Bots." :
+      source === "global" ? "Es gelten die globalen Cookies." : "Keine Cookies hinterlegt.";
+    remove.hidden = !saved;
+    cookieFile.disabled = false;
+    if (method === "PUT") message("Cookies verschlüsselt gespeichert.");
     if (method === "DELETE") message("Cookies gelöscht.");
   } catch (error) {
-    sourcesError.textContent = error.message;
+    if (current()) {
+      state.textContent = "Bitte wähle das Ziel erneut oder öffne die Musikquellen noch einmal.";
+      sourcesError.textContent = error.message;
+      cookieFile.disabled = method !== "PUT";
+    }
+  } finally {
+    if (current()) cookieBot.disabled = cookieServer.disabled = false;
   }
-  cookieFile.disabled = $("#cookieRemove").disabled = false;
 }
-cookieFile.onchange = async () => {
+function selectCookieBot() {
+  const bot = bots.find((b) => b.id === cookieBot.value);
+  const servers = bot?.servers || [];
+  cookieServer.replaceChildren(new Option("Alle Server dieses Bots", ""), ...servers.map((s) => new Option(s.name + " (" + s.id + ")", s.id)));
+  $("#cookieServerRow").hidden = !servers.length;
+  $("#cookieHint").textContent = bot
+    ? "Eigene Cookies für einen Server haben Vorrang vor den Cookies des Bots. Danach gilt die globale Einstellung." +
+      (servers.length ? "" : " Verbinde den Bot, damit du einen Server auswählen kannst.")
+    : "Globale Einstellung für alle Bots und Server ohne eigene Cookies.";
+  runCookies("GET");
+}
+cookieBot.onchange = selectCookieBot;
+cookieServer.onchange = () => runCookies("GET");
+cookieFile.onchange = () => {
   const file = cookieFile.files[0];
-  if (!file) return;
-  if (file.size > 512 * 1024) sourcesError.textContent = "Die Datei ist zu groß, erlaubt sind 512 KiB.";
-  else await runCookies("PUT", await file.text());
-  // Dieselbe Datei soll sich gleich noch einmal wählen lassen.
   cookieFile.value = "";
   cookieFile.dispatchEvent(new Event("cleared"));
+  if (!file) return;
+  if (file.size > 512 * 1024) {
+    sourcesError.textContent = "Die Datei ist zu groß, erlaubt sind 512 KiB.";
+    return;
+  }
+  const { label, url } = cookieTarget();
+  ask("Cookies hinterlegen?", "Für „" + label + "“ hochladen und dort vorhandene Cookies ersetzen?", "Verschlüsselt hochladen", () => {
+    if (sourcesDialog.open && cookieTarget().url === url) return runCookies("PUT", file);
+  });
+  // Auch bei Abbruch keine Referenz auf die Datei im Bestätigungsfenster behalten.
+  const prompt = $("#remove"), confirm = $("#confirm"), chosen = confirm.onclick;
+  const cleanup = new AbortController();
+  const release = () => {
+    if (confirm.onclick === chosen) confirm.onclick = null;
+    cleanup.abort();
+  };
+  for (const event of ["cancel", "close"]) prompt.addEventListener(event, release, { signal: cleanup.signal });
+  prompt.addEventListener("click", (e) => {
+    if (e.target.closest("button")) release();
+  }, { signal: cleanup.signal });
 };
-$("#cookieRemove").onclick = () =>
-  ask("Cookies löschen?", "Titel, für die eine Seite eine Anmeldung verlangt, laden dann nicht mehr. Das gilt für alle Bots.", "Löschen", () => runCookies("DELETE"));
-$("#openSources").onclick = async () => {
-  sourcesError.textContent = "";
-  $("#cookieState").textContent = "Wird geladen …";
-  $("#cookieRemove").hidden = true;
-  runCookies("GET");
+$("#cookieRemove").onclick = () => {
+  const { label, url } = cookieTarget();
+  ask("Cookies löschen?", "Nur die Cookies für „" + label + "“ löschen? Übergeordnete Einstellungen gelten danach wieder.", "Löschen", () => {
+    if (sourcesDialog.open && cookieTarget().url === url) return runCookies("DELETE");
+  });
+};
+sourcesDialog.addEventListener("close", () => { cookieRead++; sourcesOpen++; });
+function musicShortcut() {
+  if (location.hash !== "#music-cookies" || !connected || !me) return;
+  history.replaceState(null, "", "#home");
+  if (mayOpenMusicSources()) openMusicSources(activeId);
+  else message("Für Musikquellen brauchst du einen eigenen Bot oder Adminrechte.");
+}
+async function openMusicSources(id) {
+  if (!mayOpenMusicSources() || sourcesDialog.open) return;
+  const n = ++sourcesOpen;
+  const own = bots.filter((b) => may(b, "owner"));
+  cookieBot.replaceChildren(...own.map((b) => new Option(b.name + " · " + b.id.slice(0, 8), b.id)));
+  if (me.admin) cookieBot.add(new Option("Global · alle Bots", ""));
+  if (own.some((b) => b.id === id)) cookieBot.value = id;
+  $("#musicFolders").hidden = !me.admin;
+  $("#musicFolders").open = false;
+  if (!$("#importHelp").childElementCount) initImportHelp($("#importHelp"));
   sourceList.value = "";
   sourceList.placeholder = "Wird geladen …";
   saveSources.disabled = sourceList.disabled = true;
   sourcesDialog.showModal();
+  selectCookieBot();
+  if (!me.admin) return;
   try {
     const sources = await sourcesApi("GET");
+    if (n !== sourcesOpen) return;
     sourceList.value = sources.join("\n");
     rememberFields(sourcesDialog);
     saveSources.disabled = sourceList.disabled = false;
-    if (sourcesDialog.open) sourceList.focus();
   } catch (error) {
-    sourcesError.textContent = error.message;
+    if (n === sourcesOpen) sourcesError.textContent = error.message;
   } finally {
-    sourceList.placeholder = "https://media.example.org/meine-musik/";
+    if (n === sourcesOpen) sourceList.placeholder = "https://media.example.org/meine-musik/";
   }
-};
+}
 $("#sourcesForm").onsubmit = async (event) => {
   event.preventDefault();
+  if (!me.admin || saveSources.disabled || !$("#musicFolders").open) return;
   const entries = sourceList.value.split("\n").map((s) => s.trim()).filter(Boolean);
   sourcesError.textContent = "";
-  const controls = Array.from(event.currentTarget.querySelectorAll("button,textarea"));
+  const controls = [saveSources, sourceList];
   controls.forEach((el) => (el.disabled = true));
   sourcesDialog.oncancel = (e) => e.preventDefault();
   try {

@@ -1,4 +1,4 @@
-//! Musikquellen: eigene Ordner und Cookies für Seiten mit Anmeldung. Beides gilt für alle Bots.
+//! Globale Musikordner und getrennte Anmeldungen für Installation, Bot und Server.
 
 use super::{parse, ApiError, ApiResult, Json, JsonRejection, StatusCode};
 use crate::discord::{cookies, parse_source};
@@ -8,9 +8,6 @@ use std::{
     path::{Path, PathBuf},
 };
 use tokio::fs;
-
-/// In JSON brauchen Tabulatoren und Umbrüche doppelt so viel Platz.
-pub(super) const MAX: usize = 2 * cookies::MAX;
 
 fn root() -> PathBuf {
     std::env::var_os("DISCORD_BMI_MUSIC_DIR")
@@ -101,29 +98,167 @@ pub(super) async fn save(
     write(&path(), parse(body)?).await.map(Json)
 }
 
-/// Nur, seit wann es Cookies gibt. Ihr Inhalt verlässt den Server nie wieder.
-pub(super) async fn cookies() -> Json<Value> {
-    Json(json!({ "saved": cookies::saved(&root()) }))
+use super::{upload, Bots, Who};
+use axum::{
+    extract::{DefaultBodyLimit, Path as Params, State},
+    routing::get,
+    Extension, Router,
+};
+use std::collections::HashMap;
+use uuid::Uuid;
+
+pub(super) fn cookie_routes() -> Router<Bots> {
+    let methods = get(status)
+        .post(challenge)
+        .put(store)
+        .delete(erase)
+        .layer(DefaultBodyLimit::max(upload::MAX_BODY));
+    Router::new()
+        .route("/api/music/cookies", methods.clone())
+        .route("/api/bots/{id}/music/cookies", methods.clone())
+        .route("/api/bots/{id}/servers/{server}/music/cookies", methods)
 }
 
-async fn on_disk(
-    work: impl FnOnce(PathBuf) -> Result<(), String> + Send + 'static,
+type Keys = Params<HashMap<String, String>>;
+// Die Login-Middleware prüft bei jedem Zugriff Admin- bzw. Besitzerrechte.
+// UUID und Servernummer niemals als freie Pfadteile verwenden.
+struct Target {
+    bot: Option<Uuid>,
+    server: Option<u64>,
+}
+
+impl Target {
+    async fn checked(bots: &Bots, keys: Keys) -> ApiResult<Self> {
+        let missing = || ApiError::new(StatusCode::NOT_FOUND, "Bot oder Server nicht gefunden.");
+        let Some(id) = keys.get("id") else {
+            return Ok(Self {
+                bot: None,
+                server: None,
+            });
+        };
+        let bot = Uuid::parse_str(id).map_err(|_| missing())?;
+        if bot.to_string() != *id {
+            return Err(missing());
+        }
+        let server = if let Some(server) = keys.get("server") {
+            let view = bots
+                .list()
+                .await
+                .into_iter()
+                .find(|b| b.id == *id)
+                .ok_or_else(missing)?;
+            if !view.servers.iter().any(|s| s.id == *server) {
+                return Err(missing());
+            }
+            Some(server.parse().map_err(|_| missing())?)
+        } else {
+            bots.name(id).await?;
+            None
+        };
+        Ok(Self {
+            bot: Some(bot),
+            server,
+        })
+    }
+
+    fn context(&self, who: &Who) -> String {
+        format!("music/{}/{:?}/{:?}", who.session, self.bot, self.server)
+    }
+
+    fn folder(&self) -> PathBuf {
+        match self.bot {
+            Some(id) => cookies::scoped(&root(), id, self.server),
+            None => root(),
+        }
+    }
+
+    fn status(&self) -> Json<Value> {
+        let saved = cookies::saved(&self.folder());
+        let Some(id) = self.bot else {
+            return Json(json!({"saved":saved}));
+        };
+        let source = if saved.is_some() {
+            if self.server.is_some() {
+                "server"
+            } else {
+                "bot"
+            }
+        } else if self.server.is_some()
+            && cookies::saved(&cookies::scoped(&root(), id, None)).is_some()
+        {
+            "bot"
+        } else if cookies::saved(&root()).is_some() {
+            "global"
+        } else {
+            "none"
+        };
+        Json(json!({"saved":saved,"source":source}))
+    }
+}
+
+async fn status(State(bots): State<Bots>, keys: Keys) -> ApiResult<Json<Value>> {
+    Ok(Target::checked(&bots, keys).await?.status())
+}
+
+async fn challenge(
+    State(bots): State<Bots>,
+    Extension(who): Extension<Who>,
+    keys: Keys,
 ) -> ApiResult<Json<Value>> {
-    let done = tokio::task::spawn_blocking(|| work(root())).await;
-    let done = done.map_err(|_| io_error())?;
-    done.map_err(|text| invalid(&text))?;
-    Ok(cookies().await)
+    let target = Target::checked(&bots, keys).await?;
+    upload::issue(&target.context(&who))
+        .map(Json)
+        .map_err(|msg| ApiError::new(StatusCode::SERVICE_UNAVAILABLE, msg))
 }
 
-pub(super) async fn save_cookies(
-    body: Result<Json<String>, JsonRejection>,
+// Das Entfernen eines Bots und der letzte Schreibzugriff dürfen sich nicht überholen.
+static WRITES: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+async fn update(bots: Bots, keys: Keys, body: Option<(Who, Value)>) -> ApiResult<Json<Value>> {
+    let guard = WRITES.lock().await;
+    let target = Target::checked(&bots, keys).await?;
+    let result = tokio::task::spawn_blocking(move || {
+        let _guard = guard;
+        let folder = target.folder();
+        if let Some((who, envelope)) = body {
+            let text = upload::open(&target.context(&who), envelope)?;
+            cookies::save(&folder, &text)?;
+        } else {
+            cookies::remove(&folder)?;
+        }
+        Ok::<_, String>(target.status())
+    })
+    .await
+    .map_err(|_| io_error())?;
+    result.map_err(|msg| invalid(&msg))
+}
+
+async fn store(
+    State(bots): State<Bots>,
+    Extension(who): Extension<Who>,
+    keys: Keys,
+    body: Result<Json<Value>, JsonRejection>,
 ) -> ApiResult<Json<Value>> {
-    let raw = parse(body)?;
-    on_disk(move |root| cookies::save(&root, &raw)).await
+    update(bots, keys, Some((who, parse(body)?))).await
 }
 
-pub(super) async fn remove_cookies() -> ApiResult<Json<Value>> {
-    on_disk(|root| cookies::remove(&root)).await
+async fn erase(State(bots): State<Bots>, keys: Keys) -> ApiResult<Json<Value>> {
+    update(bots, keys, None).await
+}
+
+pub(super) async fn forget_bot(id: &str) {
+    let Ok(id) = Uuid::parse_str(id) else { return };
+    let guard = WRITES.lock().await;
+    if !matches!(
+        tokio::task::spawn_blocking(move || {
+            let _guard = guard;
+            cookies::remove_bot(&root(), id)
+        })
+        .await,
+        Ok(Ok(()))
+    ) {
+        tracing::warn!("Cookies des gelöschten Bots konnten nicht entfernt werden");
+    }
 }
 
 #[cfg(test)]

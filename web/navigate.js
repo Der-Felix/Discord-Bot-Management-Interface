@@ -138,7 +138,7 @@ function initNavigate() {
     ["users", "shield", "Verwaltung", "admin", canManage, () => go("#users")],
     ["version", "download", "Version & Updates", "update neu änderungen", member, () => go("#version")],
     ["create", "plus", "Bot erstellen", "neu anlegen hinzufügen", () => !!canCreate(), () => newDraft()],
-    ["sources", "music", "Musikquellen", "youtube cookies adressen musik", () => me.admin, () => $("#openSources").click()],
+    ["sources", "music", "Musikquellen", "youtube cookies adressen musik", mayOpenMusicSources, () => openMusicSources(activeId)],
     ["theme", "sun", "Hell oder dunkel", "farben modus dark light theme", () => true, () => $("#theme").click()],
     ["guide", "help", "Erste Schritte", "hilfe anleitung befehle", () => true, () => $("#guide").showModal()],
     ["keys", "key", "Tastenkürzel", "hilfe tastatur shortcuts", () => true, showKeys],

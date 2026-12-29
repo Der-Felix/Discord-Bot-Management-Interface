@@ -3,6 +3,7 @@
 //! Die Clips liegen als `NAME.ogg` im Musikordner und überstehen einen Neustart.
 use super::{
     audio::Audio,
+    cookies::Owner,
     library,
     player::{connect, LeaveAfter},
     search, sources, upload, Request,
@@ -293,7 +294,7 @@ pub(super) async fn command(
     let clip = (start as u32, length as u32);
     let source = match (attachment, link) {
         (Some(a), "") => Source::File(a),
-        (None, link) if !link.is_empty() => Source::Link(link),
+        (None, link) if !link.is_empty() => Source::Link(req.owner(), link),
         _ => {
             return req
                 .say(
@@ -317,7 +318,7 @@ pub(super) async fn command(
 
 enum Source<'a> {
     File(&'a serenity::all::Attachment),
-    Link(&'a str),
+    Link(Owner, &'a str),
     Data(&'a [u8]),
 }
 
@@ -361,7 +362,7 @@ async fn save(dir: &Path, name: &str, source: Source<'_>, clip: (u32, u32)) -> R
             fs::write(&path, data).await.map_err(|_| error)?;
             path
         }
-        Source::Link(link) => sources::media(link, work.path()).await?,
+        Source::Link(owner, link) => sources::media(owner, link, work.path()).await?,
     };
     search::clip(&media, &file(dir, name), clip).await
 }
@@ -463,7 +464,7 @@ mod tests {
     #[ignore = "braucht Internet, yt-dlp und ffmpeg"]
     async fn clip_from_a_link_is_cut_and_playable() {
         let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
-        let link = Source::Link("https://youtu.be/aqz-KE-bpKQ");
+        let link = Source::Link(Owner::default(), "https://youtu.be/aqz-KE-bpKQ");
         save(&root, "hase", link, (60, 3)).await.unwrap();
         let path = file(&root, "hase");
         // Drei Sekunden mit 256 kbit/s sind knapp 100 KB, der ganze Film wäre 20 MB.
@@ -504,9 +505,9 @@ mod tests {
         let other = folder(&root, UserId::new(1), GuildId::new(3));
         assert!(names(&other).await.is_empty());
         let clip = (0, 1);
-        let err = save(&dir, "zack", Source::Link("x"), clip).await;
+        let err = save(&dir, "zack", Source::Link(Owner::default(), "x"), clip).await;
         assert!(err.unwrap_err().contains("gibt es schon"));
-        let err = save(&dir, "play", Source::Link("x"), clip).await;
+        let err = save(&dir, "play", Source::Link(Owner::default(), "x"), clip).await;
         assert!(err.unwrap_err().contains("schon ein Befehl"));
         fs::remove_dir_all(root).await.unwrap();
     }

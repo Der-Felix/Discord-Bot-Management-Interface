@@ -127,7 +127,7 @@ pub(super) async fn command(
             let idle = call.lock().await.queue().is_empty();
             player.announce_in(req.channel_id, idle);
             let count = list.tracks.len();
-            player.queue_later(list.tracks);
+            player.wish(list.tracks);
             req.say(
                 ctx,
                 say!(

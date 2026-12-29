@@ -193,7 +193,7 @@ pub(super) async fn subscribe(
     finish(async move {
         let (_, places) = places(&m, &place, guest).await?;
         let (store, guild) = (place.0.store(), place.2);
-        feeds::add(&store, guild, form, &places)
+        feeds::add(&id, &store, guild, form, &places)
             .await
             .map_err(bad)?;
         Ok(Json(view(&store, guild)))

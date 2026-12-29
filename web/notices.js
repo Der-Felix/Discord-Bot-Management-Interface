@@ -220,7 +220,7 @@ function initNotices() {
     };
     if (forBot[key]) return bot ? forBot[key]() : null;
     return {
-      cookies: () => ({ may: !!me.admin, who: "ein Admin", symbol: "music", caption: "Musikquellen und Cookies", run: () => $("#openSources").click() }),
+      cookies: () => ({ may: mayOpenMusicSources(), who: "ein Bot-Besitzer", symbol: "music", caption: "Musikquellen und Cookies", run: () => openMusicSources(activeId) }),
       health: () => ({ may: true, symbol: "gauge", caption: "Diagnose ansehen", stay: true, run: () => choose("health") }),
       version: () => !me.guest && { may: true, symbol: "download", caption: "Zum Update", run: () => go("#version") },
       activity: () => !me.guest && { may: true, symbol: "pulse", caption: "Aktivität öffnen", run: () => go("#log") },

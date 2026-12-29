@@ -6,6 +6,11 @@
 
 Dieses Programm verwaltet mehrere Discord-Bots auf einem Rechner. In Befehlen und Dateinamen heißt es kurz `discord-bmi`. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
 
+## Neu in 0.16.0
+
+- **Musikquellen** findest du mit `Strg+K` oder `⌘K`. Als Besitzer kannst du für jeden Bot und seine Discord-Server unterschiedliche Anmeldungen hinterlegen. Der Browser verschlüsselt die von dir ausgewählte Datei vor dem Hochladen.
+- **Musik** unterscheidet deine Wünsche von Vorschlägen. Ein ausgeschaltetes Autoplay legt keine weiteren Titel nach. Nach einem Stopp wartet auch das Radio im verbundenen Kanal auf einen neuen Wunsch oder eine neue Radioeinstellung.
+
 ## Neu in 0.15.1
 
 Der Hotfix behebt Störgeräusche beim häufigen Wechsel zwischen Nightcore, Slowed, 8D und normaler Wiedergabe.
@@ -19,7 +24,7 @@ Der Hotfix behebt Störgeräusche beim häufigen Wechsel zwischen Nightcore, Slo
 - **Wirksame Rechte** zeigt bei den Konten, welche Freigaben zusammenkommen. Im Baukasten kannst du Abläufe mit Beispielen durchspielen, ohne etwas an Discord zu senden. Unter „Verfügbarkeit“ planst du Wartungen. Sie erscheinen auf der Statusseite. Die Messung läuft weiter.
 - **Darstellung** bietet AMOLED und Nord, eine eigene Akzentfarbe und kompakte Abstände. Favoriten, Lesestand und persönliche Darstellung bleiben in diesem Browser.
 
-Beim ersten Start stellt das Programm die Datenbank auf Format 11 um. Vorher legt es eine Kopie an. Für die Rückkehr zu 0.14.1 brauchst du den Stand vor der Umstellung.
+Beim ersten Start ab 0.15.0 stellt das Programm ältere Datenbanken auf Format 11 um. Vorher legt es eine Kopie an. Für die Rückkehr zu 0.14.1 brauchst du den Stand vor der Umstellung.
 
 ## Bilder und Videos
 
@@ -354,8 +359,8 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 | Tag | Was du bekommst |
 |---|---|
 | `latest` | immer die neueste Version, das ist die Voreinstellung |
-| `0.15` oder `0` | die neueste aus dieser Reihe |
-| `0.15.1` | genau diese Version |
+| `0.16` oder `0` | die neueste aus dieser Reihe |
+| `0.16.0` | genau diese Version |
 
 **Aktualisieren:** `docker compose pull` und danach `docker compose up --detach`. Das Image wird jede Woche neu gebaut, damit `yt-dlp` und Debian aktuell bleiben. Es lohnt sich also auch ohne neue Version. Von selbst geht es zum Beispiel jeden Montag mit dieser Zeile in `crontab -e`, der Ordner ist deiner:
 
@@ -363,7 +368,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 30 6 * * 1 cd /opt/discord-bmi-docker && docker compose pull --quiet && docker compose up --detach
 ```
 
-**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.15.1` in die Datei `.env` neben `compose.yaml`.
+**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.16.0` in die Datei `.env` neben `compose.yaml`.
 
 **Selbst bauen:** `docker compose up --build --detach` baut das Image aus dem Quelltext.
 
@@ -630,8 +635,11 @@ YouTube liefert den Ton meist schon in Opus, dem Format von Discord. Der Bot rei
 Beides ist optional und wirkt ab dem nächsten Download.
 
 - `music/yt-dlp.conf` enthält Optionen wie in der [yt-dlp-Dokumentation](https://github.com/yt-dlp/yt-dlp#configuration), eine je Zeile, z. B. `--sponsorblock-remove sponsor`. Format, Ausgabedatei und Proxy legt das Programm fest.
-- **Cookies** für Seiten mit Anmeldung oder Altersprüfung lädt ein Admin im Dashboard hoch: **Musik → Musikquellen verwalten**, als `cookies.txt` im Netscape-Format. Dort löschst du sie auch wieder. Sie liegen verschlüsselt im Musikordner, das Dashboard zeigt sie nie wieder an. Nur während `yt-dlp` läuft, gibt es eine lesbare Abschrift. Alle Mitglieder laden damit über dein Konto, nimm am besten ein eigenes dafür. Wie du YouTube-Cookies richtig exportierst, erklärt [yt-dlp](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies).
-- Eine von Hand abgelegte `music/cookies.txt` gilt weiter, bis du im Dashboard Cookies hochlädst oder löschst. Beides entfernt die Datei.
+- **Cookies** verwaltest du unter **Musik → Musikquellen verwalten**. Wähle als Besitzer zuerst den Bot und dann bei Bedarf einen seiner bekannten Discord-Server. Nur Admins können „Global · alle Bots“ wählen und gemeinsame Musikordner verwalten. Die Einstellung gehört zum Bot im Dashboard, auch wenn du sein Token wechselst.
+- Die Anmeldung eines Servers hat Vorrang. Fehlt sie, gilt die des Bots, danach die globale. Beim Löschen entfernst du nur den ausgewählten Eintrag. Der Dialog zeigt, was danach gilt. Bei einem Wechsel des Bereichs musst du zwischengespeicherte Titel in alten Playlists gegebenenfalls neu suchen.
+- Öffne das Dashboard über HTTPS oder lokal auf dem Rechner. Wähle eine eigene `cookies.txt` im Netscape-Format (UTF-8, höchstens 512 KiB) und bestätige das angezeigte Ziel. Die Datei wird vor dem Upload verschlüsselt. Alle, die dort Musik anfordern dürfen, nutzen dafür dein Konto. Verwende ein eigenes Musikkonto. Behandle die Datei wie ein Passwort.
+- Im selben Dialog findest du eine optionale Browserhilfe für Chrome, Edge und vorübergehend Firefox am Computer. Sie zeigt die Anleitung und öffnet deine Musikquellen. Sie liest keine Browserdaten und ist für den Upload nicht erforderlich. Auf dem Handy und in Safari nutze den Dateidialog direkt.
+- Eine von Hand abgelegte `music/cookies.txt` gilt als globale Einstellung, bis du die globalen Cookies im Dashboard hochlädst oder löschst. Nur diese beiden Aktionen entfernen die Datei.
 
 Servermitglieder können keine Optionen übergeben, weil `yt-dlp` damit Programme auf deinem Rechner starten könnte.
 

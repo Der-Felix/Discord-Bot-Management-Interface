@@ -16,7 +16,8 @@ use super::{
         self, allowed, channel, channel_arg, choices, embed, now, number, plain, role, role_arg,
         text, Guilds,
     },
-    music, net, reply,
+    music::{self, cookies::Owner},
+    net, reply,
     settings::Places,
     shorten, slash, str_arg, sub_args, subcommand, Store,
 };
@@ -110,11 +111,19 @@ impl Form {
     }
 }
 
-pub async fn add(store: &Store, guild: GuildId, form: Form, places: &Places) -> Result<(), String> {
+pub async fn add(
+    bot: &str,
+    store: &Store,
+    guild: GuildId,
+    form: Form,
+    places: &Places,
+) -> Result<(), String> {
     form.check()?;
     places.channel(Some(form.channel))?;
     places.role(form.role)?;
-    subscribe(store, guild, form).await.map(drop)
+    subscribe(store, Owner::new(bot, guild), guild, form)
+        .await
+        .map(drop)
 }
 
 pub fn remove(store: &Store, guild: GuildId, id: u32) -> bool {
@@ -126,7 +135,12 @@ pub fn remove(store: &Store, guild: GuildId, id: u32) -> bool {
 }
 
 /// Prüft die Quelle und legt das Abo an. Liefert Nummer und Name.
-async fn subscribe(store: &Store, guild: GuildId, form: Form) -> Result<(u32, String), String> {
+async fn subscribe(
+    store: &Store,
+    owner: Owner,
+    guild: GuildId,
+    form: Form,
+) -> Result<(u32, String), String> {
     let full = || {
         say!(
             "Höchstens {MAX_FEEDS} Abos je Server."
@@ -136,7 +150,7 @@ async fn subscribe(store: &Store, guild: GuildId, form: Form) -> Result<(u32, St
     if store.feeds.get(guild).all.len() >= MAX_FEEDS {
         return Err(full());
     }
-    let found = prepare(&form.kind, form.source.trim()).await?;
+    let found = prepare(owner, &form.kind, form.source.trim()).await?;
     let name = found.name.clone();
     store.feeds.with(guild, |f| {
         // Während der Prüfung können andere dazugekommen sein.
@@ -235,7 +249,8 @@ pub async fn command(
                 channel,
                 role: role_arg(&options, "rolle").map(|r| r.id),
             };
-            let (id, name) = match subscribe(&store, guild, form).await {
+            let owner = Owner::new(&bot.id, guild);
+            let (id, name) = match subscribe(&store, owner, guild, form).await {
                 Ok(done) => done,
                 Err(e) => return finish(ctx, cmd, e).await,
             };
@@ -278,7 +293,7 @@ fn channel_id(text: &str, before: &str) -> Option<String> {
 }
 
 /// Prüft die Quelle und merkt sich, was es dort schon gibt.
-async fn prepare(kind: &str, raw: &str) -> Result<Feed, String> {
+async fn prepare(owner: Owner, kind: &str, raw: &str) -> Result<Feed, String> {
     let (source, mut name) = match kind {
         "youtube" => {
             let id = match channel_id(raw, "/channel/") {
@@ -306,7 +321,7 @@ async fn prepare(kind: &str, raw: &str) -> Result<Feed, String> {
         }
         _ => (raw.to_owned(), String::new()),
     };
-    let (title, entries) = check(kind, &source).await?;
+    let (title, entries) = check(owner, kind, &source).await?;
     if name.is_empty() {
         name = if title.is_empty() {
             source.clone()
@@ -323,10 +338,10 @@ async fn prepare(kind: &str, raw: &str) -> Result<Feed, String> {
 }
 
 /// Aktuelle Einträge, die neuesten zuerst.
-async fn check(kind: &str, source: &str) -> Result<(String, Vec<Entry>), String> {
+async fn check(owner: Owner, kind: &str, source: &str) -> Result<(String, Vec<Entry>), String> {
     match kind {
         "twitch" => {
-            let title = music::live_title(source).await?;
+            let title = music::live_title(owner, source).await?;
             let live = title.map(|title| Entry {
                 id: "live".into(),
                 title,
@@ -500,8 +515,9 @@ pub async fn run(ctx: Context, bot: std::sync::Arc<Bot>) {
         let store = bot.store();
         for guild in store.feeds.ids() {
             let due = store.feeds.get(guild).all;
+            let owner = Owner::new(&bot.id, guild);
             for feed in due.into_iter().filter(|f| f.next <= now()) {
-                let found = check(&feed.kind, &feed.source).await;
+                let found = check(owner, &feed.kind, &feed.source).await;
                 let new = store.feeds.with(guild, |f| {
                     let Some(f) = f.all.iter_mut().find(|f| f.id == feed.id) else {
                         return vec![];
@@ -664,16 +680,26 @@ mod tests {
     #[tokio::test]
     #[ignore = "braucht Internet und yt-dlp"]
     async fn real_sources_answer() {
-        let youtube = prepare("youtube", "@BlenderOfficial").await.unwrap();
-        assert_eq!(youtube.name, "Blender");
-        assert!(!youtube.seen.is_empty());
-        let rss = prepare("rss", "https://blog.rust-lang.org/feed.xml")
+        let youtube = prepare(Owner::default(), "youtube", "@BlenderOfficial")
             .await
             .unwrap();
+        assert_eq!(youtube.name, "Blender");
+        assert!(!youtube.seen.is_empty());
+        let rss = prepare(
+            Owner::default(),
+            "rss",
+            "https://blog.rust-lang.org/feed.xml",
+        )
+        .await
+        .unwrap();
         assert!(!rss.seen.is_empty(), "{}", rss.name);
-        prepare("twitch", "twitch.tv/monstercat").await.unwrap();
-        let reddit = prepare("reddit", "r/aww").await.unwrap();
+        prepare(Owner::default(), "twitch", "twitch.tv/monstercat")
+            .await
+            .unwrap();
+        let reddit = prepare(Owner::default(), "reddit", "r/aww").await.unwrap();
         assert!(!reddit.seen.is_empty());
-        assert!(prepare("rss", "http://127.0.0.1:9090/").await.is_err());
+        assert!(prepare(Owner::default(), "rss", "http://127.0.0.1:9090/")
+            .await
+            .is_err());
     }
 }

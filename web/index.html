@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="/metrics.css" />
     <link rel="stylesheet" href="/configs.css" />
     <link rel="stylesheet" href="/rehearsal.css" />
+    <script src="/upload.js" defer></script>
+    <script src="/import-help.js" defer></script>
     <script src="/app.js" defer></script>
     <!-- account.js startet die Seite und kommt deshalb zuletzt. -->
     <script src="/bot.js" defer></script>
@@ -730,6 +732,19 @@
           <h2 id="sourcesTitle">Musikquellen</h2>
           <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
         </div>
+        <section id="cookies">
+          <h3>Anmeldung bei YouTube und anderen Seiten</h3>
+          <label>Gilt für<select id="cookieBot"></select></label>
+          <label id="cookieServerRow">Discord-Server<select id="cookieServer"></select></label>
+          <small id="cookieHint"></small>
+          <p id="cookieState" role="status"></p>
+          <label>Cookies im Netscape-Format<input type="file" id="cookieFile" accept=".txt,text/plain" /></label>
+          <small>Alle, die hier Musik abspielen dürfen, nutzen dafür dieses Konto. Verwende ein eigenes Musikkonto. Die Datei wird im Browser verschlüsselt und auf dem Server verschlüsselt gespeichert.</small>
+          <button type="button" class="outline" id="cookieRemove" data-icon="trash" hidden>Cookies löschen</button>
+          <div id="importHelp"></div>
+        </section>
+        <details id="musicFolders">
+          <summary>Musikordner für alle Bots</summary>
         <p>Mit yt-dlp lädt <code>/play</code> jeden öffentlichen Link, auch ohne Eintrag hier. Dateien aus
           den folgenden HTTPS-Ordnern landen immer in der Bibliothek. Ohne yt-dlp lädt der Bot nur
           einzelne Dateien aus diesen Ordnern.</p>
@@ -739,19 +754,11 @@
         </label>
         <small id="sourceHint">Eine Adresse pro Zeile. Keine Zugangsdaten. YouTube- und andere Links gibst du
           direkt bei <code>/play</code> ein. Änderungen gelten für alle Bots.</small>
-        <section id="cookies">
-          <h3>Anmeldung bei YouTube und anderen Seiten</h3>
-          <p id="cookieState" role="status"></p>
-          <label>Cookies im Netscape-Format<input type="file" id="cookieFile" accept=".txt,text/plain" /></label>
-          <small>Verlangt eine Seite eine Anmeldung, lädt der Bot mit diesen Cookies. Alle Mitglieder nutzen damit
-            dein Konto dort, nimm am besten ein eigenes dafür. Eine Browser-Erweiterung speichert sie als
-            <code>cookies.txt</code>. Sie liegen verschlüsselt auf dem Server, und niemand sieht sie hier wieder.</small>
-          <button type="button" class="outline" id="cookieRemove" data-icon="trash">Cookies löschen</button>
-        </section>
+          <button type="submit" class="primary">Ordner speichern</button>
+        </details>
         <p class="err" role="alert"></p>
         <div class="actions">
-          <button type="button" class="outline close">Abbrechen</button>
-          <button type="submit" class="primary">Speichern</button>
+          <button type="button" class="outline close">Schließen</button>
         </div>
       </form>
     </dialog>

@@ -46,6 +46,7 @@ use super::{
 };
 use crate::manager::{lock, Bot};
 use audio::{EFFECTS, LEVELS, MAX_VOLUME};
+use cookies::Owner;
 use player::{clock, label, target, Item, Player, Repeat};
 use sources::{Entry, Titled};
 
@@ -343,7 +344,13 @@ pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Resu
     let mut settings = lock(&player.settings);
     settings.dj = form.dj;
     settings.autoplay = form.autoplay;
-    settings.home = form.home.map(|channel| player::Home { channel, link });
+    let home = form.home.map(|channel| player::Home { channel, link });
+    let restart = home.is_some() && home != settings.home;
+    settings.home = home;
+    drop(settings);
+    if restart {
+        player.resume_radio();
+    }
     Ok(())
 }
 
@@ -389,17 +396,21 @@ fn song(title: &str) -> String {
 }
 
 /// Titel eines laufenden Livestreams, `None`, wenn der Kanal nicht sendet.
-pub(super) async fn live_title(link: &str) -> Result<Option<String>, String> {
-    sources::live_title(link).await
+pub(super) async fn live_title(owner: Owner, link: &str) -> Result<Option<String>, String> {
+    sources::live_title(owner, link).await
+}
+
+/// Löscht Sounds, hochgeladene Musik und Cookies eines Servers, den der Bot verlassen hat.
+pub async fn forget_files(me: UserId, bot: &Bot, guild: GuildId) {
+    sounds::forget_files(me, guild).await;
+    upload::forget_files(me, guild).await;
+    let owner = Owner::new(&bot.id, guild);
+    // Den Grund eines Fehlers hält `cookies` selbst fest.
+    let work = move || cookies::remove_guild(&library::root(), owner);
+    let _ = tokio::task::spawn_blocking(work).await;
 }
 
 /// Kehrt in Kanäle zurück, in denen der Bot dauerhaft bleiben soll.
-/// Löscht Sounds und hochgeladene Musik eines Servers, den der Bot verlassen hat.
-pub async fn forget_files(bot: UserId, guild: GuildId) {
-    sounds::forget_files(bot, guild).await;
-    upload::forget_files(bot, guild).await;
-}
-
 pub async fn on_minute(ctx: &Context, bot: &Bot) {
     let Some(voice) = songbird::get(ctx).await else {
         return;
@@ -463,6 +474,9 @@ impl<'a> Request<'a> {
     }
     fn player(&self) -> Arc<Player> {
         self.bot.store().music.get(self.guild)
+    }
+    fn owner(&self) -> Owner {
+        Owner::new(&self.bot.id, self.guild)
     }
     fn scope(&self, ctx: &Context) -> String {
         upload::scope(ctx.cache.current_user().id, self.guild)
@@ -683,6 +697,7 @@ impl<'a> Request<'a> {
             return self.say(ctx, e).await;
         }
         lock(&player.settings).home = Some(player::Home { channel, link });
+        player.resume_radio();
         let text = say!(
             "🏠 Ich bleibe in <#{channel}>, auch nach einem Neustart."
                 | "🏠 I'm staying in <#{channel}>, even after a restart."
@@ -767,7 +782,7 @@ impl<'a> Request<'a> {
             None => return self.say(ctx, tr("Ungültiger Audiolink.")).await,
         };
         let mut pending = VecDeque::from([Entry::new(link)]);
-        let track = match load(&client, &self.scope(ctx), &mut pending).await {
+        let track = match load(&client, self.owner(), &self.scope(ctx), &mut pending).await {
             Ok(track) => track,
             Err(Failed { text, item }) => {
                 let rows = item.as_ref().map(upload::buttons).unwrap_or_default();
@@ -883,16 +898,17 @@ impl From<String> for Failed {
 /// Lädt den nächsten Titel, gleich ob Link, Suche, Datei der Bibliothek oder Liste.
 async fn load(
     client: &Client,
+    owner: Owner,
     scope: &str,
     entries: &mut VecDeque<Entry>,
 ) -> Result<Titled, Failed> {
     let first = entries.front().cloned();
     let Some(first) = first.filter(|e| e.item.is_none()) else {
-        return Ok(sources::next(client, entries).await?);
+        return Ok(sources::next(client, owner, entries).await?);
     };
     if let Some(key) = first.link.strip_prefix("local://") {
         entries.pop_front();
-        return Ok(search::resolve(key, scope).await?);
+        return Ok(search::resolve(owner, key, scope).await?);
     }
     if let Some(url) = parse_url(&first.link) {
         match library::identify(&url) {
@@ -902,7 +918,7 @@ async fn load(
             }
             Ok(Some(item)) => {
                 entries.pop_front();
-                let found = item.resolve(client, scope).await;
+                let found = item.resolve(client, owner, scope).await;
                 return found.map_err(|text| Failed {
                     text,
                     item: Some(item),
@@ -911,7 +927,7 @@ async fn load(
             _ => {}
         }
     }
-    Ok(sources::next(client, entries).await?)
+    Ok(sources::next(client, owner, entries).await?)
 }
 
 /// Dateiname oder Host, ohne Query (kann Zugangsdaten enthalten) und Markdown.

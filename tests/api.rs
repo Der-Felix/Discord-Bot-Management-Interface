@@ -1798,6 +1798,14 @@ fn bot_routes() -> Vec<(Method, &'static str, usize)> {
     ];
     let bot = [
         (Method::GET, "/configs", 2),
+        (Method::GET, "/music/cookies", 3),
+        (Method::POST, "/music/cookies", 3),
+        (Method::PUT, "/music/cookies", 3),
+        (Method::DELETE, "/music/cookies", 3),
+        (Method::GET, "/servers/42/music/cookies", 3),
+        (Method::POST, "/servers/42/music/cookies", 3),
+        (Method::PUT, "/servers/42/music/cookies", 3),
+        (Method::DELETE, "/servers/42/music/cookies", 3),
         (Method::GET, "/metrics/1h", 1),
         (Method::GET, "/profile", 1),
         (Method::PUT, "/profile", 2),
@@ -3206,6 +3214,36 @@ async fn status_page_shows_only_what_the_owner_published() {
     }
     run(Method::PUT, "/public", Some(json!({"shown": false}))).await;
     assert_eq!(bots().await, json!([]));
+}
+
+#[tokio::test]
+async fn music_upload_needs_an_owner_and_known_server() {
+    let (app, fake, _) = app().await;
+    let id = create(&app, "a", 1).await;
+    let bot = format!("/api/bots/{id}");
+    let own = format!("{bot}/music/cookies");
+    let guild = format!("{bot}/servers/5/music/cookies");
+    let (status, _) = call(&app, Method::GET, &guild, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    call(&app, Method::POST, &format!("{bot}/start"), None).await;
+    wait_for(&app, "online").await;
+    let session = fake.session.lock().unwrap().clone().unwrap();
+    session.identify(1);
+    session.update(|l| l.guild_available(5, "Fünf".into()));
+    for path in ["/api/music/cookies", &own, &guild] {
+        let (status, key) = call(&app, Method::POST, path, Some(json!({}))).await;
+        assert_eq!(status, StatusCode::OK, "{key}");
+        assert_eq!(key["version"], 1);
+        assert!(key["id"].is_string() && key["key"].is_string());
+        let plain = ".example.org\tTRUE\t/\tTRUE\t1893456000\tTEST\tPLATZHALTER";
+        let (status, response) = call(&app, Method::PUT, path, Some(json!(plain))).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(!response.to_string().contains("PLATZHALTER"));
+    }
+    let (status, v) = call(&app, Method::GET, &guild, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(v["saved"].is_null() && v["source"].is_string());
+    call(&app, Method::POST, &format!("{bot}/stop"), None).await;
 }
 
 #[tokio::test]

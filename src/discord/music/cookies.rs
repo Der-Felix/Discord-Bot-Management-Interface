@@ -4,6 +4,10 @@
 //! braucht eine lesbare Datei und bekommt deshalb für jeden Lauf eine eigene Abschrift, die
 //! danach verschwindet. Eine von Hand abgelegte `cookies.txt` gilt weiter, solange im
 //! Dashboard nichts hinterlegt ist.
+//!
+//! Neben den Cookies für alle gibt es eigene je Bot und je Server. Es gilt immer genau eine
+//! Ablage: die des Servers, sonst die des Bots, sonst der Musikordner. Was damit geladen
+//! wird, bleibt in derselben Ablage, damit kein anderer Server Inhalte dieses Kontos sieht.
 
 use std::{
     fs, io,
@@ -13,7 +17,10 @@ use std::{
 };
 
 use base64::{engine::general_purpose::STANDARD, Engine};
+use serenity::all::GuildId;
+use uuid::Uuid;
 
+use super::sources::DIR;
 use crate::secret::Secret;
 
 const SEALED: &str = "cookies.sealed";
@@ -24,6 +31,78 @@ const COPY: &str = ".cookies-";
 const OLD: Duration = Duration::from_secs(24 * 60 * 60);
 pub const MAX: usize = 512 * 1024;
 const HEAD: &str = "# Netscape HTTP Cookie File\n";
+/// Darin je Bot ein Ordner und in dem je Server einer.
+const SCOPES: &str = ".bots";
+/// Eigener Zwischenspeicher von yt-dlp in einem Bereich, er kann Angaben zum Konto enthalten.
+const TOOL_CACHE: &str = ".yt-dlp";
+
+/// Eigener Bereich eines Bots oder eines seiner Server. Legt nichts an.
+pub(crate) fn scoped(root: &Path, bot: Uuid, guild: Option<u64>) -> PathBuf {
+    let dir = root.join(SCOPES).join(bot.to_string());
+    match guild {
+        Some(guild) => dir.join(guild.to_string()),
+        None => dir,
+    }
+}
+
+/// Der Musikordner, in dem ein Bereich liegt. `None`, wenn `dir` keiner ist.
+fn base(dir: &Path) -> Option<&Path> {
+    let mut above = dir.ancestors().skip(1).take(2);
+    let scopes = above.find(|d| d.file_name().is_some_and(|name| name == SCOPES));
+    scopes.and_then(Path::parent)
+}
+
+fn folders(dir: &Path) -> Vec<PathBuf> {
+    let all = fs::read_dir(dir).into_iter().flatten().flatten();
+    all.filter(|e| {
+        let hidden = e.file_name().to_string_lossy().starts_with('.');
+        !hidden && e.file_type().is_ok_and(|t| t.is_dir())
+    })
+    .map(|e| e.path())
+    .collect()
+}
+
+/// Alle Ordner mit geladenen Titeln, gleich aus welcher Ablage gefragt wird. Sie teilen
+/// sich nur die Obergrenze für den Speicherplatz.
+pub(super) fn caches(home: &Path) -> Vec<PathBuf> {
+    let root = base(home).unwrap_or(home);
+    let bots = folders(&root.join(SCOPES));
+    let guilds = bots.iter().flat_map(|bot| folders(bot));
+    let all = [root.to_owned()].into_iter().chain(guilds);
+    let all: Vec<_> = all.chain(bots.iter().cloned()).collect();
+    all.iter().map(|dir| dir.join(DIR)).collect()
+}
+
+/// Ordner für den Zwischenspeicher von yt-dlp. Im Musikordner gilt der übliche.
+pub(super) fn tool_cache(home: &Path) -> Option<PathBuf> {
+    base(home).map(|_| home.join(TOOL_CACHE))
+}
+
+/// Für wen geladen wird. Ohne Angaben gelten die Cookies für alle.
+#[derive(Clone, Copy, Debug, Default)]
+pub(in crate::discord) struct Owner {
+    bot: Option<Uuid>,
+    guild: Option<u64>,
+}
+
+impl Owner {
+    pub fn new(bot: &str, guild: GuildId) -> Self {
+        Self {
+            bot: Uuid::parse_str(bot).ok(),
+            guild: Some(guild.get()),
+        }
+    }
+
+    /// Die Ablage, die gerade gilt. Lassen sich ihre Cookies nicht lesen, springt keine
+    /// andere ein, sonst liefe die Anfrage unbemerkt über ein fremdes Konto.
+    pub fn home(self, root: &Path) -> PathBuf {
+        let own = |guild| Some(scoped(root, self.bot?, guild));
+        let guild = self.guild.and_then(|guild| own(Some(guild)));
+        let mut all = guild.into_iter().chain(own(None));
+        all.find(|dir| saved(dir).is_some())
+            .unwrap_or_else(|| root.to_owned())
+    }
+}
 
 /// Prüft das Netscape-Format und lässt nur Zeilen mit Cookies übrig. Fehler nennen die
 /// Zeile, nie ihren Inhalt.
@@ -94,7 +173,7 @@ fn write(file: &Path, data: &[u8]) -> io::Result<()> {
 }
 
 fn copy(root: &Path) -> PathBuf {
-    root.join(format!("{COPY}{}.txt", uuid::Uuid::new_v4()))
+    root.join(format!("{COPY}{}.txt", Uuid::new_v4()))
 }
 
 fn sweep(root: &Path, age: Duration) {
@@ -153,12 +232,47 @@ pub fn save(root: &Path, raw: &str) -> Result<(), String> {
     })
 }
 
+/// In einem eigenen Bereich verschwindet auch, was mit den Cookies geladen wurde.
 pub fn remove(root: &Path) -> Result<(), String> {
     sweep(root, Duration::ZERO);
     let done = [SEALED, PLAIN].map(|name| gone(fs::remove_file(root.join(name))));
+    if base(root).is_some() {
+        for name in [DIR, TOOL_CACHE] {
+            if let Err(e) = gone(fs::remove_dir_all(root.join(name))) {
+                tracing::warn!("Geladene Titel nicht gelöscht: {e}");
+            }
+        }
+        // Gelingt nur, wenn nichts mehr darin liegt, etwa Bereiche der Server.
+        let _ = fs::remove_dir(root);
+    }
     done.into_iter().collect::<io::Result<()>>().map_err(|e| {
         tracing::warn!("Cookies nicht gelöscht: {e}");
         "Die Cookies konnten nicht gelöscht werden. Prüfe den Musikordner.".into()
+    })
+}
+
+/// Löscht alles zu einem Bot, auch die Bereiche seiner Server.
+pub(crate) fn remove_bot(root: &Path, bot: Uuid) -> Result<(), String> {
+    wipe(&scoped(root, bot, None))
+}
+
+/// Löscht den Bereich eines Servers, den der Bot verlassen hat.
+pub(super) fn remove_guild(root: &Path, owner: Owner) -> Result<(), String> {
+    match (owner.bot, owner.guild) {
+        (Some(bot), Some(guild)) => wipe(&scoped(root, bot, Some(guild))),
+        _ => Ok(()),
+    }
+}
+
+fn wipe(dir: &Path) -> Result<(), String> {
+    // Zuerst überall die Cookies. Eine noch offene Musikdatei kann den Rest aufhalten.
+    for dir in folders(dir).iter().map(PathBuf::as_path).chain([dir]) {
+        // Der Grund steht dann schon im Protokoll, es zählt, ob am Ende alles weg ist.
+        let _ = remove(dir);
+    }
+    gone(fs::remove_dir_all(dir)).map_err(|e| {
+        tracing::warn!("Bereich für Cookies nicht gelöscht: {e}");
+        "Die Cookies konnten nicht vollständig gelöscht werden. Prüfe den Musikordner.".into()
     })
 }
 
@@ -234,7 +348,7 @@ mod tests {
 
     #[test]
     fn cookies_rest_sealed_and_copies_disappear() {
-        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let root = std::env::temp_dir().join(Uuid::new_v4().to_string());
         assert!(saved(&root).is_none() && Jar::open(&root).is_none());
         fs::create_dir_all(&root).unwrap();
         // Von Hand abgelegt: yt-dlp nutzt die Datei selbst, sie bleibt liegen.
@@ -274,6 +388,95 @@ mod tests {
         remove(&root).unwrap();
         assert!(names().is_empty() && saved(&root).is_none());
         remove(&root).unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    const BOT: Uuid = Uuid::from_u128(1);
+    const OTHER: Uuid = Uuid::from_u128(2);
+
+    fn owner(bot: Uuid, guild: u64) -> Owner {
+        Owner::new(&bot.to_string(), GuildId::new(guild))
+    }
+
+    #[test]
+    fn the_narrowest_cookies_win_and_never_reach_others() {
+        let root = std::env::temp_dir().join(Uuid::new_v4().to_string());
+        let (bot, guild) = (scoped(&root, BOT, None), scoped(&root, BOT, Some(5)));
+        assert_eq!(owner(BOT, 5).home(&root), root);
+        assert!(!root.exists(), "nur nachsehen legt nichts an");
+
+        save(&guild, &LINE.replace("GEHEIM", "server")).unwrap();
+        assert_eq!(owner(BOT, 5).home(&root), guild);
+        // Weder andere Server noch andere Bots auf demselben Server.
+        for other in [owner(BOT, 6), owner(OTHER, 5), Owner::default()] {
+            assert_eq!(other.home(&root), root);
+        }
+        save(&root, &LINE.replace("GEHEIM", "alle")).unwrap();
+        save(&bot, &LINE.replace("GEHEIM", "bot")).unwrap();
+        for (owner, text) in [
+            (owner(BOT, 5), "server"),
+            (owner(BOT, 6), "bot"),
+            (owner(OTHER, 5), "alle"),
+            (Owner::default(), "alle"),
+            (Owner::new("keine-uuid", GuildId::new(5)), "alle"),
+        ] {
+            let home = owner.home(&root);
+            let jar = Jar::open(&home).unwrap();
+            assert_eq!(jar.path.parent(), Some(home.as_path()));
+            assert!(fs::read_to_string(&jar.path).unwrap().contains(text));
+        }
+
+        // Unlesbar ist nicht dasselbe wie nicht vorhanden.
+        fs::write(guild.join(SEALED), "kaputt").unwrap();
+        assert_eq!(owner(BOT, 5).home(&root), guild);
+        assert!(Jar::open(&guild).is_none());
+
+        remove(&guild).unwrap();
+        assert_eq!(owner(BOT, 5).home(&root), bot);
+        remove(&bot).unwrap();
+        assert_eq!(owner(BOT, 5).home(&root), root);
+        assert!(saved(&root).is_some());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn removing_a_scope_takes_its_downloads_but_nothing_else() {
+        let root = std::env::temp_dir().join(Uuid::new_v4().to_string());
+        let scopes = [
+            root.clone(),
+            scoped(&root, BOT, None),
+            scoped(&root, BOT, Some(5)),
+            scoped(&root, BOT, Some(6)),
+            scoped(&root, OTHER, Some(5)),
+        ];
+        for dir in &scopes {
+            save(dir, LINE).unwrap();
+            fs::create_dir_all(dir.join(DIR)).unwrap();
+            fs::write(dir.join(DIR).join("a.ogg"), "x").unwrap();
+            // Von einem Absturz übrig.
+            fs::write(copy(dir), LINE).unwrap();
+        }
+        let [_, bot, five, six, other] = &scopes;
+        let mut found = caches(five);
+        found.retain(|dir| dir.exists());
+        assert_eq!(found.len(), scopes.len());
+        assert!(tool_cache(&root).is_none() && tool_cache(bot) != tool_cache(five));
+
+        remove(bot).unwrap();
+        assert!(!bot.join(DIR).exists() && five.join(DIR).join("a.ogg").exists());
+        remove_guild(&root, owner(BOT, 5)).unwrap();
+        assert!(!five.exists() && saved(six).is_some());
+        remove_guild(&root, Owner::default()).unwrap();
+
+        save(bot, LINE).unwrap();
+        remove_bot(&root, BOT).unwrap();
+        assert!(!bot.exists() && saved(other).is_some());
+        remove_bot(&root, BOT).unwrap();
+
+        // Im Musikordner bleiben die Titel, sie gehören nicht nur zu den Cookies.
+        remove(&root).unwrap();
+        assert!(saved(&root).is_none() && root.join(DIR).join("a.ogg").exists());
+        assert!(saved(other).is_some());
         fs::remove_dir_all(root).unwrap();
     }
 }

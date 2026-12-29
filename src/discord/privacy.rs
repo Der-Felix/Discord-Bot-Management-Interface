@@ -581,7 +581,7 @@ pub async fn on_minute(ctx: &Context, bot: &Bot) {
                 if gone {
                     store.forget_guild(guild);
                     let me = ctx.cache.current_user().id;
-                    super::music::forget_files(me, guild).await;
+                    super::music::forget_files(me, bot, guild).await;
                     tracing::info!(bot = %bot.id, "Daten eines verlassenen Servers gelöscht");
                 }
             }

@@ -2,6 +2,12 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 0.16.0 (2026-12-29)
+
+- Musik stoppt zuverlässiger. Nach einem Stopp oder dem Abschalten von Autoplay können bereits geladene Vorschläge nicht mehr nachträglich starten. Deine Wünsche bleiben vor automatischen Vorschlägen an der Reihe.
+- Bot-Besitzer können unter „Musikquellen“ eigene Cookies für ihre Bots und einzelne Discord-Server hinterlegen. Die globale Einstellung bleibt Admins vorbehalten.
+- Der Browser verschlüsselt die ausgewählte Datei vor dem Upload. Die API nimmt keinen Klartext mehr an. Im Dashboard gibt es eine Anleitung und eine optionale Browser-Erweiterung mit Schnellzugriff.
+
 ## 0.15.1 (2026-12-29)
 
 - Beim schnellen Wechsel zwischen Nightcore, Slowed, 8D und normalem Tempo konnten im rechten Kanal Reste alter Tonpakete zu hören sein. Der Bot hält beide Kanäle synchron und behält beim Umschalten die genaue Stelle im Ton.

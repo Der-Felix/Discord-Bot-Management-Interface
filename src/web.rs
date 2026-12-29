@@ -20,6 +20,7 @@ mod safety;
 mod settings;
 mod sounds;
 mod sources;
+mod upload;
 mod uptime;
 mod users;
 
@@ -140,13 +141,7 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
         .merge(feeds::routes())
         .route("/api/bots", get(list).post(create))
         .route("/api/music/sources", get(sources::list).put(sources::save))
-        .route(
-            "/api/music/cookies",
-            get(sources::cookies)
-                .put(sources::save_cookies)
-                .delete(sources::remove_cookies)
-                .layer(DefaultBodyLimit::max(sources::MAX)),
-        )
+        .merge(sources::cookie_routes())
         .route("/api/log", get(journal::program))
         .route("/api/trouble", get(journal::trouble))
         .route("/api/activity", get(journal::activity))
@@ -472,6 +467,8 @@ dashboard_files!(
     "metrics.css",
     "configs.css",
     "rehearsal.css",
+    "upload.js",
+    "import-help.js",
     "app.js",
     "bot.js",
     "controls.js",
@@ -666,6 +663,7 @@ async fn remove(
 ) -> ApiResult<StatusCode> {
     settings::finish(async move {
         m.delete(&id).await?;
+        sources::forget_bot(&id).await;
         // Scheitert das, raeumt der naechste Programmstart auf.
         let _ = a.auth.forget_bot(id).await;
         Ok(StatusCode::NO_CONTENT)
@@ -681,8 +679,10 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
     Some(match (route, end) {
         ("/api/bots", _) => return None,
         ("/api/music/sources", _) => "Musikquellen geändert",
-        ("/api/music/cookies", _) if removed => "Cookies für Musik gelöscht",
-        ("/api/music/cookies", _) => "Cookies für Musik hinterlegt",
+        ("/api/music/cookies", _) | (_, Some("/music/cookies")) if removed => {
+            "Cookies für Musik gelöscht"
+        }
+        ("/api/music/cookies", _) | (_, Some("/music/cookies")) => "Cookies für Musik hinterlegt",
         (_, Some("")) if removed => "Bot gelöscht",
         (_, Some("")) => "Name, Module oder Regeln geändert",
         (_, Some("/token")) => "Token geändert",
@@ -715,7 +715,13 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
 
 /// Antwortet auf eine Änderung erst, wenn sie auf der Platte liegt, und hält sie fest.
 async fn persist(State((m, a)): State<(Bots, Arc<Access>)>, req: Request, next: Next) -> Response {
-    if matches!(*req.method(), Method::GET | Method::HEAD) {
+    if matches!(*req.method(), Method::GET | Method::HEAD)
+        || req.method() == Method::POST
+            && req
+                .extensions()
+                .get::<MatchedPath>()
+                .is_some_and(|p| p.as_str().ends_with("/music/cookies"))
+    {
         return next.run(req).await;
     }
     let who = req.extensions().get::<Who>();

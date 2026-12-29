@@ -526,7 +526,7 @@ fn duration(base: TimeBase, stamp: u64) -> Duration {
 #[derive(Clone)]
 pub(super) enum Audio {
     File(PathBuf),
-    Live(Live),
+    Live(Box<Live>),
     Http(Client, Url),
 }
 
@@ -542,7 +542,7 @@ impl Audio {
     pub async fn prepare(self, effects: &Arc<Effects>) -> Result<Playable, String> {
         let source = match self {
             Self::File(path) => return file(path, effects).await,
-            Self::Live(live) => Source::Live(live),
+            Self::Live(live) => Source::Live(*live),
             Self::Http(client, url) => Source::Http(client, url),
         };
         let effects = effects.clone();

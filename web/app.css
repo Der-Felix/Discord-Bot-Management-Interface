@@ -6695,6 +6695,20 @@ select + .quickKeys {
 #cookies > button {
   justify-self: start;
 }
+#cookies, #cookies > *, #cookies label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#musicFolders {
+  margin-top: 20px;
+}
+#musicFolders summary, #importHelp summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#musicFolders button {
+  margin-top: 12px;
+}
 .tileBody:has(> .counts) {
   container-type: inline-size;
 }

@@ -138,6 +138,7 @@ impl Item {
     pub(super) async fn resolve(
         &self,
         client: &Client,
+        owner: super::cookies::Owner,
         scope: &str,
     ) -> Result<super::sources::Titled, String> {
         let root = root();
@@ -155,7 +156,7 @@ impl Item {
             if let Self::Youtube(id) = self {
                 let link = format!("{}{id}", super::search::WATCH);
                 let mut link = [super::sources::Entry::new(link)].into();
-                return super::sources::next(client, &mut link)
+                return super::sources::next(client, owner, &mut link)
                     .await
                     .map_err(|e| format!("{label}: {e}"));
             }

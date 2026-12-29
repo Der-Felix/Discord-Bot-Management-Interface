@@ -715,7 +715,8 @@ fn is_delicate(method: &Method, route: &str) -> bool {
         let end = route.strip_prefix(*start);
         end.is_some_and(|end| end.is_empty() || end.starts_with('/'))
     };
-    DELICATE.iter().any(below)
+    route.ends_with("/music/cookies")
+        || DELICATE.iter().any(below)
         || ["/rights", "/guests", "/token", "/ai-key", "/uptime/webhook"]
             .iter()
             .any(|end| route.strip_prefix("/api/bots/{id}") == Some(end))
@@ -743,7 +744,11 @@ fn needed(method: &Method, route: &str) -> Level {
     ];
     // Links geben Fremden Zugang zur Musik.
     let shares = route.starts_with("/api/bots/{id}/servers/{server}/queue");
-    if shares || own.contains(&route) || (method == Method::DELETE && route == "/api/bots/{id}") {
+    if shares
+        || route.ends_with("/music/cookies")
+        || own.contains(&route)
+        || (method == Method::DELETE && route == "/api/bots/{id}")
+    {
         return Level::Owner;
     }
     match *method {

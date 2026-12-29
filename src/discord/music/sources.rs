@@ -11,6 +11,7 @@ pub(super) use ytdlp::{Entry, Live};
 
 use super::{
     audio::{self, Audio},
+    cookies::{self, Owner},
     is_public, library, parse_url, search, shorten, upload, url_allowed, PublicDns,
 };
 use reqwest::{header::CONTENT_TYPE, redirect, Client, ClientBuilder, StatusCode, Url};
@@ -216,7 +217,7 @@ fn track(path: PathBuf, entry: Entry) -> Found {
 }
 
 /// Lädt einen einzelnen Link für das Soundboard nach `dir`.
-pub(super) async fn media(link: &str, dir: &Path) -> Result<PathBuf, String> {
+pub(super) async fn media(owner: Owner, link: &str, dir: &Path) -> Result<PathBuf, String> {
     let url = parse_url(link).ok_or(tr("Ungültiger Link."))?;
     let link = match library::identify(&url) {
         Ok(Some(library::Item::Youtube(id))) => format!("{}{id}", search::WATCH),
@@ -224,7 +225,7 @@ pub(super) async fn media(link: &str, dir: &Path) -> Result<PathBuf, String> {
         Ok(None) => url.into(),
         Err(e) => return Err(e.into()),
     };
-    let tool = ytdlp::Tool::find(&library::root(), is_public).ok_or(tr(ytdlp::MISSING))?;
+    let tool = ytdlp::Tool::find(&library::root(), owner, is_public).ok_or(tr(ytdlp::MISSING))?;
     let media = tool.fetch(&Entry::new(link), dir).await;
     let media = media.map_err(ytdlp::Failure::noted)?.ok_or(tr(NOTHING))?;
     Ok(media.path)
@@ -242,8 +243,8 @@ pub(super) fn is_search(query: &str) -> bool {
 }
 
 /// Treffer einer YouTube-Suche als Adresse und Titel. `None` ohne yt-dlp.
-pub(super) async fn youtube_search(query: &str, count: usize) -> Option<Vec<Entry>> {
-    let tool = ytdlp::Tool::find(&library::root(), is_public)?;
+pub(super) async fn youtube_search(owner: Owner, query: &str, count: usize) -> Option<Vec<Entry>> {
+    let tool = ytdlp::Tool::find(&library::root(), owner, is_public)?;
     let search = Entry::new(format!("ytsearch{count}:{query}"));
     let found = tokio::time::timeout(Duration::from_secs(20), tool.list(&search)).await;
     match found {
@@ -252,8 +253,8 @@ pub(super) async fn youtube_search(query: &str, count: usize) -> Option<Vec<Entr
     }
 }
 
-pub(super) async fn live_title(link: &str) -> Result<Option<String>, String> {
-    let tool = ytdlp::Tool::find(&library::root(), is_public).ok_or(tr(ytdlp::MISSING))?;
+pub(super) async fn live_title(owner: Owner, link: &str) -> Result<Option<String>, String> {
+    let tool = ytdlp::Tool::find(&library::root(), owner, is_public).ok_or(tr(ytdlp::MISSING))?;
     match tool.list(&Entry::new(link)).await {
         Ok(ytdlp::Listing::Single { title, live: true }) => Ok(Some(title)),
         Ok(_) => Ok(None),
@@ -276,11 +277,15 @@ pub(super) fn advice(text: String) -> String {
 }
 
 /// Nächster abspielbarer Titel. Listen werden dabei an ihrer Stelle entfaltet.
-pub(super) async fn next(client: &Client, pending: &mut VecDeque<Entry>) -> Result<Titled, String> {
+pub(super) async fn next(
+    client: &Client,
+    owner: Owner,
+    pending: &mut VecDeque<Entry>,
+) -> Result<Titled, String> {
     let mut error = tr(NOTHING).to_owned();
     let mut failures = 0;
     while let Some(entry) = pending.pop_front() {
-        match open(client, &entry).await {
+        match open(client, owner, &entry).await {
             Ok(Found::Track(track)) => return Ok(track),
             Ok(Found::More(entries)) if entry.depth < MAX_DEPTH => {
                 for entry in entries.into_iter().rev() {
@@ -300,12 +305,17 @@ pub(super) async fn next(client: &Client, pending: &mut VecDeque<Entry>) -> Resu
     Err(error)
 }
 
-async fn open(client: &Client, entry: &Entry) -> Result<Found, String> {
+async fn open(client: &Client, owner: Owner, entry: &Entry) -> Result<Found, String> {
     let root = library::root();
     let sources = load(&root).await;
     let mut entry = entry.clone();
     let url = parse_url(&entry.link);
-    let tool = ytdlp::Tool::find(&root, is_public);
+    let tool = ytdlp::Tool::find(&root, owner, is_public);
+    // Cookies und geladene Titel müssen aus derselben Ablage kommen.
+    let home = match &tool {
+        Some(tool) => tool.home.clone(),
+        None => owner.home(&root),
+    };
     let mut video = false;
     if let Some(url) = &url {
         // Alle Schreibweisen eines Videolinks teilen sich eine Datei.
@@ -314,7 +324,7 @@ async fn open(client: &Client, entry: &Entry) -> Result<Found, String> {
             video = true;
         } else if entry.item.is_none() {
             if tool.is_none() {
-                if let Some(path) = obtain(&root, &sources, url, public()).await? {
+                if let Some(path) = obtain(&home, &sources, url, public()).await? {
                     return Ok(track(path, entry));
                 }
             }
@@ -329,7 +339,7 @@ async fn open(client: &Client, entry: &Entry) -> Result<Found, String> {
     let source = url
         .as_ref()
         .and_then(|url| sources.iter().find(|s| within(s, url)));
-    if let Some(path) = find(&cache_dir(&root).await?, &stem(source, &entry)).await {
+    if let Some(path) = find(&cache_dir(&home).await?, &stem(source, &entry)).await {
         touch(&path);
         return Ok(track(path, entry));
     }
@@ -345,7 +355,7 @@ async fn open(client: &Client, entry: &Entry) -> Result<Found, String> {
         }
     }
     if live.is_none() {
-        if let Some(path) = import(&tool, &root, source, &entry).await? {
+        if let Some(path) = import(&tool, &home, source, &entry).await? {
             return Ok(track(path, entry));
         }
         if video {
@@ -357,7 +367,7 @@ async fn open(client: &Client, entry: &Entry) -> Result<Found, String> {
     }
     let title = live.ok_or(tr(NOTHING))?.replace(['`', '\n', '\r'], " ");
     let title = format!("🔴 `{}`", shorten(&title, 60));
-    let audio = Audio::Live(tool.live(entry.link.clone()));
+    let audio = Audio::Live(Box::new(tool.live(entry.link.clone())));
     Ok(Found::Track(Titled::new(audio, title, entry)))
 }
 
@@ -409,8 +419,8 @@ impl Drop for WorkDir {
     }
 }
 
-async fn cache_dir(root: &Path) -> Result<PathBuf, String> {
-    let dir = root.join(DIR);
+async fn cache_dir(home: &Path) -> Result<PathBuf, String> {
+    let dir = home.join(DIR);
     fs::create_dir_all(&dir).await.map_err(|_| tr(UNWRITABLE))?;
     if dir.is_symlink() {
         return Err(tr(UNWRITABLE).into());
@@ -436,20 +446,20 @@ fn stem(source: Option<&Url>, entry: &Entry) -> String {
 /// `None`, wenn es nichts zu laden gibt, z. B. bei einem Livestream.
 async fn import(
     tool: &ytdlp::Tool,
-    root: &Path,
+    home: &Path,
     source: Option<&Url>,
     entry: &Entry,
 ) -> Result<Option<PathBuf>, String> {
-    let dir = cache_dir(root).await?;
+    let dir = cache_dir(home).await?;
     let stem = stem(source, entry);
     let mut slot = DefaultHasher::new();
-    stem.hash(&mut slot);
+    (&dir, &stem).hash(&mut slot);
     let _slot = SLOTS[slot.finish() as usize % SLOTS.len()].lock().await;
     if let Some(hit) = find(&dir, &stem).await {
         touch(&hit);
         return Ok(Some(hit));
     }
-    if !prune(&dir, MAX_CACHE, MAX_FILES, KEEP)
+    if !prune(&cookies::caches(home), MAX_CACHE, MAX_FILES, KEEP)
         .await
         .map_err(|_| tr(UNWRITABLE))?
     {
@@ -487,7 +497,7 @@ async fn find(dir: &Path, stem: &str) -> Option<PathBuf> {
 
 /// Ohne yt-dlp: einzelne Dateien aus freigegebenen Ordnern.
 async fn obtain(
-    root: &Path,
+    home: &Path,
     sources: &[Url],
     url: &Url,
     builder: ClientBuilder,
@@ -507,7 +517,7 @@ async fn obtain(
         .into());
     }
 
-    let dir = cache_dir(root).await?;
+    let dir = cache_dir(home).await?;
     let target = dir.join(cache_name(source, url));
     if cached(&target).await {
         return Ok(Some(target));
@@ -523,7 +533,7 @@ async fn obtain(
     if cached(&target).await {
         return Ok(Some(target));
     }
-    if !prune(&dir, MAX_CACHE, MAX_FILES, KEEP)
+    if !prune(&cookies::caches(home), MAX_CACHE, MAX_FILES, KEEP)
         .await
         .map_err(|_| tr(UNWRITABLE))?
     {
@@ -574,25 +584,37 @@ pub(super) fn touch(path: &Path) {
     let _ = file.and_then(|f| f.set_modified(SystemTime::now()));
 }
 
-/// Entfernt die am längsten ungenutzten Titel. `false`, wenn der Platz trotzdem nicht reicht.
-async fn prune(dir: &Path, bytes: u64, files: usize, keep: Duration) -> std::io::Result<bool> {
-    let mut entries = fs::read_dir(dir).await?;
+/// Entfernt die am längsten ungenutzten Titel aller Ordner zusammen. `false`, wenn der Platz
+/// trotzdem nicht reicht.
+async fn prune(
+    dirs: &[PathBuf],
+    bytes: u64,
+    files: usize,
+    keep: Duration,
+) -> std::io::Result<bool> {
     let mut found = vec![];
-    while let Some(entry) = entries.next_entry().await? {
-        // Eine andere Instanz kann die Datei gerade entfernt haben.
-        let Ok(meta) = entry.metadata().await else {
+    for dir in dirs {
+        // Nicht jeder Bereich hat schon etwas geladen.
+        let Ok(mut entries) = fs::read_dir(dir).await else {
             continue;
         };
-        let age = meta.modified()?.elapsed().unwrap_or_default();
-        if !meta.is_file() {
-            // Arbeitsordner, die ein Absturz hinterlassen hat.
-            let path = entry.path();
-            if meta.is_dir() && age > keep && path.extension().is_some_and(|e| e == "import") {
-                let _ = fs::remove_dir_all(path).await;
+        while let Some(entry) = entries.next_entry().await? {
+            // Eine andere Instanz kann die Datei gerade entfernt haben.
+            let Ok(meta) = entry.metadata().await else {
+                continue;
+            };
+            let age = meta.modified()?.elapsed().unwrap_or_default();
+            if !meta.is_file() {
+                // Arbeitsordner, die ein Absturz hinterlassen hat.
+                let path = entry.path();
+                let work = path.extension().is_some_and(|e| e == "import");
+                if meta.is_dir() && age > keep && work {
+                    let _ = fs::remove_dir_all(path).await;
+                }
+                continue;
             }
-            continue;
+            found.push((age, meta.len(), entry.path()));
         }
-        found.push((age, meta.len(), entry.path()));
     }
     found.sort_by_key(|f| std::cmp::Reverse(f.0));
     let mut size: u64 = found.iter().map(|f| f.1).sum();
@@ -897,7 +919,11 @@ mod tests {
     #[tokio::test]
     async fn prune_removes_oldest_unused_files() {
         let root = temp().await;
-        for (name, hours) in [("alt.ogg", 9), ("mittel.ogg", 8), ("neu.ogg", 0)] {
+        // Die Grenze gilt für alle Bereiche zusammen, einer ohne Titel stört nicht.
+        let other = root.join("b");
+        fs::create_dir_all(&other).await.unwrap();
+        let dirs = [root.clone(), other, root.join("fehlt")];
+        for (name, hours) in [("b/alt.ogg", 9), ("mittel.ogg", 8), ("neu.ogg", 0)] {
             fs::write(root.join(name), b"1234").await.unwrap();
             let file = std::fs::OpenOptions::new()
                 .write(true)
@@ -906,13 +932,13 @@ mod tests {
             file.set_modified(SystemTime::now() - Duration::from_secs(hours * 3600))
                 .unwrap();
         }
-        assert!(prune(&root, 12, 4, KEEP).await.unwrap());
-        assert!(root.join("alt.ogg").exists());
-        assert!(prune(&root, 8, 4, KEEP).await.unwrap());
-        assert!(!root.join("alt.ogg").exists());
+        assert!(prune(&dirs, 12, 4, KEEP).await.unwrap());
+        assert!(root.join("b/alt.ogg").exists());
+        assert!(prune(&dirs, 8, 4, KEEP).await.unwrap());
+        assert!(!root.join("b/alt.ogg").exists());
         assert!(root.join("mittel.ogg").exists());
         // Kürzlich genutzte Titel bleiben, auch wenn der Platz dann nicht reicht.
-        assert!(!prune(&root, 3, 4, KEEP).await.unwrap());
+        assert!(!prune(&dirs, 3, 4, KEEP).await.unwrap());
         assert!(!root.join("mittel.ogg").exists());
         assert!(root.join("neu.ogg").exists());
         fs::remove_dir_all(root).await.unwrap();
@@ -934,13 +960,48 @@ mod tests {
         fs::write(&config, r#"["https://a.example/m"]"#)
             .await
             .unwrap();
-        let hits = search::scan(&root, "mein lied", None, ".uploads-1-2").await;
+        let hits = search::scan(&root, &root, "mein lied", None, ".uploads-1-2").await;
         assert_eq!(hits.len(), 1);
         assert_eq!(search::label(&hits[0]), "Mein Lied");
         fs::write(&config, "[]").await.unwrap();
-        assert!(search::scan(&root, "mein lied", None, ".uploads-1-2")
-            .await
-            .is_empty());
+        assert!(
+            search::scan(&root, &root, "mein lied", None, ".uploads-1-2")
+                .await
+                .is_empty()
+        );
+        fs::remove_dir_all(root).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn titles_of_one_server_stay_invisible_to_others() {
+        let root = temp().await;
+        let bot = uuid::Uuid::from_u128(1);
+        let line = ".example.org\tTRUE\t/\tTRUE\t1893456000\tA\tPLATZHALTER";
+        let own = cookies::scoped(&root, bot, Some(5));
+        cookies::save(&own, line).unwrap();
+        let entry = Entry::new("https://a.example/lied");
+        for (home, title) in [(&own, "Nur Hier"), (&root, "Fuer Alle")] {
+            let dir = cache_dir(home).await.unwrap();
+            let file = dir.join(format!("{}{title}.ogg", stem(None, &entry)));
+            fs::write(file, b"x").await.unwrap();
+        }
+        for (guild, title) in [(5, "Nur Hier"), (6, "Fuer Alle")] {
+            let guild = serenity::all::GuildId::new(guild);
+            let home = Owner::new(&bot.to_string(), guild).home(&root);
+            let hits = search::scan(&root, &home, "", None, ".uploads-1-2").await;
+            let names: Vec<_> = hits.iter().map(|hit| search::label(hit)).collect();
+            assert_eq!(names, [title]);
+            // Auch mit bekannter Kennung kommt niemand an fremde Dateien.
+            let key = search::key(&hits[0]);
+            for (home, count) in [(&own, 5), (&root, 6)].map(|(h, g)| (h, g == guild.get())) {
+                let hits = search::scan(&root, home, "", Some(&key), ".uploads-1-2").await;
+                assert_eq!(hits.len(), usize::from(count));
+            }
+            // Derselbe Link trifft nur die Datei der eigenen Ablage.
+            let dir = cache_dir(&home).await.unwrap();
+            let hit = find(&dir, &stem(None, &entry)).await.unwrap();
+            assert_eq!(search::label(&hit), title);
+        }
         fs::remove_dir_all(root).await.unwrap();
     }
 
@@ -984,12 +1045,12 @@ mod tests {
             );
         let link = Entry::new(serve(app).await.join("/seite").unwrap());
         let root = temp().await;
-        let guarded = ytdlp::Tool::find(&root, is_public).expect("yt-dlp");
+        let guarded = ytdlp::Tool::find(&root, Owner::default(), is_public).expect("yt-dlp");
         let err = import(&guarded, &root, None, &link).await.unwrap_err();
         assert!(err.contains("yt-dlp"), "{err}");
         assert_eq!(requests.load(Ordering::SeqCst), 0);
 
-        let tool = ytdlp::Tool::find(&root, |_| true).unwrap();
+        let tool = ytdlp::Tool::find(&root, Owner::default(), |_| true).unwrap();
         // Optionen des Betreibers greifen, seine Datei darf auch die Endung ändern.
         fs::write(root.join("yt-dlp.conf"), "--extract-audio\n")
             .await
@@ -1003,7 +1064,7 @@ mod tests {
         assert_eq!(load().await.unwrap(), path);
         assert_eq!(requests.load(Ordering::SeqCst), loaded);
         assert_eq!(files(&root).await, 1);
-        let hits = search::scan(&root, "vol lied", None, ".uploads-1-2").await;
+        let hits = search::scan(&root, &root, "vol lied", None, ".uploads-1-2").await;
         assert_eq!(hits.len(), 1);
         fs::remove_dir_all(root).await.unwrap();
     }
@@ -1012,7 +1073,7 @@ mod tests {
     #[ignore = "braucht Internet, yt-dlp und ffmpeg"]
     async fn youtube_video_is_loaded() {
         let root = temp().await;
-        let tool = ytdlp::Tool::find(&root, is_public).expect("yt-dlp");
+        let tool = ytdlp::Tool::find(&root, Owner::default(), is_public).expect("yt-dlp");
         let link = Entry::new("https://www.youtube.com/watch?v=aqz-KE-bpKQ");
         let path = import(&tool, &root, None, &link).await.unwrap().unwrap();
         assert!(search::label(&path).contains("Big Buck Bunny"));
@@ -1024,7 +1085,7 @@ mod tests {
     #[ignore = "braucht Internet, yt-dlp und ffmpeg"]
     async fn rejected_downloads_are_retried() {
         let root = temp().await;
-        let tool = ytdlp::Tool::find(&root, is_public).expect("yt-dlp");
+        let tool = ytdlp::Tool::find(&root, Owner::default(), is_public).expect("yt-dlp");
         for _ in 0..3 {
             let load = ["wRpCE6TDuVc", "tAsdo0zMUyA", "vsq5H_JOnzY", "5-9wqJykyeg"].map(|id| {
                 let link = Entry::new(format!("https://www.youtube.com/watch?v={id}"));
@@ -1042,7 +1103,8 @@ mod tests {
     #[tokio::test]
     #[ignore = "braucht Internet und yt-dlp"]
     async fn channels_and_searches_are_listed() {
-        let tool = ytdlp::Tool::find(&std::env::temp_dir(), is_public).expect("yt-dlp");
+        let tool =
+            ytdlp::Tool::find(&std::env::temp_dir(), Owner::default(), is_public).expect("yt-dlp");
         for (link, least) in [
             ("https://www.youtube.com/@BlenderOfficial/videos", 60),
             ("ytsearch5:big buck bunny", 5),
@@ -1060,7 +1122,8 @@ mod tests {
     #[tokio::test]
     #[ignore = "braucht Internet, yt-dlp und ffmpeg"]
     async fn livestream_is_playable() {
-        let tool = ytdlp::Tool::find(&std::env::temp_dir(), is_public).expect("yt-dlp");
+        let tool =
+            ytdlp::Tool::find(&std::env::temp_dir(), Owner::default(), is_public).expect("yt-dlp");
         // Einzelne Livestreams enden irgendwann, deshalb einen laufenden suchen.
         let search = Entry::new("ytsearch10:news live 24/7 livestream");
         let ytdlp::Listing::Many(found) = tool.list(&search).await.unwrap() else {
@@ -1070,7 +1133,7 @@ mod tests {
             let Ok(ytdlp::Listing::Single { live: true, .. }) = tool.list(&entry).await else {
                 continue;
             };
-            let live = Audio::Live(tool.clone().live(entry.link));
+            let live = Audio::Live(Box::new(tool.clone().live(entry.link)));
             let input = live.prepare(&Arc::default()).await.unwrap().input;
             let ready = input.make_playable_async(
                 songbird::input::codecs::get_codec_registry(),
@@ -1090,9 +1153,9 @@ mod tests {
         let client = super::super::client().unwrap();
         let link = "https://www.youtube.com/@BlenderOfficial/shorts";
         let mut pending = VecDeque::from([Entry::new(link)]);
-        let first = next(&client, &mut pending).await.unwrap();
+        let first = next(&client, Owner::default(), &mut pending).await.unwrap();
         assert!(pending.len() > 5, "{}", pending.len());
-        let second = next(&client, &mut pending).await.unwrap();
+        let second = next(&client, Owner::default(), &mut pending).await.unwrap();
         assert_ne!(first.title, second.title);
         assert_ne!(first.entry.link, second.entry.link);
         assert_eq!(files(&library::root()).await, 2);

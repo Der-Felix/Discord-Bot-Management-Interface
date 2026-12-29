@@ -9,6 +9,7 @@ use songbird::tracks::PlayMode;
 
 use super::{
     audio::{EFFECTS, LEVELS, MAX_VOLUME},
+    cookies::Owner,
     library, parse_url,
     player::{connect, label, listeners, Item, SharedCall},
     seek,
@@ -281,7 +282,7 @@ pub fn wish(query: &str) -> Result<String, String> {
 }
 
 /// Link oder Suchtext. Laden und einreihen übernimmt der Player.
-async fn find(query: &str) -> Result<Entry, String> {
+async fn find(owner: Owner, query: &str) -> Result<Entry, String> {
     let query = query.trim();
     if query.is_empty() || query.chars().count() > 1000 {
         return Err("Gib einen Link oder einen Titel ein.".into());
@@ -290,7 +291,7 @@ async fn find(query: &str) -> Result<Entry, String> {
         let url = parse_url(query).ok_or(tr("Ungültiger Audiolink."))?;
         return Ok(Entry::new(url.to_string()));
     }
-    let found = sources::youtube_search(query, 1).await;
+    let found = sources::youtube_search(owner, query, 1).await;
     let found = found.ok_or("Die Suche braucht yt-dlp auf dem Server. Links gehen auch ohne.")?;
     let first = found.into_iter().next();
     first.ok_or_else(|| "Dazu wurde nichts gefunden.".into())
@@ -311,9 +312,9 @@ async fn play(
     if player.pending().len() + MAX_QUEUE >= MAX_WAITING {
         return Err("Die Warteschlange ist voll.".into());
     }
-    let entry = find(query).await?;
+    let entry = find(Owner::new(&bot.id, guild), query).await?;
     connect(ctx, bot, guild, channel, false).await?;
-    player.wish(entry);
+    player.wish([entry]);
     Ok(())
 }
 
@@ -395,9 +396,11 @@ mod tests {
             "http://169.254.169.254/",
             "--exec://x",
         ] {
-            assert!(find(bad).await.is_err(), "{bad}");
+            assert!(find(Owner::default(), bad).await.is_err(), "{bad}");
         }
-        let entry = find(" https://example.com/a.mp3 ").await.unwrap();
+        let entry = find(Owner::default(), " https://example.com/a.mp3 ")
+            .await
+            .unwrap();
         assert_eq!(entry.link, "https://example.com/a.mp3");
     }
 

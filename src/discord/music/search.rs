@@ -1,4 +1,4 @@
-use super::{audio::Audio, library, shorten, sources, Request};
+use super::{audio::Audio, cookies::Owner, library, shorten, sources, Request};
 use crate::discord::tr;
 use reqwest::Url;
 use serenity::all::{Context, CreateActionRow, CreateButton};
@@ -34,15 +34,23 @@ pub(super) fn label(path: &Path) -> String {
     value
 }
 
-pub(super) async fn scan(root: &Path, query: &str, id: Option<&str>, scope: &str) -> Vec<PathBuf> {
-    let Ok(root) = root.canonicalize() else {
+/// `home` ist die Ablage, deren geladene Titel der Server sehen darf.
+pub(super) async fn scan(
+    root: &Path,
+    home: &Path,
+    query: &str,
+    id: Option<&str>,
+    scope: &str,
+) -> Vec<PathBuf> {
+    let (Ok(root), Ok(home)) = (root.canonicalize(), home.canonicalize()) else {
         return vec![];
     };
     let words = query.to_lowercase();
     let mut hits = vec![];
     let allowed = sources::prefixes(&root).await;
     for folder in ["", "youtube", "spotify", sources::DIR, scope] {
-        let dir = root.join(folder);
+        let place = if folder == sources::DIR { &home } else { &root };
+        let dir = place.join(folder);
         if dir.is_symlink() {
             continue;
         }
@@ -87,8 +95,13 @@ pub(super) async fn scan(root: &Path, query: &str, id: Option<&str>, scope: &str
     hits
 }
 
-pub(super) async fn resolve(id: &str, scope: &str) -> Result<sources::Titled, String> {
-    let path = scan(&library::root(), "", Some(id), scope)
+pub(super) async fn resolve(
+    owner: Owner,
+    id: &str,
+    scope: &str,
+) -> Result<sources::Titled, String> {
+    let root = library::root();
+    let path = scan(&root, &owner.home(&root), "", Some(id), scope)
         .await
         .pop()
         .ok_or(tr("Datei nicht mehr vorhanden. Bitte erneut suchen."))?;
@@ -318,10 +331,11 @@ pub(super) async fn show(ctx: &Context, req: &Request<'_>, query: &str) -> seren
             .await;
     }
     let root = library::root();
-    let scope = req.scope(ctx);
+    let (owner, scope) = (req.owner(), req.scope(ctx));
+    let home = owner.home(&root);
     let (hits, online) = tokio::join!(
-        scan(&root, query, None, &scope),
-        sources::youtube_search(query, 5)
+        scan(&root, &home, query, None, &scope),
+        sources::youtube_search(owner, query, 5)
     );
     // Ohne yt-dlp bleiben nur Links, die sich im Browser öffnen.
     let playable = online.is_some();
@@ -407,10 +421,10 @@ mod tests {
             .unwrap()
             .success());
         transcode(&source, &out).await.unwrap();
-        let hits = scan(&root, "aufnahme", None, scope).await;
+        let hits = scan(&root, &root, "aufnahme", None, scope).await;
         assert_eq!(hits.len(), 1);
         assert_eq!(label(&hits[0]), "Eigene Aufnahme");
-        assert!(scan(&root, "aufnahme", None, ".uploads-1-3")
+        assert!(scan(&root, &root, "aufnahme", None, ".uploads-1-3")
             .await
             .is_empty());
         let linked = super::super::upload::linked(&root, scope, "youtube/Abc_123-456")
@@ -440,13 +454,13 @@ mod tests {
         for f in ["Abend Wind.mp3", "wind.txt", "wind.wav"] {
             fs::write(root.join(f), b"x").await.unwrap();
         }
-        let hits = scan(&root, "WIND abend", None, ".uploads-test").await;
+        let hits = scan(&root, &root, "WIND abend", None, ".uploads-test").await;
         assert_eq!(hits.len(), 1);
         assert_eq!(
-            scan(&root, "", Some(&key(&hits[0])), ".uploads-test").await,
+            scan(&root, &root, "", Some(&key(&hits[0])), ".uploads-test").await,
             hits
         );
-        assert!(scan(&root, "", Some("../wind.txt"), ".uploads-test")
+        assert!(scan(&root, &root, "", Some("../wind.txt"), ".uploads-test")
             .await
             .is_empty());
         fs::remove_dir_all(root).await.unwrap();

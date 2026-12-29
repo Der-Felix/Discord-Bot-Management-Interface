@@ -10,7 +10,10 @@ use super::{
     search, shorten,
 };
 use crate::{
-    discord::{music::cookies::Jar, tr},
+    discord::{
+        music::cookies::{self, Jar, Owner},
+        tr,
+    },
     journal::{self, Level},
 };
 use reqwest::Url;
@@ -316,14 +319,20 @@ pub(super) struct Tool {
     exe: PathBuf,
     /// Musikordner mit den Einstellungen des Betreibers.
     root: PathBuf,
+    owner: Owner,
+    /// Ablage der Cookies, die beim Anlegen galt. Was damit geladen wird, gehört auch dorthin.
+    pub(super) home: PathBuf,
     allow: Allow,
 }
 
 impl Tool {
-    pub fn find(root: &Path, allow: Allow) -> Option<Self> {
+    pub fn find(root: &Path, owner: Owner, allow: Allow) -> Option<Self> {
+        let root = std::path::absolute(root).ok()?;
         Some(Self {
             exe: executable()?,
-            root: std::path::absolute(root).ok()?,
+            home: owner.home(&root),
+            root,
+            owner,
             allow,
         })
     }
@@ -342,6 +351,11 @@ impl Tool {
         let config = self.root.join(CONFIG);
         if config.is_file() {
             cmd.arg("--config-locations").arg(config);
+        }
+        if let Some(cache) = cookies::tool_cache(&self.home) {
+            cmd.arg("--cache-dir").arg(cache);
+            // Auch die Datei des Betreibers darf hier kein anderes Konto einmischen.
+            cmd.args(["--no-cookies-from-browser", "--no-cookies"]);
         }
         if let Some(jar) = jar {
             cmd.arg("--cookies").arg(&jar.path);
@@ -378,7 +392,7 @@ impl Tool {
 
     async fn run(&self, build: impl FnOnce(&mut Command)) -> Result<std::process::Output, Failure> {
         let (listener, addr) = listen().await.map_err(|_| tr(FAILED))?;
-        let jar = Jar::open(&self.root);
+        let jar = Jar::open(&self.home);
         let mut cmd = self.command(addr, jar.as_ref());
         build(&mut cmd);
         tokio::select! {
@@ -498,8 +512,13 @@ impl Live {
     pub async fn start(&self) -> std::io::Result<Pipe> {
         let missing = || std::io::Error::other("kein Datenstrom");
         let (listener, addr) = listen().await?;
-        let jar = Jar::open(&self.tool.root);
-        let mut cmd = self.tool.command(addr, jar.as_ref());
+        // Seit dem Einreihen können andere Cookies gelten.
+        let tool = Tool {
+            home: self.tool.owner.home(&self.tool.root),
+            ..self.tool.clone()
+        };
+        let jar = Jar::open(&tool.home);
+        let mut cmd = tool.command(addr, jar.as_ref());
         cmd.args(["--quiet", "--playlist-items", "1", "--output", "-"])
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
@@ -510,7 +529,7 @@ impl Live {
         Ok(Pipe {
             out,
             processes: vec![source, ffmpeg],
-            task: tokio::spawn(proxy(listener, self.tool.allow)).abort_handle(),
+            task: tokio::spawn(proxy(listener, tool.allow)).abort_handle(),
             _jar: jar,
         })
     }
@@ -526,6 +545,8 @@ mod tests {
         let tool = Tool {
             exe: "yt-dlp".into(),
             root: "gibt-es-nicht".into(),
+            owner: Owner::default(),
+            home: "gibt-es-nicht".into(),
             allow: |_| false,
         };
         for evil in [
@@ -558,6 +579,41 @@ mod tests {
     }
 
     #[test]
+    fn every_scope_runs_with_its_own_cookies_and_cache() {
+        use serenity::all::GuildId;
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let bot = uuid::Uuid::from_u128(1);
+        let line = ".example.org\tTRUE\t/\tTRUE\t1893456000\tA\tPLATZHALTER";
+        let own = cookies::scoped(&root, bot, Some(5));
+        cookies::save(&root, line).unwrap();
+        cookies::save(&own, line).unwrap();
+        let args = |guild| {
+            let owner = Owner::new(&bot.to_string(), GuildId::new(guild));
+            let tool = Tool {
+                exe: "yt-dlp".into(),
+                root: root.clone(),
+                owner,
+                home: owner.home(&root),
+                allow: |_| false,
+            };
+            let jar = Jar::open(&tool.home).unwrap();
+            let cmd = tool.command(([127, 0, 0, 1], 1).into(), Some(&jar));
+            let args = cmd.as_std().get_args();
+            let args: Vec<_> = args.map(PathBuf::from).collect();
+            let after = |name: &str| {
+                let at = args.iter().rposition(|arg| arg == Path::new(name))?;
+                args.get(at + 1).cloned()
+            };
+            assert_eq!(after("--cookies"), Some(jar.path.clone()));
+            (jar.path.parent().unwrap().to_owned(), after("--cache-dir"))
+        };
+        assert_eq!(args(5), (own.clone(), Some(own.join(".yt-dlp"))));
+        // Mit den Cookies für alle bleibt der Aufruf, wie er war.
+        assert_eq!(args(6), (root.clone(), None));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn errors_are_short_and_plain() {
         let text = "WARNING: x\nERROR: [a] 1: `Weg`; please report this issue on https://x\n";
         assert_eq!(reason(text).shown, format!("{FAILED} `[a] 1: 'Weg'`"));
@@ -585,7 +641,7 @@ mod tests {
         let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
         let line = ".example.org\tTRUE\t/\tTRUE\t1893456000.5\tA\tB";
         crate::discord::music::cookies::save(&root, line).unwrap();
-        let tool = Tool::find(&root, super::super::is_public).unwrap();
+        let tool = Tool::find(&root, Owner::default(), super::super::is_public).unwrap();
         let entry = Entry::new("https://www.youtube.com/watch?v=aqz-KE-bpKQ");
         let found = tool.list(&entry).await.unwrap();
         assert!(matches!(found, Listing::Single { live: false, .. }));

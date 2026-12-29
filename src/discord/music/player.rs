@@ -2,6 +2,7 @@
 
 use super::{
     audio::{Audio, Effects, Playable, Sound, BITRATE},
+    cookies::Owner,
     load, search,
     sources::{self, Entry, Titled},
     upload, AHEAD,
@@ -46,8 +47,6 @@ const MAX_PLAYLISTS: usize = 50;
 const MAX_TRACKS: usize = 500;
 /// Abstand, in dem Radio oder Autoplay höchstens nachlegen.
 const REFILL: Duration = Duration::from_secs(20);
-/// So lange bleibt es nach `/stop` still.
-const STOPPED: Duration = Duration::from_secs(3600);
 const REMEMBER: usize = 50;
 const INTRO_PAUSE: Duration = Duration::from_secs(30);
 
@@ -180,7 +179,7 @@ pub(super) struct Settings {
     pub intros: BTreeMap<u64, String>,
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 pub(super) struct Home {
     pub channel: ChannelId,
     /// Läuft, wenn sonst nichts läuft.
@@ -228,14 +227,71 @@ impl Repeat {
     }
 }
 
+/// Warum ein Titel läuft. Ohne Wunsch geht es nur weiter, solange das eingeschaltet ist.
+#[derive(Clone, Debug, PartialEq)]
+enum Reason {
+    Wish,
+    /// Für die nächste Runde vorgemerkt. Ein Ausschalten der Schleife nimmt ihn zurück.
+    Repeat,
+    /// Autoplay hat ihn ausgesucht.
+    Autoplay,
+    /// Er stammt vom Link des Dauerbetriebs.
+    Home(String),
+}
+
+/// Noch nicht geladener Titel.
+#[derive(Clone, Debug, PartialEq)]
+struct Next {
+    entry: Entry,
+    reason: Reason,
+}
+
+impl Next {
+    /// Von selbst nachgelegt, um Stille zu füllen. Titel aus der Liste des Dauerbetriebs
+    /// gehören nicht dazu, die laden im Voraus.
+    fn fills_silence(&self) -> bool {
+        match &self.reason {
+            Reason::Wish | Reason::Repeat => false,
+            Reason::Autoplay => true,
+            Reason::Home(link) => self.entry.link == *link && self.entry.item.is_none(),
+        }
+    }
+}
+
+/// Was gerade ohne Wunsch laufen darf.
+struct Fillers {
+    home: Option<String>,
+    autoplay: bool,
+    repeat: bool,
+}
+
+impl Fillers {
+    fn allow(&self, reason: &Reason) -> bool {
+        match reason {
+            Reason::Wish => true,
+            Reason::Repeat => self.repeat,
+            Reason::Autoplay => self.autoplay,
+            Reason::Home(link) => self.home.as_ref() == Some(link),
+        }
+    }
+}
+
 /// Zustand der laufenden Verbindung.
 #[derive(Default)]
 struct Run {
     /// Steigt mit jeder Verbindung. Aufgaben einer älteren Verbindung hören damit auf.
     session: u64,
+    /// Steigt mit jeder Verbindung und jedem Stopp. Was vorher zu laden begann, zählt nicht mehr.
+    round: u64,
     repeat: Repeat,
     /// Noch nicht geladene Titel, sie folgen nach der Warteschlange.
-    pending: VecDeque<Entry>,
+    pending: VecDeque<Next>,
+    /// So viele Titel sind zu Ende und kommen wegen der Wiederholung gleich zurück.
+    returning: usize,
+    /// In dieser Runde hat schon jemand etwas mit `/play` gestartet.
+    started: bool,
+    /// Nach einem ausdrücklichen Stopp erst bei einem neuen Wunsch wieder nachlegen.
+    stopped: bool,
     /// Textkanal für Meldungen und „Jetzt läuft“.
     channel: Option<ChannelId>,
     /// Laufender Titel für die Aktivität des Bots.
@@ -253,6 +309,29 @@ struct Run {
     notice: Option<String>,
 }
 
+impl Run {
+    /// Reiht hinter den Wünschen ein, aber vor allem, was nur die Stille füllt.
+    fn insert(&mut self, reason: &Reason, entries: impl IntoIterator<Item = Entry>) {
+        let wish = |next: &Next| next.reason == Reason::Wish;
+        let at = self.pending.iter().rposition(wish).map_or(0, |i| i + 1);
+        let rest = self.pending.split_off(at);
+        self.pending.extend(entries.into_iter().map(|entry| Next {
+            entry,
+            reason: reason.clone(),
+        }));
+        self.pending.extend(rest);
+    }
+
+    /// Es wartet kein Wunsch, und es kommt auch kein Titel zurück.
+    fn is_idle(&self) -> bool {
+        self.returning == 0
+            && self
+                .pending
+                .iter()
+                .all(|n| !matches!(n.reason, Reason::Wish | Reason::Repeat))
+    }
+}
+
 #[derive(Default)]
 pub struct Player {
     pub(super) effects: Arc<Effects>,
@@ -261,6 +340,8 @@ pub struct Player {
     pub hear: AtomicBool,
     run: Mutex<Run>,
     wake: Notify,
+    /// Immer nur ein Beitritt, sonst verwirft der zweite die Titel des ersten.
+    joining: AsyncMutex<()>,
 }
 
 /// Angaben zu einem Titel der Warteschlange.
@@ -270,6 +351,9 @@ pub(super) struct Item {
     pub user: Option<UserId>,
     pub length: Option<Duration>,
     pub votes: Mutex<HashSet<UserId>>,
+    reason: Reason,
+    /// Der Link des Dauerbetriebs selbst, kein Titel aus einer Liste dahinter.
+    radio: bool,
     audio: Audio,
     position: Arc<AtomicU64>,
     /// Entfernt oder defekt, kommt bei Wiederholung nicht zurück.
@@ -313,6 +397,7 @@ impl Player {
         let mut run = lock(&self.run);
         *run = Run {
             session: run.session + 1,
+            round: run.round + 1,
             intros: std::mem::take(&mut run.intros),
             ..Run::default()
         };
@@ -332,17 +417,144 @@ impl Player {
         self.refresh();
     }
 
+    /// Der Rest einer Liste, deren erster Titel schon mit `add` eingereiht ist. Hat seither
+    /// jemand gestoppt, bleibt auch der Rest weg.
     pub(super) fn queue_later(&self, entries: impl IntoIterator<Item = Entry>) {
-        lock(&self.run).pending.extend(entries);
+        let mut run = lock(&self.run);
+        if run.started {
+            run.insert(&Reason::Wish, entries);
+        }
         self.refresh();
     }
 
-    /// Ein Wunsch aus dem Dashboard.
-    pub(super) fn wish(&self, entry: Entry) {
+    /// Wünsche, die der Player selbst lädt: aus dem Dashboard oder eine Playlist.
+    pub(super) fn wish(&self, entries: impl IntoIterator<Item = Entry>) {
         let mut run = lock(&self.run);
-        run.pending.push_back(entry);
+        run.insert(&Reason::Wish, entries);
+        run.stopped = false;
         (run.refilled, run.notice) = (None, None);
         self.refresh();
+    }
+
+    fn fillers(&self) -> Fillers {
+        let repeat = self.repeat() == Repeat::Queue;
+        let settings = lock(&self.settings);
+        Fillers {
+            repeat,
+            home: settings.home.as_ref().and_then(|h| h.link.clone()),
+            autoplay: settings.autoplay,
+        }
+    }
+
+    /// Entfernt wartende Titel, die seit dem Abschalten von Autoplay oder Dauerbetrieb
+    /// niemand mehr will. Der laufende Titel darf zu Ende spielen.
+    fn tidy(&self, call: &Call) {
+        let fillers = self.fillers();
+        lock(&self.run)
+            .pending
+            .retain(|next| fillers.allow(&next.reason));
+        call.queue().modify_queue(|queue| {
+            let mut index = 1;
+            while index < queue.len() {
+                if fillers.allow(&queue[index].data::<Item>().reason) {
+                    index += 1;
+                } else if let Some(track) = queue.remove(index) {
+                    discard(&track);
+                }
+            }
+        });
+    }
+
+    /// Nimmt den nächsten wartenden Titel und merkt sich die Runde dazu.
+    fn advance(&self) -> Option<(Next, u64)> {
+        let mut run = lock(&self.run);
+        let next = run.pending.pop_front()?;
+        Some((next, run.round))
+    }
+
+    /// Ob ein Titel noch in die Warteschlange mit `loaded` Titeln gehört. Während er lädt,
+    /// kann jemand stoppen, Autoplay abschalten oder sich etwas wünschen.
+    fn fits(&self, next: &Next, round: u64, loaded: usize) -> bool {
+        let allowed = self.fillers().allow(&next.reason);
+        let run = lock(&self.run);
+        let free = !next.fills_silence() || (loaded == 0 && run.is_idle());
+        allowed && free && run.round == round
+    }
+
+    /// Legt zurück, was sich hinter einem Eintrag noch verbirgt.
+    fn unfold(&self, reason: &Reason, round: u64, entries: VecDeque<Entry>) {
+        let mut run = lock(&self.run);
+        if run.round != round {
+            return;
+        }
+        if *reason != Reason::Wish {
+            // Inzwischen kann sich jemand etwas gewünscht haben.
+            return run.insert(reason, entries);
+        }
+        for entry in entries.into_iter().rev() {
+            let reason = Reason::Wish;
+            run.pending.push_front(Next { entry, reason });
+        }
+    }
+
+    /// Beginnt nachzulegen, wenn es still ist. Liefert die Runde und die letzten Titel.
+    fn start_refill(&self) -> Option<(u64, VecDeque<Entry>)> {
+        let mut run = lock(&self.run);
+        let now = Instant::now();
+        // Für einen Begrüßungssound kommt der Bot nicht zum Musikmachen.
+        if run.stopped
+            || run.guest
+            || !run.is_idle()
+            || run.refilled.is_some_and(|at| now < at + REFILL)
+        {
+            return None;
+        }
+        run.refilled = Some(now);
+        Some((run.round, run.played.clone()))
+    }
+
+    /// Reiht ein, was die Suche nach Nachschub ergab, wenn das noch jemand will.
+    fn fill(&self, next: Next, round: u64) {
+        if self.fits(&next, round, 0) {
+            lock(&self.run).pending.push_back(next);
+        }
+    }
+
+    /// Hält fest, dass ein Titel zu Ende ist. `true`: Er kommt gleich zurück, danach muss
+    /// `returned` folgen.
+    fn ended(&self, item: &Item, round: u64, time: Duration) -> bool {
+        let mut run = lock(&self.run);
+        // Was sofort endet (etwa ein beendeter Livestream), liefe sonst im Kreis.
+        let empty = time < Duration::from_secs(1);
+        // Der Dauerbetrieb legt selbst nach und stünde sonst den Wünschen im Weg.
+        let home = matches!(item.reason, Reason::Home(_));
+        if run.round != round
+            || run.repeat != Repeat::Queue
+            || empty
+            || home
+            || item.dropped.load(Relaxed)
+        {
+            return false;
+        }
+        if !run.pending.is_empty() {
+            run.pending.push_back(Next {
+                entry: item.entry.clone(),
+                reason: Reason::Repeat,
+            });
+            return false;
+        }
+        run.returning += 1;
+        true
+    }
+
+    /// Ob der Titel aus `ended` immer noch zurückkommen soll.
+    fn returned(&self, round: u64) -> bool {
+        let mut run = lock(&self.run);
+        if run.round != round {
+            return false;
+        }
+        run.returning = run.returning.saturating_sub(1);
+        run.repeat == Repeat::Queue
     }
 
     pub(super) fn repeat(&self) -> Repeat {
@@ -362,7 +574,8 @@ impl Player {
     }
 
     pub(super) fn pending(&self) -> Vec<Entry> {
-        lock(&self.run).pending.iter().cloned().collect()
+        let run = lock(&self.run);
+        run.pending.iter().map(|next| next.entry.clone()).collect()
     }
 
     /// Beim Zurückschalten auf Original darf songbird keine angebrochenen
@@ -374,14 +587,18 @@ impl Player {
     }
 
     pub async fn set_repeat(&self, call: &SharedCall, name: &str) -> &'static str {
+        // Zuerst sperren: Sonst gilt bei zwei Änderungen zugleich hier die eine und in der
+        // Warteschlange die andere, und ein Titel liefe trotz „aus“ im Kreis.
+        let call = call.lock().await;
         let repeat = {
             let mut run = lock(&self.run);
             run.repeat = run.repeat.choose(name);
             run.repeat
         };
-        for track in call.lock().await.queue().current_queue() {
+        for track in call.queue().current_queue() {
             apply_repeat(&track, repeat);
         }
+        self.tidy(&call);
         self.refresh();
         repeat.describe()
     }
@@ -399,7 +616,11 @@ impl Player {
             }
             // Auch die schon geladenen Titel sollen sich über die ganze Liste verteilen.
             for track in queue.split_off(1.min(queue.len())) {
-                run.pending.push_back(track.data::<Item>().entry.clone());
+                let item = track.data::<Item>();
+                run.pending.push_back(Next {
+                    entry: item.entry.clone(),
+                    reason: item.reason.clone(),
+                });
                 discard(&track);
             }
             run.pending.make_contiguous().shuffle(&mut rand::rng());
@@ -431,7 +652,7 @@ impl Player {
         } else {
             let index = number.checked_sub(loaded.max(1))?;
             let mut run = lock(&self.run);
-            let title = label(run.pending.get(index)?);
+            let title = label(&run.pending.get(index)?.entry);
             if !meant(&title) {
                 return None;
             }
@@ -446,24 +667,34 @@ impl Player {
         lock(&self.settings).home.clone()
     }
 
+    pub(super) fn resume_radio(&self) {
+        let mut run = lock(&self.run);
+        run.stopped = false;
+        run.refilled = None;
+    }
+
     /// Beendet die Wiedergabe, ohne den Kanal zu verlassen.
     pub(super) async fn clear(&self, call: &SharedCall) {
+        let call = call.lock().await;
         {
             let mut run = lock(&self.run);
+            // Was gerade lädt, darf danach nicht doch noch anfangen.
+            run.round += 1;
+            run.returning = 0;
+            run.started = false;
             run.repeat = Repeat::Off;
             run.pending.clear();
             run.played.clear();
-            // Nicht sofort das Radio wieder starten.
-            run.refilled = Some(Instant::now() + STOPPED);
+            run.stopped = true;
+            run.refilled = None;
         }
-        call.lock().await.queue().stop();
+        call.queue().stop();
         self.refresh();
     }
 
     /// Radio des Dauerbetriebs, das für einen gewünschten Titel Platz macht.
     pub(super) fn is_filler(&self, item: &Item) -> bool {
-        let home = self.home().and_then(|h| h.link);
-        item.user.is_none() && home.is_some_and(|l| l == item.entry.link)
+        item.radio
     }
 
     /// Beendet die Wiedergabe und verlässt den Kanal.
@@ -567,14 +798,23 @@ pub async fn connect(
     let voice = songbird::get(ctx)
         .await
         .ok_or(tr("Musik ist nicht verfügbar."))?;
-    let current = match voice.get(guild) {
+    let player = bot.store().music.get(guild);
+    let own = player.clone();
+    let _turn = own.joining.lock().await;
+    let old = voice.get(guild);
+    let current = match &old {
         Some(call) => call.lock().await.current_channel(),
         None => None,
     };
     if current.is_some_and(|c| c.0.get() != channel.get()) {
         return Err(tr("Ich spiele bereits in einem anderen Sprachkanal."));
     }
-    let player = bot.store().music.get(guild);
+    if let Some(call) = old.filter(|_| current.is_none()) {
+        // Jemand hat den Bot gerade aus dem Kanal entfernt. Die Titel von vorher liefen
+        // sonst in der neuen Verbindung weiter.
+        player.reset();
+        call.lock().await.queue().stop();
+    }
     let join = voice.join(guild, channel);
     let Ok(Ok(call)) = tokio::time::timeout(Duration::from_secs(20), join).await else {
         player.leave(&voice, guild).await;
@@ -602,6 +842,7 @@ pub async fn connect(
         ctx: ctx.clone(),
         voice,
         call: call.clone(),
+        owner: Owner::new(&bot.id, guild),
         guild,
         player,
         session,
@@ -629,7 +870,7 @@ impl EventHandler for LeaveAfter {
     }
 }
 
-/// Reiht einen Titel ein und liefert die Länge der Warteschlange.
+/// Reiht einen gewünschten Titel ein und liefert die Länge der Warteschlange.
 pub(super) fn add(
     ctx: &Context,
     shared: &SharedCall,
@@ -639,22 +880,51 @@ pub(super) fn add(
     ready: Playable,
     user: Option<UserId>,
 ) -> usize {
-    {
+    let origin = Origin {
+        user,
+        reason: Reason::Wish,
+        radio: false,
+    };
+    enqueue(ctx, shared, call, player, track, ready, origin)
+}
+
+/// Woher ein geladener Titel kommt.
+struct Origin {
+    user: Option<UserId>,
+    reason: Reason,
+    radio: bool,
+}
+
+fn enqueue(
+    ctx: &Context,
+    shared: &SharedCall,
+    call: &mut Call,
+    player: &Arc<Player>,
+    track: Titled,
+    ready: Playable,
+    origin: Origin,
+) -> usize {
+    let round = {
         let mut run = lock(&player.run);
         run.played.push_back(track.entry.clone());
         if run.played.len() > REMEMBER {
             run.played.pop_front();
         }
-        if user.is_some() {
+        if origin.user.is_some() {
             run.refilled = None;
+            run.started = true;
+            run.stopped = false;
         }
-    }
+        run.round
+    };
     let item = Arc::new(Item {
         title: track.title,
         entry: track.entry,
-        user,
+        user: origin.user,
         length: ready.length,
         votes: Mutex::default(),
+        reason: origin.reason,
+        radio: origin.radio,
         audio: track.audio,
         position: ready.position,
         dropped: AtomicBool::new(false),
@@ -668,6 +938,7 @@ pub(super) fn add(
             ctx: ctx.clone(),
             call: Arc::downgrade(shared),
             player: player.clone(),
+            round,
         };
         let _ = handle.add_event(Event::Track(event), watcher);
     }
@@ -681,6 +952,8 @@ struct Finished {
     ctx: Context,
     call: Weak<AsyncMutex<Call>>,
     player: Arc<Player>,
+    /// Runde, in der der Titel eingereiht wurde.
+    round: u64,
 }
 
 #[async_trait]
@@ -712,39 +985,35 @@ impl EventHandler for Finished {
             );
             return None;
         }
-        {
-            let mut run = lock(&self.player.run);
-            // Was sofort endet (etwa ein beendeter Livestream), liefe sonst im Kreis.
-            let empty = state.play_time < Duration::from_secs(1);
-            if empty || item.dropped.load(Relaxed) || run.repeat != Repeat::Queue {
-                return None;
-            }
-            if !run.pending.is_empty() {
-                run.pending.push_back(item.entry.clone());
-                return None;
-            }
+        if !self.player.ended(&item, self.round, state.play_time) {
+            return None;
         }
-        let call = self.call.upgrade()?;
-        let ready = item
-            .audio
-            .clone()
-            .prepare(&self.player.effects)
-            .await
-            .ok()?;
+        let ready = item.audio.clone().prepare(&self.player.effects).await;
+        let Some(call) = self.call.upgrade() else {
+            self.player.returned(self.round);
+            return None;
+        };
+        // Unter der Sperre zählen: Dazwischen soll niemand die Warteschlange für leer halten.
+        let mut guard = call.lock().await;
+        let wanted = self.player.returned(self.round);
+        let ready = ready.ok().filter(|_| wanted)?;
         let track = Titled {
             audio: item.audio.clone(),
             title: item.title.clone(),
             entry: item.entry.clone(),
         };
-        let mut guard = call.lock().await;
-        add(
+        enqueue(
             &self.ctx,
             &call,
             &mut guard,
             &self.player,
             track,
             ready,
-            item.user,
+            Origin {
+                user: item.user,
+                reason: Reason::Repeat,
+                radio: false,
+            },
         );
         None
     }
@@ -756,6 +1025,7 @@ struct Link {
     ctx: Context,
     voice: Arc<Songbird>,
     call: SharedCall,
+    owner: Owner,
     guild: GuildId,
     player: Arc<Player>,
     session: u64,
@@ -768,36 +1038,30 @@ impl Link {
 
     /// Legt bei leerer Warteschlange das Radio oder einen ähnlichen Titel nach.
     async fn refill(&self) {
-        let (link, autoplay) = {
-            let settings = lock(&self.player.settings);
-            let link = settings.home.as_ref().and_then(|h| h.link.clone());
-            (link, settings.autoplay)
+        let fillers = self.player.fillers();
+        let Some((round, played)) = self.player.start_refill() else {
+            return;
         };
-        let played = {
-            let mut run = lock(&self.player.run);
-            let now = Instant::now();
-            if run.refilled.is_some_and(|at| now < at + REFILL) {
-                return;
+        let (entry, reason) = match (fillers.home, played.back()) {
+            (Some(link), _) => {
+                // Das Radio gehört in seinen Kanal, nicht dorthin, wo jemand den Bot gerade hat.
+                let channel = self.call.lock().await.current_channel();
+                let home = self.player.home().map(|h| h.channel.get());
+                if channel.map(|c| c.0.get()) != home {
+                    return;
+                }
+                (Entry::new(link.clone()), Reason::Home(link))
             }
-            run.refilled = Some(now);
-            run.played.clone()
-        };
-        let entry = match (link, played.back()) {
-            (Some(link), _) => Entry::new(link),
-            (None, Some(last)) if autoplay => {
-                let found = sources::youtube_search(&related(&last.title), 15).await;
+            (None, Some(last)) if fillers.autoplay => {
+                let found = sources::youtube_search(self.owner, &related(&last.title), 15).await;
                 match similar(found.unwrap_or_default(), &played) {
-                    Some(entry) => entry,
+                    Some(entry) => (entry, Reason::Autoplay),
                     None => return,
                 }
             }
             _ => return,
         };
-        let mut run = lock(&self.player.run);
-        // Inzwischen kann jemand etwas gewünscht haben.
-        if run.session == self.session && run.pending.is_empty() {
-            run.pending.push_back(entry);
-        }
+        self.player.fill(Next { entry, reason }, round);
     }
 
     /// Lädt die übrigen Titel von Playlists nach und nach.
@@ -806,31 +1070,37 @@ impl Link {
             return;
         };
         let scope = upload::scope(self.ctx.cache.current_user().id, self.guild);
-        let mut failures = 0;
+        // Getrennt für Wünsche und für das, was von selbst läuft.
+        let mut failures = [0; 2];
         while self.is_current() {
-            let waiting = self.call.lock().await.queue().len();
+            let waiting = {
+                let call = self.call.lock().await;
+                self.player.tidy(&call);
+                call.queue().len()
+            };
             let next = match waiting < AHEAD {
-                true => lock(&self.player.run).pending.pop_front(),
+                true => self.player.advance(),
                 false => None,
             };
-            let Some(entry) = next else {
+            let Some((next, round)) = next else {
                 if waiting == 0 {
                     self.refill().await;
                 }
                 tokio::time::sleep(Duration::from_secs(2)).await;
                 continue;
             };
-            let mut entries = VecDeque::from([entry]);
-            let found = load(&client, &scope, &mut entries).await;
-            {
-                let mut run = lock(&self.player.run);
-                if run.session != self.session {
-                    return;
-                }
-                for entry in entries.into_iter().rev() {
-                    run.pending.push_front(entry);
-                }
+            if !self.player.fits(&next, round, waiting) {
+                continue;
             }
+            let mut entries = VecDeque::from([next.entry.clone()]);
+            let found = load(&client, self.owner, &scope, &mut entries).await;
+            let waiting = self.call.lock().await.queue().len();
+            if !self.player.fits(&next, round, waiting) {
+                continue;
+            }
+            let home = matches!(next.reason, Reason::Home(_));
+            let radio = home && next.fills_silence() && entries.is_empty();
+            self.player.unfold(&next.reason, round, entries);
             let ready = match found {
                 Ok(track) => {
                     let ready = track.audio.clone().prepare(&self.player.effects).await;
@@ -841,36 +1111,44 @@ impl Link {
             let (track, ready) = match ready {
                 Ok(ready) => ready,
                 Err(text) => {
-                    failures += 1;
-                    lock(&self.player.run).notice = Some(text);
-                    if failures >= MAX_FAILURES {
-                        failures = 0;
-                        lock(&self.player.run).pending.clear();
+                    let filler = next.reason != Reason::Wish;
+                    let count = &mut failures[usize::from(filler)];
+                    *count += 1;
+                    let mut run = lock(&self.player.run);
+                    run.notice = Some(text);
+                    if *count >= MAX_FAILURES {
+                        *count = 0;
+                        // Ein totes Radio nimmt niemandem seinen Wunsch weg.
+                        run.pending.retain(|n| filler && n.reason == Reason::Wish);
                     }
                     continue;
                 }
             };
-            failures = 0;
+            failures[usize::from(next.reason != Reason::Wish)] = 0;
             let mut call = self.call.lock().await;
-            if !self.is_current() {
-                return;
+            if !self.player.fits(&next, round, call.queue().len()) {
+                continue;
             }
             // Ein Wunsch wartet nicht auf das Ende des Radios, es hört nie auf.
-            let home = self.player.home().and_then(|h| h.link);
-            let radio = call.queue().current().filter(|t| {
-                self.player.is_filler(&t.data::<Item>()) && home.as_ref() != Some(&track.entry.link)
+            let current = call.queue().current().filter(|t| {
+                next.reason == Reason::Wish && self.player.is_filler(&t.data::<Item>())
             });
-            add(
+            let origin = Origin {
+                user: None,
+                reason: next.reason,
+                radio,
+            };
+            enqueue(
                 &self.ctx,
                 &self.call,
                 &mut call,
                 &self.player,
                 track,
                 ready,
-                None,
+                origin,
             );
-            if let Some(radio) = radio {
-                let _ = radio.stop();
+            if let Some(current) = current {
+                let _ = current.stop();
             }
         }
     }
@@ -881,6 +1159,10 @@ impl Link {
         let mut alone: Option<Instant> = None;
         while self.is_current() {
             let channel = self.call.lock().await.current_channel();
+            if !self.is_current() {
+                // Inzwischen neu verbunden, das hier beträfe schon die neue Verbindung.
+                break;
+            }
             let Some(channel) = channel else {
                 // Jemand hat den Bot aus dem Kanal entfernt.
                 self.player.leave(&self.voice, self.guild).await;
@@ -919,7 +1201,7 @@ impl Link {
                 run.channel,
                 std::mem::take(&mut run.fresh),
                 run.repeat,
-                run.pending.front().map(label),
+                run.pending.front().map(|next| label(&next.entry)),
                 run.pending.len(),
             )
         };
@@ -1170,7 +1452,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn stop_keeps_the_radio_quiet_until_the_next_wish() {
+    async fn staying_survives_a_restart() {
         let player = Player::default();
         assert!(player.home().is_none());
         lock(&player.settings).home = Some(Home {
@@ -1243,27 +1525,49 @@ mod tests {
         assert_eq!(player.intro(UserId::new(8)), None);
     }
 
-    fn track(name: &str) -> Track {
+    fn item(name: &str, reason: Reason) -> Item {
         let mut entry = Entry::new(name);
         entry.title = name.into();
-        let item = Item {
+        Item {
             title: name.into(),
             entry,
             user: None,
             length: None,
             votes: Mutex::default(),
+            reason,
+            radio: false,
             audio: Audio::File(name.into()),
             position: Arc::default(),
             dropped: AtomicBool::new(false),
-        };
+        }
+    }
+
+    fn track(name: &str, reason: Reason) -> Track {
         // Der Inhalt spielt hier keine Rolle, ohne Verbindung läuft nichts.
-        Track::new_with_data(vec![0u8; 64].into(), Arc::new(item))
+        Track::new_with_data(vec![0u8; 64].into(), Arc::new(item(name, reason)))
+    }
+
+    fn next(link: &str, reason: Reason) -> Next {
+        let entry = Entry::new(link);
+        Next { entry, reason }
+    }
+
+    fn links(player: &Player) -> Vec<String> {
+        player.pending().into_iter().map(|e| e.link).collect()
+    }
+
+    fn stay(player: &Player, link: &str) -> Reason {
+        lock(&player.settings).home = Some(Home {
+            channel: ChannelId::new(5),
+            link: Some(link.into()),
+        });
+        Reason::Home(link.into())
     }
 
     async fn queue(names: &[&str]) -> SharedCall {
         let mut call = Call::standalone(GuildId::new(1), UserId::new(1));
         for name in names {
-            call.enqueue_with_preload(track(name), None);
+            call.enqueue_with_preload(track(name, Reason::Wish), None);
         }
         Arc::new(AsyncMutex::new(call))
     }
@@ -1278,7 +1582,7 @@ mod tests {
     async fn remove_counts_loaded_and_waiting_titles_together() {
         let player = Player::default();
         let call = queue(&["a", "b", "c"]).await;
-        player.queue_later(["d", "e"].map(Entry::new));
+        player.wish(["d", "e"].map(Entry::new));
         // Den laufenden Titel beendet `/skip`, nicht `/remove`.
         assert_eq!(player.remove(&call, 0, None).await, None);
         assert_eq!(player.remove(&call, 5, None).await, None);
@@ -1300,7 +1604,7 @@ mod tests {
         assert_eq!(found, ["a", "b", "c", "d"]);
 
         // Mit wartenden Titeln mischen sich die geladenen darunter.
-        player.queue_later(["e", "f"].map(Entry::new));
+        player.wish(["e", "f"].map(Entry::new));
         assert_eq!(player.shuffle(&call).await, 5);
         assert_eq!(titles(&call).await, ["a"]);
         let mut links: Vec<_> = player.pending().into_iter().map(|e| e.link).collect();
@@ -1311,11 +1615,183 @@ mod tests {
         assert_eq!(Player::default().shuffle(&empty).await, 0);
     }
 
+    #[tokio::test]
+    async fn nothing_follows_the_last_title_unless_switched_on() {
+        let player = Player::default();
+        let auto = next("a", Reason::Autoplay);
+        let (round, _) = player.start_refill().unwrap();
+        // Ohne Autoplay und Dauerbetrieb kommt auch ein fertiger Vorschlag nicht an.
+        player.fill(auto.clone(), round);
+        assert!(player.pending().is_empty());
+
+        player.set_autoplay(true);
+        player.fill(auto.clone(), round);
+        assert_eq!(links(&player), ["a"]);
+        // Abgeschaltet, bevor er lädt.
+        player.set_autoplay(false);
+        let call = queue(&["x"]).await;
+        let guard = call.lock().await;
+        player.tidy(&guard);
+        drop(guard);
+        assert!(player.pending().is_empty());
+        // Abgeschaltet, während er lädt.
+        assert!(!player.fits(&auto, round, 0));
+        player.set_autoplay(true);
+        assert!(player.fits(&auto, round, 0));
+        // Inzwischen läuft schon etwas anderes.
+        assert!(!player.fits(&auto, round, 1));
+    }
+
+    #[tokio::test]
+    async fn a_wish_goes_before_everything_automatic() {
+        let player = Player::default();
+        let home = stay(&player, "liste");
+        player.set_autoplay(true);
+        let (round, _) = player.start_refill().unwrap();
+        let radio = next("liste", home.clone());
+        assert!(player.fits(&radio, round, 0));
+
+        player.wish([Entry::new("a")]);
+        assert!(!player.fits(&radio, round, 0));
+        assert!(!player.fits(&next("x", Reason::Autoplay), round, 0));
+        player.fill(next("x", Reason::Autoplay), round);
+        assert_eq!(links(&player), ["a"]);
+
+        // Der Rest der Radioliste folgt nach allen Wünschen, auch nach späteren.
+        player.unfold(&home, round, ["1", "2"].map(Entry::new).into());
+        player.wish([Entry::new("b")]);
+        assert_eq!(links(&player), ["a", "b", "1", "2"]);
+        // Der Rest einer gewünschten Liste bleibt an ihrer Stelle.
+        let (first, round) = player.advance().unwrap();
+        assert_eq!(first, next("a", Reason::Wish));
+        player.unfold(&Reason::Wish, round, ["a2", "a3"].map(Entry::new).into());
+        assert_eq!(links(&player), ["a2", "a3", "b", "1", "2"]);
+
+        // Ohne Dauerbetrieb verschwindet nur, was von selbst kam.
+        lock(&player.settings).home = None;
+        let call = queue(&[]).await;
+        let guard = call.lock().await;
+        player.tidy(&guard);
+        drop(guard);
+        assert_eq!(links(&player), ["a2", "a3", "b"]);
+    }
+
+    #[tokio::test]
+    async fn loaded_titles_of_a_removed_radio_list_do_not_start() {
+        let player = Player::default();
+        let home = stay(&player, "liste");
+        let call = queue(&[]).await;
+        let mut guard = call.lock().await;
+        for (name, reason) in [("1", &home), ("2", &home), ("a", &Reason::Wish)] {
+            guard.enqueue_with_preload(track(name, reason.clone()), None);
+        }
+        player.tidy(&guard);
+        assert_eq!(guard.queue().len(), 3);
+        stay(&player, "andere");
+        player.tidy(&guard);
+        drop(guard);
+        // Der laufende Titel spielt zu Ende, der Wunsch bleibt.
+        assert_eq!(titles(&call).await, ["1", "a"]);
+    }
+
+    #[tokio::test]
+    async fn nothing_that_was_loading_starts_after_a_stop() {
+        let player = Player::default();
+        stay(&player, "radio");
+        let call = queue(&["x"]).await;
+        player.wish(["a", "b"].map(Entry::new));
+        let (loading, round) = player.advance().unwrap();
+        assert!(player.fits(&loading, round, 1));
+        player.clear(&call).await;
+        assert!(!player.fits(&loading, round, 0));
+        player.unfold(&Reason::Wish, round, [Entry::new("a2")].into());
+        // Auch der Rest einer Liste, deren erster Titel gerade noch durchkam.
+        player.queue_later([Entry::new("c")]);
+        assert!(player.pending().is_empty() && titles(&call).await.is_empty());
+        // Auch nach langer Pause darf das Radio nicht von selbst neu starten.
+        lock(&player.run).refilled = Some(Instant::now() - REFILL);
+        assert!(player.start_refill().is_none());
+        player.wish([Entry::new("d")]);
+        let (wish, round) = player.advance().unwrap();
+        assert!(player.fits(&wish, round, 0));
+        assert!(player.start_refill().is_some());
+
+        lock(&player.run).started = true;
+        player.queue_later([Entry::new("e")]);
+        assert_eq!(links(&player), ["e"]);
+    }
+
+    #[tokio::test]
+    async fn a_title_returns_only_while_the_queue_repeats() {
+        let player = Player::default();
+        let call = queue(&[]).await;
+        let long = Duration::from_secs(60);
+        let round = lock(&player.run).round;
+        let wish = item("a", Reason::Wish);
+        assert!(!player.ended(&wish, round, long));
+        player.set_repeat(&call, "titel").await;
+        assert!(!player.ended(&wish, round, long));
+
+        player.set_repeat(&call, "warteschlange").await;
+        assert!(!player.ended(&wish, round, Duration::ZERO));
+        assert!(!player.ended(&item("r", Reason::Home("r".into())), round, long));
+        // Solange er zurückkommt, ist die Warteschlange nicht wirklich leer.
+        assert!(player.ended(&wish, round, long));
+        assert!(player.start_refill().is_none());
+        assert!(player.returned(round));
+        assert!(player.start_refill().is_some());
+
+        // Abgeschaltet oder gestoppt, während er neu lädt.
+        assert!(player.ended(&wish, round, long));
+        player.set_repeat(&call, "aus").await;
+        assert!(!player.returned(round));
+        player.set_repeat(&call, "warteschlange").await;
+        assert!(player.ended(&wish, round, long));
+        player.clear(&call).await;
+        player.set_repeat(&call, "warteschlange").await;
+        assert!(!player.returned(round) && !player.ended(&wish, round, long));
+
+        // Wartet noch etwas, stellt er sich hinten an.
+        let round = lock(&player.run).round;
+        player.wish([Entry::new("b")]);
+        assert!(!player.ended(&wish, round, long));
+        assert_eq!(links(&player), ["b", "a"]);
+        player.set_repeat(&call, "aus").await;
+        assert_eq!(links(&player), ["b"]);
+    }
+
+    #[test]
+    fn a_greeting_never_starts_the_radio() {
+        let player = Player::default();
+        stay(&player, "radio");
+        player.reset();
+        lock(&player.run).guest = true;
+        assert!(player.start_refill().is_none());
+        lock(&player.run).guest = false;
+        assert!(player.start_refill().is_some());
+    }
+
+    /// Ein Link aus einem YouTube-Mix meint das Video, nicht die endlose Liste dahinter.
+    #[test]
+    fn a_video_from_a_mix_is_a_single_title() {
+        use super::super::{library, parse_url};
+        for link in [
+            "https://www.youtube.com/watch?v=aqz-KE-bpKQ&list=RDaqz-KE-bpKQ&start_radio=1",
+            "https://www.youtube.com/watch?list=RDMM&index=4&v=aqz-KE-bpKQ",
+            "https://music.youtube.com/watch?v=aqz-KE-bpKQ&list=RDAMVMaqz-KE-bpKQ",
+            "https://youtu.be/aqz-KE-bpKQ?list=RDaqz-KE-bpKQ",
+        ] {
+            let found = library::identify(&parse_url(link).unwrap());
+            let video = library::Item::Youtube("aqz-KE-bpKQ".into());
+            assert_eq!(found, Ok(Some(video)), "{link}");
+        }
+    }
+
     #[test]
     fn a_new_connection_forgets_the_old_run() {
         let player = Player::default();
         let first = player.reset();
-        player.queue_later([Entry::new("x")]);
+        player.wish([Entry::new("x")]);
         assert_eq!(player.pending().len(), 1);
         let second = player.reset();
         assert!(!player.is_current(first) && player.is_current(second));

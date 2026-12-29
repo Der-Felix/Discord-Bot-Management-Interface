@@ -40,7 +40,13 @@ Jede Anfrage prüft Sitzung und Recht. `401` heißt nicht angemeldet, `403` ange
 
 `GET /api/music/sources` liefert die globalen HTTPS-Ordner als JSON-Array. `PUT /api/music/sources` ersetzt die Liste mit bis zu 32 Ordnern. Mit `yt-dlp` ist die Liste für Downloads nicht nötig (siehe README). Der Server validiert die Einträge und ersetzt die Konfigurationsdatei im Musikordner atomar.
 
-`PUT /api/music/cookies` nimmt den Inhalt einer `cookies.txt` als JSON-Text (bis 512 KiB, Netscape-Format) und legt ihn verschlüsselt als `cookies.sealed` in den Musikordner, `DELETE` löscht ihn. Alle drei Anfragen, auch `GET`, antworten nur mit `{"saved": 1767225600}` oder `null`. Für jeden Lauf von `yt-dlp` entsteht eine eigene Abschrift `.cookies-….txt`, nur für das eigene Konto lesbar, die danach verschwindet.
+### Musik-Anmeldung ab 0.16.0
+
+Für `/api/music/cookies` brauchst du Adminrechte. Für `/api/bots/{id}/music/cookies` und `/api/bots/{id}/servers/{server}/music/cookies` brauchst du Besitzerrechte am Bot. Der Server muss diesem Bot bekannt sein. Gäste sind ausgeschlossen.
+
+- `GET` liefert `saved` als Unix-Zeit in Sekunden oder `null`. Beim Bot und beim Server nennt `source` die gültige Ebene (`server`, `bot`, `global` oder `none`). Inhalte werden nie ausgegeben.
+- `POST` mit `{}` gibt eine einmalige Aufgabe für diese Sitzung und diesen Pfad aus. Sie gilt zwei Minuten. `web/upload.js` verschlüsselt damit eine manuell gewählte Datei im Netscape-Format bis 512 KiB. `PUT` akzeptiert ausschließlich den verschlüsselten JSON-Umschlag. Der frühere Klartext-Upload entfällt. `DELETE` entfernt nur die gewählte Ebene. Für alle drei Methoden kann eine erneute Bestätigung mit Status 428 erforderlich sein.
+- Ein Server verwendet seine eigenen Cookies, andernfalls die des Bots oder zuletzt die globalen. Die Anmeldung und der Zwischenspeicher liegen je nach Bereich im Musikordner, unter `.bots/{uuid}` oder unter `.bots/{uuid}/{server}`. Ein nicht entschlüsselbarer Eintrag wechselt nicht auf ein anderes Konto.
 
 Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 
