@@ -225,10 +225,8 @@ pub(super) async fn media(link: &str, dir: &Path) -> Result<PathBuf, String> {
         Err(e) => return Err(e.into()),
     };
     let tool = ytdlp::Tool::find(&library::root(), is_public).ok_or(tr(ytdlp::MISSING))?;
-    let media = tool
-        .fetch(&Entry::new(link), dir)
-        .await?
-        .ok_or(tr(NOTHING))?;
+    let media = tool.fetch(&Entry::new(link), dir).await;
+    let media = media.map_err(ytdlp::Failure::noted)?.ok_or(tr(NOTHING))?;
     Ok(media.path)
 }
 
@@ -259,8 +257,21 @@ pub(super) async fn live_title(link: &str) -> Result<Option<String>, String> {
     match tool.list(&Entry::new(link)).await {
         Ok(ytdlp::Listing::Single { title, live: true }) => Ok(Some(title)),
         Ok(_) => Ok(None),
-        Err(e) if e.contains("not currently live") => Ok(None),
-        Err(e) => Err(e),
+        Err(e) if e.full.contains("not currently live") => Ok(None),
+        // Diese Frage kommt alle paar Minuten wieder und würde das Protokoll füllen.
+        Err(e) => Err(e.shown),
+    }
+}
+
+/// Derselbe Grund für das Dashboard. Dort steht auch, was gegen eine verlangte Anmeldung
+/// hilft. Muss in der Sprache laufen, in der `text` entstand.
+pub(super) fn advice(text: String) -> String {
+    match text.strip_suffix(tr(ytdlp::SIGN_IN)) {
+        Some(start) => format!(
+            "{start}{} Versuch es später noch einmal. Ein Admin kann unter „Musikquellen verwalten“ Cookies hinterlegen.",
+            ytdlp::SIGN_IN
+        ),
+        None => text,
     }
 }
 
@@ -327,7 +338,7 @@ async fn open(client: &Client, entry: &Entry) -> Result<Found, String> {
     let direct = video || entry.item.is_some();
     let mut live = None;
     if !direct {
-        match tool.list(&entry).await? {
+        match tool.list(&entry).await.map_err(ytdlp::Failure::noted)? {
             ytdlp::Listing::Many(entries) => return Ok(Found::More(entries)),
             ytdlp::Listing::Single { title, live: true } => live = Some(title),
             ytdlp::Listing::Single { .. } => {}
@@ -338,7 +349,8 @@ async fn open(client: &Client, entry: &Entry) -> Result<Found, String> {
             return Ok(track(path, entry));
         }
         if video {
-            if let ytdlp::Listing::Single { title, live: true } = tool.list(&entry).await? {
+            let found = tool.list(&entry).await.map_err(ytdlp::Failure::noted)?;
+            if let ytdlp::Listing::Single { title, live: true } = found {
                 live = Some(title);
             }
         }
@@ -444,7 +456,8 @@ async fn import(
         return Err(tr("Musikspeicher voll. Bitte wende dich an den Bot-Betreiber.").into());
     }
     let work = WorkDir::create(&dir).await?;
-    let Some(media) = tool.fetch(entry, work.path()).await? else {
+    let media = tool.fetch(entry, work.path()).await;
+    let Some(media) = media.map_err(ytdlp::Failure::noted)? else {
         return Ok(None);
     };
     let name = match source.and(Url::parse(&entry.link).ok()) {

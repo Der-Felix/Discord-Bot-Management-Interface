@@ -316,6 +316,7 @@ Schaltet einen Befehl aus oder wieder ein	Matikan atau nyalakan lagi perintah
 Steht in Discord unter dem Namen	Tampil di bawah nama di Discord
 Um wen es geht	Tentang siapa
 Wartezeit je Mitglied, z. B. 30s oder 5m	Cooldown per anggota, mis. 30s atau 5m
+YouTube verlangt gerade eine Anmeldung.	YouTube sedang meminta login.
 Zum Beispiel #5865f2	Contohnya #5865f2
 Überschrift, macht daraus eine Karte	Judul, menjadikannya sebuah kartu
 Eigener Sound vom Soundboard	Suara kustom dari soundboard

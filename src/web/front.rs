@@ -108,6 +108,35 @@ async fn bots(a: &Access, m: &Monitor) -> ApiResult<Response> {
     Ok(legal::html(page))
 }
 
+/// Wo Besucher die oeffentlichen Bots finden.
+pub struct Place {
+    /// Die Seite mit allen Bots, ohne Schraegstrich am Ende.
+    pub all: String,
+    /// Davor gehoert die Nummer eines Bots.
+    pub bots: String,
+    /// Nur auf dem Geraet selbst zu erreichen.
+    pub local: bool,
+    /// Es ist die Adresse des Dashboards. Das laesst sich nicht einbetten.
+    pub front: bool,
+}
+
+/// Die eigene Adresse der Statusseite. Ohne sie das Dashboard, wenn seine Startseite die
+/// Bots zeigt, sonst bleibt nur das Geraet selbst.
+pub async fn place(a: &Access, m: &Monitor) -> ApiResult<Place> {
+    let own = match m.url() {
+        None if a.front().await? == Front::Bots => a.own(),
+        _ => None,
+    };
+    let front = own.is_some();
+    let all = own.map_or_else(|| m.home(), |own| format!("https://{own}"));
+    Ok(Place {
+        bots: format!("{all}{}", if front { "/bot/" } else { "/" }),
+        all,
+        local: !front && m.url().is_none(),
+        front,
+    })
+}
+
 async fn only_with_bots(a: &Access) -> ApiResult<()> {
     match a.front().await? {
         Front::Bots => Ok(()),

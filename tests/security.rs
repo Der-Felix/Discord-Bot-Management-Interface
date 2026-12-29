@@ -712,6 +712,7 @@ async fn rights() {
         "/api/feeds",
         "/api/log",
         "/api/music/sources",
+        "/api/music/cookies",
     ] {
         for method in ["GET", "POST", "PUT", "DELETE"] {
             let res = ask(&t.app, &t.anna, method, path, json!({})).await;

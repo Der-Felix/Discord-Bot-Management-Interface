@@ -316,6 +316,7 @@ Schaltet einen Befehl aus oder wieder ein	Désactive ou réactive une commande
 Steht in Discord unter dem Namen	Affiché sous le nom dans Discord
 Um wen es geht	De qui il s'agit
 Wartezeit je Mitglied, z. B. 30s oder 5m	Délai par membre, p. ex. 30s ou 5m
+YouTube verlangt gerade eine Anmeldung.	YouTube demande une connexion en ce moment.
 Zum Beispiel #5865f2	Par exemple #5865f2
 Überschrift, macht daraus eine Karte	Titre, transforme le message en carte
 Eigener Sound vom Soundboard	Son perso de la soundboard

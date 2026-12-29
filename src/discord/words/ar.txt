@@ -316,6 +316,7 @@ Schaltet einen Befehl aus oder wieder ein	إيقاف أمر أو إعادة تش
 Steht in Discord unter dem Namen	يظهر تحت الاسم في Discord
 Um wen es geht	عمن يدور الأمر
 Wartezeit je Mitglied, z. B. 30s oder 5m	مدة الانتظار لكل عضو، مثل 30s أو 5m
+YouTube verlangt gerade eine Anmeldung.	يطلب YouTube تسجيل الدخول حاليًا.
 Zum Beispiel #5865f2	مثلا ‎#5865f2
 Überschrift, macht daraus eine Karte	عنوان، ويحول الرد إلى بطاقة
 Eigener Sound vom Soundboard	صوت مخصص من لوحة الأصوات

@@ -1,6 +1,6 @@
 //! Steuerung der Musik aus dem Dashboard.
 
-use crate::discord::tr;
+use crate::discord::{language, tr};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
@@ -175,7 +175,9 @@ pub async fn state(bot: &Bot, guild: GuildId) -> Result<State, String> {
         effects: EFFECTS.iter().map(|(name, _)| *name).collect(),
         repeat: player.repeat().name(),
         autoplay: player.autoplay(),
-        notice: player.notice(),
+        notice: player
+            .notice()
+            .map(|text| language::within(&bot.store(), guild, || sources::advice(text))),
     })
 }
 

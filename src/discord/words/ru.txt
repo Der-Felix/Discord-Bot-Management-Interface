@@ -316,6 +316,7 @@ Schaltet einen Befehl aus oder wieder ein	Отключает или снова �
 Steht in Discord unter dem Namen	Показывается под названием в Discord
 Um wen es geht	О ком речь
 Wartezeit je Mitglied, z. B. 30s oder 5m	Кулдаун на участника, напр. 30s или 5m
+YouTube verlangt gerade eine Anmeldung.	YouTube сейчас требует входа в аккаунт.
 Zum Beispiel #5865f2	Например #5865f2
 Überschrift, macht daraus eine Karte	Заголовок, делает из этого карточку
 Eigener Sound vom Soundboard	Свой звук из звуковой панели

@@ -58,9 +58,9 @@ impl Secret {
         })
     }
 
-    /// Schluessel eines Zertifikats in einer Zeile. `tls` hat ihn schon geprueft.
+    /// Schluessel eines Zertifikats oder Cookies in einer Zeile. Beides ist schon geprueft.
     pub fn parse_long(raw: &str) -> Option<Self> {
-        let ok = raw.len() <= 100_000 && raw.bytes().all(|b| b.is_ascii_graphic());
+        let ok = raw.len() <= 1_000_000 && raw.bytes().all(|b| b.is_ascii_graphic());
         ok.then(|| Self {
             raw: raw.to_owned(),
             sealed: Arc::default(),

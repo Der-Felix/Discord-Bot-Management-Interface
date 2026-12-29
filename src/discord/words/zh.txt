@@ -316,6 +316,7 @@ Schaltet einen Befehl aus oder wieder ein	关闭或重新开启某个命令
 Steht in Discord unter dem Namen	在 Discord 中显示在名称下方
 Um wen es geht	关于谁
 Wartezeit je Mitglied, z. B. 30s oder 5m	每位成员的冷却时间，例如 30s 或 5m
+YouTube verlangt gerade eine Anmeldung.	YouTube 目前要求登录。
 Zum Beispiel #5865f2	例如 #5865f2
 Überschrift, macht daraus eine Karte	标题（填写后变为卡片样式）
 Eigener Sound vom Soundboard	来自音效板的自定义音效

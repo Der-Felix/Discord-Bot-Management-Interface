@@ -1,5 +1,6 @@
 //! Lädt, listet und streamt beliebige Adressen mit yt-dlp, ohne Grenze für Anbieter,
-//! Größe oder Dauer. Eigene Optionen und Cookies legt der Betreiber in den Musikordner.
+//! Größe oder Dauer. Eigene Optionen legt der Betreiber in den Musikordner, Cookies
+//! hinterlegt er im Dashboard, siehe `cookies`.
 //!
 //! Der gesamte Verkehr läuft über einen lokalen Proxy, der nur öffentliche Adressen
 //! verbindet. Sonst könnten Servermitglieder über Links und Weiterleitungen das
@@ -8,7 +9,10 @@ use super::{
     audio::{decode, Pipe},
     search, shorten,
 };
-use crate::discord::tr;
+use crate::{
+    discord::{music::cookies::Jar, tr},
+    journal::{self, Level},
+};
 use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -28,10 +32,12 @@ use tokio::{
 
 pub(super) const MISSING: &str = "yt-dlp fehlt beim Bot-Host.";
 const FAILED: &str = "yt-dlp konnte diesen Link nicht laden.";
+/// Mehr hilft Mitgliedern nicht. Was ein Admin tun kann, ergänzt das Dashboard.
+pub(super) const SIGN_IN: &str = "YouTube verlangt gerade eine Anmeldung.";
 const MEDIA: &str = "media";
 /// Optionen des Betreibers im Musikordner, eine je Zeile wie in `yt-dlp.conf`.
 const CONFIG: &str = "yt-dlp.conf";
-const COOKIES: &str = "cookies.txt";
+
 /// Große Kanäle haben Tausende Einträge.
 const LIST_TIME: Duration = Duration::from_secs(300);
 /// YouTube lehnt einen Teil der Dateiadressen grundlos mit 403 ab. Jeder Versuch
@@ -163,8 +169,37 @@ fn temporary(error: &str) -> bool {
         .any(|t| error.contains(t))
 }
 
-/// Letzte Fehlerzeile von yt-dlp, gekürzt und ohne Markdown.
-fn reason(stderr: &str) -> String {
+/// Warum es nicht ging: kurz für Discord und vollständig für das Protokoll.
+#[derive(Debug, PartialEq)]
+pub(super) struct Failure {
+    pub shown: String,
+    pub full: String,
+}
+
+impl From<&str> for Failure {
+    fn from(text: &str) -> Self {
+        Self {
+            shown: text.into(),
+            full: text.into(),
+        }
+    }
+}
+
+impl Failure {
+    /// Hält den vollständigen Fehler im Protokoll des Bots fest.
+    pub fn noted(self) -> String {
+        journal::note(Level::Warn, "music", &self.full);
+        self.shown
+    }
+}
+
+/// So weist YouTube Anfragen ab, die ihm verdächtig vorkommen.
+fn wants_sign_in(line: &str) -> bool {
+    line.contains("Sign in to confirm") && line.contains("not a bot")
+}
+
+/// Letzte Fehlerzeile von yt-dlp, für Discord gekürzt und ohne Markdown.
+fn reason(stderr: &str) -> Failure {
     let Some(line) = stderr
         .lines()
         .rev()
@@ -172,8 +207,19 @@ fn reason(stderr: &str) -> String {
     else {
         return tr(FAILED).into();
     };
-    let line = line.split("; please report").next().unwrap_or(line);
-    format!("{} `{}`", tr(FAILED), shorten(&line.replace('`', "'"), 300))
+    let short = line.split("; please report").next().unwrap_or(line);
+    let shown = match wants_sign_in(line) {
+        true => tr(SIGN_IN).into(),
+        false => format!(
+            "{} `{}`",
+            tr(FAILED),
+            shorten(&short.replace('`', "'"), 300)
+        ),
+    };
+    Failure {
+        shown,
+        full: format!("yt-dlp: {line}"),
+    }
 }
 
 /// Programmordner von FFmpeg, falls es neben dem Programm liegt. Sonst gilt der PATH.
@@ -282,7 +328,7 @@ impl Tool {
         })
     }
 
-    fn command(&self, proxy: SocketAddr) -> Command {
+    fn command(&self, proxy: SocketAddr, jar: Option<&Jar>) -> Command {
         let mut cmd = Command::new(&self.exe);
         #[cfg(windows)]
         cmd.creation_flags(0x08000000);
@@ -297,9 +343,8 @@ impl Tool {
         if config.is_file() {
             cmd.arg("--config-locations").arg(config);
         }
-        let cookies = self.root.join(COOKIES);
-        if cookies.is_file() {
-            cmd.arg("--cookies").arg(cookies);
+        if let Some(jar) = jar {
+            cmd.arg("--cookies").arg(&jar.path);
         }
         if let Some(dir) = ffmpeg_dir() {
             cmd.arg("--ffmpeg-location").arg(dir);
@@ -331,9 +376,10 @@ impl Tool {
         cmd.arg("--").arg(link);
     }
 
-    async fn run(&self, build: impl FnOnce(&mut Command)) -> Result<std::process::Output, String> {
+    async fn run(&self, build: impl FnOnce(&mut Command)) -> Result<std::process::Output, Failure> {
         let (listener, addr) = listen().await.map_err(|_| tr(FAILED))?;
-        let mut cmd = self.command(addr);
+        let jar = Jar::open(&self.root);
+        let mut cmd = self.command(addr, jar.as_ref());
         build(&mut cmd);
         tokio::select! {
             _ = proxy(listener, self.allow) => Err(tr(FAILED).into()),
@@ -345,7 +391,7 @@ impl Tool {
     }
 
     /// Was sich hinter dem Link verbirgt, ohne etwas herunterzuladen.
-    pub async fn list(&self, entry: &Entry) -> Result<Listing, String> {
+    pub async fn list(&self, entry: &Entry) -> Result<Listing, Failure> {
         let run = self.run(|cmd| {
             Self::aim(
                 cmd.args(["--flat-playlist", "--dump-single-json"]),
@@ -365,14 +411,14 @@ impl Tool {
     }
 
     /// Lädt nach `dir` und liefert Datei und Titel. `None`: nichts Ladbares, z. B. ein Livestream.
-    pub async fn fetch(&self, entry: &Entry, dir: &Path) -> Result<Option<Media>, String> {
+    pub async fn fetch(&self, entry: &Entry, dir: &Path) -> Result<Option<Media>, Failure> {
         let mut attempt = 1;
         loop {
             // Eigener Ordner je Versuch, damit keine Reste weiterverwendet werden.
             let dir = dir.join(attempt.to_string());
             fs::create_dir(&dir).await.map_err(|_| tr(FAILED))?;
             match self.fetch_once(entry, &dir).await {
-                Err(e) if attempt < ATTEMPTS && temporary(&e) => {
+                Err(e) if attempt < ATTEMPTS && temporary(&e.full) => {
                     tracing::info!("yt-dlp: Versuch {attempt} abgelehnt, neuer Versuch");
                     tokio::time::sleep(Duration::from_millis(500) * attempt).await;
                     attempt += 1;
@@ -382,7 +428,7 @@ impl Tool {
         }
     }
 
-    async fn fetch_once(&self, entry: &Entry, dir: &Path) -> Result<Option<Media>, String> {
+    async fn fetch_once(&self, entry: &Entry, dir: &Path) -> Result<Option<Media>, Failure> {
         let output = self
             .run(|cmd| {
                 let cmd = cmd.current_dir(dir).args([
@@ -452,7 +498,8 @@ impl Live {
     pub async fn start(&self) -> std::io::Result<Pipe> {
         let missing = || std::io::Error::other("kein Datenstrom");
         let (listener, addr) = listen().await?;
-        let mut cmd = self.tool.command(addr);
+        let jar = Jar::open(&self.tool.root);
+        let mut cmd = self.tool.command(addr, jar.as_ref());
         cmd.args(["--quiet", "--playlist-items", "1", "--output", "-"])
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
@@ -464,6 +511,7 @@ impl Live {
             out,
             processes: vec![source, ffmpeg],
             task: tokio::spawn(proxy(listener, self.tool.allow)).abort_handle(),
+            _jar: jar,
         })
     }
 }
@@ -491,7 +539,7 @@ mod tests {
             "ytsearch1:x; rm -rf / && $(calc) `calc` | calc",
             "ytsearch1:--exec calc\n--exec calc",
         ] {
-            let mut cmd = tool.command(([127, 0, 0, 1], 1).into());
+            let mut cmd = tool.command(([127, 0, 0, 1], 1).into(), None);
             Tool::aim(&mut cmd, evil);
             let args: Vec<_> = cmd.as_std().get_args().collect();
             let end = args.iter().position(|arg| *arg == "--").unwrap();
@@ -512,15 +560,51 @@ mod tests {
     #[test]
     fn errors_are_short_and_plain() {
         let text = "WARNING: x\nERROR: [a] 1: `Weg`; please report this issue on https://x\n";
-        assert_eq!(reason(text), format!("{FAILED} `[a] 1: 'Weg'`"));
-        assert_eq!(reason("kaputt"), FAILED);
+        assert_eq!(reason(text).shown, format!("{FAILED} `[a] 1: 'Weg'`"));
+        assert_eq!(reason("kaputt"), FAILED.into());
+    }
+
+    #[test]
+    fn a_demanded_sign_in_is_said_plainly_and_logged_in_full() {
+        // YouTube schreibt den Apostroph mal gerade, mal gebogen.
+        for quote in ["'", "’"] {
+            let line = format!("[youtube] 90RLzVUuXe4: Sign in to confirm you{quote}re not a bot. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ");
+            let found = reason(&format!("WARNING: x\nERROR: {line}\n"));
+            assert_eq!(found.shown, SIGN_IN);
+            assert_eq!(found.full, format!("yt-dlp: {line}"));
+            assert!(!temporary(&found.full));
+        }
+        // Eine Altersprüfung ist etwas anderes.
+        let age = reason("ERROR: [youtube] x: Sign in to confirm your age");
+        assert!(age.shown.starts_with(FAILED));
+    }
+
+    #[tokio::test]
+    #[ignore = "braucht Internet und yt-dlp"]
+    async fn ytdlp_reads_the_copy_of_the_cookies() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let line = ".example.org\tTRUE\t/\tTRUE\t1893456000.5\tA\tB";
+        crate::discord::music::cookies::save(&root, line).unwrap();
+        let tool = Tool::find(&root, super::super::is_public).unwrap();
+        let entry = Entry::new("https://www.youtube.com/watch?v=aqz-KE-bpKQ");
+        let found = tool.list(&entry).await.unwrap();
+        assert!(matches!(found, Listing::Single { live: false, .. }));
+        // Nur die verschlüsselte Fassung bleibt.
+        assert_eq!(std::fs::read_dir(&root).unwrap().count(), 1);
+        // Ein kaputtes Format fiele hier auf, yt-dlp bricht dann ab.
+        std::fs::remove_file(root.join("cookies.sealed")).unwrap();
+        std::fs::write(root.join("cookies.txt"), "kaputt").unwrap();
+        assert!(tool.list(&entry).await.is_err());
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
     fn only_download_errors_are_retried() {
         let text = "ERROR: unable to download video data: HTTP Error 403: Forbidden";
-        assert!(temporary(&reason(text)));
-        assert!(!temporary(&reason("ERROR: [youtube] x: Private video")));
+        assert!(temporary(&reason(text).full));
+        assert!(!temporary(
+            &reason("ERROR: [youtube] x: Private video").full
+        ));
         assert!(!temporary(MISSING));
     }
 

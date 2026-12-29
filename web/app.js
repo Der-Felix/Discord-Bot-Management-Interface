@@ -2889,8 +2889,38 @@ const sourceList = $("#sourceList");
 const sourcesError = $("#sourcesForm .err");
 const saveSources = $("#sourcesForm [type=submit]");
 const sourcesApi = (method, data) => request("", method, data, "/api/music/sources");
+const cookieFile = $("#cookieFile");
+// Der Server sagt nur, seit wann es Cookies gibt, nie, was darin steht.
+async function runCookies(method, data) {
+  sourcesError.textContent = "";
+  cookieFile.disabled = $("#cookieRemove").disabled = true;
+  try {
+    const { saved } = await request("", method, data, "/api/music/cookies");
+    $("#cookieState").textContent = saved ? "Hinterlegt seit " + when(saved) + "." : "Es sind keine Cookies hinterlegt.";
+    $("#cookieRemove").hidden = !saved;
+    if (method === "PUT") message("Cookies hinterlegt. Sie gelten ab dem nächsten Titel.");
+    if (method === "DELETE") message("Cookies gelöscht.");
+  } catch (error) {
+    sourcesError.textContent = error.message;
+  }
+  cookieFile.disabled = $("#cookieRemove").disabled = false;
+}
+cookieFile.onchange = async () => {
+  const file = cookieFile.files[0];
+  if (!file) return;
+  if (file.size > 512 * 1024) sourcesError.textContent = "Die Datei ist zu groß, erlaubt sind 512 KiB.";
+  else await runCookies("PUT", await file.text());
+  // Dieselbe Datei soll sich gleich noch einmal wählen lassen.
+  cookieFile.value = "";
+  cookieFile.dispatchEvent(new Event("cleared"));
+};
+$("#cookieRemove").onclick = () =>
+  ask("Cookies löschen?", "Titel, für die eine Seite eine Anmeldung verlangt, laden dann nicht mehr. Das gilt für alle Bots.", "Löschen", () => runCookies("DELETE"));
 $("#openSources").onclick = async () => {
   sourcesError.textContent = "";
+  $("#cookieState").textContent = "Wird geladen …";
+  $("#cookieRemove").hidden = true;
+  runCookies("GET");
   sourceList.value = "";
   sourceList.placeholder = "Wird geladen …";
   saveSources.disabled = sourceList.disabled = true;

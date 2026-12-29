@@ -17,7 +17,7 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use super::{asset, legal, parse, queue, Access, ApiError, ApiResult, Bots};
+use super::{asset, front, legal, parse, queue, Access, ApiError, ApiResult, Bots};
 use crate::legal::links;
 use crate::uptime::{extras::Extra, Error, Monitor, NewIncident};
 
@@ -27,6 +27,7 @@ const CSP: &str = "default-src 'self'; object-src 'none'; base-uri 'none'; form-
 
 pub(super) type Input<T> = Result<Json<T>, JsonRejection>;
 type Shared = Extension<Arc<Monitor>>;
+type Log = Extension<Arc<Access>>;
 
 impl From<Error> for ApiError {
     fn from(e: Error) -> Self {
@@ -67,44 +68,51 @@ pub fn routes() -> Router<Bots> {
         .route("/api/bots/{id}/uptime/incidents/{incident}/end", post(end))
 }
 
-async fn details(Extension(m): Shared, Path(bot): Path<String>) -> ApiResult<Json<Value>> {
+async fn details(
+    Extension(m): Shared,
+    Extension(a): Log,
+    Path(bot): Path<String>,
+) -> ApiResult<Json<Value>> {
     let details = m.details(&bot).await?;
-    let start = m.home();
+    let place = front::place(&a, &m).await?;
     Ok(Json(json!({
         "details": details,
-        "link": format!("{start}/{bot}"),
-        "all": start,
-        "local": m.url().is_none(),
+        "link": format!("{}{bot}", place.bots),
+        "all": place.all,
+        "local": place.local,
     })))
 }
 
 async fn show(
     Extension(m): Shared,
+    Extension(a): Log,
     Path(bot): Path<String>,
     body: Input<Shown>,
 ) -> ApiResult<Json<Value>> {
     let new = parse(body)?;
     m.show(&bot, new.shown, new.extras, new.about.as_deref())
         .await?;
-    details(Extension(m), Path(bot)).await
+    details(Extension(m), Extension(a), Path(bot)).await
 }
 
 async fn set_hook(
     Extension(m): Shared,
+    Extension(a): Log,
     Path(bot): Path<String>,
     body: Input<Hook>,
 ) -> ApiResult<Json<Value>> {
     m.set_hook(&bot, &parse(body)?.url).await?;
-    details(Extension(m), Path(bot)).await
+    details(Extension(m), Extension(a), Path(bot)).await
 }
 
 async fn add(
     Extension(m): Shared,
+    Extension(a): Log,
     Path(bot): Path<String>,
     body: Input<NewIncident>,
 ) -> ApiResult<Json<Value>> {
     m.add_incident(&bot, parse(body)?).await?;
-    details(Extension(m), Path(bot)).await
+    details(Extension(m), Extension(a), Path(bot)).await
 }
 
 /// Eine Zahl, die keine ist, meint eine Meldung, die es nicht gibt.
@@ -114,18 +122,20 @@ fn number(raw: &str) -> ApiResult<i64> {
 
 async fn end(
     Extension(m): Shared,
+    Extension(a): Log,
     Path((bot, incident)): Path<(String, String)>,
 ) -> ApiResult<Json<Value>> {
     m.end_incident(&bot, number(&incident)?).await?;
-    details(Extension(m), Path(bot)).await
+    details(Extension(m), Extension(a), Path(bot)).await
 }
 
 async fn remove(
     Extension(m): Shared,
+    Extension(a): Log,
     Path((bot, incident)): Path<(String, String)>,
 ) -> ApiResult<Json<Value>> {
     m.remove_incident(&bot, number(&incident)?).await?;
-    details(Extension(m), Path(bot)).await
+    details(Extension(m), Extension(a), Path(bot)).await
 }
 
 /// Die oeffentliche Seite. `/` zeigt alle freigegebenen Bots, `/{id}` nur einen.

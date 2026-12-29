@@ -38,7 +38,7 @@ mod moderation;
 mod modmail;
 mod music;
 mod net;
-pub(crate) use music::{parse_source, remote, sounds};
+pub(crate) use music::{cookies, parse_source, remote, sounds};
 pub(crate) use rank::Rank;
 mod panels;
 mod pets;

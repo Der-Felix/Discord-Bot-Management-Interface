@@ -724,6 +724,15 @@
         </label>
         <small id="sourceHint">Eine Adresse pro Zeile. Keine Zugangsdaten. YouTube- und andere Links gibst du
           direkt bei <code>/play</code> ein. Änderungen gelten für alle Bots.</small>
+        <section id="cookies">
+          <h3>Anmeldung bei YouTube und anderen Seiten</h3>
+          <p id="cookieState" role="status"></p>
+          <label>Cookies im Netscape-Format<input type="file" id="cookieFile" accept=".txt,text/plain" /></label>
+          <small>Verlangt eine Seite eine Anmeldung, lädt der Bot mit diesen Cookies. Alle Mitglieder nutzen damit
+            dein Konto dort, nimm am besten ein eigenes dafür. Eine Browser-Erweiterung speichert sie als
+            <code>cookies.txt</code>. Sie liegen verschlüsselt auf dem Server, und niemand sieht sie hier wieder.</small>
+          <button type="button" class="outline" id="cookieRemove" data-icon="trash">Cookies löschen</button>
+        </section>
         <p class="err" role="alert"></p>
         <div class="actions">
           <button type="button" class="outline close">Abbrechen</button>
@@ -1246,7 +1255,7 @@
           <input readonly aria-label="Link zur Statusseite" />
           <button type="button" class="outline">Kopieren</button>
         </div>
-        <small id="uptimeLocal">Dieser Link öffnet sich nur auf dem Gerät, auf dem das Programm läuft. Für Besucher brauchst du eine eigene Domain, siehe README.</small>
+        <small id="uptimeLocal">Dieser Link öffnet sich nur auf dem Gerät, auf dem das Programm läuft. Hat das Dashboard schon eine eigene Domain, stellt ein Admin unter „Statusseite“ → „Startseite“ auf „Öffentliche Bots“, dann gilt der Link überall. Sonst braucht die Statusseite eine eigene Domain, siehe README.</small>
         <fieldset id="uptimeExtras">
           <legend>Was die Seite noch zeigt</legend>
           <div>

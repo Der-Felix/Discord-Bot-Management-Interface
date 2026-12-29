@@ -222,6 +222,13 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
         .merge(feeds::routes())
         .route("/api/bots", get(list).post(create))
         .route("/api/music/sources", get(sources::list).put(sources::save))
+        .route(
+            "/api/music/cookies",
+            get(sources::cookies)
+                .put(sources::save_cookies)
+                .delete(sources::remove_cookies)
+                .layer(DefaultBodyLimit::max(sources::MAX)),
+        )
         .route("/api/log", get(journal::program))
         .route("/api/trouble", get(journal::trouble))
         .route("/api/activity", get(journal::activity))
@@ -700,6 +707,8 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
     Some(match (route, end) {
         ("/api/bots", _) => return None,
         ("/api/music/sources", _) => "Musikquellen geändert",
+        ("/api/music/cookies", _) if removed => "Cookies für Musik gelöscht",
+        ("/api/music/cookies", _) => "Cookies für Musik hinterlegt",
         (_, Some("")) if removed => "Bot gelöscht",
         (_, Some("")) => "Name, Module oder Regeln geändert",
         (_, Some("/token")) => "Token geändert",

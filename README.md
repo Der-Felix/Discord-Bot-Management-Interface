@@ -112,7 +112,7 @@ ssh -N -L 9090:127.0.0.1:9090 benutzer@server
 | Sichern | siehe [Sicherung an einem zweiten Ort](#sicherung-an-einem-zweiten-ort) |
 | Verlauf der Änderungen im Systemprotokoll | `journalctl -u discord-bmi --grep verlauf` |
 
-YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. Dann helfen eigene Cookies in `/var/lib/discord-bmi/music/cookies.txt`, siehe [Links mit yt-dlp laden](#links-mit-yt-dlp-laden).
+YouTube lehnt Anfragen aus Rechenzentren öfter ab als vom Anschluss zu Hause. Dann helfen eigene Cookies, siehe [Eigene Optionen und Anmeldung](#eigene-optionen-und-anmeldung).
 
 ### Eigene Domain mit HTTPS
 
@@ -339,8 +339,8 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 | Tag | Was du bekommst |
 |---|---|
 | `latest` | immer die neueste Version, das ist die Voreinstellung |
-| `0.13` oder `0` | die neueste aus dieser Reihe |
-| `0.13.0` | genau diese Version |
+| `0.14` oder `0` | die neueste aus dieser Reihe |
+| `0.14.0` | genau diese Version |
 
 **Aktualisieren:** `docker compose pull` und danach `docker compose up --detach`. Das Image wird jede Woche neu gebaut, damit `yt-dlp` und Debian aktuell bleiben. Es lohnt sich also auch ohne neue Version. Von selbst geht es zum Beispiel jeden Montag mit dieser Zeile in `crontab -e`, der Ordner ist deiner:
 
@@ -348,7 +348,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 30 6 * * 1 cd /opt/discord-bmi-docker && docker compose pull --quiet && docker compose up --detach
 ```
 
-**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.13.0` in die Datei `.env` neben `compose.yaml`.
+**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.14.0` in die Datei `.env` neben `compose.yaml`.
 
 **Selbst bauen:** `docker compose up --build --detach` baut das Image aus dem Quelltext.
 
@@ -559,7 +559,8 @@ Manche Funktionen brauchen eine Freigabe unter **Bot → Privileged Gateway Inte
 
 Liegt `yt-dlp` neben der Programmdatei oder im PATH, lädt `/play` jeden öffentlichen Link, den `yt-dlp` unterstützt. Dafür musst du nichts freigeben. Anbieter, Dateityp, Dateigröße, Downloaddauer und Titellänge sind nicht begrenzt. FFmpeg konvertiert die Tonspur für Discord. Radiostreams spielt der Bot ohne Download.
 
-- YouTube verlangt zunehmend eine JavaScript-Laufzeit. Installiere [Deno](https://deno.com) im PATH, falls einzelne Videos nicht laden. Halte `yt-dlp` aktuell.
+- YouTube verlangt eine JavaScript-Laufzeit. Im Docker-Image ist [Deno](https://deno.com) dabei, sonst installierst du es im PATH. Ohne laden einzelne Videos nicht. Halte `yt-dlp` aktuell.
+- Meldet der Bot „YouTube verlangt gerade eine Anmeldung“, hält YouTube deinen Server für einen Automaten. Das gibt sich oft nach einer Weile, sonst helfen [eigene Cookies](#eigene-optionen-und-anmeldung). Der Bot spielt mit dem nächsten Titel weiter, den vollständigen Fehler zeigt sein Protokoll. Nach zehn Fehlern in Folge leert er die Warteschlange.
 - **Playlists, Kanäle und Alben:** Der erste Titel startet sofort. Die übrigen lädt der Bot nach und nach, bis die Liste zu Ende ist oder jemand `/stop` nutzt. Ein YouTube-Link mit Video und Playlist spielt nur das Video.
 - **Livestreams** laufen direkt, bis sie enden oder jemand `/skip` nutzt.
 - **Suche:** Ein Suchtext bei `/play` zeigt neben der Bibliothek fünf YouTube-Treffer zum Abspielen. Die Suchbefehle von `yt-dlp` gehen auch direkt, z. B. `ytsearch:titel` oder `scsearch:titel` für SoundCloud.
@@ -611,10 +612,11 @@ YouTube liefert den Ton meist schon in Opus, dem Format von Discord. Der Bot rei
 
 #### Eigene Optionen und Anmeldung
 
-Alle weiteren Optionen von `yt-dlp` stellst du als Betreiber im Musikordner ein. Beide Dateien sind optional und wirken ab dem nächsten Download.
+Beides ist optional und wirkt ab dem nächsten Download.
 
 - `music/yt-dlp.conf` enthält Optionen wie in der [yt-dlp-Dokumentation](https://github.com/yt-dlp/yt-dlp#configuration), eine je Zeile, z. B. `--sponsorblock-remove sponsor`. Format, Ausgabedatei und Proxy legt das Programm fest.
-- `music/cookies.txt` enthält Cookies im Netscape-Format für Seiten mit Anmeldung oder Altersprüfung. Alle Mitglieder laden damit über dein Konto. Nutze am besten ein eigenes Konto und halte die Datei geheim.
+- **Cookies** für Seiten mit Anmeldung oder Altersprüfung lädt ein Admin im Dashboard hoch: **Musik → Musikquellen verwalten**, als `cookies.txt` im Netscape-Format. Dort löschst du sie auch wieder. Sie liegen verschlüsselt im Musikordner, das Dashboard zeigt sie nie wieder an. Nur während `yt-dlp` läuft, gibt es eine lesbare Abschrift. Alle Mitglieder laden damit über dein Konto, nimm am besten ein eigenes dafür. Wie du YouTube-Cookies richtig exportierst, erklärt [yt-dlp](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies).
+- Eine von Hand abgelegte `music/cookies.txt` gilt weiter, bis du im Dashboard Cookies hochlädst oder löschst. Beides entfernt die Datei.
 
 Servermitglieder können keine Optionen übergeben, weil `yt-dlp` damit Programme auf deinem Rechner starten könnte.
 

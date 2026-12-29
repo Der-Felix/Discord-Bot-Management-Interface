@@ -705,26 +705,29 @@ async function showOutside() {
     ? "Die Statusseite hat noch keine eigene Adresse. Von hier aus ist sie deshalb nicht zu erreichen, das geht nur auf dem Server selbst."
     : all.local
       ? "Noch ist das nur auf diesem Gerät zu sehen. Mit einer eigenen Adresse für die Statusseite steht es im Internet."
-      : "Das alles kann jeder im Internet sehen, auch ohne Konto.";
-  const page = (symbol, title, details, path) => {
-    const url = all.status + path;
-    return personRow(symbol, title, [details], reachable ? [
-      ["Ansehen", () => openOutside(title, url)],
-      ["In neuem Tab öffnen", () => window.open(url, "_blank", "noopener,noreferrer"), "arrow"],
-    ] : []);
+      : all.front
+        ? "Das alles kann jeder im Internet sehen, auch ohne Konto. Unter " + all.status + "/ landest du im Dashboard, solange du angemeldet bist. Besucher sehen dort die Bots."
+        : "Das alles kann jeder im Internet sehen, auch ohne Konto.";
+  const page = (symbol, title, details, url) => {
+    // Das Dashboard lässt sich nirgends einbetten, auch nicht in sich selbst.
+    const frame = all.front ? [] : [["Ansehen", () => openOutside(title, url)]];
+    return personRow(symbol, title, [details], reachable ? [...frame, ["In neuem Tab öffnen", () => openTab(url), "arrow"]] : []);
   };
+  const inside = all.inside && !all.local;
   list.replaceChildren(
-    page("pulse", "Statusseite", all.bots.length ? countOf(all.bots.length, "Bot", "Bots") + " öffentlich" : "Noch steht kein Bot darauf", "/"),
-    ...all.bots.map((bot) => page("bot", bot.name, "Eigene Statusseite", "/" + bot.id)),
+    page("pulse", "Statusseite", all.bots.length ? countOf(all.bots.length, "Bot", "Bots") + " öffentlich" : "Noch steht kein Bot darauf", all.status + "/"),
+    ...all.bots.map((bot) => page("bot", bot.name, "Eigene Statusseite", all.bot + bot.id)),
     ...all.feeds.map((feed) => {
       const buttons = [["Ansehen", () => openFeed(feed)]];
-      buttons.push(["Adresse kopieren", () => copyAddress(all.status + feed.path), "all"]);
-      return personRow("feeds", feed.title, ["RSS-Feed"], buttons);
+      buttons.push(["Adresse kopieren", () => copyAddress(all.home + feed.path), "all"]);
+      // Feeds gibt es nur an der eigenen Adresse der Statusseite.
+      return personRow("feeds", feed.title, [inside ? "RSS-Feed, geht nur auf dem Server selbst" : "RSS-Feed"], buttons);
     }),
-    ...(all.imprint ? [page("rules", "Impressum", "Öffentliche Seite", "/impressum")] : []),
-    ...(all.privacy ? [page("privacy", "Datenschutz", "Öffentliche Seite", "/datenschutz")] : []),
+    ...(all.imprint ? [page("rules", "Impressum", "Öffentliche Seite", all.status + "/impressum")] : []),
+    ...(all.privacy ? [page("privacy", "Datenschutz", "Öffentliche Seite", all.status + "/datenschutz")] : []),
   );
 }
+const openTab = (url) => window.open(url, "_blank", "noopener,noreferrer");
 function openOutside(title, url) {
   const frame = document.createElement("iframe");
   frame.title = title + ", so wie Besucher sie sehen";

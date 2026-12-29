@@ -316,6 +316,7 @@ Schaltet einen Befehl aus oder wieder ein	কমান্ড বন্ধ বা
 Steht in Discord unter dem Namen	Discord-এ নামের নিচে দেখায়
 Um wen es geht	কাকে নিয়ে
 Wartezeit je Mitglied, z. B. 30s oder 5m	প্রতি মেম্বারের কুলডাউন, যেমন 30s বা 5m
+YouTube verlangt gerade eine Anmeldung.	YouTube এখন সাইন ইন করতে বলছে।
 Zum Beispiel #5865f2	যেমন #5865f2
 Überschrift, macht daraus eine Karte	শিরোনাম, দিলে কার্ড হয়ে যায়
 Eigener Sound vom Soundboard	সাউন্ডবোর্ডের কাস্টম সাউন্ড

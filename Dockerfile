@@ -15,6 +15,12 @@ RUN cargo build --release --locked && install -D target/release/bot-manager /opt
 
 FROM ${PROGRAM} AS program
 
+# YouTube stellt Rechenaufgaben in JavaScript. yt-dlp löst sie mit Deno.
+FROM debian:trixie-slim AS deno
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip
+COPY deploy/get-deno.sh /
+RUN sh /get-deno.sh /usr/local/bin
+
 FROM debian:trixie-slim
 LABEL org.opencontainers.image.title="Discord Bot Management Interface" \
       org.opencontainers.image.source="https://github.com/Der-Felix/Discord-Bot-Management-Interface"
@@ -26,6 +32,7 @@ RUN apt-get update \
     && install -d /opt/discord-bmi
 COPY deploy/update-yt-dlp.sh /opt/discord-bmi/
 RUN sh /opt/discord-bmi/update-yt-dlp.sh /opt/discord-bmi
+COPY --from=deno /usr/local/bin/deno /usr/local/bin/deno
 COPY --from=program /opt/discord-bmi/discord-bmi /opt/discord-bmi/discord-bmi
 USER discord-bmi
 WORKDIR /data

@@ -2,6 +2,7 @@
 
 use crate::discord::tr;
 mod audio;
+pub(crate) mod cookies;
 mod library;
 mod player;
 mod playlists;

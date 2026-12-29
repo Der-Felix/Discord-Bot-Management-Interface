@@ -2,7 +2,7 @@
 //!
 //! Ohne Effekte reicht songbird Opus-Pakete unverändert an Discord weiter. Erst mit
 //! Effekt oder geänderter Lautstärke wird dekodiert, gefiltert und neu kodiert.
-use super::{search, sources::Live};
+use super::{cookies::Jar, search, sources::Live};
 use crate::discord::tr;
 use reqwest::{Client, Url};
 use serde::{Deserialize, Serialize};
@@ -589,6 +589,8 @@ pub(super) struct Pipe {
     pub out: ChildStdout,
     pub processes: Vec<Child>,
     pub task: AbortHandle,
+    /// Bleibt liegen, solange yt-dlp läuft.
+    pub _jar: Option<Jar>,
 }
 
 impl Drop for Pipe {
@@ -631,6 +633,7 @@ async fn http(client: &Client, url: &Url) -> Result<Pipe, AudioStreamError> {
         out,
         processes: vec![child],
         task: task.abort_handle(),
+        _jar: None,
     })
 }
 

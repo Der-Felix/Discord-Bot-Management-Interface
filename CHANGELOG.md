@@ -2,6 +2,13 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 0.14.0 (2026-12-29)
+
+- Der Link zur Statusseite stimmt jetzt auch ohne eigene Domain für sie: Zeigt die Startseite die öffentlichen Bots, steht überall die Adresse des Dashboards
+- Verlangt YouTube eine Anmeldung, sagt der Bot das in einem verständlichen Satz. Der vollständige Fehler steht im Protokoll des Bots
+- Admins laden Cookies für YouTube und andere Seiten im Dashboard hoch und löschen sie dort wieder. Sie liegen verschlüsselt auf dem Server
+- Das Docker-Image enthält Deno, damit bei YouTube weniger Titel scheitern
+
 ## 0.13.0 (2026-12-29)
 
 - Neue Seite „Version & Updates“, unten in der Seitenleiste: welche Version läuft, was sich in jeder Version geändert hat und ob es eine neue gibt

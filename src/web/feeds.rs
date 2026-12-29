@@ -9,7 +9,7 @@ use axum::{
 };
 use serde_json::{json, Value};
 
-use super::{parse, Access, ApiResult, Bots};
+use super::{front, parse, Access, ApiResult, Bots};
 use crate::{
     auth::Who,
     uptime::{
@@ -131,9 +131,15 @@ async fn outside(Extension(m): Shared, Extension(a): Log) -> ApiResult<Json<Valu
     let feeds: Vec<_> = feeds
         .map(|f| json!({ "id": f.id, "title": f.title, "path": format!("/feed/{}.xml", f.slug) }))
         .collect();
+    let place = front::place(&a, &m).await?;
     Ok(Json(json!({
-        "status": m.home(),
-        "local": m.url().is_none(),
+        "status": place.all,
+        "bot": place.bots,
+        "local": place.local,
+        "front": place.front,
+        // Feeds gibt es nur an der eigenen Adresse der Statusseite.
+        "home": m.home(),
+        "inside": m.url().is_none(),
         "bots": bots,
         "feeds": feeds,
         "imprint": !texts.imprint.is_empty(),

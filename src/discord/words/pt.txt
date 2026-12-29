@@ -316,6 +316,7 @@ Schaltet einen Befehl aus oder wieder ein	Desativa ou reativa um comando
 Steht in Discord unter dem Namen	Aparece abaixo do nome no Discord
 Um wen es geht	De quem se trata
 Wartezeit je Mitglied, z. B. 30s oder 5m	Intervalo por membro, ex.: 30s ou 5m
+YouTube verlangt gerade eine Anmeldung.	O YouTube está pedindo login no momento.
 Zum Beispiel #5865f2	Por exemplo #5865f2
 Überschrift, macht daraus eine Karte	Título, transforma em um cartão
 Eigener Sound vom Soundboard	Som personalizado do painel de sons

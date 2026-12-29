@@ -33,7 +33,9 @@ function publicLink(all) {
     address = Object.assign(document.createElement("input"), { readOnly: true, value: all.status + "/" }),
     line = make("div", "line", address, button("all", "Kopieren", () => copy(address)));
   address.setAttribute("aria-label", "Adresse der Statusseite");
-  if (reachable) line.append(button("arrow", "Ansehen", () => openOutside("Statusseite", all.status + "/"), "primary"));
+  // Das Dashboard lässt sich nirgends einbetten, auch nicht in sich selbst.
+  if (all.front) line.append(button("arrow", "In neuem Tab öffnen", () => openTab(all.status + "/"), "primary"));
+  else if (reachable) line.append(button("arrow", "Ansehen", () => openOutside("Statusseite", all.status + "/"), "primary"));
   return panel(
     "Adresse",
     null,
@@ -45,8 +47,13 @@ function publicLink(all) {
         "p",
         "hint",
         all.local
-          ? "Diese Adresse geht nur auf dem Gerät, auf dem das Programm läuft." + (me.admin ? " Eine eigene Adresse für das Internet trägst du unter „Verwaltung“ → „HTTPS“ ein." : "")
-          : "Diese Seite kann jeder im Internet öffnen, auch ohne Konto.",
+          ? "Diese Adresse geht nur auf dem Gerät, auf dem das Programm läuft." +
+              (me.admin
+                ? " Hat das Dashboard schon eine eigene Domain, stell unten die Startseite auf „Öffentliche Bots“. Eine eigene Adresse trägst du unter „Verwaltung“ → „HTTPS“ ein."
+                : "")
+          : all.front
+            ? "Diese Seite kann jeder im Internet öffnen, auch ohne Konto. Wer angemeldet ist, landet dort im Dashboard. Wie Besucher sie sehen, zeigt dir ein privates Fenster."
+            : "Diese Seite kann jeder im Internet öffnen, auch ohne Konto.",
       ),
     ),
   );

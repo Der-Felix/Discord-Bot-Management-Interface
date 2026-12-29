@@ -1,16 +1,24 @@
+//! Musikquellen: eigene Ordner und Cookies für Seiten mit Anmeldung. Beides gilt für alle Bots.
+
 use super::{parse, ApiError, ApiResult, Json, JsonRejection, StatusCode};
-use crate::discord::parse_source;
+use crate::discord::{cookies, parse_source};
+use serde_json::{json, Value};
 use std::{
     io::ErrorKind,
     path::{Path, PathBuf},
 };
 use tokio::fs;
 
-fn path() -> PathBuf {
+/// In JSON brauchen Tabulatoren und Umbrüche doppelt so viel Platz.
+pub(super) const MAX: usize = 2 * cookies::MAX;
+
+fn root() -> PathBuf {
     std::env::var_os("DISCORD_BMI_MUSIC_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("music"))
-        .join("sources.json")
+}
+fn path() -> PathBuf {
+    root().join("sources.json")
 }
 
 fn invalid(message: &str) -> ApiError {
@@ -91,6 +99,31 @@ pub(super) async fn save(
     body: Result<Json<Vec<String>>, JsonRejection>,
 ) -> ApiResult<Json<Vec<String>>> {
     write(&path(), parse(body)?).await.map(Json)
+}
+
+/// Nur, seit wann es Cookies gibt. Ihr Inhalt verlässt den Server nie wieder.
+pub(super) async fn cookies() -> Json<Value> {
+    Json(json!({ "saved": cookies::saved(&root()) }))
+}
+
+async fn on_disk(
+    work: impl FnOnce(PathBuf) -> Result<(), String> + Send + 'static,
+) -> ApiResult<Json<Value>> {
+    let done = tokio::task::spawn_blocking(|| work(root())).await;
+    let done = done.map_err(|_| io_error())?;
+    done.map_err(|text| invalid(&text))?;
+    Ok(cookies().await)
+}
+
+pub(super) async fn save_cookies(
+    body: Result<Json<String>, JsonRejection>,
+) -> ApiResult<Json<Value>> {
+    let raw = parse(body)?;
+    on_disk(move |root| cookies::save(&root, &raw)).await
+}
+
+pub(super) async fn remove_cookies() -> ApiResult<Json<Value>> {
+    on_disk(|root| cookies::remove(&root)).await
 }
 
 #[cfg(test)]

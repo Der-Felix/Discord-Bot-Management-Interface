@@ -254,6 +254,8 @@ jobs:
           curl -fsS -b jar "$API/bots" | grep Container
           curl -fsS http://127.0.0.1:9091/status.json | grep Container
           docker compose exec -T discord-bmi /opt/discord-bmi/yt-dlp --version
+          # Ohne Deno scheitern bei YouTube einzelne Titel.
+          docker compose exec -T discord-bmi sh -c '/opt/discord-bmi/yt-dlp --verbose 2>&1 || true' | grep "JS runtimes: deno"
           curl -fsS -b jar "$API/version" | grep '"changes":\['
       - name: Auffrischen übernimmt das fertige Programm
         run: |

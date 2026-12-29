@@ -62,6 +62,7 @@ jobs:
           docker compose up --no-build --pull never --detach
           curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:9090/api/session
           docker compose exec -T discord-bmi /opt/discord-bmi/yt-dlp --version
+          docker compose exec -T discord-bmi deno --version
           docker compose exec -T discord-bmi ffmpeg -version | head -n 1
       - run: docker tag "$IMAGE:latest" "image:${{ matrix.arch }}" && docker save "image:${{ matrix.arch }}" | gzip -1 > image-${{ matrix.arch }}.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

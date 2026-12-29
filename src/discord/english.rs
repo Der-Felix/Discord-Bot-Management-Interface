@@ -1024,6 +1024,7 @@ pub const WORDS: &[(&str, &str)] = &[
     ("yt-dlp braucht zu lange, um diesen Link zu lesen.", "yt-dlp takes too long to read this link."),
     ("yt-dlp fehlt beim Bot-Host.", "yt-dlp is missing where the bot runs."),
     ("yt-dlp konnte diesen Link nicht laden.", "yt-dlp could not load this link."),
+    ("YouTube verlangt gerade eine Anmeldung.", "YouTube is asking for a sign-in right now."),
     ("Ändert den Spitznamen eines Mitglieds", "Change a member's nickname"),
     ("Öffentliche Threads erstellen", "Create Public Threads"),
     ("Öffnet dein persönliches Hauptmenü", "Open your personal main menu"),

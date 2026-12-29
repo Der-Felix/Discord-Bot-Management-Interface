@@ -364,6 +364,7 @@ function dressFile(input) {
   input.before(pick);
   pick.append(input);
   input.addEventListener("change", show);
+  input.addEventListener("cleared", show);
   input.form?.addEventListener("reset", () => setTimeout(show));
 }
 function dress(root) {

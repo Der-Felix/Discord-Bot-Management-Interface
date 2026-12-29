@@ -7,3 +7,4 @@
 !vendor
 !web
 !deploy/update-yt-dlp.sh
+!deploy/get-deno.sh

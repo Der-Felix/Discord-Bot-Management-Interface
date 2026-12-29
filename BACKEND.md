@@ -40,6 +40,8 @@ Jede Anfrage prüft Sitzung und Recht. `401` heißt nicht angemeldet, `403` ange
 
 `GET /api/music/sources` liefert die globalen HTTPS-Ordner als JSON-Array. `PUT /api/music/sources` ersetzt die Liste mit bis zu 32 Ordnern. Mit `yt-dlp` ist die Liste für Downloads nicht nötig (siehe README). Der Server validiert die Einträge und ersetzt die Konfigurationsdatei im Musikordner atomar.
 
+`PUT /api/music/cookies` nimmt den Inhalt einer `cookies.txt` als JSON-Text (bis 512 KiB, Netscape-Format) und legt ihn verschlüsselt als `cookies.sealed` in den Musikordner, `DELETE` löscht ihn. Alle drei Anfragen, auch `GET`, antworten nur mit `{"saved": 1767225600}` oder `null`. Für jeden Lauf von `yt-dlp` entsteht eine eigene Abschrift `.cookies-….txt`, nur für das eigene Konto lesbar, die danach verschwindet.
+
 Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 
 | Anfrage | Erfolg | Fehler |

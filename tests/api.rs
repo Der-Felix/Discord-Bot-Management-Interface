@@ -1315,6 +1315,9 @@ async fn without_login_only_the_sign_in_page_is_reachable() {
         (Method::GET, format!("{server}/actions")),
         (Method::POST, format!("{server}/actions/kick")),
         (Method::GET, "/api/music/sources".into()),
+        (Method::GET, "/api/music/cookies".into()),
+        (Method::PUT, "/api/music/cookies".into()),
+        (Method::DELETE, "/api/music/cookies".into()),
         (Method::POST, "/api/logout".into()),
         (Method::POST, "/api/logout-all".into()),
         (Method::PUT, "/api/password".into()),
@@ -1932,6 +1935,9 @@ async fn only_admins_manage_accounts() {
         (Method::GET, "/api/log".into(), None),
         (Method::GET, "/api/music/sources".into(), None),
         (Method::PUT, "/api/music/sources".into(), Some(json!([]))),
+        (Method::GET, "/api/music/cookies".into(), None),
+        (Method::PUT, "/api/music/cookies".into(), Some(json!("x"))),
+        (Method::DELETE, "/api/music/cookies".into(), None),
         (Method::POST, "/api/invites".into(), Some(rights.clone())),
         (Method::DELETE, "/api/invites/x".into(), None),
         (Method::PUT, anna_path.clone(), Some(rights.clone())),
@@ -3183,6 +3189,102 @@ async fn status_page_shows_only_what_the_owner_published() {
     }
     run(Method::PUT, "/public", Some(json!({"shown": false}))).await;
     assert_eq!(bots().await, json!([]));
+}
+
+#[tokio::test]
+async fn cookies_are_checked_and_never_repeated() {
+    let (app, _, _) = app().await;
+    let path = "/api/music/cookies";
+    let line = ".youtube.com\tTRUE\t/\tTRUE\t1893456000\tSID\tGEHEIM";
+    let foreign = request(Method::PUT, path, Some(json!(line)));
+    let (mut parts, body) = foreign.into_parts();
+    let origin = "https://example.org".parse().unwrap();
+    parts.headers.insert(header::ORIGIN, origin);
+    let foreign = Request::from_parts(parts, body);
+    assert_eq!(send(&app, foreign).await.0, StatusCode::FORBIDDEN);
+    for bad in [
+        json!(""),
+        json!("SID=GEHEIM"),
+        json!("[{\"value\": \"GEHEIM\"}]"),
+        json!(format!("{line}\n--exec\tGEHEIM")),
+        json!({"text": "GEHEIM"}),
+    ] {
+        let (status, v) = call(&app, Method::PUT, path, Some(bad)).await;
+        assert!(status.is_client_error(), "{v}");
+        assert!(v["error"].is_string() && !v.to_string().contains("GEHEIM"));
+    }
+    let large = json!("\t".repeat(1024 * 1024));
+    let (status, _) = call(&app, Method::PUT, path, Some(large)).await;
+    assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+    // Es gibt nur diese eine Angabe.
+    let (status, v) = call(&app, Method::GET, path, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(v.as_object().unwrap().keys().collect::<Vec<_>>(), ["saved"]);
+}
+
+/// Dashboard, „Von außen“ und das Fenster des Bots nennen denselben Link.
+#[tokio::test]
+async fn the_public_link_is_the_one_visitors_can_open() {
+    for (domain, status_domain) in [(false, false), (true, false), (true, true), (false, true)] {
+        let manager = Manager::new(Arc::new(Fake::default()));
+        let monitor = Monitor::in_memory(manager.clone(), uptime::discord());
+        let access = web::Access::new(Auth::in_memory(), None).unwrap();
+        let app = web::router(manager, access.clone(), monitor.clone());
+        let req = request(Method::POST, "/api/setup", Some(login()));
+        let admin = cookie(app.clone().oneshot(req).await.unwrap()).0;
+        let new = json!({"name": "Bot", "modules": []});
+        let (_, bot) = ask(&app, &admin, Method::POST, "/api/bots", Some(new)).await;
+        let id = bot["id"].as_str().unwrap().to_owned();
+        // Ueber das Internet brauchen Admins einen zweiten Faktor.
+        let own = Some(json!({ "password": PASSWORD }));
+        let (_, setup) = ask(&app, &admin, Method::POST, "/api/second", own).await;
+        let code = Some(json!({"code": app_code(&setup, 0)}));
+        let (_, admin) = from(&app, &admin, Method::PUT, "/api/second", code).await;
+        let admin = admin.unwrap();
+        access.move_to(domain.then(|| "bots.example.org".into()));
+        monitor.move_to(status_domain.then(|| "https://status.example.org".into()));
+
+        for front in ["login", "bots", "about", "bots", "login"] {
+            let body = Some(json!({ "front": front }));
+            let (status, _) = ask(&app, &admin, Method::PUT, "/api/front", body).await;
+            assert_eq!(status, StatusCode::NO_CONTENT);
+            let (all, link, local, dashboard) = match (status_domain, domain && front == "bots") {
+                (true, _) => {
+                    let all = "https://status.example.org";
+                    (all, format!("{all}/{id}"), false, false)
+                }
+                (false, true) => {
+                    let all = "https://bots.example.org";
+                    (all, format!("{all}/bot/{id}"), false, true)
+                }
+                _ => {
+                    let all = "http://127.0.0.1:9091";
+                    (all, format!("{all}/{id}"), true, false)
+                }
+            };
+            let path = format!("/api/bots/{id}/uptime");
+            let (_, v) = ask(&app, &admin, Method::GET, &path, None).await;
+            assert_eq!(
+                (&v["link"], &v["all"], &v["local"]),
+                (&json!(link), &json!(all), &json!(local)),
+                "{front}"
+            );
+            let (_, v) = ask(&app, &admin, Method::GET, "/api/outside", None).await;
+            let start = v["bot"].as_str().unwrap();
+            assert_eq!(format!("{start}{id}"), link);
+            assert_eq!(
+                (&v["status"], &v["local"], &v["front"]),
+                (&json!(all), &json!(local), &json!(dashboard))
+            );
+            // Feeds bleiben an der Adresse der Statusseite.
+            let home = match status_domain {
+                true => "https://status.example.org",
+                false => "http://127.0.0.1:9091",
+            };
+            assert_eq!(v["home"], home);
+            assert_eq!(v["inside"], !status_domain);
+        }
+    }
 }
 
 #[tokio::test]
