@@ -278,6 +278,7 @@ function shortcutsPanel(bot) {
   for (const [allowed, symbol, name, text, action] of [
     [mayAdjust(bot), "bolt", "Aktionen", "Nachrichten, Umfragen, Spiele und Moderation auf Knopfdruck", () => openActions(bot)],
     [edits, "user", "Profil & Status", "Name, Bild und was der Bot gerade tut", () => openPersona(bot)],
+    [may(bot, "owner"), "music", "YouTube-Anmeldung", "Musikquellen für diesen Bot oder einzelne Server verwalten", () => openMusicSources(bot.id)],
     [may(bot, "owner"), "welcome", "Freigeben", "Wer den Bot mit verwalten darf", () => openShare(bot)],
     [!me.guest, "pulse", "Verfügbarkeit", "Ausfälle, Statusseite und Warnungen", () => openUptime(bot)],
     [mayAdjust(bot), "shield", "Datenschutz", "Löschfristen und Daten eines Mitglieds", () => openSettings(bot, "privacy")],

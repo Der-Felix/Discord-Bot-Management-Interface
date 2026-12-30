@@ -139,7 +139,7 @@ function initNavigate() {
     ["version", "download", "Version & Updates", "update neu änderungen", member, () => go("#version")],
     ["create", "plus", "Bot erstellen", "neu anlegen hinzufügen", () => !!canCreate(), () => newDraft()],
     ["setup", "check", "Geführte Einrichtung", "einrichten schritt für schritt developer portal token verbinden intents rechte einladen einladung link module funktionstest prüfen sicherung", mayBmiSetup, () => openBmiSetup(botAt(activeId))],
-    ["sources", "music", "Musikquellen", "youtube cookies adressen musik", mayOpenMusicSources, () => openMusicSources(activeId)],
+    ["sources", "music", "YouTube-Anmeldung & Musikquellen", "youtube cookies adressen musik", mayOpenMusicSources, () => openMusicSources(activeId)],
     ["theme", "sun", "Hell oder dunkel", "farben modus dark light theme", () => true, () => $("#theme").click()],
     ["guide", "help", "Erste Schritte", "hilfe anleitung befehle", () => true, () => $("#guide").showModal()],
     ["keys", "key", "Tastenkürzel", "hilfe tastatur shortcuts", () => true, showKeys],

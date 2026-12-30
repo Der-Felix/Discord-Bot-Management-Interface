@@ -3050,6 +3050,8 @@ function openPlayer(bot, server) {
   if (server) playerServer.value = server;
   playerServer.parentElement.hidden = !bot.servers.length;
   playerShare.hidden = !bot.servers.length || !may(bot, "owner");
+  $("#playerAccess").hidden = !may(bot, "owner");
+  $("#playerAccess").onclick = () => openMusicSources(bot.id, playerServer.value);
   playerShare.open = false;
   playerDialog.showModal();
   if (bot.servers.length) steer();
@@ -3196,12 +3198,19 @@ const mayOpenMusicSources = () => !!me?.admin || bots.some((bot) => may(bot, "ow
 function cookieTarget() {
   const id = cookieBot.value, server = cookieServer.value;
   const path = id ? "/api/bots/" + id + (server ? "/servers/" + server : "") : "/api";
-  const label = cookieBot.selectedOptions[0].text + (server ? " · " + cookieServer.selectedOptions[0].text : "");
+  const label = cookieBot.selectedOptions[0].text + (id ? " · " + cookieServer.selectedOptions[0].text : "");
   return { url: path + "/music/cookies", label };
 }
 async function runCookies(method, file) {
   const { url } = cookieTarget(), n = ++cookieRead;
-  const state = $("#cookieState"), remove = $("#cookieRemove");
+  const state = $("#musicAccessState"), remove = $("#cookieRemove");
+  const bot = bots.find((item) => item.id === cookieBot.value);
+  const server = bot?.servers?.find((item) => String(item.id) === cookieServer.value);
+  $("#musicAccessScope").textContent = !bot
+    ? "Global für alle Bots und Server ohne eigene Anmeldung."
+    : server ? "Nur für „" + bot.name + "“ auf „" + server.name + "“. Eine eigene Anmeldung hier hat Vorrang."
+    : "Nur für „" + bot.name + "“ auf allen Servern ohne eigene Anmeldung." +
+      (bot.servers?.length ? "" : " Verbinde den Bot, um einzelne Server auszuwählen.");
   const current = () => n === cookieRead && sourcesDialog.open;
   sourcesError.textContent = "";
   state.textContent = method === "GET" ? "Wird geladen …" : method === "PUT" ? "Datei wird verschlüsselt …" : "Wird gelöscht …";
@@ -3218,9 +3227,11 @@ async function runCookies(method, file) {
     }
     const { saved, source } = await request("", method, encrypted, url);
     if (!current()) return;
-    state.textContent = saved ? "Hier hinterlegt seit " + when(saved) + "." :
-      source === "bot" ? "Es gelten die Cookies des Bots." :
-      source === "global" ? "Es gelten die globalen Cookies." : "Keine Cookies hinterlegt.";
+    state.textContent = saved ? "Eigene Anmeldung hinterlegt seit " + when(saved) + "." :
+      source === "bot" ? "Anmeldung vom Bot übernommen." :
+      source === "global" ? "Globale Anmeldung übernommen." : "Keine Anmeldung hinterlegt.";
+    $("#accessHelp").open = !saved && source !== "bot" && source !== "global";
+    if (method === "PUT") $("#accessUpload").open = false;
     remove.hidden = !saved;
     cookieFile.disabled = false;
     if (method === "PUT") message("Cookies verschlüsselt gespeichert.");
@@ -3235,18 +3246,15 @@ async function runCookies(method, file) {
     if (current()) cookieBot.disabled = cookieServer.disabled = false;
   }
 }
-function selectCookieBot() {
+function selectCookieBot(serverId) {
   const bot = bots.find((b) => b.id === cookieBot.value);
   const servers = bot?.servers || [];
   cookieServer.replaceChildren(new Option("Alle Server dieses Bots", ""), ...servers.map((s) => new Option(s.name + " (" + s.id + ")", s.id)));
   $("#cookieServerRow").hidden = !servers.length;
-  $("#cookieHint").textContent = bot
-    ? "Eigene Cookies für einen Server haben Vorrang vor den Cookies des Bots. Danach gilt die globale Einstellung." +
-      (servers.length ? "" : " Verbinde den Bot, damit du einen Server auswählen kannst.")
-    : "Globale Einstellung für alle Bots und Server ohne eigene Cookies.";
+  if (serverId && servers.some((s) => String(s.id) === serverId)) cookieServer.value = serverId;
   runCookies("GET");
 }
-cookieBot.onchange = selectCookieBot;
+cookieBot.onchange = () => selectCookieBot();
 cookieServer.onchange = () => runCookies("GET");
 cookieFile.onchange = () => {
   const file = cookieFile.files[0];
@@ -3286,7 +3294,7 @@ function musicShortcut() {
   if (mayOpenMusicSources()) openMusicSources(activeId);
   else message("Für Musikquellen brauchst du einen eigenen Bot oder Adminrechte.");
 }
-async function openMusicSources(id) {
+async function openMusicSources(id, serverId) {
   if (!mayOpenMusicSources() || sourcesDialog.open) return;
   const n = ++sourcesOpen;
   const own = bots.filter((b) => may(b, "owner"));
@@ -3295,12 +3303,14 @@ async function openMusicSources(id) {
   if (own.some((b) => b.id === id)) cookieBot.value = id;
   $("#musicFolders").hidden = !me.admin;
   $("#musicFolders").open = false;
-  if (!$("#importHelp").childElementCount) initImportHelp($("#importHelp"));
+  $("#accessUpload").open = false;
+  $("#accessHelp").open = false;
+  $("#musicAddon").open = false;
   sourceList.value = "";
   sourceList.placeholder = "Wird geladen …";
   saveSources.disabled = sourceList.disabled = true;
   sourcesDialog.showModal();
-  selectCookieBot();
+  selectCookieBot(serverId);
   if (!me.admin) return;
   try {
     const sources = await sourcesApi("GET");
@@ -3323,9 +3333,9 @@ $("#sourcesForm").onsubmit = async (event) => {
   controls.forEach((el) => (el.disabled = true));
   sourcesDialog.oncancel = (e) => e.preventDefault();
   try {
-    const stored = await sourcesApi("PUT", entries);
+    await sourcesApi("PUT", entries);
     sourcesDialog.close();
-    $("#openSources").textContent = "Musikquellen verwalten (" + stored.length + ")";
+    message("Musikordner gespeichert.");
   } catch (error) {
     sourcesError.textContent = error.message;
   } finally {

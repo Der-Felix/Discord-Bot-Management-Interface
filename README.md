@@ -6,6 +6,10 @@
 
 Dieses Programm verwaltet mehrere Discord-Bots auf einem Rechner. In Befehlen und Dateinamen heißt es kurz `discord-bmi`. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
 
+## Neu in 1.0.1
+
+Öffne bei deinem Bot **Übersicht → Mehr zum Bot → YouTube-Anmeldung**. Dort siehst du, welche Anmeldung für den Bot oder Server gilt. Unter **Musik-Assistent für den Browser** findest du die Erweiterung und die Installationsanleitung. Der Assistent öffnet die Musikquellen und macht aus einem YouTube-Link einen Einzellink für `/play`. Er liest keine Cookies.
+
 ## Neu in 1.0.0
 
 **Vor dem Update** sichert das Programm die bisherige Datenbank als `backups/discord-bmi-vor-update.db`. Die Umstellung auf Format 12 beginnt nur, wenn die Sicherung gelungen ist. Hebe die Kopie für die [Rückkehr zur bisherigen Version](#aktualisieren-und-zurück) auf. Eine einzelne DJ-Rolle bleibt erhalten. Lade nach dem Update offene Dashboard-Tabs neu.
@@ -371,7 +375,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 |---|---|
 | `latest` | immer die neueste Version, das ist die Voreinstellung |
 | `1.0` oder `1` | die neueste aus dieser Reihe |
-| `1.0.0` | genau diese Version |
+| `1.0.1` | genau diese Version |
 
 **Aktualisieren:** `docker compose pull` und danach `docker compose up --detach`. Das Image wird jede Woche neu gebaut, damit `yt-dlp` und Debian aktuell bleiben. Es lohnt sich also auch ohne neue Version. Von selbst geht es zum Beispiel jeden Montag mit dieser Zeile in `crontab -e`, der Ordner ist deiner:
 
@@ -379,7 +383,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 30 6 * * 1 cd /opt/discord-bmi-docker && docker compose pull --quiet && docker compose up --detach
 ```
 
-**Feste Version:** Schreib `DISCORD_BMI_VERSION=1.0.0` in die Datei `.env` neben `compose.yaml`.
+**Feste Version:** Schreib `DISCORD_BMI_VERSION=1.0.1` in die Datei `.env` neben `compose.yaml`.
 
 **Selbst bauen:** `docker compose up --build --detach` baut das Image aus dem Quelltext.
 
@@ -656,10 +660,10 @@ YouTube liefert den Ton meist schon in Opus, dem Format von Discord. Der Bot rei
 Beides ist optional und wirkt ab dem nächsten Download.
 
 - `music/yt-dlp.conf` enthält Optionen wie in der [yt-dlp-Dokumentation](https://github.com/yt-dlp/yt-dlp#configuration), eine je Zeile, z. B. `--sponsorblock-remove sponsor`. Format, Ausgabedatei und Proxy legt das Programm fest.
-- **Cookies** verwaltest du unter **Musik → Musikquellen verwalten**. Wähle als Besitzer zuerst den Bot und dann bei Bedarf einen seiner bekannten Discord-Server. Nur Admins können „Global · alle Bots“ wählen und gemeinsame Musikordner verwalten. Die Einstellung gehört zum Bot im Dashboard, auch wenn du sein Token wechselst.
+- **Cookies** verwaltest du unter **Übersicht → Mehr zum Bot → YouTube-Anmeldung**. Wähle als Besitzer zuerst den Bot und dann bei Bedarf einen seiner bekannten Discord-Server. Nur Admins können „Global · alle Bots“ wählen und gemeinsame Musikordner verwalten. Die Einstellung gehört zum Bot im Dashboard, auch wenn du sein Token wechselst.
 - Die Anmeldung eines Servers hat Vorrang. Fehlt sie, gilt die des Bots, danach die globale. Beim Löschen entfernst du nur den ausgewählten Eintrag. Der Dialog zeigt, was danach gilt. Bei einem Wechsel des Bereichs musst du zwischengespeicherte Titel in alten Playlists gegebenenfalls neu suchen.
 - Öffne das Dashboard über HTTPS oder lokal auf dem Rechner. Wähle eine eigene `cookies.txt` im Netscape-Format (UTF-8, höchstens 512 KiB) und bestätige das angezeigte Ziel. Die Datei wird vor dem Upload verschlüsselt. Alle, die dort Musik anfordern dürfen, nutzen dafür dein Konto. Verwende ein eigenes Musikkonto. Behandle die Datei wie ein Passwort.
-- Im selben Dialog findest du eine optionale Browserhilfe für Chrome, Edge und vorübergehend Firefox am Computer. Sie zeigt die Anleitung und öffnet deine Musikquellen. Sie liest keine Browserdaten und ist für den Upload nicht erforderlich. Auf dem Handy und in Safari nutze den Dateidialog direkt.
+- **Ohne Datei** kannst du öffentliche Links mit `/play` ausprobieren oder eigene Audiodateien mit `/upload` verwenden. Eine `cookies.txt` ist eine private Sitzungsdatei. Das Dashboard bietet keine direkte Google-Anmeldung. Der optionale **Musik-Assistent für den Browser** öffnet die Musikquellen und kopiert einzelne YouTube-Links ohne Playlist, Startzeit und Tracking-Zusätze. Er hat keinen Zugriff auf Cookies. Lade das ZIP im Dialog herunter und folge der Anleitung für Brave, Chrome, Edge oder Firefox. Bei Firefox gilt die Installation nur bis zum nächsten Neustart. Entferne die alte Musikquellen-Hilfe, falls sie noch installiert ist.
 - Eine von Hand abgelegte `music/cookies.txt` gilt als globale Einstellung, bis du die globalen Cookies im Dashboard hochlädst oder löschst. Nur diese beiden Aktionen entfernen die Datei.
 
 Servermitglieder können keine Optionen übergeben, weil `yt-dlp` damit Programme auf deinem Rechner starten könnte.
@@ -670,7 +674,7 @@ Du bist dafür verantwortlich, dass du die geladenen Inhalte nutzen darfst.
 
 Die Ordnerliste ist mit `yt-dlp` optional. Dateien aus eingetragenen Ordnern importiert der Bot immer in die Bibliothek, statt sie nur zu streamen. Ohne `yt-dlp` lädt der Bot ausschließlich einzelne Dateien aus diesen Ordnern.
 
-Öffne im Dashboard deinen Bot, dann **Musik → Musikquellen verwalten**. Trage pro Zeile einen öffentlichen HTTPS-Ordner ein, aus dem du Dateien importieren darfst. Verwende Ordner ohne Zugangsdaten, Parameter oder Anker. Wähle möglichst einen eigenen Unterordner, der nur freigegebene Medien enthält. Diese Einstellung gilt für alle Bot-Instanzen.
+Öffne im Dashboard deinen Bot, dann **Übersicht → Mehr zum Bot → YouTube-Anmeldung**. Trage pro Zeile einen öffentlichen HTTPS-Ordner ein, aus dem du Dateien importieren darfst. Verwende Ordner ohne Zugangsdaten, Parameter oder Anker. Wähle möglichst einen eigenen Unterordner, der nur freigegebene Medien enthält. Diese Einstellung gilt für alle Bot-Instanzen.
 
 Für den Beispielordner `https://media.example.org/aufnahmen/` gibst du in Discord etwa `/play url:https://media.example.org/aufnahmen/probe.mp4` ein. Die Beispieladresse ist ein Platzhalter. Du kannst dieselbe direkte Dateiadresse auch im Hauptmenü eingeben. Die Ordnerliste bleibt im Musikverzeichnis in `sources.json` gespeichert. Entferne eine Zeile, um die Titel dieses Ordners aus der Suche zu nehmen.
 

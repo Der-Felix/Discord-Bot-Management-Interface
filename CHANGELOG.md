@@ -2,6 +2,12 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 1.0.1 (2026-12-30)
+
+- Die YouTube-Anmeldung ist direkt in der Bot-Übersicht unter „Mehr zum Bot“ und im Musikplayer erreichbar. Der Dialog zeigt, ob die Anmeldung für den Bot, einen Server oder alle Bots gilt.
+- Der Musik-Assistent im Dashboard ersetzt die alte Browserhilfe. Er bringt ein Symbol, die Installationsanleitung für Brave, Chrome, Edge und Firefox und einen direkten Weg zurück zum Dashboard mit.
+- Aus einem eingefügten YouTube-Link kopiert der Assistent auf Wunsch den einzelnen Videolink ohne Playlist und Startzeit. Er liest keine Cookies. Eine vorhandene Anmeldedatei lässt sich weiterhin verschlüsselt hochladen.
+
 ## 1.0.0 (2026-12-30)
 
 - Vor dem Umstieg auf Datenbankformat 12 wird eine Sicherung erstellt und geprüft. Schlägt das fehl, bricht das Update ab. Bewahre die Kopie vor dem Update auf, falls du zur bisherigen Version zurückkehren möchtest.

@@ -1,12 +1,8 @@
 "use strict";
-// Hilfe zum Hochladen der eigenen Datei unter „Musikquellen“ und eine kleine Browser-Erweiterung
-// als Merkzettel dazu. Sie entsteht hier im Browser, besteht nur aus Text und einem Link hierher,
-// hat keine Berechtigungen und enthält kein Skript. Nach außen gibt es nur initImportHelp.
+// Erstellt das Add-on lokal für die eigene Dashboard-Adresse.
 (() => {
-  // `/anmelden` liefert immer das Dashboard. Ein Klick aus einer Erweiterung kommt ohne die
-  // Sitzung an (SameSite=Strict), und `/` zeigt dann je nach Einstellung die öffentliche Seite.
   const TARGET = "/anmelden#music-cookies";
-  const FILE = "musikquellen-hilfe.zip";
+  const FILE = "musik-assistent.zip";
 
   // Nur HTTPS oder das eigene Gerät. Sonst gibt es keinen Download.
   function safeOrigin() {
@@ -16,96 +12,126 @@
   }
   const escape = (text) => text.replace(/[&<>"']/g, (letter) => "&#" + letter.charCodeAt(0) + ";");
 
-  function extensionFiles(origin) {
-    const manifest = {
-      manifest_version: 3,
-      name: "Musikquellen-Hilfe",
-      version: "1.0.0",
-      description: "Kurze Anleitung und Link zu den Musikquellen im eigenen Dashboard. Liest und sendet keine Daten.",
-      minimum_chrome_version: "88",
-      action: { default_title: "Musikquellen-Hilfe", default_popup: "popup.html" },
-      // Ohne diese Angabe stellt Firefox Links auf http://localhost womöglich auf HTTPS um.
-      content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" },
+  const guide = (browser) => [
+    "Entpacke musik-assistent.zip in einen eigenen Ordner auf deinem Computer.",
+    ...(browser === "firefox" ? [
+      "Öffne about:debugging#/runtime/this-firefox in der Adresszeile.",
+      "Wähle „Temporäres Add-on laden“ und öffne manifest.json im entpackten Ordner. Wiederhole das nach jedem Firefox-Neustart.",
+    ] : [
+      "Öffne " + browser + "://extensions in der Adresszeile. Aktiviere den Entwicklermodus.",
+      "Klicke auf „Entpackte Erweiterung laden“ und wähle den Ordner, in dem manifest.json liegt.",
+    ]),
+    "Öffne das Erweiterungsmenü am Puzzleteil und hefte den Musik-Assistenten an die Symbolleiste.",
+    "Klicke auf den blauen Würfel. Unter „Anleitung“ findest du die ersten Schritte.",
+  ];
+
+  // Nur die bewusst eingefügte Adresse verarbeiten. Keine Berechtigungen oder Netzaufrufe.
+  function popup() {
+    const input = document.querySelector("input");
+    const result = document.querySelector("output");
+    const copy = document.querySelector("button");
+    const status = document.querySelector("[role=status]");
+    input.oninput = () => {
+      copy.disabled = true;
+      result.textContent = "";
+      status.textContent = "";
+      if (!input.value.trim()) return;
+      try {
+        const url = new URL(input.value.trim());
+        const host = url.hostname;
+        let id;
+        if (url.protocol === "https:" && !url.username && !url.password && !url.port) {
+          if (host === "youtu.be") id = url.pathname.slice(1);
+          if (["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"].includes(host)) {
+            if (url.pathname === "/watch") id = url.searchParams.get("v");
+            else id = url.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)\/?$/)?.[1];
+          }
+        }
+        if (!id || !/^[\w-]{11}$/.test(id)) throw Error();
+        result.textContent = "https://youtu.be/" + id;
+        copy.disabled = false;
+      } catch {
+        status.textContent = "Öffne ein einzelnes Video und wähle auf YouTube „Teilen“ und „Kopieren“.";
+      }
     };
-    const page = `<!doctype html>
-<html lang="de">
-  <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Musikquellen-Hilfe</title>
-    <link rel="stylesheet" href="popup.css" />
-  </head>
-  <body>
-    <h1>Musikquellen-Hilfe</h1>
-    <ol>
-      <li>Öffne die Musikquellen und melde dich an, falls das Dashboard danach fragt.</li>
-      <li>Wähle den Bot und bei Bedarf den Discord-Server.</li>
-      <li>Wähle deine Datei aus, prüfe das Ziel und bestätige den verschlüsselten Upload.</li>
-      <li>Warte, bis das Dashboard sie als hinterlegt anzeigt.</li>
-    </ol>
-    <a href="${escape(origin + TARGET)}" target="_blank" rel="noopener noreferrer">Musikquellen öffnen</a>
-    <p>Führt zu <strong>${escape(origin)}</strong></p>
-    <p>Diese Erweiterung ist nur ein Merkzettel. Sie liest keine Daten aus dem Browser, öffnet keine Dateien und lädt nichts hoch.</p>
-  </body>
-</html>
-`;
-    const style = `:root {
-  color-scheme: light dark;
-}
-body {
-  box-sizing: border-box;
-  width: 320px;
-  margin: 0;
-  padding: 18px;
-  font: 14px/1.5 system-ui, sans-serif;
-  color: #171f2c;
-  background: #ffffff;
-}
-h1 {
-  margin: 0 0 10px;
-  font-size: 17px;
-}
-ol {
-  margin: 0 0 16px;
-  padding-left: 20px;
-}
-li {
-  margin-bottom: 6px;
-}
-a {
-  display: block;
-  padding: 10px 14px;
-  border-radius: 7px;
-  text-align: center;
-  text-decoration: none;
-  font-weight: 600;
-  color: #ffffff;
-  background: #2469ce;
-}
-a:focus-visible {
-  outline: 2px solid #3496fc;
-  outline-offset: 2px;
-}
-p {
-  margin: 12px 0 0;
-  font-size: 12px;
-  color: #586579;
-  overflow-wrap: anywhere;
-}
-@media (prefers-color-scheme: dark) {
-  body {
-    color: #edf0f7;
-    background: #161920;
-  }
-  p {
-    color: #a2abbd;
-  }
-}
-`;
-    return { "manifest.json": JSON.stringify(manifest, null, 2) + "\n", "popup.html": page, "popup.css": style };
+    copy.onclick = async () => {
+      const link = result.textContent;
+      try {
+        await navigator.clipboard.writeText(link);
+        if (link === result.textContent) status.textContent = "Kopiert! Füge den Link in Discord bei /play ein.";
+      } catch {
+        status.textContent = "Markiere den angezeigten Link und kopiere ihn von Hand.";
+      }
+    };
   }
 
+  async function extensionFiles(origin) {
+    const logo = new Image();
+    logo.src = "/app-192.png";
+    await logo.decode();
+    const icons = {}, files = {};
+    for (const size of [16, 24, 32, 48, 128]) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(logo, 0, 0, size, size);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      icons[size] = "icon-" + size + ".png";
+      files[icons[size]] = new Uint8Array(await blob.arrayBuffer());
+    }
+    const manifest = {
+      manifest_version: 3,
+      name: "Discord BMI · Musik-Assistent",
+      version: "1.1.0",
+      description: "Einzelne YouTube-Links für /play kopieren und die Musikquellen im eigenen Dashboard öffnen.",
+      icons,
+      action: { default_title: "Musik-Assistent", default_popup: "popup.html", default_icon: icons },
+      content_security_policy: { extension_pages: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'" },
+    };
+    files["manifest.json"] = JSON.stringify(manifest, null, 2);
+    files["popup.js"] = "(" + popup.toString() + ")();";
+    files["popup.html"] = `<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Musik-Assistent</title>
+<link rel="stylesheet" href="popup.css"><script defer src="popup.js"></script></head>
+<body>
+<header><img src="icon-48.png" width="38" height="38" alt=""><div><small>DISCORD BMI</small><h1>Musik-Assistent</h1></div></header>
+<main>
+<label for="video">Einzelnes Video für /play</label>
+<p>Füge einen YouTube-Link ein. Playlist, Startzeit und Tracking-Zusätze fallen weg.</p>
+<input id="video" type="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…">
+<output for="video"></output>
+<button disabled>Einzellink kopieren</button>
+<p role="status"></p>
+</main>
+<details><summary>Anleitung</summary>
+<ol><li>Öffne ein Video auf YouTube. Klicke auf „Teilen“ und dann auf „Kopieren“.</li>
+<li>Füge den Link oben ein und kopiere den Einzellink.</li>
+<li>Gehe in einen Sprachkanal und füge ihn bei <b>/play</b> ein. Für nur einen Titel schalte auch die automatische Wiedergabe und Wiederholung aus.</li></ol></details>
+<details><summary>YouTube verlangt eine Anmeldung?</summary>
+<p>Öffne unten die Musikquellen. Wähle deinen Bot und „Alle Server dieses Bots“ oder einen einzelnen Server. „Global“ betrifft alle Bots.</p>
+<p>Hast du eine eigene Sitzungsdatei, wähle „Vorhandene Datei hochladen“ und prüfe das Ziel. Ohne Datei kannst du einen öffentlichen Titel oder eine eigene Datei mit /upload verwenden.</p>
+<p>cookies.txt ist keine YouTube-Adresse. Diese Erweiterung liest keine Cookies und meldet dich nicht bei Google an.</p></details>
+<footer><a href="${escape(origin + TARGET)}" target="_blank" rel="noopener noreferrer">Musikquellen öffnen ↗</a>
+<small>${escape(origin)}</small></footer>
+</body></html>`;
+    files["popup.css"] = `*{box-sizing:border-box}body{width:356px;margin:0;padding:16px;color:#192339;background:#f4f7fc;font:14px/1.45 system-ui,sans-serif;--line:#cbd5e1;--panel:white;--sub:#485873}
+header{display:flex;align-items:center;gap:11px;margin-bottom:15px}header small{letter-spacing:1.6px;font-weight:700;font-size:10px}h1{font-size:19px;line-height:1.2;margin:0}
+main{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:6px}
+p,small{color:var(--sub);overflow-wrap:anywhere}p{margin:6px 0 10px;font-size:13px}p:empty,output:empty{display:none}
+input,button,a{display:block;width:100%;border-radius:8px;font:inherit;padding:10px;border:1px solid var(--line);background:var(--panel);color:inherit}
+button,a,summary,label{font-weight:600}button,a{text-align:center;cursor:pointer;margin-top:10px}button{background:#145ed2;border:0;color:white}button:disabled{background:#576881;cursor:default}
+output{display:block;font-size:13px;user-select:all;margin-top:8px}summary{cursor:pointer;padding:11px 0}details{border-bottom:1px solid var(--line)}ol{padding-left:22px;margin-top:0}li+li{margin-top:7px}
+a{text-decoration:none}footer small{display:block;text-align:center;margin-top:6px}a:hover,button:enabled:hover{box-shadow:0 0 0 2px #4ba9ff}:focus-visible{outline:3px solid #489aff;outline-offset:2px}
+@media(prefers-color-scheme:dark){body{background:#101622;color:#eff4ff;--panel:#1b2537;--line:#394960;--sub:#bbcae0}}`;
+    files["Anleitung.txt"] = ["Discord BMI · Musik-Assistent", origin + TARGET,
+      ...["brave", "chrome", "edge", "firefox"].map((browser) => browser.toUpperCase() + "\n" +
+        guide(browser).map((text, i) => (i + 1) + ". " + text).join("\n")),
+      "YouTube → Teilen → Kopieren. Im Add-on einfügen, Einzellink kopieren und in Discord bei /play einsetzen.",
+      "Das Add-on hat keinen Zugriff auf deine Anmeldung. Das ZIP enthält die Adresse deines Dashboards. Behalte es für dich.",
+    ].join("\n\n");
+    return files;
+  }
   function checksum(bytes) {
     let sum = 0xffffffff;
     for (const byte of bytes) {
@@ -129,7 +155,7 @@ p {
       indexSize = 0;
     for (const [path, content] of Object.entries(files)) {
       const name = text.encode(path),
-        data = text.encode(content);
+        data = content instanceof Uint8Array ? content : text.encode(content);
       // Version, Namen in UTF-8, unkomprimiert, Zeit, Tag, Prüfsumme, zweimal Größe, Namenslänge, kein Zusatz.
       const shared = [[2, 20], [2, 0x800], [2, 0], [2, time], [2, day], [4, checksum(data)], [4, data.length], [4, data.length], [2, name.length], [2, 0]];
       const head = pack([4, 0x04034b50], ...shared);
@@ -144,102 +170,36 @@ p {
     return new Blob([...body, ...index, end], { type: "application/zip" });
   }
 
-  function saveExtension(origin) {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(zip(extensionFiles(origin)));
-    link.download = FILE;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  }
-
-  function el(tag, kind, ...parts) {
-    const item = document.createElement(tag);
-    if (kind) item.className = kind;
-    item.append(...parts);
-    return item;
-  }
-  const code = (text) => el("code", "", text);
-  const steps = (...items) => el("ol", "", ...items.map((parts) => el("li", "", ...[parts].flat())));
-  function fold(title, ...parts) {
-    const box = el("details", "foldable", el("summary", "", title), ...parts);
-    for (const part of parts) part.style.marginTop = "10px";
-    return box;
-  }
-
-  function initImportHelp(container) {
-    if (!container || container.childElementCount) return;
-    const origin = safeOrigin();
-
-    const upload = fold(
-      "So lädst du deine Datei hoch",
-      steps(
-        "Du brauchst eine Textdatei im Netscape-Format, die du schon hast. Sie endet meist auf .txt und darf höchstens 512 KiB groß sein.",
-        "Nimm nur eine Datei von deinem eigenen Konto, am besten von einem, das du nur für den Bot nutzt.",
-        "Wähle oben den Bot und bei Bedarf einen Discord-Server. Eine eigene Anmeldung für den Server hat Vorrang.",
-        "Wähle deine Datei aus, prüfe das angezeigte Ziel und bestätige den verschlüsselten Upload.",
-        "Warte, bis dort steht, seit wann sie hinterlegt ist. Sie gilt ab dem nächsten Abruf.",
-      ),
-      el(
-        "p",
-        "hint",
-        "Behandle die Datei wie ein Passwort: Wer sie hat, kann damit womöglich dein Konto nutzen. Schick sie niemandem, und lösche sie von deinem Gerät, wenn du sie nicht mehr brauchst. ",
-        "Passt das Format nicht, sagt dir das Dashboard, woran es liegt. Läuft die Anmeldung später ab, lädst du eine neue Datei hoch. Dass jede Seite damit funktioniert, ist nicht sicher.",
-      ),
-    );
-
-    const button = el("button", "outline", "Erweiterung herunterladen");
-    button.type = "button";
-    button.disabled = !origin;
-    button.style.justifySelf = "start";
-    const state = el("p", "hint");
-    state.setAttribute("role", "status");
-    if (!origin) state.textContent = "Der Download geht nur, wenn du das Dashboard über HTTPS oder direkt auf dem Gerät öffnest, auf dem es läuft.";
-    button.onclick = () => {
-      try {
-        saveExtension(origin);
-        state.textContent = "Der Download wurde gestartet: " + FILE;
-      } catch {
-        state.textContent = "Die Datei ließ sich nicht erstellen. Lade die Seite neu und versuch es noch einmal.";
-      }
-    };
-
-    const install = fold(
-      "Erweiterung installieren",
-      el("p", "hint", "Die Erweiterung steht in keinem Store und ist von Google, Microsoft und Mozilla nicht geprüft. Deshalb richtest du sie von Hand ein. Die Menüs können je nach Version etwas anders heißen."),
-      el("h3", "", "Chrome und Edge am Computer"),
-      steps(
-        ["Entpacke ", code(FILE), " in einen Ordner, der dort bleiben kann. Verschiebst oder löschst du ihn, geht die Erweiterung nicht mehr."],
-        ["Gib in der Adresszeile ", code("chrome://extensions"), " ein, in Edge ", code("edge://extensions"), "."],
-        "Schalte den Entwicklermodus ein.",
-        ["Klicke auf „Entpackte Erweiterung laden“ und wähle den Ordner, in dem ", code("manifest.json"), " liegt."],
-      ),
-      el("p", "hint", "Der Entwicklermodus muss an bleiben, sonst kann der Browser die Erweiterung abschalten. Lade dort nur Erweiterungen, denen du vertraust. Auf Geräten von Firma oder Schule ist das oft gesperrt."),
-      el("h3", "", "Firefox am Computer"),
-      steps(
-        ["Gib in der Adresszeile ", code("about:debugging#/runtime/this-firefox"), " ein."],
-        "Klicke auf „Temporäres Add-on laden“.",
-        ["Wähle ", code(FILE), " aus, oder nach dem Entpacken die ", code("manifest.json"), "."],
-      ),
-      el("p", "hint", "In Firefox bleibt sie nur bis zum Beenden des Browsers. Dauerhaft nimmt das normale Firefox nur Erweiterungen an, die Mozilla signiert hat, und diese ist es nicht."),
-      el("h3", "", "Andere Browser und Handys"),
-      el("p", "hint", "Gedacht ist sie für aktuelle Versionen von Chrome, Edge und Firefox am Computer. Ob sie woanders läuft, ist offen. Mit Safari und auf dem Handy geht sie so nicht. Ein Lesezeichen auf dieses Dashboard hilft dir dort genauso."),
-    );
-
-    container.style.display = "grid";
-    container.style.gap = "10px";
-    container.append(
-      upload,
-      el("h3", "", "Merkzettel für den Browser"),
-      el(
-        "p",
-        "hint",
-        "Wenn du magst, zeigt dir eine kleine Erweiterung diese Schritte und einen Link hierher. Zum Hochladen brauchst du sie nicht. Sie hat keine Berechtigungen, liest nichts aus dem Browser und schickt nichts. ",
-        origin ? "Der Link führt fest zu " + origin + ". Ändert sich die Adresse, lade sie neu herunter." : "",
-      ),
-      button,
-      state,
-      install,
-    );
-  }
-  window.initImportHelp = initImportHelp;
+  const browser = document.querySelector("#addonBrowser");
+  const button = document.querySelector("#addonDownload");
+  const status = document.querySelector("#addonStatus");
+  const origin = safeOrigin();
+  if (/Firefox\//.test(navigator.userAgent)) browser.value = "firefox";
+  else if (/Edg\//.test(navigator.userAgent)) browser.value = "edge";
+  else if (!navigator.brave) browser.value = "chrome";
+  browser.onchange = () => {
+    document.querySelector("#addonSteps").replaceChildren(...guide(browser.value).map((text) => {
+      const row = document.createElement("li");
+      row.textContent = text;
+      return row;
+    }));
+  };
+  browser.onchange();
+  button.disabled = !origin;
+  status.textContent = origin ? "Das ZIP enthält deine Dashboard-Adresse. Behalte es für dich." : "Öffne das Dashboard über HTTPS oder lokal auf diesem Gerät.";
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(zip(await extensionFiles(origin)));
+      link.download = FILE;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      status.textContent = "Download gestartet. Entpacke " + FILE + " und folge den Schritten unten.";
+    } catch {
+      status.textContent = "Das ZIP ließ sich nicht erstellen. Lade das Dashboard neu und versuche es erneut.";
+    } finally {
+      button.disabled = false;
+    }
+  };
 })();

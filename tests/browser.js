@@ -80,6 +80,68 @@ async (step, width) => {
       link.click();
       await until(() => link.getAttribute("aria-current") === "page", hash);
       await fits(hash);
+      if (hash === "home") {
+        const access = [...document.querySelectorAll(".quickRow")].find((item) => item.textContent.includes("YouTube-Anmeldung"));
+        if (!access?.getClientRects().length) throw Error("YouTube-Anmeldung fehlt beim Bot");
+        access.click();
+        const dialog = find("#sources");
+        await until(() => dialog.open && !find("#cookieFile").disabled, "Musikquellen");
+        if (find("#cookieBot").value !== bots[0].id || !find("#musicAccessScope").innerText.includes("Testbot") ||
+            !find("#musicAccessState").innerText.includes("Keine Anmeldung") || !find("#accessHelp").open)
+          throw Error("Falscher Anmeldebereich");
+        find("#accessUpload summary").click();
+        find("#musicAddon summary").click();
+        const browser = find("#addonBrowser");
+        for (const option of browser.options) {
+          browser.value = option.value;
+          browser.dispatchEvent(new Event("change"));
+          if (!find("#addonSteps").innerText.includes(option.value === "firefox" ? "about:debugging" : option.value + "://extensions"))
+            throw Error("Installationshilfe " + option.value);
+        }
+        if (width === 390) {
+          const click = HTMLAnchorElement.prototype.click;
+          const create = URL.createObjectURL;
+          let archive;
+          try {
+            URL.createObjectURL = (blob) => {
+              if (blob.type === "application/zip") archive = blob;
+              return create.call(URL, blob);
+            };
+            HTMLAnchorElement.prototype.click = function () {
+              if (this.download !== "musik-assistent.zip") throw Error("ZIP-Dateiname");
+            };
+            find("#addonDownload").click();
+            await until(() => archive, "Erweiterung erstellen");
+            const bytes = new DataView(await archive.arrayBuffer());
+            const files = new Map();
+            for (let at = 0; bytes.getUint32(at, true) === 0x04034b50;) {
+              const size = bytes.getUint32(at + 18, true);
+              const start = at + 30 + bytes.getUint16(at + 26, true);
+              const name = new TextDecoder().decode(bytes.buffer.slice(at + 30, start));
+              files.set(name, bytes.buffer.slice(start, start + size));
+              at = start + size;
+            }
+            const read = (name) => new TextDecoder().decode(files.get(name));
+            const addon = JSON.parse(read("manifest.json"));
+            if (addon.permissions || addon.host_permissions || !read("popup.html").includes(location.origin + "/anmelden#music-cookies") ||
+                !read("Anleitung.txt").includes("brave://extensions") || !files.has("popup.js")) throw Error("Erweiterung unvollständig");
+            for (const size of [16, 24, 32, 48, 128]) {
+              const image = await createImageBitmap(new Blob([files.get(addon.action.default_icon[size])], {type:"image/png"}));
+              if (image.width !== size || image.height !== size) throw Error("Symbolgröße");
+              image.close();
+            }
+          } finally {
+            HTMLAnchorElement.prototype.click = click;
+            URL.createObjectURL = create;
+          }
+        }
+        await fits("YouTube-Anmeldung");
+        if (dialog.scrollWidth > dialog.clientWidth + 1) throw Error("Musikquellen zu breit");
+        find("#cookieBot").value = "";
+        find("#cookieBot").dispatchEvent(new Event("change"));
+        await until(() => !find("#cookieFile").disabled && find("#musicAccessScope").innerText.includes("Global"), "Globaler Bereich");
+        dialog.close();
+      }
       if (hash === "users") {
         find('#people [data-tab="safety"]').click();
         await until(() => !find("#safety").hidden && find("#center").textContent.includes("FFmpeg"), "Systemcenter");

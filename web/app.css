@@ -6764,25 +6764,60 @@ select + .quickKeys {
     grid-column: 1 / -1;
   }
 }
-#cookies {
+#musicAccess {
   display: grid;
   gap: 10px;
   margin-top: 20px;
 }
-#cookies > :is(h3, p) {
-  margin: 0;
+#musicAccess .accessSummary, #musicAccess details {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
 }
-#cookies > button {
+#musicAccess .accessSummary {
+  display: grid;
+  gap: 4px;
+  background: var(--panel);
+}
+#musicAccess .accessSummary span, #musicAccess details p {
+  color: var(--sub);
+}
+#musicAccess details p:last-child {
+  margin-bottom: 0;
+}
+#musicAddon summary img {
+  vertical-align: middle;
+  margin-right: 8px;
+}
+#musicAddon ol {
+  padding-left: 22px;
+}
+#musicAddon li + li {
+  margin-top: 6px;
+}
+#musicAddon li::marker {
+  font-weight: 700;
+}
+#addonStatus:empty {
+  display: none;
+}
+#addonBrowser {
+  margin-top: 6px;
+}
+#musicAddon label {
+  margin-top: 14px;
+}
+#musicAccess > button {
   justify-self: start;
 }
-#cookies, #cookies > *, #cookies label {
+#musicAccess, #musicAccess > *, #musicAccess label {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 #musicFolders {
   margin-top: 20px;
 }
-#musicFolders summary, #importHelp summary {
+#musicFolders summary, #musicAccess summary {
   cursor: pointer;
   font-weight: 600;
 }
