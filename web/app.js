@@ -1,6 +1,8 @@
 "use strict";
 const $ = (selector) => document.querySelector(selector);
 const icons = {
+  music: "M9 18V5l12-3v13M9 9l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0",
+  youtube: "M6 5h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z M10 9l5 3-5 3z",
   check: "M5 12l5 5L20 6",
   chevron: "M9 5l7 7-7 7",
   download: "M12 3v12M7 10l5 5 5-5M4 20h16",
@@ -48,8 +50,6 @@ document
 Object.assign(icons, {
   all: "M12 2 2 7l10 5 10-5z M2 12l10 5 10-5 M2 17l10 5 10-5",
   ping: "M13 2 4 14h7l-1 8 10-13h-8z",
-  music:
-    "M9 18V5l12-3v13M9 9l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0",
   giveaway: "M2 8h20v5H2zM4 13v8h16v-8M12 8v13M12 8C1 8 5-2 10 4l2 4c11 0 7-10 2-4z",
   reaction: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 14q4 5 8 0 M9 9h.01M15 9h.01",
   rules: "M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15",
@@ -577,7 +577,7 @@ $("#rail").addEventListener("touchend", (event) => {
 const editsInProgress = new Map();
 function initialFields(dialog) {
   const fields = [...dialog.querySelectorAll("input,select,textarea")].filter(
-    (el) => !el.closest(".rehearsal,.sheet,#cookies") && !el.matches("#settingsServer,#personaServer,[type=search],[type=password],[type=file]"),
+    (el) => !el.closest(".rehearsal,.sheet,#cookies,#musicAccess") && !el.matches("#settingsServer,#personaServer,[type=search],[type=password],[type=file]"),
   );
   return JSON.stringify(fields.map((el) => [el.name, el.type, el.value, el.checked]));
 }
@@ -3194,7 +3194,8 @@ const sourcesApi = (method, data) => request("", method, data, "/api/music/sourc
 const cookieFile = $("#cookieFile");
 const fileCheck = $("#fileCheck");
 const cookieBot = $("#cookieBot"), cookieServer = $("#cookieServer");
-let cookieRead = 0, sourcesOpen = 0;
+const cookieLogin = $("#cookieLogin"), cookieTest = $("#cookieTest");
+let cookieRead = 0, sourcesOpen = 0, cookieStatus = {};
 const mayOpenMusicSources = () => !!me?.admin || bots.some((bot) => may(bot, "owner"));
 function cookieTarget() {
   const id = cookieBot.value, server = cookieServer.value;
@@ -3202,7 +3203,8 @@ function cookieTarget() {
   const label = cookieBot.selectedOptions[0].text + (id ? " · " + cookieServer.selectedOptions[0].text : "");
   return { url: path + "/music/cookies", label };
 }
-async function runCookies(method, file) {
+// Lädt, was am gewählten Ziel gilt. `work` ändert es vorher und sagt, was geschehen ist.
+async function runCookies(working = "Wird geladen …", work) {
   fileCheck.hidden = true;
   const { url } = cookieTarget(), n = ++cookieRead;
   const state = $("#musicAccessState"), remove = $("#cookieRemove");
@@ -3215,52 +3217,95 @@ async function runCookies(method, file) {
       (bot.servers?.length ? "" : " Verbinde den Bot, um einzelne Server auszuwählen.");
   const current = () => n === cookieRead && sourcesDialog.open;
   sourcesError.textContent = "";
-  state.textContent = method === "GET" ? "Wird geladen …" : method === "PUT" ? "Datei wird verschlüsselt …" : "Wird gelöscht …";
-  cookieFile.disabled = true;
-  remove.hidden = true;
-  cookieBot.disabled = cookieServer.disabled = method !== "GET";
+  state.textContent = working;
+  showCookieHealth();
+  cookieFile.disabled = cookieLogin.disabled = true;
+  remove.hidden = cookieTest.hidden = true;
+  cookieBot.disabled = cookieServer.disabled = !!work;
   try {
-    let encrypted;
-    if (method === "PUT") {
-      const key = await request("", "POST", {}, url);
-      if (!current()) return;
-      encrypted = await encryptUpload(file, key);
-      if (!current()) return;
-    }
-    const { saved, source } = await request("", method, encrypted, url);
+    const done = work && (await work(url));
     if (!current()) return;
-    state.textContent = saved ? "Eigene Anmeldung hinterlegt seit " + when(saved) + "." :
+    const [status] = await Promise.all([request("", "GET", undefined, url), loadLogins()]);
+    if (!current()) return;
+    cookieStatus = status;
+    const { saved, source } = status, own = loginOf(status.login);
+    state.textContent = own ? "„" + own.name + "“ aus deinem Konto, Datei vom " + when(saved) + "." :
+      status.foreign ? "Anmeldung aus einem anderen Konto hinterlegt." :
+      saved ? "Eigene Anmeldung hinterlegt seit " + when(saved) + "." :
       source === "bot" ? "Anmeldung vom Bot übernommen." :
       source === "global" ? "Globale Anmeldung übernommen." : "Keine Anmeldung hinterlegt.";
     $("#accessHelp").open = !$("#accessHelp").hidden && !saved && source !== "bot" && source !== "global";
-    if (method === "PUT") {
-      $("#accessUpload").open = false;
-      state.textContent = "Verschlüsselt gespeichert. " + state.textContent;
+    if (done) {
+      state.textContent = done + " " + state.textContent;
+      message(done);
     }
+    cookieLogin.replaceChildren(
+      new Option(!saved || own ? "Keine eigene" : status.foreign ? "Aus einem anderen Konto" : "Direkt hochgeladene Datei", ""),
+      ...loginStore.logins.map((one) => new Option(one.name + (one.bad ? " · gilt nicht mehr" : ""), one.id)),
+    );
+    cookieLogin.value = own?.id || "";
+    $("#cookieLoginRow").hidden = !loginStore.logins.length;
+    $("#cookieNameRow").hidden = !!own;
+    showCookieHealth(loginState(status));
     remove.hidden = !saved;
-    cookieFile.disabled = false;
-    if (method === "PUT") message("Cookies verschlüsselt gespeichert.");
-    if (method === "DELETE") message("Cookies gelöscht.");
+    cookieTest.hidden = !saved && (!source || source === "none");
+    cookieFile.disabled = cookieLogin.disabled = false;
+    return true;
   } catch (error) {
     if (current()) {
       state.textContent = "Bitte wähle das Ziel erneut oder öffne die Musikquellen noch einmal.";
       sourcesError.textContent = error.message;
-      cookieFile.disabled = method !== "PUT";
+      cookieFile.disabled = !work;
     }
   } finally {
     if (current()) cookieBot.disabled = cookieServer.disabled = false;
   }
 }
+function showCookieHealth({ tone = "", text = "" } = {}) {
+  const health = $("#musicAccessHealth");
+  health.className = tone;
+  health.textContent = text;
+}
+async function testCookies() {
+  const { url } = cookieTarget(), n = cookieRead;
+  const current = () => n === cookieRead && sourcesDialog.open;
+  cookieTest.disabled = true;
+  showCookieHealth({ text: "Der Server fragt bei YouTube nach. Das dauert bis zu einer Minute …" });
+  try {
+    const { result, text } = await testLogin(url);
+    if (current()) showCookieHealth({ tone: result === "good" ? "good" : "bad", text });
+    await loadLogins();
+  } catch (error) {
+    if (current()) showCookieHealth({ tone: "bad", text: error.message });
+  } finally {
+    cookieTest.disabled = false;
+  }
+}
+cookieTest.onclick = testCookies;
+cookieLogin.onchange = () => {
+  const { label, url } = cookieTarget(), { id, bot, server } = { id: cookieLogin.value, bot: cookieBot.value, server: cookieServer.value };
+  const { saved, login: before, foreign } = cookieStatus;
+  // Bis zur Bestätigung bleibt die bisherige Wahl stehen.
+  cookieLogin.value = before && loginOf(before) ? before : "";
+  if (!id) return $("#cookieRemove").click();
+  const assign = () => {
+    if (!sourcesDialog.open || cookieTarget().url !== url) return;
+    runCookies("Wird zugewiesen …", async () => (await placeLogin(id, bot, server, true), "Zugewiesen."));
+  };
+  if (!saved || before) return assign();
+  ask("Anmeldung ersetzen?", "Für „" + label + "“ gilt dann „" + loginOf(id).name + "“. " +
+    (foreign ? "Im anderen Konto bleibt die bisherige erhalten." : "Die dort hochgeladene Datei wird gelöscht."), "Ersetzen", assign);
+};
 function selectCookieBot(serverId) {
   const bot = bots.find((b) => b.id === cookieBot.value);
   const servers = bot?.servers || [];
   cookieServer.replaceChildren(new Option("Alle Server dieses Bots", ""), ...servers.map((s) => new Option(s.name + " (" + s.id + ")", s.id)));
   $("#cookieServerRow").hidden = !servers.length;
   if (serverId && servers.some((s) => String(s.id) === serverId)) cookieServer.value = serverId;
-  runCookies("GET");
+  runCookies();
 }
 cookieBot.onchange = () => selectCookieBot();
-cookieServer.onchange = () => runCookies("GET");
+cookieServer.onchange = () => runCookies();
 // Nur die Struktur prüfen. Keine Zeileninhalte in Meldungen übernehmen.
 async function checkMusicFile(file) {
   if (file.size > 512 * 1024) return "Die Datei ist zu groß, erlaubt sind 512 KiB.";
@@ -3303,8 +3348,22 @@ cookieFile.onchange = async () => {
   cookieFile.disabled = false;
   fileCheck.textContent = error || "Dateiformat geprüft. Noch nichts hochgeladen.";
   if (error) return;
-  ask("Anmeldung speichern?", "Dateiformat geprüft. Für „" + label + "“ hochladen und dort vorhandene Cookies ersetzen?", "Verschlüsselt hochladen", () => {
-    if (current()) return runCookies("PUT", file);
+  const own = loginOf(cookieStatus.login), bot = cookieBot.value, server = cookieServer.value;
+  const name = $("#cookieName").value.trim() || newLoginName();
+  const text = own
+    ? "Dateiformat geprüft. Die Datei von „" + own.name + "“ ersetzen? Die neue gilt überall, wo du sie zugewiesen hast, auch für „" + label + "“."
+    : "Dateiformat geprüft. Als „" + name + "“ in deinem Konto speichern und für „" + label + "“ verwenden? Dort vorhandene Cookies werden ersetzt.";
+  ask("Anmeldung speichern?", text, "Verschlüsselt hochladen", async () => {
+    if (!current()) return;
+    const saved = await runCookies("Datei wird verschlüsselt …", async () => {
+      const id = await sendLogin(file, own?.id, name);
+      if (!own) await placeLogin(id, bot, server, true);
+      return "Verschlüsselt gespeichert.";
+    });
+    if (!saved) return;
+    $("#cookieName").value = "";
+    $("#accessUpload").open = false;
+    testCookies();
   });
   // Auch bei Abbruch keine Referenz auf die Datei im Bestätigungsfenster behalten.
   const prompt = $("#remove"), confirm = $("#confirm"), chosen = confirm.onclick;
@@ -3320,8 +3379,10 @@ cookieFile.onchange = async () => {
 };
 $("#cookieRemove").onclick = () => {
   const { label, url } = cookieTarget();
-  ask("Cookies löschen?", "Nur die Cookies für „" + label + "“ löschen? Übergeordnete Einstellungen gelten danach wieder.", "Löschen", () => {
-    if (sourcesDialog.open && cookieTarget().url === url) return runCookies("DELETE");
+  const kept = cookieStatus.login ? "In deinem Konto bleibt sie. " : cookieStatus.foreign ? "Im anderen Konto bleibt sie. " : "Die Datei wird gelöscht. ";
+  ask("Anmeldung entfernen?", "Nur für „" + label + "“. " + kept + "Danach gilt dort wieder die übergeordnete Einstellung.", "Entfernen", () => {
+    if (sourcesDialog.open && cookieTarget().url === url)
+      return runCookies("Wird entfernt …", async () => (await request("", "DELETE", undefined, url), "Anmeldung entfernt."));
   });
 };
 sourcesDialog.addEventListener("close", () => { cookieRead++; sourcesOpen++; });

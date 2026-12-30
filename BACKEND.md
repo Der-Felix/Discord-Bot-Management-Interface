@@ -68,6 +68,18 @@ Für `/api/music/cookies` brauchst du Adminrechte. Für `/api/bots/{id}/music/co
 - `POST` mit `{}` gibt eine einmalige Aufgabe für diese Sitzung und diesen Pfad aus. Sie gilt zwei Minuten. `web/upload.js` verschlüsselt damit eine manuell gewählte Datei im Netscape-Format bis 512 KiB. `PUT` akzeptiert ausschließlich den verschlüsselten JSON-Umschlag. Der frühere Klartext-Upload entfällt. `DELETE` entfernt nur die gewählte Ebene. Für alle drei Methoden kann eine erneute Bestätigung mit Status 428 erforderlich sein.
 - Ein Server verwendet seine eigenen Cookies, andernfalls die des Bots oder zuletzt die globalen. Die Anmeldung und der Zwischenspeicher liegen je nach Bereich im Musikordner, unter `.bots/{uuid}` oder unter `.bots/{uuid}/{server}`. Ein nicht entschlüsselbarer Eintrag wechselt nicht auf ein anderes Konto.
 
+### YouTube-Anmeldungen im Konto ab 1.1.0
+
+Jedes Konto verwaltet unter `/api/logins` seine eigenen Anmeldungen. Fremde beantwortet der Server mit 404, auch bei Admins. Änderungen verlangen eine frische Bestätigung (Status 428).
+
+- `GET /api/logins` liefert `logins` mit `{id, name, created, saved, used, ok?, bad?}` und `places` mit `{bot, server, login?, foreign?, ok?, bad?}`. `places` nennt nur Bots mit Besitzerrechten, `bot: null` steht für alle Bots und erscheint nur bei Admins. `login` steht nur bei eigenen Anmeldungen, bei anderen `foreign: true`. Fehlt beides, liegt die Datei direkt dort. `ok` ist die letzte Bestätigung durch YouTube, `bad` ist `{since, why}` mit `why` aus `expired` und `refused`.
+- `POST /api/logins` gibt eine Aufgabe für das Hochladen aus, `PUT /api/logins` mit `{name, file}` legt die Anmeldung an und antwortet mit `{id}`. `file` ist der Umschlag aus `web/upload.js`. Ein Konto kann höchstens 20 haben.
+- `POST /api/logins/{login}` und `PUT /api/logins/{login}` mit `{name?, file?}` ändern Namen oder Datei. `DELETE /api/logins/{login}` löscht sie samt allen Zuweisungen.
+- `PUT /api/logins/{login}/places` mit `{bot, server, on}` weist sie zu oder nimmt sie weg. Zuweisen braucht Besitzerrechte am Bot, ohne `bot` Adminrechte. Wegnehmen geht immer.
+- `POST /api/logins/{login}/test` und `POST …/music/cookies/test` prüfen eine Anmeldung bei YouTube. `result` ist `good`, `expired`, `refused`, `missing` (keine YouTube-Anmeldung in der Datei), `tool` (`yt-dlp` fehlt) oder `unknown`. Es laufen höchstens zwei Prüfungen gleichzeitig.
+
+`GET …/music/cookies` nennt zusätzlich `login`, `foreign`, `ok` und `bad` der gültigen Anmeldung, wenn es etwas zu sagen gibt. Die Dateien liegen verschlüsselt im Musikordner unter `.logins/{uuid}`. An der zugewiesenen Stelle steht nur ein Verweis in `cookies.login`.
+
 Fehler haben immer die Form `{"error": "…"}` mit deutschem Text.
 
 ### Dashboard ab 0.15.0
@@ -328,6 +340,7 @@ Mit `DISCORD_BMI_WORKERS=2` bis `32` startet sich das Programm mehrfach selbst. 
 | `src/metrics.rs`, `src/web/metrics.rs` | Messwerte, Zeiträume und Rechte beim Vergleich |
 | `src/configs.rs`, `src/web/configs.rs` | Konfigurationsverlauf, Vorschau und Änderungen an mehreren Bots |
 | `src/web/login.rs` | Anmeldung, Prüfung der Rechte, Cookies, erlaubte Hosts |
+| `src/web/logins.rs`, `src/discord/music/logins.rs` | YouTube-Anmeldungen im Konto, Zuweisung und Warnung |
 | `src/uptime.rs` | Messung der Verfügbarkeit, Meldungen und Warnungen |
 | `src/web/uptime.rs` | Statusseite und ihre Einstellungen |
 | `src/web/front.rs` | Startseite für Besucher ohne Anmeldung |

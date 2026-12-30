@@ -574,6 +574,19 @@ impl Auth {
         }
     }
 
+    /// Eine eigene Anmeldung bei YouTube gilt nicht mehr. Wie Ausfälle nur auf Wunsch.
+    pub async fn report_login(&self, account: String, subject: &str, text: &str) {
+        let wanted = self.contact(account.clone()).await;
+        if !wanted.is_ok_and(|contact| contact.alerts) {
+            return;
+        }
+        if let Ok(Some((server, name, mail))) = self.owner(account).await {
+            if self.may_post(format!("ausfall {mail}"), MAX_OUTAGES) {
+                self.post(server, self.letter(mail, &name, subject, text));
+            }
+        }
+    }
+
     /// Ein Ausfall oder sein Ende, an alle, die das zu diesem Bot wissen wollen.
     pub async fn report_outage(&self, bot: &str, subject: &str, text: &str) {
         let bot = bot.to_owned();
@@ -792,5 +805,26 @@ mod tests {
         let foreign = auth.confirm_address(all[0].id.clone(), link.clone()).await;
         assert!(foreign.is_err());
         assert!(auth.confirm_address(me.id, link).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn a_rejected_login_is_mailed_only_on_request() {
+        let (auth, me, sent) = with_mail().await;
+        auth.set_mailer(settings()).await.unwrap();
+        auth.begin_address(&me, "chef@example.org").await.unwrap();
+        let link = token(&last(&sent, 2).await, "mail");
+        auth.confirm_address(me.id.clone(), link).await.unwrap();
+        let report = || auth.report_login(me.id.clone(), "Betreff", "die Anmeldung „Musik“");
+        report().await;
+        auth.set_alerts(me.id.clone(), true).await.unwrap();
+        report().await;
+        let letter = last(&sent, 3).await;
+        assert_eq!(
+            (letter.to.as_str(), letter.subject.as_str()),
+            ("chef@example.org", "Betreff")
+        );
+        assert!(letter.text.contains("„Musik“"));
+        auth.report_login("niemand".into(), "x", "y").await;
+        last(&sent, 3).await;
     }
 }

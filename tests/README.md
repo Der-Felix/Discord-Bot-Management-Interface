@@ -12,6 +12,7 @@ cargo test --offline --locked --test upgrade --test recovery --test load
 | --- | --- |
 | `upgrade.rs` | Datenbanken jeder früheren Fassung im echten alten Aufbau: Umbau ohne Verlust, Anmeldung und Rechte danach, Rückkehr mit `backups/discord-bmi-vor-update.db`, Abbruch mitten im Umbau, Update nach einem Absturz |
 | `recovery.rs` | Neue Installation aus der verschlüsselten Sicherung mit dem echten Befehl `wiederherstellen`, falscher Schlüssel und kaputte Datei, Sicherung einer älteren Version, tägliche Kopie allein |
+| `logins.rs` | YouTube-Anmeldungen im Konto: Hochladen, Zuweisen, Rechte, Löschen mit dem Konto |
 | `load.rs` | Leute mit verschiedenen Rechten zugleich, Lastprobe, Dauertest |
 
 ## Last

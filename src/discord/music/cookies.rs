@@ -8,6 +8,9 @@
 //! Neben den Cookies für alle gibt es eigene je Bot und je Server. Es gilt immer genau eine
 //! Ablage: die des Servers, sonst die des Bots, sonst der Musikordner. Was damit geladen
 //! wird, bleibt in derselben Ablage, damit kein anderer Server Inhalte dieses Kontos sieht.
+//!
+//! Statt eigener Cookies kann in einer Ablage ein Verweis auf eine Anmeldung aus einem Konto
+//! des Dashboards liegen, siehe `logins`. Geladene Titel bleiben auch dann in der Ablage.
 
 use std::{
     fs, io,
@@ -17,14 +20,19 @@ use std::{
 };
 
 use base64::{engine::general_purpose::STANDARD, Engine};
+use serde::{Deserialize, Serialize};
 use serenity::all::GuildId;
 use uuid::Uuid;
 
-use super::sources::DIR;
+use super::{logins, sources::DIR};
 use crate::secret::Secret;
 
 const SEALED: &str = "cookies.sealed";
 const PLAIN: &str = "cookies.txt";
+/// Nummer der Anmeldung, die in einer Ablage gilt. Hat Vorrang vor eigenen Cookies.
+const LINK: &str = "cookies.login";
+/// Was YouTube zuletzt von den Cookies hielt.
+const HEALTH: &str = "cookies.state";
 /// Beginn der Namen von Abschriften und halb geschriebenen Dateien.
 const COPY: &str = ".cookies-";
 /// yt-dlp liest die Abschrift beim Start. Was so alt ist, blieb nach einem Absturz liegen.
@@ -45,14 +53,32 @@ pub(crate) fn scoped(root: &Path, bot: Uuid, guild: Option<u64>) -> PathBuf {
     }
 }
 
-/// Der Musikordner, in dem ein Bereich liegt. `None`, wenn `dir` keiner ist.
+/// Der Musikordner, in dem ein Bereich oder eine Anmeldung liegt. `None`, wenn `dir` keins ist.
 fn base(dir: &Path) -> Option<&Path> {
     let mut above = dir.ancestors().skip(1).take(2);
-    let scopes = above.find(|d| d.file_name().is_some_and(|name| name == SCOPES));
+    let ours = |name: &std::ffi::OsStr| name == SCOPES || name == logins::FOLDER;
+    let scopes = above.find(|d| d.file_name().is_some_and(ours));
     scopes.and_then(Path::parent)
 }
 
-fn folders(dir: &Path) -> Vec<PathBuf> {
+/// Alle Bereiche von Bots und Servern, die es als Ordner gibt.
+pub(super) fn scopes(root: &Path) -> Vec<(Uuid, Option<u64>)> {
+    let name = |dir: &Path| dir.file_name()?.to_str().map(str::to_owned);
+    let bots = folders(&root.join(SCOPES)).into_iter().filter_map(|dir| {
+        let bot = Uuid::parse_str(&name(&dir)?).ok()?;
+        Some((dir, bot))
+    });
+    bots.flat_map(|(dir, bot)| {
+        let guilds = folders(&dir).into_iter();
+        let guilds = guilds.filter_map(|dir| name(&dir)?.parse().ok());
+        let guilds: Vec<u64> = guilds.collect();
+        let guilds = guilds.into_iter().map(move |guild| (bot, Some(guild)));
+        [(bot, None)].into_iter().chain(guilds)
+    })
+    .collect()
+}
+
+pub(super) fn folders(dir: &Path) -> Vec<PathBuf> {
     let all = fs::read_dir(dir).into_iter().flatten().flatten();
     all.filter(|e| {
         let hidden = e.file_name().to_string_lossy().starts_with('.');
@@ -76,6 +102,41 @@ pub(super) fn caches(home: &Path) -> Vec<PathBuf> {
 /// Ordner für den Zwischenspeicher von yt-dlp. Im Musikordner gilt der übliche.
 pub(super) fn tool_cache(home: &Path) -> Option<PathBuf> {
     base(home).map(|_| home.join(TOOL_CACHE))
+}
+
+/// Die Anmeldung, auf die eine Ablage verweist. Ein unlesbarer Verweis nennt eine, die es
+/// nicht gibt: Dann gilt keine, und keine andere Ablage springt unbemerkt ein.
+pub(crate) fn linked(dir: &Path) -> Option<Uuid> {
+    match fs::read_to_string(dir.join(LINK)) {
+        Ok(text) => Some(Uuid::parse_str(text.trim()).unwrap_or_default()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => None,
+        Err(_) => Some(Uuid::nil()),
+    }
+}
+
+/// Wo die Cookies einer Ablage wirklich liegen.
+fn source(dir: &Path) -> PathBuf {
+    match linked(dir) {
+        Some(login) => logins::folder(base(dir).unwrap_or(dir), login),
+        None => dir.to_owned(),
+    }
+}
+
+/// Lässt in einer Ablage eine Anmeldung aus einem Konto gelten. Ersetzt, was bisher galt.
+pub(super) fn link(dir: &Path, login: Uuid) -> io::Result<()> {
+    if linked(dir) == Some(login) {
+        return Ok(());
+    }
+    fs::create_dir_all(dir)?;
+    replace(dir, LINK, login.to_string().as_bytes())?;
+    if base(dir).is_some() {
+        // Darin stehen Angaben zum bisherigen Konto.
+        gone(fs::remove_dir_all(dir.join(TOOL_CACHE)))?;
+    }
+    for name in [SEALED, PLAIN, HEALTH] {
+        gone(fs::remove_file(dir.join(name)))?;
+    }
+    Ok(())
 }
 
 /// Mit wessen Cookies ein Titel geladen wurde. Mehr als die Ebene verlässt den Bot nicht.
@@ -196,6 +257,16 @@ fn write(file: &Path, data: &[u8]) -> io::Result<()> {
     options.open(file)?.write_all(data)
 }
 
+/// Schreibt erst daneben, damit nie eine halbe Datei gilt.
+pub(super) fn replace(dir: &Path, name: &str, data: &[u8]) -> io::Result<()> {
+    let new = copy(dir);
+    let done = write(&new, data).and_then(|()| fs::rename(&new, dir.join(name)));
+    if done.is_err() {
+        let _ = fs::remove_file(&new);
+    }
+    done
+}
+
 fn copy(root: &Path) -> PathBuf {
     root.join(format!("{COPY}{}.txt", Uuid::new_v4()))
 }
@@ -228,8 +299,82 @@ pub fn saved(root: &Path) -> Option<u64> {
         let meta = fs::metadata(root.join(name)).ok();
         meta.filter(|m| m.is_file()).and_then(|m| m.modified().ok())
     };
-    let at: SystemTime = changed(SEALED).or_else(|| changed(PLAIN))?;
-    Some(at.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs())
+    // Ein Verweis zählt immer, auch wenn es die Anmeldung nicht mehr gibt, siehe `linked`.
+    let far = linked(root).and_then(|_| stamp(&source(root)));
+    let own = || changed(SEALED).or_else(|| changed(PLAIN));
+    let at: SystemTime = far.or_else(|| changed(LINK)).or_else(own)?;
+    Some(seconds(at))
+}
+
+fn seconds(at: SystemTime) -> u64 {
+    at.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs()
+}
+
+/// Wann die Cookies in genau diesem Ordner zuletzt geschrieben wurden.
+fn stamp(dir: &Path) -> Option<SystemTime> {
+    let changed = |name| fs::metadata(dir.join(name)).ok()?.modified().ok();
+    changed(SEALED).or_else(|| changed(PLAIN))
+}
+
+/// Warum YouTube eine Anmeldung ablehnt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Why {
+    /// Sie gilt nicht mehr. Meist hat der Browser sie erneuert.
+    Expired,
+    /// YouTube verlangt trotz der Cookies eine Anmeldung.
+    Refused,
+}
+
+/// Was YouTube zuletzt von einer Anmeldung hielt, Zeiten in Sekunden seit 1970.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct Health {
+    /// Zuletzt ohne Einwand benutzt.
+    pub ok: Option<u64>,
+    /// Seit wann und warum sie nicht mehr gilt.
+    pub bad: Option<(u64, Why)>,
+    /// Wann zuletzt jemand davon erfahren hat.
+    pub told: Option<u64>,
+}
+
+/// Öfter muss niemand wissen, dass eine Anmeldung noch gilt.
+const RECENT: u64 = 10 * 60;
+/// So lange kommt nach einer Warnung keine weitere zur selben Anmeldung.
+const QUIET: u64 = 24 * 60 * 60;
+
+impl Health {
+    /// Ob die Warnung noch niemanden erreicht hat.
+    pub fn is_news(&self, now: u64) -> bool {
+        let told = self.told.unwrap_or_default();
+        let since = self.bad.map(|(since, _)| since);
+        since.is_some_and(|since| since > told) && now.saturating_sub(told) >= QUIET
+    }
+}
+
+/// Der Stand der Anmeldung, die in einer Ablage liegt oder auf die sie verweist.
+pub(crate) fn health(dir: &Path) -> Health {
+    let text = fs::read_to_string(source(dir).join(HEALTH)).unwrap_or_default();
+    serde_json::from_str(&text).unwrap_or_default()
+}
+
+fn note(dir: &Path, health: &Health) {
+    let text = serde_json::to_vec(health).unwrap_or_default();
+    if let Err(e) = replace(dir, HEALTH, &text) {
+        tracing::warn!("Der Stand der Anmeldung ließ sich nicht festhalten: {e}");
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn reject(dir: &Path, why: Why) {
+    assert!(Jar::open(dir).unwrap().judge(Some(why)));
+}
+
+/// Merkt sich, dass jemand von der Ablehnung weiß.
+pub(crate) fn told(dir: &Path) {
+    let health = health(dir);
+    let told = Some(seconds(SystemTime::now()));
+    note(&source(dir), &Health { told, ..health });
 }
 
 /// Ersetzt, was bisher galt, auch eine von Hand abgelegte Datei.
@@ -241,16 +386,14 @@ pub fn save(root: &Path, raw: &str) -> Result<(), String> {
         .ok_or(failed)?;
     let store = || {
         fs::create_dir_all(root)?;
-        let new = copy(root);
-        let done =
-            write(&new, sealed.as_bytes()).and_then(|()| fs::rename(&new, root.join(SEALED)));
-        if done.is_err() {
-            let _ = fs::remove_file(&new);
+        replace(root, SEALED, sealed.as_bytes())?;
+        // Der bisherige Stand galt den alten Cookies.
+        for name in [PLAIN, LINK, HEALTH] {
+            gone(fs::remove_file(root.join(name)))?;
         }
-        done?;
-        gone(fs::remove_file(root.join(PLAIN)))
+        Ok(())
     };
-    store().map_err(|e| {
+    store().map_err(|e: io::Error| {
         tracing::warn!("Cookies nicht gespeichert: {e}");
         failed.into()
     })
@@ -259,7 +402,7 @@ pub fn save(root: &Path, raw: &str) -> Result<(), String> {
 /// In einem eigenen Bereich verschwindet auch, was mit den Cookies geladen wurde.
 pub fn remove(root: &Path) -> Result<(), String> {
     sweep(root, Duration::ZERO);
-    let done = [SEALED, PLAIN].map(|name| gone(fs::remove_file(root.join(name))));
+    let done = [LINK, SEALED, PLAIN, HEALTH].map(|name| gone(fs::remove_file(root.join(name))));
     if base(root).is_some() {
         for name in [DIR, TOOL_CACHE] {
             if let Err(e) = gone(fs::remove_dir_all(root.join(name))) {
@@ -304,13 +447,26 @@ fn wipe(dir: &Path) -> Result<(), String> {
 pub(super) struct Jar {
     pub path: PathBuf,
     copy: bool,
+    /// Der Ordner der Cookies und von wann sie waren.
+    from: (PathBuf, Option<SystemTime>),
+    /// Ob darin überhaupt eine Anmeldung bei YouTube steckt.
+    pub youtube: bool,
 }
 
 impl Jar {
-    pub fn open(root: &Path) -> Option<Self> {
+    pub fn open(home: &Path) -> Option<Self> {
+        let root = &source(home);
+        let from = (root.clone(), stamp(root));
+        // Daran erkennt auch yt-dlp, ob jemand angemeldet ist.
+        let signed_in = |text: &str| text.contains("\tLOGIN_INFO\t");
         let Ok(sealed) = fs::read_to_string(root.join(SEALED)) else {
             let path = root.join(PLAIN);
-            return path.is_file().then_some(Self { path, copy: false });
+            return path.is_file().then(|| Self {
+                youtube: signed_in(&fs::read_to_string(&path).unwrap_or_default()),
+                path,
+                copy: false,
+                from,
+            });
         };
         let secret = Secret::unseal_long(&sealed);
         let Some(text) = secret.and_then(|s| STANDARD.decode(s.expose()).ok()) else {
@@ -321,11 +477,39 @@ impl Jar {
         let jar = Self {
             path: copy(root),
             copy: true,
+            from,
+            youtube: signed_in(&String::from_utf8_lossy(&text)),
         };
         write(&jar.path, &text)
             .map_err(|e| tracing::warn!("Cookies nicht nutzbar: {e}"))
             .ok()?;
         Some(jar)
+    }
+
+    /// Hält fest, ob YouTube die Anmeldung angenommen hat. `true`: Sie gilt seit eben nicht mehr.
+    pub fn judge(&self, bad: Option<Why>) -> bool {
+        let (dir, stamp_then) = &self.from;
+        // Seit dem Start können neue Cookies gekommen sein, für die das nicht gilt.
+        // Eine von Hand abgelegte Datei schreibt yt-dlp dagegen selbst neu.
+        if !self.youtube || self.copy && stamp(dir) != *stamp_then {
+            return false;
+        }
+        let (old, now) = (health(dir), seconds(SystemTime::now()));
+        let new = match (bad, old.bad) {
+            (Some(_), Some(_)) => return false,
+            (Some(why), None) => Health {
+                bad: Some((now, why)),
+                ..old
+            },
+            (None, None) if old.ok.is_some_and(|at| at + RECENT > now) => return false,
+            (None, _) => Health {
+                ok: Some(now),
+                bad: None,
+                ..old
+            },
+        };
+        note(dir, &new);
+        bad.is_some()
     }
 }
 
@@ -412,6 +596,46 @@ mod tests {
         remove(&root).unwrap();
         assert!(names().is_empty() && saved(&root).is_none());
         remove(&root).unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_rejected_login_is_remembered_until_new_cookies_come() {
+        let root = std::env::temp_dir().join(Uuid::new_v4().to_string());
+        // Ohne Anmeldung bei YouTube gibt es nichts zu beurteilen.
+        save(&root, LINE).unwrap();
+        assert!(!Jar::open(&root).unwrap().judge(Some(Why::Expired)));
+        assert_eq!(health(&root), Health::default());
+
+        let signed_in = LINE.replace("SID", "LOGIN_INFO");
+        save(&root, &signed_in).unwrap();
+        let jar = Jar::open(&root).unwrap();
+        assert!(!jar.judge(None));
+        assert!(health(&root).ok.is_some() && health(&root).bad.is_none());
+        assert!(jar.judge(Some(Why::Expired)) && !jar.judge(Some(Why::Refused)));
+        let (since, why) = health(&root).bad.unwrap();
+        assert_eq!(why, Why::Expired);
+        assert!(health(&root).is_news(since));
+        told(&root);
+        assert!(!health(&root).is_news(since + QUIET * 2));
+        // Geht sie wieder, ist alles gut. Bricht sie gleich darauf erneut weg, bleibt es ruhig.
+        jar.judge(None);
+        assert!(health(&root).bad.is_none());
+        let again = Health {
+            bad: Some((since + 60, Why::Refused)),
+            ..health(&root)
+        };
+        assert!(!again.is_news(since + 60) && again.is_news(since + 60 + QUIET));
+
+        // Ein Lauf mit den alten Cookies sagt nichts über die neuen.
+        std::thread::sleep(Duration::from_millis(20));
+        save(&root, &signed_in).unwrap();
+        assert_eq!(health(&root), Health::default());
+        assert!(!jar.judge(Some(Why::Expired)));
+        assert_eq!(health(&root), Health::default());
+        drop(jar);
+        remove(&root).unwrap();
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
         fs::remove_dir_all(root).unwrap();
     }
 

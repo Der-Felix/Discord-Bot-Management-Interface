@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="/states.css" />
     <link rel="stylesheet" href="/setup.css" />
     <link rel="stylesheet" href="/center.css" />
+    <link rel="stylesheet" href="/logins.css" />
     <script src="/upload.js" defer></script>
     <script src="/import-help.js" defer></script>
     <script src="/app.js" defer></script>
@@ -41,6 +42,7 @@
     <script src="/states.js" defer></script>
     <script src="/setup.js" defer></script>
     <script src="/center.js" defer></script>
+    <script src="/logins.js" defer></script>
     <script src="/account.js" defer></script>
   </head>
   <body class="boot locked">
@@ -678,7 +680,7 @@
           <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
         </div>
         <label>Server<select id="playerServer"></select></label>
-        <button type="button" id="playerAccess" class="outline" data-icon="music" hidden>YouTube-Anmeldung</button>
+        <button type="button" id="playerAccess" class="outline" data-icon="youtube" hidden>YouTube-Anmeldung</button>
         <div id="playerFields">
           <p id="playerBack" role="status" hidden>Die Verbindung zum Sprachkanal ist abgebrochen. Der Bot verbindet sich gerade neu.</p>
           <div id="playerNow">
@@ -775,6 +777,12 @@
           <div class="accessSummary" role="status">
             <strong id="musicAccessState"></strong>
             <span id="musicAccessScope"></span>
+            <span id="musicAccessHealth"></span>
+          </div>
+          <label id="cookieLoginRow" hidden>Anmeldung aus deinem Konto<select id="cookieLogin"></select></label>
+          <div class="accessTools">
+            <button type="button" class="outline" id="cookieTest" data-icon="pulse" hidden>Anmeldung testen</button>
+            <button type="button" class="outline" id="cookieRemove" data-icon="trash" hidden>Anmeldung entfernen</button>
           </div>
           <details id="accessHelp" open>
             <summary>Ich habe keine Datei. Was kann ich tun?</summary>
@@ -785,11 +793,11 @@
           <details id="accessUpload">
             <summary>Vorhandene Datei hochladen</summary>
             <p>Nutze ein separates Musikkonto. Wer hier Musik anfordern darf, nutzt dafür dieses Konto. Behandle die Datei wie ein Passwort.</p>
+            <label id="cookieNameRow">Name, zum Beispiel die E-Mail-Adresse<input type="text" id="cookieName" maxlength="80" autocomplete="off" spellcheck="false" /></label>
             <label>Eigene cookies.txt auswählen<input type="file" id="cookieFile" accept=".txt,text/plain" aria-describedby="accessFormat" /></label>
-            <small id="accessFormat">Netscape-Format, UTF-8, bis 512 KiB. Prüfe danach das Ziel und bestätige den Upload. Die Datei wird im Browser verschlüsselt und verschlüsselt gespeichert.</small>
+            <small id="accessFormat">Netscape-Format, UTF-8, bis 512 KiB. Prüfe danach das Ziel und bestätige den Upload. Die Datei wird im Browser verschlüsselt, verschlüsselt gespeichert und liegt danach in deinem Konto unter „YouTube“. Von dort kannst du sie weiteren Bots zuweisen.</small>
             <p id="fileCheck" role="status" hidden></p>
           </details>
-          <button type="button" class="outline" id="cookieRemove" data-icon="trash" hidden>Anmeldung entfernen</button>
           <details id="musicAddon">
             <summary><img src="/app-192.png" width="26" height="26" alt="" />Musik-Assistent für den Browser</summary>
             <p>Exportiere deine YouTube-Anmeldung als cookies.txt für den Bot oder kopiere einzelne Videolinks ohne Playlist. Die Erweiterung liest nur Cookies von youtube.com und nur, wenn du den Export anklickst.</p>
@@ -960,6 +968,7 @@
           <button type="button" role="tab" data-tab="safety" data-icon="shield">Anmeldung</button>
           <button type="button" role="tab" data-tab="seats" data-icon="phone">Geräte</button>
           <button type="button" role="tab" data-tab="contact" data-icon="mail">E-Mail</button>
+          <button type="button" role="tab" data-tab="logins" data-icon="youtube">YouTube</button>
           <button type="button" role="tab" data-tab="look" data-icon="sliders">Darstellung</button>
           <button type="button" role="tab" data-tab="outside" data-icon="server">Von außen</button>
         </div>
@@ -1029,6 +1038,21 @@
           <div id="seatList"></div>
           <button type="button" class="outline" id="signOutAll">Auf allen Geräten abmelden</button>
         </div>
+        <div data-part="logins" hidden>
+          <h3>YouTube-Anmeldungen</h3>
+          <p>Lade die Cookies eines Musikkontos einmal hoch und weise sie deinen Bots oder einzelnen Servern zu. Wer dort Musik anfordert, nutzt dieses YouTube-Konto.</p>
+          <div id="loginList"></div>
+          <section class="pane">
+            <h4>Anmeldung hinzufügen</h4>
+            <div class="fields">
+              <label>Name, zum Beispiel die E-Mail-Adresse<input type="text" id="loginName" maxlength="80" autocomplete="off" spellcheck="false" /></label>
+              <label>cookies.txt auswählen<input type="file" id="loginFile" accept=".txt,text/plain" /></label>
+            </div>
+            <small>Den Namen siehst nur du, in der Datei steht keine E-Mail-Adresse. Die Datei exportierst du mit dem Musik-Assistenten, den du unter „YouTube-Anmeldung &amp; Musikquellen“ bei einem Bot herunterlädst. Behandle sie wie ein Passwort.</small>
+            <p id="loginNote" role="status"></p>
+            <button type="button" class="primary" id="loginAdd" data-icon="shield">Verschlüsselt hochladen</button>
+          </section>
+        </div>
         <form data-part="look" id="lookForm" hidden>
           <h3>Darstellung</h3>
           <div class="panes">
@@ -1081,7 +1105,7 @@
               <label>E-Mail-Adresse<input type="email" name="mail" required maxlength="200" autocomplete="email" /></label>
               <button type="submit" class="outline">Bestätigen</button>
             </div>
-            <label class="check"><input type="checkbox" class="switch" id="contactAlerts" />Schreib mir, wenn einer meiner Bots ausfällt</label>
+            <label class="check"><input type="checkbox" class="switch" id="contactAlerts" />Schreib mir, wenn einer meiner Bots ausfällt oder eine YouTube-Anmeldung nicht mehr gilt</label>
             <button type="button" class="outline" id="contactOff">Adresse entfernen</button>
           </section>
         </form>

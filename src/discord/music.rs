@@ -4,6 +4,7 @@ use crate::discord::tr;
 mod audio;
 pub(crate) mod cookies;
 mod library;
+pub(crate) mod logins;
 mod player;
 pub(super) mod playlists;
 pub(crate) mod remote;
@@ -15,8 +16,8 @@ pub(super) mod tone;
 pub(super) use player::{connect, listeners};
 pub use player::{Players, Saved};
 pub(super) use search::{ffmpeg_version, has_ffmpeg};
-pub(crate) use sources::parse_source;
 pub(super) use sources::{has_ytdlp, ytdlp_version};
+pub(crate) use sources::{parse_source, probe, Probe};
 /// Hier liegen Sounds, Uploads und geladene Titel.
 pub(super) fn folder() -> std::path::PathBuf {
     library::root()

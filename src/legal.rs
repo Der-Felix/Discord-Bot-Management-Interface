@@ -230,8 +230,9 @@ pub fn draft(operator: &Operator, facts: Facts) -> Result<Texts, String> {
     }
     p += "# Konten im Dashboard\n\n\
           Gespeichert werden dein Name, eine Prüfsumme deines Passworts, deine Rechte, freiwillig \
-          deine E-Mail-Adresse, deine Passkeys, deine angemeldeten Geräte mit IP-Adresse und wie \
-          du dein Dashboard eingerichtet hast. Die Adressen deiner Geräte siehst nur du. Ein \
+          deine E-Mail-Adresse, deine Passkeys, verschlüsselt die Cookies deiner YouTube-Anmeldungen, wenn du welche \
+          hinterlegst, deine angemeldeten Geräte mit IP-Adresse und wie du dein Dashboard \
+          eingerichtet hast. Die Adressen deiner Geräte siehst nur du. Ein \
           Verlauf hält fest, wer wann was geändert hat. Rechtsgrundlage sind die Nutzung des \
           Kontos (Art. 6 Abs. 1 Buchst. b DSGVO) und das berechtigte Interesse, Missbrauch \
           aufzuklären (Buchst. f).\n\n\

@@ -122,6 +122,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let _ = access.door.set(door.clone());
     let page = web::status_page(monitor.clone(), access.clone());
     let app = web::router(bots.clone(), access.clone(), monitor);
+    tokio::spawn(web::watch_logins(access.clone(), bots.clone()));
     door.start(app.clone(), page.clone()).await;
     match tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, web::STATUS_PORT)).await {
         Ok(listener) => {

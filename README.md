@@ -6,6 +6,10 @@
 
 Dieses Programm verwaltet mehrere Discord-Bots auf einem Rechner. In Befehlen und Dateinamen heißt es kurz `discord-bmi`. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
 
+## Neu in 1.1.0
+
+Deine YouTube-Anmeldungen liegen jetzt [in deinem Konto](#youtube-anmeldungen-im-konto). Du weist sie Bots oder einzelnen Discord-Servern zu, prüfst sie mit einem Klick und erfährst, wenn YouTube sie nicht mehr annimmt.
+
 ## Neu in 1.0.3
 
 Der Musik-Assistent [exportiert deine YouTube-Anmeldung](#youtube-anmeldung-exportieren) als `cookies.txt` für den Bot. Installiere dafür die Erweiterung aus dem aktualisierten Dashboard neu.
@@ -671,12 +675,26 @@ Beides ist optional und wirkt ab dem nächsten Download.
 - **Cookies** verwaltest du unter **Übersicht → Mehr zum Bot → YouTube-Anmeldung**. Wähle als Besitzer zuerst den Bot und dann bei Bedarf einen seiner bekannten Discord-Server. Nur Admins können „Global · alle Bots“ wählen und gemeinsame Musikordner verwalten. Die Einstellung gehört zum Bot im Dashboard, auch wenn du sein Token wechselst.
 - Die Anmeldung eines Servers hat Vorrang. Fehlt sie, gilt die des Bots, danach die globale. Beim Löschen entfernst du nur den ausgewählten Eintrag. Der Dialog zeigt, was danach gilt. Bei einem Wechsel des Bereichs musst du zwischengespeicherte Titel in alten Playlists gegebenenfalls neu suchen.
 - Öffne das Dashboard über HTTPS oder lokal auf dem Rechner. Wähle eine eigene `cookies.txt` im Netscape-Format (UTF-8, höchstens 512 KiB) und bestätige das angezeigte Ziel. Die Datei wird vor dem Upload verschlüsselt. Alle, die dort Musik anfordern dürfen, nutzen dafür dein Konto. Verwende ein eigenes Musikkonto. Behandle die Datei wie ein Passwort.
+- **Anmeldung testen** fragt bei YouTube nach, ob die gewählte Anmeldung noch gilt. Dafür braucht der Server `yt-dlp`.
 - **Ohne Datei** kannst du öffentliche Links mit `/play` ausprobieren oder eigene Audiodateien mit `/upload` verwenden. Eine `cookies.txt` ist eine private Sitzungsdatei. Der optionale **Musik-Assistent für den Browser** [exportiert sie aus deiner YouTube-Anmeldung](#youtube-anmeldung-exportieren), öffnet die Musikquellen und kopiert einzelne YouTube-Links ohne Playlist, Startzeit und Tracking-Zusätze. Lade das ZIP im Dialog herunter und folge der Anleitung für Brave, Chrome, Edge oder Firefox. Bei Firefox gilt die Installation nur bis zum nächsten Neustart. Entferne die alte Musikquellen-Hilfe, falls sie noch installiert ist.
 - Eine von Hand abgelegte `music/cookies.txt` gilt als globale Einstellung, bis du die globalen Cookies im Dashboard hochlädst oder löschst. Nur diese beiden Aktionen entfernen die Datei.
 
 Servermitglieder können keine Optionen übergeben, weil `yt-dlp` damit Programme auf deinem Rechner starten könnte.
 
 Du bist dafür verantwortlich, dass du die geladenen Inhalte nutzen darfst.
+
+### YouTube-Anmeldungen im Konto
+
+Öffne oben rechts dein Konto und dann **YouTube**. Dort lädst du eine `cookies.txt` hoch und gibst ihr einen Namen, zum Beispiel die E-Mail-Adresse des Musikkontos. In der Datei selbst steht keine Adresse. Den Namen und die Datei sieht niemand außer dir, auch kein Admin.
+
+- **Zuweisen:** Wähle Bots, die dir gehören, oder einzelne ihrer Server. Nur Admins können eine Anmeldung für alle Bots verwenden. Du kannst sie jederzeit wieder wegnehmen, auch wenn dir der Bot nicht mehr gehört.
+- **Testen:** Der Server fragt bei YouTube nach, ob die Anmeldung noch gilt. Das dauert bis zu einer Minute.
+- **Datei ersetzen:** Die neue Datei gilt sofort überall, wo du die Anmeldung zugewiesen hast.
+- **Löschen:** Die Anmeldung gilt dann nirgends mehr. Was einzelne Bots oder Server damit geladen haben, verschwindet auch.
+
+Lehnt YouTube eine Anmeldung ab, siehst du das beim Bot unter **Mehr zum Bot** und in den Benachrichtigungen. Der Bot bemerkt es beim nächsten Titel von YouTube. Mit einer E-Mail-Adresse im Konto und eingeschalteten Warnungen bekommst du dazu auch eine Mail, höchstens eine am Tag je Anmeldung.
+
+Wer einen Bot mit dir zusammen besitzt, sieht nur, dass dort eine Anmeldung aus einem anderen Konto gilt, und kann sie dort entfernen.
 
 ### YouTube-Anmeldung exportieren
 
@@ -692,7 +710,7 @@ YouTube erneuert die Cookies, solange du im selben Fenster weitersurfst. Die exp
 
 Mit **Im Dashboard hochladen** öffnest du ein eigenes Fenster deines Dashboards. Melde dich dort bei Bedarf an. Wähle den Bot und entweder alle seine Server oder einen bestimmten Server. Die globale Einstellung bleibt hier ausgeblendet.
 
-Wähle die Datei erst im Dashboard aus. Nach der lokalen Formatprüfung zeigt die Bestätigung das Ziel. Erst mit **Verschlüsselt hochladen** wird die Datei übertragen. Die Prüfung sagt nichts darüber aus, ob die Anmeldung noch gültig ist. Das Add-on überträgt selbst nichts.
+Wähle die Datei erst im Dashboard aus. Nach der lokalen Formatprüfung zeigt die Bestätigung das Ziel. Erst mit **Verschlüsselt hochladen** wird die Datei übertragen. Sie liegt dann in deinem Konto, gilt für das gewählte Ziel und wird gleich bei YouTube geprüft. Gilt dort schon eine Anmeldung aus deinem Konto, ersetzt du damit ihre Datei. Das Add-on überträgt selbst nichts.
 
 Hast du schon eine ältere Erweiterung installiert, entferne sie in der Erweiterungsverwaltung und installiere die aus dem aktualisierten Dashboard neu. Das gilt auch für die Erweiterung 1.1.0 aus dem Dashboard 1.0.1.
 

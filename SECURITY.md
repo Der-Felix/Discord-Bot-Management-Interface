@@ -8,6 +8,8 @@ Melde Sicherheitslücken nicht als öffentliches Issue, sondern über [Security 
 
 Das Dashboard verschlüsselt jede ausgewählte Datei vor dem Hochladen mit WebCrypto (ECDH P-256, HKDF-SHA-256 und AES-256-GCM). Der Server akzeptiert den Einmalschlüssel nur für die angemeldete Sitzung und das gewählte Ziel. Er verfällt nach zwei Minuten. Das schützt auch den Inhalt von Anfragen, die ein vorgeschalteter Proxy protokolliert. HTTPS bleibt erforderlich, weil ein Angreifer sonst das ausgelieferte Skript oder den Schlüssel austauschen könnte. Direkt am Rechner funktioniert der Upload auch über die lokale Adresse.
 
+Anmeldungen unter „Dein Konto → YouTube“ sieht nur das eigene Konto. Admins und andere Besitzer eines Bots erfahren lediglich, dass dort eine Anmeldung aus einem anderen Konto gilt. Der selbst gewählte Name steht weder im Verlauf noch im Protokoll. Mit dem Konto werden seine Anmeldungen und alle Zuweisungen gelöscht.
+
 Der Server muss die Datei für die Wiedergabe entschlüsseln können. Alle Mitglieder mit Wiedergaberechten nutzen damit das hinterlegte Konto für ihre Abrufe. Lade nur eine eigene Datei für ein separates Musikkonto hoch. Behandle die Datei wie ein Passwort und gib sie niemals an den Support weiter. Der optionale Musik-Assistent verarbeitet eingefügte Videolinks lokal. Seine Berechtigung für Cookies gilt nur für youtube.com. Er liest sie erst nach einem Klick auf den Export, speichert sie als `cookies.txt` in deinen Downloads und verschickt nichts. Die Datei liegt dort unverschlüsselt, lösche sie nach dem Upload. Das ZIP enthält die Dashboard-Adresse. Behalte es für dich, wenn die Adresse privat ist.
 
 ## Direkt im Internet betreiben
@@ -81,7 +83,7 @@ Grundlage sind die Bausteine APP.3.1 Webanwendungen und Webservices und ORP.4 Id
 | Favoriten, Lesestand, Einführung und Darstellung | im jeweiligen Browser, bis die Websitedaten gelöscht werden. Die lokale Kennung bleibt bei einer Umbenennung gleich. |
 | Name, Module und Regeln eines Bots | die letzten 30 Fassungen, bis der Bot gelöscht wird. Keine Zugangsdaten in Regeln schreiben. |
 | Messwerte der Programme und Bots | Minutenwerte für 90 Minuten, Fünf-Minuten-Werte für 26 Stunden und Stundenwerte für 31 Tage, danach entfernt sie die nächste Bereinigung. Keine Mitgliedsnamen, Eingaben oder Namen eigener Befehle. |
-| Anmeldungen für Musikquellen | Manuell hochgeladene Cookies liegen verschlüsselt im Musikordner außerhalb der Sicherungen. Für einen Abruf braucht `yt-dlp` eine temporäre lesbare Kopie. Löschen im Dashboard entfernt die Anmeldung im jeweiligen Bereich. |
+| Anmeldungen für Musikquellen | Manuell hochgeladene Cookies liegen verschlüsselt im Musikordner außerhalb der Sicherungen. Für einen Abruf braucht `yt-dlp` eine temporäre lesbare Kopie. Löschen im Dashboard entfernt die Anmeldung im jeweiligen Bereich, im Konto überall. |
 | Eigene Feeds | bis ein Admin sie löscht. Sie sind öffentlich |
 | Verlauf | ein Jahr, Adressen und Namen gelöschter Konten 90 Tage |
 | Verlauf im Systemprotokoll | so lange, wie der Server es aufhebt, siehe unten |

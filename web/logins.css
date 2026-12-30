@@ -1,0 +1,98 @@
+/* Anmeldungen bei YouTube: im eigenen Konto und in den Musikquellen. */
+#loginList {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.loginCard {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.loginCard > :is(p, small) {
+  margin: 0;
+}
+.loginCard small {
+  color: var(--sub);
+}
+.loginHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.loginHead strong {
+  min-width: 0;
+  font-size: 15px;
+}
+.loginState {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 12px;
+}
+.loginState.good {
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+  color: var(--ok);
+}
+.loginState.bad {
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+}
+.loginResult.good,
+#musicAccess .accessSummary #musicAccessHealth.good {
+  color: var(--ok);
+}
+.loginResult.bad,
+#musicAccess .accessSummary #musicAccessHealth.bad,
+.quickRow.trouble :is(small, .ico:first-child) {
+  color: var(--warn);
+}
+.loginTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.loginPlaces {
+  display: grid;
+  gap: 10px;
+  max-height: 420px;
+  margin-top: 6px;
+  padding-top: 14px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+.loginPlaces p {
+  margin: 0;
+  font-size: 13px;
+}
+.loginBot {
+  display: grid;
+  gap: 8px;
+}
+#login .loginPlaces .check {
+  flex-wrap: wrap;
+  margin: 0;
+}
+#login .loginPlaces .nested {
+  padding-left: 26px;
+}
+.loginPlaces .check span {
+  min-width: 0;
+}
+#musicAccessHealth:empty,
+#loginNote:empty {
+  display: none;
+}
+.accessTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

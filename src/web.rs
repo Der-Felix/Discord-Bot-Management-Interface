@@ -11,6 +11,7 @@ mod journal;
 mod legal;
 mod limit;
 mod login;
+mod logins;
 mod metrics;
 mod monitoring;
 mod own;
@@ -49,6 +50,7 @@ use tokio::{sync::Semaphore, time::Instant};
 
 pub use limit::Limits;
 pub use login::{domain, Access};
+pub use logins::watch as watch_logins;
 pub use pages::error_page;
 pub use uptime::status_page;
 
@@ -143,6 +145,7 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
         .route("/api/bots", get(list).post(create))
         .route("/api/music/sources", get(sources::list).put(sources::save))
         .merge(sources::cookie_routes())
+        .merge(logins::routes())
         .route("/api/log", get(journal::program))
         .route("/api/trouble", get(journal::trouble))
         .route("/api/activity", get(journal::activity))
@@ -476,6 +479,7 @@ dashboard_files!(
     "states.css",
     "setup.css",
     "center.css",
+    "logins.css",
     "upload.js",
     "import-help.js",
     "app.js",
@@ -494,6 +498,7 @@ dashboard_files!(
     "states.js",
     "setup.js",
     "center.js",
+    "logins.js",
     "account.js",
 );
 
@@ -691,6 +696,12 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
     Some(match (route, end) {
         ("/api/bots", _) => return None,
         ("/api/music/sources", _) => "Musikquellen geändert",
+        // Ohne den Namen, er ist oft eine E-Mail-Adresse.
+        ("/api/logins", _) => "YouTube-Anmeldung im Konto hinterlegt",
+        ("/api/logins/{login}", _) if removed => "YouTube-Anmeldung aus dem Konto gelöscht",
+        ("/api/logins/{login}", _) => "YouTube-Anmeldung im Konto geändert",
+        // Trägt sich selbst ein, der Bot steht nicht in der Adresse.
+        ("/api/logins/{login}/places", _) => return None,
         ("/api/music/cookies", _) | (_, Some("/music/cookies")) if removed => {
             "Cookies für Musik gelöscht"
         }
@@ -725,6 +736,13 @@ fn action(method: &Method, route: &str) -> Option<&'static str> {
     })
 }
 
+/// Wege, bei denen `POST` nur einen Schlüssel für das Hochladen holt oder etwas prüft.
+fn changes_nothing(route: &str) -> bool {
+    route.ends_with("/music/cookies")
+        || route.ends_with("/music/cookies/test")
+        || route.starts_with("/api/logins")
+}
+
 /// Antwortet auf eine Änderung erst, wenn sie auf der Platte liegt, und hält sie fest.
 async fn persist(State((m, a)): State<(Bots, Arc<Access>)>, req: Request, next: Next) -> Response {
     if matches!(*req.method(), Method::GET | Method::HEAD)
@@ -732,7 +750,7 @@ async fn persist(State((m, a)): State<(Bots, Arc<Access>)>, req: Request, next: 
             && req
                 .extensions()
                 .get::<MatchedPath>()
-                .is_some_and(|p| p.as_str().ends_with("/music/cookies"))
+                .is_some_and(|p| changes_nothing(p.as_str()))
     {
         return next.run(req).await;
     }

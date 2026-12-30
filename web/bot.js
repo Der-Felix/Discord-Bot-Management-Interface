@@ -274,17 +274,18 @@ function serverPanel(bot, online) {
 }
 function shortcutsPanel(bot) {
   const list = make("div", "quick"),
-    edits = may(bot, "edit");
-  for (const [allowed, symbol, name, text, action] of [
+    edits = may(bot, "edit"),
+    trouble = botTrouble(bot);
+  for (const [allowed, symbol, name, text, action, kind = ""] of [
     [mayAdjust(bot), "bolt", "Aktionen", "Nachrichten, Umfragen, Spiele und Moderation auf Knopfdruck", () => openActions(bot)],
     [edits, "user", "Profil & Status", "Name, Bild und was der Bot gerade tut", () => openPersona(bot)],
-    [may(bot, "owner"), "music", "YouTube-Anmeldung", "Musikquellen für diesen Bot oder einzelne Server verwalten", () => openMusicSources(bot.id)],
+    [may(bot, "owner"), "youtube", "YouTube-Anmeldung", trouble ? "YouTube nimmt sie nicht mehr an. Lade neue Cookies hoch." : "Musikquellen für diesen Bot oder einzelne Server verwalten", () => openMusicSources(bot.id), trouble ? " trouble" : ""],
     [may(bot, "owner"), "welcome", "Freigeben", "Wer den Bot mit verwalten darf", () => openShare(bot)],
     [!me.guest, "pulse", "Verfügbarkeit", "Ausfälle, Statusseite und Warnungen", () => openUptime(bot)],
     [mayAdjust(bot), "shield", "Datenschutz", "Löschfristen und Daten eines Mitglieds", () => openSettings(bot, "privacy")],
   ]) {
     if (!allowed) continue;
-    const row = button("", "", action, "quickRow");
+    const row = button("", "", action, "quickRow" + kind);
     row.innerHTML = icon(symbol, 18) + "<span><strong></strong><small></small></span>" + icon("chevron", 14);
     row.querySelector("strong").textContent = name;
     row.querySelector("small").textContent = text;

@@ -12,7 +12,7 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use super::{login::wrong_password, parse, Access, ApiError, ApiResult};
+use super::{login::wrong_password, logins, parse, Access, ApiError, ApiResult};
 use crate::auth::{
     passkey::{NewPasskey, Passkey, Proof},
     tastes, Contact, Notice, Seat, Who,
@@ -89,11 +89,14 @@ pub fn routes(access: Arc<Access>) -> Router {
 }
 
 async fn about(State(a): Shared, Extension(who): Me) -> ApiResult<Json<Value>> {
-    Ok(Json(a.auth.about(who.id).await?))
+    let mut about = a.auth.about(who.id.clone()).await?;
+    about["youtube_anmeldungen"] = logins::about(who.id).await?;
+    Ok(Json(about))
 }
 
 async fn remove(State(a): Shared, Extension(who): Me) -> ApiResult<StatusCode> {
     a.auth.leave(&who).await?;
+    logins::forget_account(who.id).await;
     Ok(StatusCode::NO_CONTENT)
 }
 

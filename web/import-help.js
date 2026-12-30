@@ -134,7 +134,7 @@
     const manifest = {
       manifest_version: 3,
       name: "Discord BMI · Musik-Assistent",
-      version: "1.0.3",
+      version: "1.1.0",
       description: "YouTube-Anmeldung als cookies.txt für den eigenen Bot exportieren und einzelne Links für /play kopieren.",
       icons,
       // Ohne „*“ vor der Adresse fehlen die Cookies, die YouTube nicht auf HTTPS beschränkt, etwa SID.

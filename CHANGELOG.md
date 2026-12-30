@@ -2,6 +2,14 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 1.1.0 (2026-12-30)
+
+- Unter „Dein Konto → YouTube“ hinterlegst du deine YouTube-Anmeldungen einmal, gibst ihnen einen Namen und weist sie Bots oder einzelnen Discord-Servern zu. Admins können sie auch für alle Bots verwenden. Eine neue Datei gilt sofort überall, wo die Anmeldung zugewiesen ist.
+- „Anmeldung testen“ fragt bei YouTube nach, ob die Anmeldung noch gilt. Nach jedem Hochladen passiert das von selbst.
+- Nimmt YouTube eine Anmeldung nicht mehr an, steht das beim Bot, in den Benachrichtigungen und im Protokoll. Wer Mails über Ausfälle eingeschaltet hat, bekommt auch dazu eine.
+- Beim Hochladen unter „YouTube-Anmeldung & Musikquellen“ landet die Datei jetzt in deinem Konto. Bisherige Anmeldungen gelten unverändert weiter.
+- Mit einem Konto verschwinden auch seine YouTube-Anmeldungen.
+
 ## 1.0.3 (2026-12-30)
 
 - Der Musik-Assistent exportiert deine YouTube-Anmeldung als `cookies.txt`. Danach lädst du die Datei wie bisher im Dashboard für deinen Bot oder einen einzelnen Discord-Server hoch.

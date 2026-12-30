@@ -128,11 +128,14 @@ function initNotices() {
   async function loadNotes() {
     const mine = turn,
       ask = (path, wanted) => (wanted ? request(path, "GET", undefined, "/api") : []),
-      logs = !me.guest && (me.admin || bots.some(logsOf));
+      logs = !me.guest && (me.admin || bots.some(logsOf)),
+      // Fehlt die Auskunft einmal, bleibt der letzte Stand.
+      logins = loadLogins().catch(() => {});
     busy = true;
     lastNotes = Date.now();
     nextNotes = lastNotes + REST;
     const [trouble, activity, program] = await Promise.allSettled([ask("/trouble", logs), ask("/activity", logs), ask("/log", me.admin)]);
+    await logins;
     if (mine !== turn) return;
     busy = false;
     if (trouble.value) notes.trouble = trouble.value;
@@ -220,7 +223,8 @@ function initNotices() {
     };
     if (forBot[key]) return bot ? forBot[key]() : null;
     return {
-      cookies: () => ({ may: mayOpenMusicSources(), who: "ein Bot-Besitzer", symbol: "music", caption: "Musikquellen und Cookies", run: () => openMusicSources(activeId) }),
+      cookies: () => ({ may: mayOpenMusicSources(), who: "ein Bot-Besitzer", symbol: "youtube", caption: "Musikquellen und Cookies", run: () => openMusicSources(bot?.id || activeId) }),
+      logins: () => ({ may: true, symbol: "youtube", caption: "Anmeldungen öffnen", run: openLogins }),
       health: () => ({ may: true, symbol: "gauge", caption: "Diagnose ansehen", stay: true, run: () => choose("health") }),
       version: () => !me.guest && { may: true, symbol: "download", caption: "Zum Update", run: () => go("#version") },
       activity: () => !me.guest && { may: true, symbol: "pulse", caption: "Aktivität öffnen", run: () => go("#log") },
@@ -258,7 +262,7 @@ function initNotices() {
     [/API-Schlüssel|KI-Chat: Fehler 40[13]/i, "Der KI-Chat hat keinen gültigen API-Schlüssel.", ["Erzeuge beim Anbieter einen neuen Schlüssel.", "Hinterlege ihn hier. Er gilt sofort."], ["ai"]],
     [/Guthaben|KI-Chat: Fehler 402/i, "Das Konto beim Anbieter des KI-Chats ist leer.", ["Lade dort Guthaben auf.", "Mit „Fragen je Mitglied und Tag“ und einem kleineren Modell hältst du die Kosten niedrig."], ["settings"]],
     [/KI-Chat: Fehler/i, "Der Anbieter des KI-Chats hat die Anfrage nicht beantwortet, oft wegen Überlastung.", ["Versuche es in ein paar Minuten noch einmal.", "Passiert es ständig, wähle in den Einstellungen ein anderes Modell."], ["settings"]],
-    [/Sign in|not a bot|cookies|Anmeldung (verlangt|nötig)|confirm your age/i, "Die Seite gibt den Titel nur angemeldeten Nutzern.", ["Hinterlege unter „Musikquellen“ Cookies eines eigenen Kontos für diese Seite.", "Sind schon welche da, sind sie vermutlich abgelaufen. Lade neue hoch."], ["cookies"]],
+    [/Sign in|not a bot|cookies|Anmeldung (verlangt|nötig|nicht mehr an)|confirm your age/i, "Die Seite gibt den Titel nur angemeldeten Nutzern.", ["Hinterlege unter „Musikquellen“ Cookies eines eigenen Kontos für diese Seite.", "Sind schon welche da, sind sie vermutlich abgelaufen. Lade neue hoch."], ["cookies"]],
     [/yt-dlp.*(private video|video unavailable|not available|removed|copyright)|Video ist privat/i, "Der Titel ist privat, gelöscht oder in diesem Land gesperrt. Am Bot liegt es nicht.", ["Nimm einen anderen Link zum selben Titel."], []],
     [/yt-dlp.*(unsupported url|is not a valid url)/i, "Von dieser Seite kann der Bot nichts laden.", ["Nimm einen Link von einer anderen Seite oder lade die Datei mit /upload hoch."], []],
     [/yt-dlp/i, "Der Bot konnte den Titel nicht laden. Oft hat die Seite etwas geändert, und yt-dlp ist dafür zu alt.", ["Versuche es mit einem anderen Titel. Geht der, liegt es nur an diesem Link.", "Geht keiner, sieh in der Diagnose nach, wie alt yt-dlp ist, und bring es auf den neuesten Stand."], ["health", "cookies"]],
@@ -284,6 +288,7 @@ function initNotices() {
     [/Mailserver|Nachricht ging nicht hinaus/i, "Das Programm konnte keine E-Mail verschicken.", ["Prüfe Server, Port, Name und Passwort. Beim Speichern geht eine Testmail hinaus."], ["mailer"]],
     [/Zertifikat|HTTPS/i, "Der Zugang von außen braucht deine Hilfe.", ["Prüfe Adresse, Port und Zertifikat. Läuft das Zertifikat bald ab, lade ein neues hoch."], ["door"]],
     [/Anmeldung mit Discord|Zugangstoken/i, "Die Anmeldung mit Discord ist nicht vollständig eingerichtet oder Discord antwortet nicht.", ["Trag das Secret der Anwendung neu ein."], ["discord"]],
+    [/YouTube nimmt/i, "Meist hat der Browser die Cookies erneuert, dann gelten die alten nicht mehr.", ["Exportiere sie mit dem Musik-Assistenten noch einmal und ersetze die Datei."], ["logins", "cookies"]],
     [/Cookies/i, "Die Cookies für Musik lassen sich nicht verwenden.", ["Lade sie neu hoch. Prüfe auch, ob das Programm in den Musikordner schreiben darf."], ["cookies"]],
     [/falschem Passwort/i, "Jemand hat sich mit einem falschen Passwort angemeldet. Einzeln ist das meist ein Tippfehler.", ["Häuft es sich, sollte jedes Konto einen zweiten Faktor haben."], ["entries", "accounts"]],
     [/Passkey .*kopiert/i, "Ein Passkey wurde möglicherweise kopiert. Nimm das ernst.", ["Bitte die Person, den Passkey zu löschen, einen neuen anzulegen und unbekannte Geräte abzumelden."], ["accounts", "entries"]],
@@ -341,6 +346,22 @@ function initNotices() {
           about: "System",
           help: { why: check.text, steps: safetySteps[check.title] || [], keys: [...safetyKeys(check), "health"] },
         });
+    const rejected = (bad, title, about, keys, bot) => ({
+      kind: "warning",
+      level: "warn",
+      title,
+      about,
+      bot,
+      help: { why: loginState({ bad }).text + " Meist hat der Browser sie erneuert. Manche Videos laden deshalb nicht mehr.", steps: ["Exportiere die Cookies mit dem Musik-Assistenten noch einmal.", "Ersetze damit die alte Datei. Sie gilt sofort."], keys },
+    });
+    for (const { id, name, bad } of loginStore.logins)
+      if (bad) all.push({ key: "login:" + id + ":" + bad.since, ...rejected(bad, "YouTube-Anmeldung „" + name + "“ gilt nicht mehr", "Dein Konto", ["logins"]) });
+    for (const { bot: id, server, login, bad } of loginStore.places) {
+      if (!bad || login) continue;
+      const bot = botBy(id);
+      if (id && !bot) continue;
+      all.push({ key: "place:" + id + "/" + server + ":" + bad.since, ...rejected(bad, "YouTube-Anmeldung " + (bot ? "von " + bot.name : "für alle Bots") + " gilt nicht mehr", server ? serverName(bot, server) : "Musik", ["cookies"], bot) });
+    }
     for (const bot of bots) {
       // Wer das Protokoll lesen darf, sieht dort denselben Fehler mit Uhrzeit.
       if (bot.status !== "error" || logsOf(bot)) continue;

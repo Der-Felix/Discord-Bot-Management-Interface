@@ -486,6 +486,7 @@ const accountParts = {
   },
   seats: showSeats,
   contact: showContact,
+  logins: () => showLogins(),
 };
 const chooseAccount = tabsOf(login, (name) => {
   accountError.textContent = "";

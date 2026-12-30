@@ -70,7 +70,7 @@ fn public_path(path: &str) -> bool {
 }
 
 /// Eigene Angelegenheiten, die jedes Konto selbst regelt.
-const OWN: [&str; 30] = [
+const OWN: [&str; 34] = [
     "/api/bots",
     // Welche Bots das Konto ändern darf, prüft der Weg für jeden einzeln.
     "/api/configs/preview",
@@ -106,6 +106,11 @@ const OWN: [&str; 30] = [
     "/api/contact",
     "/api/contact/confirm",
     "/api/contact/alerts",
+    // Nur eigene. Welchem Bot sie jemand zuweisen darf, prüft der Weg selbst.
+    "/api/logins",
+    "/api/logins/{login}",
+    "/api/logins/{login}/test",
+    "/api/logins/{login}/places",
 ];
 /// Was auch jemand darf, der nur Benutzer verwaltet. Wie viel, prueft `auth`.
 const USERS: [(&str, &[Method]); 5] = [
@@ -116,7 +121,7 @@ const USERS: [(&str, &[Method]); 5] = [
     ("/api/invites/{invite}", &[Method::DELETE]),
 ];
 /// Davor muss sich das Geraet vor Kurzem ausgewiesen haben.
-const DELICATE: [&str; 15] = [
+const DELICATE: [&str; 16] = [
     "/api/me",
     "/api/front",
     "/api/door",
@@ -132,6 +137,7 @@ const DELICATE: [&str; 15] = [
     "/api/passkeys",
     "/api/contact",
     "/api/name",
+    "/api/logins",
 ];
 /// Erreichbar, solange ein Konto den zweiten Faktor erst noch einrichten muss.
 const FIRST: [&str; 8] = [
@@ -708,7 +714,8 @@ fn is_delicate(method: &Method, route: &str) -> bool {
     if route == "/api/passkeys/new" {
         return true;
     }
-    if matches!(*method, Method::GET | Method::HEAD) {
+    // Eine Prüfung ändert nichts und verrät nur, ob die eigene Anmeldung noch gilt.
+    if matches!(*method, Method::GET | Method::HEAD) || route == "/api/logins/{login}/test" {
         return false;
     }
     let below = |start: &&str| {
@@ -746,6 +753,7 @@ fn needed(method: &Method, route: &str) -> Level {
     let shares = route.starts_with("/api/bots/{id}/servers/{server}/queue");
     if shares
         || route.ends_with("/music/cookies")
+        || route.ends_with("/music/cookies/test")
         || own.contains(&route)
         || (method == Method::DELETE && route == "/api/bots/{id}")
     {

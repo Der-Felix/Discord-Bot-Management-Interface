@@ -6,6 +6,7 @@
 
 use crate::discord::tr;
 mod ytdlp;
+pub(crate) use ytdlp::Probe;
 
 pub(super) use ytdlp::{Entry, Live};
 
@@ -274,6 +275,11 @@ pub(super) fn is_search(query: &str) -> bool {
     site.is_some_and(|s| !s.is_empty())
         && name.bytes().all(|b| b.is_ascii_alphanumeric())
         && !words.trim().is_empty()
+}
+
+/// Fragt YouTube, ob die Anmeldung in einer Ablage noch gilt.
+pub(crate) async fn probe(home: &Path) -> Probe {
+    ytdlp::probe(&library::root(), home, is_public).await
 }
 
 /// Treffer einer YouTube-Suche als Adresse und Titel. `None` ohne yt-dlp.

@@ -58,6 +58,8 @@ async (step, width, version) => {
     await until(() => find("#gate").hidden && find("#home").childElementCount, "Dashboard");
     await fits("Übersicht");
     await until(() => !document.body.classList.contains("boot"), "Seitenaufbau");
+    const blank = [...document.querySelectorAll("[data-icon]")].filter((item) => !icons[item.dataset.icon] || item.querySelector('svg.ico path[d="undefined"]'));
+    if (blank.length) throw Error("Symbol fehlt: " + blank.map((item) => item.dataset.icon).join(", "));
   } else if (step === "navigation") {
     if (width === 390) {
       find('#rail a[href="#bots"]').click();
@@ -166,16 +168,51 @@ async (step, width, version) => {
         choose("ungültig");
         await until(() => find("#fileCheck").textContent.includes("Zeile 1"), "Dateiprüfung");
         if (find("#remove").open) throw Error("Ungültige Datei akzeptiert");
+        find("#cookieName").value = "musik@example.org";
         choose(".example.org\tTRUE\t/\tTRUE\t0\ttest\tfiktiv");
         await until(() => find("#remove").open, "Upload bestätigen");
-        if (!find("#remove p").textContent.includes("Testbot") || find("#remove p").textContent.includes("fiktiv"))
+        if (!find("#remove p").textContent.includes("Testbot") || !find("#remove p").textContent.includes("musik@example.org") || find("#remove p").textContent.includes("fiktiv"))
           throw Error("Bestätigung");
         find("#confirm").click();
         await until(() => find("#musicAccessState").textContent.includes("Verschlüsselt gespeichert"), "Verschlüsselter Testupload");
+        // Ohne YouTube-Anmeldung in der Datei fragt die Prüfung niemanden im Internet.
+        await until(() => find("#musicAccessHealth").textContent.includes("keine Anmeldung bei YouTube"), "Prüfung nach dem Upload");
+        const login = find("#cookieLogin"), made = login.value;
+        if (!made || !login.selectedOptions[0].text.includes("musik@example.org")) throw Error("Anmeldung nicht im Konto");
+        await fits("Zugewiesene Anmeldung");
         find("#cookieRemove").click();
         find("#confirm").click();
         await until(() => find("#musicAccessState").textContent.includes("Keine Anmeldung"), "Testdatei entfernen");
+        if (login.value) throw Error("Zuweisung bleibt stehen");
+        login.value = made;
+        login.dispatchEvent(new Event("change"));
+        await until(() => !login.disabled && login.value === made && find("#musicAccessState").textContent.includes("musik@example.org"), "Anmeldung auswählen");
         dialog.close();
+        await pause(100);
+        // Dieselbe Anmeldung im eigenen Konto: Zuweisung wegnehmen, umbenennen, abgelaufen zeigen, löschen.
+        openLogins();
+        const cards = () => [...document.querySelectorAll(".loginCard")];
+        const tool = (text) => [...cards()[0].querySelectorAll("button")].find((item) => item.textContent === text);
+        await until(() => cards().length === 1 && cards()[0].textContent.includes("Gilt für Testbot"), "Anmeldung im Konto");
+        tool("Zuweisen").click();
+        const place = () => [...cards()[0].querySelectorAll(".loginPlaces .check")].find((item) => item.textContent.startsWith("Testbot"))?.querySelector("input");
+        if (!place()?.checked) throw Error("Zuweisung fehlt im Konto");
+        await fits("YouTube im Konto");
+        if (find(".accountMain").scrollWidth > find(".accountMain").clientWidth + 1) throw Error("Konto zu breit");
+        place().click();
+        await until(() => cards()[0]?.textContent.includes("Noch keinem Bot"), "Zuweisung wegnehmen");
+        cards()[0].querySelector(".nameLine input").value = "Neuer Name";
+        tool("Ändern").click();
+        await until(() => cards()[0]?.querySelector(".loginHead strong").textContent === "Neuer Name", "Umbenennen");
+        const known = loginStore;
+        loginStore = { logins: [], places: [{ bot: bots[0].id, server: null, bad: { since: 1893456000, why: "expired" } }] };
+        const row = shortcutsPanel(bots[0]).querySelector(".trouble");
+        loginStore = known;
+        if (!row?.textContent.includes("nicht mehr an")) throw Error("Warnung beim Bot fehlt");
+        tool("Löschen").click();
+        find("#confirm").click();
+        await until(() => !cards().length && find("#loginList").textContent.includes("Noch keine"), "Anmeldung löschen");
+        find("#login").close();
       }
       if (hash === "users") {
         find('#people [data-tab="safety"]').click();

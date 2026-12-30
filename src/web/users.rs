@@ -11,7 +11,7 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use super::{parse, Access, ApiError, ApiResult, Bots};
+use super::{logins, parse, Access, ApiError, ApiResult, Bots};
 use crate::auth::{
     Entry, Group, Level, Limits, Mailer, NewGroup, NewInvite, NewMailer, NewRights, Notice, Who,
     MAX_OWN_BOTS,
@@ -126,7 +126,8 @@ async fn remove(
     Path(account): Path<String>,
 ) -> ApiResult<StatusCode> {
     not_me(&who, &account)?;
-    let name = a.auth.remove_account(account).await?;
+    let name = a.auth.remove_account(account.clone()).await?;
+    logins::forget_account(account).await;
     let what = format!("Konto {name} gelöscht");
     a.auth.log(&who, "", what).await;
     Ok(StatusCode::NO_CONTENT)

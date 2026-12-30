@@ -9,7 +9,7 @@ use std::{
 };
 use tokio::fs;
 
-fn root() -> PathBuf {
+pub(super) fn root() -> PathBuf {
     std::env::var_os("DISCORD_BMI_MUSIC_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("music"))
@@ -18,10 +18,10 @@ fn path() -> PathBuf {
     root().join("sources.json")
 }
 
-fn invalid(message: &str) -> ApiError {
+pub(super) fn invalid(message: &str) -> ApiError {
     ApiError::new(StatusCode::BAD_REQUEST, message)
 }
-fn io_error() -> ApiError {
+pub(super) fn io_error() -> ApiError {
     ApiError::new(
         StatusCode::INTERNAL_SERVER_ERROR,
         "Die Musikquellen konnten nicht gelesen oder gespeichert werden. Prüfe den Musikordner.",
@@ -98,10 +98,10 @@ pub(super) async fn save(
     write(&path(), parse(body)?).await.map(Json)
 }
 
-use super::{upload, Bots, Who};
+use super::{logins, upload, Bots, Who};
 use axum::{
     extract::{DefaultBodyLimit, Path as Params, State},
-    routing::get,
+    routing::{get, post},
     Extension, Router,
 };
 use std::collections::HashMap;
@@ -115,8 +115,14 @@ pub(super) fn cookie_routes() -> Router<Bots> {
         .layer(DefaultBodyLimit::max(upload::MAX_BODY));
     Router::new()
         .route("/api/music/cookies", methods.clone())
+        .route("/api/music/cookies/test", post(test))
         .route("/api/bots/{id}/music/cookies", methods.clone())
+        .route("/api/bots/{id}/music/cookies/test", post(test))
         .route("/api/bots/{id}/servers/{server}/music/cookies", methods)
+        .route(
+            "/api/bots/{id}/servers/{server}/music/cookies/test",
+            post(test),
+        )
 }
 
 type Keys = Params<HashMap<String, String>>;
@@ -172,32 +178,59 @@ impl Target {
         }
     }
 
-    fn status(&self) -> Json<Value> {
-        let saved = cookies::saved(&self.folder());
-        let Some(id) = self.bot else {
-            return Json(json!({"saved":saved}));
-        };
-        let source = if saved.is_some() {
-            if self.server.is_some() {
-                "server"
-            } else {
-                "bot"
+    /// Die Ablage, die für dieses Ziel gerade gilt, und ihre Ebene.
+    fn effective(&self) -> (PathBuf, &'static str) {
+        let server = self.bot.zip(self.server);
+        let server = server.map(|(bot, server)| (bot, Some(server), "server"));
+        let bot = self.bot.map(|bot| (bot, None, "bot"));
+        for (bot, server, source) in server.into_iter().chain(bot) {
+            let folder = cookies::scoped(&root(), bot, server);
+            if cookies::saved(&folder).is_some() {
+                return (folder, source);
             }
-        } else if self.server.is_some()
-            && cookies::saved(&cookies::scoped(&root(), id, None)).is_some()
-        {
-            "bot"
-        } else if cookies::saved(&root()).is_some() {
-            "global"
-        } else {
-            "none"
-        };
-        Json(json!({"saved":saved,"source":source}))
+        }
+        match cookies::saved(&root()) {
+            Some(_) => (root(), "global"),
+            None => (root(), "none"),
+        }
+    }
+
+    fn status(&self, who: &Who) -> Json<Value> {
+        let folder = self.folder();
+        let mut status = serde_json::Map::new();
+        status.insert("saved".into(), json!(cookies::saved(&folder)));
+        let (used, source) = self.effective();
+        if self.bot.is_some() {
+            status.insert("source".into(), source.into());
+        }
+        logins::belongs(&mut status, &root(), who, cookies::linked(&folder));
+        logins::describe(&mut status, &cookies::health(&used));
+        Json(status.into())
     }
 }
 
-async fn status(State(bots): State<Bots>, keys: Keys) -> ApiResult<Json<Value>> {
-    Ok(Target::checked(&bots, keys).await?.status())
+async fn status(
+    State(bots): State<Bots>,
+    Extension(who): Extension<Who>,
+    keys: Keys,
+) -> ApiResult<Json<Value>> {
+    Ok(Target::checked(&bots, keys).await?.status(&who))
+}
+
+/// Fragt YouTube, ob die Anmeldung noch gilt, die für dieses Ziel benutzt wird.
+async fn test(
+    State(bots): State<Bots>,
+    Extension(who): Extension<Who>,
+    keys: Keys,
+) -> ApiResult<Json<Value>> {
+    let target = Target::checked(&bots, keys).await?;
+    let (folder, source) = target.effective();
+    let mut found = serde_json::Map::new();
+    let linked = cookies::linked(&folder);
+    logins::belongs(&mut found, &root(), &who, linked);
+    // Gehört sie jemand anderem oder gilt sie für alle, soll es der trotzdem erfahren.
+    let known = !found.contains_key("foreign") && (source != "global" || who.admin);
+    logins::ask_youtube(&folder, known).await
 }
 
 async fn challenge(
@@ -212,21 +245,21 @@ async fn challenge(
 }
 
 // Das Entfernen eines Bots und der letzte Schreibzugriff dürfen sich nicht überholen.
-static WRITES: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+pub(super) static WRITES: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-async fn update(bots: Bots, keys: Keys, body: Option<(Who, Value)>) -> ApiResult<Json<Value>> {
+async fn update(bots: Bots, who: Who, keys: Keys, body: Option<Value>) -> ApiResult<Json<Value>> {
     let guard = WRITES.lock().await;
     let target = Target::checked(&bots, keys).await?;
     let result = tokio::task::spawn_blocking(move || {
         let _guard = guard;
         let folder = target.folder();
-        if let Some((who, envelope)) = body {
+        if let Some(envelope) = body {
             let text = upload::open(&target.context(&who), envelope)?;
             cookies::save(&folder, &text)?;
         } else {
             cookies::remove(&folder)?;
         }
-        Ok::<_, String>(target.status())
+        Ok::<_, String>(target.status(&who))
     })
     .await
     .map_err(|_| io_error())?;
@@ -239,11 +272,15 @@ async fn store(
     keys: Keys,
     body: Result<Json<Value>, JsonRejection>,
 ) -> ApiResult<Json<Value>> {
-    update(bots, keys, Some((who, parse(body)?))).await
+    update(bots, who, keys, Some(parse(body)?)).await
 }
 
-async fn erase(State(bots): State<Bots>, keys: Keys) -> ApiResult<Json<Value>> {
-    update(bots, keys, None).await
+async fn erase(
+    State(bots): State<Bots>,
+    Extension(who): Extension<Who>,
+    keys: Keys,
+) -> ApiResult<Json<Value>> {
+    update(bots, who, keys, None).await
 }
 
 pub(super) async fn forget_bot(id: &str) {

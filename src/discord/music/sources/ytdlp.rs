@@ -11,7 +11,7 @@ use super::{
 };
 use crate::{
     discord::{
-        music::cookies::{self, Jar, Owner},
+        music::cookies::{self, Jar, Owner, Why},
         tr,
     },
     journal::{self, Level},
@@ -39,6 +39,11 @@ const FAILED: &str = "yt-dlp konnte diesen Link nicht laden.";
 pub(super) const SIGN_IN: &str = "YouTube verlangt gerade eine Anmeldung.";
 pub(super) const AGE: &str = "Dieses Video ist nur für angemeldete Erwachsene.";
 pub(super) const MEMBERS: &str = "Dieses Video ist nur für zahlende Kanalmitglieder.";
+/// Steht im Protokoll, sobald YouTube eine Anmeldung nicht mehr annimmt.
+const REJECTED: &str = "YouTube nimmt die hinterlegte Anmeldung nicht mehr an.";
+/// Eine Seite, die es nur angemeldet gibt.
+const PRIVATE: &str = ":ytsubs";
+const PROBE_TIME: Duration = Duration::from_secs(60);
 const MEDIA: &str = "media";
 /// Optionen des Betreibers im Musikordner, eine je Zeile wie in `yt-dlp.conf`.
 const CONFIG: &str = "yt-dlp.conf";
@@ -203,6 +208,73 @@ impl Failure {
 /// So weist YouTube Anfragen ab, die ihm verdächtig vorkommen.
 fn wants_sign_in(line: &str) -> bool {
     line.contains("Sign in to confirm") && line.contains("not a bot")
+}
+
+/// Was ein Lauf über die benutzte Anmeldung verrät. Mit abgelaufenen Cookies lädt yt-dlp oft
+/// einfach ohne Konto weiter und warnt nur, deshalb reicht der Erfolg allein nicht.
+fn verdict(done: &std::process::Output) -> Option<Option<Why>> {
+    let text = String::from_utf8_lossy(&done.stderr);
+    if text.contains("cookies are no longer valid") {
+        return Some(Some(Why::Expired));
+    }
+    if text.lines().any(wants_sign_in) {
+        return Some(Some(Why::Refused));
+    }
+    done.status.success().then_some(None)
+}
+
+/// Ob ein Link oder eine Suche zu YouTube führt. Nur dann zählt die Anmeldung.
+fn asks_youtube(link: &str) -> bool {
+    link.starts_with("ytsearch")
+        || link == PRIVATE
+        || super::parse_url(link).is_some_and(|url| super::library::is_youtube(&url))
+}
+
+/// Was die Prüfung einer Anmeldung ergab.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Probe {
+    Good,
+    Expired,
+    Refused,
+    /// In der Datei steckt keine Anmeldung bei YouTube, oder es gibt keine Datei.
+    Missing,
+    /// yt-dlp fehlt beim Bot-Host.
+    Tool,
+    /// YouTube war nicht erreichbar oder antwortete unerwartet.
+    Unknown,
+}
+
+pub(super) async fn probe(root: &Path, home: &Path, allow: Allow) -> Probe {
+    match Jar::open(home) {
+        Some(jar) if jar.youtube => {}
+        _ => return Probe::Missing,
+    }
+    let absolute = |path: &Path| std::path::absolute(path).ok();
+    let (Some(exe), Some(root), Some(home)) = (executable(), absolute(root), absolute(home)) else {
+        return Probe::Tool;
+    };
+    let tool = Tool {
+        exe,
+        root,
+        home,
+        owner: Owner::default(),
+        allow,
+    };
+    let run = tool.run(PRIVATE, |cmd| {
+        cmd.args(["--flat-playlist", "--dump-single-json"]);
+        cmd.args(["--playlist-items", "1", "--extractor-retries", "1"]);
+    });
+    let done = match tokio::time::timeout(PROBE_TIME, run).await {
+        Ok(Ok(done)) => done,
+        _ => return Probe::Unknown,
+    };
+    match verdict(&done) {
+        Some(None) => Probe::Good,
+        Some(Some(Why::Expired)) => Probe::Expired,
+        Some(Some(Why::Refused)) => Probe::Refused,
+        None => Probe::Unknown,
+    }
 }
 
 /// Häufige Gründe in einfachen Worten.
@@ -438,27 +510,36 @@ impl Tool {
         cmd.arg("--").arg(link);
     }
 
-    async fn run(&self, build: impl FnOnce(&mut Command)) -> Result<std::process::Output, Failure> {
+    /// Ein Lauf für `link`. Die Optionen dafür setzt `build`.
+    async fn run(
+        &self,
+        link: &str,
+        build: impl FnOnce(&mut Command),
+    ) -> Result<std::process::Output, Failure> {
         let (listener, addr) = listen().await.map_err(|_| tr(FAILED))?;
         let jar = Jar::open(&self.home);
         let mut cmd = self.command(addr, jar.as_ref());
         build(&mut cmd);
-        tokio::select! {
-            _ = proxy(listener, self.allow) => Err(tr(FAILED).into()),
+        Self::aim(&mut cmd, link);
+        let done = tokio::select! {
+            _ = proxy(listener, self.allow) => return Err(tr(FAILED).into()),
             output = cmd.output() => output.map_err(|e| match e.kind() {
-                std::io::ErrorKind::NotFound => tr(MISSING).into(),
-                _ => tr(FAILED).into(),
-            }),
+                std::io::ErrorKind::NotFound => tr(MISSING),
+                _ => tr(FAILED),
+            })?,
+        };
+        if let (Some(jar), true) = (&jar, asks_youtube(link)) {
+            if verdict(&done).is_some_and(|bad| jar.judge(bad)) {
+                journal::note(Level::Warn, "music", REJECTED);
+            }
         }
+        Ok(done)
     }
 
     /// Was sich hinter dem Link verbirgt, ohne etwas herunterzuladen.
     pub async fn list(&self, entry: &Entry) -> Result<Listing, Failure> {
-        let run = self.run(|cmd| {
-            Self::aim(
-                cmd.args(["--flat-playlist", "--dump-single-json"]),
-                &entry.link,
-            );
+        let run = self.run(&entry.link, |cmd| {
+            cmd.args(["--flat-playlist", "--dump-single-json"]);
         });
         let output = tokio::time::timeout(LIST_TIME, run)
             .await
@@ -492,8 +573,8 @@ impl Tool {
 
     async fn fetch_once(&self, entry: &Entry, dir: &Path) -> Result<Option<Media>, Failure> {
         let output = self
-            .run(|cmd| {
-                let cmd = cmd.current_dir(dir).args([
+            .run(&entry.link, |cmd| {
+                cmd.current_dir(dir).args([
                     "--playlist-items",
                     &entry.item.unwrap_or(1).to_string(),
                     "--match-filters",
@@ -508,7 +589,6 @@ impl Tool {
                     "--output",
                     MEDIA,
                 ]);
-                Self::aim(cmd, &entry.link);
             })
             .await?;
         if !output.status.success() {
@@ -658,6 +738,71 @@ mod tests {
         assert_eq!(args(5), (own.clone(), Some(own.join(".yt-dlp"))));
         // Mit den Cookies für alle bleibt der Aufruf, wie er war.
         assert_eq!(args(6), (root.clone(), None));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_rejected_login_shows_even_when_the_song_loads() {
+        #[cfg(unix)]
+        use std::os::unix::process::ExitStatusExt;
+        #[cfg(windows)]
+        use std::os::windows::process::ExitStatusExt;
+        let done = |code, text: &str| std::process::Output {
+            status: std::process::ExitStatus::from_raw(code),
+            stdout: vec![],
+            stderr: text.into(),
+        };
+        let old = "WARNING: [youtube] The provided YouTube account cookies are no longer valid. They have likely been rotated in the browser as a security measure.";
+        let ask = "ERROR: [youtube] x: Sign in to confirm you’re not a bot.";
+        for (code, text, wanted) in [
+            (0, "", Some(None)),
+            (0, "WARNING: [youtube] etwas anderes", Some(None)),
+            (0, old, Some(Some(Why::Expired))),
+            (256, old, Some(Some(Why::Expired))),
+            (256, ask, Some(Some(Why::Refused))),
+            // Daran ist nicht die Anmeldung schuld.
+            (256, "ERROR: [youtube] x: Private video", None),
+            (256, "ERROR: The read operation timed out", None),
+        ] {
+            assert_eq!(verdict(&done(code, text)), wanted, "{text}");
+        }
+        for link in [
+            "ytsearch5:lied",
+            PRIVATE,
+            "https://youtu.be/aqz-KE-bpKQ",
+            "https://music.youtube.com/x",
+        ] {
+            assert!(asks_youtube(link), "{link}");
+        }
+        for link in [
+            "https://soundcloud.com/x",
+            "https://youtube.com.example.org/",
+            "lied",
+        ] {
+            assert!(!asks_youtube(link), "{link}");
+        }
+    }
+
+    #[tokio::test]
+    async fn without_a_youtube_login_nothing_is_asked() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        assert_eq!(probe(&root, &root, |_| false).await, Probe::Missing);
+        let line = ".example.org\tTRUE\t/\tTRUE\t1893456000\tA\tB";
+        cookies::save(&root, line).unwrap();
+        assert_eq!(probe(&root, &root, |_| false).await, Probe::Missing);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[tokio::test]
+    #[ignore = "braucht Internet und yt-dlp"]
+    async fn youtube_rejects_made_up_cookies() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let line = |name| format!(".youtube.com\tTRUE\t/\tTRUE\t1893456000\t{name}\tfiktiv\n");
+        let text = ["LOGIN_INFO", "SAPISID", "SID", "__Secure-3PAPISID"].map(line);
+        cookies::save(&root, &text.concat()).unwrap();
+        let found = probe(&root, &root, super::super::is_public).await;
+        assert_eq!(found, Probe::Expired);
+        assert!(cookies::health(&root).bad.is_some());
         std::fs::remove_dir_all(root).unwrap();
     }
 
