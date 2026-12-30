@@ -133,6 +133,9 @@ async fn dashboard_in_browser() {
             )
             .unwrap();
             page.step("navigation", width).await;
+            if width == 390 {
+                page.step("export", width).await;
+            }
             page.step("logout", width).await;
             page.loaded().await;
             page.step("verify", width).await;

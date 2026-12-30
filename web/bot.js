@@ -55,9 +55,9 @@ function renderBot(target, bot) {
   target.dataset.place = place;
 
   const head = make("div", "workspaceHeader");
-  head.innerHTML = `<div class="identity"><div class="avatar">${icon("bot", 29)}</div><div><h1></h1><span class="status ${bot.status}">${draft ? "Entwurf" : labels[bot.status]}</span><span class="handle"></span></div></div><div class="tools"></div>`;
+  head.innerHTML = `<div class="identity"><div class="avatar">${icon("bot", 29)}</div><div><h1></h1><div class="botMeta"><span class="status ${bot.status}">${draft ? "Entwurf" : labels[bot.status]}</span><span class="botTag"></span></div></div></div><div class="tools"></div>`;
   head.querySelector("h1").textContent = bot.name;
-  head.querySelector(".handle").textContent = bot.username || "";
+  head.querySelector(".botTag").textContent = bot.username || "";
   showPicture(head.querySelector(".avatar"), bot.avatar, 29);
   const tools = head.querySelector(".tools");
   if (!draft && mayAdjust(bot) && bot.servers.length)

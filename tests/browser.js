@@ -81,6 +81,13 @@ async (step, width, version) => {
       await until(() => link.getAttribute("aria-current") === "page", hash);
       await fits(hash);
       if (hash === "home") {
+        // Ein Entwurf hat noch keinen Discord-Namen. Er muss neben dem Status auf einer Linie stehen.
+        const tag = find(".botTag"), state = find(".botMeta .status");
+        tag.textContent = "Testbot#1234";
+        const [left, right] = [state, tag].map((item) => item.getBoundingClientRect());
+        if (Math.abs(left.top + left.height / 2 - right.top - right.height / 2) > 1 || right.left < left.right)
+          throw Error("Status und Discord-Name verrutscht");
+        tag.textContent = "";
         const access = [...document.querySelectorAll(".quickRow")].find((item) => item.textContent.includes("YouTube-Anmeldung"));
         if (!access?.getClientRects().length) throw Error("YouTube-Anmeldung fehlt beim Bot");
         access.click();
@@ -124,9 +131,10 @@ async (step, width, version) => {
             const read = (name) => new TextDecoder().decode(files.get(name));
             const addon = JSON.parse(read("manifest.json"));
             if (addon.version !== version) throw Error("Abweichende Erweiterungsversion " + addon.version);
-            if (addon.permissions || addon.host_permissions || !read("popup.html").includes(location.origin + "/anmelden#music-cookies") ||
+            if (JSON.stringify([addon.permissions, addon.host_permissions]) !== '[["cookies"],["*://*.youtube.com/*"]]' || !read("popup.html").includes(location.origin + "/anmelden#music-cookies") ||
                 !read("popup.html").includes(location.origin + "/anmelden#music-upload") ||
                 !read("Anleitung.txt").includes("brave://extensions") || !files.has("popup.js")) throw Error("Erweiterung unvollständig");
+            window.testPopup = {html: read("popup.html"), script: read("popup.js")};
             for (const size of [16, 24, 32, 48, 128]) {
               const image = await createImageBitmap(new Blob([files.get(addon.action.default_icon[size])], {type:"image/png"}));
               if (image.width !== size || image.height !== size) throw Error("Symbolgröße");
@@ -241,6 +249,57 @@ async (step, width, version) => {
       await image.decode();
       if (image.width + "x" + image.height !== icon.sizes) throw Error(icon.src);
     }
+  } else if (step === "export") {
+    // Den Export mit erfundenen Cookies ohne echte Erweiterung ausführen.
+    // Die Seite verbietet eval. DevTools darf es nur, bevor zum ersten Mal gewartet wird.
+    const run = new Function("document", "chrome", "browser", window.testPopup.script);
+    const create = URL.createObjectURL, click = HTMLAnchorElement.prototype.click;
+    const popup = new DOMParser().parseFromString(window.testPopup.html, "text/html");
+    const cookie = (name, more) => ({ name, value: "fiktiv", domain: ".youtube.com", path: "/", secure: true, ...more });
+    let jar = [cookie("PREF")], allowed = false, asked, exported, exports = 0;
+    const chrome = {
+      permissions: { request: async () => allowed },
+      tabs: { query: async () => [{ id: 7 }] },
+      cookies: {
+        getAllCookieStores: async () => [{ id: "0", tabIds: [1] }, { id: "1", tabIds: [7] }],
+        getAll: async (query) => ((asked = query), jar),
+      },
+    };
+    URL.createObjectURL = (blob) => ((exported = blob), create.call(URL, blob));
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download !== "cookies.txt") throw Error("Name der Anmeldedatei");
+      exports++;
+    };
+    run(popup, chrome);
+    const attempt = async (text) => {
+      popup.querySelector("#export").click();
+      await until(() => popup.querySelector("#exported").textContent.includes(text), text);
+    };
+    await attempt("Ohne Zugriff");
+    allowed = true;
+    await attempt("nicht auf YouTube angemeldet");
+    if (exports) throw Error("Export ohne Anmeldung");
+    jar = [
+      cookie("LOGIN_INFO", { httpOnly: true, expirationDate: 1893456000.75 }),
+      cookie("SAPISID"),
+      cookie("SID", { secure: false }),
+      cookie("eigen", { domain: "www.youtube.com", hostOnly: true, path: "/x" }),
+      cookie("kaputt", { value: "a\tb" }),
+    ];
+    await attempt("cookies.txt exportiert");
+    const text = await exported.text();
+    if (exports !== 1 || asked.domain !== "youtube.com" || asked.storeId !== "1" || text !== [
+      "# Netscape HTTP Cookie File",
+      "#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t1893456000\tLOGIN_INFO\tfiktiv",
+      ".youtube.com\tTRUE\t/\tTRUE\t0\tSAPISID\tfiktiv",
+      ".youtube.com\tTRUE\t/\tFALSE\t0\tSID\tfiktiv",
+      "www.youtube.com\tFALSE\t/x\tTRUE\t0\teigen\tfiktiv",
+      "",
+    ].join("\n")) throw Error("Export der Anmeldung");
+    const flaw = await checkMusicFile(new File([exported], "cookies.txt"));
+    if (flaw) throw Error("Export vom Dashboard abgelehnt: " + flaw);
+    URL.createObjectURL = create;
+    HTMLAnchorElement.prototype.click = click;
   } else if (step === "logout") {
     find("#signOut").click();
   } else {

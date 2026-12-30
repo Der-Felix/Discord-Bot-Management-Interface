@@ -24,9 +24,55 @@
     "Öffne das Erweiterungsmenü am Puzzleteil und hefte den Musik-Assistenten an die Symbolleiste.",
     "Klicke auf den blauen Würfel. Unter „Anleitung“ findest du die ersten Schritte.",
   ];
+  const fresh = [
+    "Erlaube die Erweiterung in der Erweiterungsverwaltung unter „Details“ für private Fenster (Inkognito oder InPrivate).",
+    "Öffne ein privates Fenster und melde dich dort auf YouTube mit deinem Musikkonto an.",
+    "Öffne im selben Tab youtube.com/robots.txt und exportiere von dort.",
+    "Schließe das private Fenster, ohne dich abzumelden. Sonst wird die Anmeldung ungültig.",
+  ];
 
-  // Nur die bewusst eingefügte Adresse verarbeiten. Keine Berechtigungen oder Netzaufrufe.
+  // Läuft im Popup der Erweiterung. Cookies liest es nur nach einem Klick auf den Export, Netzaufrufe gibt es keine.
   function popup() {
+    const api = typeof browser === "undefined" ? chrome : browser;
+    const save = document.querySelector("#export");
+    const saved = document.querySelector("#exported");
+    save.onclick = async () => {
+      save.disabled = true;
+      saved.textContent = "";
+      try {
+        // Firefox und eingeschränkte Seitenrechte brauchen hier eine Zustimmung, sonst gilt sie schon.
+        if (!(await api.permissions.request({ origins: ["*://*.youtube.com/*"] }))) {
+          saved.textContent = "Ohne Zugriff auf youtube.com ist kein Export möglich.";
+          return;
+        }
+        // Private Fenster und Firefox-Container haben eigene Cookies. Es zählt das Fenster vor dir.
+        const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+        const store = (await api.cookies.getAllCookieStores()).find((item) => item.tabIds.includes(tab.id));
+        const all = await api.cookies.getAll({ domain: "youtube.com", storeId: store.id });
+        const has = (name) => all.some((cookie) => cookie.name === name);
+        if (!has("LOGIN_INFO") || !["SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID"].some(has)) {
+          saved.textContent = "Du bist in diesem Fenster nicht auf YouTube angemeldet. Öffne youtube.com, melde dich an und exportiere erneut.";
+          return;
+        }
+        const flag = (value) => (value ? "TRUE" : "FALSE");
+        const lines = all
+          .filter((cookie) => cookie.name && !/\p{Cc}/u.test(cookie.name + cookie.value + cookie.path))
+          .map((cookie) => [
+            (cookie.httpOnly ? "#HttpOnly_" : "") + cookie.domain, flag(!cookie.hostOnly), cookie.path, flag(cookie.secure),
+            Math.floor(cookie.expirationDate || 0), cookie.name, cookie.value,
+          ].join("\t"));
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob(["# Netscape HTTP Cookie File\n" + lines.join("\n") + "\n"], { type: "text/plain" }));
+        link.download = "cookies.txt";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+        saved.textContent = "cookies.txt exportiert. Lade sie jetzt im Dashboard hoch und lösche sie danach aus deinen Downloads.";
+      } catch {
+        saved.textContent = "Der Export hat nicht geklappt. Öffne youtube.com im aktuellen Tab und versuche es erneut.";
+      } finally {
+        save.disabled = false;
+      }
+    };
     const upload = document.querySelector("#upload");
     upload.onclick = (event) => {
       event.preventDefault();
@@ -34,8 +80,8 @@
     };
     const input = document.querySelector("input");
     const result = document.querySelector("output");
-    const copy = document.querySelector("button");
-    const status = document.querySelector("[role=status]");
+    const copy = document.querySelector("#copy");
+    const status = document.querySelector("#copied");
     input.oninput = () => {
       copy.disabled = true;
       result.textContent = "";
@@ -88,9 +134,12 @@
     const manifest = {
       manifest_version: 3,
       name: "Discord BMI · Musik-Assistent",
-      version: "1.0.2",
-      description: "Einzelne YouTube-Links für /play kopieren und die Musikquellen im eigenen Dashboard öffnen.",
+      version: "1.0.3",
+      description: "YouTube-Anmeldung als cookies.txt für den eigenen Bot exportieren und einzelne Links für /play kopieren.",
       icons,
+      // Ohne „*“ vor der Adresse fehlen die Cookies, die YouTube nicht auf HTTPS beschränkt, etwa SID.
+      permissions: ["cookies"],
+      host_permissions: ["*://*.youtube.com/*"],
       action: { default_title: "Musik-Assistent", default_popup: "popup.html", default_icon: icons },
       content_security_policy: { extension_pages: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'" },
     };
@@ -101,43 +150,51 @@
 <link rel="stylesheet" href="popup.css"><script defer src="popup.js"></script></head>
 <body>
 <header><img src="icon-48.png" width="38" height="38" alt=""><div><small>DISCORD BMI</small><h1>Musik-Assistent</h1></div></header>
-<a id="upload" href="${escape(origin + "/anmelden#music-upload")}" target="_blank" rel="noopener noreferrer">Vorhandene cookies.txt hochladen ↗</a>
-<p>Bot und Server wählen, Datei prüfen und verschlüsselt hochladen. Das Fenster öffnet sich auf <b>${escape(origin)}</b>.</p>
-<main>
+<main><section>
+<h2>YouTube-Anmeldung für den Bot</h2>
+<p>Exportiert die Cookies von youtube.com aus diesem Fenster. Nimm ein eigenes Musikkonto und behandle die Datei wie ein Passwort.</p>
+<button id="export">1. cookies.txt exportieren</button>
+<p id="exported" role="status"></p>
+<a id="upload" href="${escape(origin + "/anmelden#music-upload")}" target="_blank" rel="noopener noreferrer">2. Im Dashboard hochladen ↗</a>
+<p>Das Fenster öffnet sich auf <b>${escape(origin)}</b>. Dort wählst du Bot und Server.</p>
+</section>
+<section>
 <label for="video">Einzelnes Video für /play</label>
 <p>Füge einen YouTube-Link ein. Playlist, Startzeit und Tracking-Zusätze fallen weg.</p>
 <input id="video" type="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…">
 <output for="video"></output>
-<button disabled>Einzellink kopieren</button>
-<p role="status"></p>
-</main>
+<button id="copy" disabled>Einzellink kopieren</button>
+<p id="copied" role="status"></p>
+</section></main>
 <details><summary>Anleitung</summary>
 <ol><li>Öffne ein Video auf YouTube. Klicke auf „Teilen“ und dann auf „Kopieren“.</li>
 <li>Füge den Link oben ein und kopiere den Einzellink.</li>
 <li>Gehe in einen Sprachkanal und füge ihn bei <b>/play</b> ein. Für nur einen Titel schalte auch die automatische Wiedergabe und Wiederholung aus.</li></ol></details>
 <details><summary>YouTube verlangt eine Anmeldung?</summary>
-<p>Wähle oben den Upload und melde dich bei Bedarf im Dashboard an. Wähle deinen Bot und „Alle Server dieses Bots“ oder einen einzelnen Server. Prüfe das Ziel vor dem Bestätigen.</p>
-<p>Ohne Datei kannst du einen öffentlichen Titel oder eine eigene Datei mit /upload verwenden.</p>
-<p>cookies.txt ist keine YouTube-Adresse. Diese Erweiterung liest keine Cookies und meldet dich nicht bei Google an.</p></details>
+<p>Melde dich auf YouTube an, exportiere oben die cookies.txt und lade sie im Dashboard hoch. Wähle deinen Bot und „Alle Server dieses Bots“ oder einen einzelnen Server. Prüfe das Ziel vor dem Bestätigen.</p>
+<p>Die Erweiterung liest Cookies nur beim Klick auf den Export und nur von youtube.com. Sie verschickt nichts.</p></details>
+<details><summary>Die Anmeldung läuft schnell ab?</summary>
+<p>YouTube erneuert die Cookies, solange du im selben Fenster weitersurfst. Die exportierten gelten dann bald nicht mehr. So bleiben sie länger gültig:</p>
+<ol>${fresh.map((text) => "<li>" + escape(text) + "</li>").join("")}</ol></details>
 <footer><a href="${escape(origin + TARGET)}" target="_blank" rel="noopener noreferrer">Musikquellen öffnen ↗</a>
 <small>${escape(origin)}</small></footer>
 </body></html>`;
     files["popup.css"] = `*{box-sizing:border-box}body{width:356px;margin:0;padding:16px;color:#192339;background:#f4f7fc;font:14px/1.45 system-ui,sans-serif;--line:#cbd5e1;--panel:white;--sub:#485873}
-header{display:flex;align-items:center;gap:11px;margin-bottom:15px}header small{letter-spacing:1.6px;font-weight:700;font-size:10px}h1{font-size:19px;line-height:1.2;margin:0}
-main{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:6px}
+header{display:flex;align-items:center;gap:11px;margin-bottom:15px}header small{letter-spacing:1.6px;font-weight:700;font-size:10px}h1{font-size:19px;line-height:1.2;margin:0}h2{font-size:15px;line-height:1.3;margin:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}section p:last-child{margin-bottom:0}
 p,small{color:var(--sub);overflow-wrap:anywhere}p{margin:6px 0 10px;font-size:13px}p:empty,output:empty{display:none}
 input,button,a{display:block;width:100%;border-radius:8px;font:inherit;padding:10px;border:1px solid var(--line);background:var(--panel);color:inherit}
 button,a,summary,label{font-weight:600}button,a{text-align:center;cursor:pointer;margin-top:10px}button{background:#145ed2;border:0;color:white}button:disabled{background:#576881;cursor:default}
 output{display:block;font-size:13px;user-select:all;margin-top:8px}summary{cursor:pointer;padding:11px 0}details{border-bottom:1px solid var(--line)}ol{padding-left:22px;margin-top:0}li+li{margin-top:7px}
 a{text-decoration:none}footer small{display:block;text-align:center;margin-top:6px}a:hover,button:enabled:hover{box-shadow:0 0 0 2px #4ba9ff}:focus-visible{outline:3px solid #489aff;outline-offset:2px}
-#upload{background:#145ed2;color:white;border:0}
 @media(prefers-color-scheme:dark){body{background:#101622;color:#eff4ff;--panel:#1b2537;--line:#394960;--sub:#bbcae0}}`;
     files["Anleitung.txt"] = ["Discord BMI · Musik-Assistent", origin + TARGET,
       ...["brave", "chrome", "edge", "firefox"].map((browser) => browser.toUpperCase() + "\n" +
         guide(browser).map((text, i) => (i + 1) + ". " + text).join("\n")),
       "YouTube → Teilen → Kopieren. Im Add-on einfügen, Einzellink kopieren und in Discord bei /play einsetzen.",
-      "Für eine vorhandene cookies.txt öffne den Upload. Prüfe die Dashboard-Adresse, wähle Bot und Server und bestätige erst nach der Dateiprüfung.",
-      "Das Add-on hat keinen Zugriff auf deine Anmeldung. Das ZIP enthält die Adresse deines Dashboards. Behalte es für dich.",
+      "YouTube-Anmeldung für den Bot: Auf YouTube anmelden, im Add-on cookies.txt exportieren und im Dashboard hochladen. Prüfe die Dashboard-Adresse, wähle Bot und Server und bestätige erst nach der Dateiprüfung. Lösche die Datei danach aus deinen Downloads.",
+      "Damit die Anmeldung länger gültig bleibt:\n" + fresh.map((text, i) => (i + 1) + ". " + text).join("\n"),
+      "Das Add-on liest Cookies nur beim Export und nur von youtube.com. Es verschickt nichts. Behandle cookies.txt wie ein Passwort. Das ZIP enthält die Adresse deines Dashboards. Behalte es für dich.",
     ].join("\n\n");
     return files;
   }

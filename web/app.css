@@ -1307,14 +1307,28 @@ code,
   color: var(--accent);
   box-shadow: var(--shadow);
 }
-.handle,
+.botTag,
 .status {
   font-size: 13px;
   color: var(--muted);
 }
-.handle:not(:empty) {
+.botMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Platz für den Hof um den Statuspunkt. */
+  padding-left: 4px;
+}
+.botMeta .status {
+  flex: none;
+  height: auto;
+}
+.botTag {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.botTag:not(:empty) {
   border-left: 1px solid var(--line);
-  margin-left: 12px;
   padding-left: 12px;
 }
 #home .err:not(:empty) {

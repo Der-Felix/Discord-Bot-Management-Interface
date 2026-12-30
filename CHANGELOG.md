@@ -2,6 +2,13 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 1.0.3 (2026-12-30)
+
+- Der Musik-Assistent exportiert deine YouTube-Anmeldung als `cookies.txt`. Danach lädst du die Datei wie bisher im Dashboard für deinen Bot oder einen einzelnen Discord-Server hoch.
+- Die Erweiterung braucht dafür Zugriff auf Cookies und youtube.com. Sie liest sie nur nach einem Klick auf den Export, nur von youtube.com und aus dem Fenster, in dem du sie öffnest. Sie verschickt nichts.
+- Entferne die bisherige Erweiterung und lade sie aus dem aktualisierten Dashboard neu.
+- In der Bot-Übersicht stehen Status und Discord-Name wieder auf einer Linie.
+
 ## 1.0.2 (2026-12-30)
 
 - Der Musik-Assistent öffnet ein Uploadfenster für eine vorhandene cookies.txt. Wähle einen Bot und bei Bedarf einen einzelnen Discord-Server.

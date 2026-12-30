@@ -270,7 +270,7 @@ dependencies = [
 
 [[package]]
 name = "bot-manager"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "argon2",
  "axum",
