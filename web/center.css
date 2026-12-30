@@ -1,0 +1,98 @@
+/* Systemcenter unter Verwaltung → System. Farben und Maße kommen aus app.css. */
+.centerLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.centerLine p {
+  margin: 0;
+  color: var(--sub);
+  font-size: 13px;
+}
+.centerTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.centerTile {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.centerTile > strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.centerTile > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.centerHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--sub);
+}
+.centerHead h4 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 550;
+}
+.centerHead .ico {
+  flex: none;
+}
+.centerMark {
+  display: flex;
+}
+.centerMark.good {
+  color: var(--ok);
+}
+.centerMark.note {
+  color: #c27a08;
+}
+.centerMark.bad {
+  color: #ce314e;
+}
+#center .findings {
+  margin-bottom: 22px;
+}
+#centerReport {
+  margin-top: 22px;
+}
+#centerReport > p {
+  max-width: 70ch;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.centerTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+.centerReport pre {
+  max-height: 360px;
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  font-size: 12px;
+  line-height: 1.5;
+}

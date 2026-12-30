@@ -271,6 +271,8 @@ const NAMES: &[(&str, &str)] = &[
     ("preis", "prize"),
     ("protokoll", "log"),
     ("prozent", "percent"),
+    ("standard", "default"),
+    ("entfernen", "remove"),
     ("pruefkanal", "review_channel"),
     ("quelle", "source"),
     ("rolle", "role"),
@@ -456,7 +458,7 @@ mod tests {
     }
 
     /// Dateien und Listen, deren Texte erst zur Laufzeit zu `tr` kommen.
-    const LISTS: [(&str, &str); 30] = [
+    const LISTS: [(&str, &str); 36] = [
         ("basic.rs", "HELP"),
         ("menu.rs", "AREAS"),
         ("cards.rs", "RARITIES"),
@@ -484,6 +486,12 @@ mod tests {
         ("music/sources.rs", "NOTHING"),
         ("music/sources/ytdlp.rs", "MISSING"),
         ("music/sources/ytdlp.rs", "FAILED"),
+        ("music/sources/ytdlp.rs", "SIGN_IN"),
+        ("music/sources/ytdlp.rs", "AGE"),
+        ("music/sources/ytdlp.rs", "MEMBERS"),
+        ("music/shelves.rs", "FULL"),
+        ("music/playlists.rs", "NO_FAVOURITES"),
+        ("music/playlists.rs", "NO_NUMBER"),
         ("protection.rs", "PUNISHMENTS"),
         ("fishing.rs", "RARITIES"),
         ("automod.rs", "KINDS"),

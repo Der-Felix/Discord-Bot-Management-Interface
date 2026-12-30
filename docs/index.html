@@ -122,7 +122,7 @@ docker compose up --detach</pre></div>
             <p>Bots und Musik liegen im Volume <code>discord-bmi</code>. So aktualisierst du:</p>
             <div class="code"><pre>docker compose pull
 docker compose up --detach</pre></div>
-            <p>Voreingestellt ist <code>:latest</code>, also immer die neueste Version. Das Image wird jede Woche mit aktuellem <code>yt-dlp</code> neu gebaut. Willst du bei einer Version bleiben, schreib <code>DISCORD_BMI_VERSION=0.13.0</code> in die Datei <code>.env</code> neben <code>compose.yaml</code>. Selbst bauen geht mit <code>docker compose up --build --detach</code>.</p>
+            <p>Voreingestellt ist <code>:latest</code>, also immer die neueste Version. Das Image wird jede Woche mit aktuellem <code>yt-dlp</code> neu gebaut. Willst du bei einer Version bleiben, schreib <code>DISCORD_BMI_VERSION=1.0.0</code> in die Datei <code>.env</code> neben <code>compose.yaml</code>. Selbst bauen geht mit <code>docker compose up --build --detach</code>.</p>
           </div>
           <div class="tab" role="tabpanel" id="windows" aria-labelledby="t3">
             <h3>Windows</h3>
@@ -190,12 +190,15 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
         <section id="erster-bot">
           <h2>Dein erster Bot</h2>
           <p class="lead">Du brauchst ein Discord-Konto und einen Server, den du verwalten darfst.</p>
+          <p>Wähle auf der Übersicht <strong>Einrichtung starten</strong>. Die sieben Schritte führen dich von der Anwendung bei Discord über die Module und Rechte bis zum Funktionstest und zur Sicherung. Unter <strong>Hilfe → Geführte Einrichtung</strong> kannst du jederzeit weitermachen.</p>
           <ol class="steps">
             <li><strong>Bot anlegen</strong><p>Klicke auf „Bot erstellen“ und gib ihm einen Namen. Er gilt nur im Dashboard. Den Namen in Discord änderst du später unter „Profil &amp; Status“.</p></li>
             <li><strong>Token eintragen</strong><p>Lege im <a href="https://discord.com/developers/applications">Discord Developer Portal</a> eine Anwendung an, kopiere unter „Bot“ den Token und trage ihn im Dashboard ein.</p></li>
             <li><strong>Module wählen</strong><p>Nimm ein fertiges Paket oder schalte einzelne Module ein.</p></li>
-            <li><strong>Starten und einladen</strong><p>Klicke auf „Starten“ und dann auf „Bot einladen“. Discord fragt, auf welchen Server er soll.</p></li>
+            <li><strong>Rechte prüfen und einladen</strong><p>Prüfe die benötigten Freigaben für die gewählten Module. Sobald der Bot verbunden ist, wähle „Bot einladen“ und deinen Discord-Server.</p></li>
             <li><strong>Auf dem Server einrichten</strong><p>Gib in Discord <code>/setup</code> ein. Der Bot nennt fehlende Rechte und führt dich durch Begrüßung, Protokoll, Tickets und Level.</p></li>
+            <li><strong>Ausprobieren</strong><p>Öffne den Funktionstest und starte die Prüfung. Teste in Discord <code>/menu</code>. Der Assistent erkennt einen eingehenden Befehl. Die Antwort prüfst du in Discord.</p></li>
+            <li><strong>Sicherung prüfen</strong><p>Als Admin findest du unter „Verwaltung → System“ auch den Zustand der Datenbank, die Versionen der Musikwerkzeuge und den Diagnosebericht. Du kannst ihn vor dem Speichern lesen.</p></li>
           </ol>
           <div class="pair">
             <figure><button type="button" class="shot" aria-label="Bild vergrößern: Dialog Discord verbinden mit drei Schritten und Feld für den Token"><img src="img/token.webp" width="1240" height="1254" alt="Dialog Discord verbinden mit drei Schritten und Feld für den Token" loading="lazy" /></button><figcaption><strong>Token eintragen.</strong> Er wird verschlüsselt gespeichert und nicht wieder angezeigt.</figcaption></figure>
@@ -390,7 +393,9 @@ DISCORD_BMI_DOMAIN=bots.example.org</pre></div>
             <tbody>
               <tr><td><code>/play</code></td><td>Spielt einen Link oder sucht nach einem Titel</td></tr>
               <tr><td><code>/volume</code></td><td>Lautstärke von 0 bis 200 %, Bass, Höhen und Effekte wie Nightcore, Slowed und 8D</td></tr>
-              <tr><td><code>/playlist</code></td><td>Speichert die Warteschlange mit bis zu 500 Titeln und spielt sie wieder ab</td></tr>
+              <tr><td><code>/playlist save</code></td><td>Speichert bis zu 500 Titel für den Server. Mit „privat“ ist die Liste nur für dich auswählbar und fasst 200 Titel.</td></tr>
+              <tr><td><code>/playlist like</code></td><td>Merkt den laufenden Titel für dich. Mit <code>/playlist favorites</code> spielst du deine Favoriten.</td></tr>
+              <tr><td><code>/playlist recent</code></td><td>Zeigt die zuletzt gespielten Titel des Servers. Mit „nummer“ spielst du einen davon erneut.</td></tr>
               <tr><td><code>/manage sound add</code></td><td>Legt einen Sound mit eigenem Befehl an, zum Beispiel <code>/airhorn</code></td></tr>
               <tr><td><code>/dj</code></td><td>Legt fest, welche Rolle die Musik steuern darf</td></tr>
               <tr><td><code>/stay</code></td><td>Der Bot bleibt im Sprachkanal und kommt nach einem Neustart zurück</td></tr>
@@ -525,7 +530,7 @@ sudo systemctl start discord-bmi</pre></div>
             <details><summary>Eine Funktion tut nichts</summary><p>Öffne den Bot, wähle „Protokoll“ und dann „Bot prüfen“. Dort steht, was fehlt und was hilft. Die letzten Fehler findest du direkt darunter.</p></details>
             <details><summary>Die Befehle erscheinen nicht in Discord</summary><p>Neue Befehle brauchen manchmal ein paar Minuten. Lade Discord neu. Fehlen sie weiter, lade den Bot über „Bot einladen“ noch einmal ein.</p></details>
             <details><summary>Der Bot kann eine Rolle nicht vergeben</summary><p>Zieh die Rolle des Bots in den Servereinstellungen unter „Rollen“ über die Rolle, die er vergeben soll. <code>/setup</code> zeigt dir, welche Rollen betroffen sind.</p></details>
-            <details><summary>YouTube lehnt Titel auf dem Server ab</summary><p>YouTube blockt Rechenzentren öfter als Anschlüsse zu Hause. Warte etwas oder lade als Admin Cookies im Netscape-Format hoch, unter <strong>Musik → Musikquellen verwalten</strong>. Nutze am besten ein eigenes Konto dafür. Lädt nur ein Teil der Videos nicht, hilft oft <a href="https://deno.com">Deno</a> im PATH. Im Docker-Image ist es schon dabei.</p></details>
+            <details><summary>YouTube lehnt Titel auf dem Server ab</summary><p>Suche mit Strg+K oder ⌘K nach <strong>Musikquellen</strong>. Als Besitzer wählst du einen Bot und bei Bedarf einen einzelnen Discord-Server. Eine dort hinterlegte Anmeldung hat Vorrang vor der des Bots und der globalen Vorgabe des Admins. Behandle die Datei wie ein Passwort. Der Browser verschlüsselt sie vor dem Hochladen. Bei fehlenden Titeln prüfe auch die Versionen von FFmpeg und yt-dlp unter „Verwaltung → System“.</p></details>
             <details><summary>Das Dashboard öffnet sich nicht</summary><p>Prüfe auf einem Server zuerst, ob der SSH-Tunnel noch offen ist, und dann mit <code>systemctl status discord-bmi</code>, ob der Dienst läuft. Läuft das Programm auch auf deinem PC, belegt es dort denselben Port.</p></details>
             <details><summary>Discord nimmt den neuen Namen nicht an</summary><p>Discord erlaubt nur wenige Namenswechsel pro Stunde. Warte und versuch es dann noch einmal. Das Wort „discord“ darf im Namen nicht vorkommen.</p></details>
             <details><summary>Der Bot antwortet doppelt</summary><p>Derselbe Token läuft an zwei Orten, zum Beispiel auf dem PC und auf dem Server. Stoppe einen davon.</p></details>

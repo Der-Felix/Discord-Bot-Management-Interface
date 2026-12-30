@@ -73,7 +73,9 @@ function renderBot(target, bot) {
       ),
     );
   const error = make("p", "err", bot.error || "");
-  error.setAttribute("role", "alert");
+  // Frische Messwerte bauen die Seite neu. Derselbe Fehler wird dabei nicht noch einmal vorgelesen.
+  if (target.dataset.error !== bot.id + (bot.error || "")) error.setAttribute("role", "alert");
+  target.dataset.error = bot.id + (bot.error || "");
   const strip = make("div", "tabs");
   strip.setAttribute("role", "tablist");
   strip.setAttribute("aria-label", "Bereich des Bots");
@@ -199,7 +201,8 @@ function onboarding(bot) {
     item.disabled = !!disabled;
     list.append(item);
   }
-  const box = panel("Einrichtung", make("span", "", tasks.filter((t) => t[1]).length + " / " + tasks.length), list);
+  const box = panel("Einrichtung", make("span", "", tasks.filter((t) => t[1]).length + " von " + tasks.length + " erledigt"), list);
+  box.querySelector(".sectionLine").append(button("check", "Schritt für Schritt", () => openBmiSetup(bot)));
   box.classList.add("onboarding");
   return box;
 }
@@ -404,6 +407,7 @@ async function loadRecent(bot, list) {
     const { entries } = await request("/" + bot.id + "/log");
     recent.set(bot.id, entries);
   } catch {
+    if (list.isConnected && !recent.has(bot.id)) list.replaceChildren(make("p", "hint", "Die letzten Einträge ließen sich nicht laden. Öffne das Protokoll, um es noch einmal zu versuchen."));
     return;
   }
   if (list.isConnected) drawRecent(list, bot);
@@ -412,7 +416,7 @@ function drawRecent(list, bot) {
   const entries = (recent.get(bot.id) || []).filter((e) => e.level !== "debug").slice(0, 6);
   list.replaceChildren(...entries.map((entry) => logRow(entry, bot, true)));
   if (!entries.length)
-    list.append(make("p", "hint", recent.has(bot.id) ? "In den letzten 7 Tagen ist nichts passiert." : "Wird geladen …"));
+    list.append(recent.has(bot.id) ? make("p", "hint", "In den letzten 7 Tagen ist nichts passiert.") : skeleton("Einträge werden geladen …"));
 }
 function serverName(bot, id) {
   return bot.servers.find((s) => s.id === id)?.name || "Server " + id;
@@ -660,7 +664,8 @@ function logPage(body, bot) {
       reset.lastChild.textContent = time(slot[0]) + " bis " + time(slot[1]);
       reset.setAttribute("aria-label", "Auswahl aufheben: " + reset.lastChild.textContent);
     }
-    logList(list, shown(), now(), entries.length ? "Dazu gibt es keine Einträge." : "Noch nichts aufgezeichnet.", opened);
+    if (recent.has(bot.id)) logList(list, shown(), now(), entries.length ? "Dazu gibt es keine Einträge. Ändere die Filter oder den Zeitraum." : "Noch nichts aufgezeichnet.", opened);
+    else if (!list.children.length) list.append(skeleton("Einträge werden geladen …", 4));
     const on = detailed && detailed * 1000 > Date.now();
     record.lastChild.textContent = on ? "Aufzeichnung beenden" : "Ausführlich aufzeichnen";
     record.classList.toggle("active", !!on);

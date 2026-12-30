@@ -78,6 +78,17 @@ pub(super) fn tool_cache(home: &Path) -> Option<PathBuf> {
     base(home).map(|_| home.join(TOOL_CACHE))
 }
 
+/// Mit wessen Cookies ein Titel geladen wurde. Mehr als die Ebene verlässt den Bot nicht.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(in crate::discord) enum Login {
+    Server,
+    Bot,
+    /// Die Cookies für alle Bots.
+    Global,
+    None,
+}
+
 /// Für wen geladen wird. Ohne Angaben gelten die Cookies für alle.
 #[derive(Clone, Copy, Debug, Default)]
 pub(in crate::discord) struct Owner {
@@ -90,6 +101,19 @@ impl Owner {
         Self {
             bot: Uuid::parse_str(bot).ok(),
             guild: Some(guild.get()),
+        }
+    }
+
+    /// Wessen Anmeldung in der Ablage `home` liegt, siehe `home`.
+    pub fn login(self, root: &Path, home: &Path) -> Login {
+        if saved(home).is_none() {
+            return Login::None;
+        }
+        let is = |guild| self.bot.is_some_and(|bot| scoped(root, bot, guild) == home);
+        match self.guild {
+            Some(guild) if is(Some(guild)) => Login::Server,
+            _ if is(None) => Login::Bot,
+            _ => Login::Global,
         }
     }
 

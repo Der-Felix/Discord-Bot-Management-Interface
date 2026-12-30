@@ -6,6 +6,17 @@
 
 Dieses Programm verwaltet mehrere Discord-Bots auf einem Rechner. In Befehlen und Dateinamen heißt es kurz `discord-bmi`. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
 
+## Neu in 1.0.0
+
+**Vor dem Update** sichert das Programm die bisherige Datenbank als `backups/discord-bmi-vor-update.db`. Die Umstellung auf Format 12 beginnt nur, wenn die Sicherung gelungen ist. Hebe die Kopie für die [Rückkehr zur bisherigen Version](#aktualisieren-und-zurück) auf. Eine einzelne DJ-Rolle bleibt erhalten. Lade nach dem Update offene Dashboard-Tabs neu.
+
+- **Musik** unterstützt persönliche Playlists und Favoriten, den gemeinsamen Verlauf eines Servers sowie getrennte Rechte für die Steuerung. Nach einer unterbrochenen Sprachverbindung versucht der Bot, im bisherigen Kanal weiterzuspielen.
+- **Einrichtung** begleitet dich vom ersten Bot bis zur Sicherung. Bei einem Bot mit Begrüßungen oder Rängen zeichnet die Diagnose eine Testkarte und meldet, wenn FFmpeg keine Schrift zeichnen kann.
+- **Verwaltung → System** zeigt Versionen, Datenbank, freien Speicher, Sicherungen und den Zustand der Bots. Für Support kannst du einen anonymisierten Bericht erstellen.
+- **Als App installieren** findest du unter „Mein Konto → Darstellung“. Unterstützte Geräte bieten am App-Symbol Schnellzugriffe auf Dashboard, Bots und Aktivität. Für den Zugriff brauchst du eine Verbindung zum Server.
+
+Vorabversionen erhalten ein eigenes Docker-Tag. `latest` verweist auf die letzte stabile Veröffentlichung.
+
 ## Neu in 0.16.0
 
 - **Musikquellen** findest du mit `Strg+K` oder `⌘K`. Als Besitzer kannst du für jeden Bot und seine Discord-Server unterschiedliche Anmeldungen hinterlegen. Der Browser verschlüsselt die von dir ausgewählte Datei vor dem Hochladen.
@@ -359,8 +370,8 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 | Tag | Was du bekommst |
 |---|---|
 | `latest` | immer die neueste Version, das ist die Voreinstellung |
-| `0.16` oder `0` | die neueste aus dieser Reihe |
-| `0.16.0` | genau diese Version |
+| `1.0` oder `1` | die neueste aus dieser Reihe |
+| `1.0.0` | genau diese Version |
 
 **Aktualisieren:** `docker compose pull` und danach `docker compose up --detach`. Das Image wird jede Woche neu gebaut, damit `yt-dlp` und Debian aktuell bleiben. Es lohnt sich also auch ohne neue Version. Von selbst geht es zum Beispiel jeden Montag mit dieser Zeile in `crontab -e`, der Ordner ist deiner:
 
@@ -368,7 +379,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 30 6 * * 1 cd /opt/discord-bmi-docker && docker compose pull --quiet && docker compose up --detach
 ```
 
-**Feste Version:** Schreib `DISCORD_BMI_VERSION=0.16.0` in die Datei `.env` neben `compose.yaml`.
+**Feste Version:** Schreib `DISCORD_BMI_VERSION=1.0.0` in die Datei `.env` neben `compose.yaml`.
 
 **Selbst bauen:** `docker compose up --build --detach` baut das Image aus dem Quelltext.
 
@@ -401,6 +412,12 @@ cargo build --locked --release
 Bricht der Build bei `libopus_sys` ab, weil CMake zu neu ist, setze vorher die Umgebungsvariable `CMAKE_POLICY_VERSION_MINIMUM` auf `3.5`. Auf einem Linux-Server richtet danach `sudo ./deploy/install.sh` den Dienst ein. Mit Strg+C oder SIGTERM beendest du den Server und trennst die Bots.
 
 ## Mit einem Namen anfangen
+
+Am einfachsten geht es über **Einrichtung starten** auf der Übersicht oder **Hilfe → Geführte Einrichtung**. Wähle einen Bot aus oder erstelle einen Entwurf. Nach dem Verbinden wählst du die Module. Daraus ergeben sich die benötigten Rechte und der Einladungslink. Du kannst jederzeit unterbrechen und über die Hilfe weitermachen.
+
+Öffne **Funktionstest**, starte die Prüfung und probiere in Discord `/menu` aus. Das Dashboard erkennt, ob seit dem Öffnen ein Befehl für den Bot eingegangen ist. Prüfe die Antwort direkt im Textkanal. Im letzten Schritt siehst du als Admin den Stand der Sicherungen. Nach dem Neuladen der Seite kannst du die Prüfung erneut starten.
+
+Wenn du lieber über die Bot-Map arbeitest, geh so vor.
 
 1. Wähle **Bot erstellen**, gib deinem Bot einen lokalen Namen und klicke auf **Bot anlegen**. Die [Bot-Map](http://127.0.0.1:9090/#map) zeigt den Entwurf. Du kannst Module schon vor dem Verbinden ausprobieren und konfigurieren.
 2. Klicke auf **Token einrichten**. Erstelle im [Discord Developer Portal](https://discord.com/developers/applications) eine eigene Anwendung für den Bot. Kopiere unter „Bot“ den Token und trage ihn ausschließlich im lokalen Formular ein. Beim Start ersetzt der Bot die globalen Slash-Befehle dieser Anwendung. Das Löschen einer Instanz entfernt die Anwendung und ihre registrierten Befehle bei Discord nicht.
@@ -594,7 +611,11 @@ Sobald Musik läuft, zeigt der Bot im Textkanal „Jetzt läuft“ mit Fortschri
 - `/loop` wiederholt den Titel oder die ganze Warteschlange, `/shuffle` mischt sie, `/remove` entfernt einen Titel mit der Nummer aus `/queue`.
 - `/seek stelle:1:30` springt zu einer Stelle, `+30` und `-15` spulen. In Livestreams geht das nicht.
 - `/playlist save name:party` speichert die Warteschlange mit bis zu 500 Titeln, `/playlist play` hängt sie wieder an. Je Server sind 50 Playlists möglich. Überschreiben und löschen dürfen sie nur wer sie angelegt hat und die Serververwaltung.
-- **DJ-Rolle:** Mit `/dj rolle:@DJ` steuern nur noch diese Rolle, die Serververwaltung und wer allein zuhört. Titel hinzufügen dürfen weiter alle. `/skip` überspringt eigene Titel sofort, sonst entscheidet mehr als die Hälfte der Zuhörer. `/dj` ohne Rolle hebt das auf.
+- **Eigene Listen** speicherst du mit `/playlist save` und der Option `privat`. Pro Server sind 20 eigene Listen mit je 200 Titeln möglich. In der Auswahl tragen sie ein Schloss. Andere Mitglieder sehen beim Abspielen die Titel in der gemeinsamen Warteschlange.
+- **Favoriten** speicherst du mit `/playlist like`. Bis zu 200 Titel kannst du pro Server merken. `/playlist favorites` spielt sie ab. Mit der Option `nummer` wählst du einen Titel, mit `entfernen` löschst du ihn aus deinen Favoriten.
+- Im Dashboard speicherst du mit dem Stern im Player bis zu 200 YouTube- und Spotify-Titel für dein Webkonto. Diese Favoriten sind unabhängig von denen in Discord.
+- **Zuletzt gespielt** zeigt mit `/playlist recent` den gemeinsamen Verlauf des Servers. Die Option `nummer` spielt einen Titel erneut. Der Verlauf behält bis zu 50 unterschiedliche Titel, die neueste Wiedergabe steht ganz oben.
+- **DJ-Rollen** wählst du mit `/dj` für bis zu drei Rollen oder im Dashboard für bis zu zehn. Ohne zugewiesene Rolle gelten alle als DJ. Für jede Aufgabe kannst du zwischen allen Mitgliedern, DJs und der Serververwaltung wählen. Bei der DJ-Einstellung darf auch jemand, der allein zuhört, die Wiedergabe steuern. Die Einstellung „Serververwaltung“ gilt auch dann. Prüfe deshalb die Rechte, bevor du mit `/dj` ohne Rolle alle DJ-Rollen entfernst.
 - `/autoplay` spielt ähnliche Titel weiter, wenn die Warteschlange leer ist. `/lyrics` zeigt den Songtext.
 - Mit `/stay` bleibt der Bot dauerhaft in deinem Sprachkanal und kommt nach einem Neustart zurück.
 - Hört sonst eine Minute lang niemand zu, verlässt der Bot den Kanal und leert die Warteschlange.

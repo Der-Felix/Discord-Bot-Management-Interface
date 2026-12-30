@@ -6,6 +6,8 @@
 (ohne Text)	(sans texte)
 **Bibliothek** · Zum Abspielen eine Nummer wählen	**Bibliothèque** · Choisis un numéro à lire
 **Nur für das Team**\n	**Réservé à l'équipe**\n
+**Zuletzt gespielt** · Noch einmal mit `/playlist recent` und der Nummer	**Joués récemment** · Rejoue un titre avec `/playlist recent` et son numéro
+**⭐ Deine Favoriten** · Abspielen mit `/playlist favorites`	**⭐ Tes favoris** · À écouter avec `/playlist favorites`
 0 bis 200, Standard: 100 (Originalqualität)	De 0 à 200, défaut : 100 (qualité d'origine)
 Ab diesem Level	À partir de ce niveau
 Ab so vielen	À partir de ce nombre
@@ -34,6 +36,7 @@ Audio- oder Videodatei, maximal 25 MiB	Fichier audio ou vidéo, 25 Mio max
 Audit-Log einsehen	Voir les logs du serveur
 Auf YouTube suchen	Chercher sur YouTube
 Auf diesem Bot ist noch kein Modul aktiv.	Aucun module n'est encore actif sur ce bot.
+Auf diesem Server ist kein Platz mehr für eigene Listen.	Il n'y a plus de place pour les listes personnelles sur ce serveur.
 Auf keinen Fall.	Pas question.
 Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	Aucune équipe de nos serveurs en commun n'accepte de messages pour l'instant.
 Aufnahme löschen statt senden	Supprimer l'enregistrement sans l'envoyer
@@ -127,7 +130,9 @@ Das Mindestalter darf höchstens 365 Tage sein.	L'âge minimum ne peut pas dépa
 Das Mitglied ist ungültig.	Le membre n'est pas valide.
 Das Team hat gerade sehr viele Gespräche. Versuche es später.	L'équipe a beaucoup de conversations en ce moment. Réessaie plus tard.
 Das Team hat gerade zu viele offene Bewerbungen.	L'équipe a trop de candidatures en attente pour le moment.
+Das Video oder der Livestream hat noch nicht begonnen.	La vidéo ou le direct n'a pas encore commencé.
 Das bleibt besser ein Geheimnis.	Mieux vaut que ça reste un secret.
+Das darf hier nur die Serververwaltung.	Ici, seule la gestion du serveur peut le faire.
 Das darf nur das Team.	Seule l'équipe peut faire ça.
 Das darf nur die DJ-Rolle.	Seul le rôle DJ peut faire ça.
 Das dürfen nur Administratoren.	Seuls les administrateurs peuvent faire ça.
@@ -162,6 +167,8 @@ Deine Antwort	Ta réponse
 Deine Bewerbung liegt schon beim Team.	L'équipe a déjà ta candidature.
 Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	Ton message n'a pas pu être envoyé. Réessaie plus tard.
 Deine höchste Rolle muss über der des Mitglieds stehen.	Il te faut un rôle plus haut que le sien.
+Den Klang als Standard für diesen Server merken oder vergessen	Garder ou oublier ce son comme réglage par défaut du serveur
+Den Standard ändert nur die Serververwaltung.	Seule la gestion du serveur peut changer le réglage par défaut.
 Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	La clé API a été refusée. L'hébergeur doit la vérifier dans le tableau de bord.
 Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	L'intervalle doit être d'au moins dix minutes, p. ex. `12h`.
 Der Bot bleibt dauerhaft in deinem Sprachkanal	Le bot reste en permanence dans ton salon vocal
@@ -200,6 +207,10 @@ Die Musikbibliothek verweigert den Zugriff auf diese Datei.	Accès au fichier re
 Die Nachricht verschwindet gleich.	Le message va disparaître dans un instant.
 Die Nutzer-ID ist ungültig.	L'ID utilisateur n'est pas valide.
 Die Rolle ist ungültig.	Le rôle n'est pas valide.
+Die Seite antwortet gerade nicht. Versuch es später noch einmal.	Le site ne répond pas pour le moment. Réessaie plus tard.
+Die Seite bremst gerade, weil zu viele Anfragen kamen. Versuch es in ein paar Minuten noch einmal.	Le site nous ralentit à cause de trop de requêtes. Réessaie dans quelques minutes.
+Die Seite hat den Download abgelehnt. Versuch es später noch einmal.	Le site a refusé le téléchargement. Réessaie plus tard.
+Die Seite hat sich geändert, und yt-dlp kommt damit nicht zurecht. Meist hilft ein Update von yt-dlp.	Le site a changé et yt-dlp ne s'en sort pas. Mettre à jour yt-dlp aide souvent.
 Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	La synthèse vocale n'est pas disponible sur la machine du bot.
 Die Sprachausgabe war leer.	La synthèse vocale n'a rien produit.
 Die Sterne schweigen.	Les étoiles restent muettes.
@@ -221,6 +232,7 @@ Diese Karte gibt es nicht.	Cette carte n'existe pas.
 Diese Karte willst du	La carte que tu veux
 Diese Kategorie gibt es nicht mehr.	Cette catégorie n'existe plus.
 Diese Nachricht ist auf diesem Server nicht erlaubt.	Ce message n'est pas autorisé sur ce serveur.
+Diese Nummer gibt es in der Liste nicht.	Ce numéro n'est pas dans la liste.
 Diese Nummer gibt es nicht.	Ce numéro n'existe pas.
 Diese Nummer gibt es nicht. Schau in `/queue` nach.	Ce numéro n'existe pas. Jette un œil à `/queue`.
 Diese Person ist nicht auf dem Server.	Cette personne n'est pas sur le serveur.
@@ -241,6 +253,7 @@ Diese Zahl gibt es nicht.	Ce numéro n'existe pas.
 Diesen Auslöser gibt es nicht.	Ce déclencheur n'existe pas.
 Diesen Befehl gibt es nicht.	Cette commande n'existe pas.
 Diesen Filter gibt es nicht.	Ce filtre n'existe pas.
+Diesen Klang gibt es nicht.	Ce réglage du son n'existe pas.
 Diesen Sound gibt es nicht mehr.	Ce son n'existe plus.
 Diesen Sound gibt es nicht.	Ce son n'existe pas.
 Diesen Sprachkanal gibt es nicht mehr.	Ce salon vocal n'existe plus.
@@ -248,12 +261,16 @@ Diesen Tag gibt es nicht.	Ce jour n'existe pas.
 Diesen Termin gibt es nicht mehr.	Cet évènement n'existe plus.
 Diesen Termin gibt es nicht oder er gehört dir nicht.	Évènement introuvable ou pas à toi.
 Diesen Textkanal gibt es nicht mehr.	Ce salon textuel n'existe plus.
+Diesen Titel spielen	Lire ce titre
 Diesen YouTube-Kanal finde ich nicht.	Je ne trouve pas cette chaîne YouTube.
 Dieser Befehl funktioniert nur auf einem Server.	Cette commande ne marche que sur un serveur.
 Dieser Filter war nicht aktiv.	Ce filtre n'était pas actif.
 Dieser Kanal gehört nicht zu diesem Server.	Ce salon n'appartient pas à ce serveur.
 Dieser Link ist in der Musikbibliothek nicht erlaubt.	Ce lien n'est pas autorisé dans la bibliothèque musicale.
 Dieser Link ist schon belegt. Nutze /play.	Ce lien est déjà pris. Utilise /play.
+Dieser Titel ist im Land des Servers gesperrt.	Ce titre est bloqué dans le pays où tourne le bot.
+Dieser Titel ist kopiergeschützt und lässt sich nicht abspielen.	Ce titre est protégé contre la copie et ne peut pas être lu.
+Dieser Titel ist wegen des Urheberrechts gesperrt.	Ce titre est bloqué pour des raisons de droits d'auteur.
 Dieser Vorschlag ist zu alt.	Cette suggestion est trop ancienne.
 Dieses Angebot ist abgelaufen.	Cette offre a expiré.
 Dieses Angebot ist nicht für dich.	Cette offre n'est pas pour toi.
@@ -265,6 +282,12 @@ Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	Cette partie est finie. L
 Dieses Subreddit ist gerade nicht erreichbar.	Ce subreddit est injoignable pour l'instant.
 Dieses Team nimmt gerade keine Nachrichten an.	Cette équipe n'accepte pas de messages là.
 Dieses Ticket ist schon geschlossen.	Ce ticket est déjà fermé.
+Dieses Video gibt es nicht mehr.	Cette vidéo n'existe plus.
+Dieses Video gibt es nur mit YouTube Premium.	Cette vidéo n'est disponible qu'avec YouTube Premium.
+Dieses Video ist nur für angemeldete Erwachsene.	Cette vidéo est réservée aux adultes connectés.
+Dieses Video ist nur für zahlende Kanalmitglieder.	Cette vidéo est réservée aux membres payants de la chaîne.
+Dieses Video ist privat.	Cette vidéo est privée.
+Dieses Video muss man kaufen oder leihen.	Cette vidéo doit être achetée ou louée.
 Direkt zu einem Bereich	Aller directement à une section
 Discord ist nicht erreichbar.	Discord est injoignable.
 Discord-Datei nicht verfügbar. Bitte erneut hochladen.	Le fichier Discord n'est pas disponible. Envoie-le de nouveau.
@@ -289,6 +312,7 @@ Du hast im Café ausgeholfen	Tu as donné un coup de main au café
 Du hast keine doppelten Karten.	Tu n'as aucune carte en double.
 Du hast schon gewählt.	Tu as déjà choisi.
 Du hattest schon deinen Versuch.	Tu as déjà eu ton essai.
+Du kannst höchstens {MAX_LISTS} eigene Playlists speichern.	Tu peux enregistrer au plus {MAX_LISTS} playlists personnelles.
 Du musst in einem Sprachkanal sein.	Tu dois être dans un salon vocal.
 Du nimmst nicht mehr teil.	Tu ne participes plus.
 Du spielst hier nicht mit.	Tu ne fais pas partie de cette partie.
@@ -297,7 +321,7 @@ Eher nicht.	Plutôt pas.
 Eigene Audio- oder Videodatei, maximal 25 MiB	Ton fichier audio ou vidéo, 25 Mio max
 Eigene Befehle für diesen Server	Commandes perso pour ce serveur
 Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	Enregistre ton fichier pour ce serveur et lis-le dans le salon vocal
-Eigene Playlists speichern und abspielen	Enregistrer et lire tes propres playlists
+Eigene Playlist „{name}“ mit {} Titeln	Playlist personnelle « {name} » avec {} titres
 Eigene Räume	Salons perso
 Eigene Sprachkanäle auf Zeit	Tes propres salons vocaux temporaires
 Bekommt, wer den Befehl nutzt	Donné à qui utilise la commande
@@ -310,14 +334,38 @@ Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `
 Dieser Befehl ist ausgeschaltet.	Cette commande est désactivée.
 Eigener Befehl	Commande perso
 Eigener Befehl dieses Servers	Commande perso de ce serveur
+Eine Rolle steht doppelt in der Liste.	Un rôle figure deux fois dans la liste.
 Eine Schaltfläche braucht eine Beschriftung.	Un bouton a besoin d'un libellé.
+Einzelne Favoriten entfernst du mit `/playlist favorites`.	Retire des favoris un par un avec `/playlist favorites`.
+Einzelne Titel merkst du dir mit `/playlist like`.	Garde des titres un par un avec `/playlist like`.
+Favoriten	Favoris
+Favoriten: {} Titel	Favoris : {} titres
+Gilt sofort für alle im Kanal und bleibt gespeichert.	S'applique aussitôt à tout le salon et est enregistré.
+Gilt sofort für alle im Kanal. Die nächste Wiedergabe beginnt wieder mit dem Standard dieses Servers.	S'applique tout de suite à tout le salon. La prochaine lecture repart avec le réglage par défaut de ce serveur.
+Hier lief noch nichts.	Rien n'a encore été joué ici.
+Höchstens {MAX_DJS} DJ-Rollen je Server.	Au plus {MAX_DJS} rôles DJ par serveur.
+Mehr als {MAX_FAVOURITES} Favoriten gehen nicht.	Pas plus de {MAX_FAVOURITES} favoris.
+Merkt den laufenden Titel in deinen Favoriten	Ajoute le titre en cours à tes favoris
+Noch keine Favoriten. Merke dir den laufenden Titel mit `/playlist like`.	Pas encore de favoris. Garde le titre en cours avec `/playlist like`.
+Nummer, die aus der Liste soll	Numéro à retirer de la liste
+Nur diesen Titel spielen	Lire seulement ce titre
+Nur du siehst und spielst sie	Toi seul peux la voir et la lire
 Nur wer den Befehl nutzt, sieht die Antwort	Seul l'auteur de la commande voit la réponse
+Playlists, Favoriten und zuletzt gespielte Titel	Playlists, favoris et titres joués récemment
 Schaltet einen Befehl aus oder wieder ein	Désactive ou réactive une commande
+Spielt deine Favoriten oder entfernt einen davon	Joue tes favoris ou en retire un
 Steht in Discord unter dem Namen	Affiché sous le nom dans Discord
 Um wen es geht	De qui il s'agit
+Von dieser Seite kann ich nichts abspielen.	Je ne peux rien lire depuis ce site.
 Wartezeit je Mitglied, z. B. 30s oder 5m	Délai par membre, p. ex. 30s ou 5m
 YouTube verlangt gerade eine Anmeldung.	YouTube demande une connexion en ce moment.
+Zeigt die Playlists dieses Servers und deine eigenen	Affiche les playlists de ce serveur et les tiennes
+Zeigt, was zuletzt lief, oder spielt es noch einmal	Affiche les derniers titres joués ou en rejoue un
+Zuletzt gespielt	Joués récemment
 Zum Beispiel #5865f2	Par exemple #5865f2
+`{name}` – {count} Titel, nur für dich	`{name}` : {count} titres, rien que pour toi
+entfernen	retirer
+standard	défaut
 Überschrift, macht daraus eine Karte	Titre, transforme le message en carte
 Eigener Sound vom Soundboard	Son perso de la soundboard
 Ein * allein würde alle Links erlauben.	Un * seul autoriserait tous les liens.
@@ -916,7 +964,6 @@ Zeigt Informationen über diesen Server	Afficher les infos de ce serveur
 Zeigt Informationen über ein Mitglied	Afficher les infos d'un membre
 Zeigt alle Abos	Afficher tous les abonnements
 Zeigt alle Antworten	Afficher toutes les réponses
-Zeigt alle Playlists dieses Servers	Afficher les playlists de ce serveur
 Zeigt alle Sounds als Schaltflächen	Afficher tous les sons en boutons
 Zeigt alle Verknüpfungen	Afficher tous les liens
 Zeigt alle eigenen Befehle	Afficher les commandes perso
@@ -1001,7 +1048,7 @@ Zählkanal: gemeinsam immer eins weiter	Comptage : ensemble, toujours un de plus
 `/ticket` – Support-Tickets	`/ticket` – tickets de support
 `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – gérer les membres\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – salons et pseudos
 `/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` ou clic droit sur un message – traducteur
-`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – musique\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – contrôles\n`/autoplay`, `/lyrics` – lecture continue, paroles\n`/volume` – volume, basses, aigus et effets\n`/playlist save|play|show|list|delete` – tes playlists\n`/sound play|list|intro` – soundboard
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist` – Playlists, Favoriten und zuletzt gespielte Titel\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – musique\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – contrôles\n`/autoplay`, `/lyrics` – lecture continue, paroles\n`/volume` – volume, basses, aigus et effets\n`/playlist` – playlists, favoris et titres joués récemment\n`/sound play|list|intro` – soundboard
 `/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – accueil, image, rôle et au revoir
 den Elefanten	l'éléphant
 den Frosch	la grenouille
@@ -1046,6 +1093,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp n'a pas pu charger ce lien.
 ▶️ Weiter geht's.	▶️ C'est reparti.
 ♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ Quand la file est vide, je cherche des titres similaires.
 ⚙️ Einrichtung	⚙️ Configuration
+⚠️ Die Verbindung zum Sprachkanal ist abgebrochen und kam nicht zurück. Starte die Musik mit `/play` neu.	⚠️ La connexion au salon vocal a été perdue et n'est pas revenue. Relance la musique avec `/play`.
 ⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ Un salon ou rôle choisi a été supprimé. Choisis à nouveau.
 ⚠️ Verwarnt	⚠️ Averti
 ✂️ Schere	✂️ Ciseaux
@@ -1066,10 +1114,15 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp n'a pas pu charger ce lien.
 ➕ Kanal erstellt	➕ Salon créé
 ➕ Raum öffnen	➕ Ouvrir un salon
 ➕ Rolle erstellt	➕ Rôle créé
+➕ {title} folgt.	➕ {title} arrive ensuite.
 ➖ Kanal gelöscht	➖ Salon supprimé
 ➖ Rolle gelöscht	➖ Rôle supprimé
 ➡️ Wiederholung aus	➡️ Répétition désactivée
 ⭐ Dein Level	⭐ Ton niveau
+⭐ Favoriten	⭐ Favoris
+⭐ Merken	⭐ Garder
+⭐ {title} ist schon in deinen Favoriten.	⭐ {title} est déjà dans tes favoris.
+⭐ {title} steht jetzt in deinen Favoriten. Abspielen mit `/playlist favorites`.	⭐ {title} est maintenant dans tes favoris. À écouter avec `/playlist favorites`.
 🃏 Blackjack	🃏 Blackjack
 🌐 Übersetzung	🌐 Traduction
 🎂 Geburtstage	🎂 Anniversaires
@@ -1077,6 +1130,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp n'a pas pu charger ce lien.
 🎉 {user} ist jetzt Level **{level}**!	🎉 {user} est maintenant niveau **{level}** !
 🎙️ Eure Aufnahme:	🎙️ Ton enregistrement :
 🎚️ Klang	🎚️ Son
+🎧 DJs sind jetzt {roles}. Sie und die Serververwaltung steuern die Musik, andere stimmen mit `/skip` ab. Einzelne Rechte stellst du im Dashboard ein.	🎧 Les DJ sont maintenant {roles}. Eux et la gestion du serveur contrôlent la musique, les autres votent avec `/skip`. Les droits se règlent un par un dans le tableau de bord.
 🎫 Support	🎫 Support
 🎭 Rollen geändert	🎭 Rôles modifiés
 🎴 Größte Sammlungen	🎴 Plus grosses collections
@@ -1833,7 +1887,6 @@ Du schreibst jetzt an **{}**.	Tu écris maintenant à **{}**.
 ✅ Gesendet an **{}**.	✅ Envoyé à **{}**.
 {ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> a écrit à l'équipe.
 ✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ L'équipe de **{}** a ton message. Sa réponse arrivera ici.
-Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	Seuls <@&{role}> et les gestionnaires contrôlent la musique. Tout le monde peut ajouter des titres, `/skip` lance un vote.
 Der nächste Titel wird geladen, {n} warten.	Le titre suivant charge, {n} en attente.
 🔀 {n} Titel gemischt.	🔀 {n} titres mélangés.
 🗑️ {title} entfernt.	🗑️ {title} retiré.
@@ -1870,7 +1923,7 @@ Höchstens {MAX_PLAYLISTS} Playlists je Server.	{MAX_PLAYLISTS} playlists max pa
 Höchstens {MAX_SOUNDS} Sounds je Server.	{MAX_SOUNDS} sons maximum par serveur.
 **Soundboard** · {} Sounds	**Soundboard** · {} sons
 Die Datei ist zu groß (höchstens {} MiB).	Le fichier est trop gros ({} Mio maximum).
-**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**Volume :** {} %\n**Basses :** {bass}\n**Aigus :** {treble}\n**Effet :** {effect}\n\nS'applique aussitôt à tout le salon et est enregistré.
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}	**Volume :** {} %\n**Basses :** {bass}\n**Aigus :** {treble}\n**Effet :** {effect}
 Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	Réservé pendant cinq minutes · `{id}`\nUtilise {cmd} ici et choisis seulement **fichier**. J'associerai ton envoi à ce lien.
 Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	Utilise {cmd} et choisis ton fichier audio ou vidéo sous **fichier**. Tu peux aussi associer un lien YouTube ou Spotify avec **lien**.
 {action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\nJusqu'à 25 Mio. Le fichier reste disponible sur ce serveur. Rejoins d'abord un salon vocal pour que je le lise tout de suite.

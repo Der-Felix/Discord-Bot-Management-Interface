@@ -88,6 +88,54 @@ impl Default for Sound {
     }
 }
 
+/// Ein Klang mit Namen statt Nummern, für Formulare.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Tone {
+    volume: u32,
+    bass: String,
+    treble: String,
+    effect: String,
+}
+
+impl From<Sound> for Tone {
+    fn from(sound: Sound) -> Self {
+        let [bass, treble, effect] = sound.names().map(str::to_owned);
+        Self {
+            volume: sound.percent,
+            bass,
+            treble,
+            effect,
+        }
+    }
+}
+
+impl Tone {
+    /// `None`: Eine Angabe gibt es nicht.
+    pub fn read(&self) -> Option<Sound> {
+        fn at<T>(all: &[(&str, T)], name: &str) -> Option<usize> {
+            all.iter().position(|(n, _)| *n == name)
+        }
+        Some(Sound {
+            percent: Some(self.volume).filter(|n| *n <= MAX_VOLUME)?,
+            bass: at(&LEVELS, &self.bass)?,
+            treble: at(&LEVELS, &self.treble)?,
+            effect: at(&EFFECTS, &self.effect)?,
+        })
+    }
+}
+
+impl Sound {
+    /// Gewählte Stufen von Bass, Höhen und Effekt.
+    fn names(self) -> [&'static str; 3] {
+        [
+            LEVELS[self.bass % LEVELS.len()].0,
+            LEVELS[self.treble % LEVELS.len()].0,
+            EFFECTS[self.effect % EFFECTS.len()].0,
+        ]
+    }
+}
+
 pub(super) struct Effects {
     percent: AtomicU32,
     bass: AtomicUsize,
@@ -127,14 +175,22 @@ impl Effects {
         }
     }
 
+    /// Ersetzt den ganzen Klang auf einmal.
+    pub fn set(&self, sound: Sound) {
+        let new = Self::load(sound).save();
+        self.percent.store(new.percent, Relaxed);
+        self.bass.store(new.bass, Relaxed);
+        self.treble.store(new.treble, Relaxed);
+        self.effect.store(new.effect, Relaxed);
+    }
+
     pub fn percent(&self) -> u32 {
         self.percent.load(Relaxed)
     }
 
     /// Gewählte Stufen von Bass, Höhen und Effekt.
     pub fn names(&self) -> [&'static str; 3] {
-        let s = self.save();
-        [LEVELS[s.bass].0, LEVELS[s.treble].0, EFFECTS[s.effect].0]
+        self.save().names()
     }
 
     /// Ändert den Klang und beschreibt den neuen Stand.

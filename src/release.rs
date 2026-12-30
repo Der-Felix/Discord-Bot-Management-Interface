@@ -120,7 +120,7 @@ pub struct View {
     pub file: String,
 }
 
-fn setup() -> &'static str {
+pub fn setup() -> &'static str {
     if std::env::var("DISCORD_BMI_SETUP").is_ok_and(|v| v == "docker") {
         return "docker";
     }
@@ -173,8 +173,24 @@ fn plain_day(day: &str) -> Option<String> {
     fits.then(|| day.to_owned())
 }
 
+// Nur der lokale Stand und das Änderungsprotokoll dürfen einen RC enthalten.
+// Die Abfrage bei GitHub akzeptiert weiterhin ausschließlich stabile Versionen.
+fn candidate(text: &str) -> Option<([u32; 3], u32)> {
+    let (version, suffix) = text.split_once("-rc.")?;
+    if suffix.len() > 6 || suffix.starts_with('0') || !suffix.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    Some((number(version)?, suffix.parse().ok()?))
+}
+
 fn is_newer(latest: &str, own: &str) -> bool {
-    number(latest).is_some_and(|latest| Some(latest) > number(own))
+    let Some(latest) = number(latest) else {
+        return false;
+    };
+    match candidate(own) {
+        Some((base, _)) => latest >= base,
+        None => number(own).is_some_and(|own| latest > own),
+    }
 }
 
 pub struct News {
@@ -321,7 +337,8 @@ fn parse(text: &str) -> Vec<Change> {
     for line in text.lines() {
         if let Some(title) = line.strip_prefix("## ") {
             let (version, day) = title.trim().split_once(' ').unwrap_or((title.trim(), ""));
-            inside = number(version).is_some() && all.len() < MAX_VERSIONS;
+            inside = (number(version).is_some() || candidate(version).is_some())
+                && all.len() < MAX_VERSIONS;
             if inside {
                 let day = day.trim().trim_matches(['(', ')']);
                 all.push(Change {
@@ -385,6 +402,19 @@ fn only_newer(all: Vec<Change>, latest: &str, own: &str) -> Vec<Change> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn candidates_see_the_final_release_but_are_never_offered() {
+        let rc = "1.0.0-rc.1";
+        assert!(is_newer("1.0.0", rc));
+        assert!(!is_newer("0.16.0", rc));
+        assert!(!is_newer(rc, "0.16.0"));
+        assert!(read(r#"{"tag_name":"v1.0.0-rc.1"}"#).is_none());
+        assert_eq!(parse("## 1.0.0-rc.1 (2026-12-30)\n- Test")[0].version, rc);
+        for bad in ["1.0.0-rc.", "1.0.0-rc.0", "1.0.0-rc.+1", "1.0.0-rc.1/b"] {
+            assert!(candidate(bad).is_none());
+        }
+    }
 
     #[test]
     fn only_plain_numbers_count() {

@@ -6,6 +6,8 @@
 (ohne Text)	(sin texto)
 **Bibliothek** · Zum Abspielen eine Nummer wählen	**Biblioteca** · Elige un número
 **Nur für das Team**\n	**Solo para el equipo**\n
+**Zuletzt gespielt** · Noch einmal mit `/playlist recent` und der Nummer	**Reproducido hace poco** · Repite uno con `/playlist recent` y su número
+**⭐ Deine Favoriten** · Abspielen mit `/playlist favorites`	**⭐ Tus favoritos** · Reprodúcelos con `/playlist favorites`
 0 bis 200, Standard: 100 (Originalqualität)	De 0 a 200, por defecto: 100 (original)
 Ab diesem Level	Desde este nivel
 Ab so vielen	A partir de tantos
@@ -34,6 +36,7 @@ Audio- oder Videodatei, maximal 25 MiB	Archivo de audio o vídeo, máx. 25 MiB
 Audit-Log einsehen	Ver el registro de auditoría
 Auf YouTube suchen	Buscar en YouTube
 Auf diesem Bot ist noch kein Modul aktiv.	Este bot aún no tiene módulos activos.
+Auf diesem Server ist kein Platz mehr für eigene Listen.	En este servidor ya no hay sitio para listas personales.
 Auf keinen Fall.	Ni hablar.
 Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	Ningún equipo de nuestros servidores en común acepta mensajes ahora.
 Aufnahme löschen statt senden	Borrar la grabación en vez de enviarla
@@ -127,7 +130,9 @@ Das Mindestalter darf höchstens 365 Tage sein.	La edad mínima máxima es de 36
 Das Mitglied ist ungültig.	El miembro no es válido.
 Das Team hat gerade sehr viele Gespräche. Versuche es später.	El equipo tiene muchas conversaciones ahora. Prueba más tarde.
 Das Team hat gerade zu viele offene Bewerbungen.	El equipo tiene demasiadas solicitudes abiertas ahora.
+Das Video oder der Livestream hat noch nicht begonnen.	El video o directo aún no ha empezado.
 Das bleibt besser ein Geheimnis.	Mejor que siga siendo un secreto.
+Das darf hier nur die Serververwaltung.	Aquí solo puede hacerlo la administración del servidor.
 Das darf nur das Team.	Solo el equipo puede hacer eso.
 Das darf nur die DJ-Rolle.	Solo el rol de DJ puede hacer eso.
 Das dürfen nur Administratoren.	Solo los administradores pueden hacerlo.
@@ -162,6 +167,8 @@ Deine Antwort	Tu respuesta
 Deine Bewerbung liegt schon beim Team.	El equipo ya tiene tu solicitud.
 Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	No se ha podido entregar tu mensaje. Prueba más tarde.
 Deine höchste Rolle muss über der des Mitglieds stehen.	Tu rol más alto debe superar al suyo.
+Den Klang als Standard für diesen Server merken oder vergessen	Guardar u olvidar el sonido como estándar de este servidor
+Den Standard ändert nur die Serververwaltung.	Solo la administración del servidor cambia el sonido estándar.
 Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	La clave de API ha sido rechazada. El operador debe revisarla en el panel.
 Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	El intervalo mínimo es de diez minutos, p. ej. `12h`.
 Der Bot bleibt dauerhaft in deinem Sprachkanal	El bot se queda siempre en tu canal de voz
@@ -200,6 +207,10 @@ Die Musikbibliothek verweigert den Zugriff auf diese Datei.	La biblioteca denieg
 Die Nachricht verschwindet gleich.	El mensaje desaparecerá en un momento.
 Die Nutzer-ID ist ungültig.	El ID de usuario no es válido.
 Die Rolle ist ungültig.	El rol no es válido.
+Die Seite antwortet gerade nicht. Versuch es später noch einmal.	La página no responde ahora mismo. Inténtalo más tarde.
+Die Seite bremst gerade, weil zu viele Anfragen kamen. Versuch es in ein paar Minuten noch einmal.	La página nos está frenando por demasiadas solicitudes. Inténtalo de nuevo en unos minutos.
+Die Seite hat den Download abgelehnt. Versuch es später noch einmal.	La página rechazó la descarga. Inténtalo más tarde.
+Die Seite hat sich geändert, und yt-dlp kommt damit nicht zurecht. Meist hilft ein Update von yt-dlp.	La página ha cambiado y yt-dlp no puede con ella. Actualizar yt-dlp suele ayudar.
 Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	La voz sintética no está disponible en el equipo del bot.
 Die Sprachausgabe war leer.	La voz sintética ha salido vacía.
 Die Sterne schweigen.	Las estrellas guardan silencio.
@@ -221,6 +232,7 @@ Diese Karte gibt es nicht.	Esta carta no existe.
 Diese Karte willst du	La carta que quieres
 Diese Kategorie gibt es nicht mehr.	Esta categoría ya no existe.
 Diese Nachricht ist auf diesem Server nicht erlaubt.	Aquí no está permitido este mensaje.
+Diese Nummer gibt es in der Liste nicht.	Ese número no está en la lista.
 Diese Nummer gibt es nicht.	Este número no existe.
 Diese Nummer gibt es nicht. Schau in `/queue` nach.	Este número no existe. Mira `/queue`.
 Diese Person ist nicht auf dem Server.	Esta persona no está en el servidor.
@@ -241,6 +253,7 @@ Diese Zahl gibt es nicht.	Este número no existe.
 Diesen Auslöser gibt es nicht.	Este activador no existe.
 Diesen Befehl gibt es nicht.	Este comando no existe.
 Diesen Filter gibt es nicht.	Este filtro no existe.
+Diesen Klang gibt es nicht.	Ese ajuste de sonido no existe.
 Diesen Sound gibt es nicht mehr.	Este sonido ya no existe.
 Diesen Sound gibt es nicht.	Este sonido no existe.
 Diesen Sprachkanal gibt es nicht mehr.	Este canal de voz ya no existe.
@@ -248,12 +261,16 @@ Diesen Tag gibt es nicht.	Este día no existe.
 Diesen Termin gibt es nicht mehr.	Este evento ya no existe.
 Diesen Termin gibt es nicht oder er gehört dir nicht.	Este evento no existe o no es tuyo.
 Diesen Textkanal gibt es nicht mehr.	Este canal de texto ya no existe.
+Diesen Titel spielen	Reproducir este título
 Diesen YouTube-Kanal finde ich nicht.	No encuentro este canal de YouTube.
 Dieser Befehl funktioniert nur auf einem Server.	Este comando solo funciona en un servidor.
 Dieser Filter war nicht aktiv.	Este filtro no estaba activo.
 Dieser Kanal gehört nicht zu diesem Server.	Este canal no es de este servidor.
 Dieser Link ist in der Musikbibliothek nicht erlaubt.	Este enlace no está permitido en la biblioteca de música.
 Dieser Link ist schon belegt. Nutze /play.	Este enlace ya está ocupado. Usa /play.
+Dieser Titel ist im Land des Servers gesperrt.	Este título está bloqueado en el país donde funciona el bot.
+Dieser Titel ist kopiergeschützt und lässt sich nicht abspielen.	Este título tiene protección anticopia y no se puede reproducir.
+Dieser Titel ist wegen des Urheberrechts gesperrt.	Este título está bloqueado por derechos de autor.
 Dieser Vorschlag ist zu alt.	Esta sugerencia es demasiado antigua.
 Dieses Angebot ist abgelaufen.	Esta oferta ha caducado.
 Dieses Angebot ist nicht für dich.	Esta oferta no es para ti.
@@ -265,6 +282,12 @@ Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	Esta partida ha terminado
 Dieses Subreddit ist gerade nicht erreichbar.	Este subreddit no está disponible ahora.
 Dieses Team nimmt gerade keine Nachrichten an.	Este equipo no acepta mensajes ahora mismo.
 Dieses Ticket ist schon geschlossen.	Este ticket ya está cerrado.
+Dieses Video gibt es nicht mehr.	Este video ya no existe.
+Dieses Video gibt es nur mit YouTube Premium.	Este video solo está disponible con YouTube Premium.
+Dieses Video ist nur für angemeldete Erwachsene.	Este video es solo para adultos con sesión iniciada.
+Dieses Video ist nur für zahlende Kanalmitglieder.	Este video es solo para miembros de pago del canal.
+Dieses Video ist privat.	Este video es privado.
+Dieses Video muss man kaufen oder leihen.	Este video hay que comprarlo o alquilarlo.
 Direkt zu einem Bereich	Ir directo a un área
 Discord ist nicht erreichbar.	No se puede conectar con Discord.
 Discord-Datei nicht verfügbar. Bitte erneut hochladen.	El archivo de Discord no está disponible. Súbelo de nuevo.
@@ -289,6 +312,7 @@ Du hast im Café ausgeholfen	Has echado una mano en la cafetería
 Du hast keine doppelten Karten.	No tienes cartas repetidas.
 Du hast schon gewählt.	Ya has elegido.
 Du hattest schon deinen Versuch.	Ya has gastado tu intento.
+Du kannst höchstens {MAX_LISTS} eigene Playlists speichern.	Puedes guardar como máximo {MAX_LISTS} listas propias.
 Du musst in einem Sprachkanal sein.	Tienes que estar en un canal de voz.
 Du nimmst nicht mehr teil.	Ya no participas.
 Du spielst hier nicht mit.	No formas parte de esta partida.
@@ -297,7 +321,7 @@ Eher nicht.	Mejor no.
 Eigene Audio- oder Videodatei, maximal 25 MiB	Tu archivo de audio o vídeo, máx. 25 MiB
 Eigene Befehle für diesen Server	Comandos propios de este servidor
 Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	Guarda tu propio archivo para este servidor y ponlo en el canal de voz
-Eigene Playlists speichern und abspielen	Guarda y escucha tus propias listas
+Eigene Playlist „{name}“ mit {} Titeln	Lista propia «{name}» con {} títulos
 Eigene Räume	Salas propias
 Eigene Sprachkanäle auf Zeit	Tus propios canales de voz temporales
 Bekommt, wer den Befehl nutzt	Se da a quien use el comando
@@ -310,14 +334,38 @@ Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `
 Dieser Befehl ist ausgeschaltet.	Este comando está desactivado.
 Eigener Befehl	Comando propio
 Eigener Befehl dieses Servers	Comando propio de este servidor
+Eine Rolle steht doppelt in der Liste.	Un rol aparece dos veces en la lista.
 Eine Schaltfläche braucht eine Beschriftung.	Un botón necesita un texto.
+Einzelne Favoriten entfernst du mit `/playlist favorites`.	Quita favoritos sueltos con `/playlist favorites`.
+Einzelne Titel merkst du dir mit `/playlist like`.	Guarda títulos sueltos con `/playlist like`.
+Favoriten	Favoritos
+Favoriten: {} Titel	Favoritos: {} títulos
+Gilt sofort für alle im Kanal und bleibt gespeichert.	Se aplica al momento a todos en el canal y se guarda.
+Gilt sofort für alle im Kanal. Die nächste Wiedergabe beginnt wieder mit dem Standard dieses Servers.	Se aplica al instante a todos en el canal. La próxima reproducción vuelve a empezar con el sonido estándar de este servidor.
+Hier lief noch nichts.	Aquí aún no ha sonado nada.
+Höchstens {MAX_DJS} DJ-Rollen je Server.	Como máximo {MAX_DJS} roles de DJ por servidor.
+Mehr als {MAX_FAVOURITES} Favoriten gehen nicht.	No puedes tener más de {MAX_FAVOURITES} favoritos.
+Merkt den laufenden Titel in deinen Favoriten	Guarda el título actual en tus favoritos
+Noch keine Favoriten. Merke dir den laufenden Titel mit `/playlist like`.	Aún no tienes favoritos. Guarda el título actual con `/playlist like`.
+Nummer, die aus der Liste soll	Número que quieres quitar de la lista
+Nur diesen Titel spielen	Reproducir solo este título
+Nur du siehst und spielst sie	Solo tú la ves y la reproduces
 Nur wer den Befehl nutzt, sieht die Antwort	Solo quien usa el comando ve la respuesta
+Playlists, Favoriten und zuletzt gespielte Titel	Listas, favoritos y títulos recientes
 Schaltet einen Befehl aus oder wieder ein	Desactiva o reactiva un comando
+Spielt deine Favoriten oder entfernt einen davon	Reproduce tus favoritos o quita uno
 Steht in Discord unter dem Namen	Se muestra bajo el nombre en Discord
 Um wen es geht	Sobre quién trata
+Von dieser Seite kann ich nichts abspielen.	No puedo reproducir nada de esta página.
 Wartezeit je Mitglied, z. B. 30s oder 5m	Espera por miembro, p. ej. 30s o 5m
 YouTube verlangt gerade eine Anmeldung.	YouTube pide iniciar sesión en este momento.
+Zeigt die Playlists dieses Servers und deine eigenen	Muestra las listas de este servidor y las tuyas
+Zeigt, was zuletzt lief, oder spielt es noch einmal	Muestra lo que sonó hace poco o lo repite
+Zuletzt gespielt	Reproducido hace poco
 Zum Beispiel #5865f2	Por ejemplo #5865f2
+`{name}` – {count} Titel, nur für dich	`{name}`: {count} títulos, solo para ti
+entfernen	quitar
+standard	estándar
 Überschrift, macht daraus eine Karte	Título: lo convierte en una tarjeta
 Eigener Sound vom Soundboard	Sonido propio del panel de sonidos
 Ein * allein würde alle Links erlauben.	Un * solo permitiría todos los enlaces.
@@ -916,7 +964,6 @@ Zeigt Informationen über diesen Server	Ver información sobre este servidor
 Zeigt Informationen über ein Mitglied	Ver información sobre un miembro
 Zeigt alle Abos	Ver todas las suscripciones
 Zeigt alle Antworten	Ver todas las respuestas
-Zeigt alle Playlists dieses Servers	Ver todas las listas de este servidor
 Zeigt alle Sounds als Schaltflächen	Ver todos los sonidos como botones
 Zeigt alle Verknüpfungen	Ver todos los vínculos
 Zeigt alle eigenen Befehle	Ver todos los comandos propios
@@ -1001,7 +1048,7 @@ Zählkanal: gemeinsam immer eins weiter	Canal de contar: entre todos, siempre un
 `/ticket` – Support-Tickets	`/ticket`: tickets de soporte
 `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn`: gestionar miembros\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick`: canales y nombres
 `/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` o clic derecho en un mensaje: traductor
-`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue`: música\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove`: controles\n`/autoplay`, `/lyrics`: música sin fin, letras\n`/volume`: volumen, graves, agudos y efectos\n`/playlist save|play|show|list|delete`: tus listas\n`/sound play|list|intro`: panel de sonidos
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist` – Playlists, Favoriten und zuletzt gespielte Titel\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue`: música\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove`: controles\n`/autoplay`, `/lyrics`: música sin fin, letras\n`/volume`: volumen, graves, agudos y efectos\n`/playlist`: listas, favoritos y títulos recientes\n`/sound play|list|intro`: panel de sonidos
 `/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome`: bienvenida, imagen, rol y despedida
 den Elefanten	el elefante
 den Frosch	la rana
@@ -1046,6 +1093,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp no ha podido cargar este enlace.
 ▶️ Weiter geht's.	▶️ Seguimos.
 ♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ Si la cola se vacía, busco canciones parecidas.
 ⚙️ Einrichtung	⚙️ Configuración
+⚠️ Die Verbindung zum Sprachkanal ist abgebrochen und kam nicht zurück. Starte die Musik mit `/play` neu.	⚠️ Se perdió la conexión con el canal de voz y no volvió. Vuelve a poner música con `/play`.
 ⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ Se ha borrado un canal o rol elegido. Elige otra vez.
 ⚠️ Verwarnt	⚠️ Advertido
 ✂️ Schere	✂️ Tijera
@@ -1066,10 +1114,15 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp no ha podido cargar este enlace.
 ➕ Kanal erstellt	➕ Canal creado
 ➕ Raum öffnen	➕ Abrir una sala
 ➕ Rolle erstellt	➕ Rol creado
+➕ {title} folgt.	➕ {title} viene a continuación.
 ➖ Kanal gelöscht	➖ Canal borrado
 ➖ Rolle gelöscht	➖ Rol borrado
 ➡️ Wiederholung aus	➡️ Sin repetición
 ⭐ Dein Level	⭐ Tu nivel
+⭐ Favoriten	⭐ Favoritos
+⭐ Merken	⭐ Guardar
+⭐ {title} ist schon in deinen Favoriten.	⭐ {title} ya estaba en tus favoritos.
+⭐ {title} steht jetzt in deinen Favoriten. Abspielen mit `/playlist favorites`.	⭐ {title} ya está en tus favoritos. Reprodúcelos con `/playlist favorites`.
 🃏 Blackjack	🃏 Blackjack
 🌐 Übersetzung	🌐 Traducción
 🎂 Geburtstage	🎂 Cumpleaños
@@ -1077,6 +1130,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp no ha podido cargar este enlace.
 🎉 {user} ist jetzt Level **{level}**!	🎉 ¡{user} ha subido al nivel **{level}**!
 🎙️ Eure Aufnahme:	🎙️ Tu grabación:
 🎚️ Klang	🎚️ Sonido
+🎧 DJs sind jetzt {roles}. Sie und die Serververwaltung steuern die Musik, andere stimmen mit `/skip` ab. Einzelne Rechte stellst du im Dashboard ein.	🎧 Los DJ son ahora {roles}. Ellos y la administración del servidor controlan la música, los demás votan con `/skip`. Los permisos sueltos se ajustan en el panel.
 🎫 Support	🎫 Soporte
 🎭 Rollen geändert	🎭 Roles cambiados
 🎴 Größte Sammlungen	🎴 Colecciones más grandes
@@ -1833,7 +1887,6 @@ Du schreibst jetzt an **{}**.	Ahora escribes a **{}**.
 ✅ Gesendet an **{}**.	✅ Enviado a **{}**.
 {ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> ha escrito al equipo.
 ✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ El equipo de **{}** tiene tu mensaje. Su respuesta llegará aquí.
-Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	Ahora solo <@&{role}> y quienes gestionan el servidor controlan la música. Todos pueden añadir canciones; `/skip` abre una votación.
 Der nächste Titel wird geladen, {n} warten.	Cargando la siguiente; {n} en espera.
 🔀 {n} Titel gemischt.	🔀 {n} canciones mezcladas.
 🗑️ {title} entfernt.	🗑️ {title} quitada.
@@ -1870,7 +1923,7 @@ Höchstens {MAX_PLAYLISTS} Playlists je Server.	Máximo {MAX_PLAYLISTS} listas p
 Höchstens {MAX_SOUNDS} Sounds je Server.	Máximo {MAX_SOUNDS} sonidos por servidor.
 **Soundboard** · {} Sounds	**Panel de sonidos** · {} sonidos
 Die Datei ist zu groß (höchstens {} MiB).	El archivo es demasiado grande (máx. {} MiB).
-**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**Volumen:** {} %\n**Graves:** {bass}\n**Agudos:** {treble}\n**Efecto:** {effect}\n\nSe aplica al momento a todos en el canal y se guarda.
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}	**Volumen:** {} %\n**Graves:** {bass}\n**Agudos:** {treble}\n**Efecto:** {effect}
 Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	Reservado cinco minutos · `{id}`\nUsa {cmd} aquí y elige solo **file**. Asignaré tu subida a este enlace.
 Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	Usa {cmd} y elige tu archivo de audio o vídeo en **file**. También puedes asignar un enlace de YouTube o Spotify con **link**.
 {action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\nHasta 25 MiB. El archivo queda disponible en este servidor. Entra antes a un canal de voz para que pueda reproducirlo enseguida.

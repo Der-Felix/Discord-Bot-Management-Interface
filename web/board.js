@@ -1719,9 +1719,10 @@ function drawPlayerTile(box, id) {
     more = button("sliders", "", () => openPlayer(botOf(id), place)),
     keys = make("div", "playerKeys", pause, skip, more);
   more.title = "Musik steuern";
-  function show({ now, waiting }) {
+  function show({ now, waiting, reconnecting }) {
     track.textContent = now ? bare(now.title) : "Gerade läuft nichts";
     note.textContent = now ? (waiting ? waiting + " in der Warteschlange" : "Danach kommt nichts mehr") : "Über das Symbol rechts suchst du etwas aus";
+    if (reconnecting) note.textContent = "Der Bot verbindet sich gerade neu";
     bar.hidden = !now?.length;
     if (now?.length) bar.firstChild.style.width = Math.min(100, (100 * now.seconds) / now.length) + "%";
     pause.dataset.next = now?.paused ? "resume" : "pause";

@@ -30,15 +30,35 @@ cargo test -- --include-ignored   # fragt zusätzlich Discord (mit erfundenem To
 cargo clippy --all-targets
 ```
 
+### Browser-Test
+
+Setze `BMI_BROWSER` auf die ausführbare Datei von Edge oder Chromium und starte `cargo test --locked --test browser -- --ignored --nocapture`. Der Test verwendet ein temporäres Browserprofil und ein eigenes Dashboard im Speicher auf einem freien lokalen Port. Er legt ein Testkonto und einen Bot ohne Token an. Er prüft die Navigation, Suche, App-Symbole, Abmeldung und erneute Anmeldung bei 390, 820 und 1440 Pixeln Breite. Die Screenshots liegen in `target/browser/`. Der Windows-Build führt diesen Test automatisch aus.
+
 ## Server und automatische Builds
 
 `deploy/` enthält den systemd-Dienst, das Installationsskript und den täglichen Abruf von `yt-dlp` mit Prüfsumme. `Dockerfile` und `compose.yaml` bauen denselben Aufbau als Container. `install.sh` ruft `harden.sh` auf, das unter Debian und Ubuntu Sicherheitsupdates und eine Firewall einschaltet. `install.sh --domain` und das Compose-Profil `https` stellen Caddy davor, `deploy/checkmk` enthält die Skripte für Checkmk. `.github/workflows/build.yml` prüft jeden Stand auf Linux (x86-64, ARM), Windows und macOS (Apple-Chip, Intel), installiert den Dienst zur Probe, liest ihn mit einem echten Checkmk-Server aus und legt die Archive ab. Ein Tag wie `v1.2.3` veröffentlicht sie, sobald Linux, Windows und Docker fertig sind. Der Job `release-docker` stellt danach die geprüften Images für amd64 und arm64 als `1.2.3`, `1.2`, `1` und `latest` bereit. `.github/workflows/image.yml` baut das neueste Image jeden Montag neu und übernimmt das Programm darin unverändert, neu sind `yt-dlp`, FFmpeg und Debian. GitHub schaltet solche Zeitpläne ab, wenn im Repository 60 Tage nichts passiert. Die Archive für macOS trägt der Job `release-macos` nach. Bekommt GitHub keinen Mac, startest du den Lauf mit „Re-run failed jobs“ neu, das Release bleibt dabei stehen. `cargo deny check advisories bans sources` prüft die Pakete, Ausnahmen stehen mit Grund in `deny.toml`.
 
 ## API
 
+### Kompatibilität in 1.x
+
+Für die hier dokumentierten HTTP-Aufrufe bleiben innerhalb von 1.x die Pfade, Methoden, Bedeutungen und Datentypen der Pflichtfelder stabil. Neue optionale Felder können hinzukommen. Lies nur die Felder, die du brauchst, und ignoriere unbekannte Felder in Antworten. Werte den HTTP-Status aus, keine übersetzten Meldungstexte. Verwende die Bot-ID aus der Antwort auf `POST /api/bots` oder aus `GET /api/bots`, auch wenn der Bot umbenannt wird.
+
+Eine strengere Rechteprüfung, Eingabeprüfung oder erneute Anmeldung kann auch in einem Fehlerkorrektur-Update nötig werden. Sicherheitsrelevante Änderungen stehen im Änderungsprotokoll. Die Version der laufenden Anwendung liefert `GET /api/version` im Feld `own` nach der Anmeldung. Das Datenbankschema, die HTML-Struktur und interne Funktionen der Weboberfläche gehören nicht zur öffentlichen API.
+
+### Anmeldung und Rechte
+
+Das Systemcenter ist auf Admins beschränkt. `GET /api/center` liefert unter anderem `program`, `tools`, `database`, `storage`, `backup`, `bots` und `flaws`. Die Prüfung der Datenbank und die Ermittlung der Werkzeugversionen dürfen bis zu zehn Minuten alt sein. `POST /api/center` verkürzt das Intervall auf 30 Sekunden. Bei `database.intact: null` ist die Prüfung ergebnislos geblieben. Eine fehlende Messung bedeutet keine Entwarnung.
+
+`GET /api/center/report` erzeugt einen Bericht mit nummerierten Bots, Versionsnummern, aggregierten Fehlerkategorien und Messwerten. Er enthält keine Namen, IDs, Adressen oder freien Meldungstexte. Das Dashboard zeigt ihn vor dem Kopieren oder Speichern an. Der Bericht wird nicht automatisch verschickt.
+
 Jede Anfrage prüft Sitzung und Recht. `401` heißt nicht angemeldet, `403` angemeldet, aber ohne das nötige Recht. Einen Bot ohne jede Freigabe meldet der Server als `404`. `428` heißt: Das Gerät muss sich erst über `/api/confirm` ausweisen, weil die letzte Bestätigung älter als zehn Minuten ist. Das gilt für alles unter `users`, `groups`, `invites`, `limits`, `mailer`, `watchers`, `passkeys`, `contact`, `name` und `discord` (ohne `start` und `enter`) sowie für Token, API-Schlüssel, Webhook, Freigaben und Löschen eines Bots. `429` heißt zu viele Anfragen, `400` auch eine Adresse mit `..` oder `\`. `GET` unter `/api/bots/{id}` braucht „Ansehen“, alles andere „Verwalten“. `token`, `ai-key`, `rights`, `guests`, `uptime/public`, `uptime/webhook` und das Löschen brauchen „Besitzer“. Gäste, also Leute mit Discord-Anmeldung, erreichen nur `GET /api/bots`, `POST /api/logout` und unter `/servers/{server}` die Wege `settings`, `filters`, `feeds` und `music`.
 
 `GET /api/music/sources` liefert die globalen HTTPS-Ordner als JSON-Array. `PUT /api/music/sources` ersetzt die Liste mit bis zu 32 Ordnern. Mit `yt-dlp` ist die Liste für Downloads nicht nötig (siehe README). Der Server validiert die Einträge und ersetzt die Konfigurationsdatei im Musikordner atomar.
+
+### Musikeinstellungen ab 1.0.0
+
+`PUT /api/bots/{id}/servers/{server}/settings/music` erwartet den vollständigen Stand mit `djs` (bis zu zehn verschiedene Rollen-IDs als Zeichenketten), `rights` (pro Aktion `everyone`, `dj` oder `team`), `standard` (null oder ein Objekt mit `volume`, `bass`, `treble` und `effect`), `autoplay`, `home` und `link`. Lade nach dem Update offene Tabs neu. Eine leere Rollenliste gibt allen die DJ-Rechte.
 
 ### Musik-Anmeldung ab 0.16.0
 
@@ -141,8 +161,8 @@ Wartungen nehmen bei `POST /api/bots/{id}/uptime/incidents` zusätzlich `starts`
 | `GET /api/bots/{id}/servers/{server}/settings` | `200`, `{places, settings}` | `404` Bot oder Server unbekannt, `409` kein Token, `502` Discord lehnt ab oder antwortet nicht |
 | `PUT /api/bots/{id}/servers/{server}/settings/{module}` für alle Module aus `FORMS` in `src/discord/settings.rs` | `200`, alle Einstellungen | `400` Kanal, Rolle oder Text ungültig, `404`, `409`, `502` |
 | `GET /api/bots/{id}/servers/{server}/filters` | `200`, aktive AutoMod-Filter, direkt von Discord | `404`, `409`, `502` |
-| `GET /api/bots/{id}/servers/{server}/music` | `200`, laufender Titel, Warteschlange, Klang und Sprachkanäle | `404`, `409` nicht verbunden |
-| `POST /api/bots/{id}/servers/{server}/music` mit `{action, …}`: `pause`, `resume`, `skip`, `stop`, `shuffle`, `autoplay`, `loop`, `seek`, `remove`, `sound`, `play` | `200`, wie `GET` | `400`, `404`, `409`, `422` |
+| `GET /api/bots/{id}/servers/{server}/music` | `200`, laufender Titel mit `source.site` und `source.login` (server, bot, global, none oder null), Warteschlange, Klang, Sprachkanäle, `reconnecting`, `recent` und `playlists` des Servers | `404`, `409` nicht verbunden |
+| `POST /api/bots/{id}/servers/{server}/music` mit `{action, …}` | `200`, wie `GET`. Aktionen `pause`, `resume`, `skip`, `stop`, `shuffle`, `autoplay`, `loop`, `seek`, `remove`, `sound`, `play`, `recent` (number, title, channel?), `forget` (Verlauf leeren), `list` (name, channel?), `keep` (name), `drop` (name) | `400`, `404`, `409`, `422` |
 | `GET /api/bots/{id}/servers/{server}/queue` (Besitzer) | `200`, `{links, start, shown, local}`, je Link `{id, name, level, listed, ends}` | |
 | `POST /api/bots/{id}/servers/{server}/queue` (Besitzer) mit `{name, level, days, listed?}`, `level` ist `look`, `wish` oder `steer` | `200`, wie `GET`, dazu einmalig `key` | `400`, `404`, `422` |
 | `DELETE /api/bots/{id}/servers/{server}/queue/{link}` (Besitzer) | `200`, wie `GET` | `404` |
@@ -219,7 +239,7 @@ Einstellungen: `PUT` ersetzt alle Felder des Moduls, fehlende gelten als leer. K
 | `rules` | `/rules` zeigt die hinterlegten Regeln |
 | `giveaway` | `/giveaway start preis minuten [gewinner]`, `end`, `reroll` (jeweils `nachricht_id`), `list`; Standardrecht „Server verwalten“ |
 | `reaction` | `/reactionrole add nachricht_id emoji rolle`, `remove nachricht_id emoji`, `list`, `/rolepanel`; Standardrecht „Rollen verwalten“ |
-| `music` | `/play url`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue`, `/nowplaying`, `/loop modus`, `/shuffle`, `/seek stelle`, `/remove nummer`, `/volume [prozent] [bass] [hoehen] [effekt]` (ohne Angabe mit Schaltflächen), `/playlist save\|play\|show\|delete name`, `/playlist list`, `/dj [rolle]` (Standardrecht „Server verwalten“), `/sound play name`, `/sound list`, `/sound intro [name] [mitglied]`; `/manage sound add name [datei] [link] [start] [dauer]` und `/manage sound remove name` (Recht „Server verwalten“ oder „Ausdrücke verwalten“). Jeder Sound ist zusätzlich ein eigener Befehl auf seinem Server. |
+| `music` | `/play url`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue`, `/nowplaying`, `/loop modus`, `/shuffle`, `/seek stelle`, `/remove nummer`, `/volume [prozent] [bass] [hoehen] [effekt]` (ohne Angabe mit Schaltflächen), `/playlist save\|play\|show\|delete name`, `/playlist list`, `/playlist like`, `/playlist favorites`, `/playlist recent`, `/dj [rolle] [rolle2] [rolle3]` (Standardrecht „Server verwalten“), `/sound play name`, `/sound list`, `/sound intro [name] [mitglied]`; `/manage sound add name [datei] [link] [start] [dauer]` und `/manage sound remove name` (Recht „Server verwalten“ oder „Ausdrücke verwalten“). Jeder Sound ist zusätzlich ein eigener Befehl auf seinem Server. |
 | `moderation` | `/timeout mitglied minuten [grund]`, `/untimeout mitglied [grund]` (Recht „Mitglieder im Timeout verwalten“); `/clear anzahl [mitglied]` (Recht „Nachrichten verwalten“) |
 | `poll` | `/poll frage antwort1 antwort2 [antwort3 … antwort10] [stunden] [mehrfach]` (Recht „Umfragen erstellen“) |
 | `welcome` | `/welcome message kanal [text]`, `role [rolle]`, `test`, `show`, `off`; Standardrecht „Server verwalten“ |

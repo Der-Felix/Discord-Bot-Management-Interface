@@ -62,7 +62,7 @@ async function loadActions() {
     actionState.textContent = "Starte den Bot und lade ihn auf einen Server ein, dann kannst du hier etwas auslösen.";
     return;
   }
-  actionState.textContent = "Kanäle und Rollen werden geladen …";
+  actionState.replaceChildren(skeleton("Kanäle und Rollen werden geladen …", 4));
   try {
     const data = await request(actionPath(), "GET", undefined, undefined, 40000);
     if (run !== actionRun) return;

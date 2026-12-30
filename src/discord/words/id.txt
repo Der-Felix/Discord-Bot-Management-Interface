@@ -6,6 +6,8 @@
 (ohne Text)	(tanpa teks)
 **Bibliothek** · Zum Abspielen eine Nummer wählen	**Pustaka** · Pilih nomor untuk memutar
 **Nur für das Team**\n	**Khusus tim**\n
+**Zuletzt gespielt** · Noch einmal mit `/playlist recent` und der Nummer	**Baru diputar** · Putar lagi dengan `/playlist recent` dan nomornya
+**⭐ Deine Favoriten** · Abspielen mit `/playlist favorites`	**⭐ Favoritmu** · Putar dengan `/playlist favorites`
 0 bis 200, Standard: 100 (Originalqualität)	0 sampai 200, default: 100 (kualitas asli)
 Ab diesem Level	Mulai level ini
 Ab so vielen	Mulai sebanyak ini
@@ -34,6 +36,7 @@ Audio- oder Videodatei, maximal 25 MiB	File audio atau video, maksimal 25 MiB
 Audit-Log einsehen	Lihat Log Audit
 Auf YouTube suchen	Cari di YouTube
 Auf diesem Bot ist noch kein Modul aktiv.	Belum ada modul aktif di bot ini.
+Auf diesem Server ist kein Platz mehr für eigene Listen.	Tidak ada lagi tempat untuk daftar pribadi di server ini.
 Auf keinen Fall.	Tidak mungkin.
 Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	Saat ini tak ada tim di server bersama yang menerima pesan.
 Aufnahme löschen statt senden	Hapus rekaman, bukan dikirim
@@ -127,7 +130,9 @@ Das Mindestalter darf höchstens 365 Tage sein.	Usia minimum paling lama 365 har
 Das Mitglied ist ungültig.	Anggota tidak valid.
 Das Team hat gerade sehr viele Gespräche. Versuche es später.	Tim sedang banyak obrolan. Coba lagi nanti.
 Das Team hat gerade zu viele offene Bewerbungen.	Tim sedang punya terlalu banyak lamaran terbuka.
+Das Video oder der Livestream hat noch nicht begonnen.	Video atau siaran langsungnya belum dimulai.
 Das bleibt besser ein Geheimnis.	Itu sebaiknya tetap rahasia.
+Das darf hier nur die Serververwaltung.	Di sini hanya pengelola server yang boleh melakukannya.
 Das darf nur das Team.	Cuma tim yang boleh begitu.
 Das darf nur die DJ-Rolle.	Cuma peran DJ yang boleh begitu.
 Das dürfen nur Administratoren.	Cuma administrator yang bisa begitu.
@@ -162,6 +167,8 @@ Deine Antwort	Balasanmu
 Deine Bewerbung liegt schon beim Team.	Lamaranmu sudah ada di tim.
 Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	Pesanmu tidak bisa terkirim. Coba lagi nanti.
 Deine höchste Rolle muss über der des Mitglieds stehen.	Peran tertinggimu harus di atas peran dia.
+Den Klang als Standard für diesen Server merken oder vergessen	Simpan atau lupakan suara ini sebagai bawaan server
+Den Standard ändert nur die Serververwaltung.	Hanya pengelola server yang bisa mengubah pengaturan bawaan.
 Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	Kunci API ditolak. Operator perlu mengeceknya di dasbor.
 Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	Intervalnya minimal sepuluh menit, mis. `12h`.
 Der Bot bleibt dauerhaft in deinem Sprachkanal	Bot tetap berada di channel suaramu secara permanen
@@ -200,6 +207,10 @@ Die Musikbibliothek verweigert den Zugriff auf diese Datei.	Pustaka musik menola
 Die Nachricht verschwindet gleich.	Pesannya akan hilang sebentar lagi.
 Die Nutzer-ID ist ungültig.	ID pengguna tidak valid.
 Die Rolle ist ungültig.	Peran tidak valid.
+Die Seite antwortet gerade nicht. Versuch es später noch einmal.	Situsnya sedang tidak merespons. Coba lagi nanti.
+Die Seite bremst gerade, weil zu viele Anfragen kamen. Versuch es in ein paar Minuten noch einmal.	Situsnya membatasi kami karena terlalu banyak permintaan. Coba lagi beberapa menit lagi.
+Die Seite hat den Download abgelehnt. Versuch es später noch einmal.	Situsnya menolak unduhan. Coba lagi nanti.
+Die Seite hat sich geändert, und yt-dlp kommt damit nicht zurecht. Meist hilft ein Update von yt-dlp.	Situsnya berubah dan yt-dlp tidak bisa menanganinya. Memperbarui yt-dlp biasanya membantu.
 Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	Output suara tidak tersedia di komputer bot.
 Die Sprachausgabe war leer.	Output suaranya kosong.
 Die Sterne schweigen.	Bintang-bintang membisu.
@@ -221,6 +232,7 @@ Diese Karte gibt es nicht.	Kartu ini tidak ada.
 Diese Karte willst du	Kartu yang kamu mau
 Diese Kategorie gibt es nicht mehr.	Kategori ini sudah tidak ada.
 Diese Nachricht ist auf diesem Server nicht erlaubt.	Pesan ini tidak diizinkan di server ini.
+Diese Nummer gibt es in der Liste nicht.	Nomor itu tidak ada di daftar.
 Diese Nummer gibt es nicht.	Nomor ini tidak ada.
 Diese Nummer gibt es nicht. Schau in `/queue` nach.	Nomor ini tidak ada. Cek `/queue`.
 Diese Person ist nicht auf dem Server.	Orang ini tidak ada di server.
@@ -241,6 +253,7 @@ Diese Zahl gibt es nicht.	Nomor ini tidak ada.
 Diesen Auslöser gibt es nicht.	Pemicu ini tidak ada.
 Diesen Befehl gibt es nicht.	Perintah ini tidak ada.
 Diesen Filter gibt es nicht.	Filter ini tidak ada.
+Diesen Klang gibt es nicht.	Pengaturan suara itu tidak ada.
 Diesen Sound gibt es nicht mehr.	Suara ini sudah tidak ada.
 Diesen Sound gibt es nicht.	Suara ini tidak ada.
 Diesen Sprachkanal gibt es nicht mehr.	Channel suara ini sudah tidak ada.
@@ -248,12 +261,16 @@ Diesen Tag gibt es nicht.	Hari ini tidak ada.
 Diesen Termin gibt es nicht mehr.	Acara ini sudah tidak ada.
 Diesen Termin gibt es nicht oder er gehört dir nicht.	Acara ini tidak ada atau bukan milikmu.
 Diesen Textkanal gibt es nicht mehr.	Channel teks ini sudah tidak ada.
+Diesen Titel spielen	Putar lagu ini
 Diesen YouTube-Kanal finde ich nicht.	Aku tidak menemukan channel YouTube ini.
 Dieser Befehl funktioniert nur auf einem Server.	Perintah ini cuma bisa di server.
 Dieser Filter war nicht aktiv.	Filter ini tidak aktif.
 Dieser Kanal gehört nicht zu diesem Server.	Channel ini bukan milik server ini.
 Dieser Link ist in der Musikbibliothek nicht erlaubt.	Link ini tidak diizinkan di pustaka musik.
 Dieser Link ist schon belegt. Nutze /play.	Link ini sudah dipakai. Gunakan /play.
+Dieser Titel ist im Land des Servers gesperrt.	Lagu ini diblokir di negara tempat bot berjalan.
+Dieser Titel ist kopiergeschützt und lässt sich nicht abspielen.	Lagu ini dilindungi dari penyalinan dan tidak bisa diputar.
+Dieser Titel ist wegen des Urheberrechts gesperrt.	Lagu ini diblokir karena hak cipta.
 Dieser Vorschlag ist zu alt.	Saran ini sudah terlalu lama.
 Dieses Angebot ist abgelaufen.	Tawaran ini sudah kedaluwarsa.
 Dieses Angebot ist nicht für dich.	Tawaran ini bukan untukmu.
@@ -265,6 +282,12 @@ Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	Permainan ini sudah seles
 Dieses Subreddit ist gerade nicht erreichbar.	Subreddit ini sedang tidak bisa diakses.
 Dieses Team nimmt gerade keine Nachrichten an.	Tim ini sedang tidak menerima pesan.
 Dieses Ticket ist schon geschlossen.	Tiket ini sudah ditutup.
+Dieses Video gibt es nicht mehr.	Video ini sudah tidak ada.
+Dieses Video gibt es nur mit YouTube Premium.	Video ini hanya tersedia dengan YouTube Premium.
+Dieses Video ist nur für angemeldete Erwachsene.	Video ini hanya untuk orang dewasa yang sudah masuk akun.
+Dieses Video ist nur für zahlende Kanalmitglieder.	Video ini hanya untuk anggota kanal berbayar.
+Dieses Video ist privat.	Video ini privat.
+Dieses Video muss man kaufen oder leihen.	Video ini harus dibeli atau disewa.
 Direkt zu einem Bereich	Langsung ke sebuah area
 Discord ist nicht erreichbar.	Discord tidak bisa dihubungi.
 Discord-Datei nicht verfügbar. Bitte erneut hochladen.	File Discord tidak tersedia. Unggah lagi.
@@ -289,6 +312,7 @@ Du hast im Café ausgeholfen	Kamu bantu-bantu di kafe
 Du hast keine doppelten Karten.	Kamu tidak punya kartu ganda.
 Du hast schon gewählt.	Kamu sudah memilih.
 Du hattest schon deinen Versuch.	Kesempatanmu sudah dipakai.
+Du kannst höchstens {MAX_LISTS} eigene Playlists speichern.	Kamu bisa menyimpan paling banyak {MAX_LISTS} playlist sendiri.
 Du musst in einem Sprachkanal sein.	Kamu harus ada di channel suara.
 Du nimmst nicht mehr teil.	Kamu sudah tidak ikut lagi.
 Du spielst hier nicht mit.	Kamu bukan bagian dari permainan ini.
@@ -297,7 +321,7 @@ Eher nicht.	Mending jangan.
 Eigene Audio- oder Videodatei, maximal 25 MiB	File audio atau videomu sendiri, maks 25 MiB
 Eigene Befehle für diesen Server	Perintah kustom untuk server ini
 Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	Simpan file-mu sendiri untuk server ini dan putar di channel suara
-Eigene Playlists speichern und abspielen	Simpan dan putar playlist-mu sendiri
+Eigene Playlist „{name}“ mit {} Titeln	Playlist sendiri "{name}" dengan {} lagu
 Eigene Räume	Ruangan pribadi
 Eigene Sprachkanäle auf Zeit	Channel suara sementara milikmu
 Bekommt, wer den Befehl nutzt	Diberikan ke pemakai perintah
@@ -310,14 +334,38 @@ Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `
 Dieser Befehl ist ausgeschaltet.	Perintah ini dimatikan.
 Eigener Befehl	Perintah kustom
 Eigener Befehl dieses Servers	Perintah kustom server ini
+Eine Rolle steht doppelt in der Liste.	Ada peran yang muncul dua kali di daftar.
 Eine Schaltfläche braucht eine Beschriftung.	Tombol butuh label.
+Einzelne Favoriten entfernst du mit `/playlist favorites`.	Hapus favorit satu per satu dengan `/playlist favorites`.
+Einzelne Titel merkst du dir mit `/playlist like`.	Simpan lagu satu per satu dengan `/playlist like`.
+Favoriten	Favorit
+Favoriten: {} Titel	Favorit: {} lagu
+Gilt sofort für alle im Kanal und bleibt gespeichert.	Langsung berlaku untuk semua di channel dan tersimpan.
+Gilt sofort für alle im Kanal. Die nächste Wiedergabe beginnt wieder mit dem Standard dieses Servers.	Langsung berlaku untuk semua di kanal. Pemutaran berikutnya mulai lagi dengan pengaturan bawaan server ini.
+Hier lief noch nichts.	Belum ada yang diputar di sini.
+Höchstens {MAX_DJS} DJ-Rollen je Server.	Paling banyak {MAX_DJS} peran DJ per server.
+Mehr als {MAX_FAVOURITES} Favoriten gehen nicht.	Favorit tidak bisa lebih dari {MAX_FAVOURITES}.
+Merkt den laufenden Titel in deinen Favoriten	Menyimpan lagu saat ini ke favoritmu
+Noch keine Favoriten. Merke dir den laufenden Titel mit `/playlist like`.	Belum ada favorit. Simpan lagu yang sedang diputar dengan `/playlist like`.
+Nummer, die aus der Liste soll	Nomor yang akan dihapus dari daftar
+Nur diesen Titel spielen	Putar hanya lagu ini
+Nur du siehst und spielst sie	Hanya kamu yang melihat dan memutarnya
 Nur wer den Befehl nutzt, sieht die Antwort	Jawaban cuma dilihat pemakai perintah
+Playlists, Favoriten und zuletzt gespielte Titel	Playlist, favorit, dan lagu yang baru diputar
 Schaltet einen Befehl aus oder wieder ein	Matikan atau nyalakan lagi perintah
+Spielt deine Favoriten oder entfernt einen davon	Memutar favoritmu atau menghapus salah satunya
 Steht in Discord unter dem Namen	Tampil di bawah nama di Discord
 Um wen es geht	Tentang siapa
+Von dieser Seite kann ich nichts abspielen.	Aku tidak bisa memutar apa pun dari situs ini.
 Wartezeit je Mitglied, z. B. 30s oder 5m	Cooldown per anggota, mis. 30s atau 5m
 YouTube verlangt gerade eine Anmeldung.	YouTube sedang meminta login.
+Zeigt die Playlists dieses Servers und deine eigenen	Menampilkan playlist server ini dan milikmu
+Zeigt, was zuletzt lief, oder spielt es noch einmal	Menampilkan yang baru diputar atau memutarnya lagi
+Zuletzt gespielt	Baru diputar
 Zum Beispiel #5865f2	Contohnya #5865f2
+`{name}` – {count} Titel, nur für dich	`{name}`: {count} lagu, hanya untukmu
+entfernen	hapus
+standard	bawaan
 Überschrift, macht daraus eine Karte	Judul, menjadikannya sebuah kartu
 Eigener Sound vom Soundboard	Suara kustom dari soundboard
 Ein * allein würde alle Links erlauben.	Satu * saja akan mengizinkan semua link.
@@ -916,7 +964,6 @@ Zeigt Informationen über diesen Server	Tampilkan info server ini
 Zeigt Informationen über ein Mitglied	Tampilkan info anggota
 Zeigt alle Abos	Tampilkan semua langganan
 Zeigt alle Antworten	Tampilkan semua balasan
-Zeigt alle Playlists dieses Servers	Tampilkan semua playlist server ini
 Zeigt alle Sounds als Schaltflächen	Tampilkan semua suara sebagai tombol
 Zeigt alle Verknüpfungen	Tampilkan semua link
 Zeigt alle eigenen Befehle	Tampilkan semua perintah kustom
@@ -1001,7 +1048,7 @@ Zählkanal: gemeinsam immer eins weiter	Channel berhitung: bareng, terus tambah 
 `/ticket` – Support-Tickets	`/ticket` – tiket bantuan
 `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – kelola anggota\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – channel dan nama
 `/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` atau klik kanan pesan – penerjemah
-`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – kontrol\n`/autoplay`, `/lyrics` – putar terus, lirik\n`/volume` – volume, bass, treble, dan efek\n`/playlist save|play|show|list|delete` – playlist-mu sendiri\n`/sound play|list|intro` – soundboard
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist` – Playlists, Favoriten und zuletzt gespielte Titel\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – kontrol\n`/autoplay`, `/lyrics` – putar terus, lirik\n`/volume` – volume, bass, treble, dan efek\n`/playlist` – playlist, favorit, dan lagu yang baru diputar\n`/sound play|list|intro` – soundboard
 `/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – sambutan, gambar, peran, dan pamitan
 den Elefanten	gajah
 den Frosch	katak
@@ -1046,6 +1093,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp tidak bisa memuat link ini.
 ▶️ Weiter geht's.	▶️ Lanjut lagi.
 ♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ Saat antrean kosong, aku cari judul serupa.
 ⚙️ Einrichtung	⚙️ Pengaturan awal
+⚠️ Die Verbindung zum Sprachkanal ist abgebrochen und kam nicht zurück. Starte die Musik mit `/play` neu.	⚠️ Koneksi ke kanal suara terputus dan tidak kembali. Mulai lagi musiknya dengan `/play`.
 ⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ Channel atau peran yang dipilih sudah dihapus. Pilih lagi.
 ⚠️ Verwarnt	⚠️ Diperingatkan
 ✂️ Schere	✂️ Gunting
@@ -1066,10 +1114,15 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp tidak bisa memuat link ini.
 ➕ Kanal erstellt	➕ Channel dibuat
 ➕ Raum öffnen	➕ Buka ruangan
 ➕ Rolle erstellt	➕ Peran dibuat
+➕ {title} folgt.	➕ {title} menyusul.
 ➖ Kanal gelöscht	➖ Channel dihapus
 ➖ Rolle gelöscht	➖ Peran dihapus
 ➡️ Wiederholung aus	➡️ Pengulangan mati
 ⭐ Dein Level	⭐ Levelmu
+⭐ Favoriten	⭐ Favorit
+⭐ Merken	⭐ Simpan
+⭐ {title} ist schon in deinen Favoriten.	⭐ {title} sudah ada di favoritmu.
+⭐ {title} steht jetzt in deinen Favoriten. Abspielen mit `/playlist favorites`.	⭐ {title} sekarang ada di favoritmu. Putar dengan `/playlist favorites`.
 🃏 Blackjack	🃏 Blackjack
 🌐 Übersetzung	🌐 Terjemahan
 🎂 Geburtstage	🎂 Ulang tahun
@@ -1077,6 +1130,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp tidak bisa memuat link ini.
 🎉 {user} ist jetzt Level **{level}**!	🎉 {user} sekarang level **{level}**!
 🎙️ Eure Aufnahme:	🎙️ Rekamanmu:
 🎚️ Klang	🎚️ Suara
+🎧 DJs sind jetzt {roles}. Sie und die Serververwaltung steuern die Musik, andere stimmen mit `/skip` ab. Einzelne Rechte stellst du im Dashboard ein.	🎧 DJ sekarang {roles}. Mereka dan pengelola server mengendalikan musik, yang lain memilih lewat `/skip`. Hak satu per satu diatur di dasbor.
 🎫 Support	🎫 Support
 🎭 Rollen geändert	🎭 Peran berubah
 🎴 Größte Sammlungen	🎴 Koleksi terbesar
@@ -1833,7 +1887,6 @@ Du schreibst jetzt an **{}**.	Kamu sekarang menulis ke **{}**.
 ✅ Gesendet an **{}**.	✅ Terkirim ke **{}**.
 {ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> mengirim pesan ke tim.
 ✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ Tim **{}** sudah terima pesanmu. Jawabannya akan masuk di sini.
-Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	Sekarang cuma <@&{role}> dan pengelola server yang atur musik. Semua bisa tambah judul, `/skip` memulai voting.
 Der nächste Titel wird geladen, {n} warten.	Judul berikutnya sedang dimuat, {n} menunggu.
 🔀 {n} Titel gemischt.	🔀 {n} judul diacak.
 🗑️ {title} entfernt.	🗑️ {title} dihapus.
@@ -1870,7 +1923,7 @@ Höchstens {MAX_PLAYLISTS} Playlists je Server.	Maksimal {MAX_PLAYLISTS} playlis
 Höchstens {MAX_SOUNDS} Sounds je Server.	Maksimal {MAX_SOUNDS} suara per server.
 **Soundboard** · {} Sounds	**Soundboard** · {} suara
 Die Datei ist zu groß (höchstens {} MiB).	Filenya terlalu besar (maksimal {} MiB).
-**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**Volume:** {} %\n**Bass:** {bass}\n**Treble:** {treble}\n**Efek:** {effect}\n\nLangsung berlaku untuk semua di channel dan tersimpan.
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}	**Volume:** {} %\n**Bass:** {bass}\n**Treble:** {treble}\n**Efek:** {effect}
 Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	Dipesan selama lima menit · `{id}`\nPakai {cmd} di sini dan pilih **file** saja. Unggahanmu akan kutetapkan ke link ini.
 Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	Pakai {cmd} dan pilih file audio atau videomu di **file**. Kamu juga bisa tetapkan link YouTube atau Spotify dengan **link**.
 {action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\nMaksimal 25 MiB. File tetap tersedia untuk server ini. Masuk channel suara dulu supaya langsung bisa kuputar.

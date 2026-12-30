@@ -13,6 +13,8 @@ const icons = {
   help: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14 M12 17h.01",
   sliders: "M3 7h3m4 0h11M3 17h11m4 0h3 M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   plus: "M12 4v16M4 12h16",
+  star: "M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z",
+  history: "M4 6v5h5 M4.5 11a8.5 8.5 0 1 1 .3 4.5 M12 8v5l3 2",
   x: "M5 5l14 14M5 19 19 5",
   down: "M6 9l6 6 6-6",
   search: "M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5",
@@ -373,7 +375,7 @@ function renderWorkspace() {
     button.onclick = () => selectBot(entry.id);
     shortcuts.append(button);
   }
-  if (!bots.length) shortcuts.textContent = "Noch keine Bots";
+  if (!bots.length) shortcuts.textContent = connected ? "Noch keine Bots" : connected === false ? "Keine Verbindung" : "Wird geladen …";
   if (listed.length < bots.length) {
     const rest = document.createElement("button");
     rest.className = "shortcut";
@@ -385,8 +387,11 @@ function renderWorkspace() {
   if (target.hidden || target.querySelector(".sortGap")) return;
   $("#pageName").textContent = bot?.name || "Übersicht";
   if (!connected) {
-    target.textContent =
-      connected === false ? "Keine Verbindung zum Server." : "Bots werden geladen …";
+    target.replaceChildren(
+      connected === false
+        ? emptyBox("server", "Keine Verbindung zum Server", "Sie wird von selbst wiederhergestellt.")
+        : skeleton("Bots werden geladen …", 4),
+    );
     return;
   }
   if (!bot && !canCreate()) {
@@ -397,10 +402,10 @@ function renderWorkspace() {
   if (!bot) {
     target.innerHTML = `<div class="firstBot">
       ${icon("bot", 40)}<h1>Ersten Bot anlegen</h1>
-      <p>Wähle einen Namen für den Bot. Token und Module kannst du später hinzufügen.</p>
-      <button class="primary">${icon("plus")}Bot erstellen</button>
+      <p>Die Einrichtung führt dich vom Developer Portal bis zum ersten Befehl auf deinem Server. Du kannst sie jederzeit unterbrechen.</p>
+      <button class="primary">${icon("plus")}Einrichtung starten</button>
     </div>`;
-    target.querySelector("button").onclick = () => newDraft();
+    target.querySelector("button").onclick = () => openBmiSetup();
     return;
   }
   renderBot(target, bot);
@@ -451,6 +456,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initNotices();
   initMetrics();
   initConfigs();
+  initStates();
+  initSetup();
 }, { once: true });
 // Einmaliger Link: Einladung, neues Passwort oder bestätigte E-Mail-Adresse.
 function ticket() {
@@ -779,6 +786,7 @@ function portion(name, all, size, draw, again) {
 }
 function render() {
   renderWorkspace();
+  renewSetup();
   renewPublic();
   if (!$("#maps").hidden) renderMaps();
   const list = $("#list"),
@@ -793,16 +801,29 @@ function render() {
       [b.name, b.username, ...b.modules.map((k) => presets[k][0])].join(" ").toLowerCase().includes(q),
   );
   list.replaceChildren();
-  function empty(title, details) {
-    list.innerHTML = `<div class="empty">${icon("bot", 34)}<strong>${title}</strong>${details}</div>`;
+  function empty(symbol, title, details, ...next) {
+    const box = emptyBox(symbol, title, details);
+    box.append(...next);
+    list.replaceChildren(box);
   }
-  if (!connected)
-    return empty("Server nicht erreichbar", "Die Verbindung wird automatisch wiederhergestellt.");
+  // Bis zur ersten Antwort zeigt die leere Liste ihre Platzhalter.
+  if (connected === undefined) return;
+  if (!connected) return empty("server", "Keine Verbindung zum Server", "Sie wird von selbst wiederhergestellt.");
   if (!bots.length)
     return canCreate()
-      ? empty("Noch keine Instanzen", "Erstelle deinen ersten Bot, um loszulegen.")
-      : empty("Noch nichts freigegeben", "Sobald dir jemand Zugriff auf einen Bot gibt, erscheint er hier.");
-  if (!filtered.length) return empty("Keine Treffer", "Ändere den Suchbegriff oder den Statusfilter.");
+      ? empty("bot", "Noch keine Bots", "Lege deinen ersten Bot an, um loszulegen.", button("plus", "Einrichtung starten", () => openBmiSetup(), "primary"))
+      : empty("bot", "Noch nichts freigegeben", "Sobald dir jemand Zugriff auf einen Bot gibt, erscheint er hier.");
+  if (!filtered.length)
+    return empty(
+      "search",
+      "Keine Treffer",
+      "Ändere den Suchbegriff oder den Statusfilter.",
+      button("x", "Filter aufheben", () => {
+        $("#query").value = $("#filter").value = "";
+        render();
+        $("#query").focus();
+      }),
+    );
   const drawRow = (b) => {
     const row = document.createElement("article");
     row.className = "row";
@@ -1025,7 +1046,7 @@ for (const id of ["draft", "connect"]) {
     await refresh();
     activeId = result.id;
     showMap(result.id);
-    if (id === "draft" && draftModule) openWizard(draftModule, result);
+    if (id === "draft") draftModule ? openWizard(draftModule, result) : openBmiSetup(bots.find((bot) => bot.id === result.id));
     if (id === "connect") message("Token gespeichert. Discord prüft ihn beim Start.");
   };
 }
@@ -1040,9 +1061,10 @@ const tutorials = {
     "Erlaube dem Bot, Sprachkanäle zu betreten und zu sprechen.",
     "Öffne /menu im Textchat, wähle „Musik & Sprache“ und dann „Titel suchen oder Link öffnen“. Gib einen Namen oder Link ein.",
     "Betritt zum Abspielen einen Sprachkanal. Links lädt der Bot mit yt-dlp. Fehlt die Datei zu einem Spotify-Link, klicke auf „Datei zuordnen“ und sende deine eigene Datei mit /upload im selben Textkanal.",
-    "Unter „Jetzt läuft“ steuerst du die Wiedergabe per Schaltfläche. „Klang“ oder /volume öffnet Lautstärke, Bass, Höhen und Effekte, eigene Listen speichert /playlist save.",
+    "Unter „Jetzt läuft“ steuerst du die Wiedergabe per Schaltfläche. „Klang“ oder /volume öffnet Lautstärke, Bass, Höhen und Effekte.",
+    "/playlist save speichert die Warteschlange, auf Wunsch nur für dich. /playlist like merkt sich den laufenden Titel, /playlist recent zeigt, was zuletzt lief.",
     "Sounds legst du unten im Soundboard oder mit /manage sound add an. Jeder bekommt auf dem Server seinen eigenen Befehl. Mit /sound intro läuft einer, wenn du den Sprachkanal betrittst.",
-    "Mit /dj legst du eine Rolle fest, die die Musik steuert. Alle anderen stimmen mit /skip ab.",
+    "Mit /dj legst du fest, welche Rollen die Musik steuern. Alle anderen stimmen mit /skip ab. Einzelne Rechte und den Standardklang stellst du unter „Einstellen“ ein.",
     "/autoplay spielt nach dem letzten Titel Ähnliches weiter. Mit /stay bleibt der Bot dauerhaft im Kanal, auf Wunsch mit Radio. /lyrics zeigt den Songtext.",
   ],
   rules: [
@@ -1389,6 +1411,39 @@ function named(control, name) {
   return control;
 }
 const id = (data, name) => data.get(name) || null;
+function hintLine(text) {
+  const line = document.createElement("p");
+  line.className = "hint";
+  line.textContent = text;
+  return line;
+}
+const musicLevels = ["aus", "leicht", "mittel", "stark"].map((name) => [name, name]),
+  musicEffects = ["aus", "nightcore", "slowed", "8d"].map((name) => [name, name]),
+  musicTasks = [
+    ["add", "Titel hinzufügen"],
+    ["skip", "Sofort überspringen"],
+    ["steer", "Pause und Spulen"],
+    ["queue", "Warteschlange ändern"],
+    ["stop", "Wiedergabe beenden"],
+    ["sound", "Lautstärke und Klang"],
+    ["lists", "Server-Playlists speichern"],
+    ["soundboard", "Soundboard abspielen"],
+  ];
+function musicRights(rights) {
+  const group = document.createElement("fieldset"),
+    legend = document.createElement("legend"),
+    grid = document.createElement("div");
+  legend.textContent = "Wer was darf";
+  group.className = "musicRights";
+  const who = [
+    ["Alle", "everyone"],
+    ["DJ-Rollen", "dj"],
+    ["Nur Verwaltung", "team"],
+  ];
+  grid.append(...musicTasks.map(([key, text]) => field(text, choose("right-" + key, who, rights[key]))));
+  group.append(legend, grid);
+  return group;
+}
 const repeats = [
   ["Einmal", ""],
   ["Jede Stunde", "3600"],
@@ -1850,13 +1905,27 @@ const settingForms = {
     }),
   },
   music: {
-    intro: "Titel hinzufügen dürfen immer alle. Playlists und Sounds bleiben beim Speichern erhalten.",
+    intro: "Lege fest, wer die Musik steuert und wie sie klingt. Playlists und Sounds bleiben beim Speichern erhalten.",
     build: (v) => [
-      field(
-        "Wer die Musik steuern darf",
-        pick("dj", "role", v.dj, "Alle im Sprachkanal"),
-        "Mit einer Rolle steuern nur sie und die Serververwaltung. Andere stimmen über /skip ab.",
+      lines(
+        "DJ-Rollen",
+        v.djs,
+        (role) => [named(pick("dj", "role", role, "Rolle wählen"), "DJ-Rolle")],
+        "DJ-Rolle hinzufügen",
       ),
+      hintLine("Ohne DJ-Rolle gelten alle im Sprachkanal als DJ. Die Serververwaltung darf immer alles."),
+      musicRights(v.rights),
+      hintLine("Wer nicht überspringen darf, stimmt mit /skip ab."),
+      section("standard", "on", "Jede Wiedergabe mit demselben Klang beginnen", !!v.standard, [
+        field("Lautstärke in Prozent", numberBox("volume", v.standard?.volume ?? 100, 0, 200)),
+        field("Bass", choose("bass", musicLevels, v.standard?.bass || "aus")),
+        field("Höhen", choose("treble", musicLevels, v.standard?.treble || "aus")),
+        field(
+          "Effekt",
+          choose("effect", musicEffects, v.standard?.effect || "aus"),
+          "Änderungen während der Musik gelten bis zum Ende der Wiedergabe.",
+        ),
+      ]),
       tick("autoplay", "Weiterspielen, wenn die Warteschlange leer ist", v.autoplay),
       field("Dauerhaft bleiben in", pick("home", "voice", v.home, "Keinem Sprachkanal")),
       field(
@@ -1866,7 +1935,11 @@ const settingForms = {
       ),
     ],
     read: (f) => ({
-      dj: id(f, "dj"),
+      djs: [...new Set(f.getAll("dj").filter(Boolean))],
+      rights: Object.fromEntries(musicTasks.map(([key]) => [key, f.get("right-" + key)])),
+      standard: f.has("standard")
+        ? { volume: Number(f.get("volume")), bass: f.get("bass"), treble: f.get("treble"), effect: f.get("effect") }
+        : null,
       autoplay: f.has("autoplay"),
       home: id(f, "home"),
       link: f.get("link"),
@@ -2518,6 +2591,7 @@ function choosePersona(tab) {
     const on = button.dataset.tab === tab;
     button.setAttribute("aria-selected", on);
     button.tabIndex = on ? 0 : -1;
+    if (on) button.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
   loadPersona();
 }
@@ -2617,7 +2691,7 @@ const soundsDialog = $("#sounds");
 const soundsForm = $("#soundsForm");
 const soundServer = $("#soundServer");
 const soundsError = $("#soundsForm .err");
-let soundsBot;
+let soundsBot, soundsRun = 0;
 // Hochladen und Umwandeln dauert länger als andere Anfragen.
 async function soundsApi(method = "GET", name = "", body) {
   const path = "/" + soundsBot + "/servers/" + soundServer.value + "/sounds" + (name && "/" + encodeURIComponent(name));
@@ -2651,22 +2725,31 @@ function showSounds(names) {
   $("#soundEmpty").hidden = names.length > 0;
 }
 async function runSounds(action) {
-  const server = soundServer.value;
+  const run = ++soundsRun;
+  soundsLoading.hidden = action !== soundsApi;
+  if (!soundsLoading.hidden) $("#soundEmpty").hidden = true;
   soundsError.textContent = "";
   const controls = Array.from(soundsForm.querySelectorAll("button:not(.close),input,select"));
   controls.forEach((el) => (el.disabled = true));
   try {
     const names = await action();
-    if (server === soundServer.value) showSounds(names);
+    if (run !== soundsRun) return false;
+    showSounds(names);
     return true;
   } catch (error) {
-    soundsError.textContent = error.message;
+    if (run === soundsRun) soundsError.textContent = error.message;
     return false;
   } finally {
-    soundsForm.querySelectorAll("button,input,select").forEach((el) => (el.disabled = false));
+    if (run === soundsRun) {
+      soundsLoading.hidden = true;
+      soundsForm.querySelectorAll("button,input,select").forEach((el) => (el.disabled = false));
+    }
   }
 }
 function openSounds(bot) {
+  soundsRun++;
+  soundsLoading.hidden = true;
+  $("#soundAdd").textContent = "Hochladen";
   soundsBot = bot.id;
   soundsForm.reset();
   soundsError.textContent = "";
@@ -2692,11 +2775,13 @@ soundsForm.onsubmit = async (event) => {
   }
   const button = $("#soundAdd");
   button.textContent = "Wird umgewandelt …";
-  if (await runSounds(() => soundsApi("PUT", name, file))) {
+  const saving = runSounds(() => soundsApi("PUT", name, file));
+  const run = soundsRun;
+  if (await saving) {
     $("#soundName").value = $("#soundFile").value = "";
     message("Sound /" + name + " gespeichert.");
   }
-  button.textContent = "Hochladen";
+  if (run === soundsRun) button.textContent = "Hochladen";
 };
 // Musik steuern. Solange der Dialog offen ist, fragt er alle drei Sekunden nach.
 const playerDialog = $("#player"),
@@ -2707,6 +2792,7 @@ const playerDialog = $("#player"),
 let playerBot,
   playerRun = 0,
   playerBusy = false,
+  playerState,
   playerTimer;
 const clock = (all) => {
   const rest = String(all % 60).padStart(2, "0"),
@@ -2729,8 +2815,121 @@ function fill(select, all, value) {
   }
   if (value !== undefined) select.value = value;
 }
+const cookieLevels = {
+  server: "mit den Cookies dieses Servers",
+  bot: "mit den Cookies des Bots",
+  global: "mit den globalen Cookies",
+  none: "ohne Cookies",
+};
+function songSource({ site, login }) {
+  if (site === "file") return "Quelle: eigene Datei";
+  return "Quelle: " + (site || "unbekannt") + (cookieLevels[login] ? " · " + cookieLevels[login] : "");
+}
+// Gemerkte Titel gehören zum Konto. Wer sich nur über Discord anmeldet, hat keins.
+const starredSongs = () => (me?.guest ? [] : me?.tastes?.music || []);
+const isStarred = (link) => starredSongs().some((song) => song.link === link);
+async function starSong(title, link) {
+  const others = starredSongs().filter((song) => song.link !== link);
+  // Nach Zeichen gekürzt, sonst bliebe von einem Emoji ein halbes übrig.
+  const name = Array.from(bare(title).trim() || link).slice(0, 120).join("");
+  try {
+    await saveTaste("music", isStarred(link) ? others : [{ title: name, link }, ...others]);
+    if (playerDialog.open && playerState) showPlayer(playerState);
+  } catch (error) {
+    playerError.textContent = error.message;
+  }
+}
+function songKey(symbol, label, action) {
+  const key = document.createElement("button");
+  key.type = "button";
+  key.className = "icon";
+  key.innerHTML = icon(symbol, 16);
+  key.setAttribute("aria-label", label);
+  key.title = label;
+  key.onclick = action;
+  return key;
+}
+function starKey(title, link) {
+  const on = isStarred(link),
+    key = songKey("star", bare(title) + (on ? " nicht mehr merken" : " merken"), () => starSong(title, link));
+  key.classList.add("starKey");
+  key.setAttribute("aria-pressed", on);
+  return key;
+}
+// Baut eine Liste nur bei Änderungen neu und behält dabei den Tastaturfokus.
+function fillSongs(list, items, make, more) {
+  const key = JSON.stringify([playerBot, playerServer.value, items, more]);
+  if (list.dataset.all === key) return;
+  list.dataset.all = key;
+  const at = Array.from(list.querySelectorAll("button")).indexOf(document.activeElement);
+  list.replaceChildren(
+    ...items.map((item) => {
+      const li = document.createElement("li"),
+        text = document.createElement("span"),
+        [title, note, ...keys] = make(item);
+      text.textContent = title;
+      if (note) {
+        const small = document.createElement("small");
+        small.textContent = note;
+        text.append(small);
+      }
+      li.append(text, ...keys);
+      return li;
+    }),
+  );
+  if (at < 0) return;
+  const keys = list.querySelectorAll("button");
+  (keys[Math.min(at, keys.length - 1)] || list.closest("details").querySelector("summary")).focus();
+}
+function showSongs({ now, recent, playlists, waiting }) {
+  const channel = () => $("#playerChannel").value || null,
+    songs = starredSongs();
+  $("#playerStars").hidden = !!me?.guest;
+  $("#playerStarCount").textContent = songs.length || "";
+  fillSongs($("#playerStarList"), songs, ({ title, link }) => [
+    title,
+    "",
+    songKey("play", title + " spielen", () => steer({ action: "play", query: link, channel: channel() })),
+    songKey("trash", title + " nicht mehr merken", () => starSong(title, link)),
+  ]);
+  $("#playerRecentCount").textContent = recent.length || "";
+  $("#playerForget").hidden = !recent.length;
+  fillSongs(
+    $("#playerRecentList"),
+    recent,
+    ({ number, title, link }) => [
+      bare(title),
+      "",
+      ...(link && !me?.guest ? [starKey(title, link)] : []),
+      songKey("play", bare(title) + " noch einmal spielen", () => steer({ action: "recent", number, title, channel: channel() })),
+    ],
+    songs.map((song) => song.link),
+  );
+  $("#playerListCount").textContent = playlists.length || "";
+  fillSongs($("#playerListList"), playlists, ({ name, titles }) => [
+    name,
+    titles === 1 ? "1 Titel" : titles + " Titel",
+    songKey("play", name + " spielen", () => steer({ action: "list", name, channel: channel() })),
+    songKey("trash", name + " löschen", () =>
+      ask("Playlist löschen?", "„" + name + "“ ist danach für alle auf diesem Server weg.", "Löschen", () => steer({ action: "drop", name })),
+    ),
+  ]);
+  $("#playerKeep").disabled = !now && !waiting;
+}
 function showPlayer(state) {
   const { now, channel } = state;
+  playerState = state;
+  $("#playerBack").hidden = !state.reconnecting;
+  $("#playerSource").hidden = !now;
+  $("#playerSource").textContent = now ? songSource(now.source) : "";
+  const star = $("#playerStar");
+  star.hidden = !now?.link || !!me?.guest;
+  if (!star.hidden) {
+    const on = isStarred(now.link);
+    star.setAttribute("aria-pressed", on);
+    star.title = on ? "Nicht mehr merken" : "Titel merken";
+  }
+  showSongs(state);
   const place = state.channels.find((c) => c.id === channel);
   playerFields.hidden = false;
   $("#playerTrack").textContent = now ? bare(now.title) : state.waiting ? "Der nächste Titel wird geladen …" : "Es läuft gerade nichts.";
@@ -2819,6 +3018,7 @@ async function steer(order) {
   const run = ++playerRun,
     path = "/" + playerBot + "/servers/" + playerServer.value + "/music";
   playerBusy = !!order;
+  playerLoading.hidden = !playerFields.hidden;
   playerForm.classList.toggle("busy", playerBusy);
   let done = true;
   try {
@@ -2829,6 +3029,7 @@ async function steer(order) {
     if (run === playerRun) playerError.textContent = error.message;
   }
   if (run === playerRun) {
+    playerLoading.hidden = true;
     playerBusy = false;
     playerForm.classList.remove("busy");
     if (playerDialog.open) playerTimer = setTimeout(steer, done ? 3000 : 8000);
@@ -2836,7 +3037,11 @@ async function steer(order) {
   return done;
 }
 function openPlayer(bot, server) {
+  playerLoading.hidden = true;
   playerBot = bot.id;
+  playerState = null;
+  $("#playerListName").value = "";
+  for (const box of playerDialog.querySelectorAll("details.songs")) box.open = false;
   playerBusy = false;
   playerFields.hidden = true;
   playerError.textContent = "";
@@ -2920,14 +3125,31 @@ playerShare.ontoggle = () => {
   linkHints();
   runLinks();
 };
-playerShare.querySelector("summary").insertAdjacentHTML("afterbegin", icon("welcome", 20));
-playerShare.querySelector("summary").insertAdjacentHTML("beforeend", icon("chevron", 14));
+for (const [box, symbol] of [["#playerStars", "star"], ["#playerRecent", "history"], ["#playerLists", "more"], ["#playerShare", "welcome"]]) {
+  $(box + " summary").insertAdjacentHTML("afterbegin", icon(symbol, 20));
+  $(box + " summary").insertAdjacentHTML("beforeend", icon("chevron", 14));
+}
 $("#linkListed").onchange = linkHints;
 // Sonst wünschte die Eingabetaste einen Titel.
 $("#linkName").onkeydown = (event) => {
   if (event.key !== "Enter") return;
   event.preventDefault();
   $("#linkAdd").click();
+};
+$("#playerStar").innerHTML = icon("star", 18);
+$("#playerStar").onclick = () => playerState?.now?.link && starSong(playerState.now.title, playerState.now.link);
+$("#playerForget").onclick = () =>
+  ask("Liste leeren?", "Die zuletzt gespielten Titel dieses Servers verschwinden für alle.", "Leeren", () => steer({ action: "forget" }));
+$("#playerKeep").onclick = async () => {
+  const box = $("#playerListName"),
+    name = box.value.trim();
+  if (!name) return box.focus();
+  if (await steer({ action: "keep", name })) box.value = "";
+};
+$("#playerListName").onkeydown = (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  $("#playerKeep").click();
 };
 $("#playerFresh button").onclick = () => copy($("#playerFresh input"));
 $("#linkAdd").onclick = async (event) => {
@@ -3350,12 +3572,17 @@ async function runShare(method, data) {
   error.textContent = "";
   try {
     const all = await request("/" + bot + "/rights", method, data);
-    if (bot === shareBot) showShares(all);
+    if (bot !== shareBot) return false;
+    showShares(all);
     return true;
   } catch (e) {
+    if (bot !== shareBot) return false;
     error.textContent = e.message;
     // Eine abgelehnte Auswahl zeigt wieder den gespeicherten Stand.
-    if (data) request("/" + bot + "/rights").then(showShares, () => {});
+    if (data) request("/" + bot + "/rights").then((all) => {
+      if (bot === shareBot) showShares(all);
+    }, () => {});
+    else $("#shareList").replaceChildren();
     return false;
   }
 }
@@ -3384,7 +3611,7 @@ async function openShare(bot) {
   $("#shareGuests span").textContent = "Wird geladen …";
   showGuests(bot.id);
   $("#shareTitle").textContent = bot.name + " freigeben";
-  $("#shareList").textContent = "Wird geladen …";
+  $("#shareList").replaceChildren(skeleton("Freigaben werden geladen …", 2));
   levelSelect(shareForm.elements.level, "view");
   $("#share").showModal();
   runShare("GET");

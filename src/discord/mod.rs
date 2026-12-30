@@ -135,6 +135,7 @@ pub struct Store {
     daily: daily::Data,
     confess: confess::Data,
     bump: bump::Data,
+    shelves: music::shelves::Data,
     /// Steht schon vollstaendig in der Datenbank, es fehlen hoechstens Aenderungen.
     saved: AtomicBool,
     // Fluechtiges, das nicht gespeichert wird.
@@ -194,6 +195,7 @@ pub struct StoreData {
     daily: Vec<(GuildId, daily::Daily)>,
     confess: Vec<(GuildId, confess::Confess)>,
     bump: Vec<(GuildId, bump::Bump)>,
+    shelves: Vec<(GuildId, music::shelves::Shelves)>,
 }
 
 /// Ein Modul auf einem Server als JSON. Gewinnspiele und Reaktionsrollen haben keinen
@@ -300,7 +302,7 @@ impl Store {
         }
         guilds!(logs protection cases tickets custom panels backups levels community stats
             events rooms economy games cards feeds ai applications modmail sticky language privacy
-            adventure pets fishing channels temproles daily confess bump);
+            adventure pets fishing channels temproles daily confess bump shelves);
         Ok(())
     }
 
@@ -314,7 +316,7 @@ impl Store {
                 )*};
             }
             modules!(levels economy cards games adventure pets fishing community events stats applications
-                confess bump);
+                confess bump shelves);
             all.extend(self.giveaways.about(guild, user));
             all.extend(self.music.about(guild, user));
             modules!(cases tickets modmail privacy temproles);
@@ -330,7 +332,7 @@ impl Store {
             )*};
         }
         modules!(levels economy cards games community events stats applications cases tickets
-            modmail privacy adventure pets fishing temproles confess bump);
+            modmail privacy adventure pets fishing temproles confess bump shelves);
         self.giveaways.forget(guild, user);
         self.music.forget(guild, user);
         self.chats.forget(user);
@@ -347,7 +349,7 @@ impl Store {
             )*};
         }
         modules!(levels economy cards games community events stats applications cases tickets
-            modmail privacy adventure pets fishing temproles confess bump);
+            modmail privacy adventure pets fishing temproles confess bump shelves);
         all.extend(self.giveaways.people(guild));
         all.extend(self.music.people(guild));
         all
@@ -361,7 +363,7 @@ impl Store {
         }
         modules!(logs protection cases tickets custom panels backups levels community stats
             events rooms economy games cards feeds ai applications modmail sticky language
-            privacy adventure pets fishing channels temproles daily confess bump);
+            privacy adventure pets fishing channels temproles daily confess bump shelves);
         all.extend(self.giveaways.guilds());
         all.extend(self.roles.guilds());
         all.extend(self.music.guilds());
@@ -376,7 +378,7 @@ impl Store {
         }
         modules!(logs protection cases tickets custom panels backups levels community stats
             events rooms economy games cards feeds ai applications modmail sticky language
-            privacy adventure pets fishing channels temproles daily confess bump);
+            privacy adventure pets fishing channels temproles daily confess bump shelves);
         self.giveaways.forget_guild(guild);
         self.roles.forget_guild(guild);
         self.music.forget_guild(guild);
@@ -420,6 +422,7 @@ impl Store {
             daily: kit::Guilds::load(data.daily),
             confess: kit::Guilds::load(data.confess),
             bump: kit::Guilds::load(data.bump),
+            shelves: kit::Guilds::load(data.shelves),
             ..Self::default()
         }
     }

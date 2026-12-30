@@ -5,21 +5,27 @@ mod audio;
 pub(crate) mod cookies;
 mod library;
 mod player;
-mod playlists;
+pub(super) mod playlists;
 pub(crate) mod remote;
+mod rights;
 pub(super) mod search;
+pub(super) mod shelves;
 mod sources;
 pub(super) mod tone;
 pub(super) use player::{connect, listeners};
 pub use player::{Players, Saved};
-pub(super) use search::has_ffmpeg;
+pub(super) use search::{ffmpeg_version, has_ffmpeg};
 pub(crate) use sources::parse_source;
 pub(super) use sources::{has_ytdlp, ytdlp_version};
+/// Hier liegen Sounds, Uploads und geladene Titel.
+pub(super) fn folder() -> std::path::PathBuf {
+    library::root()
+}
 pub(crate) mod sounds;
 pub(super) mod upload;
 
 use std::{
-    collections::VecDeque,
+    collections::{HashSet, VecDeque},
     net::{IpAddr, Ipv4Addr, SocketAddr},
     sync::Arc,
     time::Duration,
@@ -29,7 +35,7 @@ use reqwest::{
     dns::{Addrs, Name, Resolve, Resolving},
     redirect, Client, Url,
 };
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serenity::all::{
     Builder, ChannelId, CommandInteraction, CommandOptionType, ComponentInteraction, Context,
     CreateActionRow, CreateAutocompleteResponse, CreateCommand, CreateCommandOption,
@@ -45,9 +51,10 @@ use super::{
     Store,
 };
 use crate::manager::{lock, Bot};
-use audio::{EFFECTS, LEVELS, MAX_VOLUME};
+use audio::{Tone, EFFECTS, LEVELS, MAX_VOLUME};
 use cookies::Owner;
 use player::{clock, label, target, Item, Player, Repeat};
+use rights::{Rights, Task, MAX_DJS};
 use sources::{Entry, Titled};
 
 const MAX_QUEUE: usize = 50;
@@ -144,17 +151,27 @@ pub fn definitions() -> Vec<CreateCommand> {
                 EFFECTS.iter().map(|(name, _)| *name).collect(),
             )
             .required(false),
+        )
+        .add_option(
+            option(
+                CommandOptionType::Boolean,
+                "standard",
+                "Den Klang als Standard für diesen Server merken oder vergessen",
+            )
+            .required(false),
         ),
         slash("dj", "Legt fest, wer die Musik steuern darf")
             .default_member_permissions(Permissions::MANAGE_GUILD)
-            .add_option(
+            .set_options(vec![
                 option(
                     CommandOptionType::Role,
                     "rolle",
                     "Leer lassen: Alle dürfen steuern",
                 )
                 .required(false),
-            ),
+                option(CommandOptionType::Role, "rolle2", "Weitere Rolle").required(false),
+                option(CommandOptionType::Role, "rolle3", "Weitere Rolle").required(false),
+            ]),
         slash(
             "autoplay",
             "Spielt ähnliche Titel weiter, wenn die Warteschlange leer ist",
@@ -205,16 +222,22 @@ pub async fn command(
         "playlist" => return playlists::command(ctx, cmd, &request).await,
         "volume" => return tone::command(ctx, cmd, &request).await,
         "dj" => {
-            let role = options.iter().find_map(|o| match o.value {
-                ResolvedValue::Role(role) => Some(role.id),
-                _ => None,
-            });
+            let mut djs = vec![];
+            for option in &options {
+                if let ResolvedValue::Role(role) = option.value {
+                    if !djs.contains(&role.id) {
+                        djs.push(role.id);
+                    }
+                }
+            }
             request.defer(ctx, true).await?;
-            lock(&request.player().settings).dj = role;
-            let text = match role {
-                Some(role) => say!("Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab." | "Only <@&{role}> and the server managers control the music now. Everyone can add titles, `/skip` starts a vote."),
-                None => tr("Alle im Sprachkanal dürfen die Musik steuern.").into(),
+            let roles: Vec<_> = djs.iter().map(|role| format!("<@&{role}>")).collect();
+            let roles = roles.join(", ");
+            let text = match djs.is_empty() {
+                false => say!("🎧 DJs sind jetzt {roles}. Sie und die Serververwaltung steuern die Musik, andere stimmen mit `/skip` ab. Einzelne Rechte stellst du im Dashboard ein." | "🎧 The DJs are now {roles}. They and the server managers control the music, others vote with `/skip`. You can set individual rights in the dashboard."),
+                true => tr("Alle im Sprachkanal dürfen die Musik steuern.").into(),
             };
+            lock(&request.player().settings).djs = djs;
             return request.say(ctx, text).await;
         }
         "autoplay" => {
@@ -223,8 +246,8 @@ pub async fn command(
             let present = request
                 .user_channel(ctx)
                 .map(|c| listeners(&ctx.cache, guild, c));
-            if !request.is_dj(&present.unwrap_or_default()) {
-                return request.say(ctx, tr("Das darf nur die DJ-Rolle.")).await;
+            if let Err(text) = request.check(Task::Queue, &present.unwrap_or_default()) {
+                return request.say(ctx, text).await;
             }
             lock(&request.player().settings).autoplay = on;
             let text = match on {
@@ -268,14 +291,11 @@ pub async fn autocomplete(
     let user = ctx.cache.current_user().id;
     let names = match cmd.data.name.as_str() {
         "sound" => sounds::names_for(user, guild).await,
-        _ => {
-            let player = bot.store().music.get(guild);
-            let settings = lock(&player.settings);
-            settings.playlists.keys().cloned().collect()
-        }
+        _ => playlists::names_for(&bot.store(), guild, cmd.user.id),
     };
     let mut choices = CreateAutocompleteResponse::new();
-    for name in names.iter().filter(|n| n.contains(&typed)).take(25) {
+    let fits = |name: &&String| name.to_lowercase().contains(&typed);
+    for name in names.iter().filter(fits).take(25) {
         choices = choices.add_string_choice(name, name);
     }
     cmd.create_response(ctx, CreateInteractionResponse::Autocomplete(choices))
@@ -307,9 +327,17 @@ pub async fn on_voice(ctx: &Context, bot: &Bot, old: Option<&VoiceState>, new: &
 }
 
 /// Einstellungen der Musik für die Weboberfläche.
+///
+/// Alle Angaben sind Pflicht: Eine noch offene ältere Seite nähme dem Server sonst
+/// unbemerkt seine Rechte.
 #[derive(Serialize, Deserialize)]
 pub struct Form {
-    dj: Option<RoleId>,
+    /// Leer: Alle gelten als DJ.
+    djs: Vec<RoleId>,
+    rights: Rights,
+    /// Klang, mit dem jede Wiedergabe beginnt. `null` behält den letzten.
+    #[serde(deserialize_with = "given")]
+    standard: Option<Tone>,
     autoplay: bool,
     /// Sprachkanal, in dem der Bot dauerhaft bleibt.
     home: Option<ChannelId>,
@@ -317,12 +345,19 @@ pub struct Form {
     link: String,
 }
 
+/// Anders als sonst bei `Option` darf die Angabe nicht fehlen.
+fn given<'de, D: Deserializer<'de>>(from: D) -> Result<Option<Tone>, D::Error> {
+    Option::deserialize(from)
+}
+
 pub fn form(store: &Store, guild: GuildId) -> Form {
     let player = store.music.get(guild);
     let settings = lock(&player.settings);
     let home = settings.home.as_ref();
     Form {
-        dj: settings.dj,
+        djs: settings.djs.clone(),
+        rights: settings.rights,
+        standard: settings.standard.map(Tone::from),
         autoplay: settings.autoplay,
         home: home.map(|h| h.channel),
         link: home.and_then(|h| h.link.clone()).unwrap_or_default(),
@@ -330,7 +365,22 @@ pub fn form(store: &Store, guild: GuildId) -> Form {
 }
 
 pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Result<(), String> {
-    places.role(form.dj)?;
+    if form.djs.len() > MAX_DJS {
+        return Err(say!(
+            "Höchstens {MAX_DJS} DJ-Rollen je Server." | "At most {MAX_DJS} DJ roles per server."
+        ));
+    }
+    let mut seen = HashSet::new();
+    for role in &form.djs {
+        places.role(Some(*role))?;
+        if !seen.insert(role) {
+            return Err(tr("Eine Rolle steht doppelt in der Liste.").into());
+        }
+    }
+    let standard = match &form.standard {
+        None => None,
+        Some(tone) => Some(tone.read().ok_or(tr("Diesen Klang gibt es nicht."))?),
+    };
     places.voice(form.home)?;
     let link = match form.link.trim() {
         "" => None,
@@ -341,8 +391,10 @@ pub fn apply(store: &Store, guild: GuildId, form: Form, places: &Places) -> Resu
         ),
     };
     let player = store.music.get(guild);
+    player.set_standard(standard);
     let mut settings = lock(&player.settings);
-    settings.dj = form.dj;
+    settings.djs = form.djs;
+    settings.rights = form.rights;
     settings.autoplay = form.autoplay;
     let home = form.home.map(|channel| player::Home { channel, link });
     let restart = home.is_some() && home != settings.home;
@@ -362,14 +414,6 @@ pub(super) struct Request<'a> {
     pub member: Option<&'a Member>,
     pub channel_id: ChannelId,
     pub guild: GuildId,
-}
-
-/// Was nur DJs dürfen, sobald eine DJ-Rolle festgelegt ist.
-fn needs_dj(name: &str) -> bool {
-    matches!(
-        name,
-        "pause" | "resume" | "stop" | "loop" | "shuffle" | "seek" | "remove"
-    )
 }
 
 /// Titel eines Videos ohne Zusätze wie „(Official Video)“, die keine Suche findet.
@@ -417,6 +461,10 @@ pub async fn on_minute(ctx: &Context, bot: &Bot) {
     };
     let store = bot.store();
     for (guild, home) in store.music.homes() {
+        if store.music.get(guild).lost().is_some() {
+            // Der Player stellt die Verbindung schon selbst wieder her.
+            continue;
+        }
         let connected = match voice.get(guild) {
             Some(call) => call.lock().await.current_channel().is_some(),
             None => false,
@@ -511,15 +559,7 @@ impl<'a> Request<'a> {
         let own = self.member.and_then(|m| m.permissions);
         own.is_some_and(|p| p.intersects(permissions | Permissions::ADMINISTRATOR))
     }
-    /// Ohne DJ-Rolle dürfen alle. Wer allein zuhört, stört niemanden.
-    fn is_dj(&self, listeners: &[UserId]) -> bool {
-        let Some(role) = lock(&self.player().settings).dj else {
-            return true;
-        };
-        self.may(Permissions::MANAGE_GUILD)
-            || self.member.is_some_and(|m| m.roles.contains(&role))
-            || listeners == [self.user]
-    }
+
     /// Verbindung im Sprachkanal des Mitglieds. Der Bot tritt bei, wenn er frei ist.
     async fn join(&self, ctx: &Context) -> Result<Arc<Mutex<Call>>, &'static str> {
         let channel = self
@@ -538,6 +578,11 @@ impl<'a> Request<'a> {
         let search = name == "play" && !query.contains("://") && !sources::is_search(query);
         let private = private || search || matches!(name, "queue" | "nowplaying");
         self.defer(ctx, private).await?;
+        if name == "play" {
+            if let Err(text) = self.check(Task::Add, &[]) {
+                return self.say(ctx, text).await;
+            }
+        }
         if search {
             return search::show(ctx, self, query).await;
         }
@@ -556,7 +601,13 @@ impl<'a> Request<'a> {
         let player = self.player();
         let call = voice.get(guild);
         let bot_channel = match &call {
-            Some(c) => c.lock().await.current_channel(),
+            Some(c) => {
+                let current = c.lock().await.current_channel();
+                // Beim Neuverbinden ist der Bot kurz in keinem Kanal. Stopp gilt trotzdem.
+                current
+                    .map(|c| ChannelId::new(c.0.get()))
+                    .or_else(|| player.lost())
+            }
             None => None,
         };
         let mut present = vec![];
@@ -567,7 +618,7 @@ impl<'a> Request<'a> {
                     .say(ctx, tr("Du musst in einem Sprachkanal sein."))
                     .await;
             };
-            if bot_channel.is_some_and(|b| b.0.get() != channel.get()) {
+            if bot_channel.is_some_and(|b| b != channel) {
                 return self
                     .say(ctx, tr("Ich spiele gerade in einem anderen Sprachkanal."))
                     .await;
@@ -577,14 +628,22 @@ impl<'a> Request<'a> {
             }
             present = listeners(&ctx.cache, guild, channel);
         }
-        let dj = self.is_dj(&present);
-        if needs_dj(name) && !dj {
-            return self.say(ctx, tr(NOT_DJ)).await;
-        }
+        let dj = self.check(Task::Skip, &present).is_ok();
+        let allowed = rights::task(name).map_or(Ok(()), |task| self.check(task, &present));
 
         let Some(call) = call.filter(|_| bot_channel.is_some()) else {
-            return self.say(ctx, tr(NOTHING_PLAYS)).await;
+            return self
+                .say(ctx, allowed.err().unwrap_or(tr(NOTHING_PLAYS)))
+                .await;
         };
+        if let Err(text) = allowed {
+            // Den eigenen Wunsch darf jeder zurücknehmen.
+            let number = query.parse().unwrap_or(0);
+            let own = name == "remove" && player.wished_by(&call, number).await == Some(self.user);
+            if !own {
+                return self.say(ctx, text).await;
+            }
+        }
         if name == "stop" {
             if player.home().is_some() {
                 player.clear(&call).await;
@@ -613,6 +672,7 @@ impl<'a> Request<'a> {
         };
         let item = current.data::<Item>();
         let text = match name {
+            "like" => self.like(&item),
             "pause" | "resume" => {
                 let done = match name {
                     "pause" => queue.pause(),
@@ -667,6 +727,27 @@ impl<'a> Request<'a> {
         };
         player.refresh();
         self.say(ctx, text).await
+    }
+
+    /// Merkt den laufenden Titel bei den eigenen Favoriten.
+    fn like(&self, item: &Item) -> String {
+        let title = &item.title;
+        let entry = item.entry.clone();
+        let store = self.bot.store();
+        match store
+            .shelves
+            .with(self.guild, |all| all.like(self.user, entry))
+        {
+            Ok(true) => say!(
+                "⭐ {title} steht jetzt in deinen Favoriten. Abspielen mit `/playlist favorites`."
+                    | "⭐ {title} is now in your favorites. Play them with `/playlist favorites`."
+            ),
+            Ok(false) => say!(
+                "⭐ {title} ist schon in deinen Favoriten."
+                    | "⭐ {title} is already in your favorites."
+            ),
+            Err(text) => text,
+        }
     }
 
     async fn stay(&self, ctx: &Context, on: bool, link: &str) -> serenity::Result<()> {
@@ -1041,11 +1122,16 @@ mod tests {
     }
 
     #[test]
-    fn everybody_may_look_add_and_vote() {
-        for name in ["play", "queue", "nowplaying", "skip"] {
-            assert!(!needs_dj(name), "{name}");
+    fn an_older_form_does_not_wipe_the_rights() {
+        let read = serde_json::from_value::<Form>;
+        let new = serde_json::json!({"djs": [], "rights": {}, "standard": null,
+            "autoplay": false, "home": null, "link": ""});
+        assert!(read(new.clone()).is_ok());
+        for field in ["djs", "rights", "standard"] {
+            let mut old = new.clone();
+            old.as_object_mut().unwrap().remove(field);
+            assert!(read(old).is_err(), "{field}");
         }
-        assert!(needs_dj("stop") && needs_dj("remove"));
     }
 
     #[test]

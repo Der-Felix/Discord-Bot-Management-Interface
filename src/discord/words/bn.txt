@@ -6,6 +6,8 @@
 (ohne Text)	(কোনো টেক্সট নেই)
 **Bibliothek** · Zum Abspielen eine Nummer wählen	**লাইব্রেরি** · বাজাতে একটা নম্বর বেছে নাও
 **Nur für das Team**\n	**শুধু টিমের জন্য**\n
+**Zuletzt gespielt** · Noch einmal mit `/playlist recent` und der Nummer	**সম্প্রতি চালানো** · আবার চালাতে `/playlist recent` ও নম্বর দাও
+**⭐ Deine Favoriten** · Abspielen mit `/playlist favorites`	**⭐ তোমার পছন্দের তালিকা** · `/playlist favorites` দিয়ে চালাও
 0 bis 200, Standard: 100 (Originalqualität)	0 থেকে 200, ডিফল্ট: 100 (আসল কোয়ালিটি)
 Ab diesem Level	এই লেভেল থেকে
 Ab so vielen	এতগুলো থেকে
@@ -34,6 +36,7 @@ Audio- oder Videodatei, maximal 25 MiB	অডিও বা ভিডিও ফ�
 Audit-Log einsehen	View Audit Log
 Auf YouTube suchen	YouTube-এ খোঁজো
 Auf diesem Bot ist noch kein Modul aktiv.	এই বটে এখনো কোনো মডিউল চালু নেই।
+Auf diesem Server ist kein Platz mehr für eigene Listen.	এই সার্ভারে নিজের তালিকার জন্য আর জায়গা নেই।
 Auf keinen Fall.	কোনোভাবেই না।
 Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	আমাদের কমন সার্ভারের কোনো টিম এখন মেসেজ নিচ্ছে না।
 Aufnahme löschen statt senden	রেকর্ডিং না পাঠিয়ে মুছে দাও
@@ -127,7 +130,9 @@ Das Mindestalter darf höchstens 365 Tage sein.	মিনিমাম বয়�
 Das Mitglied ist ungültig.	মেম্বারটা সঠিক না।
 Das Team hat gerade sehr viele Gespräche. Versuche es später.	টিমের কাছে এখন অনেক কথোপকথন। পরে আবার চেষ্টা করো।
 Das Team hat gerade zu viele offene Bewerbungen.	টিমের কাছে এখন অনেক আবেদন জমে আছে।
+Das Video oder der Livestream hat noch nicht begonnen.	ভিডিও বা লাইভস্ট্রিম এখনো শুরু হয়নি।
 Das bleibt besser ein Geheimnis.	এটা গোপন থাকাই ভালো।
+Das darf hier nur die Serververwaltung.	এখানে এটা শুধু সার্ভার পরিচালকেরা করতে পারে।
 Das darf nur das Team.	এটা শুধু টিম করতে পারে।
 Das darf nur die DJ-Rolle.	এটা শুধু DJ রোল করতে পারে।
 Das dürfen nur Administratoren.	এটা শুধু অ্যাডমিনরা করতে পারে।
@@ -162,6 +167,8 @@ Deine Antwort	তোমার উত্তর
 Deine Bewerbung liegt schon beim Team.	তোমার আবেদন টিমের কাছে আগেই আছে।
 Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	তোমার মেসেজ পৌঁছানো যায়নি। পরে আবার চেষ্টা করো।
 Deine höchste Rolle muss über der des Mitglieds stehen.	তোমার টপ রোল মেম্বারের ওপরে হতে হবে।
+Den Klang als Standard für diesen Server merken oder vergessen	সাউন্ডটা এই সার্ভারের ডিফল্ট হিসেবে রাখো বা ভুলে যাও
+Den Standard ändert nur die Serververwaltung.	ডিফল্ট শুধু সার্ভার পরিচালকেরা বদলাতে পারে।
 Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	API কী বাতিল হয়েছে। অপারেটরকে ড্যাশবোর্ডে চেক করতে হবে।
 Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	বিরতি অন্তত দশ মিনিট হতে হবে, যেমন `12h`।
 Der Bot bleibt dauerhaft in deinem Sprachkanal	বট সবসময় তোমার ভয়েস চ্যানেলে থাকবে
@@ -200,6 +207,10 @@ Die Musikbibliothek verweigert den Zugriff auf diese Datei.	লাইব্র�
 Die Nachricht verschwindet gleich.	মেসেজটা একটু পরেই গায়েব হয়ে যাবে।
 Die Nutzer-ID ist ungültig.	ইউজার ID-টা সঠিক না।
 Die Rolle ist ungültig.	রোলটা সঠিক না।
+Die Seite antwortet gerade nicht. Versuch es später noch einmal.	সাইটটি এখন সাড়া দিচ্ছে না। পরে আবার চেষ্টা করো।
+Die Seite bremst gerade, weil zu viele Anfragen kamen. Versuch es in ein paar Minuten noch einmal.	বেশি অনুরোধের কারণে সাইটটি আমাদের আটকাচ্ছে। কয়েক মিনিট পরে আবার চেষ্টা করো।
+Die Seite hat den Download abgelehnt. Versuch es später noch einmal.	সাইটটি ডাউনলোড প্রত্যাখ্যান করেছে। পরে আবার চেষ্টা করো।
+Die Seite hat sich geändert, und yt-dlp kommt damit nicht zurecht. Meist hilft ein Update von yt-dlp.	সাইটটি বদলে গেছে, yt-dlp তা সামলাতে পারছে না। yt-dlp আপডেট করলে সাধারণত ঠিক হয়।
 Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	বটের কম্পিউটারে স্পিচ আউটপুট নেই।
 Die Sprachausgabe war leer.	স্পিচ আউটপুট ফাঁকা ছিল।
 Die Sterne schweigen.	তারারা চুপ করে আছে।
@@ -221,6 +232,7 @@ Diese Karte gibt es nicht.	এই কার্ডটা নেই।
 Diese Karte willst du	যে কার্ড তুমি চাও
 Diese Kategorie gibt es nicht mehr.	এই ক্যাটাগরি আর নেই।
 Diese Nachricht ist auf diesem Server nicht erlaubt.	এই সার্ভারে এই মেসেজ চলবে না।
+Diese Nummer gibt es in der Liste nicht.	এই নম্বর তালিকায় নেই।
 Diese Nummer gibt es nicht.	এই নম্বরটা নেই।
 Diese Nummer gibt es nicht. Schau in `/queue` nach.	এই নম্বরটা নেই। `/queue` দেখো।
 Diese Person ist nicht auf dem Server.	এই লোক সার্ভারে নেই।
@@ -241,6 +253,7 @@ Diese Zahl gibt es nicht.	এই নম্বর বলে কিছু নে�
 Diesen Auslöser gibt es nicht.	এই ট্রিগার নেই।
 Diesen Befehl gibt es nicht.	এই কমান্ড নেই।
 Diesen Filter gibt es nicht.	এই ফিল্টার নেই।
+Diesen Klang gibt es nicht.	এমন কোনো সাউন্ড সেটিং নেই।
 Diesen Sound gibt es nicht mehr.	এই সাউন্ড আর নেই।
 Diesen Sound gibt es nicht.	এই সাউন্ড নেই।
 Diesen Sprachkanal gibt es nicht mehr.	এই ভয়েস চ্যানেল আর নেই।
@@ -248,12 +261,16 @@ Diesen Tag gibt es nicht.	এই দিনটা নেই।
 Diesen Termin gibt es nicht mehr.	এই ইভেন্ট আর নেই।
 Diesen Termin gibt es nicht oder er gehört dir nicht.	এই ইভেন্টটা নেই, বা এটা তোমার না।
 Diesen Textkanal gibt es nicht mehr.	এই টেক্সট চ্যানেল আর নেই।
+Diesen Titel spielen	এই গান চালাও
 Diesen YouTube-Kanal finde ich nicht.	এই YouTube চ্যানেল খুঁজে পাচ্ছি না।
 Dieser Befehl funktioniert nur auf einem Server.	এই কমান্ড শুধু সার্ভারে কাজ করে।
 Dieser Filter war nicht aktiv.	এই ফিল্টার চালু ছিল না।
 Dieser Kanal gehört nicht zu diesem Server.	এই চ্যানেল এই সার্ভারের না।
 Dieser Link ist in der Musikbibliothek nicht erlaubt.	মিউজিক লাইব্রেরিতে এই লিংক চলবে না।
 Dieser Link ist schon belegt. Nutze /play.	লিংকটা নেওয়া হয়ে গেছে। /play দাও।
+Dieser Titel ist im Land des Servers gesperrt.	বট যে দেশে চলে সেখানে এই গান বন্ধ।
+Dieser Titel ist kopiergeschützt und lässt sich nicht abspielen.	এই গান কপি-সুরক্ষিত, তাই চালানো যায় না।
+Dieser Titel ist wegen des Urheberrechts gesperrt.	কপিরাইটের কারণে এই গান বন্ধ।
 Dieser Vorschlag ist zu alt.	এই সাজেশন অনেক পুরোনো।
 Dieses Angebot ist abgelaufen.	এই অফারের মেয়াদ শেষ।
 Dieses Angebot ist nicht für dich.	এই অফার তোমার জন্য না।
@@ -265,6 +282,12 @@ Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	এই গেম শে�
 Dieses Subreddit ist gerade nicht erreichbar.	এই সাবরেডিট এখন পাওয়া যাচ্ছে না।
 Dieses Team nimmt gerade keine Nachrichten an.	এই টিম এখন মেসেজ নিচ্ছে না।
 Dieses Ticket ist schon geschlossen.	এই টিকেট আগেই বন্ধ করা হয়েছে।
+Dieses Video gibt es nicht mehr.	এই ভিডিও আর নেই।
+Dieses Video gibt es nur mit YouTube Premium.	এই ভিডিও শুধু YouTube Premium-এ পাওয়া যায়।
+Dieses Video ist nur für angemeldete Erwachsene.	এই ভিডিও শুধু সাইন ইন করা প্রাপ্তবয়স্কদের জন্য।
+Dieses Video ist nur für zahlende Kanalmitglieder.	এই ভিডিও শুধু চ্যানেলের অর্থ দেওয়া সদস্যদের জন্য।
+Dieses Video ist privat.	এই ভিডিও ব্যক্তিগত।
+Dieses Video muss man kaufen oder leihen.	এই ভিডিও কিনতে বা ভাড়া নিতে হয়।
 Direkt zu einem Bereich	সোজা কোনো অংশে যাও
 Discord ist nicht erreichbar.	Discord-এর নাগাল পাওয়া যাচ্ছে না।
 Discord-Datei nicht verfügbar. Bitte erneut hochladen.	Discord ফাইলটা পাওয়া যাচ্ছে না। আবার আপলোড করো।
@@ -289,6 +312,7 @@ Du hast im Café ausgeholfen	তুমি ক্যাফেতে হাত ল
 Du hast keine doppelten Karten.	তোমার কোনো ডুপ্লিকেট কার্ড নেই।
 Du hast schon gewählt.	তুমি আগেই বেছে নিয়েছ।
 Du hattest schon deinen Versuch.	তোমার চান্স আগেই শেষ।
+Du kannst höchstens {MAX_LISTS} eigene Playlists speichern.	তুমি সর্বোচ্চ {MAX_LISTS}টি নিজের প্লেলিস্ট রাখতে পারো।
 Du musst in einem Sprachkanal sein.	তোমাকে ভয়েস চ্যানেলে থাকতে হবে।
 Du nimmst nicht mehr teil.	তুমি আর অংশ নিচ্ছ না।
 Du spielst hier nicht mit.	তুমি এই গেমে নেই।
@@ -297,7 +321,7 @@ Eher nicht.	না করাই ভালো।
 Eigene Audio- oder Videodatei, maximal 25 MiB	নিজের অডিও/ভিডিও ফাইল, সর্বোচ্চ 25 MiB
 Eigene Befehle für diesen Server	এই সার্ভারের কাস্টম কমান্ড
 Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	এই সার্ভারের জন্য নিজের ফাইল রাখো, ভয়েসে বাজাও
-Eigene Playlists speichern und abspielen	নিজের প্লেলিস্ট সেভ করে বাজাও
+Eigene Playlist „{name}“ mit {} Titeln	নিজের প্লেলিস্ট "{name}", {}টি গান
 Eigene Räume	পার্সোনাল রুম
 Eigene Sprachkanäle auf Zeit	তোমার নিজের টেম্পোরারি ভয়েস চ্যানেল
 Bekommt, wer den Befehl nutzt	যে কমান্ডটা চালাবে সে পাবে
@@ -310,14 +334,38 @@ Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `
 Dieser Befehl ist ausgeschaltet.	এই কমান্ড বন্ধ আছে।
 Eigener Befehl	কাস্টম কমান্ড
 Eigener Befehl dieses Servers	এই সার্ভারের কাস্টম কমান্ড
+Eine Rolle steht doppelt in der Liste.	তালিকায় একটা রোল দুইবার আছে।
 Eine Schaltfläche braucht eine Beschriftung.	বাটনে একটা লেখা লাগবে।
+Einzelne Favoriten entfernst du mit `/playlist favorites`.	পছন্দের তালিকা থেকে একটা একটা সরাতে `/playlist favorites` ব্যবহার করো।
+Einzelne Titel merkst du dir mit `/playlist like`.	একটা একটা গান রাখতে `/playlist like` ব্যবহার করো।
+Favoriten	পছন্দের তালিকা
+Favoriten: {} Titel	পছন্দের তালিকা: {}টি গান
+Gilt sofort für alle im Kanal und bleibt gespeichert.	চ্যানেলের সবার জন্য সাথে সাথে কাজ করে আর সেভ হয়ে থাকে।
+Gilt sofort für alle im Kanal. Die nächste Wiedergabe beginnt wieder mit dem Standard dieses Servers.	চ্যানেলের সবার জন্য সঙ্গে সঙ্গে কার্যকর। পরের বার আবার এই সার্ভারের ডিফল্ট দিয়ে শুরু হবে।
+Hier lief noch nichts.	এখানে এখনো কিছু বাজেনি।
+Höchstens {MAX_DJS} DJ-Rollen je Server.	প্রতি সার্ভারে সর্বোচ্চ {MAX_DJS}টি DJ রোল।
+Mehr als {MAX_FAVOURITES} Favoriten gehen nicht.	পছন্দের তালিকায় {MAX_FAVOURITES}টির বেশি রাখা যায় না।
+Merkt den laufenden Titel in deinen Favoriten	চলতি গানটা তোমার পছন্দের তালিকায় রাখে
+Noch keine Favoriten. Merke dir den laufenden Titel mit `/playlist like`.	পছন্দের তালিকায় এখনো কিছু নেই। চলতি গানটা `/playlist like` দিয়ে রাখো।
+Nummer, die aus der Liste soll	তালিকা থেকে যে নম্বর সরাতে হবে
+Nur diesen Titel spielen	শুধু এই গান চালাও
+Nur du siehst und spielst sie	শুধু তুমি এটা দেখতে ও চালাতে পারো
 Nur wer den Befehl nutzt, sieht die Antwort	শুধু কমান্ড যে চালায় সে উত্তর দেখবে
+Playlists, Favoriten und zuletzt gespielte Titel	প্লেলিস্ট, পছন্দের তালিকা ও সম্প্রতি চালানো গান
 Schaltet einen Befehl aus oder wieder ein	কমান্ড বন্ধ বা আবার চালু করে
+Spielt deine Favoriten oder entfernt einen davon	তোমার পছন্দের তালিকা চালায় বা একটা সরায়
 Steht in Discord unter dem Namen	Discord-এ নামের নিচে দেখায়
 Um wen es geht	কাকে নিয়ে
+Von dieser Seite kann ich nichts abspielen.	এই সাইট থেকে আমি কিছু চালাতে পারি না।
 Wartezeit je Mitglied, z. B. 30s oder 5m	প্রতি মেম্বারের কুলডাউন, যেমন 30s বা 5m
 YouTube verlangt gerade eine Anmeldung.	YouTube এখন সাইন ইন করতে বলছে।
+Zeigt die Playlists dieses Servers und deine eigenen	এই সার্ভারের ও তোমার নিজের প্লেলিস্ট দেখায়
+Zeigt, was zuletzt lief, oder spielt es noch einmal	সম্প্রতি কী বেজেছে দেখায় বা আবার চালায়
+Zuletzt gespielt	সম্প্রতি চালানো
 Zum Beispiel #5865f2	যেমন #5865f2
+`{name}` – {count} Titel, nur für dich	`{name}`: {count}টি গান, শুধু তোমার জন্য
+entfernen	সরাও
+standard	মান
 Überschrift, macht daraus eine Karte	শিরোনাম, দিলে কার্ড হয়ে যায়
 Eigener Sound vom Soundboard	সাউন্ডবোর্ডের কাস্টম সাউন্ড
 Ein * allein würde alle Links erlauben.	একটা মাত্র * দিলে সব লিংকই চলবে।
@@ -916,7 +964,6 @@ Zeigt Informationen über diesen Server	এই সার্ভারের ত�
 Zeigt Informationen über ein Mitglied	মেম্বারের তথ্য দেখাও
 Zeigt alle Abos	সব সাবস্ক্রিপশন দেখাও
 Zeigt alle Antworten	সব রিপ্লাই দেখাও
-Zeigt alle Playlists dieses Servers	এই সার্ভারের সব প্লেলিস্ট দেখাও
 Zeigt alle Sounds als Schaltflächen	সব সাউন্ড বাটন হিসেবে দেখাও
 Zeigt alle Verknüpfungen	সব লিংক দেখাও
 Zeigt alle eigenen Befehle	সব কাস্টম কমান্ড দেখাও
@@ -1001,7 +1048,7 @@ Zählkanal: gemeinsam immer eins weiter	কাউন্টিং চ্যান
 `/ticket` – Support-Tickets	`/ticket` – সাপোর্ট টিকেট
 `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – মেম্বার ম্যানেজ\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – চ্যানেল আর নাম
 `/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` বা মেসেজে রাইট-ক্লিক – ট্রান্সলেটর
-`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – মিউজিক\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – কন্ট্রোল\n`/autoplay`, `/lyrics` – টানা বাজানো, লিরিক্স\n`/volume` – ভলিউম, বেস, ট্রেবল আর ইফেক্ট\n`/playlist save|play|show|list|delete` – তোমার নিজের প্লেলিস্ট\n`/sound play|list|intro` – সাউন্ডবোর্ড
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist` – Playlists, Favoriten und zuletzt gespielte Titel\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – মিউজিক\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – কন্ট্রোল\n`/autoplay`, `/lyrics` – টানা বাজানো, লিরিক্স\n`/volume` – ভলিউম, বেস, ট্রেবল আর ইফেক্ট\n`/playlist` – প্লেলিস্ট, পছন্দের তালিকা ও সম্প্রতি চালানো গান\n`/sound play|list|intro` – সাউন্ডবোর্ড
 `/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – ওয়েলকাম মেসেজ, ছবি, রোল আর বিদায়
 den Elefanten	হাতি
 den Frosch	ব্যাঙ
@@ -1046,6 +1093,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp এই লিংক লোড ক�
 ▶️ Weiter geht's.	▶️ আবার শুরু হলো।
 ♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ কিউ ফাঁকা হলে আমি একই রকম টাইটেল খুঁজি।
 ⚙️ Einrichtung	⚙️ সেটআপ
+⚠️ Die Verbindung zum Sprachkanal ist abgebrochen und kam nicht zurück. Starte die Musik mit `/play` neu.	⚠️ ভয়েস চ্যানেলের সংযোগ কেটে গেছে এবং আর ফেরেনি। `/play` দিয়ে আবার গান শুরু করো।
 ⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ বেছে নেওয়া চ্যানেল বা রোল মুছে গেছে। আবার বেছে নাও।
 ⚠️ Verwarnt	⚠️ ওয়ার্নিং দেওয়া হয়েছে
 ✂️ Schere	✂️ কাঁচি
@@ -1066,10 +1114,15 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp এই লিংক লোড ক�
 ➕ Kanal erstellt	➕ চ্যানেল তৈরি হয়েছে
 ➕ Raum öffnen	➕ রুম খোলো
 ➕ Rolle erstellt	➕ রোল তৈরি হয়েছে
+➕ {title} folgt.	➕ {title} এরপর বাজবে।
 ➖ Kanal gelöscht	➖ চ্যানেল মুছে ফেলা হয়েছে
 ➖ Rolle gelöscht	➖ রোল মুছে ফেলা হয়েছে
 ➡️ Wiederholung aus	➡️ রিপিট বন্ধ
 ⭐ Dein Level	⭐ তোমার লেভেল
+⭐ Favoriten	⭐ পছন্দের তালিকা
+⭐ Merken	⭐ রেখে দাও
+⭐ {title} ist schon in deinen Favoriten.	⭐ {title} আগে থেকেই তোমার পছন্দের তালিকায় আছে।
+⭐ {title} steht jetzt in deinen Favoriten. Abspielen mit `/playlist favorites`.	⭐ {title} এখন তোমার পছন্দের তালিকায়। `/playlist favorites` দিয়ে চালাও।
 🃏 Blackjack	🃏 ব্ল্যাকজ্যাক
 🌐 Übersetzung	🌐 অনুবাদ
 🎂 Geburtstage	🎂 জন্মদিন
@@ -1077,6 +1130,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp এই লিংক লোড ক�
 🎉 {user} ist jetzt Level **{level}**!	🎉 {user} এখন **{level}** লেভেলে!
 🎙️ Eure Aufnahme:	🎙️ তোমার রেকর্ডিং:
 🎚️ Klang	🎚️ সাউন্ড
+🎧 DJs sind jetzt {roles}. Sie und die Serververwaltung steuern die Musik, andere stimmen mit `/skip` ab. Einzelne Rechte stellst du im Dashboard ein.	🎧 এখন DJ হলো {roles}। তারা ও সার্ভার পরিচালকেরা গান নিয়ন্ত্রণ করে, বাকিরা `/skip` দিয়ে ভোট দেয়। আলাদা অধিকার ড্যাশবোর্ডে ঠিক করো।
 🎫 Support	🎫 সাপোর্ট
 🎭 Rollen geändert	🎭 রোল বদলেছে
 🎴 Größte Sammlungen	🎴 সবচেয়ে বড় কালেকশন
@@ -1833,7 +1887,6 @@ Du schreibst jetzt an **{}**.	তুমি এখন **{}**-কে লিখছ�
 ✅ Gesendet an **{}**.	✅ **{}**-কে পাঠানো হয়েছে।
 {ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> টিমকে লিখেছে।
 ✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ **{}**-এর টিম তোমার মেসেজ পেয়েছে। উত্তর এখানে আসবে।
-Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	এখন মিউজিক শুধু <@&{role}> আর সার্ভার ম্যানেজার চালায়। সবাই টাইটেল যোগ করতে পারে, `/skip` ভোট শুরু করে।
 Der nächste Titel wird geladen, {n} warten.	পরের টাইটেল লোড হচ্ছে, {n}টা অপেক্ষায়।
 🔀 {n} Titel gemischt.	🔀 {n}টা টাইটেল শাফল হয়েছে।
 🗑️ {title} entfernt.	🗑️ {title} সরানো হয়েছে।
@@ -1870,7 +1923,7 @@ Höchstens {MAX_PLAYLISTS} Playlists je Server.	সার্ভারে সর�
 Höchstens {MAX_SOUNDS} Sounds je Server.	সার্ভারে সর্বোচ্চ {MAX_SOUNDS}টা সাউন্ড।
 **Soundboard** · {} Sounds	**সাউন্ডবোর্ড** · {}টা সাউন্ড
 Die Datei ist zu groß (höchstens {} MiB).	ফাইলটা অনেক বড় (সর্বোচ্চ {} MiB)।
-**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**ভলিউম:** {} %\n**বেস:** {bass}\n**ট্রেবল:** {treble}\n**ইফেক্ট:** {effect}\n\nচ্যানেলের সবার জন্য সাথে সাথে কাজ করে আর সেভ হয়ে থাকে।
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}	**ভলিউম:** {} %\n**বেস:** {bass}\n**ট্রেবল:** {treble}\n**ইফেক্ট:** {effect}
 Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	পাঁচ মিনিটের জন্য রিজার্ভ · `{id}`\nএখানে {cmd} দিয়ে শুধু **file** বেছে নাও। আমি তোমার আপলোড এই লিংকে জুড়ে দেব।
 Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	{cmd} দিয়ে **file**-এ নিজের অডিও বা ভিডিও ফাইল বেছে নাও। চাইলে **link** দিয়ে YouTube বা Spotify লিংকও দিতে পারো।
 {action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\n25 MiB পর্যন্ত। ফাইলটা এই সার্ভারের জন্য থেকে যাবে। আগে ভয়েস চ্যানেলে ঢোকো, তাহলে সাথে সাথে বাজাতে পারব।

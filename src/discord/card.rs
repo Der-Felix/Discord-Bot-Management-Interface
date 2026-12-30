@@ -61,6 +61,36 @@ fn text(file: &str, font: &str, size: u32, colour: &str, x: &str, y: u32) -> Str
     format!("drawtext=fontfile='{font}':textfile={file}:expansion=none:fontsize={size}:fontcolor={colour}:x={x}:y={y}")
 }
 
+/// Geschätzte Breite in Hundertsteln der Schriftgröße. Die fetten Systemschriften
+/// unterscheiden sich etwas. Für breite Zeichen lassen wir deshalb Reserve.
+fn heading(title: &str, width: u32) -> (String, u32) {
+    let title = title.replace(['\n', '\r', '\t'], " ");
+    let units = |c: char| match c {
+        'i' | 'l' | 'I' | '!' | '.' | ',' | ':' | ';' | ' ' | '\'' | '|' => 40,
+        'm' | 'w' | 'M' | 'W' | '@' | '%' | '…' => 115,
+        'a'..='z' | '0'..='9' => 75,
+        _ if c.is_ascii() => 90,
+        _ => 115,
+    };
+    let budget = width * 100;
+    let total = title.chars().map(units).sum::<u32>().max(1);
+    let size = (budget / total).clamp(16, 40);
+    if total * size <= budget {
+        return (title, size);
+    }
+    let mut left = budget / size - units('…');
+    let mut short = String::new();
+    for c in title.chars() {
+        let Some(rest) = left.checked_sub(units(c)) else {
+            break;
+        };
+        short.push(c);
+        left = rest;
+    }
+    short.push('…');
+    (short, size)
+}
+
 /// PNG der Karte; `None`, wenn FFmpeg oder eine Schriftart fehlt. Im Protokoll steht das nur
 /// einmal, sonst käme es bei jeder Begrüßung wieder.
 pub async fn render(card: &Card) -> Option<Vec<u8>> {
@@ -91,8 +121,10 @@ async fn draw(card: &Card) -> Option<Vec<u8>> {
 
     let mut chain = vec![];
     let left = if picture.is_some() { 280 } else { 50 };
+    let width = 934 - left - 45;
+    let (title, size) = heading(&card.title, width);
     let mut texts = vec![
-        (shorten(&card.title, 24), 40, "white", left.to_string(), 50),
+        (title, size, "white", left.to_string(), 50),
         (
             card.right.clone(),
             28,
@@ -111,7 +143,6 @@ async fn draw(card: &Card) -> Option<Vec<u8>> {
         chain.push(text(&file, font, *size, colour, x, *y));
     }
     if let Some(part) = card.bar {
-        let width = 934 - left - 45;
         let done = (width as f32 * part.clamp(0.0, 1.0)) as u32;
         chain.push(format!(
             "drawbox=x={left}:y=170:w={width}:h=30:color=0x3a3d4a:t=fill"
@@ -155,6 +186,19 @@ async fn draw(card: &Card) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn title_uses_the_available_space() {
+        let sample = "It's 100%: \\ %{pts}, Ärger";
+        assert_eq!(heading(sample, 839), (sample.to_owned(), 40));
+        assert_eq!(heading(sample, 609).0, sample);
+        let wide = "W".repeat(32);
+        assert_eq!(heading(&wide, 609).0, wide);
+        assert!(heading(&wide, 609).1 < heading(&wide, 839).1);
+        assert_eq!(heading(&"i".repeat(32), 609).1, 40);
+        assert_eq!(heading("a\nb", 609).0, "a b");
+        assert!(heading(&"W".repeat(100), 609).0.ends_with('…'));
+    }
 
     #[tokio::test]
     #[ignore = "braucht ffmpeg und eine Schriftart"]

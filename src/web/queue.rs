@@ -223,14 +223,29 @@ async fn ask_worker(f: &Fleet, link: &Link, order: Option<Order>) -> ApiResult<V
 
 /// Nur was Gaeste angeht. Kanaele, Zuhoerer, Klang und Fehlertexte bleiben drinnen.
 fn view(link: &Link, name: &str, state: &Value) -> Bytes {
+    // Nur einzeln Genanntes: Herkunft, Adresse und Playlists gehen Gäste nichts an.
+    let only = |from: &Value, fields: &[&str]| -> Value {
+        let fields = fields.iter();
+        fields
+            .map(|name| (name.to_string(), from[*name].clone()))
+            .collect::<serde_json::Map<_, _>>()
+            .into()
+    };
+    let now = match &state["now"] {
+        Value::Null => Value::Null,
+        now => only(now, &["title", "seconds", "length", "paused"]),
+    };
+    let queue = state["queue"].as_array().map(Vec::as_slice);
+    let queue = queue.unwrap_or_default().iter();
+    let queue: Vec<_> = queue.map(|t| only(t, &["number", "title"])).collect();
     let page = json!({
         "bot": name,
         "name": link.name,
         "level": link.level,
         "ends": link.ends,
         "connected": !state["channel"].is_null(),
-        "now": state["now"],
-        "queue": state["queue"],
+        "now": now,
+        "queue": queue,
         "waiting": state["waiting"],
     });
     page.to_string().into()
@@ -329,15 +344,29 @@ mod tests {
         let state = json!({
             "channels": [{"id": "1", "name": "Geheim", "listeners": 2}],
             "channel": "1",
-            "now": {"title": "Lied", "seconds": 1, "length": 2, "paused": false},
+            "now": {"title": "Lied", "seconds": 1, "length": 2, "paused": false,
+                    "source": {"site": "geheime-seite", "login": "server"}, "link": "geheimer-link"},
             "queue": [{"number": 1, "title": "Zwei"}],
+            "recent": [{"number": 1, "title": "Gestern", "link": null}],
+            "playlists": [{"name": "Liste", "titles": 3}],
+            "reconnecting": true,
             "waiting": 1,
             "volume": 100,
             "notice": "http://intern",
         });
         let page = view(&link, "Luna", &state);
         let page = std::str::from_utf8(&page).unwrap();
-        for inside in ["Geheim", "4711", "intern", "volume", "listeners"] {
+        for inside in [
+            "Geheim",
+            "4711",
+            "intern",
+            "volume",
+            "listeners",
+            "geheime",
+            "login",
+            "Gestern",
+            "Liste",
+        ] {
             assert!(!page.contains(inside), "{inside}");
         }
         assert!(page.contains("\"connected\":true") && page.contains("Zwei"));

@@ -1,0 +1,113 @@
+/* Ladezustände in Fenstern und Kästen, Hilfe zur Seite und deutlichere Ränder.
+   Listen auf einer Seite zeigen ihre Platzhalter über .loads in appearance.css. */
+:root {
+  /* Rand von allem, was sich ausfüllen lässt: mindestens 3:1 zum Hintergrund. */
+  --edge: #7c899c;
+}
+:root[data-theme="dark"] {
+  --edge: #6d788d;
+}
+:root[data-palette="nord"] {
+  --edge: #93a0b5;
+}
+@media (prefers-contrast: more) {
+  :root {
+    --edge: #48556a;
+  }
+  :root[data-theme="dark"] {
+    --edge: #b4bdcc;
+  }
+}
+/* Gilt nur, wo app.css nichts Genaueres sagt, etwa bei Feldern ohne Rand. */
+input,
+textarea,
+select {
+  border-color: var(--edge);
+}
+:is(.search, .filter):not(:focus-within) {
+  border-color: var(--edge);
+}
+
+.skeleton {
+  display: grid;
+  gap: 10px;
+}
+.skeleton[hidden] {
+  display: none;
+}
+.skeleton > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.skeleton > i {
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: var(--round, 10px);
+  background: linear-gradient(100deg, var(--panel) 35%, var(--hover) 50%, var(--panel) 65%) 0 0 / 300% 100%;
+}
+.skeleton > i:nth-of-type(3n + 2) {
+  width: 86%;
+}
+.skeleton > i:nth-of-type(3n) {
+  width: 68%;
+}
+#home > .skeleton > i {
+  width: auto;
+  height: 96px;
+}
+#home > .skeleton > i:first-of-type {
+  height: 64px;
+}
+:is(.recent, .logList, .publicList) > .skeleton {
+  padding: 16px 20px;
+}
+#mapBlank > .skeleton {
+  width: min(320px, 80%);
+}
+.empty > button {
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton > i {
+    /* Was sofort da ist, soll nicht erst aufblitzen. */
+    animation:
+      appear 0.25s 0.15s backwards,
+      shimmer 1.8s linear infinite;
+  }
+}
+@media (forced-colors: active) {
+  .skeleton > i {
+    border-color: GrayText;
+  }
+}
+
+/* „#home“ in der Adresse ist auch die Kennung des Abschnitts. Beim Laden soll die Seite trotzdem
+   ganz oben beginnen und nicht unter dem Hinweis zur Einführung. */
+#home {
+  scroll-margin-top: 100vh;
+}
+
+#guideHere {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--round, 10px);
+  background: var(--field);
+}
+#guideHere h3 {
+  margin: 0 0 6px;
+}
+#guideHere ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+#guideHere li {
+  margin: 0;
+}
+#guideHere .setupTools {
+  margin-top: 12px;
+}

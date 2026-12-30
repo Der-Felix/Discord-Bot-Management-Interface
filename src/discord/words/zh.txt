@@ -6,6 +6,8 @@
 (ohne Text)	（无文字）
 **Bibliothek** · Zum Abspielen eine Nummer wählen	**曲库** · 选个编号来播放
 **Nur für das Team**\n	**仅限管理团队**\n
+**Zuletzt gespielt** · Noch einmal mit `/playlist recent` und der Nummer	**最近播放** · 用 `/playlist recent` 加编号再次播放
+**⭐ Deine Favoriten** · Abspielen mit `/playlist favorites`	**⭐ 你的收藏** · 用 `/playlist favorites` 播放
 0 bis 200, Standard: 100 (Originalqualität)	0 到 200，默认 100（原始音质）
 Ab diesem Level	从这个等级起
 Ab so vielen	达到这个数量起
@@ -34,6 +36,7 @@ Audio- oder Videodatei, maximal 25 MiB	音频或视频文件，最大 25 MiB
 Audit-Log einsehen	查看审核日志
 Auf YouTube suchen	在 YouTube 上搜索
 Auf diesem Bot ist noch kein Modul aktiv.	这个机器人还没有启用任何模块。
+Auf diesem Server ist kein Platz mehr für eigene Listen.	这个服务器已没有空间保存个人列表。
 Auf keinen Fall.	绝对不行。
 Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	我们共同的服务器里暂时没有团队接收消息。
 Aufnahme löschen statt senden	删除录音，不发送
@@ -127,7 +130,9 @@ Das Mindestalter darf höchstens 365 Tage sein.	最低账号年龄最多为 365 
 Das Mitglied ist ungültig.	该成员无效。
 Das Team hat gerade sehr viele Gespräche. Versuche es später.	管理团队现在对话太多，请稍后再试。
 Das Team hat gerade zu viele offene Bewerbungen.	管理团队现在待处理的申请太多了。
+Das Video oder der Livestream hat noch nicht begonnen.	视频或直播尚未开始。
 Das bleibt besser ein Geheimnis.	这个还是保密比较好。
+Das darf hier nur die Serververwaltung.	在这里只有服务器管理者可以这样做。
 Das darf nur das Team.	只有管理团队才能这样做。
 Das darf nur die DJ-Rolle.	只有 DJ 身份组才能这样做。
 Das dürfen nur Administratoren.	只有管理员才能这样做。
@@ -162,6 +167,8 @@ Deine Antwort	你的回复
 Deine Bewerbung liegt schon beim Team.	管理团队已经收到你的申请了。
 Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	你的消息无法送达，请稍后再试。
 Deine höchste Rolle muss über der des Mitglieds stehen.	你的最高身份组必须高于该成员的。
+Den Klang als Standard für diesen Server merken oder vergessen	将当前音效设为此服务器的默认值，或取消默认值
+Den Standard ändert nur die Serververwaltung.	只有服务器管理者可以更改默认设置。
 Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	API 密钥被拒绝，运营者需要在控制面板中检查。
 Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	间隔至少要十分钟，例如 `12h`。
 Der Bot bleibt dauerhaft in deinem Sprachkanal	机器人会一直待在你的语音频道里
@@ -200,6 +207,10 @@ Die Musikbibliothek verweigert den Zugriff auf diese Datei.	曲库拒绝访问�
 Die Nachricht verschwindet gleich.	这条消息马上就会消失。
 Die Nutzer-ID ist ungültig.	用户 ID 无效。
 Die Rolle ist ungültig.	身份组无效。
+Die Seite antwortet gerade nicht. Versuch es später noch einmal.	网站目前没有响应。请稍后再试。
+Die Seite bremst gerade, weil zu viele Anfragen kamen. Versuch es in ein paar Minuten noch einmal.	请求过多，网站正在限速。请几分钟后再试。
+Die Seite hat den Download abgelehnt. Versuch es später noch einmal.	网站拒绝了下载。请稍后再试。
+Die Seite hat sich geändert, und yt-dlp kommt damit nicht zurecht. Meist hilft ein Update von yt-dlp.	网站已更改，yt-dlp 无法处理。更新 yt-dlp 通常有用。
 Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	机器人所在的电脑不支持语音输出。
 Die Sprachausgabe war leer.	语音输出为空。
 Die Sterne schweigen.	星星沉默不语。
@@ -221,6 +232,7 @@ Diese Karte gibt es nicht.	没有这张卡牌。
 Diese Karte willst du	你想要的卡牌
 Diese Kategorie gibt es nicht mehr.	这个分类已经不存在了。
 Diese Nachricht ist auf diesem Server nicht erlaubt.	这个服务器不允许发这条消息。
+Diese Nummer gibt es in der Liste nicht.	列表中没有这个编号。
 Diese Nummer gibt es nicht.	没有这个编号。
 Diese Nummer gibt es nicht. Schau in `/queue` nach.	没有这个编号。看看 `/queue` 吧。
 Diese Person ist nicht auf dem Server.	此人不在服务器里。
@@ -241,6 +253,7 @@ Diese Zahl gibt es nicht.	没有这个编号。
 Diesen Auslöser gibt es nicht.	没有这个触发词。
 Diesen Befehl gibt es nicht.	没有这个命令。
 Diesen Filter gibt es nicht.	没有这个过滤器。
+Diesen Klang gibt es nicht.	没有这个音效设置。
 Diesen Sound gibt es nicht mehr.	这个音效已经不存在了。
 Diesen Sound gibt es nicht.	没有这个音效。
 Diesen Sprachkanal gibt es nicht mehr.	这个语音频道已经不存在了。
@@ -248,12 +261,16 @@ Diesen Tag gibt es nicht.	没有这一天。
 Diesen Termin gibt es nicht mehr.	这个活动已经不存在了。
 Diesen Termin gibt es nicht oder er gehört dir nicht.	这个活动不存在，或者不是你的。
 Diesen Textkanal gibt es nicht mehr.	这个文字频道已经不存在了。
+Diesen Titel spielen	播放这一首
 Diesen YouTube-Kanal finde ich nicht.	找不到这个 YouTube 频道。
 Dieser Befehl funktioniert nur auf einem Server.	这个命令只能在服务器里使用。
 Dieser Filter war nicht aktiv.	这个过滤器本来就没开启。
 Dieser Kanal gehört nicht zu diesem Server.	这个频道不属于本服务器。
 Dieser Link ist in der Musikbibliothek nicht erlaubt.	曲库不允许使用这个链接。
 Dieser Link ist schon belegt. Nutze /play.	这个链接已经被占用了。请用 /play。
+Dieser Titel ist im Land des Servers gesperrt.	此内容在机器人所在的国家或地区被屏蔽。
+Dieser Titel ist kopiergeschützt und lässt sich nicht abspielen.	此内容有版权保护，无法播放。
+Dieser Titel ist wegen des Urheberrechts gesperrt.	此内容因版权原因被屏蔽。
 Dieser Vorschlag ist zu alt.	这条建议太久了。
 Dieses Angebot ist abgelaufen.	这个报价已经过期。
 Dieses Angebot ist nicht für dich.	这个报价不是给你的。
@@ -265,6 +282,12 @@ Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	游戏结束了。用 `/g
 Dieses Subreddit ist gerade nicht erreichbar.	这个 subreddit 暂时无法访问。
 Dieses Team nimmt gerade keine Nachrichten an.	这个团队目前不接收消息。
 Dieses Ticket ist schon geschlossen.	这个工单已经关闭了。
+Dieses Video gibt es nicht mehr.	此视频已不存在。
+Dieses Video gibt es nur mit YouTube Premium.	此视频仅限 YouTube Premium 观看。
+Dieses Video ist nur für angemeldete Erwachsene.	此视频仅限已登录的成年人观看。
+Dieses Video ist nur für zahlende Kanalmitglieder.	此视频仅限付费频道会员观看。
+Dieses Video ist privat.	此视频为私享视频。
+Dieses Video muss man kaufen oder leihen.	此视频需要购买或租借。
 Direkt zu einem Bereich	直接前往某个分类
 Discord ist nicht erreichbar.	无法连接 Discord。
 Discord-Datei nicht verfügbar. Bitte erneut hochladen.	Discord 文件不可用，请重新上传。
@@ -289,6 +312,7 @@ Du hast im Café ausgeholfen	你在咖啡馆帮了忙
 Du hast keine doppelten Karten.	你没有重复的卡牌。
 Du hast schon gewählt.	你已经选过了。
 Du hattest schon deinen Versuch.	你的机会已经用过了。
+Du kannst höchstens {MAX_LISTS} eigene Playlists speichern.	你最多可以保存 {MAX_LISTS} 个自己的播放列表。
 Du musst in einem Sprachkanal sein.	你得先进一个语音频道。
 Du nimmst nicht mehr teil.	你已经退出参与了。
 Du spielst hier nicht mit.	你不在这场游戏里。
@@ -297,7 +321,7 @@ Eher nicht.	还是算了吧。
 Eigene Audio- oder Videodatei, maximal 25 MiB	你自己的音频或视频文件，最大 25 MiB
 Eigene Befehle für diesen Server	本服务器的自定义命令
 Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	为本服务器保存你的文件，并在语音频道播放
-Eigene Playlists speichern und abspielen	保存并播放你自己的播放列表
+Eigene Playlist „{name}“ mit {} Titeln	自己的播放列表“{name}”，共 {} 首
 Eigene Räume	个人房间
 Eigene Sprachkanäle auf Zeit	你专属的临时语音频道
 Bekommt, wer den Befehl nutzt	授予使用该命令的人
@@ -310,14 +334,38 @@ Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `
 Dieser Befehl ist ausgeschaltet.	这个命令已关闭。
 Eigener Befehl	自定义命令
 Eigener Befehl dieses Servers	本服务器的自定义命令
+Eine Rolle steht doppelt in der Liste.	列表中有重复的身份组。
 Eine Schaltfläche braucht eine Beschriftung.	按钮需要一个标签文字。
+Einzelne Favoriten entfernst du mit `/playlist favorites`.	用 `/playlist favorites` 移除单首收藏。
+Einzelne Titel merkst du dir mit `/playlist like`.	用 `/playlist like` 收藏单首歌曲。
+Favoriten	收藏
+Favoriten: {} Titel	收藏：{} 首
+Gilt sofort für alle im Kanal und bleibt gespeichert.	立即对频道内所有人生效，并会保存。
+Gilt sofort für alle im Kanal. Die nächste Wiedergabe beginnt wieder mit dem Standard dieses Servers.	立即对频道内所有人生效。下次播放将重新使用此服务器的默认设置。
+Hier lief noch nichts.	这里还没有播放过任何内容。
+Höchstens {MAX_DJS} DJ-Rollen je Server.	每个服务器最多 {MAX_DJS} 个 DJ 身份组。
+Mehr als {MAX_FAVOURITES} Favoriten gehen nicht.	收藏最多 {MAX_FAVOURITES} 首。
+Merkt den laufenden Titel in deinen Favoriten	将当前歌曲加入你的收藏
+Noch keine Favoriten. Merke dir den laufenden Titel mit `/playlist like`.	还没有收藏。用 `/playlist like` 收藏当前歌曲。
+Nummer, die aus der Liste soll	要从列表中移除的编号
+Nur diesen Titel spielen	只播放这一首
+Nur du siehst und spielst sie	仅你可以查看和播放
 Nur wer den Befehl nutzt, sieht die Antwort	只有使用命令的人能看到回复
+Playlists, Favoriten und zuletzt gespielte Titel	播放列表、收藏和最近播放
 Schaltet einen Befehl aus oder wieder ein	关闭或重新开启某个命令
+Spielt deine Favoriten oder entfernt einen davon	播放你的收藏或移除其中一首
 Steht in Discord unter dem Namen	在 Discord 中显示在名称下方
 Um wen es geht	关于谁
+Von dieser Seite kann ich nichts abspielen.	我无法播放这个网站的内容。
 Wartezeit je Mitglied, z. B. 30s oder 5m	每位成员的冷却时间，例如 30s 或 5m
 YouTube verlangt gerade eine Anmeldung.	YouTube 目前要求登录。
+Zeigt die Playlists dieses Servers und deine eigenen	显示此服务器和你自己的播放列表
+Zeigt, was zuletzt lief, oder spielt es noch einmal	显示最近播放的内容，或再次播放
+Zuletzt gespielt	最近播放
 Zum Beispiel #5865f2	例如 #5865f2
+`{name}` – {count} Titel, nur für dich	`{name}`：{count} 首，仅你可见
+entfernen	移除
+standard	默认
 Überschrift, macht daraus eine Karte	标题（填写后变为卡片样式）
 Eigener Sound vom Soundboard	来自音效板的自定义音效
 Ein * allein würde alle Links erlauben.	单独一个 * 会放行所有链接。
@@ -916,7 +964,6 @@ Zeigt Informationen über diesen Server	查看服务器信息
 Zeigt Informationen über ein Mitglied	查看成员信息
 Zeigt alle Abos	查看所有订阅
 Zeigt alle Antworten	查看所有自动回复
-Zeigt alle Playlists dieses Servers	查看本服务器所有播放列表
 Zeigt alle Sounds als Schaltflächen	以按钮形式显示所有音效
 Zeigt alle Verknüpfungen	查看所有关联
 Zeigt alle eigenen Befehle	查看所有自定义命令
@@ -1001,7 +1048,7 @@ Zählkanal: gemeinsam immer eins weiter	数数频道：大家一起，每次加�
 `/ticket` – Support-Tickets	`/ticket` – 支持工单
 `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`、`/untimeout`、`/kick`、`/ban`、`/unban`、`/warn` – 管理成员\n`/clear`、`/slowmode`、`/lock`、`/unlock`、`/nick` – 频道与昵称
 `/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` 或右键点击消息 – 翻译
-`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`、`/play`、`/pause`、`/resume`、`/skip`、`/stop`、`/queue` – 音乐\n`/nowplaying`、`/loop`、`/shuffle`、`/seek`、`/remove` – 控制\n`/autoplay`、`/lyrics` – 连续播放、歌词\n`/volume` – 音量、低音、高音和特效\n`/playlist save|play|show|list|delete` – 你的播放列表\n`/sound play|list|intro` – 音效板
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist` – Playlists, Favoriten und zuletzt gespielte Titel\n`/sound play|list|intro` – Soundboard	`/upload`、`/play`、`/pause`、`/resume`、`/skip`、`/stop`、`/queue` – 音乐\n`/nowplaying`、`/loop`、`/shuffle`、`/seek`、`/remove` – 控制\n`/autoplay`、`/lyrics` – 连续播放、歌词\n`/volume` – 音量、低音、高音和特效\n`/playlist` – 播放列表、收藏和最近播放\n`/sound play|list|intro` – 音效板
 `/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – 欢迎语、图片、身份组和告别语
 den Elefanten	大象
 den Frosch	青蛙
@@ -1046,6 +1093,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp 无法加载这个链接。
 ▶️ Weiter geht's.	▶️ 继续播放。
 ♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ 队列放完后，我会找相似的曲目。
 ⚙️ Einrichtung	⚙️ 设置
+⚠️ Die Verbindung zum Sprachkanal ist abgebrochen und kam nicht zurück. Starte die Musik mit `/play` neu.	⚠️ 与语音频道的连接已中断且未能恢复。请用 `/play` 重新开始播放。
 ⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ 所选频道或身份组已被删除，请重新选择。
 ⚠️ Verwarnt	⚠️ 已警告
 ✂️ Schere	✂️ 剪刀
@@ -1066,10 +1114,15 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp 无法加载这个链接。
 ➕ Kanal erstellt	➕ 频道已创建
 ➕ Raum öffnen	➕ 开一个房间
 ➕ Rolle erstellt	➕ 身份组已创建
+➕ {title} folgt.	➕ 接下来播放 {title}。
 ➖ Kanal gelöscht	➖ 频道已删除
 ➖ Rolle gelöscht	➖ 身份组已删除
 ➡️ Wiederholung aus	➡️ 循环已关闭
 ⭐ Dein Level	⭐ 你的等级
+⭐ Favoriten	⭐ 收藏
+⭐ Merken	⭐ 收藏
+⭐ {title} ist schon in deinen Favoriten.	⭐ {title} 已在你的收藏中。
+⭐ {title} steht jetzt in deinen Favoriten. Abspielen mit `/playlist favorites`.	⭐ 已收藏 {title}。用 `/playlist favorites` 播放。
 🃏 Blackjack	🃏 二十一点
 🌐 Übersetzung	🌐 翻译
 🎂 Geburtstage	🎂 生日
@@ -1077,6 +1130,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp 无法加载这个链接。
 🎉 {user} ist jetzt Level **{level}**!	🎉 {user} 升到 **{level}** 级啦！
 🎙️ Eure Aufnahme:	🎙️ 你的录音：
 🎚️ Klang	🎚️ 声音
+🎧 DJs sind jetzt {roles}. Sie und die Serververwaltung steuern die Musik, andere stimmen mit `/skip` ab. Einzelne Rechte stellst du im Dashboard ein.	🎧 现在的 DJ 是 {roles}。他们和服务器管理者控制音乐，其他人用 `/skip` 投票。各项权限可在控制面板中设置。
 🎫 Support	🎫 支持
 🎭 Rollen geändert	🎭 身份组有变动
 🎴 Größte Sammlungen	🎴 收藏最多
@@ -1833,7 +1887,6 @@ Du schreibst jetzt an **{}**.	你现在正在给 **{}** 发消息。
 ✅ Gesendet an **{}**.	✅ 已发送给 **{}**。
 {ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> 给团队发了消息。
 ✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ **{}** 的团队已收到你的消息，回复会发到这里。
-Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	现在只有 <@&{role}> 和服务器管理员能控制音乐。大家仍可点歌，`/skip` 发起投票。
 Der nächste Titel wird geladen, {n} warten.	正在加载下一首，还有 {n} 首在等待。
 🔀 {n} Titel gemischt.	🔀 已打乱 {n} 首曲目。
 🗑️ {title} entfernt.	🗑️ 已移除 {title}。
@@ -1870,7 +1923,7 @@ Höchstens {MAX_PLAYLISTS} Playlists je Server.	每个服务器最多 {MAX_PLAYL
 Höchstens {MAX_SOUNDS} Sounds je Server.	每个服务器最多 {MAX_SOUNDS} 个音效。
 **Soundboard** · {} Sounds	**音效板** · {} 个音效
 Die Datei ist zu groß (höchstens {} MiB).	文件太大了（最大 {} MiB）。
-**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**音量：**{} %\n**低音：**{bass}\n**高音：**{treble}\n**特效：**{effect}\n\n立即对频道内所有人生效，并会保存。
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}	**音量：**{} %\n**低音：**{bass}\n**高音：**{treble}\n**特效：**{effect}
 Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	已保留五分钟 · `{id}`\n在这里使用 {cmd}，只选**文件**。我会把你上传的内容指定给这个链接。
 Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	使用 {cmd}，在**文件**处选择你的音频或视频文件。也可以用**链接**指定 YouTube 或 Spotify 链接。
 {action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\n最大 25 MiB。文件会一直保留给本服务器使用。先进语音频道，我就能马上播放。

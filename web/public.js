@@ -86,7 +86,7 @@ function publicBots(all) {
     if (on && owns) row.append(button("sliders", "Was Besucher sehen", () => openUptime(bot)));
     list.append(row);
   }
-  if (!bots.length) list.append(make("p", "hint", connected ? "Noch gibt es keinen Bot." : connected === false ? "Keine Verbindung zum Server." : "Bots werden geladen …"));
+  if (!bots.length) list.append(connected === undefined ? skeleton("Bots werden geladen …") : make("p", "hint", connected ? "Noch gibt es keinen Bot." : "Keine Verbindung zum Server."));
   return panel("Welche Bots stehen darauf?", null, list);
 }
 function publicFront(now) {

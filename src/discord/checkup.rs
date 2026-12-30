@@ -76,11 +76,16 @@ pub async fn run(bot: &Bot, http: &Http) -> Vec<Finding> {
     all.push(finding(State::Good, "Token", text));
 
     all.push(connection(bot));
-    let (intents, registered, music) =
-        futures::join!(intents(bot, http), registered(bot, http), music(bot));
+    let (intents, registered, music, cards) = futures::join!(
+        intents(bot, http),
+        registered(bot, http),
+        music(bot),
+        cards(bot)
+    );
     all.extend(intents);
     all.extend(registered);
     all.extend(music);
+    all.extend(cards);
     if bot.has("ai") && bot.ai_key().is_none() {
         let mut note = finding(
             State::Note,
@@ -182,6 +187,34 @@ async fn registered(bot: &Bot, http: &Http) -> Option<Finding> {
     );
     bad.help = Some("restart");
     Some(bad)
+}
+
+// Ein funktionierender Audiodecoder sagt nichts über Schriftarten und drawtext aus.
+async fn cards(bot: &Bot) -> Option<Finding> {
+    if !bot.has("levels") && !bot.has("welcome") {
+        return None;
+    }
+    let sample = super::card::Card {
+        avatar: None,
+        title: "Begrüßung".into(),
+        right: "Rang 1".into(),
+        lines: vec!["Test".into()],
+        bar: Some(0.5),
+    };
+    let png = super::card::render(&sample).await;
+    let title = "Bildkarten";
+    if png.is_some_and(|bytes| bytes.starts_with(b"\x89PNG")) {
+        return Some(finding(
+            State::Good,
+            title,
+            "FFmpeg konnte eine Testkarte mit Schrift zeichnen.",
+        ));
+    }
+    let mut hint = "Der Bot verwendet nur Text. Prüfe, ob FFmpeg den Filter „drawtext“ und eine passende Schriftart hat.".to_owned();
+    if cfg!(target_os = "macos") {
+        hint.push_str(" Unter macOS brauchst du dafür meist ffmpeg-full von Homebrew.");
+    }
+    Some(finding(State::Note, title, hint))
 }
 
 async fn music(bot: &Bot) -> Option<Finding> {

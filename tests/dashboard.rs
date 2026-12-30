@@ -51,10 +51,10 @@ async fn dashboard_is_self_contained() {
             "{path}"
         );
         let bytes = to_bytes(response.into_body(), 512 * 1024).await.unwrap();
-        assert_eq!(
-            bytes.as_ref(),
-            std::fs::read(format!("web{path}")).unwrap().as_slice(),
-            "{path}"
+        let current = std::fs::read(format!("web{path}")).unwrap();
+        assert!(
+            bytes.as_ref() == current.as_slice(),
+            "Eingebettete Datei weicht ab: {path}"
         );
     }
     for (path, mime, signature) in [

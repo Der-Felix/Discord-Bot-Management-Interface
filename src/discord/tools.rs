@@ -1,30 +1,38 @@
 //! Fremde Programme fuer die Musik: ob es sie gibt und wie alt sie sind.
 
-use std::time::{Duration, Instant};
+use std::{
+    path::PathBuf,
+    time::{Duration, Instant},
+};
 
 use serenity::all::Timestamp;
 
 use super::{checkup::State, music};
 
 /// So lange gilt ein Ergebnis. yt-dlp braucht zum Starten einige Sekunden.
-const FRESH: Duration = Duration::from_secs(600);
+pub(crate) const FRESH: Duration = Duration::from_secs(600);
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Tools {
-    ffmpeg: bool,
+    /// `None`: fehlt. Leer: Die Fassung ist nicht lesbar.
+    pub ffmpeg: Option<String>,
     /// Die Nummer von yt-dlp ist ein Datum, `2026.12.08`.
-    ytdlp: Option<String>,
+    pub ytdlp: Option<String>,
 }
 
-/// Fragt beide, wenn das Ergebnis alt ist.
-pub(crate) async fn tools() -> Tools {
+pub(crate) fn music_folder() -> PathBuf {
+    music::folder()
+}
+
+/// Fragt beide, wenn das Ergebnis aelter als `fresh` ist.
+pub(crate) async fn tools(fresh: Duration) -> Tools {
     static KNOWN: tokio::sync::Mutex<Option<(Instant, Tools)>> =
         tokio::sync::Mutex::const_new(None);
     let mut known = KNOWN.lock().await;
-    if let Some((_, tools)) = known.as_ref().filter(|(at, _)| at.elapsed() < FRESH) {
+    if let Some((_, tools)) = known.as_ref().filter(|(at, _)| at.elapsed() < fresh) {
         return tools.clone();
     }
-    let (ffmpeg, ytdlp) = tokio::join!(music::has_ffmpeg(), music::ytdlp_version());
+    let (ffmpeg, ytdlp) = tokio::join!(music::ffmpeg_version(), music::ytdlp_version());
     let tools = Tools { ffmpeg, ytdlp };
     *known = Some((Instant::now(), tools.clone()));
     tools
@@ -43,9 +51,15 @@ fn day(version: &str) -> Option<u64> {
 }
 
 impl Tools {
+    /// Alter von yt-dlp in Tagen. `today` zaehlt ab 1970.
+    pub fn age(&self, today: u64) -> Option<u64> {
+        let made = day(self.ytdlp.as_deref()?)?;
+        Some(today.saturating_sub(made))
+    }
+
     /// `today` in Tagen seit 1970, `old` in Tagen.
     pub fn judge(&self, today: u64, old: u64) -> (State, String) {
-        if !self.ffmpeg {
+        if self.ffmpeg.is_none() {
             let text = "FFmpeg fehlt. Ohne FFmpeg spielt kein Bot etwas ab. Lege es neben das Programm oder installiere es.";
             return (State::Bad, text.into());
         }
@@ -53,7 +67,7 @@ impl Tools {
             let text = "yt-dlp fehlt oder startet nicht. Hochgeladene Dateien und direkte Adressen laufen trotzdem.";
             return (State::Note, text.into());
         };
-        match day(version).map(|day| today.saturating_sub(day)) {
+        match self.age(today) {
             Some(age) if age > old => (
                 State::Note,
                 format!("yt-dlp {version} ist {age} Tage alt. Alte Fassungen scheitern oft an YouTube und anderen Seiten. Hol dir eine neue."),
@@ -75,6 +89,7 @@ mod tests {
             assert_eq!(day(odd), None, "{odd}");
         }
         let judge = |ffmpeg, version: Option<&str>| {
+            let ffmpeg = bool::then(ffmpeg, || "7.1".to_owned());
             let ytdlp = version.map(str::to_owned);
             Tools { ffmpeg, ytdlp }.judge(100, 60).0
         };

@@ -2,6 +2,17 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 1.0.0 (2026-12-30)
+
+- Vor dem Umstieg auf Datenbankformat 12 wird eine Sicherung erstellt und geprüft. Schlägt das fehl, bricht das Update ab. Bewahre die Kopie vor dem Update auf, falls du zur bisherigen Version zurückkehren möchtest.
+- Musik bekommt persönliche Playlists und Favoriten, einen Verlauf pro Server, mehrere DJ-Rollen, getrennte Musikrechte und einen Standardklang. Bei Verbindungsabbrüchen versucht der Bot, den Sprachkanal wieder zu erreichen.
+- Das Systemcenter unter Verwaltung fasst Versionen, Speicherplatz, Sicherungen und den Zustand der Bots zusammen. Für Support gibt es einen anonymisierten Bericht.
+- Begrüßungs- und Rangkarten passen die Schriftgröße für lange Namen an den verfügbaren Platz an.
+- Die geführte Einrichtung führt vom Discord Developer Portal bis zum Funktionstest und zur Sicherung.
+- Bei einem Bot mit Begrüßungen oder Rängen prüft die Diagnose mit einer Testkarte, ob FFmpeg Schrift zeichnen kann.
+- Die installierte Web-App bietet auf unterstützten Geräten Schnellzugriffe auf Dashboard, Bots und Aktivität.
+- Ein automatisierter Browser-Test prüft die Oberfläche in drei Größen. Vorabversionen erhalten ein separates Docker-Tag.
+
 ## 0.16.0 (2026-12-29)
 
 - Musik stoppt zuverlässiger. Nach einem Stopp oder dem Abschalten von Autoplay können bereits geladene Vorschläge nicht mehr nachträglich starten. Deine Wünsche bleiben vor automatischen Vorschlägen an der Reihe.

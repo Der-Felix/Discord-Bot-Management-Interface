@@ -19,6 +19,9 @@
     <link rel="stylesheet" href="/metrics.css" />
     <link rel="stylesheet" href="/configs.css" />
     <link rel="stylesheet" href="/rehearsal.css" />
+    <link rel="stylesheet" href="/states.css" />
+    <link rel="stylesheet" href="/setup.css" />
+    <link rel="stylesheet" href="/center.css" />
     <script src="/upload.js" defer></script>
     <script src="/import-help.js" defer></script>
     <script src="/app.js" defer></script>
@@ -35,6 +38,9 @@
     <script src="/metrics.js" defer></script>
     <script src="/configs.js" defer></script>
     <script src="/rehearsal.js" defer></script>
+    <script src="/states.js" defer></script>
+    <script src="/setup.js" defer></script>
+    <script src="/center.js" defer></script>
     <script src="/account.js" defer></script>
   </head>
   <body class="boot locked">
@@ -203,7 +209,7 @@
                 <button type="button" class="icon" id="mapIn" data-icon="plus" aria-label="Vergrößern" title="Vergrößern"></button>
               </div>
             </div>
-            <aside id="mapSide" aria-live="polite" aria-label="Auswahl"></aside>
+            <aside id="mapSide" aria-label="Auswahl"></aside>
           </div>
         </section>
         <section id="activity" hidden>
@@ -461,8 +467,10 @@
               </div>
               <a class="outline" href="#version">Version &amp; Updates</a>
             </div>
+            <div id="center"></div>
             <h3>Sicherheitscheck</h3>
             <div class="findings" id="safetyList" role="status"></div>
+            <div id="centerReport"></div>
           </div>
           <div data-part="entries" hidden>
             <div class="partHead"><p>Wer hat zuletzt was geändert? Einträge bleiben ein Jahr, Adressen und Namen gelöschter Konten 90 Tage.</p></div>
@@ -477,7 +485,7 @@
           <h2 id="draftTitle">Wie heißt dein Bot?</h2>
           <button type="button" class="icon close" aria-label="Schließen" data-icon="x"></button>
         </div>
-        <p>Mit dem Namen legst du einen Entwurf an. Die Bot-Map führt dich dann durch die Einrichtung.</p>
+        <p>Mit dem Namen legst du einen Entwurf an. Danach geht es Schritt für Schritt weiter.</p>
         <label
           >Bot-Name<input name="name" required maxlength="64" autocomplete="off" placeholder="z. B. Nova"
         /></label>
@@ -558,7 +566,10 @@
         </div>
         <p id="settingsIntro"></p>
         <label>Server<select id="settingsServer"></select></label>
-        <p id="settingsState" role="status">Kanäle und Rollen werden geladen …</p>
+        <div id="settingsState" class="skeleton" role="status">
+          <p>Kanäle und Rollen werden geladen …</p>
+          <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+        </div>
         <div id="settingsFields"></div>
         <p class="err" role="alert"></p>
         <div class="actions">
@@ -602,7 +613,10 @@
           <button type="button" role="tab" data-tab="local">Je Server</button>
         </div>
         <label id="personaPlace" hidden>Server<select id="personaServer"></select></label>
-        <p id="personaState" role="status" hidden>Das Profil wird bei Discord geladen …</p>
+        <div id="personaState" class="skeleton" role="status" hidden>
+          <p>Das Profil wird bei Discord geladen …</p>
+          <i aria-hidden="true"></i><i aria-hidden="true"></i>
+        </div>
         <div id="personaFields"></div>
         <p class="err" role="alert"></p>
         <div class="actions">
@@ -665,9 +679,12 @@
         </div>
         <label>Server<select id="playerServer"></select></label>
         <div id="playerFields">
+          <p id="playerBack" role="status" hidden>Die Verbindung zum Sprachkanal ist abgebrochen. Der Bot verbindet sich gerade neu.</p>
           <div id="playerNow">
+            <button type="button" class="icon starKey" id="playerStar" aria-label="Titel merken" hidden></button>
             <strong id="playerTrack"></strong>
             <small id="playerPlace"></small>
+            <small id="playerSource" hidden></small>
             <input type="range" id="playerSeek" min="0" value="0" aria-label="Stelle im Titel" />
             <div id="playerTime"><span></span><span></span></div>
           </div>
@@ -692,6 +709,25 @@
           <label class="check"><input type="checkbox" id="playerAuto" />Weiterspielen, wenn die Warteschlange leer ist</label>
           <h3>Warteschlange <span id="playerCount"></span></h3>
           <ol id="playerQueue"></ol>
+          <div id="playerShelves">
+            <details class="area songs" id="playerStars">
+              <summary><span><strong>Gemerkte Titel</strong><small>Mit dem Stern gemerkt, nur für dein Konto hier</small></span><span class="areaCount" id="playerStarCount"></span></summary>
+              <ol id="playerStarList" data-empty="Noch nichts gemerkt."></ol>
+            </details>
+            <details class="area songs" id="playerRecent">
+              <summary><span><strong>Zuletzt gespielt</strong><small>Was auf diesem Server lief</small></span><span class="areaCount" id="playerRecentCount"></span></summary>
+              <ol id="playerRecentList" data-empty="Hier lief noch nichts."></ol>
+              <button type="button" class="text" id="playerForget">Liste leeren</button>
+            </details>
+            <details class="area songs" id="playerLists">
+              <summary><span><strong>Playlists</strong><small>Für alle auf diesem Server</small></span><span class="areaCount" id="playerListCount"></span></summary>
+              <ol id="playerListList" data-empty="Noch keine Playlist."></ol>
+              <div class="line">
+                <input id="playerListName" maxlength="50" autocomplete="off" placeholder="Name der Playlist" aria-label="Name der Playlist" />
+                <button type="button" class="outline" id="playerKeep">Warteschlange speichern</button>
+              </div>
+            </details>
+          </div>
         </div>
         <details class="area" id="playerShare">
           <summary><span><strong>Mit anderen teilen</strong><small>Links, mit denen Gäste ohne Konto zuschauen, Titel wünschen oder steuern</small></span></summary>
@@ -1337,25 +1373,22 @@
         <h2>Erste Schritte</h2>
         <button class="icon close" aria-label="Schließen" data-icon="x"></button>
       </div>
+      <h3>So kommt ein Bot auf deinen Server</h3>
       <ol>
         <li>
-          Klicke auf „Bot erstellen“ und vergib einen Namen. Öffne in der Bot-Map „Token einrichten“. Erstelle
-          im
+          Lege im
           <a target="_blank" rel="noopener noreferrer" href="https://discord.com/developers/applications"
             >Discord Developer Portal ↗</a
           >
-          eine Anwendung. Kopiere unter „Bot“ den Bot-Token.
+          eine Anwendung an und kopiere unter „Bot“ den Token.
         </li>
+        <li>Trag ihn hier ein, wähle Module aus und starte den Bot.</li>
         <li>
-          Speichere den Token, aktiviere unter „Verwalten“ dein erstes Modul und starte den Bot. In der
-          Bot-Map öffnet ein Klick auf ein Modul die zugehörige Anleitung.
-        </li>
-        <li>
-          Klicke bei einem verbundenen Bot auf „Bot einladen“, wähle deinen Discord-Server und bestätige die
-          Installation. Prüfe die Rechte unter „Verwalten → Benötigte Discord-Rechte“. Neue Slash-Befehle
-          können etwas Zeit benötigen.
+          Lade den Bot auf deinen Discord-Server ein und gib dort <code>/menu</code> ein. Neue Slash-Befehle
+          brauchen manchmal etwas Zeit.
         </li>
       </ol>
+      <p>Die geführte Einrichtung begleitet dich durch alle Schritte und prüft, ob etwas fehlt.</p>
       <h3>Module</h3>
       <p>
         <code>/menu</code> führt Mitglieder per Schaltfläche durch alle Bereiche, <code>/help</code> zeigt die

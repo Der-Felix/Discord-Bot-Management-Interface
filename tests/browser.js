@@ -1,0 +1,162 @@
+async (step, width) => {
+  const find = (selector) => document.querySelector(selector);
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  // Prüft die Farbpaare nach Anwendung aller Stylesheets, einschließlich eigener Akzente.
+  function checkThemes() {
+    const ctx = document.createElement("canvas").getContext("2d", {willReadFrequently: true});
+    const theme = window.bmiTheme;
+    const original = theme.choice();
+    const css = getComputedStyle(document.documentElement);
+    function luminance(color) {
+      ctx.fillStyle = color === "white" ? color : css.getPropertyValue("--" + color);
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (channel) => {
+        const c = channel / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    const problems = [];
+    for (const mode of ["dark", "light", "amoled", "nord"]) {
+      theme.choose(mode);
+      for (const accent of ["", "#ffffff", "#000000", "#777777", "#ffcc00", "#0066ff"]) {
+        theme.paint({accent});
+        for (const [front, back] of [["ink","bg"], ["muted","panel"], ["sub","panel"], ["accent","panel"], ["white","fill"]]) {
+          const a = luminance(front), b = luminance(back);
+          const ratio = (Math.max(a,b) + 0.05) / (Math.min(a,b) + 0.05);
+          if (ratio < 4.5) problems.push([mode,accent,front,back,ratio.toFixed(2)]);
+        }
+      }
+    }
+    theme.paint({});
+    theme.choose(original);
+    if (problems.length) throw Error(JSON.stringify(problems));
+  }
+  async function until(check, label) {
+    for (let n = 0; n < 100; ++n) {
+      if (check()) return;
+      await pause(50);
+    }
+    throw Error(label + " " + find("#gateForm .err")?.textContent);
+  }
+  async function fits(label) {
+    await document.fonts.ready;
+    await pause(150);
+    const root = document.documentElement;
+    if (innerWidth !== width || root.scrollWidth > root.clientWidth + 1)
+      throw Error(label + " Breite " + root.clientWidth + "/" + root.scrollWidth + " statt " + width);
+  }
+  if (step === "login") {
+    const first = width === 390;
+    await until(() => !find("#gate").hidden && find("#gateRepeat").hidden !== first, "Anmeldeformular");
+    await fits("Anmeldung");
+    const form = find("#gateForm");
+    form.elements.name.value = "BrowserTest";
+    form.elements.password.value = "Lokaler-Test-2026!Quarz";
+    if (first) form.elements.repeat.value = form.elements.password.value;
+    form.requestSubmit();
+    await until(() => find("#gate").hidden && find("#home").childElementCount, "Dashboard");
+    await fits("Übersicht");
+    await until(() => !document.body.classList.contains("boot"), "Seitenaufbau");
+  } else if (step === "navigation") {
+    if (width === 390) {
+      find('#rail a[href="#bots"]').click();
+      find("#another").click();
+      await until(() => find("#draft").open, "Bot erstellen");
+      const draft = find("#draftForm");
+      draft.elements.name.value = "Testbot";
+      draft.requestSubmit();
+      await until(() => !find("#draft").open, "Entwurf speichern");
+      await until(() => find("#setupGuide")?.open, "Einrichtung für Entwurf");
+      find("#setupGuide .close").click();
+    }
+    const response = await fetch("/api/bots");
+    const bots = await response.json();
+    if (!response.ok || bots.length !== 1 || bots[0].name !== "Testbot" || bots[0].has_token !== false ||
+        bots[0].level !== "owner" || bots[0].status !== "stopped" || typeof bots[0].id !== "string")
+      throw Error("Entwurf nach Anmeldung");
+    for (const hash of ["board","bots","map","modules","log","public","users","version","home"]) {
+      const link = find('#rail a[href="#' + hash + '"][data-icon]');
+      link.click();
+      await until(() => link.getAttribute("aria-current") === "page", hash);
+      await fits(hash);
+      if (hash === "users") {
+        find('#people [data-tab="safety"]').click();
+        await until(() => !find("#safety").hidden && find("#center").textContent.includes("FFmpeg"), "Systemcenter");
+        await fits("Systemcenter");
+        const report = await (await fetch("/api/center/report")).json();
+        if (report.report !== "discord-bmi" || JSON.stringify(report).includes("Testbot"))
+          throw Error("Diagnosebericht");
+      }
+    }
+    find("#help").click();
+    const setup = [...document.querySelectorAll("#guide button")].find((item) => item.textContent.includes("Geführte Einrichtung"));
+    setup.click();
+    await until(() => find("#setupGuide")?.open, "Einrichtung");
+    const steps = document.querySelectorAll("#setupGuide .setupStep");
+    if (steps.length !== 7) throw Error("Einrichtung unvollständig");
+    for (const item of steps) {
+      item.click();
+      await until(() => item.getAttribute("aria-current") === "step", item.textContent);
+      await fits(item.textContent);
+      const dialog = find("#setupGuide");
+      if (dialog.scrollWidth > dialog.clientWidth + 1) throw Error("Dialog zu breit " + item.textContent);
+    }
+    find("#setupGuide").close();
+    // Ein lokaler Zustand ohne Audio oder Netz. Die Favoriten verwenden die echte Konto-API.
+    const player = find("#player");
+    const now = {
+      title: "Testtitel", length: 60, seconds: 5, paused: false,
+      source: {site: "YouTube", login: "server"}, link: "https://www.youtube.com/watch?v=test1234567",
+    };
+    const sample = {
+      now, channel: "1", channels: [{id:"1",name:"Testkanal",listeners:1}],
+      recent: [{number:1,title:now.title,link:now.link}], playlists: [{name:"Testliste",titles:1}],
+      queue: [], waiting: 0, reconnecting: true, repeat: "aus", autoplay: false,
+      levels: ["aus"], effects: ["aus"], bass: "aus", treble: "aus", effect: "aus",
+      volume: 70, max_volume: 100,
+    };
+    player.showModal();
+    showPlayer(sample);
+    if (!find("#playerSource").textContent.includes("dieses Servers") || find("#playerBack").hidden)
+      throw Error("Musikquelle oder Verbindungsstatus fehlt");
+    const star = find("#playerStar");
+    if (star.getAttribute("aria-pressed") !== String(width !== 390)) throw Error("Favoriten nach Anmeldung");
+    if (width !== 820) {
+      star.click();
+      await until(() => star.getAttribute("aria-pressed") === String(width === 390), "Favorit ändern");
+    }
+    for (const id of ["playerRecent","playerLists","playerStars"]) find("#" + id).open = true;
+    await fits("Player");
+    if (player.scrollWidth > player.clientWidth + 1) throw Error("Musikfenster zu breit");
+    showPlayer({...sample, now:null, reconnecting:false});
+    if (!find("#playerSource").hidden || !find("#playerBack").hidden || !star.hidden) throw Error("Veraltete Musikanzeige");
+    player.close();
+    document.dispatchEvent(new KeyboardEvent("keydown", {key:"k",ctrlKey:true,bubbles:true}));
+    await until(() => document.activeElement === find("#jumpInput"), "Suche per Tastatur");
+    find("#jump").close();
+    find("#account").click();
+    find('#login [data-tab="look"]').click();
+    await until(() => !find("#lookForm").hidden && find("#appNote").textContent, "Installation");
+    if (width === 1440) checkThemes();
+    const manifest = await (await fetch(find('link[rel="manifest"]').href)).json();
+    if (manifest.display !== "standalone" || manifest.start_url !== "/") throw Error("Manifest");
+    for (const shortcut of manifest.shortcuts) {
+      const url = new URL(shortcut.url, location.href);
+      if (url.origin !== location.origin || url.pathname !== "/" || !find('#rail a[href="' + url.hash + '"]'))
+        throw Error(shortcut.url);
+    }
+    for (const icon of manifest.icons) {
+      const image = new Image();
+      image.src = icon.src;
+      await image.decode();
+      if (image.width + "x" + image.height !== icon.sizes) throw Error(icon.src);
+    }
+  } else if (step === "logout") {
+    find("#signOut").click();
+  } else {
+    await until(() => !find("#gate").hidden && find("#gateRepeat").hidden, "Abmeldung");
+    if ((await fetch("/api/bots")).status !== 401) throw Error("Sitzung nach Abmeldung");
+  }
+  return true;
+}

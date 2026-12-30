@@ -664,7 +664,11 @@ mod tests {
             ),
             (
                 "music",
-                json!({"dj": "11", "autoplay": true, "home": "4", "link": "https://example.org/radio"}),
+                json!({"djs": ["11", "10"],
+                       "rights": {"add": "everyone", "skip": "dj", "steer": "dj", "queue": "team",
+                                  "stop": "team", "sound": "dj", "lists": "everyone", "soundboard": "dj"},
+                       "standard": {"volume": 60, "bass": "leicht", "treble": "aus", "effect": "8d"},
+                       "autoplay": true, "home": "4", "link": "https://example.org/radio"}),
             ),
             (
                 "channels",
@@ -755,6 +759,12 @@ mod tests {
     fn daily(new: Value) -> Value {
         let base = json!({"channel": "1", "hour": 9, "thread": false, "role": null,
                           "questions": ["Und?"], "list": true});
+        changed(base, new)
+    }
+
+    fn music(new: Value) -> Value {
+        let base = json!({"djs": ["10"], "rights": {}, "standard": null,
+                          "autoplay": true, "home": null, "link": ""});
         changed(base, new)
     }
 
@@ -926,12 +936,24 @@ mod tests {
             ("confess", json!({"panel": "1", "pause": 5})),
             ("bump", json!({"on": true, "role": "12", "thanks": true})),
             ("bump", json!({"on": true, "channel": "3", "thanks": true})),
-            ("music", json!({"autoplay": true, "home": "1", "link": ""})),
+            ("music", music(json!({"home": "1"}))),
+            ("music", music(json!({"link": "http://127.0.0.1/"}))),
+            ("music", music(json!({"djs": ["12"]}))),
+            ("music", music(json!({"djs": ["10", "10"]}))),
+            ("music", music(json!({"rights": {"stop": "niemand"}}))),
+            ("music", music(json!({"rights": {"leave": "dj"}}))),
             (
                 "music",
-                json!({"autoplay": true, "link": "http://127.0.0.1/"}),
+                music(
+                    json!({"standard": {"volume": 201, "bass": "aus", "treble": "aus", "effect": "aus"}}),
+                ),
             ),
-            ("music", json!({"autoplay": true, "dj": "12", "link": ""})),
+            (
+                "music",
+                music(
+                    json!({"standard": {"volume": 90, "bass": "aus", "treble": "aus", "effect": "x"}}),
+                ),
+            ),
             ("reaction", json!({"title": "Rollen", "roles": ["10"]})),
             (
                 "reaction",

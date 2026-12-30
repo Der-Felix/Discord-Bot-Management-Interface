@@ -35,6 +35,8 @@ pub struct Discord {
     pub closed: AtomicBool,
     /// Neue Verbindungen enden spaeter hart (RST), wie bei einem Ausfall des Netzes.
     pub hard: AtomicBool,
+    /// Ereignisse fuer alle verbundenen Bots, etwa eine Nachricht.
+    pub events: broadcast::Sender<(&'static str, Value)>,
     /// Eigene Antworten je Pfad, etwa für Mitglieder, oder je Methode und Pfad.
     pub answers: Mutex<HashMap<String, (u16, Value)>>,
 }
@@ -55,6 +57,7 @@ pub async fn start(shards: u32, guilds: u64, members: u64) -> Arc<Discord> {
         calls: Mutex::default(),
         identified: Mutex::default(),
         cut: broadcast::channel(16).0,
+        events: broadcast::channel(256).0,
         closed: AtomicBool::new(false),
         hard: AtomicBool::new(false),
         answers: Mutex::default(),
@@ -115,6 +118,9 @@ async fn talk(discord: Arc<Discord>, stream: tokio::net::TcpStream) {
     };
     let (mut out, mut input) = ws.split();
     let mut cut = discord.cut.subscribe();
+    let mut events = discord.events.subscribe();
+    // `ready` vergibt 1 und 2.
+    let mut number = 2;
     let mut shard = u64::MAX;
     let hello = json!({"op": 10, "d": {"heartbeat_interval": 41250}});
     if out.send(Message::Text(hello.to_string())).await.is_err() {
@@ -126,6 +132,17 @@ async fn talk(discord: Arc<Discord>, stream: tokio::net::TcpStream) {
             Ok(n) = cut.recv() => {
                 if n == shard {
                     return;
+                }
+                continue;
+            }
+            event = events.recv() => {
+                // Vor der Anmeldung bekommt niemand etwas, und wer nicht nachkommt, verpasst es.
+                if let (Ok((name, data)), true) = (event, shard != u64::MAX) {
+                    number += 1;
+                    let event = json!({"op": 0, "s": number, "t": name, "d": data});
+                    if out.send(Message::Text(event.to_string())).await.is_err() {
+                        return;
+                    }
                 }
                 continue;
             }

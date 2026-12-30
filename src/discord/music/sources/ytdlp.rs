@@ -7,7 +7,7 @@
 //! Heimnetz und das ungeschützte Dashboard erreichen.
 use super::{
     audio::{decode, Pipe},
-    search, shorten,
+    search,
 };
 use crate::{
     discord::{
@@ -37,6 +37,8 @@ pub(super) const MISSING: &str = "yt-dlp fehlt beim Bot-Host.";
 const FAILED: &str = "yt-dlp konnte diesen Link nicht laden.";
 /// Mehr hilft Mitgliedern nicht. Was ein Admin tun kann, ergänzt das Dashboard.
 pub(super) const SIGN_IN: &str = "YouTube verlangt gerade eine Anmeldung.";
+pub(super) const AGE: &str = "Dieses Video ist nur für angemeldete Erwachsene.";
+pub(super) const MEMBERS: &str = "Dieses Video ist nur für zahlende Kanalmitglieder.";
 const MEDIA: &str = "media";
 /// Optionen des Betreibers im Musikordner, eine je Zeile wie in `yt-dlp.conf`.
 const CONFIG: &str = "yt-dlp.conf";
@@ -172,26 +174,28 @@ fn temporary(error: &str) -> bool {
         .any(|t| error.contains(t))
 }
 
-/// Warum es nicht ging: kurz für Discord und vollständig für das Protokoll.
+/// Die Originalmeldung kann private URLs und lokale Pfade enthalten.
+/// Nur die Einordnung behalten, auch für das Protokoll.
 #[derive(Debug, PartialEq)]
 pub(super) struct Failure {
     pub shown: String,
-    pub full: String,
+    retry: bool,
+    pub offline: bool,
 }
 
 impl From<&str> for Failure {
     fn from(text: &str) -> Self {
         Self {
             shown: text.into(),
-            full: text.into(),
+            retry: false,
+            offline: false,
         }
     }
 }
 
 impl Failure {
-    /// Hält den vollständigen Fehler im Protokoll des Bots fest.
     pub fn noted(self) -> String {
-        journal::note(Level::Warn, "music", &self.full);
+        journal::note(Level::Warn, "music", &self.shown);
         self.shown
     }
 }
@@ -201,7 +205,59 @@ fn wants_sign_in(line: &str) -> bool {
     line.contains("Sign in to confirm") && line.contains("not a bot")
 }
 
-/// Letzte Fehlerzeile von yt-dlp, für Discord gekürzt und ohne Markdown.
+/// Häufige Gründe in einfachen Worten.
+fn plainly(line: &str) -> Option<&'static str> {
+    let any = |all: &[&str]| all.iter().any(|part| line.contains(part));
+    // Genaue Gründe zuerst: Vor vielen steht zusätzlich „Video unavailable“.
+    Some(match line {
+        _ if wants_sign_in(line) => tr(SIGN_IN),
+        _ if any(&["confirm your age", "age-restricted", "inappropriate for some users"]) => {
+            tr(AGE)
+        }
+        _ if any(&["Music Premium", "YouTube Premium"]) => {
+            tr("Dieses Video gibt es nur mit YouTube Premium.")
+        }
+        _ if any(&["members-only", "available to this channel's members", "Join this channel"]) => {
+            tr(MEMBERS)
+        }
+        _ if any(&["requires payment"]) => tr("Dieses Video muss man kaufen oder leihen."),
+        _ if any(&["Private video", "This video is private"]) => tr("Dieses Video ist privat."),
+        _ if any(&[
+            "in your country",
+            "from your location",
+            "geo restriction",
+            "geo-restricted",
+        ]) =>
+        {
+            tr("Dieser Titel ist im Land des Servers gesperrt.")
+        }
+        _ if any(&["copyright"]) => tr("Dieser Titel ist wegen des Urheberrechts gesperrt."),
+        _ if any(&["DRM"]) => tr("Dieser Titel ist kopiergeschützt und lässt sich nicht abspielen."),
+        _ if any(&["Premieres in", "Premiere will begin", "event will begin"]) => {
+            tr("Das Video oder der Livestream hat noch nicht begonnen.")
+        }
+        _ if any(&["HTTP Error 429", "Too Many Requests", "rate-limited"]) => {
+            tr("Die Seite bremst gerade, weil zu viele Anfragen kamen. Versuch es in ein paar Minuten noch einmal.")
+        }
+        _ if any(&["Video unavailable", "video is unavailable", "has been removed", "no longer available", "has been terminated"]) => {
+            tr("Dieses Video gibt es nicht mehr.")
+        }
+        _ if any(&["Unsupported URL"]) => tr("Von dieser Seite kann ich nichts abspielen."),
+        _ if any(&["Requested format is not available", "Failed to extract any player response", "nsig extraction failed"]) => {
+            tr("Die Seite hat sich geändert, und yt-dlp kommt damit nicht zurecht. Meist hilft ein Update von yt-dlp.")
+        }
+        _ if any(&["HTTP Error 403"]) => {
+            tr("Die Seite hat den Download abgelehnt. Versuch es später noch einmal.")
+        }
+        _ if any(&["HTTP Error 404", "HTTP Error 410"]) => tr(super::NOTHING),
+        _ if any(&["timed out", "HTTP Error 5", "Connection refused", "Connection reset", "name resolution", "getaddrinfo failed"]) => {
+            tr("Die Seite antwortet gerade nicht. Versuch es später noch einmal.")
+        }
+        _ => return None,
+    })
+}
+
+/// Nur die letzte Fehlerzeile von yt-dlp auswerten.
 fn reason(stderr: &str) -> Failure {
     let Some(line) = stderr
         .lines()
@@ -210,18 +266,10 @@ fn reason(stderr: &str) -> Failure {
     else {
         return tr(FAILED).into();
     };
-    let short = line.split("; please report").next().unwrap_or(line);
-    let shown = match wants_sign_in(line) {
-        true => tr(SIGN_IN).into(),
-        false => format!(
-            "{} `{}`",
-            tr(FAILED),
-            shorten(&short.replace('`', "'"), 300)
-        ),
-    };
     Failure {
-        shown,
-        full: format!("yt-dlp: {line}"),
+        shown: plainly(line).unwrap_or_else(|| tr(FAILED)).into(),
+        retry: temporary(line),
+        offline: line.contains("not currently live"),
     }
 }
 
@@ -432,7 +480,7 @@ impl Tool {
             let dir = dir.join(attempt.to_string());
             fs::create_dir(&dir).await.map_err(|_| tr(FAILED))?;
             match self.fetch_once(entry, &dir).await {
-                Err(e) if attempt < ATTEMPTS && temporary(&e.full) => {
+                Err(e) if attempt < ATTEMPTS && e.retry => {
                     tracing::info!("yt-dlp: Versuch {attempt} abgelehnt, neuer Versuch");
                     tokio::time::sleep(Duration::from_millis(500) * attempt).await;
                     attempt += 1;
@@ -616,23 +664,52 @@ mod tests {
     #[test]
     fn errors_are_short_and_plain() {
         let text = "WARNING: x\nERROR: [a] 1: `Weg`; please report this issue on https://x\n";
-        assert_eq!(reason(text).shown, format!("{FAILED} `[a] 1: 'Weg'`"));
+        assert_eq!(reason(text), FAILED.into());
+        assert_eq!(
+            reason("ERROR: https://example.org/?token=privat"),
+            FAILED.into()
+        );
+        assert!(reason("ERROR: channel is not currently live").offline);
         assert_eq!(reason("kaputt"), FAILED.into());
     }
 
     #[test]
-    fn a_demanded_sign_in_is_said_plainly_and_logged_in_full() {
+    fn a_demanded_sign_in_is_said_plainly() {
         // YouTube schreibt den Apostroph mal gerade, mal gebogen.
         for quote in ["'", "’"] {
             let line = format!("[youtube] 90RLzVUuXe4: Sign in to confirm you{quote}re not a bot. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ");
             let found = reason(&format!("WARNING: x\nERROR: {line}\n"));
             assert_eq!(found.shown, SIGN_IN);
-            assert_eq!(found.full, format!("yt-dlp: {line}"));
-            assert!(!temporary(&found.full));
+            assert!(!found.retry);
         }
         // Eine Altersprüfung ist etwas anderes.
         let age = reason("ERROR: [youtube] x: Sign in to confirm your age");
-        assert!(age.shown.starts_with(FAILED));
+        assert_eq!(age.shown, AGE);
+    }
+
+    #[test]
+    fn common_errors_are_explained_without_the_original() {
+        for (line, wanted) in [
+            ("Private video. Sign in if you've been granted access to this video", "privat"),
+            ("Video unavailable. This video is private", "privat"),
+            ("Video unavailable. The uploader has not made this video available in your country", "Land"),
+            ("Video unavailable. This video contains content from X, who has blocked it on copyright grounds", "Urheberrecht"),
+            ("Video unavailable", "nicht mehr"),
+            ("Video unavailable. This video is no longer available because the YouTube account associated with this video has been terminated.", "nicht mehr"),
+            ("Join this channel to get access to members-only content like this video", "Kanalmitglieder"),
+            ("The following content is not available on this app: This video is only available to Music Premium members", "Premium"),
+            ("Premieres in 3 hours", "noch nicht begonnen"),
+            ("This live event will begin in 20 minutes.", "noch nicht begonnen"),
+            ("Unable to download webpage: HTTP Error 429: Too Many Requests", "bremst"),
+            ("unable to download video data: HTTP Error 403: Forbidden", "abgelehnt"),
+            ("[DRM] The requested site is known to use DRM protection.", "kopiergeschützt"),
+            ("Requested format is not available. Use --list-formats for a list", "Update"),
+            ("Unable to download API page: The read operation timed out", "antwortet gerade nicht"),
+        ] {
+            let found = reason(&format!("ERROR: [youtube] aqz-KE-bpKQ: {line}\n"));
+            assert!(found.shown.contains(wanted), "{line}: {}", found.shown);
+            assert!(!found.shown.contains('`') && !found.shown.contains("aqz"), "{line}");
+        }
     }
 
     #[tokio::test]
@@ -657,10 +734,8 @@ mod tests {
     #[test]
     fn only_download_errors_are_retried() {
         let text = "ERROR: unable to download video data: HTTP Error 403: Forbidden";
-        assert!(temporary(&reason(text).full));
-        assert!(!temporary(
-            &reason("ERROR: [youtube] x: Private video").full
-        ));
+        assert!(reason(text).retry);
+        assert!(!reason("ERROR: [youtube] x: Private video").retry);
         assert!(!temporary(MISSING));
     }
 

@@ -7,14 +7,17 @@ set -eu
 
 image=${1:?Name fehlt}
 version=${2:?Version fehlt}
-echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "$version ist keine Version." >&2; exit 1; }
+echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$' || { echo "$version ist keine Version." >&2; exit 1; }
 
 for arch in amd64 arm64; do
     skopeo copy --insecure-policy --quiet --retry-times 3 \
         "docker-archive:image-$arch.tar.gz" "docker://$image:$version-$arch" >&2
 done
-# latest ist immer die neueste Version, 1.2 und 1 bleiben in ihrer Reihe.
-docker buildx imagetools create \
-    --tag "$image:$version" --tag "$image:${version%.*}" --tag "$image:${version%%.*}" --tag "$image:latest" \
-    "$image:$version-amd64" "$image:$version-arm64" >&2
-docker buildx imagetools inspect "$image:latest" --format '{{.Manifest.Digest}}'
+# Eine Vorabversion bekommt ausschließlich ihren vollständigen Namen.
+set -- --tag "$image:$version"
+case "$version" in
+    *-rc.*) ;;
+    *) set -- "$@" --tag "$image:${version%.*}" --tag "$image:${version%%.*}" --tag "$image:latest" ;;
+esac
+docker buildx imagetools create "$@" "$image:$version-amd64" "$image:$version-arm64" >&2
+docker buildx imagetools inspect "$image:$version" --format '{{.Manifest.Digest}}'

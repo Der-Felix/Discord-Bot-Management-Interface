@@ -138,6 +138,7 @@ function initNavigate() {
     ["users", "shield", "Verwaltung", "admin", canManage, () => go("#users")],
     ["version", "download", "Version & Updates", "update neu änderungen", member, () => go("#version")],
     ["create", "plus", "Bot erstellen", "neu anlegen hinzufügen", () => !!canCreate(), () => newDraft()],
+    ["setup", "check", "Geführte Einrichtung", "einrichten schritt für schritt developer portal token verbinden intents rechte einladen einladung link module funktionstest prüfen sicherung", mayBmiSetup, () => openBmiSetup(botAt(activeId))],
     ["sources", "music", "Musikquellen", "youtube cookies adressen musik", mayOpenMusicSources, () => openMusicSources(activeId)],
     ["theme", "sun", "Hell oder dunkel", "farben modus dark light theme", () => true, () => $("#theme").click()],
     ["guide", "help", "Erste Schritte", "hilfe anleitung befehle", () => true, () => $("#guide").showModal()],
@@ -163,7 +164,7 @@ function initNavigate() {
       ["feeds", "feeds", "Feeds", "rss"],
       ["legal", "rules", "Rechtliches", "impressum datenschutz"],
       ["watchers", "pulse", "Überwachung", "schlüssel monitoring checkmk"],
-      ["safety", "check", "System", "prüfung zustand"],
+      ["safety", "check", "System", "prüfung zustand systemcenter wartung datenbank speicher ffmpeg yt-dlp diagnosebericht"],
       ["entries", "logs", "Verlauf", "änderungen wer"],
     ].map(([key, symbol, title, words]) => [
       "admin-" + key,
@@ -817,7 +818,7 @@ function initNavigate() {
             },
           ]
         : canCreate()
-          ? [{ title: "Dein erster Bot", text: "Hier legst du ihn an. Danach führt dich die Bot-Map durch die Einrichtung.", enter: () => go("#home"), target: () => seen($("#home .firstBot button")) }]
+          ? [{ title: "Dein erster Bot", text: "Hier startet die Einrichtung. Sie führt dich Schritt für Schritt bis zum ersten Befehl.", enter: () => go("#home"), target: () => seen($("#home .firstBot button")) }]
           : []),
       {
         title: "Das war’s",

@@ -273,8 +273,7 @@
   padding: 0 20px 20px;
 }
 .loads:empty::before,
-.loads:empty::after,
-body:has(#offline[hidden]) #home:not(:has(*))::after {
+.loads:empty::after {
   content: "";
   height: 78px;
   border: 1px solid var(--line);
@@ -284,15 +283,7 @@ body:has(#offline[hidden]) #home:not(:has(*))::after {
 :is(#publicBody, #versionBody):empty::after {
   height: 180px;
 }
-/* Auf der Übersicht steht bis dahin nur ein Satz. */
-#home:not(:has(*)) {
-  color: var(--muted);
-}
-body:has(#offline[hidden]) #home:not(:has(*))::after {
-  display: block;
-  height: 220px;
-  margin-top: 14px;
-}
+
 /* Nach einem Fehler lädt nichts mehr. */
 .err:not(:empty) ~ .loads:empty::before,
 .err:not(:empty) ~ .loads:empty::after,
@@ -306,8 +297,7 @@ body:has(#offline:not([hidden])) .loads:empty::after {
 /* Bewegung nur, wenn das Gerät sie nicht abbestellt hat */
 @media (prefers-reduced-motion: no-preference) {
   .loads:empty::before,
-  .loads:empty::after,
-  body:has(#offline[hidden]) #home:not(:has(*))::after {
+  .loads:empty::after {
     /* Was sofort da ist, soll nicht erst aufblitzen. */
     animation:
       appear 0.25s 0.15s backwards,

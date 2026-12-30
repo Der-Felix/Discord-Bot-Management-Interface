@@ -11,7 +11,7 @@ pub(super) use ytdlp::{Entry, Live};
 
 use super::{
     audio::{self, Audio},
-    cookies::{self, Owner},
+    cookies::{self, Login, Owner},
     is_public, library, parse_url, search, shorten, upload, url_allowed, PublicDns,
 };
 use reqwest::{header::CONTENT_TYPE, redirect, Client, ClientBuilder, StatusCode, Url};
@@ -187,6 +187,8 @@ pub(super) struct Titled {
     pub audio: Audio,
     pub title: String,
     pub entry: Entry,
+    /// Fehlt, wenn yt-dlp nichts damit zu tun hatte.
+    pub login: Option<Login>,
 }
 
 const NOTHING: &str = "Unter diesem Link gibt es nichts Abspielbares.";
@@ -207,13 +209,45 @@ impl Titled {
             audio,
             title,
             entry,
+            login: None,
+        }
+    }
+
+    fn with_login(self, login: Option<Login>) -> Self {
+        Self { login, ..self }
+    }
+}
+
+/// Woher ein Titel stammt: Name der Seite, sonst nur ihr Host. Pfad und Query können
+/// Zugangsdaten enthalten.
+pub(super) fn site(entry: &Entry) -> String {
+    if entry.link.starts_with("local://") {
+        return "file".into();
+    }
+    let Some(url) = parse_url(&entry.link) else {
+        return String::new();
+    };
+    match library::identify(&url) {
+        _ if library::is_youtube(&url) => "YouTube".into(),
+        Ok(Some(library::Item::Spotify(_))) => "Spotify".into(),
+        _ => {
+            let host = url.host_str().unwrap_or_default();
+            host.strip_prefix("www.").unwrap_or(host).to_owned()
         }
     }
 }
 
-fn track(path: PathBuf, entry: Entry) -> Found {
+/// Adresse zum Merken, nur bei Seiten ohne geheime Teile in der Adresse.
+pub(super) fn public_link(entry: &Entry) -> Option<String> {
+    let url = parse_url(&entry.link)?;
+    let item = library::identify(&url).ok().flatten()?;
+    Some(item.link())
+}
+
+fn track(path: PathBuf, entry: Entry, login: Option<Login>) -> Found {
     let title = shorten(&search::label(&path), 60);
-    Found::Track(Titled::new(Audio::File(path), format!("`{title}`"), entry))
+    let track = Titled::new(Audio::File(path), format!("`{title}`"), entry);
+    Found::Track(track.with_login(login))
 }
 
 /// Lädt einen einzelnen Link für das Soundboard nach `dir`.
@@ -258,7 +292,7 @@ pub(super) async fn live_title(owner: Owner, link: &str) -> Result<Option<String
     match tool.list(&Entry::new(link)).await {
         Ok(ytdlp::Listing::Single { title, live: true }) => Ok(Some(title)),
         Ok(_) => Ok(None),
-        Err(e) if e.full.contains("not currently live") => Ok(None),
+        Err(e) if e.offline => Ok(None),
         // Diese Frage kommt alle paar Minuten wieder und würde das Protokoll füllen.
         Err(e) => Err(e.shown),
     }
@@ -267,13 +301,18 @@ pub(super) async fn live_title(owner: Owner, link: &str) -> Result<Option<String
 /// Derselbe Grund für das Dashboard. Dort steht auch, was gegen eine verlangte Anmeldung
 /// hilft. Muss in der Sprache laufen, in der `text` entstand.
 pub(super) fn advice(text: String) -> String {
-    match text.strip_suffix(tr(ytdlp::SIGN_IN)) {
-        Some(start) => format!(
+    if let Some(start) = text.strip_suffix(tr(ytdlp::SIGN_IN)) {
+        return format!(
             "{start}{} Versuch es später noch einmal. Ein Admin kann unter „Musikquellen verwalten“ Cookies hinterlegen.",
             ytdlp::SIGN_IN
-        ),
-        None => text,
+        );
     }
+    for reason in [ytdlp::AGE, ytdlp::MEMBERS] {
+        if let Some(start) = text.strip_suffix(tr(reason)) {
+            return format!("{start}{reason} Dafür braucht der Bot Cookies von einem Konto, das es sehen darf. Ein Admin hinterlegt sie unter „Musikquellen verwalten“.");
+        }
+    }
+    text
 }
 
 /// Nächster abspielbarer Titel. Listen werden dabei an ihrer Stelle entfaltet.
@@ -316,6 +355,7 @@ async fn open(client: &Client, owner: Owner, entry: &Entry) -> Result<Found, Str
         Some(tool) => tool.home.clone(),
         None => owner.home(&root),
     };
+    let login = tool.is_some().then(|| owner.login(&root, &home));
     let mut video = false;
     if let Some(url) = &url {
         // Alle Schreibweisen eines Videolinks teilen sich eine Datei.
@@ -325,7 +365,7 @@ async fn open(client: &Client, owner: Owner, entry: &Entry) -> Result<Found, Str
         } else if entry.item.is_none() {
             if tool.is_none() {
                 if let Some(path) = obtain(&home, &sources, url, public()).await? {
-                    return Ok(track(path, entry));
+                    return Ok(track(path, entry, None));
                 }
             }
             let own = sources.iter().any(|s| within(s, url));
@@ -341,7 +381,7 @@ async fn open(client: &Client, owner: Owner, entry: &Entry) -> Result<Found, Str
         .and_then(|url| sources.iter().find(|s| within(s, url)));
     if let Some(path) = find(&cache_dir(&home).await?, &stem(source, &entry)).await {
         touch(&path);
-        return Ok(track(path, entry));
+        return Ok(track(path, entry, login));
     }
 
     // Einzelne Videos ohne Umweg laden, sonst zuerst nachsehen, was der Link enthält.
@@ -356,7 +396,7 @@ async fn open(client: &Client, owner: Owner, entry: &Entry) -> Result<Found, Str
     }
     if live.is_none() {
         if let Some(path) = import(&tool, &home, source, &entry).await? {
-            return Ok(track(path, entry));
+            return Ok(track(path, entry, login));
         }
         if video {
             let found = tool.list(&entry).await.map_err(ytdlp::Failure::noted)?;
@@ -368,7 +408,8 @@ async fn open(client: &Client, owner: Owner, entry: &Entry) -> Result<Found, Str
     let title = live.ok_or(tr(NOTHING))?.replace(['`', '\n', '\r'], " ");
     let title = format!("🔴 `{}`", shorten(&title, 60));
     let audio = Audio::Live(Box::new(tool.live(entry.link.clone())));
-    Ok(Found::Track(Titled::new(audio, title, entry)))
+    let live = Titled::new(audio, title, entry).with_login(login);
+    Ok(Found::Track(live))
 }
 
 /// Radiostreams haben kein Ende und keine Länge. Alles andere wird geladen.

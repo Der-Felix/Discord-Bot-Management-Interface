@@ -9,14 +9,13 @@ use std::{
     fs::{self, OpenOptions},
     io,
     path::{Path, PathBuf},
+    sync::{mpsc, Arc},
     time::Duration,
 };
 
 use rusqlite::{params, Connection, ErrorCode, OpenFlags, Transaction, TransactionBehavior};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-
-use std::sync::Arc;
 
 use crate::{
     auth, configs,
@@ -26,7 +25,7 @@ use crate::{
     uptime::{self, extras, feeds, queues},
 };
 
-const VERSION: i64 = 11;
+const VERSION: i64 = 12;
 /// So viele taegliche Sicherungen bleiben erhalten.
 const BACKUPS: usize = 14;
 /// So lange bleibt die Kopie von vor dem Update. Aufgeraeumt wird einmal am Tag, nach
@@ -58,7 +57,7 @@ CREATE TABLE data (
 ";
 
 /// Felder, die einzeln gespeichert werden, weil sie mit den Mitgliedern oder Tagen wachsen.
-const SPLIT: [(&str, &[&str]); 16] = [
+const SPLIT: [(&str, &[&str]); 17] = [
     ("custom", &["used"]),
     ("privacy", &["gone", "agreed"]),
     ("giveaways", &["all"]),
@@ -75,6 +74,7 @@ const SPLIT: [(&str, &[&str]); 16] = [
     ("fishing", &["anglers"]),
     ("temproles", &["all"]),
     ("bump", &["counts"]),
+    ("shelves", &["people"]),
 ];
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -229,7 +229,12 @@ impl Db {
                     tracing::warn!("Der Stand kommt aus der Sicherung {backup:?}");
                     return Ok(done);
                 }
-                Err(e) => tracing::error!("Sicherung {backup:?} ist nicht nutzbar: {e}"),
+                Err(Error::Broken(e)) => {
+                    tracing::error!("Sicherung {backup:?} ist beschädigt: {e}")
+                }
+                // Platzmangel oder eine neuere Fassung machen die Kopie nicht kaputt.
+                // Nie einen brauchbaren Stand durch eine leere Datenbank ersetzen.
+                Err(e) => return Err(e),
             }
             for end in ["", "-wal", "-shm"] {
                 let _ = fs::remove_file(beside(file, end));
@@ -251,12 +256,16 @@ impl Db {
             // Neu in 9: eigene Einstellungen je Konto, eigene Feeds und bleibende Protokolle.
             // Neu in 10: mehr Angaben auf der Statusseite und Links zur Warteschlange.
             // Neu in 11: Messwerte und Konfigurationsverlauf.
+            // Neu in 12: Mehrere DJ-Rollen und Rechte in den gespeicherten Musikdaten.
+            // Aeltere Fassungen wuerden die Regeln ignorieren und alle zum DJ machen.
             1..VERSION => {
                 // Ohne Kopie gaebe es nach dem Umbau keinen Weg zur alten Fassung zurueck.
-                match keep(&conn, file) {
-                    Ok(copy) => tracing::info!("Stand vor dem Update: {copy:?}"),
-                    Err(e) => tracing::warn!("Vor dem Update entstand keine Kopie: {e}"),
-                }
+                let copy = keep(&conn, file).map_err(|e| {
+                    Error::Other(format!(
+                        "Update abgebrochen. Die Sicherung vor dem Update ist fehlgeschlagen: {e}"
+                    ))
+                })?;
+                tracing::info!("Stand vor dem Update: {copy:?}");
                 let tx = conn.transaction()?;
                 match version {
                     1 => tx.execute_batch(auth::SCHEMA)?,
@@ -288,8 +297,10 @@ impl Db {
                     tx.execute_batch(extras::SCHEMA)?;
                     tx.execute_batch(queues::SCHEMA)?;
                 }
-                tx.execute_batch(metrics::SCHEMA)?;
-                tx.execute_batch(configs::SCHEMA)?;
+                if version < 11 {
+                    tx.execute_batch(metrics::SCHEMA)?;
+                    tx.execute_batch(configs::SCHEMA)?;
+                }
                 tx.pragma_update(None, "user_version", VERSION)?;
                 tx.commit()?;
             }
@@ -511,6 +522,89 @@ pub fn is_intact(file: &Path) -> Result<()> {
         file,
         OpenFlags::SQLITE_OPEN_READ_ONLY,
     )?)
+}
+
+/// Zustand der Datenbank und ihrer Sicherungen.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct Health {
+    /// `None`: Die Pruefung wurde nicht fertig.
+    pub intact: Option<bool>,
+    /// Fassung des Aufbaus, siehe `VERSION`.
+    pub format: i64,
+    /// Bytes samt der Datei `-wal`.
+    pub size: u64,
+    /// Bytes, die SQLite darin gerade nicht braucht.
+    pub spare: u64,
+    /// Beschaedigte Datenbanken, die `open` beiseitegelegt hat.
+    pub aside: usize,
+    pub backups: usize,
+    pub backup_size: u64,
+}
+
+/// Prueft die Datenbank im laufenden Betrieb, ohne etwas zu aendern. Dauert es laenger als
+/// `patience`, bricht die Pruefung ab. `None`: Die Datei gibt es nicht.
+pub fn health(file: &Path, patience: Duration) -> Option<Health> {
+    let bytes = |file: &Path| fs::metadata(file).map_or(0, |found| found.len());
+    if !file.is_file() {
+        return None;
+    }
+    let backups = backups(file);
+    let mut found = Health {
+        size: bytes(file) + bytes(&beside(file, "-wal")),
+        aside: aside(file),
+        backups: backups.len(),
+        backup_size: backups.iter().map(|backup| bytes(backup)).sum(),
+        ..Health::default()
+    };
+    let Ok(conn) = Connection::open_with_flags(file, OpenFlags::SQLITE_OPEN_READ_ONLY) else {
+        return Some(found);
+    };
+    let _ = conn.busy_timeout(Duration::from_secs(5));
+    let ask = |name: &str| {
+        conn.query_row(name, [], |r| r.get::<_, i64>(0))
+            .unwrap_or(0)
+    };
+    found.format = ask("PRAGMA user_version");
+    let spare = ask("PRAGMA freelist_count").saturating_mul(ask("PRAGMA page_size"));
+    found.spare = u64::try_from(spare).unwrap_or(0);
+
+    let (done, waiting) = mpsc::channel::<()>();
+    let handle = conn.get_interrupt_handle();
+    let watch = std::thread::Builder::new().name("pruefung".into());
+    // Ist die Pruefung fertig, faellt `done` weg und der Faden endet sofort.
+    let watch = watch.spawn(move || {
+        if waiting.recv_timeout(patience) == Err(mpsc::RecvTimeoutError::Timeout) {
+            handle.interrupt();
+        }
+    });
+    if watch.is_err() {
+        return Some(found);
+    }
+    let result = conn.query_row("PRAGMA quick_check(1)", [], |r| r.get::<_, String>(0));
+    drop(done);
+    found.intact = match result {
+        Ok(text) => Some(text == "ok"),
+        Err(e) => match e.sqlite_error_code() {
+            Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase) => Some(false),
+            _ => None,
+        },
+    };
+    Some(found)
+}
+
+fn aside(file: &Path) -> usize {
+    let start = beside(file, ".defekt-");
+    let start = start.file_name().unwrap_or_default().to_string_lossy();
+    let folder = match file.parent() {
+        Some(folder) if !folder.as_os_str().is_empty() => folder,
+        _ => Path::new("."),
+    };
+    let names = fs::read_dir(folder).into_iter().flatten().flatten();
+    let names = names.map(|entry| entry.file_name().to_string_lossy().into_owned());
+    names
+        .filter(|name| name.starts_with(&*start))
+        .filter(|name| !name.ends_with("-wal") && !name.ends_with("-shm"))
+        .count()
 }
 
 /// Wann die letzte Sicherung entstand, in Sekunden seit 1970.
@@ -881,6 +975,35 @@ mod tests {
         assert_eq!(read().unwrap(), "Probe");
     }
 
+    #[test]
+    fn health_tells_a_broken_database_from_a_good_one() {
+        let folder = Folder::new();
+        let file = folder.db();
+        let wait = Duration::from_secs(20);
+        assert_eq!(health(&file, wait), None);
+        // Nachsehen legt nichts an.
+        assert!(!file.exists());
+
+        let (db, _) = Db::open(&file).unwrap();
+        db.back_up(1_800_000_000).unwrap();
+        let found = health(&file, wait).unwrap();
+        assert_eq!((found.intact, found.format), (Some(true), VERSION));
+        assert_eq!((found.backups, found.aside), (1, 0));
+        assert!(found.size > 0 && found.backup_size > 0);
+        drop(db);
+
+        for end in ["", "-wal"] {
+            fs::write(folder.0.join(format!("discord-bmi.db.defekt-x{end}")), "x").unwrap();
+        }
+        assert_eq!(health(&file, wait).unwrap().aside, 1);
+
+        fs::write(&file, "das ist keine Datenbank, sondern nur ein Satz").unwrap();
+        for end in ["-wal", "-shm"] {
+            let _ = fs::remove_file(beside(&file, end));
+        }
+        assert_eq!(health(&file, wait).unwrap().intact, Some(false));
+    }
+
     /// Jedes Modul mit Daten, so wie sie bis 0.2 in der JSON-Datei standen.
     fn old_state() -> Value {
         json!({"bots": [{
@@ -1099,6 +1222,29 @@ mod tests {
         };
         let mut files = fs::read_dir(&dir.0).unwrap();
         assert!(files.any(|f| aside(f.unwrap())));
+    }
+
+    #[test]
+    fn a_failed_backup_never_advances_the_database_version() {
+        let dir = Folder::new();
+        let file = dir.db();
+        let (db, _) = Db::open(&file).unwrap();
+        db.conn.pragma_update(None, "user_version", 11).unwrap();
+        drop(db);
+        // Ein Verzeichnis am Ziel verhindert das Umbenennen auch als Administrator.
+        fs::create_dir_all(kept(&file)).unwrap();
+        assert!(matches!(Db::open(&file), Err(Error::Other(e)) if e.contains("Sicherung")));
+        let version = |path: &Path| {
+            Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+                .unwrap()
+                .query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))
+                .unwrap()
+        };
+        assert_eq!(version(&file), 11);
+        fs::remove_dir(kept(&file)).unwrap();
+        drop(Db::open(&file).unwrap());
+        assert_eq!(version(&kept(&file)), 11);
+        assert_eq!(version(&file), VERSION);
     }
 
     #[test]

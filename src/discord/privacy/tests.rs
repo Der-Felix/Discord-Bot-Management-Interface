@@ -81,6 +81,10 @@ fn filled() -> Store {
             json!({"all": each(json!([{"role": "8", "until": 5}]))}),
         ),
         ("bump", json!({"counts": each(json!(3))})),
+        (
+            "shelves",
+            json!({"people": each(json!({"lists": {"party": []}}))}),
+        ),
     ];
     let mut parts: BTreeMap<_, _> = parts
         .into_iter()
@@ -112,14 +116,14 @@ fn a_forgotten_member_is_nowhere_and_all_others_stay() {
     let store = filled();
     let me = UserId::new(ME);
     let modules = with(&store, ME);
-    assert_eq!(modules.len(), 19, "{modules:?}");
+    assert_eq!(modules.len(), 20, "{modules:?}");
     assert_eq!(store.people(guild()).len(), 2);
     let others = store.about_member(guild(), UserId::new(OTHER)).len();
 
     store.forget_member(guild(), me, true);
     assert_eq!(with(&store, ME), [""; 0]);
     assert!(store.about_member(guild(), me).is_empty());
-    assert_eq!(with(&store, OTHER).len(), 19);
+    assert_eq!(with(&store, OTHER).len(), 20);
     // Wer von wem eingeladen wurde, gehört zu beiden.
     assert!(store.about_member(guild(), UserId::new(OTHER)).len() >= others - 2);
     assert_eq!(store.people(guild()).len(), 1);
@@ -131,7 +135,7 @@ fn members_cannot_get_rid_of_their_warnings_themselves() {
     let me = UserId::new(ME);
     let before = store.about_member(guild(), me);
     // Aus jedem Modul mit eigenen Daten steht etwas in der Auskunft.
-    assert!(before.len() >= 19, "{before:0?}");
+    assert!(before.len() >= 20, "{before:0?}");
     store.forget_member(guild(), me, false);
     let left = with(&store, ME);
     assert_eq!(left, ["cases", "modmail", "temproles", "tickets"]);

@@ -6,6 +6,8 @@
 (ohne Text)	(без текста)
 **Bibliothek** · Zum Abspielen eine Nummer wählen	**Библиотека** · Выбери номер для запуска
 **Nur für das Team**\n	**Только для команды**\n
+**Zuletzt gespielt** · Noch einmal mit `/playlist recent` und der Nummer	**Недавно играло** · Включить снова: `/playlist recent` и номер
+**⭐ Deine Favoriten** · Abspielen mit `/playlist favorites`	**⭐ Твоё избранное** · Включить через `/playlist favorites`
 0 bis 200, Standard: 100 (Originalqualität)	0–200, по умолчанию: 100 (оригинал)
 Ab diesem Level	С этого уровня
 Ab so vielen	Начиная с
@@ -34,6 +36,7 @@ Audio- oder Videodatei, maximal 25 MiB	Аудио- или видеофайл, д
 Audit-Log einsehen	Просмотр журнала аудита
 Auf YouTube suchen	Искать на YouTube
 Auf diesem Bot ist noch kein Modul aktiv.	У этого бота ещё нет активных модулей.
+Auf diesem Server ist kein Platz mehr für eigene Listen.	На этом сервере больше нет места для личных списков.
 Auf keinen Fall.	Ни за что.
 Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	На общих серверах сейчас ни одна команда не принимает сообщения.
 Aufnahme löschen statt senden	Удалить запись вместо отправки
@@ -127,7 +130,9 @@ Das Mindestalter darf höchstens 365 Tage sein.	Минимальный возр�
 Das Mitglied ist ungültig.	Участник указан неверно.
 Das Team hat gerade sehr viele Gespräche. Versuche es später.	У команды сейчас много разговоров. Попробуй позже.
 Das Team hat gerade zu viele offene Bewerbungen.	У команды сейчас слишком много открытых заявок.
+Das Video oder der Livestream hat noch nicht begonnen.	Видео или трансляция ещё не началась.
 Das bleibt besser ein Geheimnis.	Пусть лучше это останется тайной.
+Das darf hier nur die Serververwaltung.	Здесь это может только управление сервера.
 Das darf nur das Team.	Это может только команда.
 Das darf nur die DJ-Rolle.	Это может только роль DJ.
 Das dürfen nur Administratoren.	Это могут только администраторы.
@@ -162,6 +167,8 @@ Deine Antwort	Твой ответ
 Deine Bewerbung liegt schon beim Team.	Твоя заявка уже у команды.
 Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	Сообщение доставить не удалось. Попробуй позже.
 Deine höchste Rolle muss über der des Mitglieds stehen.	Твоя роль должна быть выше роли участника.
+Den Klang als Standard für diesen Server merken oder vergessen	Запомнить или забыть звук как стандарт этого сервера
+Den Standard ändert nur die Serververwaltung.	Стандарт меняет только управление сервера.
 Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	Ключ API отклонён. Оператору нужно проверить его в панели управления.
 Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	Интервал – не меньше десяти минут, например `12h`.
 Der Bot bleibt dauerhaft in deinem Sprachkanal	Бот всегда остаётся в твоём голосовом канале
@@ -200,6 +207,10 @@ Die Musikbibliothek verweigert den Zugriff auf diese Datei.	Медиатека �
 Die Nachricht verschwindet gleich.	Сообщение сейчас исчезнет.
 Die Nutzer-ID ist ungültig.	Неверный ID пользователя.
 Die Rolle ist ungültig.	Роль указана неверно.
+Die Seite antwortet gerade nicht. Versuch es später noch einmal.	Сайт сейчас не отвечает. Попробуй позже.
+Die Seite bremst gerade, weil zu viele Anfragen kamen. Versuch es in ein paar Minuten noch einmal.	Сайт притормаживает нас из-за слишком многих запросов. Попробуй через несколько минут.
+Die Seite hat den Download abgelehnt. Versuch es später noch einmal.	Сайт отклонил загрузку. Попробуй позже.
+Die Seite hat sich geändert, und yt-dlp kommt damit nicht zurecht. Meist hilft ein Update von yt-dlp.	Сайт изменился, и yt-dlp с ним не справляется. Обычно помогает обновление yt-dlp.
 Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	На компьютере бота нет синтеза речи.
 Die Sprachausgabe war leer.	Синтез речи ничего не выдал.
 Die Sterne schweigen.	Звёзды молчат.
@@ -221,6 +232,7 @@ Diese Karte gibt es nicht.	Такой карты не существует.
 Diese Karte willst du	Карта, которую хочешь
 Diese Kategorie gibt es nicht mehr.	Этой категории больше нет.
 Diese Nachricht ist auf diesem Server nicht erlaubt.	Такое сообщение на этом сервере запрещено.
+Diese Nummer gibt es in der Liste nicht.	Такого номера нет в списке.
 Diese Nummer gibt es nicht.	Такого номера не существует.
 Diese Nummer gibt es nicht. Schau in `/queue` nach.	Такого номера нет. Загляни в `/queue`.
 Diese Person ist nicht auf dem Server.	Этого человека нет на сервере.
@@ -241,6 +253,7 @@ Diese Zahl gibt es nicht.	Такого номера не существует.
 Diesen Auslöser gibt es nicht.	Такого триггера не существует.
 Diesen Befehl gibt es nicht.	Такой команды не существует.
 Diesen Filter gibt es nicht.	Такого фильтра не существует.
+Diesen Klang gibt es nicht.	Такой настройки звука нет.
 Diesen Sound gibt es nicht mehr.	Этого звука больше нет.
 Diesen Sound gibt es nicht.	Такого звука не существует.
 Diesen Sprachkanal gibt es nicht mehr.	Этого голосового канала больше нет.
@@ -248,12 +261,16 @@ Diesen Tag gibt es nicht.	Такого дня не существует.
 Diesen Termin gibt es nicht mehr.	Этого события больше нет.
 Diesen Termin gibt es nicht oder er gehört dir nicht.	Такого события нет, или оно не твоё.
 Diesen Textkanal gibt es nicht mehr.	Этого текстового канала больше нет.
+Diesen Titel spielen	Включить этот трек
 Diesen YouTube-Kanal finde ich nicht.	Не могу найти этот канал YouTube.
 Dieser Befehl funktioniert nur auf einem Server.	Эта команда работает только на сервере.
 Dieser Filter war nicht aktiv.	Этот фильтр не был включён.
 Dieser Kanal gehört nicht zu diesem Server.	Этот канал не с этого сервера.
 Dieser Link ist in der Musikbibliothek nicht erlaubt.	Эта ссылка запрещена в медиатеке.
 Dieser Link ist schon belegt. Nutze /play.	Эта ссылка уже занята. Используй /play.
+Dieser Titel ist im Land des Servers gesperrt.	Этот трек заблокирован в стране, где работает бот.
+Dieser Titel ist kopiergeschützt und lässt sich nicht abspielen.	Этот трек защищён от копирования, включить его нельзя.
+Dieser Titel ist wegen des Urheberrechts gesperrt.	Этот трек заблокирован из-за авторских прав.
 Dieser Vorschlag ist zu alt.	Это предложение слишком старое.
 Dieses Angebot ist abgelaufen.	Это предложение уже истекло.
 Dieses Angebot ist nicht für dich.	Это предложение не для тебя.
@@ -265,6 +282,12 @@ Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	Эта игра окон�
 Dieses Subreddit ist gerade nicht erreichbar.	Этот сабреддит сейчас недоступен.
 Dieses Team nimmt gerade keine Nachrichten an.	Эта команда сейчас не принимает сообщения.
 Dieses Ticket ist schon geschlossen.	Этот тикет уже закрыт.
+Dieses Video gibt es nicht mehr.	Этого видео больше нет.
+Dieses Video gibt es nur mit YouTube Premium.	Это видео доступно только с YouTube Premium.
+Dieses Video ist nur für angemeldete Erwachsene.	Это видео только для вошедших в аккаунт взрослых.
+Dieses Video ist nur für zahlende Kanalmitglieder.	Это видео только для платных спонсоров канала.
+Dieses Video ist privat.	Это видео закрыто.
+Dieses Video muss man kaufen oder leihen.	Это видео нужно купить или взять напрокат.
 Direkt zu einem Bereich	Сразу к разделу
 Discord ist nicht erreichbar.	Discord недоступен.
 Discord-Datei nicht verfügbar. Bitte erneut hochladen.	Файл из Discord недоступен. Загрузи его снова.
@@ -289,6 +312,7 @@ Du hast im Café ausgeholfen	Ты помогаешь в кафе
 Du hast keine doppelten Karten.	У тебя нет повторных карт.
 Du hast schon gewählt.	Выбор уже сделан.
 Du hattest schon deinen Versuch.	Твоя попытка уже использована.
+Du kannst höchstens {MAX_LISTS} eigene Playlists speichern.	Можно сохранить не больше {MAX_LISTS} своих плейлистов.
 Du musst in einem Sprachkanal sein.	Нужно быть в голосовом канале.
 Du nimmst nicht mehr teil.	Ты больше не участвуешь.
 Du spielst hier nicht mit.	Ты не участвуешь в этой игре.
@@ -297,7 +321,7 @@ Eher nicht.	Скорее нет.
 Eigene Audio- oder Videodatei, maximal 25 MiB	Твой аудио- или видеофайл, до 25 МиБ
 Eigene Befehle für diesen Server	Свои команды для этого сервера
 Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	Сохрани свой файл для этого сервера и включай его в голосовом канале
-Eigene Playlists speichern und abspielen	Сохраняй и слушай свои плейлисты
+Eigene Playlist „{name}“ mit {} Titeln	Свой плейлист «{name}», треков: {}
 Eigene Räume	Личные комнаты
 Eigene Sprachkanäle auf Zeit	Твои временные голосовые каналы
 Bekommt, wer den Befehl nutzt	Выдаётся тому, кто использует команду
@@ -310,14 +334,38 @@ Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `
 Dieser Befehl ist ausgeschaltet.	Эта команда отключена.
 Eigener Befehl	Своя команда
 Eigener Befehl dieses Servers	Своя команда этого сервера
+Eine Rolle steht doppelt in der Liste.	Одна роль указана в списке дважды.
 Eine Schaltfläche braucht eine Beschriftung.	Кнопке нужна подпись.
+Einzelne Favoriten entfernst du mit `/playlist favorites`.	Отдельные треки убирай из избранного через `/playlist favorites`.
+Einzelne Titel merkst du dir mit `/playlist like`.	Отдельные треки запоминай через `/playlist like`.
+Favoriten	Избранное
+Favoriten: {} Titel	Избранное: {} треков
+Gilt sofort für alle im Kanal und bleibt gespeichert.	Сразу действует для всех в канале и сохраняется.
+Gilt sofort für alle im Kanal. Die nächste Wiedergabe beginnt wieder mit dem Standard dieses Servers.	Действует сразу для всех в канале. Следующее воспроизведение снова начнётся со стандарта этого сервера.
+Hier lief noch nichts.	Здесь ещё ничего не играло.
+Höchstens {MAX_DJS} DJ-Rollen je Server.	Не больше {MAX_DJS} ролей диджея на сервер.
+Mehr als {MAX_FAVOURITES} Favoriten gehen nicht.	В избранном может быть не больше {MAX_FAVOURITES} треков.
+Merkt den laufenden Titel in deinen Favoriten	Добавляет текущий трек в избранное
+Noch keine Favoriten. Merke dir den laufenden Titel mit `/playlist like`.	В избранном пока пусто. Запомни текущий трек через `/playlist like`.
+Nummer, die aus der Liste soll	Номер, который нужно убрать из списка
+Nur diesen Titel spielen	Включить только этот трек
+Nur du siehst und spielst sie	Видишь и включаешь её только ты
 Nur wer den Befehl nutzt, sieht die Antwort	Ответ видит только тот, кто вызвал команду
+Playlists, Favoriten und zuletzt gespielte Titel	Плейлисты, избранное и недавние треки
 Schaltet einen Befehl aus oder wieder ein	Отключает или снова включает команду
+Spielt deine Favoriten oder entfernt einen davon	Включает избранное или убирает из него трек
 Steht in Discord unter dem Namen	Показывается под названием в Discord
 Um wen es geht	О ком речь
+Von dieser Seite kann ich nichts abspielen.	С этого сайта я ничего не могу включить.
 Wartezeit je Mitglied, z. B. 30s oder 5m	Кулдаун на участника, напр. 30s или 5m
 YouTube verlangt gerade eine Anmeldung.	YouTube сейчас требует входа в аккаунт.
+Zeigt die Playlists dieses Servers und deine eigenen	Показывает плейлисты этого сервера и твои
+Zeigt, was zuletzt lief, oder spielt es noch einmal	Показывает, что недавно играло, или включает снова
+Zuletzt gespielt	Недавно играло
 Zum Beispiel #5865f2	Например #5865f2
+`{name}` – {count} Titel, nur für dich	`{name}`: {count} треков, только для тебя
+entfernen	убрать
+standard	стандарт
 Überschrift, macht daraus eine Karte	Заголовок, делает из этого карточку
 Eigener Sound vom Soundboard	Свой звук из звуковой панели
 Ein * allein würde alle Links erlauben.	Одна * разрешила бы любую ссылку.
@@ -916,7 +964,6 @@ Zeigt Informationen über diesen Server	Показать информацию о
 Zeigt Informationen über ein Mitglied	Показать информацию об участнике
 Zeigt alle Abos	Показать все подписки
 Zeigt alle Antworten	Показать все автоответы
-Zeigt alle Playlists dieses Servers	Показать все плейлисты этого сервера
 Zeigt alle Sounds als Schaltflächen	Показать все звуки кнопками
 Zeigt alle Verknüpfungen	Показать все привязки
 Zeigt alle eigenen Befehle	Показать все свои команды
@@ -1001,7 +1048,7 @@ Zählkanal: gemeinsam immer eins weiter	Канал для счёта: вмест
 `/ticket` – Support-Tickets	`/ticket` – тикеты поддержки
 `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – управление участниками\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – каналы и имена
 `/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` или правый клик по сообщению – переводчик
-`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – музыка\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – управление\n`/autoplay`, `/lyrics` – автовоспроизведение, тексты\n`/volume` – громкость, басы, высокие и эффекты\n`/playlist save|play|show|list|delete` – твои плейлисты\n`/sound play|list|intro` – звуковая панель
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist` – Playlists, Favoriten und zuletzt gespielte Titel\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – музыка\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – управление\n`/autoplay`, `/lyrics` – автовоспроизведение, тексты\n`/volume` – громкость, басы, высокие и эффекты\n`/playlist` – плейлисты, избранное и недавние треки\n`/sound play|list|intro` – звуковая панель
 `/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – приветствие, картинка, роль и прощание
 den Elefanten	слона
 den Frosch	лягушку
@@ -1046,6 +1093,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp не смог загрузить �
 ▶️ Weiter geht's.	▶️ Поехали дальше.
 ♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ Когда очередь пуста, я подбираю похожие треки.
 ⚙️ Einrichtung	⚙️ Настройка
+⚠️ Die Verbindung zum Sprachkanal ist abgebrochen und kam nicht zurück. Starte die Musik mit `/play` neu.	⚠️ Связь с голосовым каналом прервалась и не восстановилась. Запусти музыку снова через `/play`.
 ⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ Выбранный канал или роль удалены. Выбери заново.
 ⚠️ Verwarnt	⚠️ Предупреждение
 ✂️ Schere	✂️ Ножницы
@@ -1066,10 +1114,15 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp не смог загрузить �
 ➕ Kanal erstellt	➕ Канал создан
 ➕ Raum öffnen	➕ Открыть комнату
 ➕ Rolle erstellt	➕ Роль создана
+➕ {title} folgt.	➕ {title} будет дальше.
 ➖ Kanal gelöscht	➖ Канал удалён
 ➖ Rolle gelöscht	➖ Роль удалена
 ➡️ Wiederholung aus	➡️ Повтор выключен
 ⭐ Dein Level	⭐ Твой уровень
+⭐ Favoriten	⭐ Избранное
+⭐ Merken	⭐ Запомнить
+⭐ {title} ist schon in deinen Favoriten.	⭐ {title} уже в избранном.
+⭐ {title} steht jetzt in deinen Favoriten. Abspielen mit `/playlist favorites`.	⭐ {title} теперь в избранном. Включить: `/playlist favorites`.
 🃏 Blackjack	🃏 Блэкджек
 🌐 Übersetzung	🌐 Перевод
 🎂 Geburtstage	🎂 Дни рождения
@@ -1077,6 +1130,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp не смог загрузить �
 🎉 {user} ist jetzt Level **{level}**!	🎉 {user} теперь на уровне **{level}**!
 🎙️ Eure Aufnahme:	🎙️ Твоя запись:
 🎚️ Klang	🎚️ Звучание
+🎧 DJs sind jetzt {roles}. Sie und die Serververwaltung steuern die Musik, andere stimmen mit `/skip` ab. Einzelne Rechte stellst du im Dashboard ein.	🎧 Диджеи теперь: {roles}. Они и управление сервера управляют музыкой, остальные голосуют через `/skip`. Отдельные права настраиваются в панели.
 🎫 Support	🎫 Поддержка
 🎭 Rollen geändert	🎭 Роли изменены
 🎴 Größte Sammlungen	🎴 Самые большие коллекции
@@ -1833,7 +1887,6 @@ Du schreibst jetzt an **{}**.	Теперь ты пишешь в **{}**.
 ✅ Gesendet an **{}**.	✅ Отправлено в **{}**.
 {ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> пишет команде.
 ✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ Команда **{}** получила твоё сообщение. Ответ придёт сюда.
-Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	Музыкой теперь управляют только <@&{role}> и управляющие сервером. Добавлять треки могут все, `/skip` запускает голосование.
 Der nächste Titel wird geladen, {n} warten.	Загружается следующий трек, в очереди: {n}.
 🔀 {n} Titel gemischt.	🔀 Перемешано треков: {n}.
 🗑️ {title} entfernt.	🗑️ {title} – убрано.
@@ -1870,7 +1923,7 @@ Höchstens {MAX_PLAYLISTS} Playlists je Server.	Не более {MAX_PLAYLISTS} 
 Höchstens {MAX_SOUNDS} Sounds je Server.	Не более {MAX_SOUNDS} звуков на сервер.
 **Soundboard** · {} Sounds	**Звуковая панель** · звуков: {}
 Die Datei ist zu groß (höchstens {} MiB).	Файл слишком большой (не более {} МиБ).
-**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**Громкость:** {} %\n**Басы:** {bass}\n**Высокие:** {treble}\n**Эффект:** {effect}\n\nСразу действует для всех в канале и сохраняется.
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}	**Громкость:** {} %\n**Басы:** {bass}\n**Высокие:** {treble}\n**Эффект:** {effect}
 Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	Бронь на пять минут · `{id}`\nИспользуй здесь {cmd} и выбери только **file**. Я привяжу твою загрузку к этой ссылке.
 Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	Используй {cmd} и выбери свой аудио- или видеофайл в **file**. Ещё можно привязать ссылку YouTube или Spotify через **link**.
 {action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\nДо 25 МиБ. Файл останется доступен для этого сервера. Сначала зайди в голосовой канал, чтобы я сразу включил его.

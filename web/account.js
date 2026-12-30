@@ -70,10 +70,11 @@ function tabsOf(root, show) {
     button.onclick = () => choose(button.dataset.tab);
     button.onkeydown = (event) => {
       const step = { ArrowRight: 1, ArrowLeft: -1, ...(upright && { ArrowDown: 1, ArrowUp: -1 }) }[event.key];
-      if (!step) return;
+      const edge = { Home: 0, End: -1 }[event.key];
+      if (!step && edge === undefined) return;
       event.preventDefault();
       const usable = buttons.filter((other) => !other.hidden);
-      const next = usable[(usable.indexOf(button) + step + usable.length) % usable.length];
+      const next = step ? usable[(usable.indexOf(button) + step + usable.length) % usable.length] : usable.at(edge);
       next.focus();
       next.click();
     };
@@ -1213,7 +1214,7 @@ async function loadHistory() {
       return line;
     }),
   );
-  if (!entries.length) $("#history").textContent = "Noch keine Änderungen.";
+  if (!entries.length) $("#history").replaceChildren(emptyBox("logs", "Noch keine Änderungen", "Sobald jemand etwas an Bots oder Konten ändert, steht es hier."));
 }
 
 // Ein Wert, den der Server nur einmal verrät.
@@ -2275,11 +2276,13 @@ const safetyHelp = {
   entries: "Verlauf öffnen",
 };
 async function loadSafety() {
+  // Zeigt seine Fehler selbst, der Sicherheitscheck wartet nicht darauf.
+  loadCenter();
   const { release, checks } = await api("/safety", "GET", undefined, 60000);
   const newer = release?.link ? release.latest : null;
   if (release) showFresh(release.on ? newer : null);
   $("#releaseTitle").textContent = newer ? "Version " + newer + " ist erschienen" : "Version " + me.version;
-  $("#releaseText").textContent = newer ? "Hier läuft " + me.version + "." : release?.checked ? "Es ist keine neuere bekannt." : "";
+  $("#releaseText").textContent = newer ? "Hier läuft " + me.version + "." : release?.checked ? "Es ist keine neuere bekannt. Zuletzt nachgesehen: " + momentOf(release.checked) + "." : "";
   const open = checks.filter((check) => check.state !== "good").length;
   $("#safetyList").replaceChildren(
     make("p", "result", !open ? "Alles in Ordnung." : countOf(open, "Punkt ist", "Punkte sind") + " noch offen."),

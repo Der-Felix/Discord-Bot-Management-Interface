@@ -6,6 +6,8 @@
 (ohne Text)	(कोई टेक्स्ट नहीं)
 **Bibliothek** · Zum Abspielen eine Nummer wählen	**लाइब्रेरी** · चलाने के लिए नंबर चुनें
 **Nur für das Team**\n	**सिर्फ़ टीम के लिए**\n
+**Zuletzt gespielt** · Noch einmal mit `/playlist recent` und der Nummer	**हाल में चलाए गए** · `/playlist recent` और नंबर से फिर चलाओ
+**⭐ Deine Favoriten** · Abspielen mit `/playlist favorites`	**⭐ तुम्हारे पसंदीदा** · `/playlist favorites` से चलाओ
 0 bis 200, Standard: 100 (Originalqualität)	0 से 200, डिफ़ॉल्ट: 100 (असली क्वालिटी)
 Ab diesem Level	इस लेवल से
 Ab so vielen	इतनों से
@@ -34,6 +36,7 @@ Audio- oder Videodatei, maximal 25 MiB	ऑडियो/वीडियो फ़
 Audit-Log einsehen	ऑडिट लॉग देखें
 Auf YouTube suchen	YouTube पर खोजें
 Auf diesem Bot ist noch kein Modul aktiv.	इस बॉट पर अभी कोई मॉड्यूल चालू नहीं है।
+Auf diesem Server ist kein Platz mehr für eigene Listen.	इस सर्वर पर अपनी सूचियों के लिए और जगह नहीं है।
 Auf keinen Fall.	बिल्कुल नहीं।
 Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	अभी साझा सर्वर की कोई टीम मैसेज नहीं ले रही है।
 Aufnahme löschen statt senden	रिकॉर्डिंग भेजने के बजाय हटा दें
@@ -127,7 +130,9 @@ Das Mindestalter darf höchstens 365 Tage sein.	न्यूनतम उम्�
 Das Mitglied ist ungültig.	मेंबर अमान्य है।
 Das Team hat gerade sehr viele Gespräche. Versuche es später.	टीम के पास अभी बहुत बातचीत हैं। बाद में कोशिश करें।
 Das Team hat gerade zu viele offene Bewerbungen.	टीम के पास अभी बहुत ज़्यादा आवेदन खुले हैं।
+Das Video oder der Livestream hat noch nicht begonnen.	वीडियो या लाइवस्ट्रीम अभी शुरू नहीं हुई।
 Das bleibt besser ein Geheimnis.	यह राज़ ही रहे तो अच्छा।
+Das darf hier nur die Serververwaltung.	यहाँ यह सिर्फ़ सर्वर प्रबंधन कर सकता है।
 Das darf nur das Team.	यह सिर्फ़ टीम कर सकती है।
 Das darf nur die DJ-Rolle.	यह सिर्फ़ DJ रोल वाले कर सकते हैं।
 Das dürfen nur Administratoren.	यह सिर्फ़ एडमिन कर सकते हैं।
@@ -162,6 +167,8 @@ Deine Antwort	आपका जवाब
 Deine Bewerbung liegt schon beim Team.	आपका आवेदन टीम के पास पहले से है।
 Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	आपका मैसेज नहीं पहुँच सका। बाद में कोशिश करें।
 Deine höchste Rolle muss über der des Mitglieds stehen.	आपका टॉप रोल मेंबर से ऊपर होना चाहिए।
+Den Klang als Standard für diesen Server merken oder vergessen	ध्वनि को इस सर्वर का डिफ़ॉल्ट बनाओ या भूल जाओ
+Den Standard ändert nur die Serververwaltung.	डिफ़ॉल्ट सिर्फ़ सर्वर प्रबंधन बदल सकता है।
 Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	API key अस्वीकार हो गई। ऑपरेटर को इसे डैशबोर्ड में जाँचना होगा।
 Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	अंतराल कम से कम दस मिनट होना चाहिए, जैसे `12h`।
 Der Bot bleibt dauerhaft in deinem Sprachkanal	बॉट आपके वॉइस चैनल में हमेशा रहेगा
@@ -200,6 +207,10 @@ Die Musikbibliothek verweigert den Zugriff auf diese Datei.	लाइब्र�
 Die Nachricht verschwindet gleich.	मैसेज थोड़ी देर में गायब हो जाएगा।
 Die Nutzer-ID ist ungültig.	यूज़र ID अमान्य है।
 Die Rolle ist ungültig.	रोल अमान्य है।
+Die Seite antwortet gerade nicht. Versuch es später noch einmal.	साइट अभी जवाब नहीं दे रही। बाद में फिर कोशिश करो।
+Die Seite bremst gerade, weil zu viele Anfragen kamen. Versuch es in ein paar Minuten noch einmal.	बहुत ज़्यादा अनुरोधों के कारण साइट हमें रोक रही है। कुछ मिनट बाद फिर कोशिश करो।
+Die Seite hat den Download abgelehnt. Versuch es später noch einmal.	साइट ने डाउनलोड ठुकरा दिया। बाद में फिर कोशिश करो।
+Die Seite hat sich geändert, und yt-dlp kommt damit nicht zurecht. Meist hilft ein Update von yt-dlp.	साइट बदल गई है और yt-dlp उसे संभाल नहीं पा रहा। yt-dlp अपडेट करने से अक्सर मदद मिलती है।
 Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	बॉट के कंप्यूटर पर आवाज़ में पढ़ना उपलब्ध नहीं है।
 Die Sprachausgabe war leer.	आवाज़ का आउटपुट खाली था।
 Die Sterne schweigen.	सितारे खामोश हैं।
@@ -221,6 +232,7 @@ Diese Karte gibt es nicht.	ऐसा कोई कार्ड नहीं ह�
 Diese Karte willst du	जो कार्ड आपको चाहिए
 Diese Kategorie gibt es nicht mehr.	यह कैटेगरी अब मौजूद नहीं है।
 Diese Nachricht ist auf diesem Server nicht erlaubt.	इस सर्वर पर यह मैसेज मना है।
+Diese Nummer gibt es in der Liste nicht.	यह नंबर सूची में नहीं है।
 Diese Nummer gibt es nicht.	ऐसा कोई नंबर नहीं है।
 Diese Nummer gibt es nicht. Schau in `/queue` nach.	ऐसा कोई नंबर नहीं है। `/queue` देखें।
 Diese Person ist nicht auf dem Server.	यह व्यक्ति सर्वर पर नहीं है।
@@ -241,6 +253,7 @@ Diese Zahl gibt es nicht.	ऐसा कोई नंबर नहीं है�
 Diesen Auslöser gibt es nicht.	ऐसा कोई ट्रिगर नहीं है।
 Diesen Befehl gibt es nicht.	ऐसा कोई कमांड नहीं है।
 Diesen Filter gibt es nicht.	ऐसा कोई फ़िल्टर नहीं है।
+Diesen Klang gibt es nicht.	ऐसी ध्वनि सेटिंग नहीं है।
 Diesen Sound gibt es nicht mehr.	यह साउंड अब मौजूद नहीं है।
 Diesen Sound gibt es nicht.	ऐसा कोई साउंड नहीं है।
 Diesen Sprachkanal gibt es nicht mehr.	यह वॉइस चैनल अब मौजूद नहीं है।
@@ -248,12 +261,16 @@ Diesen Tag gibt es nicht.	ऐसा कोई दिन नहीं होत�
 Diesen Termin gibt es nicht mehr.	यह इवेंट अब मौजूद नहीं है।
 Diesen Termin gibt es nicht oder er gehört dir nicht.	यह इवेंट मौजूद नहीं है या आपका नहीं है।
 Diesen Textkanal gibt es nicht mehr.	यह टेक्स्ट चैनल अब मौजूद नहीं है।
+Diesen Titel spielen	यह गाना चलाओ
 Diesen YouTube-Kanal finde ich nicht.	मुझे यह YouTube चैनल नहीं मिल रहा।
 Dieser Befehl funktioniert nur auf einem Server.	यह कमांड सिर्फ़ सर्वर पर काम करता है।
 Dieser Filter war nicht aktiv.	यह फ़िल्टर चालू नहीं था।
 Dieser Kanal gehört nicht zu diesem Server.	यह चैनल इस सर्वर का नहीं है।
 Dieser Link ist in der Musikbibliothek nicht erlaubt.	म्यूज़िक लाइब्रेरी में इस लिंक की इजाज़त नहीं है।
 Dieser Link ist schon belegt. Nutze /play.	यह लिंक पहले से लिया हुआ है। /play चलाएँ।
+Dieser Titel ist im Land des Servers gesperrt.	यह गाना उस देश में बंद है जहाँ बॉट चलता है।
+Dieser Titel ist kopiergeschützt und lässt sich nicht abspielen.	यह गाना कॉपी-सुरक्षित है और चलाया नहीं जा सकता।
+Dieser Titel ist wegen des Urheberrechts gesperrt.	यह गाना कॉपीराइट के कारण बंद है।
 Dieser Vorschlag ist zu alt.	यह सुझाव बहुत पुराना है।
 Dieses Angebot ist abgelaufen.	यह ऑफ़र खत्म हो चुका है।
 Dieses Angebot ist nicht für dich.	यह ऑफ़र आपके लिए नहीं है।
@@ -265,6 +282,12 @@ Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	यह गेम खत�
 Dieses Subreddit ist gerade nicht erreichbar.	यह सबरेडिट अभी पहुँच से बाहर है।
 Dieses Team nimmt gerade keine Nachrichten an.	यह टीम अभी मैसेज नहीं ले रही है।
 Dieses Ticket ist schon geschlossen.	यह टिकट पहले ही बंद है।
+Dieses Video gibt es nicht mehr.	यह वीडियो अब नहीं है।
+Dieses Video gibt es nur mit YouTube Premium.	यह वीडियो सिर्फ़ YouTube Premium के साथ मिलता है।
+Dieses Video ist nur für angemeldete Erwachsene.	यह वीडियो सिर्फ़ साइन इन किए वयस्कों के लिए है।
+Dieses Video ist nur für zahlende Kanalmitglieder.	यह वीडियो सिर्फ़ पैसे देने वाले चैनल सदस्यों के लिए है।
+Dieses Video ist privat.	यह वीडियो निजी है।
+Dieses Video muss man kaufen oder leihen.	यह वीडियो ख़रीदना या किराए पर लेना पड़ता है।
 Direkt zu einem Bereich	सीधे किसी हिस्से पर जाएँ
 Discord ist nicht erreichbar.	Discord तक पहुँच नहीं हो पा रही।
 Discord-Datei nicht verfügbar. Bitte erneut hochladen.	Discord फ़ाइल उपलब्ध नहीं है। दोबारा अपलोड करें।
@@ -289,6 +312,7 @@ Du hast im Café ausgeholfen	आपने कैफ़े में हाथ �
 Du hast keine doppelten Karten.	आपके पास कोई डुप्लीकेट कार्ड नहीं है।
 Du hast schon gewählt.	आप पहले ही चुन चुके हैं।
 Du hattest schon deinen Versuch.	आप अपनी कोशिश कर चुके हैं।
+Du kannst höchstens {MAX_LISTS} eigene Playlists speichern.	तुम ज़्यादा से ज़्यादा {MAX_LISTS} अपनी प्लेलिस्ट सहेज सकते हो।
 Du musst in einem Sprachkanal sein.	आपको वॉइस चैनल में होना होगा।
 Du nimmst nicht mehr teil.	अब आप हिस्सा नहीं ले रहे।
 Du spielst hier nicht mit.	आप इस गेम में शामिल नहीं हैं।
@@ -297,7 +321,7 @@ Eher nicht.	रहने ही दो।
 Eigene Audio- oder Videodatei, maximal 25 MiB	अपनी ऑडियो/वीडियो फ़ाइल, अधिकतम 25 MiB
 Eigene Befehle für diesen Server	इस सर्वर के कस्टम कमांड
 Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	इस सर्वर के लिए अपनी फ़ाइल सेव करें और वॉइस चैनल में चलाएँ
-Eigene Playlists speichern und abspielen	अपनी प्लेलिस्ट सेव करें और चलाएँ
+Eigene Playlist „{name}“ mit {} Titeln	अपनी प्लेलिस्ट "{name}", {} गाने
 Eigene Räume	निजी रूम
 Eigene Sprachkanäle auf Zeit	आपके अपने अस्थायी वॉइस चैनल
 Bekommt, wer den Befehl nutzt	कमांड चलाने वाले को मिलता है
@@ -310,14 +334,38 @@ Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `
 Dieser Befehl ist ausgeschaltet.	यह कमांड बंद है।
 Eigener Befehl	कस्टम कमांड
 Eigener Befehl dieses Servers	इस सर्वर का कस्टम कमांड
+Eine Rolle steht doppelt in der Liste.	सूची में एक रोल दो बार है।
 Eine Schaltfläche braucht eine Beschriftung.	बटन पर लेबल होना ज़रूरी है।
+Einzelne Favoriten entfernst du mit `/playlist favorites`.	अलग-अलग पसंदीदा `/playlist favorites` से हटाओ।
+Einzelne Titel merkst du dir mit `/playlist like`.	अलग-अलग गाने `/playlist like` से सहेजो।
+Favoriten	पसंदीदा
+Favoriten: {} Titel	पसंदीदा: {} गाने
+Gilt sofort für alle im Kanal und bleibt gespeichert.	चैनल में सब पर तुरंत लागू होता है और सेव हो जाता है।
+Gilt sofort für alle im Kanal. Die nächste Wiedergabe beginnt wieder mit dem Standard dieses Servers.	चैनल में सभी पर तुरंत लागू होता है। अगली बार संगीत फिर इस सर्वर के डिफ़ॉल्ट से शुरू होगा।
+Hier lief noch nichts.	यहाँ अभी तक कुछ नहीं चला।
+Höchstens {MAX_DJS} DJ-Rollen je Server.	हर सर्वर पर ज़्यादा से ज़्यादा {MAX_DJS} DJ रोल।
+Mehr als {MAX_FAVOURITES} Favoriten gehen nicht.	{MAX_FAVOURITES} से ज़्यादा पसंदीदा नहीं हो सकते।
+Merkt den laufenden Titel in deinen Favoriten	चल रहा गाना तुम्हारे पसंदीदा में सहेजता है
+Noch keine Favoriten. Merke dir den laufenden Titel mit `/playlist like`.	अभी कोई पसंदीदा नहीं। चल रहा गाना `/playlist like` से सहेजो।
+Nummer, die aus der Liste soll	सूची से हटाने वाला नंबर
+Nur diesen Titel spielen	सिर्फ़ यह गाना चलाओ
+Nur du siehst und spielst sie	सिर्फ़ तुम इसे देख और चला सकते हो
 Nur wer den Befehl nutzt, sieht die Antwort	जवाब सिर्फ़ कमांड चलाने वाले को दिखता है
+Playlists, Favoriten und zuletzt gespielte Titel	प्लेलिस्ट, पसंदीदा और हाल में चले गाने
 Schaltet einen Befehl aus oder wieder ein	कमांड को बंद या फिर चालू करता है
+Spielt deine Favoriten oder entfernt einen davon	तुम्हारे पसंदीदा चलाता है या उनमें से एक हटाता है
 Steht in Discord unter dem Namen	Discord में नाम के नीचे दिखता है
 Um wen es geht	किसके बारे में है
+Von dieser Seite kann ich nichts abspielen.	मैं इस साइट से कुछ नहीं चला सकता।
 Wartezeit je Mitglied, z. B. 30s oder 5m	हर मेंबर का कूलडाउन, जैसे 30s या 5m
 YouTube verlangt gerade eine Anmeldung.	YouTube अभी लॉग इन करने को कह रहा है।
+Zeigt die Playlists dieses Servers und deine eigenen	इस सर्वर की और तुम्हारी अपनी प्लेलिस्ट दिखाता है
+Zeigt, was zuletzt lief, oder spielt es noch einmal	दिखाता है कि हाल में क्या चला, या उसे फिर चलाता है
+Zuletzt gespielt	हाल में चलाए गए
 Zum Beispiel #5865f2	जैसे #5865f2
+`{name}` – {count} Titel, nur für dich	`{name}`: {count} गाने, सिर्फ़ तुम्हारे लिए
+entfernen	हटाओ
+standard	डिफ़ॉल्ट
 Überschrift, macht daraus eine Karte	हेडिंग, इसे कार्ड बना देती है
 Eigener Sound vom Soundboard	साउंडबोर्ड से कस्टम साउंड
 Ein * allein würde alle Links erlauben.	अकेला * हर लिंक की इजाज़त दे देगा।
@@ -916,7 +964,6 @@ Zeigt Informationen über diesen Server	इस सर्वर की जान�
 Zeigt Informationen über ein Mitglied	किसी मेंबर की जानकारी देखें
 Zeigt alle Abos	सभी सब्सक्रिप्शन देखें
 Zeigt alle Antworten	सभी जवाब देखें
-Zeigt alle Playlists dieses Servers	इस सर्वर की सभी प्लेलिस्ट देखें
 Zeigt alle Sounds als Schaltflächen	सभी साउंड बटन के रूप में देखें
 Zeigt alle Verknüpfungen	सभी लिंक देखें
 Zeigt alle eigenen Befehle	सभी कस्टम कमांड देखें
@@ -1001,7 +1048,7 @@ Zählkanal: gemeinsam immer eins weiter	काउंटिंग चैनल: �
 `/ticket` – Support-Tickets	`/ticket` – सपोर्ट टिकट
 `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – मेंबर मैनेज करें\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – चैनल और नाम
 `/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` या मैसेज पर राइट-क्लिक – अनुवादक
-`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – म्यूज़िक\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – कंट्रोल\n`/autoplay`, `/lyrics` – लगातार बजाना, बोल\n`/volume` – वॉल्यूम, बेस, ट्रेबल और इफ़ेक्ट\n`/playlist save|play|show|list|delete` – आपकी प्लेलिस्ट\n`/sound play|list|intro` – साउंडबोर्ड
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist` – Playlists, Favoriten und zuletzt gespielte Titel\n`/sound play|list|intro` – Soundboard	`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – म्यूज़िक\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – कंट्रोल\n`/autoplay`, `/lyrics` – लगातार बजाना, बोल\n`/volume` – वॉल्यूम, बेस, ट्रेबल और इफ़ेक्ट\n`/playlist` – प्लेलिस्ट, पसंदीदा और हाल में चले गाने\n`/sound play|list|intro` – साउंडबोर्ड
 `/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – स्वागत, इमेज, रोल और विदाई
 den Elefanten	हाथी
 den Frosch	मेंढक
@@ -1046,6 +1093,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp यह लिंक लोड न�
 ▶️ Weiter geht's.	▶️ फिर से शुरू।
 ♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ कतार खाली होने पर मैं मिलते-जुलते टाइटल खोजता हूँ।
 ⚙️ Einrichtung	⚙️ सेटअप
+⚠️ Die Verbindung zum Sprachkanal ist abgebrochen und kam nicht zurück. Starte die Musik mit `/play` neu.	⚠️ वॉइस चैनल से कनेक्शन टूट गया और वापस नहीं आया। `/play` से संगीत फिर शुरू करो।
 ⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ चुना हुआ चैनल या रोल हटा दिया गया। दोबारा चुनें।
 ⚠️ Verwarnt	⚠️ वार्निंग मिली
 ✂️ Schere	✂️ कैंची
@@ -1066,10 +1114,15 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp यह लिंक लोड न�
 ➕ Kanal erstellt	➕ चैनल बना
 ➕ Raum öffnen	➕ रूम खोलें
 ➕ Rolle erstellt	➕ रोल बना
+➕ {title} folgt.	➕ {title} आगे चलेगा।
 ➖ Kanal gelöscht	➖ चैनल हटा
 ➖ Rolle gelöscht	➖ रोल हटा
 ➡️ Wiederholung aus	➡️ दोहराव बंद
 ⭐ Dein Level	⭐ आपका लेवल
+⭐ Favoriten	⭐ पसंदीदा
+⭐ Merken	⭐ सहेजें
+⭐ {title} ist schon in deinen Favoriten.	⭐ {title} पहले से तुम्हारे पसंदीदा में है।
+⭐ {title} steht jetzt in deinen Favoriten. Abspielen mit `/playlist favorites`.	⭐ {title} अब तुम्हारे पसंदीदा में है। `/playlist favorites` से चलाओ।
 🃏 Blackjack	🃏 ब्लैकजैक
 🌐 Übersetzung	🌐 अनुवाद
 🎂 Geburtstage	🎂 जन्मदिन
@@ -1077,6 +1130,7 @@ yt-dlp konnte diesen Link nicht laden.	yt-dlp यह लिंक लोड न�
 🎉 {user} ist jetzt Level **{level}**!	🎉 {user} अब लेवल **{level}** पर!
 🎙️ Eure Aufnahme:	🎙️ आपकी रिकॉर्डिंग:
 🎚️ Klang	🎚️ साउंड
+🎧 DJs sind jetzt {roles}. Sie und die Serververwaltung steuern die Musik, andere stimmen mit `/skip` ab. Einzelne Rechte stellst du im Dashboard ein.	🎧 अब DJ हैं: {roles}। वे और सर्वर प्रबंधन संगीत संभालते हैं, बाकी `/skip` से वोट करते हैं। अलग-अलग अधिकार डैशबोर्ड में सेट करो।
 🎫 Support	🎫 सपोर्ट
 🎭 Rollen geändert	🎭 रोल बदले
 🎴 Größte Sammlungen	🎴 सबसे बड़े कलेक्शन
@@ -1833,7 +1887,6 @@ Du schreibst jetzt an **{}**.	अब आप **{}** को लिख रहे �
 ✅ Gesendet an **{}**.	✅ **{}** को भेज दिया।
 {ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 <@{}> ने टीम को लिखा है।
 ✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ **{}** की टीम को आपका मैसेज मिल गया। उनका जवाब यहीं आएगा।
-Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	अब सिर्फ़ <@&{role}> और सर्वर मैनेजर म्यूज़िक कंट्रोल करते हैं। टाइटल कोई भी जोड़ सकता है, `/skip` से वोट शुरू होता है।
 Der nächste Titel wird geladen, {n} warten.	अगला टाइटल लोड हो रहा है, {n} इंतज़ार में।
 🔀 {n} Titel gemischt.	🔀 {n} टाइटल शफ़ल किए।
 🗑️ {title} entfernt.	🗑️ {title} हटाया।
@@ -1870,7 +1923,7 @@ Höchstens {MAX_PLAYLISTS} Playlists je Server.	हर सर्वर पर �
 Höchstens {MAX_SOUNDS} Sounds je Server.	हर सर्वर पर अधिकतम {MAX_SOUNDS} साउंड।
 **Soundboard** · {} Sounds	**साउंडबोर्ड** · {} साउंड
 Die Datei ist zu groß (höchstens {} MiB).	फ़ाइल बहुत बड़ी है (अधिकतम {} MiB)।
-**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**वॉल्यूम:** {} %\n**बेस:** {bass}\n**ट्रेबल:** {treble}\n**इफ़ेक्ट:** {effect}\n\nचैनल में सब पर तुरंत लागू होता है और सेव हो जाता है।
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}	**वॉल्यूम:** {} %\n**बेस:** {bass}\n**ट्रेबल:** {treble}\n**इफ़ेक्ट:** {effect}
 Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	पाँच मिनट के लिए रिज़र्व · `{id}`\nयहाँ {cmd} इस्तेमाल करें और सिर्फ़ **file** चुनें। आपका अपलोड इस लिंक से जोड़ दूँगा।
 Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	{cmd} इस्तेमाल करें और **file** में अपनी ऑडियो या वीडियो फ़ाइल चुनें। **link** से YouTube या Spotify लिंक भी असाइन कर सकते हैं।
 {action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\n25 MiB तक। फ़ाइल इस सर्वर के लिए उपलब्ध रहेगी। तुरंत चलाने के लिए पहले वॉइस चैनल जॉइन करें।

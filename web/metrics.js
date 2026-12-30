@@ -615,7 +615,7 @@ const { initMetrics, openMetrics } = (() => {
     report = undefined;
     parts.content.hidden = true;
     parts.state.hidden = false;
-    parts.state.textContent = "Messwerte werden geladen …";
+    parts.state.replaceChildren(skeleton("Messwerte werden geladen …", 4));
     dialog.showModal();
     dialog.scrollTo({ top: 0 });
     load();

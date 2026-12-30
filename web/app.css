@@ -100,7 +100,7 @@ select {
 .search,
 .filter {
   height: 37px;
-  color: #617993;
+  color: var(--sub);
   gap: 8px;
   font-size: 13px;
 }
@@ -417,6 +417,84 @@ textarea {
 #playerQueue:empty::before {
   content: "Es wartet nichts.";
   color: var(--muted);
+}
+#playerNow:has(#playerStar:not([hidden])) {
+  position: relative;
+}
+#playerNow:has(#playerStar:not([hidden])) #playerTrack {
+  padding-right: 44px;
+}
+#playerStar {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+#player .starKey[aria-pressed="true"] {
+  color: var(--accent);
+}
+.starKey[aria-pressed="true"] .ico {
+  fill: currentColor;
+}
+#playerBack {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+#playerShelves {
+  margin-top: 18px;
+}
+#playerShelves summary {
+  padding-inline: 14px;
+}
+.songs > :not(summary) {
+  margin-inline: 14px;
+}
+.songs ol {
+  margin-block: 0 12px;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  list-style: none;
+}
+.songs ol:empty::before {
+  content: attr(data-empty);
+  color: var(--muted);
+}
+.songs li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+}
+.songs li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.songs li small {
+  display: block;
+  color: var(--sub);
+}
+.songs li > button {
+  flex: none;
+}
+.songs .line {
+  flex-wrap: wrap;
+}
+.songs .line input {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+}
+#playerForget {
+  margin-bottom: 12px;
+}
+.musicRights > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px 16px;
 }
 #playerQueue li {
   display: flex;
@@ -903,12 +981,12 @@ fieldset {
   --accent: #175dc3;
   --hover: #ecf0f5;
   --selected: #e1ebfd;
-  --ok: #12845e;
+  --ok: #0d734f;
   --shadow: 0 1px 2px #17234008;
   --wire: #1b74e0;
   --fill: #2469ce;
   --fill-press: #1b5ab8;
-  --focus: #3496fc;
+  --focus: #1f7ae0;
   --danger: #be2635;
   --toast: #08204a;
   /* Drei Höhen: Hinweise und Karten, Listen und Meldungen, Fenster */
@@ -918,6 +996,7 @@ fieldset {
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --focus: #3496fc;
   --bg: #101217;
   --panel: #161920;
   --field: #12151b;
@@ -2700,7 +2779,7 @@ nav .small {
   font-variant-numeric: tabular-nums;
 }
 .pulse .loud dd {
-  color: #c27a08;
+  color: var(--warn);
 }
 .warningLink {
   font: inherit;
@@ -2720,9 +2799,7 @@ nav .small {
 #affectedServers {
   overflow-wrap: anywhere;
 }
-[data-theme="dark"] .pulse .loud dd {
-  color: #f0b04c;
-}
+
 .onboarding .tasks {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -2944,10 +3021,10 @@ nav .small {
   color: var(--ok);
 }
 .finding.note > .ico {
-  color: #c27a08;
+  color: var(--warn);
 }
 .finding.bad > .ico {
-  color: #ce314e;
+  color: var(--bad);
 }
 #safety .findings {
   padding: 0;
@@ -3452,8 +3529,8 @@ button.chip:hover {
 /* Protokoll: Verlauf und aufgeklappte Einträge */
 :root {
   --calm: #9aabc4;
-  --warn: #c27a08;
-  --bad: #ce314e;
+  --warn: #9a5c00;
+  --bad: #c42743;
 }
 :root[data-theme="dark"] {
   --calm: #55637c;
@@ -4750,7 +4827,7 @@ summary::-webkit-details-marker {
 input::placeholder,
 textarea::placeholder {
   color: var(--sub);
-  opacity: 0.85;
+  opacity: 1;
 }
 textarea {
   resize: vertical;
@@ -6677,6 +6754,9 @@ select + .quickKeys {
   margin-top: 12px;
 }
 @media (max-width: 680px) {
+  .songs li {
+    gap: 4px;
+  }
   #playerNew {
     grid-template-columns: 1fr 1fr;
   }

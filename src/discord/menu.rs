@@ -183,6 +183,8 @@ fn actions(bot: &Bot, area: &Area) -> Vec<CreateActionRow> {
                 ("nowplaying", tr("Jetzt läuft"), Secondary),
                 ("loop", tr("Wiederholen"), Secondary),
                 ("shuffle", tr("Mischen"), Secondary),
+                ("favorites", tr("⭐ Favoriten"), Secondary),
+                ("recent", tr("Zuletzt gespielt"), Secondary),
             ]),
         ];
     }
@@ -299,6 +301,9 @@ const CONTROLS: &[&str] = &[
     "shuffle",
     "nowplaying",
     "sounds",
+    "like",
+    "favorites",
+    "recent",
 ];
 
 /// Schaltflächen der Suche und des Soundboards tragen ihren Titel im Namen.
@@ -414,6 +419,9 @@ pub async fn button_pressed(
             }
             if key == "sounds" {
                 return music::sounds::list(ctx, &req).await;
+            }
+            if matches!(key, "favorites" | "recent") {
+                return music::playlists::on_button(ctx, &req, key).await;
             }
             if let Some(name) = key.strip_prefix("sound:") {
                 return music::sounds::play(ctx, &req, name).await;
@@ -575,6 +583,8 @@ mod tests {
         for (area, id, module) in [
             ("audio", "menu:play", "music"),
             ("audio", "menu:upload", "music"),
+            ("audio", "menu:favorites", "music"),
+            ("audio", "menu:recent", "music"),
             ("safety", "menu:rules", "rules"),
             ("community", "menu:rank", "levels"),
             ("games", "menu:daily", "economy"),

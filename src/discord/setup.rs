@@ -699,6 +699,21 @@ mod tests {
     }
 
     #[test]
+    fn guide_of_the_dashboard_knows_all_rights_and_intents() {
+        let script = include_str!("../../web/setup.js");
+        for (bit, name) in NAMES {
+            assert!(script.contains(&format!("[{bit}, \"{name}\"]")), "{name}");
+        }
+        for (list, modules) in [
+            ("memberModules", &crate::discord::NEED_MEMBERS[..]),
+            ("contentModules", &crate::discord::NEED_CONTENT[..]),
+        ] {
+            let line = format!("const {list} = [\"{}\"];", modules.join("\", \""));
+            assert!(script.contains(&line), "{line}");
+        }
+    }
+
+    #[test]
     fn every_missing_right_has_a_name() {
         let bot = Bot::for_test(&MODULES);
         let all = needed(&bot);

@@ -2,12 +2,14 @@
 
 use super::{
     audio::{Audio, Effects, Playable, Sound, BITRATE},
-    cookies::Owner,
-    load, search,
+    cookies::{Login, Owner},
+    load,
+    rights::{Rights, MAX_DJS},
+    search,
     sources::{self, Entry, Titled},
     upload, AHEAD,
 };
-use crate::discord::{speak_in, tr};
+use crate::discord::{speak_in, tr, Store};
 use crate::{
     discord::{no_mentions, shorten},
     manager::{lock, Bot},
@@ -23,8 +25,9 @@ use serenity::{
 };
 use songbird::{
     driver::Bitrate,
+    events::context_data::DisconnectReason,
     tracks::{PlayMode, Track, TrackHandle},
-    Call, Event, EventContext, EventHandler, Songbird, TrackEvent,
+    Call, CoreEvent, Event, EventContext, EventHandler, Songbird, TrackEvent,
 };
 use std::{
     collections::{BTreeMap, HashMap, HashSet, VecDeque},
@@ -49,6 +52,12 @@ const MAX_TRACKS: usize = 500;
 const REFILL: Duration = Duration::from_secs(20);
 const REMEMBER: usize = 50;
 const INTRO_PAUSE: Duration = Duration::from_secs(30);
+/// Pausen vor jedem neuen Versuch nach einem Abbruch, in Sekunden. Die erste lässt Discord
+/// Zeit zu melden, dass jemand den Bot entfernt hat.
+const RETRIES: [u64; 9] = [3, 5, 10, 20, 30, 40, 60, 60, 60];
+/// So lange braucht Discord, um den alten Platz im Kanal freizugeben.
+const GAP: Duration = Duration::from_millis(1500);
+const JOIN_TIME: Duration = Duration::from_secs(20);
 
 pub(super) type SharedCall = Arc<AsyncMutex<Call>>;
 
@@ -155,6 +164,7 @@ impl Players {
     pub fn close(&self) {
         for player in lock(&self.0).values() {
             player.reset();
+            player.use_standard();
         }
     }
 }
@@ -170,7 +180,13 @@ pub struct Saved {
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub(super) struct Settings {
-    pub dj: Option<RoleId>,
+    /// So hieß es, als es nur eine Rolle gab. `Player::load` übernimmt sie.
+    #[serde(skip_serializing)]
+    dj: Option<RoleId>,
+    pub djs: Vec<RoleId>,
+    pub rights: Rights,
+    /// Damit beginnt jede neue Wiedergabe. Ohne ihn bleibt der letzte Klang.
+    pub standard: Option<Sound>,
     pub playlists: BTreeMap<String, Playlist>,
     pub autoplay: bool,
     /// Hier bleibt der Bot dauerhaft.
@@ -188,7 +204,7 @@ pub(super) struct Home {
 
 #[derive(Clone, Serialize, Deserialize)]
 pub(super) struct Playlist {
-    /// Fehlt, wenn dessen Daten gelöscht wurden.
+    /// Fehlt, wenn dessen Daten gelöscht wurden oder die Liste aus dem Dashboard kommt.
     pub owner: Option<UserId>,
     pub tracks: Vec<Entry>,
 }
@@ -307,6 +323,8 @@ struct Run {
     refilled: Option<Instant>,
     /// Warum der letzte Titel nicht lief, fürs Dashboard.
     notice: Option<String>,
+    /// Die Verbindung zu diesem Kanal ist abgebrochen, `Link::recover` stellt sie wieder her.
+    lost: Option<ChannelId>,
 }
 
 impl Run {
@@ -351,6 +369,8 @@ pub(super) struct Item {
     pub user: Option<UserId>,
     pub length: Option<Duration>,
     pub votes: Mutex<HashSet<UserId>>,
+    /// Mit wessen Cookies er geladen wurde.
+    pub login: Option<Login>,
     reason: Reason,
     /// Der Link des Dauerbetriebs selbst, kein Titel aus einer Liste dahinter.
     radio: bool,
@@ -381,11 +401,74 @@ impl Player {
     }
 
     fn load(saved: Saved) -> Self {
+        let Saved {
+            sound,
+            mut settings,
+        } = saved;
+        if let Some(old) = settings.dj.take() {
+            if settings.djs.is_empty() {
+                settings.djs.push(old);
+            }
+        }
+        settings.djs.truncate(MAX_DJS);
         Self {
-            effects: Arc::new(Effects::load(saved.sound)),
-            settings: Mutex::new(saved.settings),
+            effects: Arc::new(Effects::load(settings.standard.unwrap_or(sound))),
+            settings: Mutex::new(settings),
             ..Self::default()
         }
+    }
+
+    pub(super) fn standard(&self) -> Option<Sound> {
+        lock(&self.settings).standard
+    }
+
+    /// Nach der Wiedergabe gilt wieder der Klang des Servers. Was jemand davor schon für die
+    /// nächste einstellt, bleibt so erhalten.
+    fn use_standard(&self) {
+        if let Some(sound) = self.standard() {
+            self.effects.set(sound);
+        }
+    }
+
+    /// Der neue Standard gilt sofort, außer es läuft gerade etwas.
+    pub(super) fn set_standard(&self, sound: Option<Sound>) {
+        let changed = {
+            let mut settings = lock(&self.settings);
+            std::mem::replace(&mut settings.standard, sound) != sound
+        };
+        if changed && lock(&self.run).now.is_none() {
+            self.use_standard();
+        }
+    }
+
+    /// Der Kanal, zu dem die Verbindung gerade fehlt.
+    pub(super) fn lost(&self) -> Option<ChannelId> {
+        lock(&self.run).lost
+    }
+
+    /// Merkt einen Abbruch. `false`: Er betrifft eine Verbindung, die es nicht mehr gibt.
+    fn lose(&self, session: u64, channel: ChannelId) -> bool {
+        {
+            let mut run = lock(&self.run);
+            if run.session != session {
+                return false;
+            }
+            if run.lost.is_none() {
+                run.lost = Some(channel);
+            }
+        }
+        self.refresh();
+        true
+    }
+
+    /// Wieder verbunden. `false`: Inzwischen hat jemand gestoppt.
+    fn found(&self, session: u64) -> bool {
+        let mut run = lock(&self.run);
+        let current = run.session == session;
+        if current {
+            run.lost = None;
+        }
+        current
     }
 
     pub fn refresh(&self) {
@@ -663,6 +746,12 @@ impl Player {
         Some(title)
     }
 
+    /// Wer den geladenen Titel mit dieser Nummer aus `/queue` gewünscht hat.
+    pub(super) async fn wished_by(&self, call: &SharedCall, number: usize) -> Option<UserId> {
+        let queue = call.lock().await.queue().current_queue();
+        queue.get(number)?.data::<Item>().user
+    }
+
     pub(super) fn home(&self) -> Option<Home> {
         lock(&self.settings).home.clone()
     }
@@ -689,6 +778,7 @@ impl Player {
             run.refilled = None;
         }
         call.queue().stop();
+        self.use_standard();
         self.refresh();
     }
 
@@ -705,6 +795,7 @@ impl Player {
             call.lock().await.queue().stop();
         }
         let _ = voice.remove(guild).await;
+        self.use_standard();
     }
 
     /// Sound beim Betreten, höchstens alle 30 Sekunden je Mitglied.
@@ -723,13 +814,13 @@ impl Player {
     pub(super) fn save_playlist(
         &self,
         name: &str,
-        owner: UserId,
+        owner: Option<UserId>,
         manager: bool,
         mut tracks: Vec<Entry>,
     ) -> Result<usize, String> {
         let mut settings = lock(&self.settings);
         match settings.playlists.get(name) {
-            Some(old) if old.owner != Some(owner) && !manager => {
+            Some(old) if old.owner != owner && !manager => {
                 return Err(
                     tr("Diese Playlist gehört jemand anderem. Wähle einen anderen Namen.").into(),
                 )
@@ -744,12 +835,20 @@ impl Player {
         }
         tracks.truncate(MAX_TRACKS);
         let count = tracks.len();
-        let list = Playlist {
-            owner: Some(owner),
-            tracks,
-        };
+        let list = Playlist { owner, tracks };
         settings.playlists.insert(name.to_owned(), list);
         Ok(count)
+    }
+
+    /// Alles aus der Warteschlange samt laufendem Titel, zum Speichern.
+    pub(super) async fn whole_queue(&self, call: Option<&SharedCall>) -> Vec<Entry> {
+        let mut tracks = vec![];
+        if let Some(call) = call {
+            let queue = call.lock().await.queue().current_queue();
+            tracks.extend(queue.iter().map(|t| t.data::<Item>().entry.clone()));
+        }
+        tracks.extend(self.pending());
+        tracks
     }
 }
 
@@ -802,6 +901,16 @@ pub async fn connect(
     let own = player.clone();
     let _turn = own.joining.lock().await;
     let old = voice.get(guild);
+    if let (Some(call), Some(lost)) = (&old, player.lost()) {
+        // Die Verbindung kommt gerade zurück. Ein zweiter Beitritt würfe die Titel weg.
+        if lost != channel {
+            return Err(tr("Ich spiele bereits in einem anderen Sprachkanal."));
+        }
+        if !guest {
+            lock(&player.run).guest = false;
+        }
+        return Ok(call.clone());
+    }
     let current = match &old {
         Some(call) => call.lock().await.current_channel(),
         None => None,
@@ -814,9 +923,10 @@ pub async fn connect(
         // sonst in der neuen Verbindung weiter.
         player.reset();
         call.lock().await.queue().stop();
+        player.use_standard();
     }
     let join = voice.join(guild, channel);
-    let Ok(Ok(call)) = tokio::time::timeout(Duration::from_secs(20), join).await else {
+    let Ok(Ok(call)) = tokio::time::timeout(JOIN_TIME, join).await else {
         player.leave(&voice, guild).await;
         return Err(tr(
             "Ich kann dem Sprachkanal nicht beitreten. Bitte prüfe meine Rechte.",
@@ -838,8 +948,16 @@ pub async fn connect(
     }
     let session = player.reset();
     lock(&player.run).guest = guest;
+    let watcher = Broken {
+        player: player.clone(),
+        session,
+    };
+    call.lock()
+        .await
+        .add_global_event(CoreEvent::DriverDisconnect.into(), watcher);
     let link = Link {
         ctx: ctx.clone(),
+        store: bot.store(),
         voice,
         call: call.clone(),
         owner: Owner::new(&bot.id, guild),
@@ -851,6 +969,39 @@ pub async fn connect(
     tokio::spawn(speak_in(language, link.clone().feed()));
     tokio::spawn(speak_in(language, link.watch()));
     Ok(call)
+}
+
+/// Merkt, wenn die Verbindung zum Sprachkanal abreißt.
+struct Broken {
+    player: Arc<Player>,
+    session: u64,
+}
+
+/// Ob niemand diese Trennung wollte. Songbird hat es dann selbst schon mehrmals versucht.
+fn is_broken(reason: Option<&DisconnectReason>) -> bool {
+    !matches!(
+        reason,
+        None | Some(DisconnectReason::Requested | DisconnectReason::AttemptDiscarded)
+    )
+}
+
+#[async_trait]
+impl EventHandler for Broken {
+    async fn act(&self, event: &EventContext<'_>) -> Option<Event> {
+        let EventContext::DriverDisconnect(data) = event else {
+            return None;
+        };
+        if !self.player.is_current(self.session) {
+            // Gehört zu einer Wiedergabe von früher.
+            return Some(Event::Cancel);
+        }
+        if is_broken(data.reason.as_ref()) {
+            tracing::info!("Sprachverbindung abgebrochen: {:?}", data.reason);
+            let channel = ChannelId::new(data.channel_id.0.get());
+            self.player.lose(self.session, channel);
+        }
+        None
+    }
 }
 
 /// Verlässt den Kanal nach einem Begrüßungssound wieder.
@@ -923,6 +1074,7 @@ fn enqueue(
         user: origin.user,
         length: ready.length,
         votes: Mutex::default(),
+        login: track.login,
         reason: origin.reason,
         radio: origin.radio,
         audio: track.audio,
@@ -1001,6 +1153,7 @@ impl EventHandler for Finished {
             audio: item.audio.clone(),
             title: item.title.clone(),
             entry: item.entry.clone(),
+            login: item.login,
         };
         enqueue(
             &self.ctx,
@@ -1023,6 +1176,7 @@ impl EventHandler for Finished {
 #[derive(Clone)]
 struct Link {
     ctx: Context,
+    store: Arc<Store>,
     voice: Arc<Songbird>,
     call: SharedCall,
     owner: Owner,
@@ -1158,7 +1312,16 @@ impl Link {
         let mut panel = Panel::default();
         let mut alone: Option<Instant> = None;
         while self.is_current() {
+            if let Some(channel) = self.player.lost() {
+                if !self.recover(channel).await {
+                    break;
+                }
+                continue;
+            }
             let channel = self.call.lock().await.current_channel();
+            if self.player.lost().is_some() {
+                continue;
+            }
             if !self.is_current() {
                 // Inzwischen neu verbunden, das hier beträfe schon die neue Verbindung.
                 break;
@@ -1190,8 +1353,118 @@ impl Link {
         panel.delete(&self.ctx).await;
     }
 
+    /// Wartet, endet aber sofort, wenn jemand stoppt.
+    async fn rest(&self, time: Duration) {
+        let until = tokio::time::Instant::now() + time;
+        while self.is_current() {
+            tokio::select! {
+                () = self.player.wake.notified() => {}
+                () = tokio::time::sleep_until(until) => break,
+            }
+        }
+    }
+
+    /// Verbindet nach einem Abbruch neu, die Warteschlange bleibt dabei stehen. `false`: Der
+    /// Bot ist nicht mehr im Kanal, weil jemand gestoppt oder ihn entfernt hat oder weil
+    /// alle Versuche gescheitert sind.
+    async fn recover(&self, channel: ChannelId) -> bool {
+        if lock(&self.player.run).guest {
+            // Für einen kurzen Begrüßungssound lohnt sich das nicht.
+            self.player.leave(&self.voice, self.guild).await;
+            return false;
+        }
+        let mut channel = channel;
+        let mut removed = true;
+        for pause in RETRIES {
+            self.rest(Duration::from_secs(pause)).await;
+            if !self.is_current() {
+                return false;
+            }
+            // leave() sperrt den Call selbst. Die Sperre darf nicht bis in den
+            // match-Arm reichen, wenn Discord den Bot inzwischen entfernt hat.
+            let current = self.call.lock().await.current_channel();
+            if !self.is_current() {
+                return false;
+            }
+            match current {
+                // Jemand kann den Bot inzwischen verschoben haben.
+                Some(now) => channel = ChannelId::new(now.0.get()),
+                // Jemand hat ihn entfernt. Nur nach einem gescheiterten Versuch sagt das nichts.
+                None if removed => {
+                    self.player.leave(&self.voice, self.guild).await;
+                    return false;
+                }
+                None => {}
+            }
+            match self.rejoin(channel).await {
+                Rejoined::Yes => {
+                    if self.player.found(self.session) {
+                        tracing::info!("Sprachverbindung wiederhergestellt");
+                        self.player.refresh();
+                        return true;
+                    }
+                    return false;
+                }
+                Rejoined::Stopped => return false,
+                Rejoined::No { left } => removed = !left,
+            }
+        }
+        let text = tr("⚠️ Die Verbindung zum Sprachkanal ist abgebrochen und kam nicht zurück. Starte die Musik mit `/play` neu.");
+        let to = {
+            // Im letzten Beitrittsversuch kann jemand bereits gestoppt und einen
+            // neuen Titel gestartet haben. Nur die alte Verbindung beenden.
+            let _turn = self.player.joining.lock().await;
+            if !self.is_current() {
+                return false;
+            }
+            let to = lock(&self.player.run).channel;
+            self.player.leave(&self.voice, self.guild).await;
+            lock(&self.player.run).notice = Some(text.into());
+            to
+        };
+        if let Some(to) = to {
+            let message = CreateMessage::new().content(text);
+            let sent = to.send_message(&self.ctx, message).await;
+            crate::journal::tell("music", "Meldung im Textkanal", sent);
+        }
+        false
+    }
+
+    /// Ein Versuch. Solange hält `joining` jeden anderen Beitritt auf.
+    async fn rejoin(&self, channel: ChannelId) -> Rejoined {
+        let _turn = self.player.joining.lock().await;
+        {
+            let mut call = self.call.lock().await;
+            // Unter der Sperre: Nach einem Stopp darf hier nichts mehr beitreten.
+            if !self.is_current() {
+                return Rejoined::Stopped;
+            }
+            // Die alte Anmeldung kann abgelaufen sein, erst nach dem Verlassen gibt es eine neue.
+            let _ = call.leave().await;
+        }
+        // Ohne Pause träfe die Antwort auf das Verlassen schon den neuen Beitritt.
+        self.rest(GAP).await;
+        let join = {
+            let mut call = self.call.lock().await;
+            if !self.is_current() {
+                return Rejoined::Stopped;
+            }
+            call.join(channel).await
+        };
+        let done = match join {
+            Ok(join) => matches!(tokio::time::timeout(JOIN_TIME, join).await, Ok(Ok(()))),
+            Err(_) => false,
+        };
+        if done {
+            return Rejoined::Yes;
+        }
+        let left = self.call.lock().await.current_channel().is_none();
+        Rejoined::No { left }
+    }
+
     async fn show(&self, panel: &mut Panel) {
         let queue = self.call.lock().await.queue().current_queue();
+        self.remember(panel, queue.first());
         let (channel, fresh, repeat, next, waiting) = {
             let mut run = lock(&self.player.run);
             if run.session == self.session {
@@ -1261,6 +1534,30 @@ impl Link {
         panel.sent = Some(Instant::now());
         panel.send(&self.ctx, channel, fresh, text, paused).await;
     }
+
+    /// Trägt einen neuen Titel bei „Zuletzt gespielt“ ein. Ein Radio läuft endlos und
+    /// gehört nicht dazu.
+    fn remember(&self, panel: &mut Panel, track: Option<&TrackHandle>) {
+        let Some(track) = track.filter(|t| panel.heard != Some(t.uuid())) else {
+            return;
+        };
+        panel.heard = Some(track.uuid());
+        let item = track.data::<Item>();
+        if !item.radio {
+            let entry = item.entry.clone();
+            self.store.shelves.with(self.guild, |s| s.heard(entry));
+        }
+    }
+}
+
+enum Rejoined {
+    Yes,
+    /// Jemand hat gestoppt.
+    Stopped,
+    /// `left`: Der Bot steht in keinem Kanal, ohne dass ihn jemand entfernt hat.
+    No {
+        left: bool,
+    },
 }
 
 /// Suchtext für Titel im selben Stil: der Interpret, sonst der ganze Titel.
@@ -1291,6 +1588,8 @@ struct Panel {
     blocked: bool,
     key: String,
     sent: Option<Instant>,
+    /// Zuletzt eingetragener Titel, siehe `Link::remember`.
+    heard: Option<uuid::Uuid>,
 }
 
 impl Panel {
@@ -1368,6 +1667,7 @@ fn buttons(paused: bool) -> Vec<CreateActionRow> {
             ("louder", tr("Lauter"), Secondary),
             ("tone", tr("Klang"), Secondary),
             ("sounds", tr("Soundboard"), Primary),
+            ("like", tr("⭐ Merken"), Secondary),
         ]),
     ]
 }
@@ -1507,22 +1807,117 @@ mod tests {
         let player = players.get(GuildId::new(1));
         let (a, b) = (UserId::new(1), UserId::new(2));
         let tracks = || vec![Entry::new("https://a.example/1")];
-        assert_eq!(player.save_playlist("party", a, false, tracks()), Ok(1));
-        assert!(player.save_playlist("party", b, false, tracks()).is_err());
-        assert_eq!(player.save_playlist("party", b, true, tracks()), Ok(1));
+        let save = |owner, manager| player.save_playlist("party", owner, manager, tracks());
+        assert_eq!(save(Some(a), false), Ok(1));
+        assert!(save(Some(b), false).is_err());
+        assert_eq!(save(Some(b), true), Ok(1));
         lock(&player.settings).intros.insert(7, "airhorn".into());
-        lock(&player.settings).dj = Some(RoleId::new(9));
+        lock(&player.settings).djs = vec![RoleId::new(9), RoleId::new(8)];
 
         let json = serde_json::to_string(&players.save()).unwrap();
         let players = Players::load(serde_json::from_str(&json).unwrap());
         let player = players.get(GuildId::new(1));
         let settings = lock(&player.settings).clone();
         assert_eq!(settings.playlists["party"].tracks, tracks());
-        assert_eq!(settings.dj, Some(RoleId::new(9)));
+        assert_eq!(settings.djs, [RoleId::new(9), RoleId::new(8)]);
         // Ein zweites Betreten kurz danach bleibt still.
         assert_eq!(player.intro(UserId::new(7)).as_deref(), Some("airhorn"));
         assert_eq!(player.intro(UserId::new(7)), None);
         assert_eq!(player.intro(UserId::new(8)), None);
+    }
+
+    #[test]
+    fn the_single_role_of_older_versions_stays_a_dj() {
+        let old = serde_json::json!({"settings": {"dj": "8", "autoplay": true}});
+        let player = Player::load(serde_json::from_value(old).unwrap());
+        let settings = lock(&player.settings).clone();
+        assert_eq!(settings.djs, [RoleId::new(8)]);
+        assert_eq!(settings.rights, Rights::default());
+        let saved = serde_json::to_value(player.save()).unwrap();
+        assert!(saved["settings"].get("dj").is_none());
+        // Mehr Rollen als erlaubt kommen auch aus der Datenbank nicht.
+        let many: Vec<_> = (1..30).map(|n: u64| n.to_string()).collect();
+        let many = serde_json::json!({"settings": {"djs": many}});
+        let player = Player::load(serde_json::from_value(many).unwrap());
+        assert_eq!(lock(&player.settings).djs.len(), MAX_DJS);
+    }
+
+    #[tokio::test]
+    async fn every_playback_starts_with_the_sound_of_the_server() {
+        let player = Player::default();
+        let call = queue(&["a"]).await;
+        player.effects.adjust("volume", "150");
+        // Ohne Standard bleibt der letzte Klang.
+        player.clear(&call).await;
+        assert_eq!(player.effects.percent(), 150);
+
+        let quiet = Effects::default();
+        quiet.adjust("volume", "40");
+        quiet.adjust("effect", "8d");
+        let quiet = quiet.save();
+        lock(&player.run).now = Some("a".into());
+        player.set_standard(Some(quiet));
+        assert_eq!(player.effects.percent(), 150, "läuft noch");
+        player.clear(&call).await;
+        assert_eq!(player.effects.save(), quiet);
+
+        // Was jemand vor dem Start einstellt, gilt für die nächste Wiedergabe.
+        player.effects.adjust("volume", "90");
+        player.reset();
+        assert_eq!(player.effects.percent(), 90);
+        let saved = serde_json::to_string(&player.save()).unwrap();
+        let loaded = Player::load(serde_json::from_str(&saved).unwrap());
+        assert_eq!(loaded.effects.save(), quiet);
+        loaded.set_standard(None);
+        assert_eq!(loaded.effects.save(), quiet);
+    }
+
+    #[test]
+    fn only_a_broken_connection_comes_back() {
+        assert!(is_broken(Some(&DisconnectReason::Io)));
+        assert!(is_broken(Some(&DisconnectReason::TimedOut)));
+        assert!(is_broken(Some(&DisconnectReason::WsClosed(None))));
+        for wanted in [
+            None,
+            Some(&DisconnectReason::Requested),
+            Some(&DisconnectReason::AttemptDiscarded),
+        ] {
+            assert!(!is_broken(wanted));
+        }
+    }
+
+    #[test]
+    fn a_stop_ends_the_reconnection_for_good() {
+        let player = Player::default();
+        let (a, b) = (ChannelId::new(1), ChannelId::new(2));
+        let session = player.reset();
+        player.wish([Entry::new("x")]);
+        assert!(player.lose(session, a) && player.lose(session, b));
+        // Der erste Abbruch zählt, und die Warteschlange bleibt.
+        assert_eq!(player.lost(), Some(a));
+        assert_eq!(links(&player), ["x"]);
+        assert!(player.found(session));
+        assert_eq!(player.lost(), None);
+
+        assert!(player.lose(session, a));
+        player.reset();
+        assert_eq!(player.lost(), None);
+        // Späte Meldungen der alten Verbindung wecken nichts mehr.
+        assert!(!player.lose(session, a) && !player.found(session));
+        assert_eq!(player.lost(), None);
+    }
+
+    #[tokio::test]
+    async fn a_stop_during_the_outage_keeps_quiet_in_a_home_channel() {
+        let player = Player::default();
+        stay(&player, "radio");
+        let session = player.reset();
+        let call = queue(&["a"]).await;
+        player.lose(session, ChannelId::new(5));
+        player.clear(&call).await;
+        // Der Bot kommt in den Kanal zurück, spielt aber nichts.
+        assert!(player.found(session));
+        assert!(player.start_refill().is_none() && titles(&call).await.is_empty());
     }
 
     fn item(name: &str, reason: Reason) -> Item {
@@ -1534,6 +1929,7 @@ mod tests {
             user: None,
             length: None,
             votes: Mutex::default(),
+            login: None,
             reason,
             radio: false,
             audio: Audio::File(name.into()),

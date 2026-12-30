@@ -225,6 +225,9 @@ pub(super) async fn handle(
     req: &Request<'_>,
 ) -> serenity::Result<()> {
     cmd.defer_ephemeral(ctx).await?;
+    if let Err(text) = req.check(super::Task::Add, &[]) {
+        return req.say(ctx, text).await;
+    }
     let opts = cmd.data.options();
     let Some(file) = opts.iter().find_map(|o| match o.value {
         ResolvedValue::Attachment(a) => Some(a),

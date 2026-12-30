@@ -195,14 +195,18 @@ function initConfigs() {
     const list = make("div", "configList"),
       mine = ++run;
     page.replaceChildren(botSelect("Bot", historyPage), list);
-    say("Verlauf wird geladen …");
+    list.append(skeleton("Verlauf wird geladen …"));
+    say("");
     try {
       const found = await request("/" + chosen + "/configs");
       if (mine !== run) return;
+      list.replaceChildren();
       revisions = found.revisions;
       say("Hier stehen die letzten " + found.most + " Fassungen von Name, Modulen und Regeln. Token, Schlüssel und Einstellungen einzelner Server gehören nicht dazu.");
     } catch (e) {
-      if (mine === run) say("", e.message);
+      if (mine !== run) return;
+      list.replaceChildren();
+      say("", e.message);
       return;
     }
     revisions.forEach((own, at) => {

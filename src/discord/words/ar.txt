@@ -6,6 +6,8 @@
 (ohne Text)	(بدون نص)
 **Bibliothek** · Zum Abspielen eine Nummer wählen	**المكتبة** · اختر رقما للتشغيل
 **Nur für das Team**\n	**للفريق فقط**\n
+**Zuletzt gespielt** · Noch einmal mit `/playlist recent` und der Nummer	**شُغّل مؤخرًا** · أعد التشغيل بـ `/playlist recent` والرقم
+**⭐ Deine Favoriten** · Abspielen mit `/playlist favorites`	**⭐ مفضلتك** · شغّلها بـ `/playlist favorites`
 0 bis 200, Standard: 100 (Originalqualität)	من 0 إلى 200، الافتراضي: 100 (الصوت الأصلي)
 Ab diesem Level	من هذا المستوى
 Ab so vielen	من هذا العدد
@@ -34,6 +36,7 @@ Audio- oder Videodatei, maximal 25 MiB	ملف صوت أو فيديو، بحد أ
 Audit-Log einsehen	عرض سجل التدقيق
 Auf YouTube suchen	البحث في YouTube
 Auf diesem Bot ist noch kein Modul aktiv.	لا توجد أي وحدة مفعلة في هذا البوت بعد.
+Auf diesem Server ist kein Platz mehr für eigene Listen.	لم يعد في هذا السيرفر مكان للقوائم الشخصية.
 Auf keinen Fall.	مستحيل.
 Auf unseren gemeinsamen Servern nimmt gerade kein Team Nachrichten an.	لا يوجد فريق في سيرفراتنا المشتركة يستقبل الرسائل حاليا.
 Aufnahme löschen statt senden	حذف التسجيل بدلا من إرساله
@@ -127,7 +130,9 @@ Das Mindestalter darf höchstens 365 Tage sein.	أقصى حد للعمر الم�
 Das Mitglied ist ungültig.	العضو غير صالح.
 Das Team hat gerade sehr viele Gespräche. Versuche es später.	لدى الفريق محادثات كثيرة الآن. حاول لاحقا.
 Das Team hat gerade zu viele offene Bewerbungen.	لدى الفريق طلبات مفتوحة كثيرة الآن.
+Das Video oder der Livestream hat noch nicht begonnen.	لم يبدأ الفيديو أو البث المباشر بعد.
 Das bleibt besser ein Geheimnis.	الأفضل أن يبقى هذا سرا.
+Das darf hier nur die Serververwaltung.	هنا لا يحق ذلك إلا لإدارة السيرفر.
 Das darf nur das Team.	هذا للفريق فقط.
 Das darf nur die DJ-Rolle.	هذا لرتبة DJ فقط.
 Das dürfen nur Administratoren.	هذا للمشرفين العامين فقط.
@@ -162,6 +167,8 @@ Deine Antwort	ردك
 Deine Bewerbung liegt schon beim Team.	طلبك موجود لدى الفريق بالفعل.
 Deine Nachricht ließ sich nicht zustellen. Versuche es später noch einmal.	تعذر توصيل رسالتك. حاول لاحقا.
 Deine höchste Rolle muss über der des Mitglieds stehen.	يجب أن تكون أعلى رتبك فوق رتب العضو.
+Den Klang als Standard für diesen Server merken oder vergessen	حفظ الصوت كإعداد افتراضي لهذا السيرفر أو نسيانه
+Den Standard ändert nur die Serververwaltung.	لا يغيّر الإعداد الافتراضي إلا إدارة السيرفر.
 Der API-Schlüssel wird nicht angenommen. Der Betreiber muss ihn im Dashboard prüfen.	تم رفض مفتاح API. على مشغل البوت التحقق منه في لوحة التحكم.
 Der Abstand muss mindestens zehn Minuten sein, z. B. `12h`.	أقل فاصل زمني هو عشر دقائق، مثل `12h`.
 Der Bot bleibt dauerhaft in deinem Sprachkanal	يبقى البوت في قناتك الصوتية بشكل دائم
@@ -200,6 +207,10 @@ Die Musikbibliothek verweigert den Zugriff auf diese Datei.	مكتبة المو�
 Die Nachricht verschwindet gleich.	ستختفي الرسالة بعد لحظة.
 Die Nutzer-ID ist ungültig.	معرف المستخدم غير صالح.
 Die Rolle ist ungültig.	الرتبة غير صالحة.
+Die Seite antwortet gerade nicht. Versuch es später noch einmal.	الموقع لا يستجيب الآن. حاول لاحقًا.
+Die Seite bremst gerade, weil zu viele Anfragen kamen. Versuch es in ein paar Minuten noch einmal.	الموقع يبطئنا بسبب كثرة الطلبات. حاول مجددًا بعد بضع دقائق.
+Die Seite hat den Download abgelehnt. Versuch es später noch einmal.	رفض الموقع التنزيل. حاول لاحقًا.
+Die Seite hat sich geändert, und yt-dlp kommt damit nicht zurecht. Meist hilft ein Update von yt-dlp.	تغيّر الموقع ولم يعد yt-dlp يتعامل معه. غالبًا يفيد تحديث yt-dlp.
 Die Sprachausgabe ist auf dem Rechner des Bots nicht verfügbar.	تحويل النص إلى كلام غير متوفر على جهاز البوت.
 Die Sprachausgabe war leer.	لم ينتج أي صوت من تحويل النص.
 Die Sterne schweigen.	النجوم صامتة.
@@ -221,6 +232,7 @@ Diese Karte gibt es nicht.	هذه البطاقة غير موجودة.
 Diese Karte willst du	البطاقة التي تريدها
 Diese Kategorie gibt es nicht mehr.	لم تعد هذه الفئة موجودة.
 Diese Nachricht ist auf diesem Server nicht erlaubt.	هذه الرسالة غير مسموحة في هذا السيرفر.
+Diese Nummer gibt es in der Liste nicht.	هذا الرقم غير موجود في القائمة.
 Diese Nummer gibt es nicht.	هذا الرقم غير موجود.
 Diese Nummer gibt es nicht. Schau in `/queue` nach.	هذا الرقم غير موجود. ألق نظرة على `/queue`.
 Diese Person ist nicht auf dem Server.	هذا الشخص ليس في السيرفر.
@@ -241,6 +253,7 @@ Diese Zahl gibt es nicht.	هذا الرقم غير موجود.
 Diesen Auslöser gibt es nicht.	هذا المحفز غير موجود.
 Diesen Befehl gibt es nicht.	هذا الأمر غير موجود.
 Diesen Filter gibt es nicht.	هذا الفلتر غير موجود.
+Diesen Klang gibt es nicht.	إعداد الصوت هذا غير موجود.
 Diesen Sound gibt es nicht mehr.	لم يعد هذا المقطع الصوتي موجودا.
 Diesen Sound gibt es nicht.	هذا المقطع الصوتي غير موجود.
 Diesen Sprachkanal gibt es nicht mehr.	لم تعد هذه القناة الصوتية موجودة.
@@ -248,12 +261,16 @@ Diesen Tag gibt es nicht.	هذا اليوم غير موجود.
 Diesen Termin gibt es nicht mehr.	لم تعد هذه الفعالية موجودة.
 Diesen Termin gibt es nicht oder er gehört dir nicht.	هذه الفعالية غير موجودة أو ليست لك.
 Diesen Textkanal gibt es nicht mehr.	لم تعد هذه القناة الكتابية موجودة.
+Diesen Titel spielen	تشغيل هذا المقطع
 Diesen YouTube-Kanal finde ich nicht.	لا يمكنني العثور على قناة YouTube هذه.
 Dieser Befehl funktioniert nur auf einem Server.	هذا الأمر يعمل داخل السيرفر فقط.
 Dieser Filter war nicht aktiv.	هذا الفلتر لم يكن مفعلا.
 Dieser Kanal gehört nicht zu diesem Server.	هذه القناة لا تتبع هذا السيرفر.
 Dieser Link ist in der Musikbibliothek nicht erlaubt.	هذا الرابط غير مسموح في مكتبة الموسيقى.
 Dieser Link ist schon belegt. Nutze /play.	هذا الرابط مستخدم بالفعل. استخدم ‎/play.
+Dieser Titel ist im Land des Servers gesperrt.	هذا المقطع محجوب في البلد الذي يعمل فيه البوت.
+Dieser Titel ist kopiergeschützt und lässt sich nicht abspielen.	هذا المقطع محمي من النسخ ولا يمكن تشغيله.
+Dieser Titel ist wegen des Urheberrechts gesperrt.	هذا المقطع محجوب بسبب حقوق النشر.
 Dieser Vorschlag ist zu alt.	هذا الاقتراح قديم جدا.
 Dieses Angebot ist abgelaufen.	انتهت صلاحية هذا العرض.
 Dieses Angebot ist nicht für dich.	هذا العرض ليس لك.
@@ -265,6 +282,12 @@ Dieses Spiel ist vorbei. Starte mit `/game` ein neues.	انتهت هذه الل�
 Dieses Subreddit ist gerade nicht erreichbar.	هذا الـ subreddit لا يستجيب حاليا.
 Dieses Team nimmt gerade keine Nachrichten an.	هذا الفريق لا يستقبل الرسائل حاليا.
 Dieses Ticket ist schon geschlossen.	هذه التذكرة مغلقة بالفعل.
+Dieses Video gibt es nicht mehr.	لم يعد هذا الفيديو موجودًا.
+Dieses Video gibt es nur mit YouTube Premium.	هذا الفيديو متاح فقط مع YouTube Premium.
+Dieses Video ist nur für angemeldete Erwachsene.	هذا الفيديو للبالغين المسجلين فقط.
+Dieses Video ist nur für zahlende Kanalmitglieder.	هذا الفيديو لأعضاء القناة المشتركين بمقابل فقط.
+Dieses Video ist privat.	هذا الفيديو خاص.
+Dieses Video muss man kaufen oder leihen.	يجب شراء هذا الفيديو أو استئجاره.
 Direkt zu einem Bereich	الانتقال مباشرة إلى قسم
 Discord ist nicht erreichbar.	تعذر الوصول إلى Discord.
 Discord-Datei nicht verfügbar. Bitte erneut hochladen.	ملف Discord غير متوفر. ارفعه من جديد.
@@ -289,6 +312,7 @@ Du hast im Café ausgeholfen	ساعدت في المقهى
 Du hast keine doppelten Karten.	ليست لديك بطاقات مكررة.
 Du hast schon gewählt.	لقد اخترت بالفعل.
 Du hattest schon deinen Versuch.	لقد استنفدت محاولتك.
+Du kannst höchstens {MAX_LISTS} eigene Playlists speichern.	يمكنك حفظ {MAX_LISTS} من قوائمك الخاصة كحد أقصى.
 Du musst in einem Sprachkanal sein.	يجب أن تكون في قناة صوتية.
 Du nimmst nicht mehr teil.	لم تعد ضمن المشاركين.
 Du spielst hier nicht mit.	لست ضمن هذه اللعبة.
@@ -297,7 +321,7 @@ Eher nicht.	الأفضل لا.
 Eigene Audio- oder Videodatei, maximal 25 MiB	ملف صوت أو فيديو خاص بك، بحد أقصى 25 MiB
 Eigene Befehle für diesen Server	أوامر مخصصة لهذا السيرفر
 Eigene Datei für diesen Server speichern und im Sprachkanal abspielen	احفظ ملفك لهذا السيرفر وشغله في القناة الصوتية
-Eigene Playlists speichern und abspielen	حفظ قوائم تشغيلك وتشغيلها
+Eigene Playlist „{name}“ mit {} Titeln	قائمتك الخاصة "{name}" وفيها {} مقاطع
 Eigene Räume	الغرف الشخصية
 Eigene Sprachkanäle auf Zeit	قنوات صوتية مؤقتة خاصة بك
 Bekommt, wer den Befehl nutzt	تمنح لمن يستخدم الأمر
@@ -310,14 +334,38 @@ Die Pause verstehe ich nicht. Schreib zum Beispiel `30s` oder `5m`, höchstens `
 Dieser Befehl ist ausgeschaltet.	هذا الأمر متوقف.
 Eigener Befehl	أمر مخصص
 Eigener Befehl dieses Servers	أمر مخصص لهذا السيرفر
+Eine Rolle steht doppelt in der Liste.	توجد رتبة مكررة في القائمة.
 Eine Schaltfläche braucht eine Beschriftung.	يحتاج الزر إلى عنوان.
+Einzelne Favoriten entfernst du mit `/playlist favorites`.	أزل العناصر المفردة من المفضلة بـ `/playlist favorites`.
+Einzelne Titel merkst du dir mit `/playlist like`.	احفظ المقاطع المفردة بـ `/playlist like`.
+Favoriten	المفضلة
+Favoriten: {} Titel	المفضلة: {} مقاطع
+Gilt sofort für alle im Kanal und bleibt gespeichert.	يطبق فورا على كل من في القناة ويتم حفظه.
+Gilt sofort für alle im Kanal. Die nächste Wiedergabe beginnt wieder mit dem Standard dieses Servers.	يسري فورًا على كل من في القناة. يبدأ التشغيل التالي مجددًا بالإعداد الافتراضي لهذا السيرفر.
+Hier lief noch nichts.	لم يُشغَّل شيء هنا بعد.
+Höchstens {MAX_DJS} DJ-Rollen je Server.	{MAX_DJS} رتب DJ كحد أقصى لكل سيرفر.
+Mehr als {MAX_FAVOURITES} Favoriten gehen nicht.	لا يمكن حفظ أكثر من {MAX_FAVOURITES} في المفضلة.
+Merkt den laufenden Titel in deinen Favoriten	يحفظ المقطع الحالي في مفضلتك
+Noch keine Favoriten. Merke dir den laufenden Titel mit `/playlist like`.	لا توجد مفضلة بعد. احفظ المقطع الحالي بـ `/playlist like`.
+Nummer, die aus der Liste soll	الرقم المراد إزالته من القائمة
+Nur diesen Titel spielen	تشغيل هذا المقطع فقط
+Nur du siehst und spielst sie	أنت وحدك تراها وتشغّلها
 Nur wer den Befehl nutzt, sieht die Antwort	لا يرى الرد إلا من استخدم الأمر
+Playlists, Favoriten und zuletzt gespielte Titel	القوائم والمفضلة وما شُغّل مؤخرًا
 Schaltet einen Befehl aus oder wieder ein	إيقاف أمر أو إعادة تشغيله
+Spielt deine Favoriten oder entfernt einen davon	يشغّل مفضلتك أو يزيل عنصرًا منها
 Steht in Discord unter dem Namen	يظهر تحت الاسم في Discord
 Um wen es geht	عمن يدور الأمر
+Von dieser Seite kann ich nichts abspielen.	لا يمكنني تشغيل شيء من هذا الموقع.
 Wartezeit je Mitglied, z. B. 30s oder 5m	مدة الانتظار لكل عضو، مثل 30s أو 5m
 YouTube verlangt gerade eine Anmeldung.	يطلب YouTube تسجيل الدخول حاليًا.
+Zeigt die Playlists dieses Servers und deine eigenen	يعرض قوائم هذا السيرفر وقوائمك
+Zeigt, was zuletzt lief, oder spielt es noch einmal	يعرض ما شُغّل مؤخرًا أو يعيد تشغيله
+Zuletzt gespielt	شُغّل مؤخرًا
 Zum Beispiel #5865f2	مثلا ‎#5865f2
+`{name}` – {count} Titel, nur für dich	`{name}`: {count} مقاطع، لك وحدك
+entfernen	إزالة
+standard	افتراضي
 Überschrift, macht daraus eine Karte	عنوان، ويحول الرد إلى بطاقة
 Eigener Sound vom Soundboard	صوت مخصص من لوحة الأصوات
 Ein * allein würde alle Links erlauben.	علامة * وحدها ستسمح بكل الروابط.
@@ -916,7 +964,6 @@ Zeigt Informationen über diesen Server	عرض معلومات عن هذا الس
 Zeigt Informationen über ein Mitglied	عرض معلومات عن عضو
 Zeigt alle Abos	عرض كل الاشتراكات
 Zeigt alle Antworten	عرض كل الردود
-Zeigt alle Playlists dieses Servers	عرض كل قوائم التشغيل في هذا السيرفر
 Zeigt alle Sounds als Schaltflächen	عرض كل المقاطع الصوتية كأزرار
 Zeigt alle Verknüpfungen	عرض كل الروابط
 Zeigt alle eigenen Befehle	عرض كل الأوامر المخصصة
@@ -1001,7 +1048,7 @@ Zählkanal: gemeinsam immer eins weiter	قناة العد: معا، دائما �
 `/ticket` – Support-Tickets	`/ticket` – تذاكر الدعم
 `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban`, `/warn` – Mitglieder verwalten\n`/clear`, `/slowmode`, `/lock`, `/unlock`, `/nick` – Kanäle und Namen	`/timeout`، `/untimeout`، `/kick`، `/ban`، `/unban`، `/warn` – إدارة الأعضاء\n`/clear`، `/slowmode`، `/lock`، `/unlock`، `/nick` – القنوات والأسماء
 `/translate` oder Rechtsklick auf eine Nachricht – Übersetzer	`/translate` أو الضغط الأيمن على رسالة – المترجم
-`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist save|play|show|list|delete` – eigene Playlists\n`/sound play|list|intro` – Soundboard	`/upload`، `/play`، `/pause`، `/resume`، `/skip`، `/stop`، `/queue` – الموسيقى\n`/nowplaying`، `/loop`، `/shuffle`، `/seek`، `/remove` – التحكم\n`/autoplay`، `/lyrics` – التشغيل المستمر والكلمات\n`/volume` – الصوت والبيس والتريبل والتأثيرات\n`/playlist save|play|show|list|delete` – قوائم تشغيلك\n`/sound play|list|intro` – لوحة الأصوات
+`/upload`, `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue` – Musik\n`/nowplaying`, `/loop`, `/shuffle`, `/seek`, `/remove` – Steuerung\n`/autoplay`, `/lyrics` – weiterspielen, Songtext\n`/volume` – Lautstärke, Bass, Höhen und Effekte\n`/playlist` – Playlists, Favoriten und zuletzt gespielte Titel\n`/sound play|list|intro` – Soundboard	`/upload`، `/play`، `/pause`، `/resume`، `/skip`، `/stop`، `/queue` – الموسيقى\n`/nowplaying`، `/loop`، `/shuffle`، `/seek`، `/remove` – التحكم\n`/autoplay`، `/lyrics` – التشغيل المستمر والكلمات\n`/volume` – الصوت والبيس والتريبل والتأثيرات\n`/playlist` – القوائم والمفضلة وما شُغّل مؤخرًا\n`/sound play|list|intro` – لوحة الأصوات
 `/welcome` – Begrüßung, Bild, Rolle und Abschied	`/welcome` – الترحيب والصورة والرتبة والوداع
 den Elefanten	الفيل
 den Frosch	الضفدع
@@ -1046,6 +1093,7 @@ yt-dlp konnte diesen Link nicht laden.	لم يتمكن yt-dlp من تحميل ه
 ▶️ Weiter geht's.	▶️ نتابع من جديد.
 ♾️ Ist die Warteschlange leer, suche ich ähnliche Titel.	♾️ عند فراغ قائمة الانتظار أبحث عن مقاطع مشابهة.
 ⚙️ Einrichtung	⚙️ الإعداد
+⚠️ Die Verbindung zum Sprachkanal ist abgebrochen und kam nicht zurück. Starte die Musik mit `/play` neu.	⚠️ انقطع الاتصال بالقناة الصوتية ولم يعد. شغّل الموسيقى من جديد بـ `/play`.
 ⚠️ Ein gewählter Kanal oder eine Rolle wurde gelöscht. Wähle neu.	⚠️ حذفت قناة أو رتبة مختارة. اختر من جديد.
 ⚠️ Verwarnt	⚠️ تم التحذير
 ✂️ Schere	✂️ مقص
@@ -1066,10 +1114,15 @@ yt-dlp konnte diesen Link nicht laden.	لم يتمكن yt-dlp من تحميل ه
 ➕ Kanal erstellt	➕ تم إنشاء قناة
 ➕ Raum öffnen	➕ فتح غرفة
 ➕ Rolle erstellt	➕ تم إنشاء رتبة
+➕ {title} folgt.	➕ {title} هو التالي.
 ➖ Kanal gelöscht	➖ تم حذف قناة
 ➖ Rolle gelöscht	➖ تم حذف رتبة
 ➡️ Wiederholung aus	➡️ التكرار متوقف
 ⭐ Dein Level	⭐ مستواك
+⭐ Favoriten	⭐ المفضلة
+⭐ Merken	⭐ حفظ
+⭐ {title} ist schon in deinen Favoriten.	⭐ {title} موجود في مفضلتك من قبل.
+⭐ {title} steht jetzt in deinen Favoriten. Abspielen mit `/playlist favorites`.	⭐ أصبح {title} في مفضلتك. شغّلها بـ `/playlist favorites`.
 🃏 Blackjack	🃏 بلاك جاك
 🌐 Übersetzung	🌐 الترجمة
 🎂 Geburtstage	🎂 أعياد الميلاد
@@ -1077,6 +1130,7 @@ yt-dlp konnte diesen Link nicht laden.	لم يتمكن yt-dlp من تحميل ه
 🎉 {user} ist jetzt Level **{level}**!	🎉 {user} الآن في المستوى **{level}**!
 🎙️ Eure Aufnahme:	🎙️ تسجيلك:
 🎚️ Klang	🎚️ الصوت
+🎧 DJs sind jetzt {roles}. Sie und die Serververwaltung steuern die Musik, andere stimmen mit `/skip` ab. Einzelne Rechte stellst du im Dashboard ein.	🎧 منسقو الموسيقى الآن: {roles}. هم وإدارة السيرفر يتحكمون بالموسيقى، والآخرون يصوّتون بـ `/skip`. تضبط الصلاحيات المفردة في لوحة التحكم.
 🎫 Support	🎫 الدعم
 🎭 Rollen geändert	🎭 تغيرت الرتب
 🎴 Größte Sammlungen	🎴 أكبر المجموعات
@@ -1833,7 +1887,6 @@ Du schreibst jetzt an **{}**.	أنت تراسل الآن **{}**.
 ✅ Gesendet an **{}**.	✅ تم الإرسال إلى **{}**.
 {ping}📬 <@{}> hat dem Team geschrieben.	{ping}📬 راسل <@{}> الفريق.
 ✅ Deine Nachricht ist beim Team von **{}**. Die Antwort kommt hier an.	✅ وصلت رسالتك إلى فريق **{}**. سيصلك ردهم هنا.
-Nur noch <@&{role}> und die Serververwaltung steuern die Musik. Titel hinzufügen dürfen alle, `/skip` stimmt ab.	الآن <@&{role}> ومديرو السيرفر فقط يتحكمون بالموسيقى. الإضافة متاحة للجميع، و`/skip` يبدأ تصويتا.
 Der nächste Titel wird geladen, {n} warten.	يجري تحميل المقطع التالي، وفي الانتظار {n}.
 🔀 {n} Titel gemischt.	🔀 تم خلط {n} مقطع.
 🗑️ {title} entfernt.	🗑️ تمت إزالة {title}.
@@ -1870,7 +1923,7 @@ Höchstens {MAX_PLAYLISTS} Playlists je Server.	بحد أقصى {MAX_PLAYLISTS} 
 Höchstens {MAX_SOUNDS} Sounds je Server.	بحد أقصى {MAX_SOUNDS} مقطع صوتي لكل سيرفر.
 **Soundboard** · {} Sounds	**لوحة الأصوات** · المقاطع: {}
 Die Datei ist zu groß (höchstens {} MiB).	الملف كبير جدا (بحد أقصى {} MiB).
-**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}\n\nGilt sofort für alle im Kanal und bleibt gespeichert.	**الصوت:** {} %\n**البيس:** {bass}\n**التريبل:** {treble}\n**التأثير:** {effect}\n\nيطبق فورا على كل من في القناة ويتم حفظه.
+**Lautstärke:** {} %\n**Bass:** {bass}\n**Höhen:** {treble}\n**Effekt:** {effect}	**الصوت:** {} %\n**البيس:** {bass}\n**التريبل:** {treble}\n**التأثير:** {effect}
 Für fünf Minuten vorgemerkt · `{id}`\nNutze hier {cmd} und wähle nur **datei**. Ich ordne deinen Upload diesem Link zu.	محجوز لخمس دقائق · `{id}`\nاستخدم {cmd} هنا واختر **file** فقط. سأربط ما ترفعه بهذا الرابط.
 Nutze {cmd} und wähle unter **datei** deine eigene Audio- oder Videodatei. Optional kannst du bei **link** einen YouTube- oder Spotify-Link zuordnen.	استخدم {cmd} واختر ملف صوت أو فيديو من عندك في **file**. يمكنك أيضا تعيين رابط YouTube أو Spotify في **link**.
 {action}\nBis 25 MiB. Die Datei bleibt für diesen Server verfügbar. Tritt vorher einem Sprachkanal bei, damit ich sie direkt abspiele.	{action}\nحتى 25 MiB. يبقى الملف متاحا لهذا السيرفر. ادخل قناة صوتية أولا لأشغله مباشرة.

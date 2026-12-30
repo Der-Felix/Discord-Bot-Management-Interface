@@ -199,10 +199,10 @@ function renderMaps() {
   const blank = $("#mapBlank");
   blank.hidden = connected && !!bots.length;
   if (!blank.hidden) {
-    if (!connected) blank.replaceChildren(make("p", "", connected === false ? "Keine Verbindung zum Server." : "Bot-Map wird geladen …"));
+    if (!connected) blank.replaceChildren(connected === false ? emptyBox("server", "Keine Verbindung zum Server", "Sie wird von selbst wiederhergestellt.") : skeleton("Bot-Map wird geladen …"));
     else {
       const box = emptyBox("network", canCreate() ? "Deine erste Bot-Map" : "Noch nichts freigegeben", canCreate() ? "Leg einen Bot an, dann siehst du hier, was er kann und wo er läuft." : "Sobald dir jemand Zugriff auf einen Bot gibt, erscheint er hier.");
-      if (canCreate()) box.append(button("plus", "Bot anlegen", () => newDraft(), "primary"));
+      if (canCreate()) box.append(button("plus", "Einrichtung starten", () => openBmiSetup(), "primary"));
       blank.replaceChildren(box);
     }
   }
@@ -527,16 +527,13 @@ function openModule(bot, key) {
   if (mayAdjust(bot) && bot.modules.includes(key) && adjustable.includes(key)) openSettings(bot, key);
   else lesson(bot, key);
 }
+function inviteLink(bot) {
+  return /^\d+$/.test(bot.application_id || "")
+    ? "https://discord.com/oauth2/authorize?client_id=" + bot.application_id + "&scope=bot%20applications.commands&permissions=" + permissionBits(bot.modules)
+    : "https://discord.com/developers/applications";
+}
 function inviteBot(bot) {
-  if (!bot) return;
-  const known = bot.application_id && /^\d+$/.test(bot.application_id);
-  window.open(
-    known
-      ? "https://discord.com/oauth2/authorize?client_id=" + bot.application_id + "&scope=bot%20applications.commands&permissions=" + permissionBits(bot.modules)
-      : "https://discord.com/developers/applications",
-    "_blank",
-    "noopener,noreferrer",
-  );
+  if (bot) window.open(inviteLink(bot), "_blank", "noopener,noreferrer");
 }
 mapStage.addEventListener("keydown", (event) => {
   const key = event.target.dataset?.key;

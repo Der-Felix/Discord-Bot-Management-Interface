@@ -1,6 +1,7 @@
 //! HTTP-API und eingebettete Oberflaeche. Lauscht nur auf localhost.
 
 pub(crate) mod actions;
+mod center;
 mod configs;
 mod door;
 mod feeds;
@@ -167,6 +168,11 @@ pub fn router(bots: impl Into<Bots>, access: Arc<Access>, monitor: Arc<Monitor>)
         )
         .merge(
             safety::routes(access.clone())
+                .layer(Extension(bots.clone()))
+                .layer(DefaultBodyLimit::max(1024)),
+        )
+        .merge(
+            center::routes(access.clone())
                 .layer(Extension(bots.clone()))
                 .layer(DefaultBodyLimit::max(1024)),
         )
@@ -467,6 +473,9 @@ dashboard_files!(
     "metrics.css",
     "configs.css",
     "rehearsal.css",
+    "states.css",
+    "setup.css",
+    "center.css",
     "upload.js",
     "import-help.js",
     "app.js",
@@ -482,6 +491,9 @@ dashboard_files!(
     "metrics.js",
     "configs.js",
     "rehearsal.js",
+    "states.js",
+    "setup.js",
+    "center.js",
     "account.js",
 );
 

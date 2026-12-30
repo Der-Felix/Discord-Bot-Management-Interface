@@ -1,7 +1,7 @@
 //! Was jedes Konto fuer sich selbst einstellt: der Aufbau der Seite, eigene Dashboards und
 //! die Anordnung der Bot-Map. Es aendert nur, was dieses Konto sieht, nie ein Recht.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -15,6 +15,8 @@ const MAX_LINKS: usize = 20;
 const MAX_NAME: usize = 40;
 const MAX_TEXT: usize = 4000;
 const MAX_URL: usize = 2000;
+const MAX_FAVOURITES: usize = 200;
+const MAX_TITLE: usize = 120;
 /// So gross darf eine Einstellung hoechstens sein.
 pub const MAX: usize = 128 * 1024;
 /// So weit laesst sich ein Symbol der Bot-Map verschieben.
@@ -231,6 +233,37 @@ fn check_places(places: &mut Places) -> Result<()> {
     Ok(())
 }
 
+/// Ein gemerkter Titel für das Dashboard. Favoriten aus Discord gehören dem Mitglied dort.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Favourite {
+    title: String,
+    link: String,
+}
+
+fn check_favourites(all: &mut [Favourite]) -> Result<()> {
+    if all.len() > MAX_FAVOURITES {
+        return invalid(format!("Mehr als {MAX_FAVOURITES} Favoriten gehen nicht."));
+    }
+    let mut links = HashSet::new();
+    for one in all {
+        short(&mut one.title, "Titel", MAX_TITLE)?;
+        if one.title.is_empty() {
+            return invalid("Der Titel fehlt.");
+        }
+        // Nur YouTube und Spotify, andere Adressen können Zugangsdaten enthalten.
+        let link = Some(&one.link).filter(|link| link.contains("://"));
+        match link.and_then(|link| crate::discord::remote::wish(link).ok()) {
+            Some(link) => one.link = link,
+            None => return invalid("Merken kannst du dir Titel von YouTube und Spotify."),
+        }
+        if !links.insert(one.link.clone()) {
+            return invalid("Diesen Titel hast du dir schon gemerkt.");
+        }
+    }
+    Ok(())
+}
+
 fn check_shelves(shelves: &[Shelf]) -> Result<()> {
     let fine = |name: &String| (1..=MAX_NAME).contains(&name.len()) && name.is_ascii();
     let known = shelves
@@ -281,6 +314,7 @@ impl Auth {
             "boards" => read(new, check_boards)?,
             "map" => read(new, check_places)?,
             "modules" => read(new, |all: &mut Vec<_>| check_shelves(all))?,
+            "music" => read(new, |all: &mut Vec<_>| check_favourites(all))?,
             _ => return Err(Denied::Missing),
         };
         let (key, value) = (key.to_owned(), text.clone());
@@ -381,7 +415,11 @@ mod tests {
         auth.set_taste(me.clone(), "map", Value::Null)
             .await
             .unwrap();
-        assert_eq!(auth.tastes(me).await.unwrap().len(), 2);
+        let songs = json!([{"title": " Lied ", "link": "https://youtu.be/aqz-KE-bpKQ?si=x"}]);
+        let songs = auth.set_taste(me.clone(), "music", songs).await.unwrap();
+        let link = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
+        assert_eq!(songs, json!([{"title": "Lied", "link": link}]));
+        assert_eq!(auth.tastes(me).await.unwrap().len(), 3);
     }
 
     #[tokio::test]
@@ -431,6 +469,20 @@ mod tests {
                 json!([{"area": "audio", "modules": vec!["x"; 201]}]),
             ),
             ("modules", json!([{"area": "ä".repeat(9), "modules": []}])),
+            (
+                "music",
+                json!([{"title": "x", "link": "https://example.org/a.mp3?token=x"}]),
+            ),
+            ("music", json!([{"title": "x", "link": "suchtext"}])),
+            (
+                "music",
+                json!([{"title": "", "link": "https://youtu.be/aqz-KE-bpKQ"}]),
+            ),
+            (
+                "music",
+                json!([{"title": "a", "link": "https://youtu.be/aqz-KE-bpKQ"},
+                       {"title": "b", "link": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"}]),
+            ),
             ("fremd", json!({})),
         ] {
             let text = value.to_string();

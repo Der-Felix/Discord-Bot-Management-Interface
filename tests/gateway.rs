@@ -212,6 +212,10 @@ async fn bots_in_several_processes_look_like_one_program() {
 
     // Das Dashboard merkt davon nichts.
     let auth = Auth::open(&file).unwrap();
+    // Sonst fragt das neue Passwort einen fremden Dienst nach Datenlecks.
+    let db = bot_manager::state::connect(&file).unwrap();
+    db.execute("UPDATE policy SET leaked = 0", []).unwrap();
+    drop(db);
     let password = "nur dieser Test".to_owned();
     let session = auth.set_up("Chef".into(), password).await.unwrap();
     let access = web::Access::new(auth, None).unwrap();
@@ -253,6 +257,26 @@ async fn bots_in_several_processes_look_like_one_program() {
     });
     let all = all.await;
     let server = &all.iter().find(|bot| bot.id == ids[3]).unwrap().servers[0];
+    // Die Aufträge gehen durch das Dashboard bis zum getrennten Bot-Prozess.
+    let music = format!("{own}/servers/{}/music", server.id);
+    let (status, _, state) = call("GET", &music, "", String::new()).await;
+    assert_eq!(status, 200, "{state}");
+    assert_eq!(state["recent"], json!([]));
+    assert_eq!(state["playlists"], json!([]));
+    assert_eq!(state["reconnecting"], false);
+    for (order, expected) in [
+        (json!({"action": "forget"}), 200),
+        (json!({"action": "keep", "name": "leer"}), 409),
+        (json!({"action": "drop", "name": "fehlt"}), 409),
+        (json!({"action": "list", "name": "fehlt"}), 409),
+        (
+            json!({"action": "recent", "number": 1, "title": "weg"}),
+            409,
+        ),
+    ] {
+        let (status, _, reply) = call("POST", &music, "", order.to_string()).await;
+        assert_eq!(status, expected, "{order} → {reply}");
+    }
     let queue = format!("{own}/servers/{}/queue", server.id);
     let link = json!({"name": "Party", "level": "steer", "days": 1}).to_string();
     let (status, _, made) = call("POST", &queue, "", link).await;
@@ -280,6 +304,9 @@ async fn bots_in_several_processes_look_like_one_program() {
         (&json!(false), &json!(0))
     );
     assert!(!seen.to_string().contains(&server.name) && seen.get("channels").is_none());
+    for key in ["recent", "playlists", "source"] {
+        assert!(seen.get(key).is_none());
+    }
     let (status, _, why) = guest(Some(json!({"action": "play", "query": "Lied"}))).await;
     assert_eq!(status, 409);
     assert!(why["error"].as_str().unwrap().contains("Sprachkanal"));

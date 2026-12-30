@@ -310,6 +310,7 @@ function initNotices() {
     "Zweiter Faktor": ["Bitte die genannten Leute, in ihrem Konto unter „Anmeldung“ einen Passkey oder die Authenticator-App einzurichten."],
     "Sicherung auf dem Server": ["Prüfe den freien Platz und ob das Programm in seinen Ordner schreiben darf.", "Den genauen Grund nennt die Aktivität unter „Programm“."],
     "Sicherung an einem zweiten Ort": ["Richte unter „Sicherung“ einen anderen Speicherort ein oder prüfe dort die Zugangsdaten."],
+    Datenbank: ["Hebe die Sicherungen auf und lösche nichts, bis alles wieder läuft.", "Prüfe das Laufwerk. Beschädigte Daten sind oft das erste Zeichen eines Defekts."],
     Speicherplatz: ["Räume auf dem Laufwerk mit der Datenbank auf oder vergrößere es."],
     "Warnungen per Mail": ["Trag unter „E-Mail“ deinen Mailserver ein."],
     "Impressum und Datenschutz": ["Hinterlege beide Texte unter „Rechtliches“. Ein Entwurf entsteht dort aus wenigen Angaben."],
@@ -682,6 +683,8 @@ function initNotices() {
     fine.ontoggle = () => opened[fine.open ? "add" : "delete"]("fine");
     all.push(fine);
     if (!me.admin && !me.guest) all.push(make("p", "hint", "Zugang, Sicherungen und Updates prüft ein Admin."));
+    // Versionen, Speicher und der Bericht zum Weitergeben stehen in der Verwaltung.
+    if (me.admin) all.push(...actionRow(["safety"]));
 
     // „Bot prüfen“ fragt Discord und läuft deshalb nur auf Knopfdruck.
     const possible = bots.filter((bot) => bot.has_token && logsOf(bot));

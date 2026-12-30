@@ -12,7 +12,7 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use super::{parse, Access, ApiError, ApiResult, Bots};
+use super::{center, parse, Access, ApiError, ApiResult, Bots};
 use crate::{
     auth::Who,
     discord::{
@@ -60,8 +60,13 @@ async fn show(State(a): Shared, Extension(bots): Extension<Bots>) -> ApiResult<J
         Some(news) => Some(news.view().await?),
         None => None,
     };
-    let checks = judge(&gather(&a, &bots).await?);
+    let checks = checks(&a, &bots).await?;
     Ok(Json(json!({ "release": release, "checks": checks })))
+}
+
+/// Der Sicherheitscheck, das Dringendste zuerst.
+pub(super) async fn checks(a: &Access, bots: &Bots) -> ApiResult<Vec<Finding>> {
+    Ok(judge(&gather(a, bots).await?))
 }
 
 /// Was hier laeuft und was sich geaendert hat. Ob es ein Update gibt, sehen nur Admins.
@@ -122,6 +127,8 @@ struct Facts {
     guests: bool,
     guesses: usize,
     disk: Option<system::Space>,
+    /// `None`: Es gibt keine Datei, etwa in Tests.
+    database: Option<state::Health>,
     /// Das Programm laeuft als Root.
     root: bool,
     /// `None`: Kein Bot spielt Musik.
@@ -158,9 +165,10 @@ async fn gather(a: &Access, bots: &Bots) -> ApiResult<Facts> {
         guests: a.auth.discord().await?.is_some_and(|app| !app.second),
         guesses: a.auth.failures(),
         disk: system::load().and_then(|load| load.disk),
+        database: center::measured(tools::FRESH).await.database,
         root: system::is_root(),
         music: match plays {
-            true => Some(tools::tools().await),
+            true => Some(tools::tools(tools::FRESH).await),
             false => None,
         },
         newer: a.news.get().and_then(|news| news.newer()),
@@ -307,6 +315,24 @@ fn judge(f: &Facts) -> Vec<Finding> {
             _ => add(Grade::Good, "Speicherplatz", left, None),
         }
     }
+    if let Some(database) = &f.database {
+        let (state, text) = match (database.intact, database.aside) {
+            (Some(false), _) => (
+                Grade::Bad,
+                "Sie ist beschädigt. Prüfe deine Sicherungen. Beim nächsten Start versucht das Programm, die neueste brauchbare Sicherung zurückzuholen.",
+            ),
+            (_, 1..) => (
+                Grade::Note,
+                "Neben ihr liegt eine ältere, als defekt markierte Datenbank. Prüfe, ob deine Daten vollständig sind, und bewahre die alte Datei bis dahin auf.",
+            ),
+            (Some(true), _) => (Grade::Good, "Sie ist geprüft und in Ordnung."),
+            (None, _) => (
+                Grade::Note,
+                "Die Prüfung konnte nicht abgeschlossen werden. Prüfe den Speicherplatz und versuche es später erneut.",
+            ),
+        };
+        add(state, "Datenbank", text.into(), None);
+    }
     match f.mailer {
         true => add(
             Grade::Good,
@@ -419,6 +445,28 @@ mod tests {
         (f.weak, f.imprint, f.privacy) = (vec![], true, true);
         assert_eq!(grade(&f, "Zweiter Faktor"), Some(Grade::Good));
         assert_eq!(grade(&f, "Impressum und Datenschutz"), Some(Grade::Good));
+    }
+
+    #[test]
+    fn a_broken_database_comes_first() {
+        let with = |intact, aside| Facts {
+            database: Some(state::Health {
+                intact,
+                aside,
+                ..Default::default()
+            }),
+            ..Facts::default()
+        };
+        assert_eq!(grade(&Facts::default(), "Datenbank"), None);
+        for (intact, aside, expected) in [
+            (Some(true), 0, Grade::Good),
+            (None, 0, Grade::Note),
+            (Some(true), 1, Grade::Note),
+            (Some(false), 1, Grade::Bad),
+        ] {
+            assert_eq!(grade(&with(intact, aside), "Datenbank"), Some(expected));
+        }
+        assert_eq!(judge(&with(Some(false), 0))[0].title, "Datenbank");
     }
 
     #[test]

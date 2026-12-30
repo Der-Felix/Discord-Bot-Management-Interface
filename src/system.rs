@@ -39,16 +39,16 @@ pub struct Own {
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Load {
     /// Prozent ueber alle Kerne.
-    cpu: Option<f32>,
+    pub cpu: Option<f32>,
     cores: usize,
-    memory: Option<Space>,
+    pub memory: Option<Space>,
     /// Das Laufwerk mit der Datenbank.
     pub disk: Option<Space>,
-    program: Own,
+    pub program: Own,
     /// Sekunden, seit das Geraet laeuft.
-    up: Option<u64>,
+    pub up: Option<u64>,
     /// Sekunden, seit das Programm laeuft.
-    running: u64,
+    pub running: u64,
     history: History,
 }
 

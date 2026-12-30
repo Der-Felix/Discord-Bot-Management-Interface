@@ -203,16 +203,32 @@ fn complete() -> Option<PathBuf> {
 }
 
 pub(in crate::discord) async fn has_ffmpeg() -> bool {
+    ffmpeg_version().await.is_some()
+}
+
+/// `None`: fehlt oder startet nicht. Leer: Es läuft, nennt aber keine lesbare Fassung.
+pub(in crate::discord) async fn ffmpeg_version() -> Option<String> {
     let mut cmd = Command::new(ffmpeg());
     #[cfg(windows)]
     cmd.creation_flags(0x08000000);
     cmd.kill_on_drop(true)
         .arg("-version")
         .stdin(Stdio::null())
-        .stdout(Stdio::null())
         .stderr(Stdio::null());
-    let done = tokio::time::timeout(Duration::from_secs(10), cmd.status()).await;
-    matches!(done, Ok(Ok(status)) if status.success())
+    let done = tokio::time::timeout(Duration::from_secs(10), cmd.output()).await;
+    let done = done.ok()?.ok().filter(|done| done.status.success())?;
+    Some(version_in(&String::from_utf8_lossy(&done.stdout)))
+}
+
+/// Aus der ersten Zeile, `ffmpeg version 7.1.1-1ubuntu1 Copyright …`.
+fn version_in(text: &str) -> String {
+    let rest = text.strip_prefix("ffmpeg version ").unwrap_or_default();
+    let found = rest.split_whitespace().next().unwrap_or_default();
+    let plain = |b: u8| b.is_ascii_alphanumeric() || b".-_+~:".contains(&b);
+    match found.len() <= 60 && found.bytes().all(plain) {
+        true => found.to_owned(),
+        false => String::new(),
+    }
 }
 
 /// FFmpeg bis einschließlich `-i`. Es folgen Eingabe und Ausgabe.
@@ -440,6 +456,22 @@ mod tests {
         drop(input);
         fs::remove_dir_all(root).await.unwrap();
     }
+    #[test]
+    fn ffmpeg_names_its_version() {
+        let line = "ffmpeg version 7.1.1-1ubuntu1 Copyright (c) 2000-2025\nbuilt with gcc";
+        assert_eq!(version_in(line), "7.1.1-1ubuntu1");
+        let long = format!("ffmpeg version {} x", "1".repeat(61));
+        for odd in [
+            "",
+            "ffmpeg",
+            "ffmpeg version ",
+            "ffmpeg version <b> x",
+            &long,
+        ] {
+            assert_eq!(version_in(odd), "", "{odd}");
+        }
+    }
+
     #[test]
     fn search_url_encodes_one_query() {
         let query = "Bär & C# + D";

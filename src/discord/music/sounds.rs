@@ -423,6 +423,9 @@ pub(in crate::discord) async fn play(
     name: &str,
 ) -> serenity::Result<()> {
     req.defer(ctx, true).await?;
+    if let Err(text) = req.check(super::Task::Soundboard, &[]) {
+        return req.say(ctx, text).await;
+    }
     let bot = ctx.cache.current_user().id;
     let path = file(&folder(&library::root(), bot, req.guild), name);
     if !valid(name) || !path.is_file() {
