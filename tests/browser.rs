@@ -23,6 +23,12 @@ impl Drop for Profile {
 #[ignore = "Braucht einen Chromium-Browser"]
 async fn dashboard_in_browser() {
     let binary = std::env::var_os("BMI_BROWSER").expect("BMI_BROWSER fehlt");
+    // Auch beim Test des verschlüsselten Uploads nur im eigenen Testordner schreiben.
+    let path = std::env::temp_dir().join(format!("bmi-browser-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir(&path).unwrap();
+    let profile = Profile(path);
+    std::env::set_var("DISCORD_BMI_MUSIC_DIR", profile.0.join("music"));
+    std::env::set_var("DISCORD_BMI_STATE", profile.0.join("test.db"));
     let listener = TcpListener::bind(("127.0.0.1", 0))
         .await
         .expect("Testport belegt");
@@ -49,9 +55,7 @@ async fn dashboard_in_browser() {
     ));
     tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
 
-    let path = std::env::temp_dir().join(format!("bmi-browser-{}", uuid::Uuid::new_v4()));
-    std::fs::create_dir(&path).unwrap();
-    let profile = Profile(path);
+    let edge = profile.0.join("edge");
     let mut child = Command::new(binary)
         .args([
             "--headless=new",
@@ -61,7 +65,7 @@ async fn dashboard_in_browser() {
             "--disable-sync",
             "--remote-debugging-port=0",
         ])
-        .arg(format!("--user-data-dir={}", profile.0.display()))
+        .arg(format!("--user-data-dir={}", edge.display()))
         .arg("about:blank")
         .stderr(Stdio::null())
         .stdout(Stdio::null())
@@ -77,7 +81,7 @@ async fn dashboard_in_browser() {
                 "Browser vorzeitig beendet"
             );
             sleep(Duration::from_millis(100)).await;
-            let Ok(port) = std::fs::read_to_string(profile.0.join("DevToolsActivePort")) else {
+            let Ok(port) = std::fs::read_to_string(edge.join("DevToolsActivePort")) else {
                 continue;
             };
             let Some(port) = port.lines().next().and_then(|s| s.parse::<u16>().ok()) else {
@@ -196,7 +200,11 @@ impl Page {
     }
 
     async fn step(&mut self, step: &str, width: u32) {
-        let expression = format!("({})('{step}',{width})", include_str!("browser.js"));
+        let expression = format!(
+            "({})('{step}',{width},'{}')",
+            include_str!("browser.js"),
+            env!("CARGO_PKG_VERSION")
+        );
         let response = self
             .call(
                 "Runtime.evaluate",

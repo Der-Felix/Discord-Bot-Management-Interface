@@ -1,4 +1,4 @@
-async (step, width) => {
+async (step, width, version) => {
   const find = (selector) => document.querySelector(selector);
   const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   // Prüft die Farbpaare nach Anwendung aller Stylesheets, einschließlich eigener Akzente.
@@ -123,7 +123,9 @@ async (step, width) => {
             }
             const read = (name) => new TextDecoder().decode(files.get(name));
             const addon = JSON.parse(read("manifest.json"));
+            if (addon.version !== version) throw Error("Abweichende Erweiterungsversion " + addon.version);
             if (addon.permissions || addon.host_permissions || !read("popup.html").includes(location.origin + "/anmelden#music-cookies") ||
+                !read("popup.html").includes(location.origin + "/anmelden#music-upload") ||
                 !read("Anleitung.txt").includes("brave://extensions") || !files.has("popup.js")) throw Error("Erweiterung unvollständig");
             for (const size of [16, 24, 32, 48, 128]) {
               const image = await createImageBitmap(new Blob([files.get(addon.action.default_icon[size])], {type:"image/png"}));
@@ -140,6 +142,31 @@ async (step, width) => {
         find("#cookieBot").value = "";
         find("#cookieBot").dispatchEvent(new Event("change"));
         await until(() => !find("#cookieFile").disabled && find("#musicAccessScope").innerText.includes("Global"), "Globaler Bereich");
+        dialog.close();
+        await pause(100);
+        location.hash = "#music-upload";
+        const file = find("#cookieFile");
+        await until(() => dialog.open && !file.disabled && find("#accessUpload").open, "Upload über Erweiterung");
+        if (find("#cookieBot").options.length !== 1 || find("#cookieBot").value !== bots[0].id ||
+            !find("#musicFolders").hidden || !find("#musicAddon").hidden) throw Error("Falscher Uploadbereich");
+        const choose = (content) => {
+          const transfer = new DataTransfer();
+          transfer.items.add(new File([content], "cookies.txt"));
+          file.files = transfer.files;
+          file.dispatchEvent(new Event("change"));
+        };
+        choose("ungültig");
+        await until(() => find("#fileCheck").textContent.includes("Zeile 1"), "Dateiprüfung");
+        if (find("#remove").open) throw Error("Ungültige Datei akzeptiert");
+        choose(".example.org\tTRUE\t/\tTRUE\t0\ttest\tfiktiv");
+        await until(() => find("#remove").open, "Upload bestätigen");
+        if (!find("#remove p").textContent.includes("Testbot") || find("#remove p").textContent.includes("fiktiv"))
+          throw Error("Bestätigung");
+        find("#confirm").click();
+        await until(() => find("#musicAccessState").textContent.includes("Verschlüsselt gespeichert"), "Verschlüsselter Testupload");
+        find("#cookieRemove").click();
+        find("#confirm").click();
+        await until(() => find("#musicAccessState").textContent.includes("Keine Anmeldung"), "Testdatei entfernen");
         dialog.close();
       }
       if (hash === "users") {

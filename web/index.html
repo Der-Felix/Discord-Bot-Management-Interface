@@ -787,11 +787,12 @@
             <p>Nutze ein separates Musikkonto. Wer hier Musik anfordern darf, nutzt dafür dieses Konto. Behandle die Datei wie ein Passwort.</p>
             <label>Eigene cookies.txt auswählen<input type="file" id="cookieFile" accept=".txt,text/plain" aria-describedby="accessFormat" /></label>
             <small id="accessFormat">Netscape-Format, UTF-8, bis 512 KiB. Prüfe danach das Ziel und bestätige den Upload. Die Datei wird im Browser verschlüsselt und verschlüsselt gespeichert.</small>
+            <p id="fileCheck" role="status" hidden></p>
           </details>
           <button type="button" class="outline" id="cookieRemove" data-icon="trash" hidden>Anmeldung entfernen</button>
           <details id="musicAddon">
             <summary><img src="/app-192.png" width="26" height="26" alt="" />Musik-Assistent für den Browser</summary>
-            <p>Kopiere einzelne Videolinks ohne Playlist und öffne deine Musikquellen direkt aus dem Browser. Das ist optional und funktioniert ohne Zugriff auf deine Cookies.</p>
+            <p>Kopiere einzelne Videolinks ohne Playlist oder starte den Upload einer vorhandenen cookies.txt. Die Datei bleibt im Dashboard. Die Erweiterung liest keine Browserdaten.</p>
             <button type="button" class="primary" id="addonDownload" data-icon="download">Erweiterung herunterladen</button>
             <p id="addonStatus" role="status"></p>
             <label>Installation am Computer<select id="addonBrowser">

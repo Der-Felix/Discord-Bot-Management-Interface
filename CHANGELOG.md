@@ -2,6 +2,12 @@
 
 Die neueste Version steht oben. Fertige Programme liegen unter [Releases](https://github.com/Der-Felix/Discord-Bot-Management-Interface/releases). Wie du aktualisierst und wieder zurückkommst, steht in der [README](README.md#aktualisieren-und-zurück).
 
+## 1.0.2 (2026-12-30)
+
+- Der Musik-Assistent öffnet ein Uploadfenster für eine vorhandene cookies.txt. Wähle einen Bot und bei Bedarf einen einzelnen Discord-Server.
+- Das Dashboard prüft das Dateiformat lokal und zeigt vor dem verschlüsselten Upload das Ziel an. Die Erweiterung erhält keinen Zugriff auf die Datei oder die Browser-Cookies.
+- Die Erweiterung übernimmt die Versionsnummer der App. Wer die bisherige Erweiterung 1.1.0 nutzt, kann sie entfernen und aus dem Dashboard neu installieren.
+
 ## 1.0.1 (2026-12-30)
 
 - Die YouTube-Anmeldung ist direkt in der Bot-Übersicht unter „Mehr zum Bot“ und im Musikplayer erreichbar. Der Dialog zeigt, ob die Anmeldung für den Bot, einen Server oder alle Bots gilt.

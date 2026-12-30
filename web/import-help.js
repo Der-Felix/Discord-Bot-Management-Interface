@@ -27,6 +27,11 @@
 
   // Nur die bewusst eingefügte Adresse verarbeiten. Keine Berechtigungen oder Netzaufrufe.
   function popup() {
+    const upload = document.querySelector("#upload");
+    upload.onclick = (event) => {
+      event.preventDefault();
+      window.open(upload.href, "_blank", "popup,noopener,noreferrer,width=560,height=760");
+    };
     const input = document.querySelector("input");
     const result = document.querySelector("output");
     const copy = document.querySelector("button");
@@ -83,7 +88,7 @@
     const manifest = {
       manifest_version: 3,
       name: "Discord BMI · Musik-Assistent",
-      version: "1.1.0",
+      version: "1.0.2",
       description: "Einzelne YouTube-Links für /play kopieren und die Musikquellen im eigenen Dashboard öffnen.",
       icons,
       action: { default_title: "Musik-Assistent", default_popup: "popup.html", default_icon: icons },
@@ -96,6 +101,8 @@
 <link rel="stylesheet" href="popup.css"><script defer src="popup.js"></script></head>
 <body>
 <header><img src="icon-48.png" width="38" height="38" alt=""><div><small>DISCORD BMI</small><h1>Musik-Assistent</h1></div></header>
+<a id="upload" href="${escape(origin + "/anmelden#music-upload")}" target="_blank" rel="noopener noreferrer">Vorhandene cookies.txt hochladen ↗</a>
+<p>Bot und Server wählen, Datei prüfen und verschlüsselt hochladen. Das Fenster öffnet sich auf <b>${escape(origin)}</b>.</p>
 <main>
 <label for="video">Einzelnes Video für /play</label>
 <p>Füge einen YouTube-Link ein. Playlist, Startzeit und Tracking-Zusätze fallen weg.</p>
@@ -109,8 +116,8 @@
 <li>Füge den Link oben ein und kopiere den Einzellink.</li>
 <li>Gehe in einen Sprachkanal und füge ihn bei <b>/play</b> ein. Für nur einen Titel schalte auch die automatische Wiedergabe und Wiederholung aus.</li></ol></details>
 <details><summary>YouTube verlangt eine Anmeldung?</summary>
-<p>Öffne unten die Musikquellen. Wähle deinen Bot und „Alle Server dieses Bots“ oder einen einzelnen Server. „Global“ betrifft alle Bots.</p>
-<p>Hast du eine eigene Sitzungsdatei, wähle „Vorhandene Datei hochladen“ und prüfe das Ziel. Ohne Datei kannst du einen öffentlichen Titel oder eine eigene Datei mit /upload verwenden.</p>
+<p>Wähle oben den Upload und melde dich bei Bedarf im Dashboard an. Wähle deinen Bot und „Alle Server dieses Bots“ oder einen einzelnen Server. Prüfe das Ziel vor dem Bestätigen.</p>
+<p>Ohne Datei kannst du einen öffentlichen Titel oder eine eigene Datei mit /upload verwenden.</p>
 <p>cookies.txt ist keine YouTube-Adresse. Diese Erweiterung liest keine Cookies und meldet dich nicht bei Google an.</p></details>
 <footer><a href="${escape(origin + TARGET)}" target="_blank" rel="noopener noreferrer">Musikquellen öffnen ↗</a>
 <small>${escape(origin)}</small></footer>
@@ -123,11 +130,13 @@ input,button,a{display:block;width:100%;border-radius:8px;font:inherit;padding:1
 button,a,summary,label{font-weight:600}button,a{text-align:center;cursor:pointer;margin-top:10px}button{background:#145ed2;border:0;color:white}button:disabled{background:#576881;cursor:default}
 output{display:block;font-size:13px;user-select:all;margin-top:8px}summary{cursor:pointer;padding:11px 0}details{border-bottom:1px solid var(--line)}ol{padding-left:22px;margin-top:0}li+li{margin-top:7px}
 a{text-decoration:none}footer small{display:block;text-align:center;margin-top:6px}a:hover,button:enabled:hover{box-shadow:0 0 0 2px #4ba9ff}:focus-visible{outline:3px solid #489aff;outline-offset:2px}
+#upload{background:#145ed2;color:white;border:0}
 @media(prefers-color-scheme:dark){body{background:#101622;color:#eff4ff;--panel:#1b2537;--line:#394960;--sub:#bbcae0}}`;
     files["Anleitung.txt"] = ["Discord BMI · Musik-Assistent", origin + TARGET,
       ...["brave", "chrome", "edge", "firefox"].map((browser) => browser.toUpperCase() + "\n" +
         guide(browser).map((text, i) => (i + 1) + ". " + text).join("\n")),
       "YouTube → Teilen → Kopieren. Im Add-on einfügen, Einzellink kopieren und in Discord bei /play einsetzen.",
+      "Für eine vorhandene cookies.txt öffne den Upload. Prüfe die Dashboard-Adresse, wähle Bot und Server und bestätige erst nach der Dateiprüfung.",
       "Das Add-on hat keinen Zugriff auf deine Anmeldung. Das ZIP enthält die Adresse deines Dashboards. Behalte es für dich.",
     ].join("\n\n");
     return files;

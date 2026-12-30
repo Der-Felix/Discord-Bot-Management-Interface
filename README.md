@@ -6,6 +6,10 @@
 
 Dieses Programm verwaltet mehrere Discord-Bots auf einem Rechner. In Befehlen und Dateinamen heißt es kurz `discord-bmi`. Der Rust-Prozess enthält den Webserver, die Gateway-Verbindungen, die Sprachwiedergabe und die gesamte Oberfläche. JavaScript zeichnet den Wireframe-Aufbau der Seite und verbindet die Bedienelemente mit der lokalen API. Für den Betrieb brauchst du weder Node.js noch einen separaten Webserver.
 
+## Neu in 1.0.2
+
+Der Musik-Assistent öffnet den [Upload einer vorhandenen cookies.txt](#upload-aus-dem-musik-assistenten) direkt im Dashboard. App und Erweiterung tragen jetzt dieselbe Versionsnummer.
+
 ## Neu in 1.0.1
 
 Öffne bei deinem Bot **Übersicht → Mehr zum Bot → YouTube-Anmeldung**. Dort siehst du, welche Anmeldung für den Bot oder Server gilt. Unter **Musik-Assistent für den Browser** findest du die Erweiterung und die Installationsanleitung. Der Assistent öffnet die Musikquellen und macht aus einem YouTube-Link einen Einzellink für `/play`. Er liest keine Cookies.
@@ -375,7 +379,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 |---|---|
 | `latest` | immer die neueste Version, das ist die Voreinstellung |
 | `1.0` oder `1` | die neueste aus dieser Reihe |
-| `1.0.1` | genau diese Version |
+| `1.0.2` | genau diese Version |
 
 **Aktualisieren:** `docker compose pull` und danach `docker compose up --detach`. Das Image wird jede Woche neu gebaut, damit `yt-dlp` und Debian aktuell bleiben. Es lohnt sich also auch ohne neue Version. Von selbst geht es zum Beispiel jeden Montag mit dieser Zeile in `crontab -e`, der Ordner ist deiner:
 
@@ -383,7 +387,7 @@ Das fertige Image für Intel, AMD und ARM heißt `ghcr.io/der-felix/discord-bot-
 30 6 * * 1 cd /opt/discord-bmi-docker && docker compose pull --quiet && docker compose up --detach
 ```
 
-**Feste Version:** Schreib `DISCORD_BMI_VERSION=1.0.1` in die Datei `.env` neben `compose.yaml`.
+**Feste Version:** Schreib `DISCORD_BMI_VERSION=1.0.2` in die Datei `.env` neben `compose.yaml`.
 
 **Selbst bauen:** `docker compose up --build --detach` baut das Image aus dem Quelltext.
 
@@ -669,6 +673,14 @@ Beides ist optional und wirkt ab dem nächsten Download.
 Servermitglieder können keine Optionen übergeben, weil `yt-dlp` damit Programme auf deinem Rechner starten könnte.
 
 Du bist dafür verantwortlich, dass du die geladenen Inhalte nutzen darfst.
+
+### Upload aus dem Musik-Assistenten
+
+Mit **Vorhandene cookies.txt hochladen** öffnest du ein eigenes Fenster deines Dashboards. Melde dich dort bei Bedarf an. Wähle den Bot und entweder alle seine Server oder einen bestimmten Server. Die globale Einstellung bleibt hier ausgeblendet.
+
+Wähle die Datei erst im Dashboard aus. Nach der lokalen Formatprüfung zeigt die Bestätigung das Ziel. Erst mit **Verschlüsselt hochladen** wird die Datei übertragen. Die Prüfung sagt nichts darüber aus, ob die Anmeldung noch gültig ist. Das Add-on erhält weder die Datei noch Zugriff auf deine Browser-Cookies.
+
+Das Dashboard 1.0.1 lieferte die Erweiterung 1.1.0 aus. Wenn du sie installiert hast, entferne sie in der Erweiterungsverwaltung und installiere die Erweiterung 1.0.2 aus dem aktualisierten Dashboard neu.
 
 ### Eigene HTTPS-Ordner
 

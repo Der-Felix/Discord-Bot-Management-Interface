@@ -3192,6 +3192,7 @@ const sourcesError = $("#sourcesForm .err");
 const saveSources = $("#sourcesForm [type=submit]");
 const sourcesApi = (method, data) => request("", method, data, "/api/music/sources");
 const cookieFile = $("#cookieFile");
+const fileCheck = $("#fileCheck");
 const cookieBot = $("#cookieBot"), cookieServer = $("#cookieServer");
 let cookieRead = 0, sourcesOpen = 0;
 const mayOpenMusicSources = () => !!me?.admin || bots.some((bot) => may(bot, "owner"));
@@ -3202,6 +3203,7 @@ function cookieTarget() {
   return { url: path + "/music/cookies", label };
 }
 async function runCookies(method, file) {
+  fileCheck.hidden = true;
   const { url } = cookieTarget(), n = ++cookieRead;
   const state = $("#musicAccessState"), remove = $("#cookieRemove");
   const bot = bots.find((item) => item.id === cookieBot.value);
@@ -3230,8 +3232,11 @@ async function runCookies(method, file) {
     state.textContent = saved ? "Eigene Anmeldung hinterlegt seit " + when(saved) + "." :
       source === "bot" ? "Anmeldung vom Bot übernommen." :
       source === "global" ? "Globale Anmeldung übernommen." : "Keine Anmeldung hinterlegt.";
-    $("#accessHelp").open = !saved && source !== "bot" && source !== "global";
-    if (method === "PUT") $("#accessUpload").open = false;
+    $("#accessHelp").open = !$("#accessHelp").hidden && !saved && source !== "bot" && source !== "global";
+    if (method === "PUT") {
+      $("#accessUpload").open = false;
+      state.textContent = "Verschlüsselt gespeichert. " + state.textContent;
+    }
     remove.hidden = !saved;
     cookieFile.disabled = false;
     if (method === "PUT") message("Cookies verschlüsselt gespeichert.");
@@ -3256,18 +3261,50 @@ function selectCookieBot(serverId) {
 }
 cookieBot.onchange = () => selectCookieBot();
 cookieServer.onchange = () => runCookies("GET");
-cookieFile.onchange = () => {
+// Nur die Struktur prüfen. Keine Zeileninhalte in Meldungen übernehmen.
+async function checkMusicFile(file) {
+  if (file.size > 512 * 1024) return "Die Datei ist zu groß, erlaubt sind 512 KiB.";
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+  } catch {
+    return "Die Datei lässt sich nicht als UTF-8-Text lesen.";
+  }
+  if (/^\s*[[{]/.test(text)) return "JSON wird nicht unterstützt. Wähle eine cookies.txt im Netscape-Format.";
+  let found = false;
+  for (const [i, line] of text.split(/\r?\n/).entries()) {
+    if (!line.trim() || (line.startsWith("#") && !line.startsWith("#HttpOnly_"))) continue;
+    const fields = line.split("\t");
+    const [domain, all, path, secure, until] = fields;
+    const flag = (value) => value === "TRUE" || value === "FALSE";
+    if (fields.length !== 7 || !domain.includes(".") || /\s/.test(domain) || !flag(all) ||
+        !path.startsWith("/") || !flag(secure) || !/^(?:-1|\d*)$/.test(until.split(".")[0]) ||
+        /\p{Cc}/u.test(line.replaceAll("\t", ""))) {
+      return "Zeile " + (i + 1) + " entspricht nicht dem Netscape-Format. Die Datei wurde nicht hochgeladen.";
+    }
+    found = true;
+  }
+  return found ? "" : "Die Datei enthält keine Cookies.";
+}
+cookieFile.onchange = async () => {
   const file = cookieFile.files[0];
   cookieFile.value = "";
   cookieFile.dispatchEvent(new Event("cleared"));
-  if (!file) return;
-  if (file.size > 512 * 1024) {
-    sourcesError.textContent = "Die Datei ist zu groß, erlaubt sind 512 KiB.";
-    return;
-  }
+  if (!file || cookieFile.disabled) return;
   const { label, url } = cookieTarget();
-  ask("Cookies hinterlegen?", "Für „" + label + "“ hochladen und dort vorhandene Cookies ersetzen?", "Verschlüsselt hochladen", () => {
-    if (sourcesDialog.open && cookieTarget().url === url) return runCookies("PUT", file);
+  const read = ++cookieRead;
+  const current = () => sourcesDialog.open && cookieRead === read && cookieTarget().url === url;
+  sourcesError.textContent = "";
+  cookieFile.disabled = true;
+  fileCheck.hidden = false;
+  fileCheck.textContent = "Datei wird auf diesem Gerät geprüft …";
+  const error = await checkMusicFile(file);
+  if (!current()) return;
+  cookieFile.disabled = false;
+  fileCheck.textContent = error || "Dateiformat geprüft. Noch nichts hochgeladen.";
+  if (error) return;
+  ask("Anmeldung speichern?", "Dateiformat geprüft. Für „" + label + "“ hochladen und dort vorhandene Cookies ersetzen?", "Verschlüsselt hochladen", () => {
+    if (current()) return runCookies("PUT", file);
   });
   // Auch bei Abbruch keine Referenz auf die Datei im Bestätigungsfenster behalten.
   const prompt = $("#remove"), confirm = $("#confirm"), chosen = confirm.onclick;
@@ -3289,21 +3326,25 @@ $("#cookieRemove").onclick = () => {
 };
 sourcesDialog.addEventListener("close", () => { cookieRead++; sourcesOpen++; });
 function musicShortcut() {
-  if (location.hash !== "#music-cookies" || !connected || !me) return;
+  const upload = location.hash === "#music-upload";
+  if ((!upload && location.hash !== "#music-cookies") || !connected || !me) return;
   history.replaceState(null, "", "#home");
-  if (mayOpenMusicSources()) openMusicSources(activeId);
+  if (mayOpenMusicSources()) openMusicSources(activeId, undefined, upload);
   else message("Für Musikquellen brauchst du einen eigenen Bot oder Adminrechte.");
 }
-async function openMusicSources(id, serverId) {
+async function openMusicSources(id, serverId, upload = false) {
   if (!mayOpenMusicSources() || sourcesDialog.open) return;
   const n = ++sourcesOpen;
   const own = bots.filter((b) => may(b, "owner"));
+  if (upload && !own.length) return message("Für den Upload brauchst du einen eigenen Bot.");
+  $("#sourcesTitle").textContent = upload ? "Anmeldung hochladen" : "YouTube-Anmeldung & Musikquellen";
+  $("#accessHelp").hidden = $("#musicAddon").hidden = upload;
   cookieBot.replaceChildren(...own.map((b) => new Option(b.name + " · " + b.id.slice(0, 8), b.id)));
-  if (me.admin) cookieBot.add(new Option("Global · alle Bots", ""));
+  if (me.admin && !upload) cookieBot.add(new Option("Global · alle Bots", ""));
   if (own.some((b) => b.id === id)) cookieBot.value = id;
-  $("#musicFolders").hidden = !me.admin;
+  $("#musicFolders").hidden = !me.admin || upload;
   $("#musicFolders").open = false;
-  $("#accessUpload").open = false;
+  $("#accessUpload").open = upload;
   $("#accessHelp").open = false;
   $("#musicAddon").open = false;
   sourceList.value = "";
@@ -3311,7 +3352,7 @@ async function openMusicSources(id, serverId) {
   saveSources.disabled = sourceList.disabled = true;
   sourcesDialog.showModal();
   selectCookieBot(serverId);
-  if (!me.admin) return;
+  if (!me.admin || upload) return;
   try {
     const sources = await sourcesApi("GET");
     if (n !== sourcesOpen) return;
